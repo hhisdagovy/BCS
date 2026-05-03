@@ -75,6 +75,11 @@
             ? '<span class="sig-signal-type">' + s.signal_title + '</span>'
             : '';
 
+        const status = s.status || 'Open';
+        const tpChip = (status === 'TP1' || status === 'TP2')
+            ? '<span class="sig-tp-badge">' + status + ' ✓</span>'
+            : (status === 'Closed' ? '<span class="sig-tp-badge closed">CLOSED</span>' : '');
+
         return '<div class="sig-card" style="--sig-top:' + style.top + ';">' +
 
             '<div class="sig-card-top">' +
@@ -84,6 +89,7 @@
                     signalTypeLabel +
                 '</div>' +
                 '<span class="sig-time">' + timeAgo(s.timestamp) + '</span>' +
+                tpChip +
             '</div>' +
 
             '<span class="sig-entry-label">Entry Price</span>' +
