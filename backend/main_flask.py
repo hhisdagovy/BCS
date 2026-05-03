@@ -90,6 +90,21 @@ def init_db():
     except Exception:
         pass
 
+    # Add status-tracking columns (TP milestones and close/stop).
+    for col_def in [
+        "status TEXT DEFAULT 'Open'",
+        "tp1_at DATETIME",
+        "tp2_at DATETIME",
+        "exit_reason TEXT",
+        "exit_price REAL",
+        "closed_at DATETIME",
+    ]:
+        try:
+            c.execute(f"ALTER TABLE signals ADD COLUMN {col_def}")
+            conn.commit()
+        except Exception:
+            pass
+
     conn.close()
 
 init_db()
@@ -146,6 +161,112 @@ def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium,
     )
 
     return signal_id
+
+
+def parse_tp_message(text):
+    """
+    Parse a TP milestone alert, e.g.:
+        NVDA $210.00 P has reached TP1 LEVEL
+        Current Price: $201.47
+    Returns {stock, strike, contract_type, tp_level, current_price} or None.
+    """
+    try:
+        m = re.search(
+            r'([A-Z]{1,6})\s+\$?([\d.]+)\s+([CP])\s+has reached\s+(TP\d+)\s+LEVEL',
+            text, re.IGNORECASE,
+        )
+        price_m = re.search(r'Current Price:\s*\$?([\d.]+)', text)
+        if not m:
+            return None
+        cp = m.group(3).upper()
+        return {
+            'stock':         m.group(1).upper(),
+            'strike':        float(m.group(2)),
+            'contract_type': 'Call' if cp == 'C' else 'Put',
+            'tp_level':      m.group(4).upper(),   # 'TP1', 'TP2', 'TP3'
+            'current_price': float(price_m.group(1)) if price_m else None,
+        }
+    except Exception:
+        return None
+
+
+def parse_close_message(text):
+    """
+    Parse a close/stop alert, e.g.:
+        NVDA $210.00 P closed
+        - Reason: "TP3 Final Target"
+        Current Price: $199.79
+    Returns {stock, strike, contract_type, reason, exit_price} or None.
+    """
+    try:
+        m = re.search(
+            r'([A-Z]{1,6})\s+\$?([\d.]+)\s+([CP])\s+closed',
+            text, re.IGNORECASE,
+        )
+        reason_m = re.search(r'Reason:\s+"([^"]+)"', text)
+        price_m  = re.search(r'Current Price:\s*\$?([\d.]+)', text)
+        if not m or not reason_m:
+            return None
+        cp = m.group(3).upper()
+        return {
+            'stock':         m.group(1).upper(),
+            'strike':        float(m.group(2)),
+            'contract_type': 'Call' if cp == 'C' else 'Put',
+            'reason':        reason_m.group(1).strip(),
+            'exit_price':    float(price_m.group(1)) if price_m else None,
+        }
+    except Exception:
+        return None
+
+
+def update_signal_status(stock, strike, contract_type, updates):
+    """
+    Find the most recent signal matching stock+strike+contract_type and apply
+    the updates dict to it.  Supabase is the primary store; SQLite is best-effort
+    (it resets on every Railway deploy).
+    """
+    # ── Supabase ──────────────────────────────────────────────────────────────
+    if _supabase:
+        try:
+            res = (
+                _supabase.table('bcs_signals')
+                .select('id')
+                .eq('stock', stock)
+                .eq('strike', float(strike))
+                .eq('contract_type', contract_type)
+                .order('timestamp', desc=True)
+                .limit(1)
+                .execute()
+            )
+            rows = res.data or []
+            if rows:
+                signal_id = rows[0]['id']
+                _supabase.table('bcs_signals').update(updates).eq('id', signal_id).execute()
+                print(f'[BCS] Updated signal {signal_id} → {updates}')
+            else:
+                print(f'[BCS] update_signal_status: no match for {stock} ${strike} {contract_type}')
+        except Exception as _e:
+            print(f'[BCS] Supabase update_signal_status failed (non-fatal): {_e}')
+
+    # ── SQLite (best-effort) ──────────────────────────────────────────────────
+    try:
+        conn = sqlite3.connect('signals.db')
+        c = conn.cursor()
+        c.execute(
+            'SELECT id FROM signals WHERE stock=? AND strike_price=? AND contract_type=? ORDER BY timestamp DESC LIMIT 1',
+            (stock, float(strike), contract_type),
+        )
+        row = c.fetchone()
+        if row:
+            set_clause = ', '.join(f'{k}=?' for k in updates)
+            c.execute(
+                f'UPDATE signals SET {set_clause} WHERE id=?',
+                (*updates.values(), row[0]),
+            )
+            conn.commit()
+        conn.close()
+    except Exception as _e:
+        print(f'[BCS] SQLite update_signal_status failed (non-fatal): {_e}')
 
 
 # Admin authentication decorator
@@ -216,6 +337,12 @@ def _signals_json_from_supabase_rows(rows):
             'vwap': row.get('vwap'),
             'mfi': row.get('mfi'),
             'signal_title': row.get('signal_title'),
+            'status':       row.get('status') or 'Open',
+            'tp1_at':       str(row['tp1_at']) if row.get('tp1_at') else None,
+            'tp2_at':       str(row['tp2_at']) if row.get('tp2_at') else None,
+            'exit_reason':  row.get('exit_reason'),
+            'exit_price':   row.get('exit_price'),
+            'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,
             'contract': {
                 'type': row.get('contract_type'),
                 'strike': row.get('strike'),
@@ -251,7 +378,8 @@ def get_latest_signals():
     c.execute('''
         SELECT id, stock, price, vwap, mfi,
                contract_type, strike_price, premium, expiration, volume,
-               timestamp, signal_title
+               timestamp, signal_title,
+               status, tp1_at, tp2_at, exit_reason, exit_price, closed_at
         FROM signals
         ORDER BY timestamp DESC
         LIMIT ?
@@ -266,6 +394,12 @@ def get_latest_signals():
             'vwap': row[3],
             'mfi': row[4],
             'signal_title': row[11],
+            'status':       row[12] or 'Open',
+            'tp1_at':       row[13],
+            'tp2_at':       row[14],
+            'exit_reason':  row[15],
+            'exit_price':   row[16],
+            'closed_at':    row[17],
             'contract': {
                 'type': row[5],
                 'strike': row[6],
@@ -427,29 +561,61 @@ def telegram_webhook():
         return jsonify({'ok': True})
 
     text = post.get('text', '') or post.get('caption', '')
-    if not text or 'Signal' not in text:
+    if not text:
         return jsonify({'ok': True})
 
-    signal = parse_signal_message(text)
-    if not signal:
-        return jsonify({'ok': True, 'note': 'Message received but could not be parsed'})
+    looks_like_signal = 'Signal' in text
+    looks_like_tp     = 'has reached TP' in text and 'LEVEL' in text
+    looks_like_close  = 'closed' in text and 'Reason:' in text
 
-    try:
-        signal_id = insert_signal(
-            stock=signal['stock'],
-            price=signal['price'],
-            vwap=signal['vwap'],
-            mfi=signal['mfi'],
-            contract_type=signal['contract_type'],
-            strike_price=signal['strike_price'],
-            premium=signal['premium'],
-            expiration=signal['expiration'],
-            volume=signal['volume'],
-            signal_title=signal.get('signal_title'),
-        )
-        return jsonify({'ok': True, 'signal_id': signal_id})
-    except Exception as e:
-        return jsonify({'ok': False, 'error': str(e)}), 500
+    if not (looks_like_signal or looks_like_tp or looks_like_close):
+        return jsonify({'ok': True})
+
+    # ── New signal ────────────────────────────────────────────────────────────
+    if looks_like_signal:
+        signal = parse_signal_message(text)
+        if not signal:
+            return jsonify({'ok': True, 'note': 'Signal message received but could not be parsed'})
+        try:
+            signal_id = insert_signal(
+                stock=signal['stock'],
+                price=signal['price'],
+                vwap=signal['vwap'],
+                mfi=signal['mfi'],
+                contract_type=signal['contract_type'],
+                strike_price=signal['strike_price'],
+                premium=signal['premium'],
+                expiration=signal['expiration'],
+                volume=signal['volume'],
+                signal_title=signal.get('signal_title'),
+            )
+            return jsonify({'ok': True, 'signal_id': signal_id})
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    # ── TP milestone ──────────────────────────────────────────────────────────
+    if looks_like_tp:
+        tp = parse_tp_message(text)
+        if not tp:
+            return jsonify({'ok': True, 'note': 'TP message received but could not be parsed'})
+        now = datetime.now(timezone.utc).isoformat()
+        updates = {'status': tp['tp_level'], f"{tp['tp_level'].lower()}_at": now}
+        update_signal_status(tp['stock'], tp['strike'], tp['contract_type'], updates)
+        return jsonify({'ok': True, 'updated': tp['tp_level']})
+
+    # ── Close / stop ──────────────────────────────────────────────────────────
+    if looks_like_close:
+        cl = parse_close_message(text)
+        if not cl:
+            return jsonify({'ok': True, 'note': 'Close message received but could not be parsed'})
+        updates = {
+            'status':      'Closed',
+            'exit_reason': cl['reason'],
+            'exit_price':  cl['exit_price'],
+            'closed_at':   datetime.now(timezone.utc).isoformat(),
+        }
+        update_signal_status(cl['stock'], cl['strike'], cl['contract_type'], updates)
+        return jsonify({'ok': True, 'closed': cl['reason']})
 
 
 # ============================================
