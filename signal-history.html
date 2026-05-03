@@ -300,8 +300,25 @@
             border: 1px solid rgba(248,113,113,0.22);
         }
 
-        .hist-price { font-weight: 700; color: rgba(255,255,255,0.9); }
-        .hist-muted { color: rgba(255,255,255,0.35); }
+        /* Date cell */
+        .hist-date-cell { white-space: nowrap; }
+        .hist-date { display: block; font-size: 0.78rem; color: rgba(255,255,255,0.75); }
+        .hist-time { display: block; font-size: 0.65rem; color: rgba(255,255,255,0.35); margin-top: 0.1rem; }
+
+        /* Signal cell */
+        .hist-signal-top { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .hist-signal-type {
+            font-size: 0.6rem; font-weight: 600; letter-spacing: 0.04em;
+            color: rgba(255,255,255,0.45); text-transform: uppercase;
+        }
+        .hist-stat-chips {
+            margin-top: 0.3rem;
+            font-size: 0.62rem;
+            color: rgba(255,255,255,0.3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         /* Expandable rows */
         table.hist-table tbody tr.hist-data-row { cursor: pointer; transition: background 0.15s ease; }
@@ -472,22 +489,15 @@
                 <table class="hist-table" id="hist-table">
                     <thead>
                         <tr>
-                            <th data-col="timestamp">Date &amp; Time <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="stock">Ticker <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="timestamp">Date <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="stock">Signal <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="contractType">Direction <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="signalTitle">Type <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="status">Status <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="price">Entry <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="strike">Strike <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="premium">Premium <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="expiration">Expiry <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="vwap">VWAP <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="mfi">MFI <i class="fas fa-sort sort-icon"></i></th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody id="hist-tbody">
-                        <tr><td colspan="12" class="hist-state">
+                        <tr><td colspan="5" class="hist-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading signals…
                         </td></tr>
                     </tbody>
@@ -550,11 +560,13 @@
                 contractType: row.contract_type,
                 signalTitle:  row.signal_title || null,
                 status:       row.status || 'Open',
-                tp1At:        row.tp1_at || null,
-                tp2At:        row.tp2_at || null,
+                tp1At:        row.tp1_at    || null,
+                tp2At:        row.tp2_at    || null,
+                tp1Price:     row.tp1_price != null ? row.tp1_price : null,
+                tp2Price:     row.tp2_price != null ? row.tp2_price : null,
                 exitReason:   row.exit_reason || null,
-                exitPrice:    row.exit_price != null ? row.exit_price : null,
-                closedAt:     row.closed_at || null,
+                exitPrice:    row.exit_price  != null ? row.exit_price : null,
+                closedAt:     row.closed_at   || null,
                 price:        row.price,
                 premium:      row.premium,
                 strike:       row.strike,
@@ -614,7 +626,7 @@
             if (reset) {
                 _lastTsIso = null;
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="12" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+                    '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
             }
 
             const btn = document.getElementById('hist-load-btn');
@@ -676,7 +688,7 @@
             } catch (err) {
                 console.error('[BCS History]', err);
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="12" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
+                    '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
             }
         }
 
@@ -686,7 +698,7 @@
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="12" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 return;
             }
@@ -699,11 +711,12 @@
                 const dirLabel = isCall ? 'CALL' : 'PUT';
 
                 let dateStr = '—';
+                let timeStr = '';
                 if (s.timestamp) {
                     try {
                         const d = s.timestamp.toDate ? s.timestamp.toDate() : new Date(s.timestamp);
-                        dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
-                                  ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                        dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                        timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
                     } catch (_) {}
                 }
 
@@ -714,6 +727,32 @@
                         expStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
                     } catch (_) { expStr = s.expiration; }
                 }
+
+                /* Compact stats chips shown beneath the ticker badge */
+                const statChips = [
+                    s.price  != null ? 'Entry $' + parseFloat(s.price).toFixed(2)   : null,
+                    s.strike != null ? 'Strike $' + parseFloat(s.strike).toFixed(2) : null,
+                    s.expiration     ? 'Exp ' + expStr                               : null,
+                    s.vwap   != null ? 'VWAP $' + parseFloat(s.vwap).toFixed(2)    : null,
+                    s.mfi    != null ? 'MFI ' + parseFloat(s.mfi).toFixed(1)        : null,
+                ].filter(Boolean).join(' · ');
+
+                /* Status badge HTML */
+                const statusHtml = (function() {
+                    const st = s.status || 'Open';
+                    if (st === 'Open') return '<span class="hist-status-badge open">OPEN</span>';
+                    if (st === 'TP1')  return '<span class="hist-status-badge tp1">TP1 HIT</span>';
+                    if (st === 'TP2')  return '<span class="hist-status-badge tp2">TP2 HIT</span>';
+                    if (st === 'Closed') {
+                        const r = s.exitReason || '';
+                        const isLoss = r === 'Initial Stop Hit' || r === 'Next-Day Continuation Failed';
+                        const cls = isLoss ? 'closed-loss' : 'closed-win';
+                        const label = isLoss ? 'STOPPED' : 'CLOSED';
+                        const sub = r ? '<br><span class="hist-status-reason">' + r + '</span>' : '';
+                        return '<span class="hist-status-badge ' + cls + '">' + label + sub + '</span>';
+                    }
+                    return '<span class="hist-status-badge open">' + st + '</span>';
+                })();
 
                 const signalData = JSON.stringify({
                     stock:        s.stock,
@@ -729,31 +768,19 @@
                 const fullSignalData = JSON.stringify(s).replace(/'/g, '&#39;');
 
                 return `<tr class="hist-data-row" data-full-signal='${fullSignalData}'>
-                    <td class="hist-muted">${dateStr}</td>
-                    <td><span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span></td>
+                    <td class="hist-date-cell">
+                        <span class="hist-date">${dateStr}</span>
+                        ${timeStr ? '<span class="hist-time">' + timeStr + '</span>' : ''}
+                    </td>
+                    <td class="hist-signal-cell">
+                        <div class="hist-signal-top">
+                            <span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span>
+                            ${s.signalTitle ? '<span class="hist-signal-type">' + s.signalTitle + '</span>' : ''}
+                        </div>
+                        ${statChips ? '<div class="hist-stat-chips">' + statChips + '</div>' : ''}
+                    </td>
                     <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
-                    <td class="hist-muted">${s.signalTitle || '—'}</td>
-                    <td>${(function() {
-                        const st = s.status || 'Open';
-                        if (st === 'Open') return '<span class="hist-status-badge open">OPEN</span>';
-                        if (st === 'TP1')  return '<span class="hist-status-badge tp1">TP1 HIT</span>';
-                        if (st === 'TP2')  return '<span class="hist-status-badge tp2">TP2 HIT</span>';
-                        if (st === 'Closed') {
-                            const r = s.exitReason || '';
-                            const isLoss = r === 'Initial Stop Hit' || r === 'Next-Day Continuation Failed';
-                            const cls = isLoss ? 'closed-loss' : 'closed-win';
-                            const label = isLoss ? 'STOPPED' : 'CLOSED';
-                            const sub = r ? '<br><span class="hist-status-reason">' + r + '</span>' : '';
-                            return '<span class="hist-status-badge ' + cls + '">' + label + sub + '</span>';
-                        }
-                        return '<span class="hist-status-badge open">' + st + '</span>';
-                    })()}</td>
-                    <td class="hist-price">${s.price != null ? '$' + parseFloat(s.price).toFixed(2) : '—'}</td>
-                    <td>${s.strike != null ? '$' + parseFloat(s.strike).toFixed(2) : '—'}</td>
-                    <td>${s.premium != null ? '$' + parseFloat(s.premium).toFixed(2) : '—'}</td>
-                    <td class="hist-muted">${expStr}</td>
-                    <td>${s.vwap != null ? '$' + parseFloat(s.vwap).toFixed(2) : '—'}</td>
-                    <td>${s.mfi != null ? parseFloat(s.mfi).toFixed(1) : '—'}</td>
+                    <td>${statusHtml}</td>
                     <td><button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log Trade</button></td>
                 </tr>`;
             }).join('');
@@ -836,7 +863,7 @@
 
                 const expRow = document.createElement('tr');
                 expRow.className = 'hist-expansion-row';
-                expRow.innerHTML = '<td colspan="12">' + html + '</td>';
+                expRow.innerHTML = '<td colspan="5">' + html + '</td>';
                 tr.classList.add('expanded');
                 tr.parentNode.insertBefore(expRow, tr.nextSibling);
             });

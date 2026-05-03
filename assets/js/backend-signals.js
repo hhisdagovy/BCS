@@ -24,9 +24,10 @@
     var _channelEnabled  = null;
 
     /* ── Carousel state ── */
-    var _carouselIndex   = 0;
-    var _carouselSignals = [];     // current filtered set rendered in carousel
-    var _autoplayTimer   = null;   // auto-rotate interval
+    var _carouselIndex        = 0;
+    var _carouselSignals      = [];     // current filtered set rendered in carousel
+    var _autoplayTimer        = null;   // auto-rotate interval
+    var _carouselClickWired   = false;  // ensure click handler is attached only once
 
     /* ── Helpers ── */
     function timeAgo(ts) {
@@ -171,25 +172,6 @@
             });
         }
 
-        /* Card click: peeking cards advance the carousel; active card toggles detail panel */
-        container.addEventListener('click', function (e) {
-            var card = e.target.closest('.sig-card');
-            if (!card) return;
-            var total = _carouselSignals.length;
-            if (!total) return;
-            if (card.classList.contains('next')) {
-                _updateCarousel((_carouselIndex + 1) % total);
-                return;
-            }
-            if (card.classList.contains('prev')) {
-                _updateCarousel((_carouselIndex - 1 + total) % total);
-                return;
-            }
-            if (card.classList.contains('active')) {
-                _toggleDetailPanel(card);
-            }
-        });
-
         /* Hide footer when empty */
         var footer = document.querySelector('.sig-carousel-footer');
         if (footer) footer.style.display = n > 0 ? '' : 'none';
@@ -266,6 +248,30 @@
         }
     }
 
+    function _wireCarouselClick() {
+        if (_carouselClickWired) return;
+        var container = document.getElementById('latest-signals-list');
+        if (!container) return;
+        _carouselClickWired = true;
+        container.addEventListener('click', function (e) {
+            var card = e.target.closest('.sig-card');
+            if (!card) return;
+            var total = _carouselSignals.length;
+            if (!total) return;
+            if (card.classList.contains('next')) {
+                _updateCarousel((_carouselIndex + 1) % total);
+                return;
+            }
+            if (card.classList.contains('prev')) {
+                _updateCarousel((_carouselIndex - 1 + total) % total);
+                return;
+            }
+            if (card.classList.contains('active')) {
+                _toggleDetailPanel(card);
+            }
+        });
+    }
+
     function _wireDetailPanel() {
         var btn = document.getElementById('sig-detail-close');
         if (btn && btn.dataset.wired !== '1') {
@@ -282,6 +288,7 @@
         _carouselSignals = signals;
         _carouselIndex   = 0;
         _renderCarousel();
+        _wireCarouselClick();
         _wireDetailPanel();
     }
 
@@ -433,9 +440,18 @@
             ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
         }
         return {
-            id: id || row.id,
-            stock: stockUpper(row.stock),
-            price: row.price,
+            id:           id || row.id,
+            stock:        stockUpper(row.stock),
+            price:        row.price,
+            status:       row.status || 'Open',
+            signal_title: row.signal_title || null,
+            tp1_at:       row.tp1_at  || null,
+            tp2_at:       row.tp2_at  || null,
+            tp1_price:    row.tp1_price != null ? row.tp1_price : null,
+            tp2_price:    row.tp2_price != null ? row.tp2_price : null,
+            exit_reason:  row.exit_reason || null,
+            exit_price:   row.exit_price  != null ? row.exit_price : null,
+            closed_at:    row.closed_at   || null,
             vwap: row.vwap,
             mfi: row.mfi,
             timestamp: ts,
