@@ -81,7 +81,7 @@
             ? '<span class="sig-tp-badge">' + status + ' ✓</span>'
             : (status === 'Closed' ? '<span class="sig-tp-badge closed">CLOSED</span>' : '');
 
-        return '<div class="sig-card" style="--sig-top:' + style.top + ';">' +
+        return '<div class="sig-card" data-signal-id="' + (s.id != null ? String(s.id) : '') + '" style="--sig-top:' + style.top + ';">' +
 
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
