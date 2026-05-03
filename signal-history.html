@@ -497,6 +497,7 @@
     </div><!-- /main-content -->
 
     <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/signal-detail.js"></script>
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
         import {
@@ -717,7 +718,10 @@
                     timestamp:    s.timestamp ? (s.timestamp.seconds ? { seconds: s.timestamp.seconds } : s.timestamp) : null
                 }).replace(/'/g, '&#39;');
 
-                return `<tr>
+                /* Full signal payload (used by inline expansion). */
+                const fullSignalData = JSON.stringify(s).replace(/'/g, '&#39;');
+
+                return `<tr class="hist-data-row" data-full-signal='${fullSignalData}'>
                     <td class="hist-muted">${dateStr}</td>
                     <td><span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span></td>
                     <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
@@ -743,7 +747,7 @@
                     <td class="hist-muted">${expStr}</td>
                     <td>${s.vwap != null ? '$' + parseFloat(s.vwap).toFixed(2) : '—'}</td>
                     <td>${s.mfi != null ? parseFloat(s.mfi).toFixed(1) : '—'}</td>
-                    <td><button class="hist-log-btn" onclick='logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log Trade</button></td>
+                    <td><button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log Trade</button></td>
                 </tr>`;
             }).join('');
 
@@ -797,6 +801,40 @@
         };
 
         /* ── Filter pill event wiring ── */
+        /* ── Inline row expansion (delegated, attached once) ── */
+        function wireRowExpansion() {
+            const tbody = document.getElementById('hist-tbody');
+            if (!tbody || tbody.dataset.expansionWired === '1') return;
+            tbody.dataset.expansionWired = '1';
+            tbody.addEventListener('click', e => {
+                const tr = e.target.closest('tr.hist-data-row');
+                if (!tr) return;
+                if (e.target.closest('.hist-log-btn')) return;
+
+                const next = tr.nextElementSibling;
+                if (next && next.classList.contains('hist-expansion-row')) {
+                    next.remove();
+                    tr.classList.remove('expanded');
+                    return;
+                }
+                /* Close any other open expansion */
+                tbody.querySelectorAll('tr.hist-expansion-row').forEach(r => r.remove());
+                tbody.querySelectorAll('tr.hist-data-row.expanded').forEach(r => r.classList.remove('expanded'));
+
+                let signal = {};
+                try { signal = JSON.parse(tr.dataset.fullSignal || '{}'); } catch (_) {}
+                const html = (typeof window.buildSignalDetailHtml === 'function')
+                    ? window.buildSignalDetailHtml(signal)
+                    : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
+
+                const expRow = document.createElement('tr');
+                expRow.className = 'hist-expansion-row';
+                expRow.innerHTML = '<td colspan="12">' + html + '</td>';
+                tr.classList.add('expanded');
+                tr.parentNode.insertBefore(expRow, tr.nextSibling);
+            });
+        }
+
         function wireFilters() {
             /* Ticker pills */
             document.getElementById('hist-ticker-group').addEventListener('click', e => {
@@ -903,6 +941,7 @@
                     const badgeEl = document.getElementById('hist-plan-badge');
                     if (badgeEl) badgeEl.textContent = 'Demo';
                     wireFilters();
+                    wireRowExpansion();
                     fetchPage(true);
                     window.BCS_DEMO.injectBanner();
                     return;
@@ -915,6 +954,7 @@
                     _userPlan = 'bundle';
                     if (badgeEl) badgeEl.textContent = 'Staff';
                     wireFilters();
+                    wireRowExpansion();
                     fetchPage(true);
                     return;
                 }
@@ -959,6 +999,7 @@
                 }
 
                 wireFilters();
+                wireRowExpansion();
                 fetchPage(true);
             } catch (e) {
                 console.error('[BCS History] init error', e);

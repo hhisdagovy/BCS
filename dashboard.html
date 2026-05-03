@@ -1883,6 +1883,12 @@
             <div class="sig-carousel-footer">
                 <div class="sig-carousel-dots" id="sig-carousel-dots"></div>
             </div>
+            <div id="sig-detail-panel" class="sig-detail-panel" hidden>
+                <button type="button" class="sig-detail-close" id="sig-detail-close" aria-label="Close detail panel">
+                    <i class="fas fa-xmark"></i>
+                </button>
+                <div id="sig-detail-content"></div>
+            </div>
         </section>
 
         <!-- Bento Grid -->
@@ -2192,6 +2198,7 @@
     <script src="assets/js/fear-greed.js" defer></script>
     <script type="module" src="assets/js/bls-data.js"></script>
     <!-- Backend signals -->
+    <script src="assets/js/signal-detail.js" defer></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
     <script src="assets/js/demo-data.js"></script>
