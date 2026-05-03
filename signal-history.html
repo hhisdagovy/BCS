@@ -442,6 +442,7 @@
                             <th data-col="timestamp">Date &amp; Time <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="stock">Ticker <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="contractType">Direction <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="signalTitle">Type <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="price">Entry <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="strike">Strike <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="premium">Premium <i class="fas fa-sort sort-icon"></i></th>
@@ -452,7 +453,7 @@
                         </tr>
                     </thead>
                     <tbody id="hist-tbody">
-                        <tr><td colspan="10" class="hist-state">
+                        <tr><td colspan="11" class="hist-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading signals…
                         </td></tr>
                     </tbody>
@@ -511,6 +512,7 @@
                 id: row.id,
                 stock: row.stock,
                 contractType: row.contract_type,
+                signalTitle: row.signal_title || null,
                 price: row.price,
                 premium: row.premium,
                 strike: row.strike,
@@ -566,7 +568,7 @@
             if (reset) {
                 _lastTsIso = null;
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="10" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+                    '<tr><td colspan="11" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
             }
 
             const btn = document.getElementById('hist-load-btn');
@@ -625,7 +627,7 @@
             } catch (err) {
                 console.error('[BCS History]', err);
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="10" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
+                    '<tr><td colspan="11" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
             }
         }
 
@@ -635,7 +637,7 @@
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="11" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 return;
             }
@@ -678,6 +680,7 @@
                     <td class="hist-muted">${dateStr}</td>
                     <td><span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span></td>
                     <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
+                    <td class="hist-muted">${s.signalTitle || '—'}</td>
                     <td class="hist-price">${s.price != null ? '$' + parseFloat(s.price).toFixed(2) : '—'}</td>
                     <td>${s.strike != null ? '$' + parseFloat(s.strike).toFixed(2) : '—'}</td>
                     <td>${s.premium != null ? '$' + parseFloat(s.premium).toFixed(2) : '—'}</td>

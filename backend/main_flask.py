@@ -82,13 +82,22 @@ def init_db():
     ''')
     
     conn.commit()
+
+    # Add signal_title column to existing tables that pre-date this column.
+    try:
+        c.execute("ALTER TABLE signals ADD COLUMN signal_title TEXT")
+        conn.commit()
+    except Exception:
+        pass
+
     conn.close()
 
 init_db()
 
 
 def _mirror_signal_to_supabase(sqlite_id, stock, price, vwap, mfi, contract_type,
-                               strike_price, premium, expiration, volume):
+                               strike_price, premium, expiration, volume,
+                               signal_title=None):
     """Insert into public.bcs_signals (service role bypasses RLS)."""
     if not _supabase:
         return
@@ -105,13 +114,15 @@ def _mirror_signal_to_supabase(sqlite_id, stock, price, vwap, mfi, contract_type
             'volume': int(volume or 0),
             'timestamp': datetime.now(timezone.utc).isoformat(),
             'external_id': f'railway-sqlite:{sqlite_id}',
+            'signal_title': signal_title,
         }
         _supabase.table('bcs_signals').insert(payload).execute()
     except Exception as _e:
         print(f'[BCS] Supabase mirror failed (non-fatal): {_e}')
 
 
-def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume=0):
+def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration,
+                  volume=0, signal_title=None):
     """
     Write one signal to SQLite (always) and mirror to Supabase bcs_signals when configured.
     Returns the new SQLite row id.
@@ -120,9 +131,9 @@ def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium,
     c = conn.cursor()
     c.execute(
         '''INSERT INTO signals
-           (stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-        (stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume)
+           (stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume, signal_title)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+        (stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume, signal_title)
     )
     conn.commit()
     signal_id = c.lastrowid
@@ -131,6 +142,7 @@ def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium,
     _mirror_signal_to_supabase(
         signal_id, stock, price, vwap, mfi, contract_type,
         strike_price, premium, expiration, volume,
+        signal_title=signal_title,
     )
 
     return signal_id
@@ -203,6 +215,7 @@ def _signals_json_from_supabase_rows(rows):
             'price': row.get('price'),
             'vwap': row.get('vwap'),
             'mfi': row.get('mfi'),
+            'signal_title': row.get('signal_title'),
             'contract': {
                 'type': row.get('contract_type'),
                 'strike': row.get('strike'),
@@ -238,7 +251,7 @@ def get_latest_signals():
     c.execute('''
         SELECT id, stock, price, vwap, mfi,
                contract_type, strike_price, premium, expiration, volume,
-               timestamp
+               timestamp, signal_title
         FROM signals
         ORDER BY timestamp DESC
         LIMIT ?
@@ -252,6 +265,7 @@ def get_latest_signals():
             'price': row[2],
             'vwap': row[3],
             'mfi': row[4],
+            'signal_title': row[11],
             'contract': {
                 'type': row[5],
                 'strike': row[6],
@@ -347,6 +361,19 @@ def parse_signal_message(text):
             title_line,
             re.IGNORECASE,
         )
+        # Extract the strategy label between direction keyword and "Signal"
+        # e.g. "Call Reversal Confirmed Signal" → "Call Reversal Confirmed"
+        #      "Put Momentum Signal"            → "Put Momentum"
+        title_type_match = re.search(
+            r'(?:Call|Put|Buy|Sell)\s+(.+?)\s+Signal\b',
+            title_line,
+            re.IGNORECASE,
+        )
+        signal_title_val = None
+        if stock_match and title_type_match:
+            direction = stock_match.group(2).capitalize()
+            strategy  = title_type_match.group(1).strip().title()
+            signal_title_val = f'{direction} {strategy}'
         price   = re.search(r'Price:\s*\$?([\d.]+)', text)
         vwap    = re.search(r'VWAP:\s*\$?([\d.]+)', text)
         mfi     = re.search(r'MFI:\s*([\d.]+)', text)
@@ -375,6 +402,7 @@ def parse_signal_message(text):
             'premium':       float(premium.group(1)),
             'expiration':    exp.group(1),
             'volume':        int(volume.group(1)) if volume else 0,
+            'signal_title':  signal_title_val,
         }
     except Exception:
         return None
@@ -417,6 +445,7 @@ def telegram_webhook():
             premium=signal['premium'],
             expiration=signal['expiration'],
             volume=signal['volume'],
+            signal_title=signal.get('signal_title'),
         )
         return jsonify({'ok': True, 'signal_id': signal_id})
     except Exception as e:
