@@ -116,7 +116,7 @@ def _mirror_signal_to_supabase(sqlite_id, stock, price, vwap, mfi, contract_type
             'external_id': f'railway-sqlite:{sqlite_id}',
             'signal_title': signal_title,
         }
-        _supabase.table('bcs_signals').insert(payload).execute()
+        _supabase.table('bcs_signals').upsert(payload, on_conflict='external_id').execute()
     except Exception as _e:
         print(f'[BCS] Supabase mirror failed (non-fatal): {_e}')
 
