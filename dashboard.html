@@ -1506,6 +1506,33 @@
             border-color: rgba(74,222,128,0.25);
         }
 
+        /* Clickable card styling */
+        .sig-card { cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease; }
+        .sig-card.active { border-color: rgba(201,176,55,0.5) !important; }
+
+        /* Detail panel below the carousel */
+        .sig-detail-panel {
+            position: relative;
+            margin-top: 1rem;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.07);
+            animation: sig-detail-fade 0.18s ease;
+        }
+        .sig-detail-panel[hidden] { display: none; }
+        @keyframes sig-detail-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .sig-detail-close {
+            position: absolute; top: 0.6rem; right: 0.7rem; z-index: 2;
+            width: 1.7rem; height: 1.7rem; border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.55);
+            cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.78rem;
+        }
+        .sig-detail-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
         .sig-time {
             font-size: 0.65rem;
             color: rgba(255,255,255,0.28);
@@ -1883,6 +1910,12 @@
             <div class="sig-carousel-footer">
                 <div class="sig-carousel-dots" id="sig-carousel-dots"></div>
             </div>
+            <div id="sig-detail-panel" class="sig-detail-panel" hidden>
+                <button type="button" class="sig-detail-close" id="sig-detail-close" aria-label="Close detail panel">
+                    <i class="fas fa-xmark"></i>
+                </button>
+                <div id="sig-detail-content"></div>
+            </div>
         </section>
 
         <!-- Bento Grid -->
@@ -2192,6 +2225,7 @@
     <script src="assets/js/fear-greed.js" defer></script>
     <script type="module" src="assets/js/bls-data.js"></script>
     <!-- Backend signals -->
+    <script src="assets/js/signal-detail.js" defer></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
     <script src="assets/js/demo-data.js"></script>

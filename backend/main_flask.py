@@ -95,6 +95,8 @@ def init_db():
         "status TEXT DEFAULT 'Open'",
         "tp1_at DATETIME",
         "tp2_at DATETIME",
+        "tp1_price REAL",
+        "tp2_price REAL",
         "exit_reason TEXT",
         "exit_price REAL",
         "closed_at DATETIME",
@@ -340,6 +342,8 @@ def _signals_json_from_supabase_rows(rows):
             'status':       row.get('status') or 'Open',
             'tp1_at':       str(row['tp1_at']) if row.get('tp1_at') else None,
             'tp2_at':       str(row['tp2_at']) if row.get('tp2_at') else None,
+            'tp1_price':    row.get('tp1_price'),
+            'tp2_price':    row.get('tp2_price'),
             'exit_reason':  row.get('exit_reason'),
             'exit_price':   row.get('exit_price'),
             'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,
@@ -379,7 +383,8 @@ def get_latest_signals():
         SELECT id, stock, price, vwap, mfi,
                contract_type, strike_price, premium, expiration, volume,
                timestamp, signal_title,
-               status, tp1_at, tp2_at, exit_reason, exit_price, closed_at
+               status, tp1_at, tp2_at, exit_reason, exit_price, closed_at,
+               tp1_price, tp2_price
         FROM signals
         ORDER BY timestamp DESC
         LIMIT ?
@@ -400,6 +405,8 @@ def get_latest_signals():
             'exit_reason':  row[15],
             'exit_price':   row[16],
             'closed_at':    row[17],
+            'tp1_price':    row[18],
+            'tp2_price':    row[19],
             'contract': {
                 'type': row[5],
                 'strike': row[6],
@@ -601,7 +608,12 @@ def telegram_webhook():
         if not tp:
             return jsonify({'ok': True, 'note': 'TP message received but could not be parsed'})
         now = datetime.now(timezone.utc).isoformat()
-        updates = {'status': tp['tp_level'], f"{tp['tp_level'].lower()}_at": now}
+        level = tp['tp_level'].lower()
+        updates = {
+            'status':            tp['tp_level'],
+            f'{level}_at':       now,
+            f'{level}_price':    tp['current_price'],
+        }
         update_signal_status(tp['stock'], tp['strike'], tp['contract_type'], updates)
         return jsonify({'ok': True, 'updated': tp['tp_level']})
 

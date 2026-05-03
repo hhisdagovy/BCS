@@ -80,7 +80,7 @@
             ? '<span class="sig-tp-badge">' + status + ' ✓</span>'
             : (status === 'Closed' ? '<span class="sig-tp-badge closed">CLOSED</span>' : '');
 
-        return '<div class="sig-card" style="--sig-top:' + style.top + ';">' +
+        return '<div class="sig-card" data-signal-id="' + (s.id != null ? String(s.id) : '') + '" style="--sig-top:' + style.top + ';">' +
 
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
@@ -171,7 +171,7 @@
             });
         }
 
-        /* Click on peeking prev/next cards to advance */
+        /* Card click: peeking cards advance the carousel; active card toggles detail panel */
         container.addEventListener('click', function (e) {
             var card = e.target.closest('.sig-card');
             if (!card) return;
@@ -179,8 +179,14 @@
             if (!total) return;
             if (card.classList.contains('next')) {
                 _updateCarousel((_carouselIndex + 1) % total);
-            } else if (card.classList.contains('prev')) {
+                return;
+            }
+            if (card.classList.contains('prev')) {
                 _updateCarousel((_carouselIndex - 1 + total) % total);
+                return;
+            }
+            if (card.classList.contains('active')) {
+                _toggleDetailPanel(card);
             }
         });
 
@@ -197,12 +203,78 @@
             if (active) container.style.height = active.offsetHeight + 'px';
         });
 
-        /* Auto-rotate every 3 seconds, matching homepage carousel */
+        /* Auto-rotate every 3 seconds, matching homepage carousel.  Pauses while
+           the detail panel is open so the user can read it without the cards
+           rotating out from underneath. */
         if (_autoplayTimer) clearInterval(_autoplayTimer);
         _autoplayTimer = setInterval(function () {
             if (!_carouselSignals.length) return;
+            var panel = document.getElementById('sig-detail-panel');
+            if (panel && !panel.hidden) return;
             _updateCarousel((_carouselIndex + 1) % _carouselSignals.length);
         }, 3000);
+    }
+
+    /* ── Detail panel below the carousel ── */
+    function _findSignalById(id) {
+        if (id == null || id === '') return null;
+        for (var i = 0; i < _allSignals.length; i++) {
+            if (String(_allSignals[i].id) === String(id)) return _allSignals[i];
+        }
+        return null;
+    }
+
+    function _closeDetailPanel() {
+        var panel   = document.getElementById('sig-detail-panel');
+        var content = document.getElementById('sig-detail-content');
+        if (!panel || !content) return;
+        panel.hidden = true;
+        panel.dataset.openId = '';
+        content.innerHTML = '';
+        document.querySelectorAll('.sig-card.detail-open').forEach(function (c) {
+            c.classList.remove('detail-open');
+        });
+    }
+
+    function _toggleDetailPanel(card) {
+        var panel   = document.getElementById('sig-detail-panel');
+        var content = document.getElementById('sig-detail-content');
+        if (!panel || !content) return;
+        if (typeof window.buildSignalDetailHtml !== 'function') return;
+
+        var id = card.dataset.signalId;
+        if (panel.dataset.openId && panel.dataset.openId === String(id)) {
+            _closeDetailPanel();
+            return;
+        }
+
+        var signal = _findSignalById(id);
+        if (!signal) return;
+
+        content.innerHTML = window.buildSignalDetailHtml(signal);
+        panel.hidden = false;
+        panel.dataset.openId = String(id);
+
+        document.querySelectorAll('.sig-card.detail-open').forEach(function (c) {
+            c.classList.remove('detail-open');
+        });
+        card.classList.add('detail-open');
+
+        /* Smoothly scroll the panel into view if needed */
+        if (typeof panel.scrollIntoView === 'function') {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    function _wireDetailPanel() {
+        var btn = document.getElementById('sig-detail-close');
+        if (btn && btn.dataset.wired !== '1') {
+            btn.dataset.wired = '1';
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                _closeDetailPanel();
+            });
+        }
     }
 
     /* ── Carousel: store filtered set and re-render from index 0 ── */
@@ -210,6 +282,7 @@
         _carouselSignals = signals;
         _carouselIndex   = 0;
         _renderCarousel();
+        _wireDetailPanel();
     }
 
     /* ── Render (applies active filter on top of _allSignals) ── */
