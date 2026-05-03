@@ -564,9 +564,11 @@ def telegram_webhook():
     if not text:
         return jsonify({'ok': True})
 
-    looks_like_signal = 'Signal' in text
-    looks_like_tp     = 'has reached TP' in text and 'LEVEL' in text
-    looks_like_close  = 'closed' in text and 'Reason:' in text
+    looks_like_tp    = 'has reached TP' in text and 'LEVEL' in text
+    looks_like_close = 'closed' in text and 'Reason:' in text
+    # Check signal last — "Blue Chip Signals" footer makes 'Signal' appear in
+    # TP and close messages too, so the more-specific checks must win.
+    looks_like_signal = not looks_like_tp and not looks_like_close and 'Signal' in text
 
     if not (looks_like_signal or looks_like_tp or looks_like_close):
         return jsonify({'ok': True})
