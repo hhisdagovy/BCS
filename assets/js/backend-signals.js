@@ -71,12 +71,17 @@
         const mfi      = s.mfi    != null ? parseFloat(s.mfi).toFixed(1)           : '-';
         const expFmt   = formatExp(s.contract.expiration);
 
+        const signalTypeLabel = s.signal_title
+            ? '<span class="sig-signal-type">' + s.signal_title + '</span>'
+            : '';
+
         return '<div class="sig-card" style="--sig-top:' + style.top + ';">' +
 
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
                     '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + s.stock + '</span>' +
                     '<span class="sig-contract-type ' + dirClass + '"><i class="fas ' + dirIcon + '"></i> ' + dirLabel + '</span>' +
+                    signalTypeLabel +
                 '</div>' +
                 '<span class="sig-time">' + timeAgo(s.timestamp) + '</span>' +
             '</div>' +
