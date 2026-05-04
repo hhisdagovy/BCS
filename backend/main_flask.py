@@ -10,6 +10,7 @@ import sqlite3
 import json
 import re
 import os
+import uuid
 from functools import wraps
 
 UUID_RE = re.compile(
@@ -110,7 +111,7 @@ def init_db():
 init_db()
 
 
-def _mirror_signal_to_supabase(sqlite_id, stock, price, vwap, mfi, contract_type,
+def _mirror_signal_to_supabase(signal_uuid, stock, price, vwap, mfi, contract_type,
                                strike_price, premium, expiration, volume,
                                signal_title=None):
     """Insert into public.bcs_signals (service role bypasses RLS)."""
@@ -128,10 +129,8 @@ def _mirror_signal_to_supabase(sqlite_id, stock, price, vwap, mfi, contract_type
             'mfi': float(mfi) if mfi is not None else None,
             'volume': int(volume or 0),
             'timestamp': datetime.now(timezone.utc).isoformat(),
-            'external_id': f'railway-sqlite:{sqlite_id}',
+            'external_id': signal_uuid,
             'signal_title': signal_title,
-            # Always reset lifecycle fields so a recycled external_id
-            # (Railway restarts SQLite from 1) doesn't inherit stale status.
             'status': 'Open',
             'tp1_at': None, 'tp1_price': None,
             'tp2_at': None, 'tp2_price': None,
@@ -148,6 +147,8 @@ def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium,
     Write one signal to SQLite (always) and mirror to Supabase bcs_signals when configured.
     Returns the new SQLite row id.
     """
+    signal_uuid = str(uuid.uuid4())  # stable per-signal ID; survives Railway SQLite resets
+
     conn = sqlite3.connect('signals.db')
     c = conn.cursor()
     c.execute(
@@ -161,7 +162,7 @@ def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium,
     conn.close()
 
     _mirror_signal_to_supabase(
-        signal_id, stock, price, vwap, mfi, contract_type,
+        signal_uuid, stock, price, vwap, mfi, contract_type,
         strike_price, premium, expiration, volume,
         signal_title=signal_title,
     )
