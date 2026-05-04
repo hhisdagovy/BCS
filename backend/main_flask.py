@@ -130,6 +130,12 @@ def _mirror_signal_to_supabase(sqlite_id, stock, price, vwap, mfi, contract_type
             'timestamp': datetime.now(timezone.utc).isoformat(),
             'external_id': f'railway-sqlite:{sqlite_id}',
             'signal_title': signal_title,
+            # Always reset lifecycle fields so a recycled external_id
+            # (Railway restarts SQLite from 1) doesn't inherit stale status.
+            'status': 'Open',
+            'tp1_at': None, 'tp1_price': None,
+            'tp2_at': None, 'tp2_price': None,
+            'exit_reason': None, 'exit_price': None, 'closed_at': None,
         }
         _supabase.table('bcs_signals').upsert(payload, on_conflict='external_id').execute()
     except Exception as _e:
