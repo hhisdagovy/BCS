@@ -1,10 +1,13 @@
 // market-pulse.js — SPY trend score widget for dashboard Market Pulse card
-import { POLYGON_API_KEY } from './config.js';
-
+// Uses Yahoo Finance (free, no API key required)
 (function () {
     'use strict';
+
     var SYMBOL  = 'SPY';
     var REFRESH = 300000; // 5 min
+    // 200 days of daily closes covers SMA20, SMA50, and SMA200
+    var YF_URL  = 'https://query1.finance.yahoo.com/v8/finance/chart/'
+                + SYMBOL + '?interval=1d&range=200d&includePrePost=false';
 
     function scoreLabel(s) {
         if (s >= 70) return { label: 'Strong Bullish', color: '#4ade80' };
@@ -22,24 +25,17 @@ import { POLYGON_API_KEY } from './config.js';
     }
 
     function applyScore(score, price, ma20, ma50, ma200) {
-        var meta = scoreLabel(score);
-
+        var meta    = scoreLabel(score);
         var numEl   = document.getElementById('pulse-score');
         var labelEl = document.getElementById('pulse-label');
         var barEl   = document.getElementById('pulse-bar');
         var chipsEl = document.getElementById('pulse-chips');
         var dotEl   = document.querySelector('#market-pulse-card .pulse-live-dot');
 
-        if (numEl) {
-            numEl.textContent  = score;
-            numEl.style.color  = meta.color;
-        }
+        if (numEl)   { numEl.textContent = score; numEl.style.color = meta.color; }
         if (labelEl) labelEl.textContent = meta.label;
-        if (barEl) {
-            barEl.style.width      = score + '%';
-            barEl.style.background = meta.color;
-        }
-        if (dotEl) dotEl.classList.add('live');
+        if (barEl)   { barEl.style.width = score + '%'; barEl.style.background = meta.color; }
+        if (dotEl)   dotEl.classList.add('live');
 
         if (chipsEl) {
             var maList = [
@@ -48,15 +44,10 @@ import { POLYGON_API_KEY } from './config.js';
                 { id: 'SMA200', val: ma200 }
             ];
             chipsEl.innerHTML = maList.map(function (m) {
-                if (m.val == null) {
-                    return '<span class="pulse-chip">' + m.id + ' —</span>';
-                }
+                if (m.val == null) return '<span class="pulse-chip">' + m.id + ' —</span>';
                 var above = price > m.val;
-                var cls   = above ? 'above' : 'below';
-                var icon  = above ? '✓' : '✗';
-                return '<span class="pulse-chip ' + cls + '">'
-                     + m.id + ' ' + icon
-                     + '</span>';
+                return '<span class="pulse-chip ' + (above ? 'above' : 'below') + '">'
+                     + m.id + ' ' + (above ? '✓' : '✗') + '</span>';
             }).join('');
         }
     }
@@ -70,26 +61,24 @@ import { POLYGON_API_KEY } from './config.js';
 
     async function fetchPulse() {
         try {
-            var toDate   = new Date().toISOString().split('T')[0];
-            var fromDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            var res  = await fetch(YF_URL);
+            if (!res.ok) throw new Error('fetch ' + res.status);
+            var json = await res.json();
 
-            var [snapRes, aggRes] = await Promise.all([
-                fetch('https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/' + SYMBOL + '?apiKey=' + POLYGON_API_KEY),
-                fetch('https://api.polygon.io/v2/aggs/ticker/' + SYMBOL + '/range/1/day/' + fromDate + '/' + toDate + '?adjusted=true&sort=asc&limit=300&apiKey=' + POLYGON_API_KEY)
-            ]);
+            var result = json.chart && json.chart.result && json.chart.result[0];
+            if (!result) throw new Error('no result');
 
-            var snapJson = await snapRes.json();
-            var aggJson  = await aggRes.json();
+            var meta   = result.meta || {};
+            var closes = (result.indicators.quote[0].close || []).filter(function (c) { return c != null; });
+            if (!closes.length) throw new Error('no closes');
 
-            var price = snapJson.ticker?.lastTrade?.p || snapJson.ticker?.day?.c;
-            if (!price) throw new Error('no price');
+            // Use regular market price if available, otherwise last close
+            var price = meta.regularMarketPrice || closes[closes.length - 1];
 
-            var prices = (aggJson.results || []).map(function (b) { return b.c; });
-            var ma20  = calcMA(prices, 20);
-            var ma50  = calcMA(prices, 50);
-            var ma200 = calcMA(prices, 200);
+            var ma20  = calcMA(closes, 20);
+            var ma50  = calcMA(closes, 50);
+            var ma200 = calcMA(closes, 200);
 
-            // Score: start 50, ±15 for SMA20/50, ±20 for SMA200
             var score = 50;
             if (ma20  != null) score += price > ma20  ?  15 : -15;
             if (ma50  != null) score += price > ma50  ?  15 : -15;
@@ -97,11 +86,19 @@ import { POLYGON_API_KEY } from './config.js';
             score = Math.max(0, Math.min(100, Math.round(score)));
 
             applyScore(score, price, ma20, ma50, ma200);
+
+            var noteEl = document.getElementById('pulse-note');
+            if (noteEl) noteEl.innerHTML = '<i class="fas fa-circle-info"></i>'
+                + ' Based on SPY price vs moving averages · Yahoo Finance · refreshes every 5 min';
         } catch (_) {
             applyError();
         }
     }
 
-    fetchPulse();
-    setInterval(fetchPulse, REFRESH);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { fetchPulse(); setInterval(fetchPulse, REFRESH); });
+    } else {
+        fetchPulse();
+        setInterval(fetchPulse, REFRESH);
+    }
 })();
