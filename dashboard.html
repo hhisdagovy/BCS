@@ -1409,26 +1409,28 @@
             visibility: hidden;
             z-index: 1;
             pointer-events: none;
-            will-change: transform, opacity;
-            transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-                        visibility 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-                        transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-                        border-color 0.25s;
+            /* No transition by default — non-active cards snap to hidden immediately */
+            transition: none;
         }
 
+        /* Only the active (incoming) card gets animated in */
         .sig-card.active {
             transform: translateY(0) scale(1);
             opacity: 1;
             visibility: visible;
             z-index: 3;
             pointer-events: auto;
+            transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.25s;
         }
 
+        /* Outgoing / waiting cards: no transition — disappear instantly on class change */
         .sig-card.next {
             transform: translateY(30px) scale(0.97);
             opacity: 0;
             visibility: hidden;
-            z-index: 2;
+            z-index: 1;
             pointer-events: none;
         }
 
@@ -1436,7 +1438,7 @@
             transform: translateY(-30px) scale(0.97);
             opacity: 0;
             visibility: hidden;
-            z-index: 2;
+            z-index: 1;
             pointer-events: none;
         }
 
@@ -2999,6 +3001,7 @@
                 const ticker = button.dataset.ticker || '';
                 const channel = channelMap.get(ticker);
 
+                button.classList.remove('tg-btn-loading');
                 if (channel && channel.inviteUrl) {
                     button.disabled = false;
                     button.classList.remove('row-locked');

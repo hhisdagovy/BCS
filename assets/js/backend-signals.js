@@ -448,11 +448,11 @@
         if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
         if (footer) footer.style.display = 'none';
 
-        /* Group signals by ticker */
+        /* Group signals by stock (field name is s.stock, not s.ticker) */
         var groups = {};
         TICKERS.forEach(function (t) { groups[t] = []; });
         signals.forEach(function (s) {
-            var t = (s.ticker || '').toUpperCase();
+            var t = (s.stock || '').toUpperCase();
             if (groups[t]) groups[t].push(s);
         });
 
