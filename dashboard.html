@@ -2040,17 +2040,19 @@
             height: auto !important;
         }
         .sig-deck-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-            gap: 0.75rem;
-            padding: 0.5rem 0 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            padding: 0.75rem 0 1rem;
         }
         .sig-deck-card {
+            flex: 1 1 0;
+            min-width: 130px;
             border-radius: 14px;
             background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.06);
             border-left-width: 3px;
-            padding: 1rem 1.1rem;
+            padding: 1.25rem 1.4rem;
             cursor: pointer;
             user-select: none;
             transition: transform 0.2s, background 0.2s, border-color 0.2s;
@@ -2183,7 +2185,7 @@
         }
         .sig-fan-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 0.85rem;
         }
         .sig-fan-back-btn {
