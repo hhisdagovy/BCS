@@ -1,23 +1,18 @@
-// market-pulse.js — SPY trend score widget for dashboard Market Pulse card
-// Uses Yahoo Finance (free, no API key required)
+// market-pulse.js — SPY trend score via Twelve Data (free tier, 800 req/day)
+import { TWELVE_DATA_API } from './config.js';
+
 (function () {
     'use strict';
 
     var SYMBOL  = 'SPY';
     var REFRESH = 300000; // 5 min
-    // 200 days of daily closes covers SMA20, SMA50, and SMA200
-    var YF_URL  = 'https://query1.finance.yahoo.com/v8/finance/chart/'
-                + SYMBOL + '?interval=1d&range=200d&includePrePost=false';
-
-    function agoDate(days) {
-        var d = new Date(Date.now() - days * 86400000);
-        return d.toISOString().slice(0, 10);
-    }
 
     function buildUrl() {
-        return 'https://api.polygon.io/v2/aggs/ticker/' + SYMBOL
-             + '/range/1/day/' + agoDate(280) + '/' + agoDate(0)
-             + '?adjusted=true&sort=asc&limit=220&apiKey=' + POLYGON_API_KEY;
+        return 'https://api.twelvedata.com/time_series'
+             + '?symbol=' + SYMBOL
+             + '&interval=1day'
+             + '&outputsize=220'
+             + '&apikey=' + TWELVE_DATA_API;
     }
 
     function scoreLabel(s) {
@@ -41,12 +36,12 @@
         var labelEl = document.getElementById('pulse-label');
         var barEl   = document.getElementById('pulse-bar');
         var chipsEl = document.getElementById('pulse-chips');
-        var dotEl   = document.querySelector('#market-pulse-card .pulse-live-dot');
+        var dotEls  = document.querySelectorAll('.pulse-live-dot');
 
         if (numEl)   { numEl.textContent = score; numEl.style.color = meta.color; }
-        if (labelEl) labelEl.textContent = meta.label;
+        if (labelEl) { labelEl.textContent = meta.label; labelEl.style.color = meta.color; }
         if (barEl)   { barEl.style.width = score + '%'; barEl.style.background = meta.color; }
-        if (dotEl)   dotEl.classList.add('live');
+        dotEls.forEach(function (d) { d.classList.add('live'); });
 
         if (chipsEl) {
             var maList = [
@@ -58,7 +53,7 @@
                 if (m.val == null) return '<span class="pulse-chip">' + m.id + ' —</span>';
                 var above = price > m.val;
                 return '<span class="pulse-chip ' + (above ? 'above' : 'below') + '">'
-                     + m.id + ' ' + (above ? '✓' : '✗') + '</span>';
+                     + m.id + ' <span>' + (above ? '▲ Above' : '▼ Below') + '</span></span>';
             }).join('');
         }
     }
@@ -66,20 +61,25 @@
     function applyError() {
         var numEl   = document.getElementById('pulse-score');
         var labelEl = document.getElementById('pulse-label');
+        var chipsEl = document.getElementById('pulse-chips');
         if (numEl)   numEl.textContent   = '--';
-        if (labelEl) labelEl.textContent = 'Unavailable';
+        if (labelEl) { labelEl.textContent = 'Unavailable'; labelEl.style.color = ''; }
+        if (chipsEl) chipsEl.innerHTML   = '';
     }
 
     async function fetchPulse() {
         try {
             var res  = await fetch(buildUrl());
-            if (!res.ok) throw new Error('fetch ' + res.status);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             var json = await res.json();
 
-            var results = json.results;
-            if (!results || !results.length) throw new Error('no results');
+            // Twelve Data returns { status: 'error', ... } on failure
+            if (json.status === 'error' || !json.values || !json.values.length) {
+                throw new Error(json.message || 'no data');
+            }
 
-            var closes = results.map(function (r) { return r.c; });
+            // values[] is newest-first; reverse to oldest-first for MA calc
+            var closes = json.values.map(function (v) { return parseFloat(v.close); }).reverse();
             var price  = closes[closes.length - 1];
 
             var ma20  = calcMA(closes, 20);
@@ -96,8 +96,9 @@
 
             var noteEl = document.getElementById('pulse-note');
             if (noteEl) noteEl.innerHTML = '<i class="fas fa-circle-info"></i>'
-                + ' Based on SPY price vs moving averages · Polygon.io · refreshes every 5 min';
-        } catch (_) {
+                + ' Based on SPY price vs moving averages · Twelve Data · refreshes every 5 min';
+        } catch (err) {
+            console.warn('[market-pulse] fetch failed:', err.message);
             applyError();
         }
     }

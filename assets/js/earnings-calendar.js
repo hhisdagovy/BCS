@@ -1,11 +1,13 @@
 // earnings-calendar.js — Upcoming earnings chips for the Stock Channels card
-// Uses Yahoo Finance quoteSummary (free, no API key required)
+// Uses Finnhub /calendar/earnings (free tier, 60 req/min)
+import { FINNHUB_API } from './config.js';
+
 (function () {
     'use strict';
 
-    var TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+    // SPY is an ETF — no earnings date
+    var TICKERS = ['TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
     var SIGNAL_PAGES = {
-        SPY:  'pages/signals/spy-signal.html',
         TSLA: 'pages/signals/tsla-signal.html',
         META: 'pages/signals/meta-signal.html',
         AAPL: 'pages/signals/aapl-signal.html',
@@ -17,6 +19,10 @@
 
     function todayStr() {
         return new Date().toISOString().slice(0, 10);
+    }
+
+    function futureStr(days) {
+        return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
     }
 
     function daysUntil(dateStr) {
@@ -43,29 +49,29 @@
         var cached = loadCache();
         if (cached) return cached;
 
-        var from = today();
-        var to   = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+        var from = todayStr();
+        var to   = futureStr(90);
 
+        var url = 'https://finnhub.io/api/v1/calendar/earnings'
+                + '?from=' + from
+                + '&to='   + to
+                + '&token=' + FINNHUB_API;
+
+        var res  = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var json = await res.json();
+
+        var calendar = json.earningsCalendar || [];
+
+        // Find the earliest upcoming date per ticker
         var results = {};
+        calendar
+            .filter(function (e) { return TICKERS.includes(e.symbol) && e.date; })
+            .sort(function (a, b) { return a.date.localeCompare(b.date); })
+            .forEach(function (e) {
+                if (!results[e.symbol]) results[e.symbol] = e.date;
+            });
 
-        var fetches = TICKERS.map(async function (t) {
-            var endpoint = 'https://api.polygon.io/vX/reference/tickers/' + t
-                         + '/events?types=earnings&apiKey=' + POLYGON_API_KEY;
-            try {
-                var res  = await fetch(endpoint);
-                if (!res.ok) return;
-                var json = await res.json();
-                var events = ((json.results && json.results.events) || []).filter(function (e) {
-                    return e.type === 'earnings' && e.date && e.date >= from && e.date <= to;
-                });
-                if (events.length) {
-                    events.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-                    results[t] = events[0].date;
-                }
-            } catch (_) {}
-        });
-
-        await Promise.all(fetches);
         saveCache(results);
         return results;
     }
