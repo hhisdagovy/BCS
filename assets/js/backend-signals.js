@@ -7,7 +7,7 @@
         SPY:  { bg: 'rgba(179,161,125,0.15)', color: '#c9b037', top: 'linear-gradient(90deg,#c9b037,#e2cfb5)' },
         TSLA: { bg: 'rgba(232,33,39,0.12)',   color: '#e82127', top: 'linear-gradient(90deg,#e82127,#ff6b6b)' },
         META: { bg: 'rgba(91,158,255,0.12)',   color: '#5b9eff', top: 'linear-gradient(90deg,#5b9eff,#93c5fd)' },
-        AAPL: { bg: 'rgba(200,200,200,0.12)',  color: '#c0c0c0', top: 'linear-gradient(90deg,#9ca3af,#d1d5db)' },
+        AAPL: { bg: 'rgba(216,216,216,0.14)',  color: '#d8d8d8', top: 'linear-gradient(90deg,#c8c8c8,#e8e8e8)' },
         NVDA: { bg: 'rgba(118,185,0,0.12)',    color: '#76b900', top: 'linear-gradient(90deg,#76b900,#a3e635)' },
         AMZN: { bg: 'rgba(255,153,0,0.12)',    color: '#ff9900', top: 'linear-gradient(90deg,#ff9900,#fbbf24)' },
     };
@@ -29,6 +29,15 @@
     var _autoplayTimer        = null;   // auto-rotate interval
     var _carouselClickWired   = false;  // ensure click handler is attached only once
 
+    /* ── View mode: 'carousel' | 'grid' ── */
+    var _viewMode = (function () {
+        try { return localStorage.getItem('bcs_signal_view') || 'carousel'; } catch (_) { return 'carousel'; }
+    }());
+
+    /* ── Refresh label state ── */
+    var _lastFetchTs       = null;
+    var _refreshLabelTimer = null;
+
     /* ── Helpers ── */
     function timeAgo(ts) {
         const diff = Math.floor((Date.now() - new Date(ts + 'Z').getTime()) / 1000);
@@ -44,6 +53,43 @@
             const d = new Date(exp + 'T12:00:00');
             return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
         } catch (_) { return exp; }
+    }
+
+    /* Returns { label, cls } where cls is '' | 'soon' | 'urgent' | 'expired' */
+    function formatExpWithUrgency(exp) {
+        if (!exp) return { label: '-', cls: '' };
+        try {
+            var d = new Date(exp + 'T12:00:00');
+            var now = new Date();
+            var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var expMidnight   = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            var diffDays = Math.round((expMidnight - todayMidnight) / 86400000);
+            var datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            if (diffDays < 0)   return { label: 'Exp ' + datePart + ' · EXPIRED', cls: 'expired' };
+            if (diffDays === 0) return { label: 'Exp TODAY', cls: 'urgent' };
+            if (diffDays <= 3)  return { label: 'Exp ' + datePart + ' · ' + diffDays + 'd left', cls: 'soon' };
+            return { label: 'Exp ' + datePart, cls: '' };
+        } catch (_) { return { label: exp, cls: '' }; }
+    }
+
+    /* ── Refresh label (dynamic "Updated Xs ago") ── */
+    function _updateRefreshLabel() {
+        var el = document.getElementById('signals-refresh-note');
+        if (!el) return;
+        if (!_lastFetchTs) {
+            el.innerHTML = '<i class="fas fa-rotate"></i> Refreshing…';
+            return;
+        }
+        var secs = Math.floor((Date.now() - _lastFetchTs) / 1000);
+        var text = secs < 5 ? 'just now' : secs < 60 ? secs + 's ago' : Math.floor(secs / 60) + 'm ago';
+        el.innerHTML = '<i class="fas fa-rotate"></i> Updated ' + text;
+    }
+
+    function _startRefreshLabel() {
+        _lastFetchTs = Date.now();
+        _updateRefreshLabel();
+        if (_refreshLabelTimer) clearInterval(_refreshLabelTimer);
+        _refreshLabelTimer = setInterval(_updateRefreshLabel, 15000);
     }
 
     /* ── Fetch (REST fallback only) ── */
@@ -68,20 +114,31 @@
         const strike   = s.contract.strike  != null ? '$' + parseFloat(s.contract.strike).toFixed(2)  : '-';
         const premium  = s.contract.premium != null ? '$' + parseFloat(s.contract.premium).toFixed(2) : '-';
         const price    = s.price  != null ? '$' + parseFloat(s.price).toFixed(2)  : '-';
-        const vwap     = s.vwap   != null ? '$' + parseFloat(s.vwap).toFixed(2)   : '-';
-        const mfi      = s.mfi    != null ? parseFloat(s.mfi).toFixed(1)           : '-';
-        const expFmt   = formatExp(s.contract.expiration);
+        const expInfo  = formatExpWithUrgency(s.contract.expiration);
 
         const signalTypeLabel = s.signal_title
             ? '<span class="sig-signal-type">' + s.signal_title + '</span>'
             : '';
 
         const status = s.status || 'Open';
-        const tpChip = (status === 'TP1' || status === 'TP2')
-            ? '<span class="sig-tp-badge">' + status + ' ✓</span>'
-            : (status === 'Closed' ? '<span class="sig-tp-badge closed">CLOSED</span>' : '');
+        const statusLower = status.toLowerCase();
+        const dataStatus = statusLower === 'tp1' ? 'tp1'
+                         : statusLower === 'tp2' ? 'tp2'
+                         : statusLower === 'closed' ? 'closed'
+                         : 'open';
 
-        return '<div class="sig-card" data-signal-id="' + (s.id != null ? String(s.id) : '') + '" style="--sig-top:' + style.top + ';">' +
+        var tpChip = '';
+        if (status === 'TP1') {
+            tpChip = '<span class="sig-tp-badge tp1-badge">TP1 HIT</span>';
+        } else if (status === 'TP2') {
+            tpChip = '<span class="sig-tp-badge tp2-badge">TP2 HIT</span>';
+        } else if (status === 'Closed') {
+            tpChip = '<span class="sig-tp-badge closed">CLOSED</span>';
+        }
+
+        var expChipCls = 'sig-contract-chip sig-exp-chip' + (expInfo.cls ? ' sig-exp-' + expInfo.cls : '');
+
+        return '<div class="sig-card" data-signal-id="' + (s.id != null ? String(s.id) : '') + '" data-status="' + dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
@@ -89,23 +146,22 @@
                     '<span class="sig-contract-type ' + dirClass + '"><i class="fas ' + dirIcon + '"></i> ' + dirLabel + '</span>' +
                     signalTypeLabel +
                 '</div>' +
-                '<span class="sig-time">' + timeAgo(s.timestamp) + '</span>' +
-                tpChip +
+                '<div class="sig-card-right">' +
+                    '<span class="sig-time">' + timeAgo(s.timestamp) + '</span>' +
+                    tpChip +
+                '</div>' +
             '</div>' +
 
             '<span class="sig-entry-label">Entry Price</span>' +
             '<div class="sig-entry-price">' + price + '</div>' +
 
-            '<div class="sig-stats-row">' +
-                '<div class="sig-stat"><label>VWAP</label><span>' + vwap + '</span></div>' +
-                '<div class="sig-stat"><label>MFI</label><span>' + mfi + '</span></div>' +
-            '</div>' +
-
             '<div class="sig-contract-footer">' +
                 '<span class="sig-contract-chip">' + strike + ' strike</span>' +
                 '<span class="sig-contract-chip">' + premium + ' prem</span>' +
-                '<span class="sig-contract-chip">Exp ' + expFmt + '</span>' +
+                '<span class="' + expChipCls + '">' + expInfo.label + '</span>' +
             '</div>' +
+
+            '<div class="sig-card-hint"><i class="fas fa-chevron-down"></i> Tap for details</div>' +
 
         '</div>';
     }
@@ -147,6 +203,17 @@
         if (active) container.style.height = active.offsetHeight + 'px';
     }
 
+    /* ── Autoplay ── */
+    function _startAutoplay() {
+        if (_autoplayTimer) clearInterval(_autoplayTimer);
+        _autoplayTimer = setInterval(function () {
+            if (!_carouselSignals.length) return;
+            var panel = document.getElementById('sig-detail-panel');
+            if (panel && !panel.hidden) return;
+            _updateCarousel((_carouselIndex + 1) % _carouselSignals.length);
+        }, 8000);
+    }
+
     /* ── Carousel: inject cards + dots, start auto-rotate ── */
     function _renderCarousel() {
         var container = document.getElementById('latest-signals-list');
@@ -164,7 +231,6 @@
                 return '<button class="sig-carousel-dot" aria-label="Signal ' + (i + 1) + '" data-idx="' + i + '"></button>';
             }).join('');
 
-            /* Dot click events */
             dotsEl.querySelectorAll('.sig-carousel-dot').forEach(function (dot) {
                 dot.addEventListener('click', function () {
                     _updateCarousel(parseInt(this.dataset.idx, 10));
@@ -179,22 +245,23 @@
         /* Initial positioning */
         _updateCarousel(0);
 
-        /* Correct track height after paint (cards are position:absolute so track has 0 natural height) */
+        /* Correct track height after paint */
         requestAnimationFrame(function () {
             var active = container.querySelector('.sig-card.active');
             if (active) container.style.height = active.offsetHeight + 'px';
         });
 
-        /* Auto-rotate every 3 seconds, matching homepage carousel.  Pauses while
-           the detail panel is open so the user can read it without the cards
-           rotating out from underneath. */
-        if (_autoplayTimer) clearInterval(_autoplayTimer);
-        _autoplayTimer = setInterval(function () {
-            if (!_carouselSignals.length) return;
+        /* Auto-rotate every 8 seconds; pauses when detail panel is open or on hover */
+        _startAutoplay();
+
+        var outer = container.closest('.sig-carousel-outer') || container;
+        outer.addEventListener('mouseenter', function () {
+            if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
+        });
+        outer.addEventListener('mouseleave', function () {
             var panel = document.getElementById('sig-detail-panel');
-            if (panel && !panel.hidden) return;
-            _updateCarousel((_carouselIndex + 1) % _carouselSignals.length);
-        }, 3000);
+            if (!panel || panel.hidden) _startAutoplay();
+        });
     }
 
     /* ── Detail panel below the carousel ── */
@@ -216,6 +283,8 @@
         document.querySelectorAll('.sig-card.detail-open').forEach(function (c) {
             c.classList.remove('detail-open');
         });
+        /* Resume autoplay when panel closes */
+        _startAutoplay();
     }
 
     function _toggleDetailPanel(card) {
@@ -233,7 +302,7 @@
         var signal = _findSignalById(id);
         if (!signal) return;
 
-        content.innerHTML = window.buildSignalDetailHtml(signal);
+        content.innerHTML = window.buildSignalDetailHtml(signal, content);
         panel.hidden = false;
         panel.dataset.openId = String(id);
 
@@ -292,6 +361,67 @@
         _wireDetailPanel();
     }
 
+    /* ── Grid view render ── */
+    function _renderGrid(signals) {
+        var container = document.getElementById('latest-signals-list');
+        var outer     = document.querySelector('.sig-carousel-outer');
+        var footer    = document.querySelector('.sig-carousel-footer');
+        if (!container) return;
+
+        container.classList.add('grid-mode');
+        if (outer) outer.classList.add('grid-mode');
+        if (footer) footer.style.display = 'none';
+
+        container.innerHTML = signals.map(buildCard).join('');
+
+        /* Wire click on each card for detail panel */
+        container.querySelectorAll('.sig-card').forEach(function (card) {
+            card.addEventListener('click', function () { _toggleDetailPanel(card); });
+        });
+        _wireDetailPanel();
+        _closeDetailPanel();
+        if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
+    }
+
+    /* ── Switch between carousel and grid ── */
+    function _applyViewMode(signals) {
+        _carouselSignals = signals;
+        var container = document.getElementById('latest-signals-list');
+        var outer     = document.querySelector('.sig-carousel-outer');
+        var footer    = document.querySelector('.sig-carousel-footer');
+        var icon      = document.getElementById('sig-view-icon');
+        var btn       = document.getElementById('sig-view-toggle');
+
+        if (_viewMode === 'grid') {
+            if (container) container.classList.add('grid-mode');
+            if (outer) outer.classList.add('grid-mode');
+            if (icon) { icon.className = 'fas fa-film'; }
+            if (btn)  btn.classList.add('active');
+            _renderGrid(signals);
+        } else {
+            if (container) container.classList.remove('grid-mode');
+            if (outer) outer.classList.remove('grid-mode');
+            if (footer) footer.style.display = '';
+            if (icon) { icon.className = 'fas fa-grip'; }
+            if (btn)  btn.classList.remove('active');
+            _buildCarousel(signals);
+        }
+    }
+
+    /* ── Wire the toggle button (called once on first render) ── */
+    var _toggleBtnWired = false;
+    function _wireViewToggle(signals) {
+        if (_toggleBtnWired) return;
+        var btn = document.getElementById('sig-view-toggle');
+        if (!btn) return;
+        _toggleBtnWired = true;
+        btn.addEventListener('click', function () {
+            _viewMode = _viewMode === 'grid' ? 'carousel' : 'grid';
+            try { localStorage.setItem('bcs_signal_view', _viewMode); } catch (_) {}
+            _applyViewMode(_carouselSignals);
+        });
+    }
+
     /* ── Render (applies active filter on top of _allSignals) ── */
     function renderSignals(signals) {
         var container = document.getElementById('latest-signals-list');
@@ -330,8 +460,7 @@
             signals = signals.slice(0, 9);
         }
 
-        /* Site-wide channel toggles apply to bundle/home carousel. Single-channel subscribers
-           already paid for one ticker — always show that ticker's live alerts on the dashboard. */
+        /* Site-wide channel toggles */
         var singlePaidTicker = _tickerFilter && _tickerFilter !== '__NO_ACCESS__';
         if (_channelEnabled && typeof _channelEnabled === 'object' && !singlePaidTicker) {
             signals = signals.filter(function (s) {
@@ -341,15 +470,59 @@
 
         if (badge) badge.textContent = signals.length;
 
+        /* Update quick-stat strips after signals load */
+        _updateSignalStats(signals);
+
         if (signals.length === 0) {
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
-            var footer = document.querySelector('.sig-carousel-footer');
-            if (footer) footer.style.display = 'none';
+            var footer2 = document.querySelector('.sig-carousel-footer');
+            if (footer2) footer2.style.display = 'none';
             return;
         }
 
-        _buildCarousel(signals);
+        _wireViewToggle(signals);
+        _applyViewMode(signals);
+    }
+
+    /* ── Update quick-stat strip and performance chips ── */
+    function _updateSignalStats(filtered) {
+        /* Quick-stats strip */
+        var openCount = _allSignals.filter(function (s) { return (s.status || 'Open') === 'Open'; }).length;
+
+        var now = new Date();
+        var weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7)); // Monday
+        weekStart.setHours(0, 0, 0, 0);
+        var weekCount = _allSignals.filter(function (s) {
+            if (!s.timestamp) return false;
+            var d = new Date(s.timestamp + (s.timestamp.length === 19 ? 'Z' : ''));
+            return d >= weekStart;
+        }).length;
+
+        var qActive = document.getElementById('qstatChannels');
+        var qWeek   = document.getElementById('qstatStatus');
+        if (qActive) qActive.textContent = openCount + ' Open';
+        if (qWeek)   qWeek.textContent   = weekCount + ' This Week';
+
+        /* Performance strip chips */
+        var perfEl = document.getElementById('sig-perf-strip');
+        if (!perfEl) return;
+        var total    = _allSignals.length;
+        var openN    = _allSignals.filter(function (s) { return (s.status || 'Open') === 'Open'; }).length;
+        var closedN  = _allSignals.filter(function (s) {
+            var st = (s.status || '').toLowerCase();
+            return st === 'closed' || st === 'tp1' || st === 'tp2';
+        }).length;
+
+        var lastTs = _allSignals.length ? _allSignals[0].timestamp : null;
+        var lastStr = lastTs ? 'Last: ' + timeAgo(lastTs) : '';
+
+        perfEl.innerHTML =
+            '<span class="sig-perf-chip">' + total + ' signals</span>' +
+            (openN ? '<span class="sig-perf-chip open">' + openN + ' Open</span>' : '') +
+            (closedN ? '<span class="sig-perf-chip muted">' + closedN + ' Closed / TP\'d</span>' : '') +
+            (lastStr ? '<span class="sig-perf-chip muted">' + lastStr + '</span>' : '');
     }
 
     /* ── Log a dashboard signal to the trading journal ── */
@@ -378,7 +551,7 @@
             contracts:      1,
             date:           dateStr,
             notes:          'Signal: ' + s.stock + ' ' + contractType.toUpperCase() +
-                            ' $' + s.contract.strike + ' \u2014 Stock entry: $' + s.price
+                            ' $' + s.contract.strike + ' — Stock entry: $' + s.price
         }));
         window.location.href = 'trading-journal';
     };
@@ -407,7 +580,6 @@
 
         header.after(bar);
 
-        /* Event delegation -  filter changes snap carousel back to index 0 */
         bar.addEventListener('click', function (e) {
             var pill = e.target.closest('.sig-filter-pill');
             if (!pill) return;
@@ -467,7 +639,6 @@
 
     /* ── Normalize flat Firestore/demo signal → nested contract shape for buildCard ── */
     function normalizeFirestoreDoc(data, id) {
-        /* Convert Firestore Timestamp object to "YYYY-MM-DD HH:MM:SS" string */
         var ts = data.timestamp;
         if (ts && typeof ts.toDate === 'function') {
             ts = ts.toDate().toISOString().replace('T', ' ').slice(0, 19);
@@ -521,7 +692,6 @@
                 .order('timestamp', { ascending: false })
                 .limit(_limit);
             if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
-                /* Case-insensitive match — DB may store META or Meta */
                 q = q.ilike('stock', _tickerFilter);
             }
             var result = await q;
@@ -533,6 +703,7 @@
             _allSignals = (result.data || []).map(function (row) {
                 return normalizeSupabaseRow(row, row.id);
             });
+            _startRefreshLabel();
             renderSignals(_allSignals);
         } catch (e) {
             console.warn('[BCS] Supabase signals fetch failed:', e);
@@ -550,17 +721,19 @@
     async function _runREST() {
         const raw = await fetchSignalsREST();
         if (raw !== null) _allSignals = raw;
+        _startRefreshLabel();
         renderSignals(_allSignals.length ? _allSignals : raw);
 
         if (_interval) clearInterval(_interval);
         _interval = setInterval(async function () {
             const fresh = await fetchSignalsREST();
             if (fresh !== null) _allSignals = fresh;
+            _startRefreshLabel();
             renderSignals(_allSignals);
         }, 5 * 60 * 1000);
     }
 
-    /* ── Public API -  called by dashboard.html after Firebase auth resolves ── */
+    /* ── Public API ── */
     window.BCSSignals = {
         init: function (options) {
             _tickerFilter    = (options && options.tickerFilter) ? options.tickerFilter.toUpperCase() : null;
@@ -583,6 +756,7 @@
                 });
                 window._BCS_DEMO_SIGNALS = null;
                 _allSignals = demoSignals;
+                _startRefreshLabel();
                 renderSignals(demoSignals);
                 return;
             }

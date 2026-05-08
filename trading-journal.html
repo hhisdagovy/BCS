@@ -820,6 +820,93 @@
             .jn-stat-grid { grid-template-columns: 1fr 1fr; }
             .analytics-kpi-row { grid-template-columns: 1fr 1fr; }
         }
+
+        /* ── Trading Activity Heatmap ── */
+        .jn-heatmap-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(201,176,55,0.1);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .heatmap-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.1rem;
+        }
+        .heatmap-header-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .heatmap-year-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 0.18rem 0.6rem;
+            border-radius: 20px;
+        }
+        .heatmap-scroll {
+            overflow-x: auto;
+            overflow-y: visible;
+            padding-bottom: 0.25rem;
+        }
+        .heatmap-scroll svg { display: block; min-width: 560px; }
+        .heat-cell { cursor: default; transition: opacity 0.15s; }
+        .heat-cell:hover { opacity: 0.7; }
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.85rem;
+            font-size: 0.66rem;
+            color: rgba(255,255,255,0.3);
+        }
+        .heatmap-legend-cells { display: flex; gap: 3px; margin-left: 0.25rem; }
+        .hm-legend-cell { width: 11px; height: 11px; border-radius: 2px; }
+        .heatmap-footer {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .hm-stat { display: flex; flex-direction: column; gap: 0.18rem; }
+        .hm-stat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .hm-stat-value { font-size: 1.15rem; font-weight: 800; color: var(--light-text, #f0ece0); }
+        .hm-stat-value.hm-highlight { color: #c9b037; }
+        .jn-heatmap-empty {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: rgba(255,255,255,0.25);
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+        .jn-heatmap-empty i {
+            display: block;
+            font-size: 2rem;
+            margin-bottom: 0.65rem;
+            opacity: 0.25;
+        }
+        .jn-heatmap-empty strong { color: rgba(255,255,255,0.45); }
+        @media (max-width: 600px) {
+            .heatmap-footer { grid-template-columns: 1fr 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -905,6 +992,19 @@
                 <div class="insight-mini">
                     <div class="insight-mini-label">Open Positions</div>
                     <div class="insight-mini-value" id="openTradesInsight">0</div>
+                </div>
+            </div>
+
+            <!-- Trading Activity Heatmap -->
+            <div class="jn-heatmap-card">
+                <div class="heatmap-header">
+                    <div class="heatmap-header-title">
+                        <i class="fas fa-calendar-days"></i> Trading Activity
+                    </div>
+                    <span class="heatmap-year-badge" id="hm-year-badge"></span>
+                </div>
+                <div id="jn-heatmap-body">
+                    <!-- populated by renderHeatmap() -->
                 </div>
             </div>
         </div>
@@ -1193,7 +1293,7 @@
             document.getElementById('closedDate').value = '';
             renderTradesList();
             updateStats();
-            renderCharts();
+            renderCharts(); renderHeatmap();
             prefillFromPlanner();
         });
 
@@ -1354,7 +1454,7 @@
             closeTradeModal();
             renderTradesList();
             updateStats();
-            renderCharts();
+            renderCharts(); renderHeatmap();
         });
 
         async function saveTrades() {
@@ -1404,13 +1504,13 @@
 
                 renderTradesList();
                 updateStats();
-                renderCharts();
+                renderCharts(); renderHeatmap();
             } catch (error) {
                 console.error('Error loading trades:', error);
                 trades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
                 renderTradesList();
                 updateStats();
-                renderCharts();
+                renderCharts(); renderHeatmap();
             }
         }
 
@@ -1473,7 +1573,7 @@
                 await saveTrades();
                 renderTradesList();
                 updateStats();
-                renderCharts();
+                renderCharts(); renderHeatmap();
             }
         };
 
@@ -1484,7 +1584,7 @@
                 await saveTrades();
                 renderTradesList();
                 updateStats();
-                renderCharts();
+                renderCharts(); renderHeatmap();
             }
         };
 
@@ -1662,6 +1762,156 @@
             setKpi('kpiProfitFactor',  profitFactor !== null  ? profitFactor.toFixed(2) + 'x' : '-');
             setKpi('kpiWins',          winningTrades.length   > 0 ? winningTrades.length     : '-');
             setKpi('kpiLosses',        losingTrades.length    > 0 ? losingTrades.length      : '-');
+        }
+
+        // Trading Activity Heatmap
+        function renderHeatmap() {
+            const body   = document.getElementById('jn-heatmap-body');
+            const yrBadge = document.getElementById('hm-year-badge');
+            if (!body) return;
+
+            const now  = new Date();
+            const year = now.getFullYear();
+            if (yrBadge) yrBadge.textContent = year;
+
+            // Build map of dateStr → trade count
+            const counts = {};
+            trades.forEach(function(t) {
+                const raw = t.date || t.closedDate || t.entryDate;
+                if (!raw) return;
+                const d = new Date(raw);
+                if (isNaN(d)) return;
+                const key = d.toISOString().slice(0, 10);
+                counts[key] = (counts[key] || 0) + 1;
+            });
+
+            if (Object.keys(counts).length === 0) {
+                body.innerHTML = '<div class="jn-heatmap-empty">'
+                    + '<i class="fas fa-calendar-days"></i>'
+                    + '<strong>Your trading activity will appear here.</strong><br>'
+                    + 'Log your first trade to see your streak.'
+                    + '</div>';
+                return;
+            }
+
+            // SVG GitHub-style grid
+            const CELL = 11, GAP = 3, STEP = CELL + GAP;
+            const jan1  = new Date(year, 0, 1);
+            const startDow = jan1.getDay(); // 0=Sun
+            const cols  = Math.ceil((365 + startDow) / 7);
+            const W     = cols * STEP + 26; // +26 for month labels left margin
+            const H     = 7 * STEP + 22;   // +22 for day labels
+
+            const COLORS = ['rgba(255,255,255,0.05)', '#c9b037', '#e2c94a', '#f0d878', '#fffbea'];
+            const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const DAYS   = ['S','M','T','W','T','F','S'];
+
+            const NS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('width', W);
+            svg.setAttribute('height', H);
+            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+            // Day labels
+            [1,3,5].forEach(function(d) {
+                const t = document.createElementNS(NS, 'text');
+                t.setAttribute('x', 0);
+                t.setAttribute('y', 20 + d * STEP - 2);
+                t.setAttribute('font-size', '8');
+                t.setAttribute('fill', 'rgba(255,255,255,0.25)');
+                t.setAttribute('font-family', 'monospace');
+                t.textContent = DAYS[d];
+                svg.appendChild(t);
+            });
+
+            // Cells
+            let lastMonth = -1;
+            for (let col = 0; col < cols; col++) {
+                for (let dow = 0; dow < 7; dow++) {
+                    const dayOffset = col * 7 + dow - startDow;
+                    if (dayOffset < 0 || dayOffset >= 365) continue;
+                    const date = new Date(year, 0, 1 + dayOffset);
+                    if (date.getFullYear() !== year) continue;
+
+                    const key  = date.toISOString().slice(0, 10);
+                    const cnt  = counts[key] || 0;
+                    const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
+
+                    const rect = document.createElementNS(NS, 'rect');
+                    rect.setAttribute('x',      26 + col * STEP);
+                    rect.setAttribute('y',      20 + dow * STEP);
+                    rect.setAttribute('width',  CELL);
+                    rect.setAttribute('height', CELL);
+                    rect.setAttribute('rx',     2);
+                    rect.setAttribute('fill',   COLORS[lvl]);
+                    rect.setAttribute('class',  'heat-cell');
+                    rect.setAttribute('data-date', key);
+                    rect.setAttribute('data-count', cnt);
+                    if (cnt > 0) {
+                        const title = document.createElementNS(NS, 'title');
+                        title.textContent = key + ': ' + cnt + ' trade' + (cnt > 1 ? 's' : '');
+                        rect.appendChild(title);
+                    }
+                    svg.appendChild(rect);
+
+                    // Month label at first cell of each month
+                    const mo = date.getMonth();
+                    if (dow === 0 && mo !== lastMonth) {
+                        lastMonth = mo;
+                        const ml = document.createElementNS(NS, 'text');
+                        ml.setAttribute('x',         26 + col * STEP);
+                        ml.setAttribute('y',         12);
+                        ml.setAttribute('font-size', '8');
+                        ml.setAttribute('fill',      'rgba(255,255,255,0.35)');
+                        ml.setAttribute('font-family', 'sans-serif');
+                        ml.textContent = MONTHS[mo];
+                        svg.appendChild(ml);
+                    }
+                }
+            }
+
+            // Footer stats
+            const tradingDays = Object.keys(counts).length;
+            const maxDay = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+            const weekMap = {};
+            Object.entries(counts).forEach(function([k,v]) {
+                const d = new Date(k);
+                const wy = d.getFullYear();
+                const jan = new Date(wy, 0, 1);
+                const wk  = Math.ceil(((d - jan) / 86400000 + jan.getDay() + 1) / 7);
+                const wkey = wy + '-W' + wk;
+                weekMap[wkey] = (weekMap[wkey] || 0) + v;
+            });
+            const busiestWk = Object.entries(weekMap).sort((a,b) => b[1]-a[1])[0];
+
+            const wrap = document.createElement('div');
+
+            const scrollDiv = document.createElement('div');
+            scrollDiv.className = 'heatmap-scroll';
+            scrollDiv.appendChild(svg);
+            wrap.appendChild(scrollDiv);
+
+            // Legend
+            const leg = document.createElement('div');
+            leg.className = 'heatmap-legend';
+            leg.innerHTML = 'Less'
+                + '<div class="heatmap-legend-cells">'
+                + COLORS.map(function(c) {
+                    return '<div class="hm-legend-cell" style="background:' + c + '"></div>';
+                }).join('')
+                + '</div> More';
+            wrap.appendChild(leg);
+
+            // Footer
+            const footer = document.createElement('div');
+            footer.className = 'heatmap-footer';
+            footer.innerHTML = '<div class="hm-stat"><div class="hm-stat-label">Trading Days</div><div class="hm-stat-value hm-highlight">' + tradingDays + '</div></div>'
+                + '<div class="hm-stat"><div class="hm-stat-label">Busiest Day</div><div class="hm-stat-value">' + (maxDay ? maxDay[1] + ' trades' : '—') + '</div></div>'
+                + '<div class="hm-stat"><div class="hm-stat-label">Busiest Week</div><div class="hm-stat-value">' + (busiestWk ? busiestWk[1] + ' trades' : '—') + '</div></div>';
+            wrap.appendChild(footer);
+
+            body.innerHTML = '';
+            body.appendChild(wrap);
         }
 
         // Render charts
@@ -2027,7 +2277,7 @@
                     });
                     renderTradesList();
                     updateStats();
-                    renderCharts();
+                    renderCharts(); renderHeatmap();
                     window.BCS_DEMO.injectBanner();
                     currentUserId = user.id;
                     updateAuthButton();

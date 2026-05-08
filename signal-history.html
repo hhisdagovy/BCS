@@ -399,6 +399,75 @@
             table.hist-table thead th,
             table.hist-table tbody td { padding: 0.6rem 0.75rem; }
         }
+
+        /* ── BCS Signal Activity Heatmap ── */
+        .hist-heatmap-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(201,176,55,0.1);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .hist-hm-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .hist-hm-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .hist-hm-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 0.18rem 0.6rem;
+            border-radius: 20px;
+        }
+        .hist-hm-scroll { overflow-x: auto; padding-bottom: 0.25rem; }
+        .hist-hm-scroll svg { display: block; min-width: 560px; }
+        .hist-heat-cell { cursor: default; transition: opacity 0.15s; }
+        .hist-heat-cell:hover { opacity: 0.7; }
+        .hist-hm-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.85rem;
+            font-size: 0.66rem;
+            color: rgba(255,255,255,0.3);
+        }
+        .hist-hm-legend-cells { display: flex; gap: 3px; margin-left: 0.25rem; }
+        .hist-hm-legend-cell { width: 11px; height: 11px; border-radius: 2px; }
+        .hist-hm-footer {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .hist-hm-stat { display: flex; flex-direction: column; gap: 0.18rem; }
+        .hist-hm-stat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .hist-hm-stat-value { font-size: 1.15rem; font-weight: 800; color: #f0ece0; }
+        .hist-hm-stat-value.hm-gold { color: #c9b037; }
+        @media (max-width: 600px) {
+            .hist-hm-footer { grid-template-columns: 1fr 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -416,6 +485,21 @@
                 <p>Complete archive of all signals sent to your channel(s)</p>
             </div>
             <span id="hist-plan-badge" class="hist-plan-badge">Loading…</span>
+        </div>
+
+        <!-- Signal Activity Heatmap -->
+        <div class="hist-heatmap-card">
+            <div class="hist-hm-header">
+                <div class="hist-hm-title">
+                    <i class="fas fa-calendar-days"></i> Signal Activity
+                </div>
+                <span class="hist-hm-badge" id="hist-hm-year"></span>
+            </div>
+            <div id="hist-hm-body">
+                <div style="font-size:0.78rem;color:rgba(255,255,255,0.25);padding:1rem 0;">
+                    <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
+                </div>
+            </div>
         </div>
 
         <!-- Filters -->
@@ -851,13 +935,14 @@
 
                 let signal = {};
                 try { signal = JSON.parse(tr.dataset.fullSignal || '{}'); } catch (_) {}
-                const html = (typeof window.buildSignalDetailHtml === 'function')
-                    ? window.buildSignalDetailHtml(signal)
-                    : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
-
                 const expRow = document.createElement('tr');
                 expRow.className = 'hist-expansion-row';
-                expRow.innerHTML = '<td colspan="5">' + html + '</td>';
+                const expCell = document.createElement('td');
+                expCell.colSpan = 5;
+                expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
+                    ? window.buildSignalDetailHtml(signal, expCell)
+                    : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
+                expRow.appendChild(expCell);
                 tr.classList.add('expanded');
                 tr.parentNode.insertBefore(expRow, tr.nextSibling);
             });
@@ -948,6 +1033,133 @@
             if (!data?.session) window.location.replace('login.html');
         });
 
+        /* ── BCS Signal Activity Heatmap ── */
+        function renderSignalHeatmap(timestamps) {
+            const body    = document.getElementById('hist-hm-body');
+            const yrBadge = document.getElementById('hist-hm-year');
+            if (!body) return;
+
+            const now  = new Date();
+            const year = now.getFullYear();
+            if (yrBadge) yrBadge.textContent = year;
+
+            const counts = {};
+            timestamps.forEach(function(ts) {
+                if (!ts) return;
+                const d = new Date(ts);
+                if (isNaN(d) || d.getFullYear() !== year) return;
+                const key = d.toISOString().slice(0, 10);
+                counts[key] = (counts[key] || 0) + 1;
+            });
+
+            const CELL = 11, GAP = 3, STEP = CELL + GAP;
+            const jan1    = new Date(year, 0, 1);
+            const startDow = jan1.getDay();
+            const cols    = Math.ceil((365 + startDow) / 7);
+            const W       = cols * STEP + 26;
+            const H       = 7  * STEP + 22;
+            const COLORS  = ['rgba(255,255,255,0.05)', '#c9b037', '#e2c94a', '#f0d878', '#fffbea'];
+            const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const DAYS    = ['S','M','T','W','T','F','S'];
+            const NS      = 'http://www.w3.org/2000/svg';
+
+            const svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('width', W);
+            svg.setAttribute('height', H);
+            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+            [1, 3, 5].forEach(function(d) {
+                const t = document.createElementNS(NS, 'text');
+                t.setAttribute('x', 0); t.setAttribute('y', 20 + d * STEP - 2);
+                t.setAttribute('font-size', '8'); t.setAttribute('fill', 'rgba(255,255,255,0.25)');
+                t.setAttribute('font-family', 'monospace'); t.textContent = DAYS[d];
+                svg.appendChild(t);
+            });
+
+            let lastMonth = -1;
+            for (let col = 0; col < cols; col++) {
+                for (let dow = 0; dow < 7; dow++) {
+                    const dayOffset = col * 7 + dow - startDow;
+                    if (dayOffset < 0 || dayOffset >= 365) continue;
+                    const date = new Date(year, 0, 1 + dayOffset);
+                    if (date.getFullYear() !== year) continue;
+                    const key  = date.toISOString().slice(0, 10);
+                    const cnt  = counts[key] || 0;
+                    const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
+                    const rect = document.createElementNS(NS, 'rect');
+                    rect.setAttribute('x', 26 + col * STEP); rect.setAttribute('y', 20 + dow * STEP);
+                    rect.setAttribute('width', CELL); rect.setAttribute('height', CELL);
+                    rect.setAttribute('rx', 2); rect.setAttribute('fill', COLORS[lvl]);
+                    rect.setAttribute('class', 'hist-heat-cell');
+                    if (cnt > 0) {
+                        const title = document.createElementNS(NS, 'title');
+                        title.textContent = key + ': ' + cnt + ' signal' + (cnt > 1 ? 's' : '');
+                        rect.appendChild(title);
+                    }
+                    svg.appendChild(rect);
+                    const mo = date.getMonth();
+                    if (dow === 0 && mo !== lastMonth) {
+                        lastMonth = mo;
+                        const ml = document.createElementNS(NS, 'text');
+                        ml.setAttribute('x', 26 + col * STEP); ml.setAttribute('y', 12);
+                        ml.setAttribute('font-size', '8'); ml.setAttribute('fill', 'rgba(255,255,255,0.35)');
+                        ml.setAttribute('font-family', 'sans-serif'); ml.textContent = MONTHS[mo];
+                        svg.appendChild(ml);
+                    }
+                }
+            }
+
+            const signalDays = Object.keys(counts).length;
+            const total      = Object.values(counts).reduce((a, b) => a + b, 0);
+            const maxEntry   = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+
+            const wrap = document.createElement('div');
+            const scrollDiv = document.createElement('div');
+            scrollDiv.className = 'hist-hm-scroll';
+            scrollDiv.appendChild(svg);
+            wrap.appendChild(scrollDiv);
+
+            const leg = document.createElement('div');
+            leg.className = 'hist-hm-legend';
+            leg.innerHTML = 'Less <div class="hist-hm-legend-cells">'
+                + COLORS.map(c => '<div class="hist-hm-legend-cell" style="background:' + c + '"></div>').join('')
+                + '</div> More';
+            wrap.appendChild(leg);
+
+            const footer = document.createElement('div');
+            footer.className = 'hist-hm-footer';
+            footer.innerHTML =
+                '<div class="hist-hm-stat"><div class="hist-hm-stat-label">Total Signals</div><div class="hist-hm-stat-value hm-gold">' + total + '</div></div>'
+              + '<div class="hist-hm-stat"><div class="hist-hm-stat-label">Signal Days</div><div class="hist-hm-stat-value">' + signalDays + '</div></div>'
+              + '<div class="hist-hm-stat"><div class="hist-hm-stat-label">Busiest Day</div><div class="hist-hm-stat-value">' + (maxEntry ? maxEntry[1] + ' signals' : '—') + '</div></div>';
+            wrap.appendChild(footer);
+
+            body.innerHTML = '';
+            body.appendChild(wrap);
+        }
+
+        async function fetchSignalHeatmap() {
+            try {
+                if (!_supabase) return;
+                const year  = new Date().getFullYear();
+                const from  = year + '-01-01T00:00:00Z';
+                const to    = year + '-12-31T23:59:59Z';
+                const ticker = _allowedTicker;
+                let q = _supabase
+                    .from('bcs_signals')
+                    .select('timestamp')
+                    .gte('timestamp', from)
+                    .lte('timestamp', to)
+                    .limit(2000);
+                if (ticker) q = q.eq('stock', ticker);
+                const { data } = await q;
+                renderSignalHeatmap((data || []).map(r => r.timestamp));
+            } catch (_) {
+                const body = document.getElementById('hist-hm-body');
+                if (body) body.innerHTML = '';
+            }
+        }
+
         async function initSignalHistory() {
             _supabase = await getSupabase();
             const { data: sess } = await _supabase.auth.getSession();
@@ -971,6 +1183,7 @@
                     wireFilters();
                     wireRowExpansion();
                     fetchPage(true);
+                    fetchSignalHeatmap();
                     window.BCS_DEMO.injectBanner();
                     return;
                 }
@@ -984,6 +1197,7 @@
                     wireFilters();
                     wireRowExpansion();
                     fetchPage(true);
+                    fetchSignalHeatmap();
                     return;
                 }
 
@@ -1029,6 +1243,7 @@
                 wireFilters();
                 wireRowExpansion();
                 fetchPage(true);
+                fetchSignalHeatmap();
             } catch (e) {
                 console.error('[BCS History] init error', e);
             }
