@@ -911,6 +911,83 @@
 
         .btn-reset-link:hover { color: rgba(255, 255, 255, 0.6); }
 
+        /* ---- Exit Levels ---- */
+        .exits-hint {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.28);
+            font-weight: 400;
+            margin-left: 0.35rem;
+        }
+
+        .exit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 0.6rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .exit-row input {
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 176, 55, 0.16);
+            border-radius: 10px;
+            color: var(--light-text);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .exit-row input:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 0 3px rgba(201, 176, 55, 0.1);
+            background: rgba(201, 176, 55, 0.04);
+        }
+
+        .exit-row input::placeholder { color: rgba(255, 255, 255, 0.2); }
+
+        .exit-remove-btn {
+            background: rgba(220, 53, 69, 0.08);
+            border: 1px solid rgba(220, 53, 69, 0.22);
+            border-radius: 8px;
+            color: rgba(220, 53, 69, 0.6);
+            padding: 0.75rem 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+        .exit-remove-btn:hover {
+            background: rgba(220, 53, 69, 0.18);
+            border-color: rgba(220, 53, 69, 0.5);
+            color: var(--danger-red);
+        }
+
+        .btn-add-exit {
+            background: rgba(201, 176, 55, 0.06);
+            border: 1px dashed rgba(201, 176, 55, 0.28);
+            border-radius: 10px;
+            color: rgba(201, 176, 55, 0.65);
+            padding: 0.65rem 1rem;
+            font-size: 0.84rem;
+            font-family: inherit;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: 0.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn-add-exit:hover {
+            background: rgba(201, 176, 55, 0.11);
+            border-color: rgba(201, 176, 55, 0.45);
+            color: var(--primary-gold);
+        }
+
         /* ---- Flatpickr Gold Theme Overrides ---- */
         .flatpickr-calendar {
             background: #0c1018 !important;
@@ -1377,10 +1454,6 @@
                         <label for="entryPrice" id="entryPriceLabel">Entry Price ($)</label>
                         <input type="number" id="entryPrice" step="0.01" min="0" required placeholder="0.00">
                     </div>
-                    <div class="form-group">
-                        <label for="exitPrice" id="exitPriceLabel">Exit Price ($)</label>
-                        <input type="number" id="exitPrice" step="0.01" min="0" placeholder="0.00">
-                    </div>
                     <!-- Stock-specific -->
                     <div class="form-group stock-field">
                         <label for="shares">Shares / Position Size</label>
@@ -1399,6 +1472,17 @@
                         <label for="expirationDate">Expiration Date</label>
                         <input type="text" id="expirationDate" placeholder="Select expiry date…" autocomplete="off">
                     </div>
+                    <!-- Hidden legacy field — set programmatically to weighted avg for compat -->
+                    <input type="hidden" id="exitPrice">
+                </div>
+
+                <!-- Exit Levels -->
+                <div class="form-group full-width" id="exitsSection" style="margin-bottom:1rem;">
+                    <label>Exit Levels <span class="exits-hint">— one row per take-profit or stop</span></label>
+                    <div id="exitRowsContainer"></div>
+                    <button type="button" class="btn-add-exit" onclick="addExitRow()">
+                        <i class="fas fa-plus"></i> Add Exit Level
+                    </button>
                 </div>
 
                 <!-- Option Type toggle (options only) -->
@@ -1527,6 +1611,7 @@
                 altFormat: 'M j, Y',
                 dateFormat: 'Y-m-d'
             });
+            renderExitRows(null);
             renderTradesList();
             updateStats();
             renderCharts(); renderHeatmap();
@@ -1579,6 +1664,32 @@
             }
         }
 
+        // Exit level helpers
+        window.addExitRow = function(qty = '', price = '') {
+            const qtyLabel = document.getElementById('tradeType').value === 'Option' ? 'Contracts' : 'Shares';
+            const row = document.createElement('div');
+            row.className = 'exit-row';
+            row.innerHTML = `
+                <input type="number" class="exit-qty"   placeholder="${qtyLabel}" step="1"    min="0" value="${qty}">
+                <input type="number" class="exit-price" placeholder="Price ($)"   step="0.01" min="0" value="${price}">
+                <button type="button" class="exit-remove-btn" onclick="removeExitRow(this)" title="Remove"><i class="fas fa-times"></i></button>`;
+            document.getElementById('exitRowsContainer').appendChild(row);
+        };
+
+        window.removeExitRow = function(btn) {
+            const rows = document.querySelectorAll('#exitRowsContainer .exit-row');
+            if (rows.length > 1) btn.closest('.exit-row').remove();
+        };
+
+        function renderExitRows(exits) {
+            document.getElementById('exitRowsContainer').innerHTML = '';
+            if (exits && exits.length > 0) {
+                exits.forEach(e => addExitRow(e.qty, e.price));
+            } else {
+                addExitRow();
+            }
+        }
+
         // Toggle button helpers
         window.setToggle = function(fieldId, value, btn) {
             document.getElementById(fieldId).value = value;
@@ -1617,7 +1728,6 @@
                 if (directionField) directionField.style.display = 'none';
                 if (directionSelect) directionSelect.required = false;
                 document.getElementById('entryPriceLabel').textContent = 'Entry Premium ($)';
-                document.getElementById('exitPriceLabel').textContent = 'Exit Premium ($)';
             } else {
                 optionFields.forEach(field => {
                     field.style.display = 'none';
@@ -1633,8 +1743,12 @@
                 if (directionField) directionField.style.display = 'flex';
                 if (directionSelect) directionSelect.required = true;
                 document.getElementById('entryPriceLabel').textContent = 'Entry Price ($)';
-                document.getElementById('exitPriceLabel').textContent = 'Exit Price ($)';
             }
+            // Refresh exit qty placeholder to match trade type
+            const qtyLabel = tradeType === 'Option' ? 'Contracts' : 'Shares';
+            document.querySelectorAll('#exitRowsContainer .exit-qty').forEach(input => {
+                input.placeholder = qtyLabel;
+            });
         };
 
         // Form Submit
@@ -1660,6 +1774,22 @@
             const statusVal = document.getElementById('status').value;
             const closedRaw = document.getElementById('closedDate').value;
 
+            // Collect exit levels
+            const exits = [];
+            document.querySelectorAll('#exitRowsContainer .exit-row').forEach(row => {
+                const qty   = parseFloat(row.querySelector('.exit-qty').value);
+                const price = parseFloat(row.querySelector('.exit-price').value);
+                if (!isNaN(qty) && qty > 0 && !isNaN(price) && price > 0) {
+                    exits.push({ qty, price });
+                }
+            });
+
+            // Weighted-average exit price for legacy compat
+            const totalExitQty = exits.reduce((s, e) => s + e.qty, 0);
+            const weightedExitPrice = totalExitQty > 0
+                ? exits.reduce((s, e) => s + e.price * e.qty, 0) / totalExitQty
+                : null;
+
             const trade = {
                 id: editingTradeId || Date.now().toString(),
                 tradeType: tradeType,
@@ -1669,7 +1799,8 @@
                 direction: direction,
                 strategy: document.getElementById('strategy').value,
                 entryPrice: parseFloat(document.getElementById('entryPrice').value),
-                exitPrice: document.getElementById('exitPrice').value ? parseFloat(document.getElementById('exitPrice').value) : null,
+                exitPrice: weightedExitPrice,
+                exits: exits,
                 status: statusVal,
                 entryReason: document.getElementById('entryReason').value,
                 exitReason: document.getElementById('exitReason').value,
@@ -1685,17 +1816,16 @@
                 trade.shares = parseFloat(document.getElementById('shares').value);
             }
 
-            // Calculate P&L
-            if (trade.exitPrice) {
-                if (tradeType === 'Option') {
-                    trade.pnl = (trade.exitPrice - trade.entryPrice) * trade.contracts * 100;
-                } else {
-                    if (trade.direction === 'Long') {
-                        trade.pnl = (trade.exitPrice - trade.entryPrice) * trade.shares;
-                    } else {
-                        trade.pnl = (trade.entryPrice - trade.exitPrice) * trade.shares;
+            // Calculate P&L across all exit levels
+            if (exits.length > 0) {
+                trade.pnl = exits.reduce((total, exit) => {
+                    if (tradeType === 'Option') {
+                        return total + (exit.price - trade.entryPrice) * exit.qty * 100;
                     }
-                }
+                    return trade.direction === 'Long'
+                        ? total + (exit.price - trade.entryPrice) * exit.qty
+                        : total + (trade.entryPrice - exit.price) * exit.qty;
+                }, 0);
             } else {
                 trade.pnl = 0;
             }
@@ -1790,6 +1920,7 @@
             syncToggle('status', 'Open');
             syncToggle('optionType', '');
             toggleTradeTypeFields();
+            renderExitRows(null);
             editingTradeId = null;
             document.getElementById('submitBtnText').textContent = 'Save Trade';
             document.getElementById('modalTitle').textContent = 'Add New Trade';
@@ -1812,7 +1943,6 @@
             }
             document.getElementById('strategy').value = trade.strategy || '';
             document.getElementById('entryPrice').value = trade.entryPrice;
-            document.getElementById('exitPrice').value = trade.exitPrice || '';
             document.getElementById('status').value = trade.status || 'Open';
             syncToggle('status', trade.status || 'Open');
             document.getElementById('entryReason').value = trade.entryReason || '';
@@ -1827,6 +1957,16 @@
                 document.getElementById('contracts').value = trade.contracts || '';
             } else {
                 document.getElementById('shares').value = trade.shares || '';
+            }
+
+            // Populate exit rows — migrate legacy single-exit trades gracefully
+            if (trade.exits && trade.exits.length > 0) {
+                renderExitRows(trade.exits);
+            } else if (trade.exitPrice) {
+                const legacyQty = trade.tradeType === 'Option' ? trade.contracts : trade.shares;
+                renderExitRows([{ qty: legacyQty, price: trade.exitPrice }]);
+            } else {
+                renderExitRows(null);
             }
 
             editingTradeId = id;
@@ -1903,7 +2043,9 @@
                     ? `${trade.optionType || ''} $${trade.strikePrice || ''} | ${trade.contracts || ''}C`
                     : `${trade.shares || ''} shares`;
                 const entryLabel = `$${(trade.entryPrice || 0).toFixed(2)}`;
-                const exitLabel = trade.exitPrice ? `$${trade.exitPrice.toFixed(2)}` : '-';
+                const exitLabel = (trade.exits && trade.exits.length > 1)
+                    ? trade.exits.map(e => `${e.qty}× @ $${Number(e.price).toFixed(2)}`).join('<br>')
+                    : (trade.exitPrice ? `$${Number(trade.exitPrice).toFixed(2)}` : '—');
                 const notesHTML = (trade.entryReason || trade.exitReason || trade.notes)
                     ? `<div class="trade-detail-notes">${[trade.entryReason && `<strong>Entry:</strong> ${trade.entryReason}`, trade.exitReason && `<strong>Exit:</strong> ${trade.exitReason}`, trade.notes && `<strong>Notes:</strong> ${trade.notes}`].filter(Boolean).join('<br>')}</div>`
                     : '';
