@@ -14,7 +14,7 @@ import { FINNHUB_API } from './config.js';
         NVDA: 'pages/signals/nvda-signal.html',
         AMZN: 'pages/signals/amzn-signal.html'
     };
-    var CACHE_KEY = 'bcs_earnings_cache_yf';
+    var CACHE_KEY = 'bcs_earnings_cache_fh2';
     var CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 
     function todayStr() {
@@ -61,7 +61,9 @@ import { FINNHUB_API } from './config.js';
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var json = await res.json();
 
-        var calendar = json.earningsCalendar || [];
+        console.log('[earnings-calendar] Finnhub raw response:', json);
+
+        var calendar = (json && Array.isArray(json.earningsCalendar)) ? json.earningsCalendar : [];
 
         // Find the earliest upcoming date per ticker
         var results = {};
