@@ -14,8 +14,7 @@
             content: '';
             position: fixed;
             inset: 0;
-            background: radial-gradient(1200px 800px at -10% -10%, rgba(201, 176, 55, 0.18), transparent 55%),
-                        linear-gradient(160deg, rgba(5, 8, 16, 0.95) 25%, rgba(8, 12, 22, 0.99) 70%);
+            background: radial-gradient(1200px 800px at -10% -10%, rgba(201, 176, 55, 0.13), transparent 60%);
             pointer-events: none;
             z-index: -2;
         }
@@ -364,8 +363,7 @@
         /* ---- Bento grid ---- */
         .bento-grid {
             display: grid;
-            grid-template-columns: 2fr 1fr;
-            grid-template-rows: auto auto;
+            grid-template-columns: 1fr 1fr;
             gap: 1.25rem;
             min-width: 0;
         }
@@ -396,7 +394,7 @@
         .bento-card-title i { font-size: 0.95rem; }
 
         /* ---- Stock table ---- */
-        .card-stocks { grid-column: 1; grid-row: 1; overflow: hidden; }
+        .card-stocks { grid-column: 1 / -1; overflow: hidden; }
 
         .stock-row {
             display: flex;
@@ -735,7 +733,6 @@
         /* ---- Economic Indicators card ---- */
         .card-econ {
             grid-column: 1;
-            grid-row: 2;
         }
 
         .econ-header {
@@ -918,7 +915,6 @@
         /* ---- Fear & Greed card ---- */
         .card-fg {
             grid-column: 2;
-            grid-row: 2;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1217,9 +1213,8 @@
                 grid-template-rows: auto;
             }
 
-            .card-stocks, .card-stats, .card-econ, .card-fg {
-                grid-column: 1;
-                grid-row: auto;
+            .card-stocks, .card-econ, .card-fg {
+                grid-column: 1 / -1;
             }
 
             .econ-stat-grid { grid-template-columns: 1fr 1fr; }
@@ -2430,12 +2425,13 @@
             <div class="dmc-panel">
                 <div class="dmc-panel-header">
                     <i class="fas fa-chart-line"></i> Market Pulse
+                    <span class="pulse-live-badge" style="margin-left:auto;"><span class="pulse-live-dot"></span>SPY</span>
                 </div>
                 <hr class="dmc-panel-divider">
-                <div class="dmc-score-num" id="hero-pulse-score">--</div>
-                <div class="dmc-trend-label" id="hero-pulse-label">Loading…</div>
+                <div class="dmc-score-num" id="pulse-score">--</div>
+                <div class="dmc-trend-label" id="pulse-label">Loading…</div>
                 <hr class="dmc-panel-divider">
-                <div class="dmc-pulse-chips" id="hero-pulse-chips">
+                <div class="dmc-pulse-chips" id="pulse-chips">
                     <span style="font-size:0.68rem;color:rgba(255,255,255,0.22);">Loading…</span>
                 </div>
                 <hr class="dmc-panel-divider">
@@ -2520,34 +2516,6 @@
             </div>
         </section>
 
-        <!-- Market Pulse (below signals, above bento grid) -->
-        <div class="bento-card card-pulse" id="market-pulse-card">
-            <div class="pulse-header">
-                <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-line"></i> Market Pulse</span>
-                <span class="pulse-live-badge"><span class="pulse-live-dot"></span>SPY</span>
-            </div>
-
-            <!-- Trend score bar -->
-            <div class="pulse-score-row">
-                <div class="pulse-score-num" id="pulse-score">--</div>
-                <div class="pulse-score-right">
-                    <div class="pulse-label" id="pulse-label">Loading…</div>
-                    <div class="pulse-bar-track">
-                        <div class="pulse-bar-fill" id="pulse-bar" style="width:0%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- MA position chips -->
-            <div class="pulse-chips" id="pulse-chips">
-                <span class="pulse-chip pulse-chip-loading">SMA20 <i class="fas fa-circle-notch fa-spin"></i></span>
-                <span class="pulse-chip pulse-chip-loading">SMA50 <i class="fas fa-circle-notch fa-spin"></i></span>
-                <span class="pulse-chip pulse-chip-loading">SMA200 <i class="fas fa-circle-notch fa-spin"></i></span>
-            </div>
-
-            <p class="pulse-note" id="pulse-note"><i class="fas fa-circle-info"></i> Based on SPY price vs moving averages · Polygon.io · refreshes every 5 min</p>
-        </div>
-
         <!-- Bento Grid -->
         <div class="bento-grid">
 
@@ -2623,52 +2591,6 @@
                         <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AMZN" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('AMZN')">View Guide &rarr;</button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Portfolio Stats Card -->
-            <div class="bento-card card-stats">
-                <div class="stats-header">
-                    <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-pie"></i> Portfolio Overview</span>
-                </div>
-
-                <!-- 2×2 stat tiles -->
-                <div class="stats-tile-grid">
-                    <div class="stats-tile" id="st-pnl">
-                        <div class="stats-tile-label">Total P/L</div>
-                        <div class="stats-tile-value stats-empty-val" id="stats-pnl-val">—</div>
-                        <div class="stats-tile-sub" id="stats-pnl-sub"><a href="trading-journal" class="stats-empty-link">Log trades in Journal →</a></div>
-                    </div>
-                    <div class="stats-tile" id="st-winrate">
-                        <div class="stats-tile-label">Win Rate</div>
-                        <div class="stats-tile-value stats-empty-val" id="stats-wr-val">—</div>
-                        <div class="stats-tile-sub" id="stats-wr-sub">Appears after 3+ closed trades</div>
-                    </div>
-                    <div class="stats-tile" id="st-trades">
-                        <div class="stats-tile-label">Total Trades</div>
-                        <div class="stats-tile-value stats-empty-val" id="stats-trades-val">—</div>
-                        <div class="stats-tile-sub" id="stats-trades-sub">all time</div>
-                    </div>
-                    <div class="stats-tile" id="st-open">
-                        <div class="stats-tile-label">Open Positions</div>
-                        <div class="stats-tile-value stats-empty-val" id="stats-open-val">—</div>
-                        <div class="stats-tile-sub">currently active</div>
-                    </div>
-                </div>
-
-                <!-- Active / Watching trade plans -->
-                <div class="stats-plans-header">
-                    <i class="fas fa-crosshairs"></i> Active Plans
-                    <span class="plans-count-badge" id="stats-plans-count">0</span>
-                </div>
-                <div id="stats-plans-list">
-                    <div class="stats-empty"><i class="fas fa-crosshairs" style="opacity:0.3;font-size:1.1rem;display:block;margin-bottom:0.4rem;"></i>No active plans · <a href="trade-planner" class="stats-empty-link">Create one in the Planner</a></div>
-                </div>
-
-                <!-- Ghost links to the full tools -->
-                <div class="stats-tool-links" id="stats-tool-links">
-                    <a href="trading-journal" class="stats-tool-link"><i class="fas fa-book"></i> Journal</a>
-                    <a href="trade-planner"   class="stats-tool-link"><i class="fas fa-crosshairs"></i> Planner</a>
                 </div>
             </div>
 
@@ -3123,31 +3045,6 @@
             }).length;
             if (weekEl) weekEl.textContent = weekCount + ' signals this week';
         };
-
-        /* ─── Hero: sync Market Pulse data from the full card below ─── */
-        function syncHeroPulse() {
-            var srcScore = document.getElementById('pulse-score');
-            var srcLabel = document.getElementById('pulse-label');
-            var srcChips = document.getElementById('pulse-chips');
-            var dstScore = document.getElementById('hero-pulse-score');
-            var dstLabel = document.getElementById('hero-pulse-label');
-            var dstChips = document.getElementById('hero-pulse-chips');
-            if (srcScore && dstScore) dstScore.textContent = srcScore.textContent;
-            if (srcLabel && dstLabel) dstLabel.textContent = srcLabel.textContent;
-            if (srcChips && dstChips) dstChips.innerHTML = srcChips.innerHTML;
-        }
-
-        function observePulseChanges() {
-            var target = document.getElementById('pulse-score');
-            if (!target) return;
-            var observer = new MutationObserver(syncHeroPulse);
-            var cfg = { childList: true, characterData: true, subtree: true };
-            ['pulse-score', 'pulse-label', 'pulse-chips'].forEach(function(id) {
-                var el = document.getElementById(id);
-                if (el) observer.observe(el, cfg);
-            });
-            syncHeroPulse();
-        }
 
         document.addEventListener('DOMContentLoaded', function () {
             paintHeroMeta();
