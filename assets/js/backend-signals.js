@@ -361,26 +361,126 @@
         _wireDetailPanel();
     }
 
-    /* ── Grid view render ── */
-    function _renderGrid(signals) {
+    /* ── Fan popout state ── */
+    var _fanPanel    = null;
+    var _fanBackdrop = null;
+    var _fanClosing  = null;
+
+    /* Creates the popout DOM once and appends to body */
+    function _ensureFanPanel() {
+        if (_fanPanel) return;
+        var bd = document.createElement('div');
+        bd.className = 'sig-fan-backdrop';
+        bd.id = 'sig-fan-backdrop';
+
+        var panel = document.createElement('div');
+        panel.className = 'sig-fan-panel';
+        panel.id = 'sig-fan-panel';
+        panel.innerHTML =
+            '<div class="sig-fan-topbar">' +
+              '<div><span class="sig-fan-title" id="sig-fan-title"></span><span class="sig-fan-count" id="sig-fan-count"></span></div>' +
+              '<button class="sig-fan-close" id="sig-fan-close" aria-label="Close"><i class="fas fa-xmark"></i></button>' +
+            '</div>' +
+            '<div class="sig-fan-body"><div class="sig-fan-grid" id="sig-fan-grid"></div></div>';
+
+        document.body.appendChild(bd);
+        document.body.appendChild(panel);
+        _fanBackdrop = bd;
+        _fanPanel    = panel;
+
+        document.getElementById('sig-fan-close').addEventListener('click', _closeFan);
+        bd.addEventListener('click', _closeFan);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') _closeFan(); });
+    }
+
+    function _closeFan() {
+        if (!_fanPanel || !_fanPanel.classList.contains('is-open')) return;
+        _fanPanel.classList.remove('is-open');
+        _fanPanel.classList.add('is-closing');
+        _fanBackdrop.classList.remove('is-open');
+        clearTimeout(_fanClosing);
+        _fanClosing = setTimeout(function () {
+            _fanPanel.classList.remove('is-closing');
+            document.getElementById('sig-fan-grid').innerHTML = '';
+        }, 200);
+    }
+
+    function _openSignalFan(ticker, signals) {
+        _ensureFanPanel();
+        /* Reset any closing animation */
+        clearTimeout(_fanClosing);
+        _fanPanel.classList.remove('is-closing');
+
+        var style    = STOCK_STYLES[ticker] || { color: '#c9b037' };
+        var titleEl  = document.getElementById('sig-fan-title');
+        var countEl  = document.getElementById('sig-fan-count');
+        var grid     = document.getElementById('sig-fan-grid');
+
+        titleEl.textContent  = ticker;
+        titleEl.style.color  = style.color;
+        countEl.textContent  = signals.length + ' signal' + (signals.length !== 1 ? 's' : '');
+        grid.innerHTML       = '';
+
+        /* Build and stagger-animate cards */
+        signals.forEach(function (sig, i) {
+            var wrapper = document.createElement('div');
+            wrapper.innerHTML = buildCard(sig);
+            var card = wrapper.firstElementChild;
+            grid.appendChild(card);
+            setTimeout(function () {
+                card.classList.add('fan-visible');
+            }, i * 70);
+            card.addEventListener('click', function () { _toggleDetailPanel(card); });
+        });
+
+        _wireDetailPanel();
+
+        _fanBackdrop.classList.add('is-open');
+        _fanPanel.classList.add('is-open');
+    }
+
+    /* ── Grid mode: ticker deck cards ── */
+    function _renderTickerDeck(signals) {
         var container = document.getElementById('latest-signals-list');
-        var outer     = document.querySelector('.sig-carousel-outer');
         var footer    = document.querySelector('.sig-carousel-footer');
         if (!container) return;
 
-        container.classList.add('grid-mode');
-        if (outer) outer.classList.add('grid-mode');
+        if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
         if (footer) footer.style.display = 'none';
 
-        container.innerHTML = signals.map(buildCard).join('');
-
-        /* Wire click on each card for detail panel */
-        container.querySelectorAll('.sig-card').forEach(function (card) {
-            card.addEventListener('click', function () { _toggleDetailPanel(card); });
+        /* Group signals by ticker */
+        var groups = {};
+        TICKERS.forEach(function (t) { groups[t] = []; });
+        signals.forEach(function (s) {
+            var t = (s.ticker || '').toUpperCase();
+            if (groups[t]) groups[t].push(s);
         });
-        _wireDetailPanel();
-        _closeDetailPanel();
-        if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
+
+        var row = document.createElement('div');
+        row.className = 'sig-deck-row';
+
+        TICKERS.forEach(function (ticker, idx) {
+            var sigs  = groups[ticker] || [];
+            if (sigs.length === 0) return;
+            var style = STOCK_STYLES[ticker] || { color: '#c9b037' };
+            var open  = sigs.filter(function (s) { return s.status === 'Open'; }).length;
+
+            var card = document.createElement('div');
+            card.className = 'sig-deck-card';
+            card.style.animationDelay = (idx * 0.06) + 's';
+            card.style.borderTop = '2px solid ' + style.color + '40';
+            card.innerHTML =
+                '<div class="sig-deck-ticker" style="color:' + style.color + '">' + ticker + '</div>' +
+                '<div class="sig-deck-meta">' + sigs.length + ' signal' + (sigs.length !== 1 ? 's' : '') + '</div>' +
+                (open > 0
+                    ? '<span class="sig-deck-open-badge">' + open + ' Open</span>'
+                    : '<span class="sig-deck-open-badge none">No open</span>');
+            card.addEventListener('click', function () { _openSignalFan(ticker, sigs); });
+            row.appendChild(card);
+        });
+
+        container.innerHTML = '';
+        container.appendChild(row);
     }
 
     /* ── Switch between carousel and grid ── */
@@ -393,15 +493,15 @@
         var btn       = document.getElementById('sig-view-toggle');
 
         if (_viewMode === 'grid') {
-            if (container) container.classList.add('grid-mode');
-            if (outer) outer.classList.add('grid-mode');
+            if (container) { container.classList.remove('grid-mode'); }
+            if (outer)     { outer.classList.remove('grid-mode'); }
             if (icon) { icon.className = 'fas fa-film'; }
             if (btn)  btn.classList.add('active');
-            _renderGrid(signals);
+            _renderTickerDeck(signals);
         } else {
             if (container) container.classList.remove('grid-mode');
-            if (outer) outer.classList.remove('grid-mode');
-            if (footer) footer.style.display = '';
+            if (outer)     outer.classList.remove('grid-mode');
+            if (footer)    footer.style.display = '';
             if (icon) { icon.className = 'fas fa-grip'; }
             if (btn)  btn.classList.remove('active');
             _buildCarousel(signals);

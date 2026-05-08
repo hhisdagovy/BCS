@@ -1378,6 +1378,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
         }
 
         /* ── Sliding track ── */
@@ -1405,14 +1406,20 @@
             transform-origin: center;
             transform: translateY(30px) scale(0.97);
             opacity: 0;
+            visibility: hidden;
             z-index: 1;
             pointer-events: none;
-            transition: all 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, opacity;
+            transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.25s;
         }
 
         .sig-card.active {
             transform: translateY(0) scale(1);
             opacity: 1;
+            visibility: visible;
             z-index: 3;
             pointer-events: auto;
         }
@@ -1420,6 +1427,7 @@
         .sig-card.next {
             transform: translateY(30px) scale(0.97);
             opacity: 0;
+            visibility: hidden;
             z-index: 2;
             pointer-events: none;
         }
@@ -1427,6 +1435,7 @@
         .sig-card.prev {
             transform: translateY(-30px) scale(0.97);
             opacity: 0;
+            visibility: hidden;
             z-index: 2;
             pointer-events: none;
         }
@@ -1434,6 +1443,7 @@
         .sig-card.hidden {
             transform: translateY(30px) scale(0.97);
             opacity: 0;
+            visibility: hidden;
             z-index: 1;
             pointer-events: none;
         }
@@ -1909,6 +1919,8 @@
             display: flex;
             flex-direction: column;
             gap: 0.85rem;
+            width: 100%;
+            margin-bottom: 1.25rem;
         }
         .pulse-header {
             display: flex;
@@ -2018,32 +2030,180 @@
             color: #c9b037;
         }
 
-        /* ── Grid mode layout (B-2) ── */
-        .sig-carousel-outer.grid-mode {
-            height: auto !important;
+        /* ── Ticker deck row (grid mode B-2 redesign) ── */
+        .sig-deck-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.5rem 0 0.75rem;
+            max-width: 460px;
+            margin: 0 auto;
         }
-        .sig-carousel-track.grid-mode {
+        .sig-deck-card {
+            flex: 1 1 120px;
+            max-width: 160px;
+            min-width: 110px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 1rem 1.1rem;
+            cursor: pointer;
+            user-select: none;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: border-color 0.25s, transform 0.2s, background 0.2s;
+            animation: deckCardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        .sig-deck-card:hover {
+            border-color: rgba(201,176,55,0.4);
+            background: rgba(201,176,55,0.06);
+            transform: translateY(-2px);
+        }
+        .sig-deck-ticker {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            line-height: 1;
+            margin-bottom: 0.35rem;
+        }
+        .sig-deck-meta {
+            font-size: 0.62rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 0.5rem;
+        }
+        .sig-deck-open-badge {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 0.1rem 0.45rem;
+            border-radius: 5px;
+            background: rgba(74,222,128,0.12);
+            color: #4ade80;
+            border: 1px solid rgba(74,222,128,0.2);
+        }
+        .sig-deck-open-badge.none {
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.08);
+        }
+        @keyframes deckCardIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ── Signal fan popout ── */
+        .sig-fan-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5,8,14,0.65);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 999;
+        }
+        .sig-fan-backdrop.is-open {
+            display: block;
+            animation: backdropIn 0.2s ease both;
+        }
+        .sig-fan-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%) scale(0.88);
+            width: min(940px, 92vw);
+            max-height: 82vh;
+            overflow: hidden;
+            border-radius: 22px;
+            background: rgba(10,14,22,0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 1000;
+            flex-direction: column;
+        }
+        .sig-fan-panel.is-open {
+            display: flex;
+            animation: popoutIn 0.22s ease both;
+        }
+        .sig-fan-panel.is-closing {
+            animation: popoutOut 0.18s ease forwards;
+        }
+        @keyframes popoutIn {
+            from { opacity: 0; transform: translate(-50%,-48%) scale(0.88); }
+            to   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+        }
+        @keyframes popoutOut {
+            from { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+            to   { opacity: 0; transform: translate(-50%,-48%) scale(0.92); }
+        }
+        @keyframes backdropIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .sig-fan-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            flex-shrink: 0;
+        }
+        .sig-fan-title {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+        .sig-fan-count {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            margin-left: 0.5rem;
+            font-weight: 400;
+        }
+        .sig-fan-close {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s, color 0.2s;
+        }
+        .sig-fan-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .sig-fan-body {
+            overflow-y: auto;
+            padding: 1rem 1.25rem 1.25rem;
+            flex: 1;
+        }
+        .sig-fan-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 0.85rem;
-            position: static;
-            height: auto !important;
         }
-        .sig-carousel-track.grid-mode .sig-card {
-            position: static;
-            transform: none;
-            opacity: 1;
-            pointer-events: auto;
+        .sig-fan-grid .sig-card {
+            position: static !important;
+            transform: none !important;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
             max-width: none;
-            transition: none;
+            will-change: opacity, transform;
+            transition: opacity 0.35s ease, visibility 0.35s ease, transform 0.35s ease, border-color 0.2s !important;
         }
-        .sig-carousel-track.grid-mode .sig-card:hover {
-            border-color: rgba(201,176,55,0.35);
+        .sig-fan-grid .sig-card.fan-visible {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto;
+            animation: fanCardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
         }
-        @media (max-width: 600px) {
-            .sig-carousel-track.grid-mode {
-                grid-template-columns: 1fr;
-            }
+        @keyframes fanCardIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.94); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         /* ── Wider carousel card on desktop (B-3) ── */
@@ -2095,10 +2255,9 @@
         /* ── Mobile bento card order (G-3) ── */
         @media (max-width: 768px) {
             .card-fg     { order: 1; }
-            .card-pulse  { order: 2; }
-            .card-econ   { order: 3; }
-            .card-stats  { order: 4; }
-            .card-stocks { order: 5; }
+            .card-econ   { order: 2; }
+            .card-stats  { order: 3; }
+            .card-stocks { order: 4; }
         }
     </style>
 </head>
@@ -2216,6 +2375,34 @@
                 <div id="sig-detail-content"></div>
             </div>
         </section>
+
+        <!-- Market Pulse (below signals, above bento grid) -->
+        <div class="bento-card card-pulse" id="market-pulse-card">
+            <div class="pulse-header">
+                <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-line"></i> Market Pulse</span>
+                <span class="pulse-live-badge"><span class="pulse-live-dot"></span>SPY</span>
+            </div>
+
+            <!-- Trend score bar -->
+            <div class="pulse-score-row">
+                <div class="pulse-score-num" id="pulse-score">--</div>
+                <div class="pulse-score-right">
+                    <div class="pulse-label" id="pulse-label">Loading…</div>
+                    <div class="pulse-bar-track">
+                        <div class="pulse-bar-fill" id="pulse-bar" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MA position chips -->
+            <div class="pulse-chips" id="pulse-chips">
+                <span class="pulse-chip pulse-chip-loading">SMA20 <i class="fas fa-circle-notch fa-spin"></i></span>
+                <span class="pulse-chip pulse-chip-loading">SMA50 <i class="fas fa-circle-notch fa-spin"></i></span>
+                <span class="pulse-chip pulse-chip-loading">SMA200 <i class="fas fa-circle-notch fa-spin"></i></span>
+            </div>
+
+            <p class="pulse-note" id="pulse-note"><i class="fas fa-circle-info"></i> Based on SPY price vs moving averages · Polygon.io · refreshes every 5 min</p>
+        </div>
 
         <!-- Bento Grid -->
         <div class="bento-grid">
@@ -2456,33 +2643,6 @@
                 <p class="fg-card-note"><i class="fas fa-circle-info"></i> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
             </div>
 
-            <!-- Market Pulse -->
-            <div class="bento-card card-pulse" id="market-pulse-card">
-                <div class="pulse-header">
-                    <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-line"></i> Market Pulse</span>
-                    <span class="pulse-live-badge"><span class="pulse-live-dot"></span>SPY</span>
-                </div>
-
-                <!-- Trend score bar -->
-                <div class="pulse-score-row">
-                    <div class="pulse-score-num" id="pulse-score">--</div>
-                    <div class="pulse-score-right">
-                        <div class="pulse-label" id="pulse-label">Loading…</div>
-                        <div class="pulse-bar-track">
-                            <div class="pulse-bar-fill" id="pulse-bar" style="width:0%;"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MA position chips -->
-                <div class="pulse-chips" id="pulse-chips">
-                    <span class="pulse-chip pulse-chip-loading">SMA20 <i class="fas fa-circle-notch fa-spin"></i></span>
-                    <span class="pulse-chip pulse-chip-loading">SMA50 <i class="fas fa-circle-notch fa-spin"></i></span>
-                    <span class="pulse-chip pulse-chip-loading">SMA200 <i class="fas fa-circle-notch fa-spin"></i></span>
-                </div>
-
-                <p class="pulse-note" id="pulse-note"><i class="fas fa-circle-info"></i> Based on SPY price vs moving averages · Polygon.io · refreshes every 5 min</p>
-            </div>
 
         </div>
     </div>

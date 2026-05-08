@@ -433,10 +433,10 @@
             padding: 0.18rem 0.6rem;
             border-radius: 20px;
         }
-        .hist-hm-scroll { overflow-x: auto; padding-bottom: 0.25rem; }
-        .hist-hm-scroll svg { display: block; min-width: 560px; }
+        .hist-hm-scroll { overflow-x: auto; padding-bottom: 0.5rem; }
+        .hist-hm-scroll svg { display: block; min-width: 580px; }
         .hist-heat-cell { cursor: default; transition: opacity 0.15s; }
-        .hist-heat-cell:hover { opacity: 0.7; }
+        .hist-heat-cell:hover { opacity: 0.75; }
         .hist-hm-legend {
             display: flex;
             align-items: center;
@@ -446,7 +446,7 @@
             color: rgba(255,255,255,0.3);
         }
         .hist-hm-legend-cells { display: flex; gap: 3px; margin-left: 0.25rem; }
-        .hist-hm-legend-cell { width: 11px; height: 11px; border-radius: 2px; }
+        .hist-hm-legend-cell { width: 13px; height: 13px; border-radius: 3px; }
         .hist-hm-footer {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1052,13 +1052,13 @@
                 counts[key] = (counts[key] || 0) + 1;
             });
 
-            const CELL = 11, GAP = 3, STEP = CELL + GAP;
+            const CELL = 13, GAP = 3, STEP = CELL + GAP;
             const jan1    = new Date(year, 0, 1);
             const startDow = jan1.getDay();
             const cols    = Math.ceil((365 + startDow) / 7);
-            const W       = cols * STEP + 26;
-            const H       = 7  * STEP + 22;
-            const COLORS  = ['rgba(255,255,255,0.05)', '#c9b037', '#e2c94a', '#f0d878', '#fffbea'];
+            const W       = cols * STEP + 28;
+            const H       = 7  * STEP + 28;
+            const COLORS  = ['rgba(255,255,255,0.06)', '#0e4429', '#006d32', '#26a641', '#39d353'];
             const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
             const DAYS    = ['S','M','T','W','T','F','S'];
             const NS      = 'http://www.w3.org/2000/svg';
@@ -1070,8 +1070,8 @@
 
             [1, 3, 5].forEach(function(d) {
                 const t = document.createElementNS(NS, 'text');
-                t.setAttribute('x', 0); t.setAttribute('y', 20 + d * STEP - 2);
-                t.setAttribute('font-size', '8'); t.setAttribute('fill', 'rgba(255,255,255,0.25)');
+                t.setAttribute('x', 0); t.setAttribute('y', 24 + d * STEP - 2);
+                t.setAttribute('font-size', '9'); t.setAttribute('fill', 'rgba(255,255,255,0.3)');
                 t.setAttribute('font-family', 'monospace'); t.textContent = DAYS[d];
                 svg.appendChild(t);
             });
@@ -1087,9 +1087,9 @@
                     const cnt  = counts[key] || 0;
                     const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
                     const rect = document.createElementNS(NS, 'rect');
-                    rect.setAttribute('x', 26 + col * STEP); rect.setAttribute('y', 20 + dow * STEP);
+                    rect.setAttribute('x', 28 + col * STEP); rect.setAttribute('y', 24 + dow * STEP);
                     rect.setAttribute('width', CELL); rect.setAttribute('height', CELL);
-                    rect.setAttribute('rx', 2); rect.setAttribute('fill', COLORS[lvl]);
+                    rect.setAttribute('rx', 3); rect.setAttribute('fill', COLORS[lvl]);
                     rect.setAttribute('class', 'hist-heat-cell');
                     if (cnt > 0) {
                         const title = document.createElementNS(NS, 'title');
@@ -1101,8 +1101,8 @@
                     if (dow === 0 && mo !== lastMonth) {
                         lastMonth = mo;
                         const ml = document.createElementNS(NS, 'text');
-                        ml.setAttribute('x', 26 + col * STEP); ml.setAttribute('y', 12);
-                        ml.setAttribute('font-size', '8'); ml.setAttribute('fill', 'rgba(255,255,255,0.35)');
+                        ml.setAttribute('x', 28 + col * STEP); ml.setAttribute('y', 14);
+                        ml.setAttribute('font-size', '9.5'); ml.setAttribute('fill', 'rgba(255,255,255,0.4)');
                         ml.setAttribute('font-family', 'sans-serif'); ml.textContent = MONTHS[mo];
                         svg.appendChild(ml);
                     }
