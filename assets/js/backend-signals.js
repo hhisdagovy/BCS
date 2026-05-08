@@ -430,7 +430,22 @@
             setTimeout(function () {
                 card.classList.add('fan-visible');
             }, i * 70);
-            card.addEventListener('click', function () { _toggleDetailPanel(card); });
+            card.addEventListener('click', function () {
+                var signalId = card.dataset.signalId;
+                _closeFan();
+                /* Wait for fan close animation, then open the detail panel in-page */
+                setTimeout(function () {
+                    var panel   = document.getElementById('sig-detail-panel');
+                    var content = document.getElementById('sig-detail-content');
+                    if (!panel || !content || typeof window.buildSignalDetailHtml !== 'function') return;
+                    var signal = _findSignalById(signalId);
+                    if (!signal) return;
+                    content.innerHTML = window.buildSignalDetailHtml(signal, content);
+                    panel.hidden = false;
+                    panel.dataset.openId = String(signalId);
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 220);
+            });
         });
 
         _wireDetailPanel();
