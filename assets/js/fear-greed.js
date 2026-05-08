@@ -1,6 +1,6 @@
 // fear-greed.js
 (function(){
-  const API_URL = 'https://api.alternative.me/fng/?limit=1&format=json';
+  const API_URL = 'https://api.alternative.me/fng/?limit=2&format=json';
   const REFRESH  = 300000; // 5 min
 
   /* ── Needle animation (SVG attribute -  immune to CSS scaling issues) ── */
@@ -82,17 +82,33 @@
     if (l && !l.closest('#fg-zone-badge')) l.textContent = classification;
   }
 
+  function applyDelta(today, yesterday) {
+    const deltaEl = document.getElementById('fg-delta');
+    if (!deltaEl) return;
+    const diff = today - yesterday;
+    if (diff === 0) { deltaEl.textContent = 'vs yesterday: no change'; deltaEl.style.color = 'rgba(255,255,255,0.35)'; return; }
+    const sign  = diff > 0 ? '+' : '';
+    const arrow = diff > 0 ? '↑' : '↓';
+    const color = diff > 0 ? '#4ade80' : '#ef4444';
+    deltaEl.textContent = 'vs yesterday: ' + sign + diff + ' ' + arrow;
+    deltaEl.style.color = color;
+  }
+
   async function fetchFG() {
     try {
       const res  = await fetch(API_URL);
       if (!res.ok) throw new Error('network');
       const json = await res.json();
-      const item = json?.data?.[0];
-      if (!item)  throw new Error('parse');
+      const items = json?.data;
+      if (!items || !items[0]) throw new Error('parse');
 
-      applyLegacy(item.value, item.value_classification);
-      applyToGauge(item.value);
-      if (window.updateFearGreed) window.updateFearGreed(item.value);
+      const today     = parseInt(items[0].value, 10);
+      const yesterday = items[1] ? parseInt(items[1].value, 10) : null;
+
+      applyLegacy(items[0].value, items[0].value_classification);
+      applyToGauge(today);
+      if (yesterday !== null) applyDelta(today, yesterday);
+      if (window.updateFearGreed) window.updateFearGreed(today);
     } catch (e) {
       const numEl  = document.getElementById('fg-value-num');
       const labelEl = document.getElementById('fg-class');

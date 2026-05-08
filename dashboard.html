@@ -1784,6 +1784,322 @@
             opacity: 0.25;
             pointer-events: none;
         }
+
+        /* ── Signal card: status left border (A-3) ── */
+        .sig-card[data-status="open"] {
+            border-left: 3px solid #4ade80;
+        }
+        .sig-card[data-status="tp1"] {
+            border-left: 3px solid #f59e0b;
+            opacity: 0.85;
+        }
+        .sig-card[data-status="tp2"] {
+            border-left: 3px solid #84cc16;
+            opacity: 0.80;
+        }
+        .sig-card[data-status="closed"] {
+            border-left: 3px solid rgba(255,255,255,0.18);
+            opacity: 0.65;
+        }
+
+        /* ── Status badge sizing (A-3) ── */
+        .sig-tp-badge {
+            font-size: 0.72rem;
+            padding: 0.18rem 0.55rem;
+        }
+
+        /* ── Entry price size increase (B-3) ── */
+        .sig-entry-price { font-size: 1.5rem; }
+
+        /* ── Stat label size increase (B-3) ── */
+        .sig-stat label { font-size: 0.7rem; }
+
+        /* ── Expiry urgency chips (A-2) ── */
+        .sig-contract-chip.exp-soon {
+            color: #f59e0b;
+            background: rgba(245,158,11,0.1);
+            border-color: rgba(245,158,11,0.3);
+        }
+        .sig-contract-chip.exp-urgent {
+            color: #ef4444;
+            background: rgba(239,68,68,0.12);
+            border-color: rgba(239,68,68,0.35);
+            font-weight: 700;
+        }
+        .sig-contract-chip.exp-expired {
+            color: #ef4444;
+            background: rgba(239,68,68,0.12);
+            border-color: rgba(239,68,68,0.35);
+            font-weight: 700;
+            text-decoration: line-through;
+        }
+
+        /* ── "Tap for details" hint (A-1) ── */
+        .sig-card-hint {
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.2);
+            text-align: center;
+            padding-top: 0.5rem;
+            letter-spacing: 0.04em;
+        }
+
+        /* ── Performance strip (D-1) ── */
+        .sig-perf-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.75rem;
+            min-height: 1.4rem;
+        }
+        .sig-perf-chip {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.15rem 0.55rem;
+            border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.04);
+            white-space: nowrap;
+        }
+        .sig-perf-chip.open  { color: #4ade80; background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.2); }
+        .sig-perf-chip.last  { color: rgba(255,255,255,0.55); }
+
+        /* ── Skeleton loading cards (D-3) ── */
+        @keyframes shimmerCard {
+            0%   { background-position: -400px 0; }
+            100% { background-position: 400px 0; }
+        }
+        .sig-card-skeleton {
+            background: linear-gradient(90deg,
+                rgba(255,255,255,0.03) 25%,
+                rgba(255,255,255,0.07) 50%,
+                rgba(255,255,255,0.03) 75%
+            );
+            background-size: 800px 100%;
+            animation: shimmerCard 1.6s infinite linear;
+            border-color: rgba(255,255,255,0.06);
+            min-height: 160px;
+            cursor: default;
+            pointer-events: none;
+        }
+        .sig-card-skeleton::before { display: none; }
+
+        /* ── Telegram loading button (G-4) ── */
+        .tg-btn.tg-btn-loading {
+            opacity: 0.45;
+            pointer-events: none;
+            min-width: 2.2rem;
+        }
+
+        /* ── Stats empty states (I-1) ── */
+        .stats-empty-val {
+            color: rgba(255,255,255,0.22);
+            font-size: 1.4rem;
+        }
+        .stats-empty-link {
+            font-size: 0.65rem;
+            color: rgba(201,176,55,0.65);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .stats-empty-link:hover { color: #c9b037; }
+
+        /* ── Market Pulse card (G-2) ── */
+        .card-pulse {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        .pulse-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .pulse-score-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .pulse-score-num {
+            font-size: 2.6rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: rgba(255,255,255,0.85);
+            min-width: 3rem;
+        }
+        .pulse-score-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .pulse-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 0.02em;
+        }
+        .pulse-bar-track {
+            height: 5px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .pulse-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            background: #4ade80;
+            transition: width 0.8s ease, background 0.4s;
+        }
+        .pulse-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        .pulse-chip {
+            font-size: 0.62rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.04);
+        }
+        .pulse-chip.above { color: #4ade80; border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.07); }
+        .pulse-chip.below { color: #ef4444; border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.07); }
+        .pulse-note {
+            font-size: 0.62rem;
+            color: rgba(255,255,255,0.25);
+            margin: 0;
+        }
+        .pulse-live-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: rgba(255,255,255,0.35);
+        }
+        .pulse-live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+        }
+        .pulse-live-dot.live {
+            background: #4ade80;
+            box-shadow: 0 0 0 3px rgba(74,222,128,0.2);
+        }
+
+        /* ── Grid view toggle button (B-2) ── */
+        .signals-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .sig-view-toggle {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 7px;
+            color: rgba(255,255,255,0.45);
+            cursor: pointer;
+            padding: 0.28rem 0.55rem;
+            font-size: 0.78rem;
+            line-height: 1;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+        .sig-view-toggle:hover,
+        .sig-view-toggle.active {
+            background: rgba(201,176,55,0.1);
+            border-color: rgba(201,176,55,0.3);
+            color: #c9b037;
+        }
+
+        /* ── Grid mode layout (B-2) ── */
+        .sig-carousel-outer.grid-mode {
+            height: auto !important;
+        }
+        .sig-carousel-track.grid-mode {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+            position: static;
+            height: auto !important;
+        }
+        .sig-carousel-track.grid-mode .sig-card {
+            position: static;
+            transform: none;
+            opacity: 1;
+            pointer-events: auto;
+            max-width: none;
+            transition: none;
+        }
+        .sig-carousel-track.grid-mode .sig-card:hover {
+            border-color: rgba(201,176,55,0.35);
+        }
+        @media (max-width: 600px) {
+            .sig-carousel-track.grid-mode {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── Wider carousel card on desktop (B-3) ── */
+        @media (min-width: 769px) {
+            .sig-card { max-width: 460px; }
+            .sig-carousel-outer { min-height: 220px; }
+        }
+
+        /* ── Earnings Calendar chips (J-1) ── */
+        .earnings-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            min-height: 1.6rem;
+        }
+        .earnings-chip {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.18rem 0.55rem;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.04);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s;
+            letter-spacing: 0.03em;
+        }
+        .earnings-chip:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+        .earnings-chip.soon {
+            color: #f59e0b;
+            background: rgba(245,158,11,0.1);
+            border-color: rgba(245,158,11,0.3);
+        }
+        .earnings-chip.soon:hover { background: rgba(245,158,11,0.18); }
+        .earnings-row-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+            align-self: center;
+            white-space: nowrap;
+        }
+
+        /* ── Mobile bento card order (G-3) ── */
+        @media (max-width: 768px) {
+            .card-fg     { order: 1; }
+            .card-pulse  { order: 2; }
+            .card-econ   { order: 3; }
+            .card-stats  { order: 4; }
+            .card-stocks { order: 5; }
+        }
     </style>
 </head>
 <body>
@@ -1838,24 +2154,24 @@
             <!-- Quick-stats strip -->
             <div class="dash-hero-strip">
                 <div class="dash-qstat">
-                    <div class="dash-qstat-icon"><i class="fas fa-satellite-dish"></i></div>
+                    <div class="dash-qstat-icon"><i class="fas fa-signal"></i></div>
                     <div class="dash-qstat-text">
-                        <span class="dash-qstat-label">Channels</span>
-                        <span class="dash-qstat-value" id="qstatChannels">5 Active</span>
+                        <span class="dash-qstat-label">Active Signals</span>
+                        <span class="dash-qstat-value" id="qstatChannels">—</span>
                     </div>
                 </div>
                 <div class="dash-qstat">
-                    <div class="dash-qstat-icon"><i class="fas fa-shield-halved"></i></div>
+                    <div class="dash-qstat-icon"><i class="fas fa-calendar-week"></i></div>
                     <div class="dash-qstat-text">
-                        <span class="dash-qstat-label">Plan Status</span>
-                        <span class="dash-qstat-value" id="qstatStatus">Active</span>
+                        <span class="dash-qstat-label">This Week</span>
+                        <span class="dash-qstat-value" id="qstatStatus">—</span>
                     </div>
                 </div>
                 <div class="dash-qstat">
-                    <div class="dash-qstat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="dash-qstat-icon"><i class="fas fa-clock"></i></div>
                     <div class="dash-qstat-text">
-                        <span class="dash-qstat-label">Member Since</span>
-                        <span class="dash-qstat-value" id="qstatSince">-</span>
+                        <span class="dash-qstat-label">Market</span>
+                        <span class="dash-qstat-value" id="qstatSince">—</span>
                     </div>
                 </div>
             </div>
@@ -1873,11 +2189,21 @@
                         <span class="signals-count-badge" id="latest-signals-count">-</span>
                     </h2>
                 </div>
-                <span class="signals-refresh-note"><i class="fas fa-rotate"></i> Refreshes every 5 min</span>
+                <div class="signals-header-right">
+                    <button type="button" class="sig-view-toggle" id="sig-view-toggle" title="Toggle grid/carousel view" aria-label="Toggle view">
+                        <i class="fas fa-grip" id="sig-view-icon"></i>
+                    </button>
+                    <span class="signals-refresh-note" id="signals-refresh-note"><i class="fas fa-rotate"></i> Loading…</span>
+                </div>
             </div>
+            <!-- Performance strip: populated by backend-signals.js after load -->
+            <div class="sig-perf-strip" id="sig-perf-strip"></div>
             <div class="sig-carousel-outer">
                 <div class="sig-carousel-track" id="latest-signals-list">
-                    <p class="sig-empty"><i class="fas fa-circle-notch fa-spin"></i> Loading signals…</p>
+                    <!-- Skeleton loading cards -->
+                    <div class="sig-card sig-card-skeleton active"></div>
+                    <div class="sig-card sig-card-skeleton next"></div>
+                    <div class="sig-card sig-card-skeleton hidden"></div>
                 </div>
             </div>
             <div class="sig-carousel-footer">
@@ -1898,6 +2224,12 @@
             <div class="bento-card card-stocks">
                 <div class="bento-card-title"><i class="fas fa-chart-line"></i> Your Signal Channels</div>
 
+                <!-- Upcoming Earnings -->
+                <div class="earnings-row" id="earnings-row">
+                    <span class="earnings-row-label">Earnings</span>
+                    <span style="font-size:0.62rem;color:rgba(255,255,255,0.2);align-self:center;">Loading…</span>
+                </div>
+
                 <!-- Live Ticker Strip -->
                 <div class="ticker-strip">
                     <div class="ticker-track" id="tickerTrack">
@@ -1912,7 +2244,7 @@
                     <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><i class="fas fa-chart-bar"></i></div>
                     <div class="stock-info"><span class="ticker">SPY</span> <span class="name">S&P 500 ETF Trust</span></div>
                     <div class="stock-actions">
-                        <button class="tg-btn" type="button" data-telegram-button data-ticker="SPY" disabled><i class="fab fa-telegram"></i> Locked</button>
+                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="SPY" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('SPY')">View Guide &rarr;</button>
                     </div>
                 </div>
@@ -1921,7 +2253,7 @@
                     <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><i class="fas fa-bolt"></i></div>
                     <div class="stock-info"><span class="ticker">TSLA</span> <span class="name">Tesla, Inc.</span></div>
                     <div class="stock-actions">
-                        <button class="tg-btn" type="button" data-telegram-button data-ticker="TSLA" disabled><i class="fab fa-telegram"></i> Locked</button>
+                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="TSLA" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('TSLA')">View Guide &rarr;</button>
                     </div>
                 </div>
@@ -1930,7 +2262,7 @@
                     <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>
                     <div class="stock-info"><span class="ticker">META</span> <span class="name">Meta Platforms</span></div>
                     <div class="stock-actions">
-                        <button class="tg-btn" type="button" data-telegram-button data-ticker="META" disabled><i class="fab fa-telegram"></i> Locked</button>
+                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="META" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('META')">View Guide &rarr;</button>
                     </div>
                 </div>
@@ -1939,7 +2271,7 @@
                     <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>
                     <div class="stock-info"><span class="ticker">AAPL</span> <span class="name">Apple Inc.</span></div>
                     <div class="stock-actions">
-                        <button class="tg-btn" type="button" data-telegram-button data-ticker="AAPL" disabled><i class="fab fa-telegram"></i> Locked</button>
+                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AAPL" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('AAPL')">View Guide &rarr;</button>
                     </div>
                 </div>
@@ -1948,7 +2280,7 @@
                     <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><i class="fas fa-microchip"></i></div>
                     <div class="stock-info"><span class="ticker">NVDA</span> <span class="name">NVIDIA Corporation</span></div>
                     <div class="stock-actions">
-                        <button class="tg-btn" type="button" data-telegram-button data-ticker="NVDA" disabled><i class="fab fa-telegram"></i> Locked</button>
+                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="NVDA" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('NVDA')">View Guide &rarr;</button>
                     </div>
                 </div>
@@ -1957,7 +2289,7 @@
                     <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>
                     <div class="stock-info"><span class="ticker">AMZN</span> <span class="name">Amazon.com, Inc.</span></div>
                     <div class="stock-actions">
-                        <button class="tg-btn" type="button" data-telegram-button data-ticker="AMZN" disabled><i class="fab fa-telegram"></i> Locked</button>
+                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AMZN" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
                         <button class="signals-link" onclick="openGuideModal('AMZN')">View Guide &rarr;</button>
                     </div>
                 </div>
@@ -1973,22 +2305,22 @@
                 <div class="stats-tile-grid">
                     <div class="stats-tile" id="st-pnl">
                         <div class="stats-tile-label">Total P/L</div>
-                        <div class="stats-tile-value" id="stats-pnl-val">-</div>
-                        <div class="stats-tile-sub" id="stats-pnl-sub">closed trades</div>
+                        <div class="stats-tile-value stats-empty-val" id="stats-pnl-val">—</div>
+                        <div class="stats-tile-sub" id="stats-pnl-sub"><a href="trading-journal" class="stats-empty-link">Log trades in Journal →</a></div>
                     </div>
                     <div class="stats-tile" id="st-winrate">
                         <div class="stats-tile-label">Win Rate</div>
-                        <div class="stats-tile-value" id="stats-wr-val">-</div>
-                        <div class="stats-tile-sub" id="stats-wr-sub">of closed trades</div>
+                        <div class="stats-tile-value stats-empty-val" id="stats-wr-val">—</div>
+                        <div class="stats-tile-sub" id="stats-wr-sub">Appears after 3+ closed trades</div>
                     </div>
                     <div class="stats-tile" id="st-trades">
                         <div class="stats-tile-label">Total Trades</div>
-                        <div class="stats-tile-value" id="stats-trades-val">-</div>
+                        <div class="stats-tile-value stats-empty-val" id="stats-trades-val">—</div>
                         <div class="stats-tile-sub" id="stats-trades-sub">all time</div>
                     </div>
                     <div class="stats-tile" id="st-open">
                         <div class="stats-tile-label">Open Positions</div>
-                        <div class="stats-tile-value" id="stats-open-val">-</div>
+                        <div class="stats-tile-value stats-empty-val" id="stats-open-val">—</div>
                         <div class="stats-tile-sub">currently active</div>
                     </div>
                 </div>
@@ -1999,7 +2331,7 @@
                     <span class="plans-count-badge" id="stats-plans-count">0</span>
                 </div>
                 <div id="stats-plans-list">
-                    <div class="stats-empty">No active plans</div>
+                    <div class="stats-empty"><i class="fas fa-crosshairs" style="opacity:0.3;font-size:1.1rem;display:block;margin-bottom:0.4rem;"></i>No active plans · <a href="trade-planner" class="stats-empty-link">Create one in the Planner</a></div>
                 </div>
 
                 <!-- Ghost links to the full tools -->
@@ -2119,53 +2451,37 @@
                     <i class="fas fa-circle-dot" style="font-size:0.6rem;"></i>
                     <span id="fg-class">Loading…</span>
                 </div>
+                <div id="fg-delta" class="fg-delta" style="font-size:0.72rem;color:rgba(255,255,255,0.35);text-align:center;margin-top:0.35rem;min-height:1rem;"></div>
 
                 <p class="fg-card-note"><i class="fas fa-circle-info"></i> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
             </div>
 
-            <!-- Trading Activity Heatmap -->
-            <div class="bento-card card-heatmap" id="heatmap-card">
-                <div class="heatmap-header">
-                    <span class="bento-card-title" style="margin:0;"><i class="fas fa-calendar-days"></i> Trading Activity</span>
-                    <span class="heatmap-year-badge" id="heatmap-year">2026</span>
+            <!-- Market Pulse -->
+            <div class="bento-card card-pulse" id="market-pulse-card">
+                <div class="pulse-header">
+                    <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-line"></i> Market Pulse</span>
+                    <span class="pulse-live-badge"><span class="pulse-live-dot"></span>SPY</span>
                 </div>
 
-                <div class="heatmap-scroll">
-                    <div id="trading-heatmap"></div>
-                </div>
-
-                <!-- Stats row -->
-                <div class="heatmap-footer">
-                    <div class="hm-stat">
-                        <span class="hm-stat-label">Trading Days</span>
-                        <span class="hm-stat-value hm-highlight" id="heatmap-trading-days">-</span>
-                    </div>
-                    <div class="hm-stat">
-                        <span class="hm-stat-label">Most Active Day</span>
-                        <span class="hm-stat-value" id="heatmap-most-active-day">-</span>
-                    </div>
-                    <div class="hm-stat">
-                        <span class="hm-stat-label">Longest Streak</span>
-                        <span class="hm-stat-value" id="heatmap-longest-streak">-</span>
-                    </div>
-                    <div class="hm-stat">
-                        <span class="hm-stat-label">Current Streak</span>
-                        <span class="hm-stat-value" id="heatmap-current-streak">-</span>
+                <!-- Trend score bar -->
+                <div class="pulse-score-row">
+                    <div class="pulse-score-num" id="pulse-score">--</div>
+                    <div class="pulse-score-right">
+                        <div class="pulse-label" id="pulse-label">Loading…</div>
+                        <div class="pulse-bar-track">
+                            <div class="pulse-bar-fill" id="pulse-bar" style="width:0%;"></div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Legend -->
-                <div class="heatmap-legend">
-                    Fewer
-                    <div class="heatmap-legend-cells">
-                        <div class="hm-legend-cell" style="background:rgba(255,255,255,0.06);"></div>
-                        <div class="hm-legend-cell" style="background:rgba(201,176,55,0.25);"></div>
-                        <div class="hm-legend-cell" style="background:rgba(201,176,55,0.5);"></div>
-                        <div class="hm-legend-cell" style="background:rgba(201,176,55,0.75);"></div>
-                        <div class="hm-legend-cell" style="background:rgba(201,176,55,0.95);"></div>
-                    </div>
-                    More
+                <!-- MA position chips -->
+                <div class="pulse-chips" id="pulse-chips">
+                    <span class="pulse-chip pulse-chip-loading">SMA20 <i class="fas fa-circle-notch fa-spin"></i></span>
+                    <span class="pulse-chip pulse-chip-loading">SMA50 <i class="fas fa-circle-notch fa-spin"></i></span>
+                    <span class="pulse-chip pulse-chip-loading">SMA200 <i class="fas fa-circle-notch fa-spin"></i></span>
                 </div>
+
+                <p class="pulse-note" id="pulse-note"><i class="fas fa-circle-info"></i> Based on SPY price vs moving averages · Polygon.io · refreshes every 5 min</p>
             </div>
 
         </div>
@@ -2195,7 +2511,9 @@
     <script src="assets/js/footer-component.js"></script>
 
     <!-- Live market data -->
+    <script src="assets/js/market-pulse.js" defer></script>
     <script src="assets/js/fear-greed.js" defer></script>
+    <script src="assets/js/earnings-calendar.js" defer></script>
     <script type="module" src="assets/js/bls-data.js"></script>
     <!-- Backend signals -->
     <script src="assets/js/signal-detail.js" defer></script>
@@ -2409,6 +2727,20 @@
             return { open: true, label: 'US market open · NYSE' };
         }
 
+        function nyseSessionCountdown(d) {
+            var x = nyWeekdayAndMinutes(d);
+            var weekend = x.wd === 'Sat' || x.wd === 'Sun';
+            var openM  = 9 * 60 + 30;
+            var powerM = 15 * 60;
+            var closeM = 16 * 60;
+            function fmt(m) { var h = Math.floor(m / 60), mm = m % 60; return h > 0 ? h + 'h ' + mm + 'm' : mm + 'm'; }
+            if (weekend)           return { text: 'Weekend · Closed', color: '' };
+            if (x.mins < openM)    return { text: 'Opens in ' + fmt(openM - x.mins), color: '' };
+            if (x.mins >= closeM)  return { text: 'After Hours', color: '' };
+            if (x.mins >= powerM)  return { text: 'Power Hour · ' + fmt(closeM - x.mins) + ' left', color: '#f97316' };
+            return { text: 'Closes in ' + fmt(closeM - x.mins), color: '#4ade80' };
+        }
+
         function paintHeroMeta() {
             var now = new Date();
             var dashDate = document.getElementById('dashDate');
@@ -2444,6 +2776,14 @@
             if (marketDot) {
                 marketDot.classList.remove('open', 'closed');
                 marketDot.classList.add(sess.open ? 'open' : 'closed');
+            }
+
+            /* Populate market countdown in quick-stats strip */
+            var countdown = nyseSessionCountdown(now);
+            var qstatSince = document.getElementById('qstatSince');
+            if (qstatSince) {
+                qstatSince.textContent = countdown.text;
+                qstatSince.style.color = countdown.color || 'rgba(255,255,255,0.72)';
             }
         }
 
@@ -2554,33 +2894,8 @@
                 if (window.BCSSignals) window.BCSSignals.init({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
             }
 
-            const qstatStatus = document.getElementById('qstatStatus');
-            if (qstatStatus) {
-                const rawStatus = plan === 'bundle' ? 'Premium Active' : (state.entitlementStatus || 'Pending review');
-                qstatStatus.textContent = rawStatus;
-                qstatStatus.style.color = rawStatus.toLowerCase().includes('active') ? 'var(--success-green)' : 'rgba(255,100,100,0.8)';
-            }
-
-            const qstatSince = document.getElementById('qstatSince');
-            if (qstatSince) {
-                const entRow = state.entitlement || {};
-                const rawDate =
-                    entRow.created_at ||
-                    entRow.updated_at ||
-                    profile.joinedDate ||
-                    profile.createdAt ||
-                    null;
-                if (rawDate) {
-                    try {
-                        const d = new Date(rawDate);
-                        qstatSince.textContent = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-                    } catch (_) {
-                        qstatSince.textContent = '-';
-                    }
-                } else {
-                    qstatSince.textContent = '-';
-                }
-            }
+            /* qstatStatus and qstatSince are now owned by backend-signals.js (signal counts)
+               and paintHeroMeta (market countdown) respectively — no writes here */
 
             renderTelegramAccess(state);
             renderPortfolioStats([], []);
@@ -2695,8 +3010,7 @@
                     row.classList.remove('row-offline');
                 }
             });
-            const q = document.getElementById('qstatChannels');
-            if (q) q.textContent = `${activeCount} Active`;
+            // qstatChannels is now owned by backend-signals.js (_updateSignalStats)
         }
 
         document.getElementById('announcement-banner-close')?.addEventListener('click', () => {

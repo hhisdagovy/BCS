@@ -26,9 +26,12 @@
 
             /* ── Stats grid ── */
             + '.sig-detail-section h4 {'
-            +   'margin:0 0 0.7rem 0; font-size:0.65rem; font-weight:700;'
-            +   'letter-spacing:0.1em; text-transform:uppercase;'
-            +   'color:rgba(255,255,255,0.45);'
+            +   'margin:0 0 0.7rem 0; font-size:0.75rem; font-weight:700;'
+            +   'letter-spacing:0.08em; text-transform:uppercase;'
+            +   'color:rgba(255,255,255,0.65);'
+            + '}'
+            + '.sig-detail-section + .sig-detail-section {'
+            +   'border-top:1px solid rgba(255,255,255,0.06); padding-top:1.25rem;'
             + '}'
             + '.sig-detail-grid {'
             +   'display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem 1rem;'
@@ -81,6 +84,34 @@
             + '.sig-step-reason {'
             +   'margin-top:0.2rem; font-size:0.66rem; font-style:italic; color:rgba(255,255,255,0.55);'
             + '}'
+
+            /* ── Tooltips ── */
+            + '.sig-tip {'
+            +   'position:relative; display:inline-flex; align-items:center;'
+            + '}'
+            + '.sig-tip-icon {'
+            +   'display:inline-flex; align-items:center; justify-content:center;'
+            +   'width:13px; height:13px; border-radius:50%;'
+            +   'background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);'
+            +   'color:rgba(255,255,255,0.4); font-size:8px; font-weight:700;'
+            +   'cursor:help; margin-left:4px; flex-shrink:0; line-height:1;'
+            +   'transition:background 0.15s;'
+            + '}'
+            + '.sig-tip-icon:hover { background:rgba(201,176,55,0.18); color:#c9b037; border-color:rgba(201,176,55,0.35); }'
+            + '.sig-tip-bubble {'
+            +   'display:none; position:absolute; bottom:calc(100% + 6px); left:50%;'
+            +   'transform:translateX(-50%);'
+            +   'width:200px; padding:0.5rem 0.65rem;'
+            +   'background:#0d1120; border:1px solid rgba(201,176,55,0.25);'
+            +   'border-radius:8px; font-size:0.65rem; line-height:1.45;'
+            +   'color:rgba(255,255,255,0.75); z-index:100; pointer-events:none;'
+            +   'box-shadow:0 4px 16px rgba(0,0,0,0.5);'
+            + '}'
+            + '.sig-tip-bubble::after {'
+            +   'content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);'
+            +   'border:5px solid transparent; border-top-color:#0d1120;'
+            + '}'
+            + '.sig-tip.open .sig-tip-bubble { display:block; }'
             + '';
         var s = document.createElement('style');
         s.setAttribute('data-source', 'signal-detail.js');
@@ -158,6 +189,48 @@
         };
     }
 
+    var TIPS = {
+        'VWAP':    'Volume-Weighted Average Price — signals near VWAP tend to be higher confidence entries.',
+        'MFI':     'Money Flow Index — measures buying vs selling pressure. 0–20 = oversold, 80–100 = overbought.',
+        'Strike':  'The price at which your option contract can be exercised.',
+        'Premium': 'The cost per share to buy the option contract (multiply by 100 for total cost).',
+        'Expiry':  'The date the option contract expires. After this date the contract is worthless.'
+    };
+
+    function tipLabel(label) {
+        if (!TIPS[label]) return label;
+        return '<span class="sig-tip">'
+             + label
+             + '<span class="sig-tip-icon" data-tip="' + escapeHtml(TIPS[label]) + '">?</span>'
+             + '<span class="sig-tip-bubble">' + escapeHtml(TIPS[label]) + '</span>'
+             + '</span>';
+    }
+
+    var _tooltipWired = false;
+    function wireTooltips(container) {
+        if (!container) return;
+        container.querySelectorAll('.sig-tip-icon').forEach(function (icon) {
+            icon.addEventListener('mouseenter', function () {
+                icon.closest('.sig-tip').classList.add('open');
+            });
+            icon.addEventListener('mouseleave', function () {
+                icon.closest('.sig-tip').classList.remove('open');
+            });
+            icon.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var tip = icon.closest('.sig-tip');
+                tip.classList.toggle('open');
+            });
+        });
+        // Close on outside click
+        if (!_tooltipWired) {
+            _tooltipWired = true;
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.sig-tip.open').forEach(function (t) { t.classList.remove('open'); });
+            });
+        }
+    }
+
     function buildStatsGrid(s) {
         var rows = [
             ['Entry Price', fmtMoney(s.price)],
@@ -167,13 +240,13 @@
             ['VWAP',        fmtMoney(s.vwap)],
             ['MFI',         fmtNum(s.mfi, 1)],
             ['Volume',      fmtInt(s.volume)],
-            ['Type',        s.signalTitle ? escapeHtml(s.signalTitle) : '<span class="muted">—</span>']
+            ['Signal Type', s.signalTitle ? escapeHtml(s.signalTitle) : '<span class="muted">—</span>']
         ];
         return '<div class="sig-detail-section">'
-            + '<h4>Signal Stats</h4>'
+            + '<h4>Entry Details</h4>'
             + '<div class="sig-detail-grid">'
             + rows.map(function (r) {
-                return '<div><div class="label">' + r[0] + '</div>'
+                return '<div><div class="label">' + tipLabel(r[0]) + '</div>'
                      + '<div class="value">' + r[1] + '</div></div>';
             }).join('')
             + '</div></div>';
@@ -244,12 +317,44 @@
             + '</div></div>';
     }
 
-    window.buildSignalDetailHtml = function (rawSignal) {
+    function buildTrackButton(s, rawSignal) {
+        var params = new URLSearchParams();
+        if (rawSignal && rawSignal.id) params.set('from_signal', rawSignal.id);
+        if (s.stock)        params.set('ticker',    s.stock.toUpperCase());
+        if (s.contractType) params.set('direction', s.contractType.charAt(0).toUpperCase() + s.contractType.slice(1).toLowerCase());
+        if (s.premium != null) params.set('entry',  s.premium);
+        if (s.strike  != null) params.set('strike', s.strike);
+        if (s.expiration)      params.set('expiry', s.expiration);
+        var href = 'trade-planner?' + params.toString();
+        return '<div style="padding:0.85rem 1.5rem 1rem;border-top:1px solid rgba(255,255,255,0.05);">'
+             + '<a href="' + escapeHtml(href) + '" class="sig-track-btn">'
+             + '<i class="fas fa-crosshairs"></i> Track this signal →'
+             + '</a></div>';
+    }
+
+    window.buildSignalDetailHtml = function (rawSignal, containerEl) {
         injectStyle();
+        if (containerEl) requestAnimationFrame(function () { wireTooltips(containerEl); });
+        // Inject track-button style once
+        if (!document.querySelector('style[data-source="sig-track-btn"]')) {
+            var btnStyle = document.createElement('style');
+            btnStyle.setAttribute('data-source', 'sig-track-btn');
+            btnStyle.textContent = '.sig-track-btn{'
+                + 'display:inline-flex;align-items:center;gap:0.45rem;'
+                + 'font-size:0.72rem;font-weight:700;letter-spacing:0.04em;'
+                + 'color:#c9b037;text-decoration:none;'
+                + 'border:1px solid rgba(201,176,55,0.3);'
+                + 'background:rgba(201,176,55,0.07);'
+                + 'padding:0.38rem 0.9rem;border-radius:8px;'
+                + 'transition:background 0.2s,color 0.2s;}'
+                + '.sig-track-btn:hover{background:rgba(201,176,55,0.15);color:#e2c94a;}';
+            document.head.appendChild(btnStyle);
+        }
         var s = normalize(rawSignal || {});
         return '<div class="sig-detail">'
              + buildStatsGrid(s)
              + buildTimeline(s)
-             + '</div>';
+             + '</div>'
+             + buildTrackButton(s, rawSignal);
     };
 })();

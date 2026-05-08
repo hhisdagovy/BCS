@@ -917,7 +917,53 @@
         document.addEventListener('DOMContentLoaded', function () {
             renderAllPlans();
             updateStats();
+            prefillFromSignal();
         });
+
+        function prefillFromSignal() {
+            var params = new URLSearchParams(window.location.search);
+            if (!params.get('from_signal') && !params.get('ticker')) return;
+
+            var ticker    = (params.get('ticker')    || '').toUpperCase();
+            var direction = (params.get('direction') || '');
+            var entry     = params.get('entry');
+            var strike    = params.get('strike');
+            var expiry    = params.get('expiry');
+
+            var tickerEl = document.getElementById('planTicker');
+            if (tickerEl && ticker) {
+                // Select matching option, or leave as-is
+                for (var i = 0; i < tickerEl.options.length; i++) {
+                    if (tickerEl.options[i].value === ticker) { tickerEl.selectedIndex = i; break; }
+                }
+            }
+
+            if (direction) {
+                var typeEl = document.getElementById('planTradeType');
+                if (typeEl) { typeEl.value = 'Option'; togglePlanTradeType(); }
+                var dirEl = document.getElementById('planDirection');
+                if (dirEl) dirEl.value = direction;
+            }
+
+            if (entry) {
+                var entryEl = document.getElementById('planEntry');
+                if (entryEl) entryEl.value = parseFloat(entry).toFixed(2);
+            }
+            if (strike) {
+                var strikeEl = document.getElementById('planStrike');
+                if (strikeEl) strikeEl.value = parseFloat(strike).toFixed(2);
+            }
+            if (expiry) {
+                var expiryEl = document.getElementById('planExpiry');
+                if (expiryEl) expiryEl.value = expiry;
+            }
+
+            updateLiveCalc();
+
+            // Scroll form into view
+            var form = document.getElementById('plan-form') || document.querySelector('.plan-form-card');
+            if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
 
         /* ---- Trade Type Toggle ---- */
         window.togglePlanTradeType = function () {
