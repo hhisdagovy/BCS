@@ -9,6 +9,17 @@
     var YF_URL  = 'https://query1.finance.yahoo.com/v8/finance/chart/'
                 + SYMBOL + '?interval=1d&range=200d&includePrePost=false';
 
+    function agoDate(days) {
+        var d = new Date(Date.now() - days * 86400000);
+        return d.toISOString().slice(0, 10);
+    }
+
+    function buildUrl() {
+        return 'https://api.polygon.io/v2/aggs/ticker/' + SYMBOL
+             + '/range/1/day/' + agoDate(280) + '/' + agoDate(0)
+             + '?adjusted=true&sort=asc&limit=220&apiKey=' + POLYGON_API_KEY;
+    }
+
     function scoreLabel(s) {
         if (s >= 70) return { label: 'Strong Bullish', color: '#4ade80' };
         if (s >= 55) return { label: 'Mild Bullish',   color: '#84cc16' };
@@ -61,19 +72,15 @@
 
     async function fetchPulse() {
         try {
-            var res  = await fetch(YF_URL);
+            var res  = await fetch(buildUrl());
             if (!res.ok) throw new Error('fetch ' + res.status);
             var json = await res.json();
 
-            var result = json.chart && json.chart.result && json.chart.result[0];
-            if (!result) throw new Error('no result');
+            var results = json.results;
+            if (!results || !results.length) throw new Error('no results');
 
-            var meta   = result.meta || {};
-            var closes = (result.indicators.quote[0].close || []).filter(function (c) { return c != null; });
-            if (!closes.length) throw new Error('no closes');
-
-            // Use regular market price if available, otherwise last close
-            var price = meta.regularMarketPrice || closes[closes.length - 1];
+            var closes = results.map(function (r) { return r.c; });
+            var price  = closes[closes.length - 1];
 
             var ma20  = calcMA(closes, 20);
             var ma50  = calcMA(closes, 50);
@@ -89,7 +96,7 @@
 
             var noteEl = document.getElementById('pulse-note');
             if (noteEl) noteEl.innerHTML = '<i class="fas fa-circle-info"></i>'
-                + ' Based on SPY price vs moving averages · Yahoo Finance · refreshes every 5 min';
+                + ' Based on SPY price vs moving averages · Polygon.io · refreshes every 5 min';
         } catch (_) {
             applyError();
         }
