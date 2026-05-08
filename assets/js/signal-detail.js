@@ -136,10 +136,12 @@
     }
     function fmtTs(v) {
         if (!v) return '—';
-        var d = (v && v.toDate) ? v.toDate() : new Date(v);
+        var raw = (typeof v === 'string' && v.length === 19) ? v + 'Z' : v;
+        var d = (v && v.toDate) ? v.toDate() : new Date(raw);
         if (isNaN(d)) return '—';
-        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-             + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        var tz = 'America/New_York';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: tz })
+             + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: tz });
     }
     function fmtExp(v) {
         if (!v) return '—';
