@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
         body { overflow-x: hidden; }
 
@@ -683,89 +685,143 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.72);
+            background: rgba(0, 0, 0, 0.80);
             z-index: 2000;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
 
         .modal.active { display: flex; }
 
+        .modal-accent-bar {
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold), transparent);
+            border-radius: 20px 20px 0 0;
+            margin: -2rem -2rem 1.75rem;
+        }
+
         .modal-content {
-            background: rgba(12, 16, 26, 0.98);
-            border: 1px solid rgba(201, 176, 55, 0.22);
+            background: rgba(9, 12, 20, 0.99);
+            border: 1px solid rgba(201, 176, 55, 0.28);
             padding: 2rem;
             border-radius: 20px;
-            max-width: 720px;
+            max-width: 780px;
             width: 92%;
-            max-height: 88vh;
+            max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(201, 176, 55, 0.06);
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
+            align-items: flex-start;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
         .modal-title {
-            font-size: 1.25rem;
+            font-size: 1.35rem;
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .modal-subtitle {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.32);
+            margin: 0;
         }
 
         .close-modal {
-            background: none;
-            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             color: var(--gray-text);
-            font-size: 1.2rem;
+            font-size: 0.85rem;
             cursor: pointer;
-            transition: color 0.2s;
-            padding: 0.25rem;
+            transition: all 0.2s;
+            padding: 0.45rem 0.65rem;
+            border-radius: 8px;
+            margin-top: 0.15rem;
         }
 
-        .close-modal:hover { color: var(--danger-red); }
+        .close-modal:hover {
+            background: rgba(220, 53, 69, 0.14);
+            border-color: rgba(220, 53, 69, 0.4);
+            color: var(--danger-red);
+        }
+
+        /* ---- Section Headers ---- */
+        .form-section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            margin-top: 1.75rem;
+        }
+
+        .form-section-header:first-of-type { margin-top: 0; }
+
+        .form-section-header span {
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: rgba(201, 176, 55, 0.6);
+            white-space: nowrap;
+        }
+
+        .form-section-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(201, 176, 55, 0.1);
+        }
 
         /* ---- Form ---- */
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: 1fr 1fr;
             gap: 1rem;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1rem;
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: 0.45rem;
         }
 
         .form-group.full-width { grid-column: 1 / -1; }
 
         .form-group label {
-            color: var(--gray-text);
+            color: rgba(255, 255, 255, 0.5);
             font-weight: 500;
-            font-size: 0.84rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.02em;
         }
 
         .form-group input,
         .form-group select,
         .form-group textarea {
-            padding: 0.65rem 0.9rem;
-            background: var(--darker-bg);
-            border: 1px solid rgba(201, 176, 55, 0.2);
-            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 176, 55, 0.16);
+            border-radius: 10px;
             color: var(--light-text);
             font-size: 0.9rem;
             font-family: inherit;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(201, 176, 55, 0.28);
         }
 
         .form-group input:focus,
@@ -774,12 +830,133 @@
             outline: none;
             border-color: var(--primary-gold);
             box-shadow: 0 0 0 3px rgba(201, 176, 55, 0.1);
+            background: rgba(201, 176, 55, 0.04);
         }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder { color: rgba(255, 255, 255, 0.2); }
+
+        .form-group select option { background: #0d1118; }
 
         .form-group textarea {
             resize: vertical;
-            min-height: 80px;
+            min-height: 88px;
         }
+
+        /* ---- Toggle Buttons ---- */
+        .toggle-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 176, 55, 0.16);
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.9rem;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(201, 176, 55, 0.08);
+            border-color: rgba(201, 176, 55, 0.32);
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, rgba(201, 176, 55, 0.18), rgba(201, 176, 55, 0.10));
+            border-color: rgba(201, 176, 55, 0.55);
+            color: var(--primary-gold);
+            font-weight: 600;
+            box-shadow: 0 0 14px rgba(201, 176, 55, 0.1);
+        }
+
+        /* ---- Form Actions ---- */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            margin-top: 1.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 0.9rem 1.5rem;
+            font-size: 0.95rem;
+            justify-content: center;
+        }
+
+        .btn-reset-link {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.82rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-reset-link:hover { color: rgba(255, 255, 255, 0.6); }
+
+        /* ---- Flatpickr Gold Theme Overrides ---- */
+        .flatpickr-calendar {
+            background: #0c1018 !important;
+            border: 1px solid rgba(201, 176, 55, 0.25) !important;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65) !important;
+            border-radius: 14px !important;
+        }
+
+        .flatpickr-months .flatpickr-month { background: #0c1018 !important; }
+        .flatpickr-weekdays { background: #0c1018 !important; }
+        span.flatpickr-weekday { background: #0c1018 !important; color: rgba(201, 176, 55, 0.55) !important; }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months,
+        .flatpickr-current-month input.cur-year {
+            color: rgba(255, 255, 255, 0.85) !important;
+        }
+
+        .flatpickr-day { color: rgba(255, 255, 255, 0.65) !important; border-radius: 7px !important; }
+
+        .flatpickr-day:hover, .flatpickr-day:focus {
+            background: rgba(201, 176, 55, 0.14) !important;
+            border-color: rgba(201, 176, 55, 0.3) !important;
+            color: #fff !important;
+        }
+
+        .flatpickr-day.selected, .flatpickr-day.selected:hover {
+            background: var(--primary-gold) !important;
+            border-color: var(--primary-gold) !important;
+            color: #0a0d14 !important;
+            font-weight: 700;
+        }
+
+        .flatpickr-day.today:not(.selected) { border-color: rgba(201, 176, 55, 0.45) !important; }
+
+        .flatpickr-time { border-top: 1px solid rgba(201, 176, 55, 0.1) !important; }
+        .flatpickr-time input { color: rgba(255, 255, 255, 0.8) !important; }
+        .flatpickr-time .flatpickr-am-pm { color: rgba(255, 255, 255, 0.6) !important; }
+        .flatpickr-time input:focus, .flatpickr-time .flatpickr-am-pm:focus,
+        .flatpickr-time input:hover, .flatpickr-time .flatpickr-am-pm:hover {
+            background: rgba(201, 176, 55, 0.08) !important;
+        }
+
+        .numInputWrapper:hover { background: rgba(201, 176, 55, 0.06) !important; }
+
+        .flatpickr-prev-month svg, .flatpickr-next-month svg { fill: rgba(255, 255, 255, 0.5) !important; }
+        .flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg { fill: var(--primary-gold) !important; }
 
         /* ---- Responsive ---- */
         @media (max-width: 900px) {
@@ -811,8 +988,8 @@
 
             .trade-row-main { gap: 0.5rem; padding: 0.65rem 0.75rem; }
 
-            .modal-content { padding: 1.5rem 1rem; }
-
+            .modal-content { padding: 1.5rem 1.25rem; }
+            .modal-accent-bar { margin: -1.5rem -1.25rem 1.5rem; }
             .form-grid { grid-template-columns: 1fr; }
         }
 
@@ -1025,12 +1202,14 @@
                         <option value="Closed">Closed</option>
                     </select>
                     <select id="filterStrategy" onchange="filterTrades()">
-                        <option value="">All Strategies</option>
-                        <option value="Supplier News">Supplier News</option>
-                        <option value="Market Bellwether">Market Bellwether</option>
-                        <option value="Orderly Pullbacks">Orderly Pullbacks</option>
-                        <option value="Options Volume">Options Volume</option>
-                        <option value="Trend Following">Trend Following</option>
+                        <option value="">All Setups</option>
+                        <option value="Breakout">Breakout</option>
+                        <option value="Pullback">Pullback</option>
+                        <option value="Gap Fill">Gap Fill</option>
+                        <option value="Reversal">Reversal</option>
+                        <option value="Momentum">Momentum</option>
+                        <option value="News Play">News Play</option>
+                        <option value="Other">Other</option>
                     </select>
                 </div>
                 <div class="trades-actions">
@@ -1122,11 +1301,21 @@
     <!-- Add / Edit Trade Modal -->
     <div class="modal" id="tradeModal">
         <div class="modal-content">
+            <div class="modal-accent-bar"></div>
             <div class="modal-header">
-                <h2 class="modal-title"><i class="fas fa-plus-circle"></i> <span id="modalTitle">Add New Trade</span></h2>
+                <div>
+                    <h2 class="modal-title"><i class="fas fa-chart-line"></i> <span id="modalTitle">Add New Trade</span></h2>
+                    <p class="modal-subtitle">Record your trade details below</p>
+                </div>
                 <button class="close-modal" onclick="closeTradeModal()"><i class="fas fa-times"></i></button>
             </div>
             <form id="tradeForm">
+
+                <!-- Section: Trade Info -->
+                <div class="form-section-header">
+                    <span>TRADE INFO</span>
+                    <div class="form-section-line"></div>
+                </div>
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="tradeType">Trade Type</label>
@@ -1136,84 +1325,115 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="tradeDate">Open (entry) time</label>
-                        <input type="datetime-local" id="tradeDate" required>
+                        <label for="tradeDate">Open (Entry) Time</label>
+                        <input type="text" id="tradeDate" placeholder="Select date &amp; time…" required autocomplete="off">
                     </div>
                     <div class="form-group">
-                        <label for="closedDate">Closed (exit) time</label>
-                        <input type="datetime-local" id="closedDate" aria-describedby="closedDateHint">
-                        <small id="closedDateHint" style="display:block;margin-top:0.35rem;font-size:0.72rem;color:var(--gray-text);">Optional. When you close the trade, record when you exited.</small>
+                        <label for="closedDate">Closed (Exit) Time</label>
+                        <input type="text" id="closedDate" placeholder="Optional — select when exited" autocomplete="off">
                     </div>
                     <div class="form-group">
                         <label for="ticker">Ticker</label>
                         <input type="text" id="ticker" placeholder="e.g. SPY, AAPL, TSLA…" required autocomplete="off" style="text-transform:uppercase;">
                     </div>
+                </div>
+
+                <!-- Direction toggle (stock only) -->
+                <div class="form-grid">
                     <div class="form-group direction-field">
-                        <label for="direction">Direction</label>
-                        <select id="direction" required>
+                        <label>Direction</label>
+                        <div class="toggle-group" data-field="direction">
+                            <button type="button" class="toggle-btn" data-value="Long" onclick="setToggle('direction','Long',this)"><i class="fas fa-arrow-trend-up" style="margin-right:0.4rem;font-size:0.8rem;"></i>Long</button>
+                            <button type="button" class="toggle-btn" data-value="Short" onclick="setToggle('direction','Short',this)"><i class="fas fa-arrow-trend-down" style="margin-right:0.4rem;font-size:0.8rem;"></i>Short</button>
+                        </div>
+                        <select id="direction" style="display:none;">
                             <option value="">Select Direction</option>
                             <option value="Long">Long</option>
                             <option value="Short">Short</option>
                         </select>
                     </div>
-                    <!-- Options-specific fields -->
-                    <div class="form-group option-field" style="display:none;">
-                        <label for="optionType">Option Type</label>
-                        <select id="optionType">
-                            <option value="">Select Type</option>
-                            <option value="Call">Call</option>
-                            <option value="Put">Put</option>
-                        </select>
-                    </div>
-                    <div class="form-group option-field" style="display:none;">
-                        <label for="strikePrice">Strike Price ($)</label>
-                        <input type="number" id="strikePrice" step="0.50" min="0">
-                    </div>
-                    <div class="form-group option-field" style="display:none;">
-                        <label for="expirationDate">Expiration Date</label>
-                        <input type="date" id="expirationDate">
-                    </div>
-                    <div class="form-group option-field" style="display:none;">
-                        <label for="contracts">Contracts</label>
-                        <input type="number" id="contracts" step="1" min="1">
-                    </div>
-                    <!-- Stock-specific fields -->
-                    <div class="form-group stock-field">
-                        <label for="shares">Shares / Position Size</label>
-                        <input type="number" id="shares" step="1" min="1" required>
-                    </div>
                     <div class="form-group">
-                        <label for="strategy">Strategy Used</label>
+                        <label for="strategy">Setup Type</label>
                         <select id="strategy" required>
-                            <option value="">Select Strategy</option>
-                            <option value="Supplier News">Supplier News</option>
-                            <option value="Market Bellwether">Market Bellwether</option>
-                            <option value="Orderly Pullbacks">Orderly Pullbacks</option>
-                            <option value="Options Volume">Options Volume</option>
-                            <option value="Delivery & Production">Delivery &amp; Production</option>
-                            <option value="Embrace Volatility">Embrace Volatility</option>
-                            <option value="Supply & Demand">Supply &amp; Demand</option>
-                            <option value="Trend Following">Trend Following</option>
-                            <option value="Economic Data">Economic Data</option>
-                            <option value="Support & Resistance">Support &amp; Resistance</option>
+                            <option value="">Select Setup</option>
+                            <option value="Breakout">Breakout</option>
+                            <option value="Pullback">Pullback</option>
+                            <option value="Gap Fill">Gap Fill</option>
+                            <option value="Reversal">Reversal</option>
+                            <option value="Momentum">Momentum</option>
+                            <option value="News Play">News Play</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
+                </div>
+
+                <!-- Section: Pricing -->
+                <div class="form-section-header">
+                    <span>PRICING</span>
+                    <div class="form-section-line"></div>
+                </div>
+                <div class="form-grid">
                     <div class="form-group">
                         <label for="entryPrice" id="entryPriceLabel">Entry Price ($)</label>
-                        <input type="number" id="entryPrice" step="0.01" min="0" required>
+                        <input type="number" id="entryPrice" step="0.01" min="0" required placeholder="0.00">
                     </div>
                     <div class="form-group">
                         <label for="exitPrice" id="exitPriceLabel">Exit Price ($)</label>
-                        <input type="number" id="exitPrice" step="0.01" min="0">
+                        <input type="number" id="exitPrice" step="0.01" min="0" placeholder="0.00">
                     </div>
-                    <div class="form-group">
-                        <label for="status">Status</label>
-                        <select id="status" required>
-                            <option value="Open">Open</option>
-                            <option value="Closed">Closed</option>
-                        </select>
+                    <!-- Stock-specific -->
+                    <div class="form-group stock-field">
+                        <label for="shares">Shares / Position Size</label>
+                        <input type="number" id="shares" step="1" min="1" required placeholder="0">
                     </div>
+                    <!-- Option-specific -->
+                    <div class="form-group option-field" style="display:none;">
+                        <label for="contracts">Contracts</label>
+                        <input type="number" id="contracts" step="1" min="1" placeholder="1">
+                    </div>
+                    <div class="form-group option-field" style="display:none;">
+                        <label for="strikePrice">Strike Price ($)</label>
+                        <input type="number" id="strikePrice" step="0.50" min="0" placeholder="0.00">
+                    </div>
+                    <div class="form-group option-field" style="display:none;">
+                        <label for="expirationDate">Expiration Date</label>
+                        <input type="text" id="expirationDate" placeholder="Select expiry date…" autocomplete="off">
+                    </div>
+                </div>
+
+                <!-- Option Type toggle (options only) -->
+                <div class="form-group option-field" style="display:none; margin-bottom:1rem;">
+                    <label>Option Type</label>
+                    <div class="toggle-group" data-field="optionType">
+                        <button type="button" class="toggle-btn" data-value="Call" onclick="setToggle('optionType','Call',this)">Call</button>
+                        <button type="button" class="toggle-btn" data-value="Put" onclick="setToggle('optionType','Put',this)">Put</button>
+                    </div>
+                    <select id="optionType" style="display:none;">
+                        <option value="">Select Type</option>
+                        <option value="Call">Call</option>
+                        <option value="Put">Put</option>
+                    </select>
+                </div>
+
+                <!-- Status toggle -->
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label>Status</label>
+                    <div class="toggle-group" data-field="status">
+                        <button type="button" class="toggle-btn active" data-value="Open" onclick="setToggle('status','Open',this)">Open</button>
+                        <button type="button" class="toggle-btn" data-value="Closed" onclick="setToggle('status','Closed',this)">Closed</button>
+                    </div>
+                    <select id="status" style="display:none;" required>
+                        <option value="Open" selected>Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <!-- Section: Journal Notes -->
+                <div class="form-section-header">
+                    <span>JOURNAL NOTES</span>
+                    <div class="form-section-line"></div>
+                </div>
+                <div class="form-grid">
                     <div class="form-group full-width">
                         <label for="entryReason">Entry Reason</label>
                         <textarea id="entryReason" placeholder="Why did you enter this trade?"></textarea>
@@ -1227,12 +1447,13 @@
                         <textarea id="notes" placeholder="Any additional observations or lessons learned"></textarea>
                     </div>
                 </div>
-                <div style="display:flex;gap:0.75rem;align-items:center;">
-                    <button type="submit" class="btn btn-primary">
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-save">
                         <i class="fas fa-save"></i> <span id="submitBtnText">Save Trade</span>
                     </button>
-                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
-                        <i class="fas fa-redo"></i> Reset
+                    <button type="button" class="btn-reset-link" onclick="resetForm()">
+                        <i class="fas fa-rotate-left"></i> Reset
                     </button>
                 </div>
             </form>
@@ -1259,6 +1480,7 @@
         let editingTradeId = null;
         let charts = {};
         let currentUserId = null;
+        let fpTradeDate, fpClosedDate, fpExpirationDate;
 
         function formatTradeDateTime(iso) {
             if (!iso) return '—';
@@ -1287,10 +1509,24 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
-            const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('tradeDate').value = now.toISOString().slice(0, 16);
-            document.getElementById('closedDate').value = '';
+            fpTradeDate = flatpickr('#tradeDate', {
+                enableTime: true,
+                altInput: true,
+                altFormat: 'M j, Y \\a\\t h:i K',
+                dateFormat: 'Y-m-dTH:i',
+                defaultDate: 'today'
+            });
+            fpClosedDate = flatpickr('#closedDate', {
+                enableTime: true,
+                altInput: true,
+                altFormat: 'M j, Y \\a\\t h:i K',
+                dateFormat: 'Y-m-dTH:i'
+            });
+            fpExpirationDate = flatpickr('#expirationDate', {
+                altInput: true,
+                altFormat: 'M j, Y',
+                dateFormat: 'Y-m-d'
+            });
             renderTradesList();
             updateStats();
             renderCharts(); renderHeatmap();
@@ -1326,10 +1562,10 @@
                     document.getElementById('entryReason').value = pending.notes;
                 }
 
-                if (pending.strikePrice)    document.getElementById('strikePrice').value    = pending.strikePrice;
-                if (pending.expirationDate) document.getElementById('expirationDate').value = pending.expirationDate;
-                if (pending.contracts)      document.getElementById('contracts').value      = pending.contracts;
-                if (pending.date)           document.getElementById('tradeDate').value      = pending.date;
+                if (pending.strikePrice)    document.getElementById('strikePrice').value = pending.strikePrice;
+                if (pending.expirationDate) fpExpirationDate.setDate(pending.expirationDate, true);
+                if (pending.contracts)      document.getElementById('contracts').value = pending.contracts;
+                if (pending.date)           fpTradeDate.setDate(pending.date, true);
 
                 document.getElementById('modalTitle').textContent =
                     pending.source === 'signal' ? 'Log Trade (from Signal)' : 'New Trade (from Planner)';
@@ -1341,6 +1577,21 @@
             } catch (err) {
                 console.error('Error prefilling from planner:', err);
             }
+        }
+
+        // Toggle button helpers
+        window.setToggle = function(fieldId, value, btn) {
+            document.getElementById(fieldId).value = value;
+            btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        };
+
+        function syncToggle(fieldId, value) {
+            const group = document.querySelector(`.toggle-group[data-field="${fieldId}"]`);
+            if (!group) return;
+            group.querySelectorAll('.toggle-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.value === value);
+            });
         }
 
         // Toggle trade type fields
@@ -1397,6 +1648,14 @@
             const direction = tradeType === 'Option'
                 ? (optType === 'Call' ? 'Long' : optType === 'Put' ? 'Short' : '')
                 : document.getElementById('direction').value;
+
+            // Manual validation for toggle fields
+            if (tradeType === 'Stock' && !direction) {
+                alert('Please select a Direction (Long or Short).'); return;
+            }
+            if (tradeType === 'Option' && !optType) {
+                alert('Please select an Option Type (Call or Put).'); return;
+            }
 
             const statusVal = document.getElementById('status').value;
             const closedRaw = document.getElementById('closedDate').value;
@@ -1518,11 +1777,18 @@
         function resetForm() {
             document.getElementById('tradeForm').reset();
             document.getElementById('ticker').value = '';
-            const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('tradeDate').value = now.toISOString().slice(0, 16);
-            document.getElementById('closedDate').value = '';
+            fpTradeDate.setDate(new Date(), true);
+            fpClosedDate.clear();
+            if (fpExpirationDate) fpExpirationDate.clear();
             document.getElementById('tradeType').value = 'Stock';
+            // Reset hidden selects
+            document.getElementById('direction').value = '';
+            document.getElementById('status').value = 'Open';
+            document.getElementById('optionType').value = '';
+            // Sync toggle buttons
+            syncToggle('direction', '');
+            syncToggle('status', 'Open');
+            syncToggle('optionType', '');
             toggleTradeTypeFields();
             editingTradeId = null;
             document.getElementById('submitBtnText').textContent = 'Save Trade';
@@ -1536,25 +1802,28 @@
 
             document.getElementById('tradeType').value = trade.tradeType || 'Stock';
             toggleTradeTypeFields();
-            document.getElementById('tradeDate').value = trade.date;
-            document.getElementById('closedDate').value = trade.closedDate || '';
+            fpTradeDate.setDate(trade.date || '', true);
+            fpClosedDate.setDate(trade.closedDate || '', true);
             document.getElementById('ticker').value = trade.ticker || '';
             // Only set direction for stock trades; options derive it from optionType
             if ((trade.tradeType || 'Stock') === 'Stock') {
                 document.getElementById('direction').value = trade.direction || '';
+                syncToggle('direction', trade.direction || '');
             }
-            document.getElementById('strategy').value = trade.strategy;
+            document.getElementById('strategy').value = trade.strategy || '';
             document.getElementById('entryPrice').value = trade.entryPrice;
             document.getElementById('exitPrice').value = trade.exitPrice || '';
-            document.getElementById('status').value = trade.status;
+            document.getElementById('status').value = trade.status || 'Open';
+            syncToggle('status', trade.status || 'Open');
             document.getElementById('entryReason').value = trade.entryReason || '';
             document.getElementById('exitReason').value = trade.exitReason || '';
             document.getElementById('notes').value = trade.notes || '';
 
             if (trade.tradeType === 'Option') {
                 document.getElementById('optionType').value = trade.optionType || '';
+                syncToggle('optionType', trade.optionType || '');
                 document.getElementById('strikePrice').value = trade.strikePrice || '';
-                document.getElementById('expirationDate').value = trade.expirationDate || '';
+                fpExpirationDate.setDate(trade.expirationDate || '', true);
                 document.getElementById('contracts').value = trade.contracts || '';
             } else {
                 document.getElementById('shares').value = trade.shares || '';
