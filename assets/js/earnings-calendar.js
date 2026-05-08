@@ -1,5 +1,6 @@
 // earnings-calendar.js — Upcoming earnings chips for the Stock Channels card
-// Uses Yahoo Finance quoteSummary (free, no API key required)
+import { POLYGON_API_KEY } from './config.js';
+
 (function () {
     'use strict';
 
@@ -12,10 +13,10 @@
         NVDA: 'pages/signals/nvda-signal.html',
         AMZN: 'pages/signals/amzn-signal.html'
     };
-    var CACHE_KEY = 'bcs_earnings_cache_yf';
+    var CACHE_KEY = 'bcs_earnings_cache';
     var CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 
-    function todayStr() {
+    function today() {
         return new Date().toISOString().slice(0, 10);
     }
 
@@ -39,47 +40,33 @@
         try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (_) {}
     }
 
-    // Yahoo Finance quoteSummary returns earningsDate as Unix timestamps
-    async function fetchEarningsForTicker(ticker) {
-        var url = 'https://query1.finance.yahoo.com/v10/finance/quoteSummary/'
-                + ticker + '?modules=calendarEvents';
-        try {
-            var res  = await fetch(url);
-            if (!res.ok) return null;
-            var json = await res.json();
-            var cal  = json.quoteSummary
-                    && json.quoteSummary.result
-                    && json.quoteSummary.result[0]
-                    && json.quoteSummary.result[0].calendarEvents;
-            if (!cal) return null;
-
-            // earningsDate is an array of {raw: unixTs, fmt: 'YYYY-MM-DD'}
-            var dates = (cal.earnings && cal.earnings.earningsDate) || [];
-            var today = todayStr();
-            var future = dates
-                .map(function (d) { return d.fmt || new Date(d.raw * 1000).toISOString().slice(0, 10); })
-                .filter(function (d) { return d >= today; })
-                .sort();
-            return future.length ? future[0] : null;
-        } catch (_) { return null; }
-    }
-
     async function fetchAllEarnings() {
         var cached = loadCache();
         if (cached) return cached;
 
-        var fetches = TICKERS.map(function (t) {
-            return fetchEarningsForTicker(t).then(function (date) {
-                return { ticker: t, date: date };
-            });
-        });
+        var from = today();
+        var to   = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
 
         var results = {};
-        var all = await Promise.all(fetches);
-        all.forEach(function (r) {
-            if (r.date) results[r.ticker] = r.date;
+
+        var fetches = TICKERS.map(async function (t) {
+            var endpoint = 'https://api.polygon.io/vX/reference/tickers/' + t
+                         + '/events?types=earnings&apiKey=' + POLYGON_API_KEY;
+            try {
+                var res  = await fetch(endpoint);
+                if (!res.ok) return;
+                var json = await res.json();
+                var events = ((json.results && json.results.events) || []).filter(function (e) {
+                    return e.type === 'earnings' && e.date && e.date >= from && e.date <= to;
+                });
+                if (events.length) {
+                    events.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+                    results[t] = events[0].date;
+                }
+            } catch (_) {}
         });
 
+        await Promise.all(fetches);
         saveCache(results);
         return results;
     }
