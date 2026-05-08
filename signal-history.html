@@ -137,7 +137,7 @@
         }
 
         .sh-plan-badge {
-            display: inline-block;
+            display: block;
             font-size: 0.68rem;
             font-weight: 700;
             letter-spacing: 0.06em;
@@ -147,6 +147,8 @@
             border: 1px solid rgba(201,176,55,0.3);
             color: var(--primary-gold);
             white-space: nowrap;
+            width: fit-content;
+            margin: 1rem auto 0;
         }
 
         .sh-plan-badge.single {
@@ -549,26 +551,8 @@
         }
         .hist-hm-legend-cells { display: flex; gap: 3px; margin-left: 0.25rem; }
         .hist-hm-legend-cell { width: 13px; height: 13px; border-radius: 3px; }
-        .hist-hm-footer {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.75rem;
-            margin-top: 1rem;
-            padding-top: 0.9rem;
-            border-top: 1px solid rgba(255,255,255,0.05);
-        }
-        .hist-hm-stat { display: flex; flex-direction: column; gap: 0.18rem; }
-        .hist-hm-stat-label {
-            font-size: 0.65rem;
-            font-weight: 600;
-            color: rgba(255,255,255,0.35);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .hist-hm-stat-value { font-size: 1.15rem; font-weight: 800; color: #f0ece0; }
-        .hist-hm-stat-value.hm-gold { color: #c9b037; }
         @media (max-width: 600px) {
-            .hist-hm-footer { grid-template-columns: 1fr 1fr; }
+            .hist-hm-scroll { overflow-x: auto; }
         }
     </style>
 </head>
@@ -1179,7 +1163,8 @@
 
             [1, 3, 5].forEach(function(d) {
                 const t = document.createElementNS(NS, 'text');
-                t.setAttribute('x', 0); t.setAttribute('y', 24 + d * STEP - 2);
+                t.setAttribute('x', 0); t.setAttribute('y', 24 + d * STEP + Math.floor(CELL / 2));
+                t.setAttribute('dominant-baseline', 'central');
                 t.setAttribute('font-size', '9'); t.setAttribute('fill', 'rgba(255,255,255,0.3)');
                 t.setAttribute('font-family', 'monospace'); t.textContent = DAYS[d];
                 svg.appendChild(t);
@@ -1231,11 +1216,6 @@
                 + '</div> More';
             wrap.appendChild(leg);
 
-            const footer = document.createElement('div');
-            footer.className = 'hist-hm-footer';
-            footer.innerHTML =
-                '<div class="hist-hm-stat"><div class="hist-hm-stat-label">Signals Tracked Since Launch</div><div class="hist-hm-stat-value hm-gold">656</div><div style="font-size:0.65rem;color:rgba(255,255,255,0.25);margin-top:0.15rem;">Nov 2025 &rarr; present &middot; all 6 tickers</div></div>';
-            wrap.appendChild(footer);
 
             body.innerHTML = '';
             body.appendChild(wrap);
