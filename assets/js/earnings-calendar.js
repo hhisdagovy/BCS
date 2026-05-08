@@ -1,8 +1,8 @@
 // earnings-calendar.js — Upcoming earnings chips for the Stock Channels card
-import { POLYGON_API_KEY } from './config.js';
-
+// Uses Yahoo Finance quoteSummary (free, no API key required)
 (function () {
     'use strict';
+
     var TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
     var SIGNAL_PAGES = {
         SPY:  'pages/signals/spy-signal.html',
@@ -12,15 +12,15 @@ import { POLYGON_API_KEY } from './config.js';
         NVDA: 'pages/signals/nvda-signal.html',
         AMZN: 'pages/signals/amzn-signal.html'
     };
-    var CACHE_KEY = 'bcs_earnings_cache';
+    var CACHE_KEY = 'bcs_earnings_cache_yf';
     var CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 
-    function today() {
+    function todayStr() {
         return new Date().toISOString().slice(0, 10);
     }
 
     function daysUntil(dateStr) {
-        var now   = new Date(); now.setHours(0, 0, 0, 0);
+        var now    = new Date(); now.setHours(0, 0, 0, 0);
         var target = new Date(dateStr + 'T12:00:00');
         return Math.round((target - now) / 86400000);
     }
@@ -39,65 +39,46 @@ import { POLYGON_API_KEY } from './config.js';
         try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (_) {}
     }
 
+    // Yahoo Finance quoteSummary returns earningsDate as Unix timestamps
     async function fetchEarningsForTicker(ticker) {
-        var from = today();
-        var to   = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
-        var url  = 'https://api.polygon.io/vX/reference/financials?ticker=' + ticker
-                 + '&filing_date.gte=' + from
-                 + '&filing_date.lte=' + to
-                 + '&limit=1&apiKey=' + POLYGON_API_KEY;
-        // Use the earnings calendar endpoint instead
-        var calUrl = 'https://api.polygon.io/v1/meta/symbols/' + ticker + '/company?apiKey=' + POLYGON_API_KEY;
-        // Polygon earnings endpoint
-        var earnUrl = 'https://api.polygon.io/v2/reference/news?ticker=' + ticker + '&limit=1&apiKey=' + POLYGON_API_KEY;
-
-        // Use the correct Polygon earnings calendar endpoint
-        var endpoint = 'https://api.polygon.io/vX/reference/tickers/' + ticker + '/events?apiKey=' + POLYGON_API_KEY;
+        var url = 'https://query1.finance.yahoo.com/v10/finance/quoteSummary/'
+                + ticker + '?modules=calendarEvents';
         try {
-            var res  = await fetch(endpoint);
+            var res  = await fetch(url);
+            if (!res.ok) return null;
             var json = await res.json();
-            // Look for earnings events
-            var events = (json.results?.events || []).filter(function (e) {
-                return e.type === 'earnings' && e.date >= from;
-            });
-            if (events.length) return events[0].date;
-        } catch (_) {}
-        return null;
+            var cal  = json.quoteSummary
+                    && json.quoteSummary.result
+                    && json.quoteSummary.result[0]
+                    && json.quoteSummary.result[0].calendarEvents;
+            if (!cal) return null;
+
+            // earningsDate is an array of {raw: unixTs, fmt: 'YYYY-MM-DD'}
+            var dates = (cal.earnings && cal.earnings.earningsDate) || [];
+            var today = todayStr();
+            var future = dates
+                .map(function (d) { return d.fmt || new Date(d.raw * 1000).toISOString().slice(0, 10); })
+                .filter(function (d) { return d >= today; })
+                .sort();
+            return future.length ? future[0] : null;
+        } catch (_) { return null; }
     }
 
     async function fetchAllEarnings() {
         var cached = loadCache();
         if (cached) return cached;
 
-        // Polygon earnings calendar: fetch next 60 days for all tickers at once
-        var from = today();
-        var to   = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
-        var url  = 'https://api.polygon.io/vX/reference/tickers?type=CS&market=stocks'
-                 + '&ticker.any_of=' + TICKERS.join(',')
-                 + '&active=true&limit=10&apiKey=' + POLYGON_API_KEY;
+        var fetches = TICKERS.map(function (t) {
+            return fetchEarningsForTicker(t).then(function (date) {
+                return { ticker: t, date: date };
+            });
+        });
 
         var results = {};
-
-        try {
-            // Fetch per-ticker using the financials/events endpoint
-            var fetches = TICKERS.map(async function (t) {
-                var endpoint = 'https://api.polygon.io/vX/reference/tickers/' + t
-                             + '/events?types=earnings&apiKey=' + POLYGON_API_KEY;
-                try {
-                    var res  = await fetch(endpoint);
-                    if (!res.ok) return;
-                    var json = await res.json();
-                    var events = (json.results?.events || []).filter(function (e) {
-                        return e.type === 'earnings' && e.date && e.date >= from && e.date <= to;
-                    });
-                    if (events.length) {
-                        events.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-                        results[t] = events[0].date;
-                    }
-                } catch (_) {}
-            });
-            await Promise.all(fetches);
-        } catch (_) {}
+        var all = await Promise.all(fetches);
+        all.forEach(function (r) {
+            if (r.date) results[r.ticker] = r.date;
+        });
 
         saveCache(results);
         return results;
@@ -122,9 +103,9 @@ import { POLYGON_API_KEY } from './config.js';
 
         var html = '<span class="earnings-row-label">Earnings</span>';
         chips.forEach(function (e) {
-            var label  = e.days === 0 ? 'TODAY' : e.days === 1 ? '1d' : e.days + 'd';
-            var cls    = e.days <= 7 ? 'earnings-chip soon' : 'earnings-chip';
-            var href   = SIGNAL_PAGES[e.ticker] || '#';
+            var label = e.days === 0 ? 'TODAY' : e.days === 1 ? '1d' : e.days + 'd';
+            var cls   = e.days <= 7 ? 'earnings-chip soon' : 'earnings-chip';
+            var href  = SIGNAL_PAGES[e.ticker] || '#';
             html += '<a href="' + href + '" class="' + cls + '">'
                   + e.ticker + ' · ' + label + '</a>';
         });
