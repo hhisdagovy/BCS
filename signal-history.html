@@ -170,112 +170,229 @@
             margin-right: auto;
         }
 
-        /* ── Filter bar ── */
-        .hist-filters {
+        /* ── Filter Card ── */
+        .hist-filter-card {
             background: rgba(10, 14, 22, 0.7);
-            border: 1px solid rgba(201, 176, 55, 0.12);
-            border-radius: 14px;
-            padding: 1rem 1.25rem;
+            border: 1px solid rgba(201, 176, 55, 0.15);
+            border-radius: 16px;
             margin-bottom: 1.25rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.75rem;
+            overflow: hidden;
+            position: relative;
         }
 
-        .hist-filter-group {
+        .hist-filter-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold));
+        }
+
+        .hfc-header {
             display: flex;
-            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem 1.25rem;
+            border-bottom: 1px solid rgba(201, 176, 55, 0.08);
+        }
+
+        .hfc-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .hfc-active-count {
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 0.12rem 0.45rem;
+            border-radius: 20px;
+            background: rgba(201,176,55,0.15);
+            border: 1px solid rgba(201,176,55,0.3);
+            color: var(--primary-gold);
+            letter-spacing: 0.04em;
+        }
+
+        .hfc-clear-btn {
+            display: inline-flex;
             align-items: center;
             gap: 0.3rem;
-        }
-
-        .hist-filter-label {
-            font-size: 0.65rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 0.07em;
-            color: rgba(255,255,255,0.3);
-            text-transform: uppercase;
-            margin-right: 0.2rem;
-            white-space: nowrap;
-        }
-
-        .hist-filter-divider {
-            width: 1px;
-            height: 20px;
-            background: rgba(255,255,255,0.08);
-            margin: 0 0.25rem;
-        }
-
-        .hist-pill {
-            font-size: 0.67rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            padding: 0.25rem 0.65rem;
-            border-radius: 50px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: transparent;
-            color: rgba(255,255,255,0.4);
-            cursor: pointer;
-            transition: all 0.18s ease;
-            white-space: nowrap;
-        }
-
-        .hist-pill:hover {
-            border-color: rgba(201,176,55,0.4);
-            color: rgba(255,255,255,0.8);
-        }
-
-        .hist-pill.active {
-            background: rgba(201,176,55,0.14);
-            border-color: rgba(201,176,55,0.5);
-            color: var(--primary-gold);
-        }
-
-        .hist-pill.call.active {
-            background: rgba(74,222,128,0.1);
-            border-color: rgba(74,222,128,0.35);
-            color: #4ade80;
-        }
-
-        .hist-pill.put.active {
-            background: rgba(248,113,113,0.1);
-            border-color: rgba(248,113,113,0.35);
-            color: #f87171;
-        }
-
-        .hist-date-input {
-            font-size: 0.7rem;
-            padding: 0.25rem 0.6rem;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(255,255,255,0.04);
-            color: rgba(255,255,255,0.7);
-            outline: none;
-            transition: border-color 0.18s;
-            max-width: 135px;
-        }
-
-        .hist-date-input:focus {
-            border-color: rgba(201,176,55,0.45);
-        }
-
-        .hist-clear-btn {
-            margin-left: auto;
-            font-size: 0.67rem;
-            font-weight: 700;
+            font-family: inherit;
             color: rgba(255,255,255,0.3);
             background: transparent;
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
             border-radius: 8px;
-            padding: 0.25rem 0.65rem;
+            padding: 0.28rem 0.7rem;
             cursor: pointer;
             transition: all 0.18s;
         }
 
-        .hist-clear-btn:hover {
-            color: rgba(255,255,255,0.65);
-            border-color: rgba(255,255,255,0.2);
+        .hfc-clear-btn:hover {
+            color: #f87171;
+            border-color: rgba(248,113,113,0.35);
+            background: rgba(248,113,113,0.07);
+        }
+
+        .hfc-body {
+            display: flex;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            padding: 1rem 1.25rem;
+            gap: 0;
+        }
+
+        .hfc-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-right: 1.25rem;
+        }
+
+        .hfc-group-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            opacity: 0.65;
+        }
+
+        .hfc-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.32rem;
+        }
+
+        .hfc-divider {
+            width: 1px;
+            align-self: stretch;
+            background: rgba(255,255,255,0.07);
+            margin-right: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* Pills */
+        .hfc-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 0.28rem 0.7rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: transparent;
+            color: rgba(255,255,255,0.38);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .hfc-pill:hover {
+            border-color: rgba(201,176,55,0.4);
+            color: rgba(255,255,255,0.78);
+            background: rgba(201,176,55,0.04);
+        }
+
+        .hfc-pill.active {
+            background: rgba(201,176,55,0.13);
+            border-color: rgba(201,176,55,0.45);
+            color: var(--primary-gold);
+        }
+
+        /* Ticker color dots */
+        .hfc-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .hfc-dot.spy  { background: #c9b037; }
+        .hfc-dot.tsla { background: #ff6666; }
+        .hfc-dot.meta { background: #5b9eff; }
+        .hfc-dot.aapl { background: #b3b3b3; }
+        .hfc-dot.nvda { background: #8fdb2f; }
+        .hfc-dot.amzn { background: #ffaa33; }
+
+        /* Ticker active — each uses its own color */
+        .hfc-pill.t-spy.active  { background: rgba(201,176,55,0.12); border-color: rgba(201,176,55,0.45); color: #c9b037; }
+        .hfc-pill.t-tsla.active { background: rgba(255,102,102,0.1); border-color: rgba(255,102,102,0.4); color: #ff6666; }
+        .hfc-pill.t-meta.active { background: rgba(91,158,255,0.1);  border-color: rgba(91,158,255,0.4);  color: #5b9eff; }
+        .hfc-pill.t-aapl.active { background: rgba(179,179,179,0.1); border-color: rgba(179,179,179,0.4); color: #b3b3b3; }
+        .hfc-pill.t-nvda.active { background: rgba(143,219,47,0.1);  border-color: rgba(143,219,47,0.4);  color: #8fdb2f; }
+        .hfc-pill.t-amzn.active { background: rgba(255,170,51,0.1);  border-color: rgba(255,170,51,0.4);  color: #ffaa33; }
+
+        /* Direction */
+        .hfc-pill.call.active { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.4); color: #4ade80; }
+        .hfc-pill.put.active  { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.4); color: #f87171; }
+
+        /* Date group */
+        .hfc-date-group { flex: 1; min-width: 240px; }
+
+        .hfc-date-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hfc-date-arrow {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.22);
+            flex-shrink: 0;
+        }
+
+        .hfc-date-input {
+            font-size: 0.72rem;
+            font-family: inherit;
+            padding: 0.3rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid rgba(201,176,55,0.2);
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.7);
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+            width: 130px;
+        }
+
+        .hfc-date-input:focus {
+            border-color: rgba(201,176,55,0.5);
+            box-shadow: 0 0 0 2px rgba(201,176,55,0.08);
+        }
+
+        .hfc-presets {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 0.4rem;
+        }
+
+        .hfc-preset {
+            font-size: 0.62rem;
+            font-weight: 600;
+            font-family: inherit;
+            letter-spacing: 0.04em;
+            padding: 0.18rem 0.5rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: transparent;
+            color: rgba(255,255,255,0.28);
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .hfc-preset:hover {
+            border-color: rgba(201,176,55,0.35);
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.06);
         }
 
         /* ── Table wrapper ── */
@@ -498,8 +615,10 @@
         /* ── Responsive ── */
         @media (max-width: 768px) {
             .main-content { padding: 0 1rem 2rem; }
-            .hist-hero { padding: 1.25rem; }
-            .hist-filters { padding: 0.85rem 1rem; }
+            .hfc-body { flex-direction: column; gap: 0.85rem; }
+            .hfc-divider { display: none; }
+            .hfc-group { padding-right: 0; }
+            .hfc-date-group { min-width: 0; width: 100%; }
             table.hist-table thead th,
             table.hist-table tbody td { padding: 0.6rem 0.75rem; }
         }
@@ -596,54 +715,72 @@
         </div>
 
         <!-- Filters -->
-        <div class="hist-filters" id="hist-filters">
-            <!-- Ticker group (hidden for single-channel users) -->
-            <div class="hist-filter-group" id="hist-ticker-group">
-                <span class="hist-filter-label">Ticker</span>
-                <button class="hist-pill active" data-ticker="ALL">All</button>
-                <button class="hist-pill" data-ticker="SPY">SPY</button>
-                <button class="hist-pill" data-ticker="TSLA">TSLA</button>
-                <button class="hist-pill" data-ticker="META">META</button>
-                <button class="hist-pill" data-ticker="AAPL">AAPL</button>
-                <button class="hist-pill" data-ticker="NVDA">NVDA</button>
-                <button class="hist-pill" data-ticker="AMZN">AMZN</button>
+        <div class="hist-filter-card" id="hist-filters">
+            <div class="hfc-header">
+                <div class="hfc-title">
+                    <i class="fas fa-sliders"></i> Filters
+                    <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
+                </div>
+                <button class="hfc-clear-btn" id="hist-clear-btn">
+                    <i class="fas fa-xmark"></i> Clear
+                </button>
             </div>
+            <div class="hfc-body">
+                <!-- Ticker -->
+                <div class="hfc-group" id="hist-ticker-group">
+                    <div class="hfc-group-label">Ticker</div>
+                    <div class="hfc-pills">
+                        <button class="hfc-pill active" data-ticker="ALL">All</button>
+                        <button class="hfc-pill t-spy" data-ticker="SPY"><span class="hfc-dot spy"></span>SPY</button>
+                        <button class="hfc-pill t-tsla" data-ticker="TSLA"><span class="hfc-dot tsla"></span>TSLA</button>
+                        <button class="hfc-pill t-meta" data-ticker="META"><span class="hfc-dot meta"></span>META</button>
+                        <button class="hfc-pill t-aapl" data-ticker="AAPL"><span class="hfc-dot aapl"></span>AAPL</button>
+                        <button class="hfc-pill t-nvda" data-ticker="NVDA"><span class="hfc-dot nvda"></span>NVDA</button>
+                        <button class="hfc-pill t-amzn" data-ticker="AMZN"><span class="hfc-dot amzn"></span>AMZN</button>
+                    </div>
+                </div>
 
-            <div class="hist-filter-divider" id="hist-ticker-divider"></div>
+                <div class="hfc-divider" id="hist-ticker-divider"></div>
 
-            <!-- Direction group -->
-            <div class="hist-filter-group">
-                <span class="hist-filter-label">Direction</span>
-                <button class="hist-pill active" data-dir="ALL">All</button>
-                <button class="hist-pill call" data-dir="CALL">Calls</button>
-                <button class="hist-pill put"  data-dir="PUT">Puts</button>
+                <!-- Direction -->
+                <div class="hfc-group">
+                    <div class="hfc-group-label">Direction</div>
+                    <div class="hfc-pills">
+                        <button class="hfc-pill active" data-dir="ALL">All</button>
+                        <button class="hfc-pill call" data-dir="CALL"><i class="fas fa-arrow-trend-up"></i> Calls</button>
+                        <button class="hfc-pill put"  data-dir="PUT"><i class="fas fa-arrow-trend-down"></i> Puts</button>
+                    </div>
+                </div>
+
+                <div class="hfc-divider"></div>
+
+                <!-- Status -->
+                <div class="hfc-group">
+                    <div class="hfc-group-label">Status</div>
+                    <div class="hfc-pills">
+                        <button class="hfc-pill active" data-status="ALL">All</button>
+                        <button class="hfc-pill" data-status="Open">Open</button>
+                        <button class="hfc-pill" data-status="Closed">Closed</button>
+                    </div>
+                </div>
+
+                <div class="hfc-divider"></div>
+
+                <!-- Date Range -->
+                <div class="hfc-group hfc-date-group">
+                    <div class="hfc-group-label">Date Range</div>
+                    <div class="hfc-date-row">
+                        <input type="date" class="hfc-date-input" id="hist-date-from">
+                        <span class="hfc-date-arrow">→</span>
+                        <input type="date" class="hfc-date-input" id="hist-date-to">
+                    </div>
+                    <div class="hfc-presets">
+                        <button class="hfc-preset" data-preset="today">Today</button>
+                        <button class="hfc-preset" data-preset="week">This Week</button>
+                        <button class="hfc-preset" data-preset="month">This Month</button>
+                    </div>
+                </div>
             </div>
-
-            <div class="hist-filter-divider"></div>
-
-            <!-- Status group -->
-            <div class="hist-filter-group">
-                <span class="hist-filter-label">Status</span>
-                <button class="hist-pill active" data-status="ALL">All</button>
-                <button class="hist-pill" data-status="Open">Open</button>
-                <button class="hist-pill" data-status="Closed">Closed</button>
-            </div>
-
-            <div class="hist-filter-divider"></div>
-
-            <!-- Date range -->
-            <div class="hist-filter-group">
-                <span class="hist-filter-label">From</span>
-                <input type="date" class="hist-date-input" id="hist-date-from">
-            </div>
-            <div class="hist-filter-group">
-                <span class="hist-filter-label">To</span>
-                <input type="date" class="hist-date-input" id="hist-date-to">
-            </div>
-
-            <button class="hist-clear-btn" id="hist-clear-btn">
-                <i class="fas fa-xmark"></i> Clear
-            </button>
         </div>
 
         <!-- Table -->
@@ -1041,7 +1178,25 @@
             });
         }
 
+        function updateActiveCount() {
+            const el = document.getElementById('hfc-active-count');
+            if (!el) return;
+            let count = 0;
+            if (_filterTicker && _filterTicker !== 'ALL') count++;
+            if (_filterDirection && _filterDirection !== 'ALL') count++;
+            if (_filterStatus && _filterStatus !== 'ALL') count++;
+            if (_filterFrom || _filterTo) count++;
+            if (count > 0) {
+                el.textContent = count + ' active';
+                el.style.display = '';
+            } else {
+                el.style.display = 'none';
+            }
+        }
+
         function wireFilters() {
+            const filterCard = document.getElementById('hist-filters');
+
             /* Ticker pills */
             document.getElementById('hist-ticker-group').addEventListener('click', e => {
                 const pill = e.target.closest('[data-ticker]');
@@ -1049,36 +1204,67 @@
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterTicker = pill.dataset.ticker;
+                updateActiveCount();
                 fetchPage(true);
             });
 
             /* Direction pills */
-            document.querySelector('.hist-filters').addEventListener('click', e => {
+            filterCard.addEventListener('click', e => {
                 const pill = e.target.closest('[data-dir]');
                 if (!pill) return;
                 document.querySelectorAll('[data-dir]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterDirection = pill.dataset.dir;
+                updateActiveCount();
                 fetchPage(true);
             });
 
             /* Status pills */
-            document.querySelector('.hist-filters').addEventListener('click', e => {
+            filterCard.addEventListener('click', e => {
                 const pill = e.target.closest('[data-status]');
                 if (!pill) return;
                 document.querySelectorAll('[data-status]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterStatus = pill.dataset.status;
+                updateActiveCount();
                 fetchPage(true);
             });
 
             /* Date range */
             document.getElementById('hist-date-from').addEventListener('change', e => {
                 _filterFrom = e.target.value ? new Date(e.target.value + 'T00:00:00') : null;
+                updateActiveCount();
                 fetchPage(true);
             });
             document.getElementById('hist-date-to').addEventListener('change', e => {
                 _filterTo = e.target.value ? new Date(e.target.value + 'T23:59:59') : null;
+                updateActiveCount();
+                fetchPage(true);
+            });
+
+            /* Date presets */
+            filterCard.addEventListener('click', e => {
+                const btn = e.target.closest('[data-preset]');
+                if (!btn) return;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                let from, to;
+                if (btn.dataset.preset === 'today') {
+                    from = to = new Date(today);
+                } else if (btn.dataset.preset === 'week') {
+                    from = new Date(today);
+                    from.setDate(today.getDate() - today.getDay());
+                    to = new Date(today);
+                } else if (btn.dataset.preset === 'month') {
+                    from = new Date(today.getFullYear(), today.getMonth(), 1);
+                    to = new Date(today);
+                }
+                const fmt = d => d.toISOString().slice(0, 10);
+                document.getElementById('hist-date-from').value = fmt(from);
+                document.getElementById('hist-date-to').value   = fmt(to);
+                _filterFrom = new Date(fmt(from) + 'T00:00:00');
+                _filterTo   = new Date(fmt(to)   + 'T23:59:59');
+                updateActiveCount();
                 fetchPage(true);
             });
 
@@ -1094,6 +1280,7 @@
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.toggle('active', p.dataset.ticker === _filterTicker));
                 document.querySelectorAll('[data-dir]').forEach(p => p.classList.toggle('active', p.dataset.dir === 'ALL'));
                 document.querySelectorAll('[data-status]').forEach(p => p.classList.toggle('active', p.dataset.status === 'ALL'));
+                updateActiveCount();
                 fetchPage(true);
             });
 
