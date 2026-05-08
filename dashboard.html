@@ -2200,6 +2200,10 @@
             max-width: none;
             will-change: opacity, transform;
             transition: opacity 0.35s ease, visibility 0.35s ease, transform 0.35s ease, border-color 0.2s !important;
+            /* Replace gold border with neutral — left status border still applies */
+            border-top-color: rgba(255,255,255,0.07) !important;
+            border-right-color: rgba(255,255,255,0.07) !important;
+            border-bottom-color: rgba(255,255,255,0.07) !important;
         }
         .sig-fan-grid .sig-card.fan-visible {
             opacity: 1 !important;
@@ -2207,9 +2211,9 @@
             pointer-events: auto;
             animation: fanCardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
         }
-        /* Inside the fan popout: remove competing top-gradient stripe,
-           restore full opacity for all status states, clean single left border */
-        .sig-fan-grid .sig-card::before { display: none; }
+        /* Inside the fan popout: remove top-gradient stripe,
+           restore full opacity for all status states */
+        .sig-fan-grid .sig-card::before { display: none !important; }
         .sig-fan-grid .sig-card[data-status="tp1"],
         .sig-fan-grid .sig-card[data-status="tp2"],
         .sig-fan-grid .sig-card[data-status="closed"] { opacity: 1 !important; }
