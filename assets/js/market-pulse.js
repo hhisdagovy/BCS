@@ -1,8 +1,8 @@
 // market-pulse.js — SPY trend score widget for dashboard Market Pulse card
+import { POLYGON_API_KEY } from './config.js';
+
 (function () {
     'use strict';
-
-    var POLYGON_API_KEY = '%%POLYGON_API_KEY%%';
     var SYMBOL  = 'SPY';
     var REFRESH = 300000; // 5 min
 

@@ -1,8 +1,8 @@
 // earnings-calendar.js — Upcoming earnings chips for the Stock Channels card
+import { POLYGON_API_KEY } from './config.js';
+
 (function () {
     'use strict';
-
-    var POLYGON_API_KEY = '%%POLYGON_API_KEY%%';
     var TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
     var SIGNAL_PAGES = {
         SPY:  'pages/signals/spy-signal.html',
