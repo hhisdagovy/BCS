@@ -401,54 +401,71 @@
         clearTimeout(_fanClosing);
         _fanClosing = setTimeout(function () {
             _fanPanel.classList.remove('is-closing');
-            document.getElementById('sig-fan-grid').innerHTML = '';
+            var body = _fanPanel.querySelector('.sig-fan-body');
+            if (body) body.innerHTML = '<div class="sig-fan-grid" id="sig-fan-grid"></div>';
         }, 200);
     }
 
-    function _openSignalFan(ticker, signals) {
-        _ensureFanPanel();
-        /* Reset any closing animation */
-        clearTimeout(_fanClosing);
-        _fanPanel.classList.remove('is-closing');
+    function _showFanGrid(ticker, signals) {
+        var style   = STOCK_STYLES[ticker] || { color: '#c9b037' };
+        var titleEl = document.getElementById('sig-fan-title');
+        var countEl = document.getElementById('sig-fan-count');
+        var body    = _fanPanel.querySelector('.sig-fan-body');
 
-        var style    = STOCK_STYLES[ticker] || { color: '#c9b037' };
-        var titleEl  = document.getElementById('sig-fan-title');
-        var countEl  = document.getElementById('sig-fan-count');
-        var grid     = document.getElementById('sig-fan-grid');
+        titleEl.textContent = ticker;
+        titleEl.style.color = style.color;
+        countEl.textContent = signals.length + ' signal' + (signals.length !== 1 ? 's' : '');
 
-        titleEl.textContent  = ticker;
-        titleEl.style.color  = style.color;
-        countEl.textContent  = signals.length + ' signal' + (signals.length !== 1 ? 's' : '');
-        grid.innerHTML       = '';
+        body.innerHTML = '<div class="sig-fan-grid" id="sig-fan-grid"></div>';
+        var grid = document.getElementById('sig-fan-grid');
 
-        /* Build and stagger-animate cards */
         signals.forEach(function (sig, i) {
             var wrapper = document.createElement('div');
             wrapper.innerHTML = buildCard(sig);
             var card = wrapper.firstElementChild;
             grid.appendChild(card);
-            setTimeout(function () {
-                card.classList.add('fan-visible');
-            }, i * 70);
+            setTimeout(function () { card.classList.add('fan-visible'); }, i * 70);
             card.addEventListener('click', function () {
-                var signalId = card.dataset.signalId;
-                _closeFan();
-                /* Wait for fan close animation, then open the detail panel in-page */
-                setTimeout(function () {
-                    var panel   = document.getElementById('sig-detail-panel');
-                    var content = document.getElementById('sig-detail-content');
-                    if (!panel || !content || typeof window.buildSignalDetailHtml !== 'function') return;
-                    var signal = _findSignalById(signalId);
-                    if (!signal) return;
-                    content.innerHTML = window.buildSignalDetailHtml(signal, content);
-                    panel.hidden = false;
-                    panel.dataset.openId = String(signalId);
-                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }, 220);
+                _showFanDetail(card.dataset.signalId, ticker, signals);
             });
         });
+    }
 
-        _wireDetailPanel();
+    function _showFanDetail(signalId, ticker, signals) {
+        if (typeof window.buildSignalDetailHtml !== 'function') return;
+        var signal = _findSignalById(signalId);
+        if (!signal) return;
+
+        var style   = STOCK_STYLES[ticker] || { color: '#c9b037' };
+        var titleEl = document.getElementById('sig-fan-title');
+        var countEl = document.getElementById('sig-fan-count');
+        var body    = _fanPanel.querySelector('.sig-fan-body');
+
+        titleEl.textContent = ticker + ' · ' + (signal.direction || '');
+        titleEl.style.color = style.color;
+        countEl.textContent = '';
+
+        body.innerHTML =
+            '<button class="sig-fan-back-btn" id="sig-fan-back-btn">' +
+                '<i class="fas fa-arrow-left"></i> Back to ' + ticker +
+            '</button>' +
+            '<div class="sig-fan-detail-wrap">' + window.buildSignalDetailHtml(signal, body) + '</div>';
+
+        document.getElementById('sig-fan-back-btn').addEventListener('click', function () {
+            _showFanGrid(ticker, signals);
+        });
+
+        /* Wire the close button that buildSignalDetailHtml may inject */
+        var closeBtn = body.querySelector('[data-action="close-detail"]');
+        if (closeBtn) closeBtn.addEventListener('click', _closeFan);
+    }
+
+    function _openSignalFan(ticker, signals) {
+        _ensureFanPanel();
+        clearTimeout(_fanClosing);
+        _fanPanel.classList.remove('is-closing');
+
+        _showFanGrid(ticker, signals);
 
         _fanBackdrop.classList.add('is-open');
         _fanPanel.classList.add('is-open');
