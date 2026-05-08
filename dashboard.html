@@ -2033,6 +2033,12 @@
         }
 
         /* ── Ticker deck row (grid mode B-2 redesign) ── */
+        .sig-carousel-outer.deck-mode,
+        .sig-carousel-outer.deck-mode .sig-carousel-track {
+            overflow: visible !important;
+            min-height: auto !important;
+            height: auto !important;
+        }
         .sig-deck-row {
             display: flex;
             flex-wrap: wrap;
@@ -2046,19 +2052,17 @@
             max-width: 160px;
             min-width: 110px;
             border-radius: 14px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left-width: 3px;
             padding: 1rem 1.1rem;
             cursor: pointer;
             user-select: none;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            transition: border-color 0.25s, transform 0.2s, background 0.2s;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
             animation: deckCardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
         }
         .sig-deck-card:hover {
-            border-color: rgba(201,176,55,0.4);
-            background: rgba(201,176,55,0.06);
+            background: rgba(255,255,255,0.06);
             transform: translateY(-2px);
         }
         .sig-deck-ticker {
@@ -2203,6 +2207,12 @@
             pointer-events: auto;
             animation: fanCardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
         }
+        /* Inside the fan popout: remove competing top-gradient stripe,
+           restore full opacity for all status states, clean single left border */
+        .sig-fan-grid .sig-card::before { display: none; }
+        .sig-fan-grid .sig-card[data-status="tp1"],
+        .sig-fan-grid .sig-card[data-status="tp2"],
+        .sig-fan-grid .sig-card[data-status="closed"] { opacity: 1 !important; }
         @keyframes fanCardIn {
             from { opacity: 0; transform: translateY(20px) scale(0.94); }
             to   { opacity: 1; transform: translateY(0) scale(1); }
