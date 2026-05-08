@@ -447,6 +447,8 @@
 
         if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
         if (footer) footer.style.display = 'none';
+        var outer = document.querySelector('.sig-carousel-outer');
+        if (outer) outer.classList.add('deck-mode');
 
         /* Group signals by stock (field name is s.stock, not s.ticker) */
         var groups = {};
@@ -468,7 +470,7 @@
             var card = document.createElement('div');
             card.className = 'sig-deck-card';
             card.style.animationDelay = (idx * 0.06) + 's';
-            card.style.borderTop = '2px solid ' + style.color + '40';
+            card.style.borderLeftColor = style.color;
             card.innerHTML =
                 '<div class="sig-deck-ticker" style="color:' + style.color + '">' + ticker + '</div>' +
                 '<div class="sig-deck-meta">' + sigs.length + ' signal' + (sigs.length !== 1 ? 's' : '') + '</div>' +
@@ -500,7 +502,7 @@
             _renderTickerDeck(signals);
         } else {
             if (container) container.classList.remove('grid-mode');
-            if (outer)     outer.classList.remove('grid-mode');
+            if (outer)     { outer.classList.remove('grid-mode'); outer.classList.remove('deck-mode'); }
             if (footer)    footer.style.display = '';
             if (icon) { icon.className = 'fas fa-grip'; }
             if (btn)  btn.classList.remove('active');
