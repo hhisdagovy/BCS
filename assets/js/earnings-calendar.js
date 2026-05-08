@@ -61,9 +61,9 @@ import { FINNHUB_API } from './config.js';
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var json = await res.json();
 
-        console.log('[earnings-calendar] Finnhub raw response:', json);
-
         var calendar = (json && Array.isArray(json.earningsCalendar)) ? json.earningsCalendar : [];
+        console.log('[earnings-calendar] total entries:', calendar.length, '| sample:', calendar.slice(0, 3));
+        console.log('[earnings-calendar] ticker matches:', calendar.filter(function(e){ return TICKERS.includes(e.symbol); }).slice(0, 5));
 
         // Find the earliest upcoming date per ticker
         var results = {};
