@@ -1,11 +1,13 @@
 // market-pulse.js — SPY trend score widget for dashboard Market Pulse card
-import { POLYGON_API_KEY } from './config.js';
-
+// Uses Yahoo Finance (free, no API key required)
 (function () {
     'use strict';
 
     var SYMBOL  = 'SPY';
     var REFRESH = 300000; // 5 min
+    // 200 days of daily closes covers SMA20, SMA50, and SMA200
+    var YF_URL  = 'https://query1.finance.yahoo.com/v8/finance/chart/'
+                + SYMBOL + '?interval=1d&range=200d&includePrePost=false';
 
     function agoDate(days) {
         var d = new Date(Date.now() - days * 86400000);

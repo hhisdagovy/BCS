@@ -1,6 +1,5 @@
 // earnings-calendar.js — Upcoming earnings chips for the Stock Channels card
-import { POLYGON_API_KEY } from './config.js';
-
+// Uses Yahoo Finance quoteSummary (free, no API key required)
 (function () {
     'use strict';
 
@@ -13,10 +12,10 @@ import { POLYGON_API_KEY } from './config.js';
         NVDA: 'pages/signals/nvda-signal.html',
         AMZN: 'pages/signals/amzn-signal.html'
     };
-    var CACHE_KEY = 'bcs_earnings_cache';
+    var CACHE_KEY = 'bcs_earnings_cache_yf';
     var CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 
-    function today() {
+    function todayStr() {
         return new Date().toISOString().slice(0, 10);
     }
 
