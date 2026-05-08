@@ -657,6 +657,8 @@
             (openN ? '<span class="sig-perf-chip open">' + openN + ' Open</span>' : '') +
             (closedN ? '<span class="sig-perf-chip muted">' + closedN + ' Closed / TP\'d</span>' : '') +
             (lastStr ? '<span class="sig-perf-chip muted">' + lastStr + '</span>' : '');
+
+        if (typeof window.renderHeroSignals === 'function') window.renderHeroSignals(_allSignals);
     }
 
     /* ── Log a dashboard signal to the trading journal ── */
