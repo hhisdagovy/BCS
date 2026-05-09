@@ -1567,43 +1567,7 @@
                 <div class="chart-container">
                     <h3 class="chart-title"><i class="fas fa-circle-half-stroke"></i> Win / Loss Breakdown</h3>
                     <div id="winSplitPanel" class="win-split-panel">
-                        <div class="win-split-rate">
-                            <div class="win-split-pct" id="splitWinPct">—</div>
-                            <div class="win-split-label">Win Rate</div>
-                            <div class="win-split-arc-wrap">
-                                <canvas id="winArcChart" height="90"></canvas>
-                            </div>
-                        </div>
-                        <div class="win-split-counts">
-                            <div class="win-count-row win">
-                                <span class="win-count-dot"></span>
-                                <span class="win-count-label">Wins</span>
-                                <span class="win-count-val" id="splitWins">—</span>
-                            </div>
-                            <div class="win-count-row loss">
-                                <span class="win-count-dot"></span>
-                                <span class="win-count-label">Losses</span>
-                                <span class="win-count-val" id="splitLosses">—</span>
-                            </div>
-                            <div class="win-count-row be">
-                                <span class="win-count-dot"></span>
-                                <span class="win-count-label">Breakeven</span>
-                                <span class="win-count-val" id="splitBreakeven">—</span>
-                            </div>
-                            <div class="win-split-divider"></div>
-                            <div class="win-split-avg-row">
-                                <span>Avg Win</span>
-                                <span id="splitAvgWin" style="color:#4ade80;">—</span>
-                            </div>
-                            <div class="win-split-avg-row">
-                                <span>Avg Loss</span>
-                                <span id="splitAvgLoss" style="color:#ef4444;">—</span>
-                            </div>
-                            <div class="win-split-avg-row">
-                                <span>Best Trade</span>
-                                <span id="splitBestTrade" style="color:var(--primary-gold);">—</span>
-                            </div>
-                        </div>
+                        <!-- populated entirely by renderWinRate() -->
                     </div>
                     <div id="winRateEmpty" class="win-split-empty" style="display:none;">
                         <i class="fas fa-circle-half-stroke" style="font-size:2rem;opacity:0.2;"></i>
@@ -2832,59 +2796,78 @@
         function renderWinRate() {
             const panel = document.getElementById('winSplitPanel');
             if (!panel) return;
-            if (charts.winArc) { charts.winArc.destroy(); charts.winArc = null; }
 
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
-
             const wins      = closedTrades.filter(t => t.pnl > 0);
             const losses    = closedTrades.filter(t => t.pnl < 0);
             const breakeven = closedTrades.filter(t => t.pnl === 0);
             const total     = closedTrades.length;
+            const winPct    = total > 0 ? Math.round((wins.length / total) * 100) : null;
 
-            const winPct = total > 0 ? Math.round((wins.length / total) * 100) : null;
+            const avgWin    = wins.length   > 0 ? wins.reduce((s, t) => s + t.pnl, 0)   / wins.length   : null;
+            const avgLoss   = losses.length > 0 ? losses.reduce((s, t) => s + t.pnl, 0) / losses.length : null;
+            const bestTrade = closedTrades.length > 0
+                ? closedTrades.reduce((b, t) => t.pnl > b.pnl ? t : b, closedTrades[0]) : null;
 
-            // Win rate text
-            const pctEl = document.getElementById('splitWinPct');
-            if (pctEl) pctEl.textContent = winPct !== null ? winPct + '%' : '—';
+            const fmt = (v, plus) => (plus && v >= 0 ? '+' : '') + '$' + Math.abs(v).toFixed(0);
 
-            // Counts
-            const setSafe = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-            setSafe('splitWins',      wins.length);
-            setSafe('splitLosses',    losses.length);
-            setSafe('splitBreakeven', breakeven.length);
+            // Rebuild the entire panel HTML to prevent any stale/duplicate DOM nodes
+            panel.innerHTML = `
+                <div class="win-split-rate">
+                    <div class="win-split-pct">${winPct !== null ? winPct + '%' : '—'}</div>
+                    <div class="win-split-label">Win Rate</div>
+                    <div class="win-split-arc-wrap">
+                        <canvas id="winArcChart" width="120" height="120"></canvas>
+                    </div>
+                </div>
+                <div class="win-split-counts">
+                    <div class="win-count-row win">
+                        <span class="win-count-dot"></span>
+                        <span class="win-count-label">Wins</span>
+                        <span class="win-count-val">${wins.length}</span>
+                    </div>
+                    <div class="win-count-row loss">
+                        <span class="win-count-dot"></span>
+                        <span class="win-count-label">Losses</span>
+                        <span class="win-count-val">${losses.length}</span>
+                    </div>
+                    <div class="win-count-row be">
+                        <span class="win-count-dot"></span>
+                        <span class="win-count-label">Breakeven</span>
+                        <span class="win-count-val">${breakeven.length}</span>
+                    </div>
+                    <div class="win-split-divider"></div>
+                    <div class="win-split-avg-row">
+                        <span>Avg Win</span>
+                        <span style="color:#4ade80;">${avgWin !== null ? fmt(avgWin, true) : '—'}</span>
+                    </div>
+                    <div class="win-split-avg-row">
+                        <span>Avg Loss</span>
+                        <span style="color:#ef4444;">${avgLoss !== null ? '$' + avgLoss.toFixed(0) : '—'}</span>
+                    </div>
+                    <div class="win-split-avg-row">
+                        <span>Best Trade</span>
+                        <span style="color:var(--primary-gold);">${bestTrade ? fmt(bestTrade.pnl, true) + ' ' + bestTrade.ticker : '—'}</span>
+                    </div>
+                </div>`;
 
-            // Averages
-            const avgWin  = wins.length   > 0 ? wins.reduce((s, t) => s + t.pnl, 0)   / wins.length   : null;
-            const avgLoss = losses.length > 0 ? losses.reduce((s, t) => s + t.pnl, 0) / losses.length : null;
-            const bestTrade = closedTrades.length > 0 ? closedTrades.reduce((best, t) => t.pnl > best.pnl ? t : best, closedTrades[0]) : null;
-
-            setSafe('splitAvgWin',   avgWin   !== null ? (avgWin   >= 0 ? '+' : '') + '$' + avgWin.toFixed(0)   : '—');
-            setSafe('splitAvgLoss',  avgLoss  !== null ? '$' + avgLoss.toFixed(0)  : '—');
-            setSafe('splitBestTrade', bestTrade ? (bestTrade.pnl >= 0 ? '+' : '') + '$' + bestTrade.pnl.toFixed(0) + ' ' + bestTrade.ticker : '—');
-
-            // Arc drawn directly on canvas (no Chart.js → no legend injection)
-            if (charts.winArc) { charts.winArc.destroy(); charts.winArc = null; }
+            // Draw arc directly on canvas (no Chart.js — eliminates legend injection)
             const arcCanvas = document.getElementById('winArcChart');
             if (arcCanvas && total > 0) {
-                const size = 120;
-                arcCanvas.width  = size;
-                arcCanvas.height = size;
+                const size = 120, cx_c = 60, cy_c = 60, r = 46, lw = 10;
+                arcCanvas.width = size; arcCanvas.height = size;
                 const cx2 = arcCanvas.getContext('2d');
-                const cx_c = size / 2, cy_c = size / 2, r = 46, lw = 10;
 
-                // Track (background ring)
                 cx2.beginPath();
                 cx2.arc(cx_c, cy_c, r, 0, Math.PI * 2);
                 cx2.strokeStyle = 'rgba(255,255,255,0.07)';
                 cx2.lineWidth = lw;
                 cx2.stroke();
 
-                // Progress arc — starts at 12 o'clock, sweeps clockwise
                 if (winPct > 0) {
                     const start = -Math.PI / 2;
-                    const end   = start + (winPct / 100) * Math.PI * 2;
                     cx2.beginPath();
-                    cx2.arc(cx_c, cy_c, r, start, end);
+                    cx2.arc(cx_c, cy_c, r, start, start + (winPct / 100) * Math.PI * 2);
                     cx2.strokeStyle = '#c9b037';
                     cx2.lineWidth   = lw;
                     cx2.lineCap     = 'round';
