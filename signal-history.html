@@ -964,6 +964,9 @@
                 if (_filterStatus === 'Open')   q = q.or('status.eq.Open,status.is.null');
                 if (_filterStatus === 'Closed') q = q.eq('status', 'Closed');
 
+                if (_filterFrom) q = q.gte('timestamp', _filterFrom.toISOString());
+                if (_filterTo)   q = q.lte('timestamp', _filterTo.toISOString());
+
                 if (!reset && _lastTsIso) {
                     q = q.lt('timestamp', _lastTsIso);
                 }
@@ -976,15 +979,7 @@
                     _lastTsIso = rows[rows.length - 1].timestamp;
                 }
 
-                let signals = (rows || []).map(mapDbRow);
-
-                const filtered = signals.filter((s) => {
-                    if (!s.timestamp) return true;
-                    const ts = new Date(s.timestamp);
-                    if (_filterFrom && ts < _filterFrom) return false;
-                    if (_filterTo && ts > _filterTo) return false;
-                    return true;
-                });
+                const filtered = (rows || []).map(mapDbRow);
 
                 const sorted = _sortCol === 'timestamp' ? filtered : sortSignalsClient(filtered);
 
