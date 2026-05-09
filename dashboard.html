@@ -3173,30 +3173,64 @@
         }
 
         function renderPortfolioStats(trades, plans) {
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
+            const totalPnL = closedTrades.reduce((sum, t) => sum + (t.pnl || 0), 0);
+            const winningTrades = closedTrades.filter(t => t.pnl > 0);
+            const openCount = trades.filter(t => t.status === 'Open').length;
+
+            const hasClosed = closedTrades.length > 0;
+            const pnlStr = hasClosed
+                ? `${totalPnL >= 0 ? '+' : '−'}$${Math.abs(totalPnL).toFixed(2)}`
+                : '—';
+            const pnlColor = hasClosed ? (totalPnL >= 0 ? '#22c55e' : '#ef4444') : '';
+            const winRate = hasClosed ? (winningTrades.length / closedTrades.length * 100) : null;
+            const wrStr = winRate !== null ? `${winRate.toFixed(0)}%` : '—';
+
+            /* Stats panel (if present) */
             const pnlEl = document.getElementById('stats-pnl-val');
             const pnlSub = document.getElementById('stats-pnl-sub');
-            if (pnlEl) pnlEl.textContent = '-';
-            if (pnlSub) pnlSub.textContent = '0 closed trades';
+            if (pnlEl) { pnlEl.textContent = pnlStr; pnlEl.style.color = pnlColor; }
+            if (pnlSub) pnlSub.textContent = `${closedTrades.length} closed trade${closedTrades.length !== 1 ? 's' : ''}`;
+
             const wrEl = document.getElementById('stats-wr-val');
             const wrSub = document.getElementById('stats-wr-sub');
-            if (wrEl) wrEl.textContent = '-';
-            if (wrSub) wrSub.textContent = '0 wins / 0 closed';
+            if (wrEl) wrEl.textContent = wrStr;
+            if (wrSub) wrSub.textContent = `${winningTrades.length} wins / ${closedTrades.length} closed`;
+
             const tradesVal = document.getElementById('stats-trades-val');
             if (tradesVal) tradesVal.textContent = trades.length || '0';
             const openVal = document.getElementById('stats-open-val');
-            if (openVal) openVal.textContent = '0';
+            if (openVal) openVal.textContent = openCount;
             const plansCount = document.getElementById('stats-plans-count');
-            if (plansCount) plansCount.textContent = plans.length || '0';
+            if (plansCount) plansCount.textContent = (plans || []).length || '0';
 
-            /* Mirror values into Mission Control hero panel */
-            const heroPnl = document.getElementById('hero-pnl-val');
-            const heroWr  = document.getElementById('hero-wr-val');
+            /* Mirror into Mission Control hero panel */
+            const heroPnl    = document.getElementById('hero-pnl-val');
+            const heroWr     = document.getElementById('hero-wr-val');
             const heroTrades = document.getElementById('hero-trades-val');
             const heroOpen   = document.getElementById('hero-open-val');
-            if (heroPnl) heroPnl.textContent = '-';
-            if (heroWr)  heroWr.textContent  = '-';
+            if (heroPnl)    { heroPnl.textContent = pnlStr; heroPnl.style.color = pnlColor; }
+            if (heroWr)     heroWr.textContent     = wrStr;
             if (heroTrades) heroTrades.textContent = trades.length || '0';
-            if (heroOpen)   heroOpen.textContent   = '0';
+            if (heroOpen)   heroOpen.textContent   = openCount;
+        }
+
+        async function loadJournalStats() {
+            try {
+                if (!supabase) return;
+                const { data: { user } } = await supabase.auth.getUser();
+                if (!user) return;
+                const { data, error } = await supabase
+                    .from('bcs_member_app_state')
+                    .select('journal_trades')
+                    .eq('user_id', user.id)
+                    .maybeSingle();
+                if (error || !data?.journal_trades) return;
+                const trades = Array.isArray(data.journal_trades) ? data.journal_trades : [];
+                renderPortfolioStats(trades, []);
+            } catch (e) {
+                console.warn('Journal stats load failed:', e);
+            }
         }
 
         const POST_SETUP_GRACE_MS = 5 * 60 * 1000;
@@ -3326,6 +3360,7 @@
                 }
 
                 updateDashboard(state);
+                loadJournalStats();
                 try {
                     applyChannelAvailability(window.__bcsSignalsChannelMap);
                 } catch (e) {
