@@ -673,6 +673,35 @@
         @media (max-width: 600px) {
             .hist-hm-scroll { overflow-x: auto; }
         }
+
+        .hist-hm-year-toggle {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .hist-hm-yr-btn {
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: inherit;
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: transparent;
+            color: rgba(255,255,255,0.35);
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .hist-hm-yr-btn:hover {
+            border-color: rgba(201,176,55,0.4);
+            color: rgba(255,255,255,0.75);
+        }
+
+        .hist-hm-yr-btn.active {
+            background: rgba(201,176,55,0.13);
+            border-color: rgba(201,176,55,0.45);
+            color: var(--primary-gold);
+        }
     </style>
 </head>
 <body>
@@ -705,7 +734,7 @@
                 <div class="hist-hm-title">
                     <i class="fas fa-calendar-days"></i> Signal Activity
                 </div>
-                <span class="hist-hm-badge" id="hist-hm-year"></span>
+                <div class="hist-hm-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
             <div id="hist-hm-body">
                 <div style="font-size:0.78rem;color:rgba(255,255,255,0.25);padding:1rem 0;">
@@ -862,6 +891,9 @@
         /* Sort state (server uses timestamp for pagination; other columns sort client-side on loaded rows) */
         let _sortCol = 'timestamp';
         let _sortDir = 'desc';
+
+        /* Heatmap year */
+        let _hmYear = new Date().getFullYear();
 
         function mapDbRow(row) {
             return {
@@ -1312,14 +1344,28 @@
         });
 
         /* ── BCS Signal Activity Heatmap ── */
+        function renderHeatmapYearToggle() {
+            const el = document.getElementById('hist-hm-year-toggle');
+            if (!el) return;
+            const currentYear = new Date().getFullYear();
+            const years = [currentYear - 1, currentYear];
+            el.innerHTML = years.map(y =>
+                `<button class="hist-hm-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}">${y}</button>`
+            ).join('');
+            el.querySelectorAll('.hist-hm-yr-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    _hmYear = parseInt(btn.dataset.year);
+                    fetchSignalHeatmap();
+                });
+            });
+        }
+
         function renderSignalHeatmap(timestamps) {
-            const body    = document.getElementById('hist-hm-body');
-            const yrBadge = document.getElementById('hist-hm-year');
+            const body = document.getElementById('hist-hm-body');
             if (!body) return;
 
-            const now  = new Date();
-            const year = now.getFullYear();
-            if (yrBadge) yrBadge.textContent = year;
+            const year = _hmYear;
+            renderHeatmapYearToggle();
 
             const counts = {};
             timestamps.forEach(function(ts) {
@@ -1409,7 +1455,7 @@
         async function fetchSignalHeatmap() {
             try {
                 if (!_supabase) return;
-                const year  = new Date().getFullYear();
+                const year  = _hmYear;
                 const from  = year + '-01-01T00:00:00Z';
                 const to    = year + '-12-31T23:59:59Z';
                 const ticker = _allowedTicker;
