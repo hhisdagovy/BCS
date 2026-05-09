@@ -2896,28 +2896,34 @@
             setSafe('splitAvgLoss',  avgLoss  !== null ? '$' + avgLoss.toFixed(0)  : '—');
             setSafe('splitBestTrade', bestTrade ? (bestTrade.pnl >= 0 ? '+' : '') + '$' + bestTrade.pnl.toFixed(0) + ' ' + bestTrade.ticker : '—');
 
-            // Arc chart
-            const arcCtx = document.getElementById('winArcChart');
-            if (arcCtx && total > 0) {
-                const remaining = 100 - (winPct || 0);
-                charts.winArc = new Chart(arcCtx, {
-                    type: 'doughnut',
-                    data: {
-                        datasets: [{
-                            data: [winPct, remaining],
-                            backgroundColor: ['#c9b037', 'rgba(255,255,255,0.06)'],
-                            borderWidth: 0,
-                            borderRadius: 4
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '82%',
-                        plugins: { legend: { display: false }, tooltip: { enabled: false } },
-                        animation: { duration: 700, easing: 'easeInOutQuart' }
-                    }
-                });
+            // Arc drawn directly on canvas (no Chart.js → no legend injection)
+            if (charts.winArc) { charts.winArc.destroy(); charts.winArc = null; }
+            const arcCanvas = document.getElementById('winArcChart');
+            if (arcCanvas && total > 0) {
+                const size = 120;
+                arcCanvas.width  = size;
+                arcCanvas.height = size;
+                const cx2 = arcCanvas.getContext('2d');
+                const cx_c = size / 2, cy_c = size / 2, r = 46, lw = 10;
+
+                // Track (background ring)
+                cx2.beginPath();
+                cx2.arc(cx_c, cy_c, r, 0, Math.PI * 2);
+                cx2.strokeStyle = 'rgba(255,255,255,0.07)';
+                cx2.lineWidth = lw;
+                cx2.stroke();
+
+                // Progress arc — starts at 12 o'clock, sweeps clockwise
+                if (winPct > 0) {
+                    const start = -Math.PI / 2;
+                    const end   = start + (winPct / 100) * Math.PI * 2;
+                    cx2.beginPath();
+                    cx2.arc(cx_c, cy_c, r, start, end);
+                    cx2.strokeStyle = '#c9b037';
+                    cx2.lineWidth   = lw;
+                    cx2.lineCap     = 'round';
+                    cx2.stroke();
+                }
             }
         }
 
