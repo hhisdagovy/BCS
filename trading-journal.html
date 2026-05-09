@@ -1458,22 +1458,6 @@
                     </div>
                 </div>
             </div>
-            <div class="overview-insight-row">
-                <div class="insight-mini">
-                    <div class="insight-mini-label">Net Performance</div>
-                    <div class="insight-mini-value" id="insightTotalPnL">+$0.00</div>
-                </div>
-                <div class="insight-mini">
-                    <div class="insight-mini-label">Win Rate</div>
-                    <div class="insight-mini-value" id="insightWinRate">0%</div>
-                    <div class="progress-track"><span class="progress-fill" id="winRateProgress"></span></div>
-                </div>
-                <div class="insight-mini">
-                    <div class="insight-mini-label">Open Positions</div>
-                    <div class="insight-mini-value" id="openTradesInsight">0</div>
-                </div>
-            </div>
-
             <!-- Trading Activity Heatmap -->
             <div class="jn-heatmap-card">
                 <div class="heatmap-header">
@@ -1620,6 +1604,40 @@
                                 <span id="splitBestTrade" style="color:var(--primary-gold);">—</span>
                             </div>
                         </div>
+                        <div class="win-split-counts">
+                            <div class="win-count-row win">
+                                <span class="win-count-dot"></span>
+                                <span class="win-count-label">Wins</span>
+                                <span class="win-count-val" id="splitWins">—</span>
+                            </div>
+                            <div class="win-count-row loss">
+                                <span class="win-count-dot"></span>
+                                <span class="win-count-label">Losses</span>
+                                <span class="win-count-val" id="splitLosses">—</span>
+                            </div>
+                            <div class="win-count-row be">
+                                <span class="win-count-dot"></span>
+                                <span class="win-count-label">Breakeven</span>
+                                <span class="win-count-val" id="splitBreakeven">—</span>
+                            </div>
+                            <div class="win-split-divider"></div>
+                            <div class="win-split-avg-row">
+                                <span>Avg Win</span>
+                                <span id="splitAvgWin" style="color:#4ade80;">—</span>
+                            </div>
+                            <div class="win-split-avg-row">
+                                <span>Avg Loss</span>
+                                <span id="splitAvgLoss" style="color:#ef4444;">—</span>
+                            </div>
+                            <div class="win-split-avg-row">
+                                <span>Best Trade</span>
+                                <span id="splitBestTrade" style="color:var(--primary-gold);">—</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="winRateEmpty" class="win-split-empty" style="display:none;">
+                        <i class="fas fa-circle-half-stroke" style="font-size:2rem;opacity:0.2;"></i>
+                        <span>No closed trades yet</span>
                     </div>
                     <div id="winRateEmpty" class="win-split-empty" style="display:none;">
                         <i class="fas fa-circle-half-stroke" style="font-size:2rem;opacity:0.2;"></i>
@@ -2515,13 +2533,13 @@
                 return;
             }
 
-            // SVG GitHub-style grid
-            const CELL = 11, GAP = 3, STEP = CELL + GAP;
+            // SVG GitHub-style grid — matches signal-history sizing
+            const CELL = 13, GAP = 3, STEP = CELL + GAP;
             const jan1  = new Date(year, 0, 1);
             const startDow = jan1.getDay(); // 0=Sun
             const cols  = Math.ceil((365 + startDow) / 7);
-            const W     = cols * STEP + 26; // +26 for month labels left margin
-            const H     = 7 * STEP + 22;   // +22 for day labels
+            const W     = cols * STEP + 28; // +28 for day-label left margin
+            const H     = 7 * STEP + 28;   // +28 for month labels top margin
 
             const COLORS = ['rgba(255,255,255,0.05)', '#c9b037', '#e2c94a', '#f0d878', '#fffbea'];
             const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -2529,17 +2547,18 @@
 
             const NS = 'http://www.w3.org/2000/svg';
             const svg = document.createElementNS(NS, 'svg');
-            svg.setAttribute('width', W);
+            svg.setAttribute('width', '100%');
             svg.setAttribute('height', H);
             svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
-            // Day labels
+            // Day labels — vertically centered on each row
             [1,3,5].forEach(function(d) {
                 const t = document.createElementNS(NS, 'text');
                 t.setAttribute('x', 0);
-                t.setAttribute('y', 20 + d * STEP - 2);
-                t.setAttribute('font-size', '8');
-                t.setAttribute('fill', 'rgba(255,255,255,0.25)');
+                t.setAttribute('y', 24 + d * STEP + Math.floor(CELL / 2));
+                t.setAttribute('dominant-baseline', 'central');
+                t.setAttribute('font-size', '9');
+                t.setAttribute('fill', 'rgba(255,255,255,0.3)');
                 t.setAttribute('font-family', 'monospace');
                 t.textContent = DAYS[d];
                 svg.appendChild(t);
@@ -2559,11 +2578,11 @@
                     const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
 
                     const rect = document.createElementNS(NS, 'rect');
-                    rect.setAttribute('x',      26 + col * STEP);
-                    rect.setAttribute('y',      20 + dow * STEP);
+                    rect.setAttribute('x',      28 + col * STEP);
+                    rect.setAttribute('y',      24 + dow * STEP);
                     rect.setAttribute('width',  CELL);
                     rect.setAttribute('height', CELL);
-                    rect.setAttribute('rx',     2);
+                    rect.setAttribute('rx',     3);
                     rect.setAttribute('fill',   COLORS[lvl]);
                     rect.setAttribute('class',  'heat-cell');
                     rect.setAttribute('data-date', key);
@@ -2610,10 +2629,10 @@
                     if (dow === 0 && mo !== lastMonth) {
                         lastMonth = mo;
                         const ml = document.createElementNS(NS, 'text');
-                        ml.setAttribute('x',         26 + col * STEP);
-                        ml.setAttribute('y',         12);
-                        ml.setAttribute('font-size', '8');
-                        ml.setAttribute('fill',      'rgba(255,255,255,0.35)');
+                        ml.setAttribute('x',         28 + col * STEP);
+                        ml.setAttribute('y',         14);
+                        ml.setAttribute('font-size', '9.5');
+                        ml.setAttribute('fill',      'rgba(255,255,255,0.4)');
                         ml.setAttribute('font-family', 'sans-serif');
                         ml.textContent = MONTHS[mo];
                         svg.appendChild(ml);
@@ -2766,10 +2785,12 @@
                     scales: {
                         x: {
                             type: 'time',
-                            time: { unit: 'day' },
+                            time: { unit: 'day', displayFormats: { day: 'MMM d' } },
+                            bounds: 'data',
+                            offset: false,
                             border: { display: false },
                             grid: { color: 'rgba(201, 176, 55, 0.07)', drawBorder: false },
-                            ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 11 } }
+                            ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 11 }, source: 'data', maxRotation: 0 }
                         },
                         y: {
                             border: { display: false },
@@ -2916,15 +2937,19 @@
             ctx.style.display = 'block';
             emptyState.style.display = 'none';
 
-            const monthlyData = {};
+            const monthlyMap = {};
             closedTrades.forEach(trade => {
-                const month = new Date(effectiveChartDate(trade)).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
-                if (!monthlyData[month]) monthlyData[month] = 0;
-                monthlyData[month] += trade.pnl;
+                const d = new Date(effectiveChartDate(trade));
+                const sortKey = d.getFullYear() * 100 + d.getMonth();
+                const label   = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                if (!monthlyMap[sortKey]) monthlyMap[sortKey] = { label, pnl: 0 };
+                monthlyMap[sortKey].pnl += trade.pnl;
             });
 
-            const labels = Object.keys(monthlyData);
-            const data   = Object.values(monthlyData);
+            const sortedMonths = Object.keys(monthlyMap).sort((a, b) => Number(a) - Number(b))
+                .map(k => monthlyMap[k]);
+            const labels = sortedMonths.map(m => m.label);
+            const data   = sortedMonths.map(m => m.pnl);
             const colors = data.map(val => val >= 0 ? 'rgba(16,185,129,0.7)' : 'rgba(239,68,68,0.7)');
 
             // 3-month trailing average
