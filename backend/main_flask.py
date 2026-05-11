@@ -608,7 +608,10 @@ def telegram_webhook():
         if not tp:
             return jsonify({'ok': True, 'note': 'TP message received but could not be parsed'})
         now = datetime.now(timezone.utc).isoformat()
-        updates = {'status': tp['tp_level'], f"{tp['tp_level'].lower()}_at": now}
+        tp_level_lower = tp['tp_level'].lower()
+        updates = {'status': tp['tp_level'], f"{tp_level_lower}_at": now}
+        if tp.get('current_price') is not None and tp_level_lower in ('tp1', 'tp2'):
+            updates[f"{tp_level_lower}_price"] = tp['current_price']
         update_signal_status(tp['stock'], tp['strike'], tp['contract_type'], updates)
         return jsonify({'ok': True, 'updated': tp['tp_level']})
 
