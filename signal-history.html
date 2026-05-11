@@ -717,7 +717,7 @@
             <p class="sh-hero-desc">Complete archive of every signal sent across all your channels.</p>
             <div class="sh-signals-feature">
                 <span class="sh-signals-label">Signals Tracked Since Launch</span>
-                <div class="sh-signals-number">656</div>
+                <div class="sh-signals-number" id="sh-total-count">—</div>
                 <span class="sh-signals-sub">Nov 2025 → present &middot; across all 6 tickers</span>
             </div>
             <span id="hist-plan-badge" class="sh-plan-badge">Loading…</span>
@@ -1474,6 +1474,16 @@
             }
         }
 
+        async function fetchTotalSignalCount() {
+            try {
+                const { count } = await _supabase
+                    .from('bcs_signals')
+                    .select('*', { count: 'exact', head: true });
+                const el = document.getElementById('sh-total-count');
+                if (el && count != null) el.textContent = count.toLocaleString();
+            } catch (_) {}
+        }
+
         async function initSignalHistory() {
             _supabase = await getSupabase();
             const { data: sess } = await _supabase.auth.getSession();
@@ -1482,6 +1492,8 @@
                 window.location.href = 'login.html';
                 return;
             }
+
+            fetchTotalSignalCount();
 
             try {
                 let staff = false;
