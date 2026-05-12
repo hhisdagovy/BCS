@@ -2831,6 +2831,7 @@
             const tickerBg = makeBarBg('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)');
             charts.pnlByTicker = new Chart(ctx, {
                 type: 'bar',
+                plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
                     datasets: [{ label: 'P&L', data, backgroundColor: tickerBg, borderWidth: 0, borderRadius: 8, borderSkipped: 'bottom' }]
@@ -3031,6 +3032,7 @@
             const monthlyBg = makeBarBg('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)');
             charts.monthlyPnL = new Chart(ctx, {
                 type: 'bar',
+                plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
                     datasets: [
@@ -3125,6 +3127,7 @@
             const stratBg = makeBarBg('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)');
             charts.strategyPnL = new Chart(ctx, {
                 type: 'bar',
+                plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
                     datasets: [{
