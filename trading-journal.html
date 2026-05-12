@@ -252,8 +252,11 @@
         }
 
         .win-donut-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
             width: 100%;
-            height: 340px;
+            height: 320px;
             position: relative;
         }
 
@@ -2935,6 +2938,8 @@
                 </div>`;
 
             const canvas = document.getElementById('winDonutChart');
+            canvas.width  = 460;
+            canvas.height = 300;
             const segments = [
                 { label: 'Wins',      count: wins.length,      pct: winPct,  avg: avgWin,  total: totalWinPnl,  color: '#c9b037', hover: '#f0d878' },
                 { label: 'Losses',    count: losses.length,    pct: lossPct, avg: avgLoss, total: totalLossPnl, color: '#ef4444', hover: '#f87171' },
@@ -2952,12 +2957,12 @@
                     ctx.save();
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.font = '800 2.4rem system-ui, sans-serif';
+                    ctx.font = '800 1.65rem system-ui, sans-serif';
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillText(winPct + '%', cx, cy - 8);
-                    ctx.font = '600 0.68rem system-ui, sans-serif';
+                    ctx.fillText(winPct + '%', cx, cy - 6);
+                    ctx.font = '600 0.6rem system-ui, sans-serif';
                     ctx.fillStyle = 'rgba(255,255,255,0.38)';
-                    ctx.fillText('WIN RATE', cx, cy + 16);
+                    ctx.fillText('WIN RATE', cx, cy + 13);
                     ctx.restore();
                 }
             };
@@ -3042,11 +3047,10 @@
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
+                    responsive: false,
                     cutout: '62%',
                     animation: { animateRotate: true, duration: 750, easing: 'easeInOutQuart' },
-                    layout: { padding: { top: 30, bottom: 30, left: 90, right: 90 } },
+                    layout: { padding: { top: 30, bottom: 30, left: 130, right: 130 } },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
