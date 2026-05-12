@@ -2772,11 +2772,12 @@
                         x: {
                             type: 'time',
                             time: { unit: 'day', displayFormats: { day: 'MMM d' } },
-                            bounds: 'data',
+                            min: tradePoints[0].x,
+                            max: new Date(),
                             offset: false,
                             border: { display: false },
                             grid: { display: false },
-                            ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 }, source: 'data', maxRotation: 0, maxTicksLimit: 7 }
+                            ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 }, maxRotation: 0, maxTicksLimit: 7 }
                         },
                         y: {
                             border: { display: false },
