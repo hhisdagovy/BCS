@@ -2648,30 +2648,50 @@
             });
 
             const cx = canvasEl.getContext('2d');
-            const gradFill = cx.createLinearGradient(0, 0, 0, canvasEl.height || 280);
-            gradFill.addColorStop(0,   'rgba(201, 176, 55, 0.38)');
-            gradFill.addColorStop(0.5, 'rgba(201, 176, 55, 0.10)');
-            gradFill.addColorStop(1,   'rgba(201, 176, 55, 0)');
+            const chartH = canvasEl.height || 300;
+            const gradFill = cx.createLinearGradient(0, 0, 0, chartH);
+            gradFill.addColorStop(0,    'rgba(201, 176, 55, 0.45)');
+            gradFill.addColorStop(0.35, 'rgba(201, 176, 55, 0.18)');
+            gradFill.addColorStop(0.75, 'rgba(201, 176, 55, 0.04)');
+            gradFill.addColorStop(1,    'rgba(201, 176, 55, 0)');
+
+            // Glow plugin — draws the line twice; second pass is blurred for the glow
+            const glowPlugin = {
+                id: 'equityGlow',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c } = chart;
+                    c.save();
+                    c.shadowColor  = 'rgba(201, 176, 55, 0.55)';
+                    c.shadowBlur   = 14;
+                    c.shadowOffsetX = 0;
+                    c.shadowOffsetY = 0;
+                },
+                afterDatasetsDraw(chart) {
+                    chart.ctx.restore();
+                }
+            };
 
             charts.equityCurve = new Chart(canvasEl, {
                 type: 'line',
+                plugins: [glowPlugin],
                 data: {
                     datasets: [{
                         label: 'Cumulative P&L',
                         data: tradePoints,
                         borderColor: '#c9b037',
                         backgroundColor: gradFill,
-                        tension: 0.35,
+                        tension: 0.4,
+                        cubicInterpolationMode: 'monotone',
                         fill: true,
                         borderWidth: 2.5,
-                        pointRadius: 4,
-                        pointHoverRadius: 7,
+                        pointRadius: 3,
+                        pointHoverRadius: 8,
                         pointBackgroundColor: '#c9b037',
                         pointBorderColor: '#0a0d14',
                         pointBorderWidth: 2,
-                        pointHoverBackgroundColor: '#f0d878',
-                        pointHoverBorderColor: '#0a0d14',
-                        pointHoverBorderWidth: 2
+                        pointHoverBackgroundColor: '#ffffff',
+                        pointHoverBorderColor: '#c9b037',
+                        pointHoverBorderWidth: 2.5
                     }]
                 },
                 options: {
@@ -2688,7 +2708,7 @@
                                 if (!tip) {
                                     tip = document.createElement('div');
                                     tip.id = 'equity-tooltip';
-                                    tip.style.cssText = 'position:fixed;z-index:9000;background:rgba(9,12,20,0.97);border:1px solid rgba(201,176,55,0.3);border-radius:10px;padding:0.65rem 0.9rem;pointer-events:none;font-size:0.78rem;box-shadow:0 12px 36px rgba(0,0,0,0.6);transition:opacity 0.12s;min-width:140px;';
+                                    tip.style.cssText = 'position:fixed;z-index:9000;background:rgba(9,12,20,0.97);border:1px solid rgba(201,176,55,0.4);border-radius:12px;padding:0.75rem 1rem;pointer-events:none;font-size:0.78rem;box-shadow:0 16px 48px rgba(0,0,0,0.7);transition:opacity 0.12s;min-width:160px;';
                                     document.body.appendChild(tip);
                                 }
                                 const { chart, tooltip } = context;
@@ -2701,10 +2721,10 @@
                                 const pnlFmt = (pt.pnl >= 0 ? '+$' : '-$') + Math.abs(pt.pnl).toFixed(2);
                                 const pnlColor = pt.pnl >= 0 ? '#4ade80' : '#ef4444';
                                 const cumColor = pt.y >= 0 ? '#4ade80' : '#ef4444';
-                                tip.innerHTML = `<div style="color:rgba(201,176,55,0.8);font-size:0.68rem;font-weight:700;letter-spacing:0.06em;margin-bottom:0.4rem;">${date}</div>`
-                                    + (pt.ticker ? `<div style="color:rgba(255,255,255,0.4);font-size:0.68rem;margin-bottom:0.3rem;">${pt.ticker}</div>` : '')
-                                    + `<div style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:0.15rem;"><span style="color:rgba(255,255,255,0.4);">Trade P&L</span><span style="color:${pnlColor};font-weight:700;">${pnlFmt}</span></div>`
-                                    + `<div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:rgba(255,255,255,0.4);">Cumulative</span><span style="color:${cumColor};font-weight:700;">${cumFmt}</span></div>`;
+                                tip.innerHTML = `<div style="color:rgba(201,176,55,0.9);font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem;">${date}</div>`
+                                    + (pt.ticker ? `<div style="display:inline-block;background:rgba(201,176,55,0.1);border:1px solid rgba(201,176,55,0.2);border-radius:4px;padding:0.1rem 0.4rem;font-size:0.68rem;font-weight:700;color:var(--light-text);margin-bottom:0.45rem;">${pt.ticker}</div>` : '')
+                                    + `<div style="display:flex;justify-content:space-between;gap:1.25rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.38);">Trade P&L</span><span style="color:${pnlColor};font-weight:700;">${pnlFmt}</span></div>`
+                                    + `<div style="margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;gap:1.25rem;"><span style="color:rgba(255,255,255,0.38);">Cumulative</span><span style="color:${cumColor};font-weight:800;">${cumFmt}</span></div>`;
                                 const { left, top } = chart.canvas.getBoundingClientRect();
                                 tip.style.left = (left + tooltip.caretX + 14) + 'px';
                                 tip.style.top  = (top  + tooltip.caretY - 20) + 'px';
@@ -2719,14 +2739,21 @@
                             bounds: 'data',
                             offset: false,
                             border: { display: false },
-                            grid: { color: 'rgba(201, 176, 55, 0.07)', drawBorder: false },
-                            ticks: { color: 'rgba(255,255,255,0.3)', font: { size: 11 }, source: 'data', maxRotation: 0 }
+                            grid: { color: 'rgba(201, 176, 55, 0.05)', drawBorder: false },
+                            ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 }, source: 'data', maxRotation: 0, maxTicksLimit: 7 }
                         },
                         y: {
                             border: { display: false },
-                            grid: { color: 'rgba(201, 176, 55, 0.07)', drawBorder: false },
+                            grid: {
+                                drawBorder: false,
+                                color(ctx) {
+                                    return ctx.tick.value === 0
+                                        ? 'rgba(201, 176, 55, 0.22)'
+                                        : 'rgba(201, 176, 55, 0.05)';
+                                }
+                            },
                             ticks: {
-                                color: 'rgba(255,255,255,0.3)',
+                                color: 'rgba(255,255,255,0.35)',
                                 font: { size: 11 },
                                 callback: value => (value >= 0 ? '+$' : '-$') + Math.abs(value).toFixed(0)
                             }
@@ -2734,6 +2761,42 @@
                     }
                 }
             });
+        }
+
+        // Shared gradient bar plugin factory
+        function makeBarGradientPlugin(positiveTop, positiveBot, negativeTop, negativeBot) {
+            return {
+                id: 'barGradient',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c, chartArea, scales } = chart;
+                    if (!chartArea) return;
+                    const dataset = chart.data.datasets[0];
+                    const meta    = chart.getDatasetMeta(0);
+                    const isHorizontal = chart.options.indexAxis === 'y';
+
+                    dataset.backgroundColor = meta.data.map((bar, i) => {
+                        const val = dataset.data[i];
+                        let grad;
+                        if (isHorizontal) {
+                            const left  = scales.x.getPixelForValue(0);
+                            const right = bar.x + bar.width;
+                            grad = c.createLinearGradient(val >= 0 ? left : right, 0, val >= 0 ? right : left, 0);
+                        } else {
+                            const top    = bar.y;
+                            const bottom = scales.y.getPixelForValue(0);
+                            grad = c.createLinearGradient(0, Math.min(top, bottom), 0, Math.max(top, bottom));
+                        }
+                        if (val >= 0) {
+                            grad.addColorStop(0, positiveTop);
+                            grad.addColorStop(1, positiveBot);
+                        } else {
+                            grad.addColorStop(0, negativeTop);
+                            grad.addColorStop(1, negativeBot);
+                        }
+                        return grad;
+                    });
+                }
+            };
         }
 
         // P&L by Ticker
@@ -2761,14 +2824,13 @@
             const sorted = Object.entries(pnlByTicker).sort((a, b) => b[1] - a[1]);
             const labels = sorted.map(e => e[0]);
             const data   = sorted.map(e => e[1]);
-            const colors = data.map(val => val >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)');
-            const borders = data.map(val => val >= 0 ? '#10b981' : '#ef4444');
 
             charts.pnlByTicker = new Chart(ctx, {
                 type: 'bar',
+                plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
-                    datasets: [{ label: 'P&L', data, backgroundColor: colors, borderColor: borders, borderWidth: 1, borderRadius: 6 }]
+                    datasets: [{ label: 'P&L', data, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 8, borderSkipped: 'bottom' }]
                 },
                 options: {
                     responsive: true,
@@ -2776,17 +2838,31 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.95)',
-                            borderColor: 'rgba(201,176,55,0.3)',
+                            backgroundColor: 'rgba(9,12,20,0.97)',
+                            borderColor: 'rgba(201,176,55,0.4)',
                             borderWidth: 1,
+                            padding: 10,
                             titleColor: '#fff',
-                            bodyColor: '#A0A0A0',
-                            callbacks: { label: ctx => (ctx.raw >= 0 ? '+' : '') + '$' + ctx.raw.toFixed(0) }
+                            bodyColor: 'rgba(255,255,255,0.5)',
+                            callbacks: {
+                                title: items => items[0].label,
+                                label: ctx => {
+                                    const v = ctx.raw;
+                                    return (v >= 0 ? '  +$' : '  -$') + Math.abs(v).toFixed(2);
+                                }
+                            }
                         }
                     },
                     scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false }, ticks: { color: '#A0A0A0' } },
-                        y: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false }, ticks: { color: '#A0A0A0', callback: v => '$' + v.toFixed(0) } }
+                        x: { grid: { color: 'rgba(201,176,55,0.05)' }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.35)', font: { weight: '600' } } },
+                        y: {
+                            grid: {
+                                drawBorder: false,
+                                color(ctx) { return ctx.tick.value === 0 ? 'rgba(201,176,55,0.22)' : 'rgba(201,176,55,0.05)'; }
+                            },
+                            border: { display: false },
+                            ticks: { color: 'rgba(255,255,255,0.35)', callback: v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0) }
+                        }
                     }
                 }
             });
@@ -2851,28 +2927,64 @@
                     </div>
                 </div>`;
 
-            // Draw arc directly on canvas (no Chart.js — eliminates legend injection)
+            // Draw arc directly on canvas — dual-color animated arc
             const arcCanvas = document.getElementById('winArcChart');
             if (arcCanvas && total > 0) {
-                const size = 120, cx_c = 60, cy_c = 60, r = 46, lw = 10;
+                const size = 120, cx_c = 60, cy_c = 60, r = 46, lw = 11;
                 arcCanvas.width = size; arcCanvas.height = size;
                 const cx2 = arcCanvas.getContext('2d');
 
-                cx2.beginPath();
-                cx2.arc(cx_c, cy_c, r, 0, Math.PI * 2);
-                cx2.strokeStyle = 'rgba(255,255,255,0.07)';
-                cx2.lineWidth = lw;
-                cx2.stroke();
-
-                if (winPct > 0) {
+                function drawArc(progress) {
+                    cx2.clearRect(0, 0, size, size);
                     const start = -Math.PI / 2;
+                    const winAngle = (winPct / 100) * Math.PI * 2 * progress;
+                    const lossPct = losses.length / total;
+                    const lossAngle = (lossPct / 1) * Math.PI * 2 * progress;
+
+                    // Track ring
                     cx2.beginPath();
-                    cx2.arc(cx_c, cy_c, r, start, start + (winPct / 100) * Math.PI * 2);
-                    cx2.strokeStyle = '#c9b037';
-                    cx2.lineWidth   = lw;
-                    cx2.lineCap     = 'round';
+                    cx2.arc(cx_c, cy_c, r, 0, Math.PI * 2);
+                    cx2.strokeStyle = 'rgba(255,255,255,0.06)';
+                    cx2.lineWidth = lw;
                     cx2.stroke();
+
+                    // Loss arc (red, from start going clockwise for loss portion)
+                    if (lossPct > 0) {
+                        const lossStart = start + winAngle;
+                        cx2.beginPath();
+                        cx2.arc(cx_c, cy_c, r, lossStart, lossStart + lossAngle);
+                        cx2.strokeStyle = 'rgba(239,68,68,0.55)';
+                        cx2.lineWidth = lw;
+                        cx2.lineCap = 'round';
+                        cx2.stroke();
+                    }
+
+                    // Win arc (gold gradient)
+                    if (winPct > 0) {
+                        const grad = cx2.createLinearGradient(
+                            cx_c + r * Math.cos(start), cy_c + r * Math.sin(start),
+                            cx_c + r * Math.cos(start + winAngle), cy_c + r * Math.sin(start + winAngle)
+                        );
+                        grad.addColorStop(0, '#f0d878');
+                        grad.addColorStop(1, '#c9b037');
+                        cx2.beginPath();
+                        cx2.arc(cx_c, cy_c, r, start, start + winAngle);
+                        cx2.strokeStyle = grad;
+                        cx2.lineWidth = lw;
+                        cx2.lineCap = 'round';
+                        cx2.stroke();
+                    }
                 }
+
+                // Animate count-up over 650ms
+                const duration = 650, startTime = performance.now();
+                function animate(now) {
+                    const p = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    drawArc(eased);
+                    if (p < 1) requestAnimationFrame(animate);
+                }
+                requestAnimationFrame(animate);
             }
         }
 
@@ -2915,26 +3027,32 @@
 
             charts.monthlyPnL = new Chart(ctx, {
                 type: 'bar',
+                plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
                     datasets: [
                         {
                             label: 'Monthly P&L',
                             data,
-                            backgroundColor: colors,
-                            borderRadius: 6,
+                            backgroundColor: 'transparent',
+                            borderWidth: 0,
+                            borderRadius: 8,
+                            borderSkipped: 'bottom',
                             order: 2
                         },
                         {
                             label: '3-mo Avg',
                             data: avgData,
                             type: 'line',
-                            borderColor: 'rgba(201,176,55,0.7)',
+                            borderColor: 'rgba(201,176,55,0.75)',
                             backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            pointRadius: 3,
-                            pointBackgroundColor: '#c9b037',
-                            tension: 0.35,
+                            borderWidth: 2.5,
+                            borderDash: [4, 3],
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#c9b037',
+                            tension: 0.4,
+                            cubicInterpolationMode: 'monotone',
                             order: 1
                         }
                     ]
@@ -2945,20 +3063,28 @@
                     plugins: {
                         legend: {
                             display: true,
-                            labels: { color: '#A0A0A0', boxWidth: 12, font: { size: 11 } }
+                            labels: { color: 'rgba(255,255,255,0.35)', boxWidth: 12, font: { size: 11 }, usePointStyle: true, pointStyleWidth: 16 }
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.95)',
-                            borderColor: 'rgba(201,176,55,0.3)',
+                            backgroundColor: 'rgba(9,12,20,0.97)',
+                            borderColor: 'rgba(201,176,55,0.4)',
                             borderWidth: 1,
+                            padding: 10,
                             titleColor: '#fff',
-                            bodyColor: '#A0A0A0',
-                            callbacks: { label: ctx => (ctx.raw >= 0 ? '+' : '') + '$' + ctx.raw.toFixed(0) }
+                            bodyColor: 'rgba(255,255,255,0.5)',
+                            callbacks: { label: ctx => (ctx.raw >= 0 ? '  +$' : '  -$') + Math.abs(ctx.raw).toFixed(0) }
                         }
                     },
                     scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false }, ticks: { color: '#A0A0A0' } },
-                        y: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false }, ticks: { color: '#A0A0A0', callback: v => '$' + v.toFixed(0) } }
+                        x: { grid: { color: 'rgba(201,176,55,0.05)' }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.35)' } },
+                        y: {
+                            grid: {
+                                drawBorder: false,
+                                color(ctx) { return ctx.tick.value === 0 ? 'rgba(201,176,55,0.22)' : 'rgba(201,176,55,0.05)'; }
+                            },
+                            border: { display: false },
+                            ticks: { color: 'rgba(255,255,255,0.35)', callback: v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0) }
+                        }
                     }
                 }
             });
@@ -2995,15 +3121,17 @@
 
             charts.strategyPnL = new Chart(ctx, {
                 type: 'bar',
+                plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
                     datasets: [{
                         label: 'P&L',
                         data,
-                        backgroundColor: colors,
-                        borderColor: borders,
-                        borderWidth: 1,
-                        borderRadius: 6
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        borderRadius: 6,
+                        borderSkipped: 'left',
+                        barThickness: 24
                     }]
                 },
                 options: {
@@ -3013,31 +3141,28 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.95)',
-                            borderColor: 'rgba(201,176,55,0.3)',
+                            backgroundColor: 'rgba(9,12,20,0.97)',
+                            borderColor: 'rgba(201,176,55,0.4)',
                             borderWidth: 1,
+                            padding: 10,
                             titleColor: '#fff',
-                            bodyColor: '#A0A0A0',
-                            callbacks: { label: ctx => (ctx.raw >= 0 ? '+' : '') + '$' + ctx.raw.toFixed(0) }
-                        },
-                        datalabels: {
-                            color: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? '#10b981' : '#ef4444',
-                            anchor: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
-                            align: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'right' : 'left',
-                            font: { size: 11, weight: '600' },
-                            formatter: v => (v >= 0 ? '+' : '') + '$' + v.toFixed(0)
+                            bodyColor: 'rgba(255,255,255,0.5)',
+                            callbacks: { label: ctx => (ctx.raw >= 0 ? '  +$' : '  -$') + Math.abs(ctx.raw).toFixed(2) }
                         }
                     },
                     scales: {
                         x: {
-                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            grid: {
+                                drawBorder: false,
+                                color(ctx) { return ctx.tick.value === 0 ? 'rgba(201,176,55,0.22)' : 'rgba(201,176,55,0.05)'; }
+                            },
                             border: { display: false },
-                            ticks: { color: '#A0A0A0', callback: v => '$' + v.toFixed(0) }
+                            ticks: { color: 'rgba(255,255,255,0.35)', callback: v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0) }
                         },
                         y: {
                             grid: { display: false },
                             border: { display: false },
-                            ticks: { color: '#A0A0A0', font: { size: 11 } }
+                            ticks: { color: 'rgba(255,255,255,0.45)', font: { size: 12, weight: '600' } }
                         }
                     }
                 }
