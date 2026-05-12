@@ -246,48 +246,25 @@
         /* ---- Win / Loss Split Panel ---- */
         .win-split-panel {
             display: flex;
-            gap: 0;
-            height: 260px;
-            align-items: stretch;
-        }
-
-        .win-split-rate {
-            flex: 0 0 45%;
-            display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            border-right: 1px solid rgba(255,255,255,0.06);
-            padding: 1rem;
-            gap: 0.25rem;
+            gap: 0.5rem;
+            min-height: 300px;
+            padding: 0.75rem 0;
         }
 
-        .win-split-pct {
-            font-size: 2.8rem;
-            font-weight: 900;
-            letter-spacing: -0.04em;
-            color: var(--light-text);
-            line-height: 1;
+        .win-donut-wrap {
+            flex: 0 0 260px;
+            height: 260px;
+            position: relative;
         }
 
-        .win-split-label {
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.3);
-            margin-bottom: 0.5rem;
-        }
-
-        .win-split-arc-wrap { width: 100%; max-width: 140px; }
-
-        .win-split-counts {
+        .win-stats-col {
             flex: 1;
             display: flex;
             flex-direction: column;
+            gap: 0.55rem;
             justify-content: center;
-            padding: 1rem 1.25rem;
-            gap: 0.6rem;
+            padding-left: 0.5rem;
         }
 
         .win-count-row {
@@ -301,7 +278,7 @@
             border-radius: 50%;
             flex-shrink: 0;
         }
-        .win-count-row.win .win-count-dot   { background: #4ade80; }
+        .win-count-row.win .win-count-dot   { background: #c9b037; }
         .win-count-row.loss .win-count-dot  { background: #ef4444; }
         .win-count-row.be .win-count-dot    { background: rgba(255,255,255,0.25); }
 
@@ -320,21 +297,21 @@
         .win-split-divider {
             height: 1px;
             background: rgba(255,255,255,0.05);
-            margin: 0.25rem 0;
+            margin: 0.15rem 0;
         }
 
-        .win-split-avg-row {
+        .win-stat-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .win-split-avg-row span:first-child {
+        .win-stat-row span:first-child {
             font-size: 0.72rem;
             color: rgba(255,255,255,0.35);
         }
 
-        .win-split-avg-row span:last-child {
+        .win-stat-row span:last-child {
             font-size: 0.85rem;
             font-weight: 600;
         }
@@ -343,7 +320,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 260px;
+            height: 300px;
             color: rgba(255,255,255,0.2);
             font-size: 0.85rem;
             flex-direction: column;
@@ -1276,8 +1253,8 @@
             .jn-add-btn { width: 100%; justify-content: center; }
 
             .analytics-kpi-row { grid-template-columns: repeat(3, 1fr); }
-            .win-split-panel { flex-direction: column; height: auto; }
-            .win-split-rate { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+            .win-split-panel { flex-direction: column; }
+            .win-donut-wrap { flex: 0 0 240px; width: 240px; height: 240px; }
 
             .overview-insight-row { grid-template-columns: 1fr; }
 
@@ -2874,35 +2851,42 @@
             });
         }
 
-        // Win Rate — split panel
+        // Win Rate — interactive donut chart
         function renderWinRate() {
             const panel = document.getElementById('winSplitPanel');
+            const emptyEl = document.getElementById('winRateEmpty');
             if (!panel) return;
+            if (charts.winDonut) { charts.winDonut.destroy(); charts.winDonut = null; }
 
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
             const wins      = closedTrades.filter(t => t.pnl > 0);
             const losses    = closedTrades.filter(t => t.pnl < 0);
             const breakeven = closedTrades.filter(t => t.pnl === 0);
             const total     = closedTrades.length;
-            const winPct    = total > 0 ? Math.round((wins.length / total) * 100) : null;
 
-            const avgWin    = wins.length   > 0 ? wins.reduce((s, t) => s + t.pnl, 0)   / wins.length   : null;
-            const avgLoss   = losses.length > 0 ? losses.reduce((s, t) => s + t.pnl, 0) / losses.length : null;
-            const bestTrade = closedTrades.length > 0
-                ? closedTrades.reduce((b, t) => t.pnl > b.pnl ? t : b, closedTrades[0]) : null;
+            if (total === 0) {
+                panel.style.display = 'none';
+                if (emptyEl) emptyEl.style.display = 'flex';
+                return;
+            }
+            panel.style.display = 'flex';
+            if (emptyEl) emptyEl.style.display = 'none';
 
+            const winPct  = Math.round((wins.length / total) * 100);
+            const lossPct = Math.round((losses.length / total) * 100);
+            const bePct   = 100 - winPct - lossPct;
+            const avgWin  = wins.length   > 0 ? wins.reduce((s, t) => s + t.pnl, 0)   / wins.length   : null;
+            const avgLoss = losses.length > 0 ? losses.reduce((s, t) => s + t.pnl, 0) / losses.length : null;
+            const bestTrade = closedTrades.reduce((b, t) => t.pnl > b.pnl ? t : b, closedTrades[0]);
+            const totalWinPnl  = wins.reduce((s, t) => s + t.pnl, 0);
+            const totalLossPnl = losses.reduce((s, t) => s + t.pnl, 0);
             const fmt = (v, plus) => (plus && v >= 0 ? '+' : '') + '$' + Math.abs(v).toFixed(0);
 
-            // Rebuild the entire panel HTML to prevent any stale/duplicate DOM nodes
             panel.innerHTML = `
-                <div class="win-split-rate">
-                    <div class="win-split-pct">${winPct !== null ? winPct + '%' : '—'}</div>
-                    <div class="win-split-label">Win Rate</div>
-                    <div class="win-split-arc-wrap">
-                        <canvas id="winArcChart" width="120" height="120"></canvas>
-                    </div>
+                <div class="win-donut-wrap">
+                    <canvas id="winDonutChart"></canvas>
                 </div>
-                <div class="win-split-counts">
+                <div class="win-stats-col">
                     <div class="win-count-row win">
                         <span class="win-count-dot"></span>
                         <span class="win-count-label">Wins</span>
@@ -2919,79 +2903,161 @@
                         <span class="win-count-val">${breakeven.length}</span>
                     </div>
                     <div class="win-split-divider"></div>
-                    <div class="win-split-avg-row">
+                    <div class="win-stat-row">
                         <span>Avg Win</span>
                         <span style="color:#4ade80;">${avgWin !== null ? fmt(avgWin, true) : '—'}</span>
                     </div>
-                    <div class="win-split-avg-row">
+                    <div class="win-stat-row">
                         <span>Avg Loss</span>
-                        <span style="color:#ef4444;">${avgLoss !== null ? '$' + avgLoss.toFixed(0) : '—'}</span>
+                        <span style="color:#ef4444;">${avgLoss !== null ? fmt(avgLoss, false) : '—'}</span>
                     </div>
-                    <div class="win-split-avg-row">
+                    <div class="win-stat-row">
                         <span>Best Trade</span>
-                        <span style="color:var(--primary-gold);">${bestTrade ? fmt(bestTrade.pnl, true) + ' ' + bestTrade.ticker : '—'}</span>
+                        <span style="color:var(--primary-gold);">${fmt(bestTrade.pnl, true)} ${bestTrade.ticker}</span>
                     </div>
                 </div>`;
 
-            // Draw arc directly on canvas — dual-color animated arc
-            const arcCanvas = document.getElementById('winArcChart');
-            if (arcCanvas && total > 0) {
-                const size = 120, cx_c = 60, cy_c = 60, r = 46, lw = 11;
-                arcCanvas.width = size; arcCanvas.height = size;
-                const cx2 = arcCanvas.getContext('2d');
+            const canvas = document.getElementById('winDonutChart');
+            const segments = [
+                { label: 'Wins',      count: wins.length,      pct: winPct,  avg: avgWin,  total: totalWinPnl,  color: '#c9b037', hover: '#f0d878' },
+                { label: 'Losses',    count: losses.length,    pct: lossPct, avg: avgLoss, total: totalLossPnl, color: '#ef4444', hover: '#f87171' },
+                { label: 'Breakeven', count: breakeven.length, pct: bePct,   avg: null,    total: 0,            color: 'rgba(255,255,255,0.2)', hover: 'rgba(255,255,255,0.32)' }
+            ];
 
-                function drawArc(progress) {
-                    cx2.clearRect(0, 0, size, size);
-                    const start = -Math.PI / 2;
-                    const winAngle = (winPct / 100) * Math.PI * 2 * progress;
-                    const lossPct = losses.length / total;
-                    const lossAngle = (lossPct / 1) * Math.PI * 2 * progress;
+            // Center text plugin
+            const centerTextPlugin = {
+                id: 'centerText',
+                afterDraw(chart) {
+                    const { ctx, chartArea } = chart;
+                    if (!chartArea) return;
+                    const cx = chartArea.left + chartArea.width / 2;
+                    const cy = chartArea.top  + chartArea.height / 2;
+                    ctx.save();
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.font = '800 1.9rem system-ui, sans-serif';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(winPct + '%', cx, cy - 10);
+                    ctx.font = '600 0.62rem system-ui, sans-serif';
+                    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+                    ctx.letterSpacing = '0.1em';
+                    ctx.fillText('WIN RATE', cx, cy + 12);
+                    ctx.restore();
+                }
+            };
 
-                    // Track ring
-                    cx2.beginPath();
-                    cx2.arc(cx_c, cy_c, r, 0, Math.PI * 2);
-                    cx2.strokeStyle = 'rgba(255,255,255,0.06)';
-                    cx2.lineWidth = lw;
-                    cx2.stroke();
+            // Connector lines + external labels plugin
+            const connectorPlugin = {
+                id: 'connectorLabels',
+                afterDraw(chart) {
+                    const { ctx, chartArea } = chart;
+                    if (!chartArea) return;
+                    const meta = chart.getDatasetMeta(0);
+                    const cx = chartArea.left + chartArea.width / 2;
+                    const cy = chartArea.top  + chartArea.height / 2;
 
-                    // Loss arc (red, from start going clockwise for loss portion)
-                    if (lossPct > 0) {
-                        const lossStart = start + winAngle;
-                        cx2.beginPath();
-                        cx2.arc(cx_c, cy_c, r, lossStart, lossStart + lossAngle);
-                        cx2.strokeStyle = 'rgba(239,68,68,0.55)';
-                        cx2.lineWidth = lw;
-                        cx2.lineCap = 'round';
-                        cx2.stroke();
-                    }
+                    meta.data.forEach((arc, i) => {
+                        const seg = segments[i];
+                        if (seg.count === 0) return;
 
-                    // Win arc (gold gradient)
-                    if (winPct > 0) {
-                        const grad = cx2.createLinearGradient(
-                            cx_c + r * Math.cos(start), cy_c + r * Math.sin(start),
-                            cx_c + r * Math.cos(start + winAngle), cy_c + r * Math.sin(start + winAngle)
-                        );
-                        grad.addColorStop(0, '#f0d878');
-                        grad.addColorStop(1, '#c9b037');
-                        cx2.beginPath();
-                        cx2.arc(cx_c, cy_c, r, start, start + winAngle);
-                        cx2.strokeStyle = grad;
-                        cx2.lineWidth = lw;
-                        cx2.lineCap = 'round';
-                        cx2.stroke();
+                        const startAngle = arc.startAngle;
+                        const endAngle   = arc.endAngle;
+                        const midAngle   = startAngle + (endAngle - startAngle) / 2;
+                        const outerR     = arc.outerRadius;
+                        const kneeR      = outerR + 16;
+                        const labelR     = outerR + 28;
+
+                        const kx = cx + kneeR * Math.cos(midAngle);
+                        const ky = cy + kneeR * Math.sin(midAngle);
+                        const lx = cx + labelR * Math.cos(midAngle);
+                        const ly = cy + labelR * Math.sin(midAngle);
+                        const isRight = Math.cos(midAngle) >= 0;
+                        const lineEnd = lx + (isRight ? 26 : -26);
+
+                        ctx.save();
+                        ctx.strokeStyle = seg.color;
+                        ctx.lineWidth = 1.2;
+                        ctx.globalAlpha = 0.65;
+                        ctx.beginPath();
+                        ctx.moveTo(cx + outerR * Math.cos(midAngle), cy + outerR * Math.sin(midAngle));
+                        ctx.lineTo(kx, ky);
+                        ctx.lineTo(lx, ly);
+                        ctx.lineTo(lineEnd, ly);
+                        ctx.stroke();
+                        ctx.globalAlpha = 1;
+
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '700 0.68rem system-ui, sans-serif';
+                        ctx.textBaseline = 'bottom';
+                        ctx.textAlign = isRight ? 'left' : 'right';
+                        ctx.fillText(seg.pct + '% ' + seg.label, isRight ? lineEnd + 4 : lineEnd - 4, ly + 1);
+                        ctx.font = '500 0.6rem system-ui, sans-serif';
+                        ctx.fillStyle = 'rgba(255,255,255,0.38)';
+                        ctx.textBaseline = 'top';
+                        ctx.fillText(seg.count + ' trade' + (seg.count !== 1 ? 's' : ''), isRight ? lineEnd + 4 : lineEnd - 4, ly + 2);
+                        ctx.restore();
+                    });
+                }
+            };
+
+            charts.winDonut = new Chart(canvas, {
+                type: 'doughnut',
+                plugins: [centerTextPlugin, connectorPlugin],
+                data: {
+                    labels: segments.map(s => s.label),
+                    datasets: [{
+                        data: segments.map(s => Math.max(s.count, s.count === 0 ? 0 : 0.001)),
+                        backgroundColor:      segments.map(s => s.color),
+                        hoverBackgroundColor: segments.map(s => s.hover),
+                        hoverOffset: 18,
+                        borderWidth: 3,
+                        borderColor: 'rgba(9,12,20,0.95)',
+                        spacing: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '62%',
+                    animation: { animateRotate: true, duration: 750, easing: 'easeInOutQuart' },
+                    layout: { padding: 52 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: false,
+                            external(context) {
+                                let tip = document.getElementById('win-donut-tip');
+                                if (!tip) {
+                                    tip = document.createElement('div');
+                                    tip.id = 'win-donut-tip';
+                                    tip.style.cssText = 'position:fixed;z-index:9100;background:rgba(9,12,20,0.97);border:1px solid rgba(201,176,55,0.4);border-radius:12px;padding:0.75rem 1rem;pointer-events:none;font-size:0.78rem;box-shadow:0 16px 48px rgba(0,0,0,0.7);transition:opacity 0.12s;min-width:170px;';
+                                    document.body.appendChild(tip);
+                                }
+                                const { chart, tooltip } = context;
+                                if (tooltip.opacity === 0) { tip.style.opacity = '0'; return; }
+                                const i = tooltip.dataPoints?.[0]?.dataIndex;
+                                if (i == null) return;
+                                const seg = segments[i];
+                                const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${seg.color};margin-right:0.4rem;vertical-align:middle;"></span>`;
+                                let html = `<div style="font-weight:700;color:#fff;margin-bottom:0.5rem;">${dot}${seg.label}</div>`;
+                                html += `<div style="display:flex;justify-content:space-between;gap:1.5rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.4);">Count</span><span style="color:#fff;font-weight:600;">${seg.count}</span></div>`;
+                                html += `<div style="display:flex;justify-content:space-between;gap:1.5rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.4);">Share</span><span style="color:#fff;font-weight:600;">${seg.pct}%</span></div>`;
+                                if (seg.avg !== null) {
+                                    const avgColor = seg.avg >= 0 ? '#4ade80' : '#ef4444';
+                                    html += `<div style="display:flex;justify-content:space-between;gap:1.5rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.4);">Avg P&L</span><span style="color:${avgColor};font-weight:600;">${fmt(seg.avg, true)}</span></div>`;
+                                    const totColor = seg.total >= 0 ? '#4ade80' : '#ef4444';
+                                    html += `<div style="margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;gap:1.5rem;"><span style="color:rgba(255,255,255,0.4);">Total P&L</span><span style="color:${totColor};font-weight:700;">${fmt(seg.total, true)}</span></div>`;
+                                }
+                                tip.innerHTML = html;
+                                const { left, top } = chart.canvas.getBoundingClientRect();
+                                tip.style.left = (left + tooltip.caretX + 14) + 'px';
+                                tip.style.top  = (top  + tooltip.caretY - 20) + 'px';
+                                tip.style.opacity = '1';
+                            }
+                        }
                     }
                 }
-
-                // Animate count-up over 650ms
-                const duration = 650, startTime = performance.now();
-                function animate(now) {
-                    const p = Math.min((now - startTime) / duration, 1);
-                    const eased = 1 - Math.pow(1 - p, 3);
-                    drawArc(eased);
-                    if (p < 1) requestAnimationFrame(animate);
-                }
-                requestAnimationFrame(animate);
-            }
+            });
         }
 
         // Monthly P&L
