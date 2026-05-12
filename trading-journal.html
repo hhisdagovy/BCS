@@ -2616,11 +2616,8 @@
 
         // Render charts
         function renderCharts() {
-            renderEquityCurve();
-            renderPnLByTicker();
-            renderWinRate();
-            renderMonthlyPnL();
-            renderPnLByStrategy();
+            [renderEquityCurve, renderPnLByTicker, renderWinRate, renderMonthlyPnL, renderPnLByStrategy]
+                .forEach(fn => { try { fn(); } catch(e) { console.error('Chart render error:', fn.name, e); } });
         }
 
         // Equity Curve
