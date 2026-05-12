@@ -634,6 +634,58 @@
             z-index: 1;
         }
 
+        .equity-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .equity-card-header .chart-title { margin-bottom: 0; }
+
+        .equity-period-bar {
+            display: flex;
+            gap: 0.15rem;
+            margin-bottom: 1rem;
+        }
+        .equity-period-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0.3rem 0.65rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            font-family: inherit;
+            border-radius: 6px;
+            transition: background 0.18s, color 0.18s;
+        }
+        .equity-period-btn:hover { color: rgba(255,255,255,0.65); }
+        .equity-period-btn.active {
+            background: rgba(201,176,55,0.15);
+            color: var(--primary-gold);
+        }
+
+        .equity-day-picker-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: rgba(201,176,55,0.7);
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .equity-day-input {
+            background: transparent;
+            border: none;
+            color: var(--primary-gold);
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            width: 90px;
+            text-align: right;
+            outline: none;
+        }
+
         .chart-empty-state {
             position: absolute;
             inset: 0;
@@ -1459,7 +1511,22 @@
         <!-- Overview Tab -->
         <div class="tab-panel active" id="tab-overview">
             <div class="chart-container" style="margin-bottom:1.5rem;">
-                <h3 class="chart-title"><i class="fas fa-chart-line"></i> Equity Curve</h3>
+                <div class="equity-card-header">
+                    <h3 class="chart-title"><i class="fas fa-chart-line"></i> Equity Curve</h3>
+                    <div id="equityDayPickerWrap" class="equity-day-picker-wrap" style="display:none;">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="text" id="equityDayInput" class="equity-day-input" readonly>
+                    </div>
+                </div>
+                <div class="equity-period-bar">
+                    <button class="equity-period-btn" data-period="1D">1D</button>
+                    <button class="equity-period-btn" data-period="1W">1W</button>
+                    <button class="equity-period-btn" data-period="1M">1M</button>
+                    <button class="equity-period-btn" data-period="3M">3M</button>
+                    <button class="equity-period-btn" data-period="YTD">YTD</button>
+                    <button class="equity-period-btn" data-period="1Y">1Y</button>
+                    <button class="equity-period-btn active" data-period="ALL">ALL</button>
+                </div>
                 <div style="position:relative;height:260px;">
                     <canvas id="equityCurveChart"></canvas>
                     <div id="equityCurveEmpty" class="chart-empty-state" style="display:none;">
@@ -1799,6 +1866,8 @@
         let charts = {};
         let currentUserId = null;
         let fpTradeDate, fpClosedDate, fpExpirationDate;
+        let equityPeriod = 'ALL';
+        let equityDay    = new Date();
 
         function formatTradeDateTime(iso) {
             if (!iso) return '—';
@@ -1825,6 +1894,29 @@
             return trade.date;
         }
 
+        function initEquityPeriodBar() {
+            document.querySelectorAll('.equity-period-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.equity-period-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    equityPeriod = btn.dataset.period;
+                    const pickerWrap = document.getElementById('equityDayPickerWrap');
+                    if (pickerWrap) pickerWrap.style.display = equityPeriod === '1D' ? 'flex' : 'none';
+                    renderEquityCurve();
+                });
+            });
+
+            const fpDay = flatpickr('#equityDayInput', {
+                dateFormat: 'M j, Y',
+                defaultDate: 'today',
+                maxDate: 'today',
+                onChange([date]) {
+                    if (date) { equityDay = date; renderEquityCurve(); }
+                }
+            });
+            fpDay.setDate(new Date(), true);
+        }
+
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
             fpTradeDate = flatpickr('#tradeDate', {
@@ -1845,6 +1937,7 @@
                 altFormat: 'M j, Y',
                 dateFormat: 'Y-m-d'
             });
+            initEquityPeriodBar();
             renderExitRows(null);
             renderTradesList();
             updateStats();
@@ -2639,7 +2732,62 @@
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice)
                 .sort((a, b) => new Date(effectiveChartDate(a)) - new Date(effectiveChartDate(b)));
 
-            if (closedTrades.length === 0) {
+            // Compute window bounds from selected period
+            const now      = new Date();
+            const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+            let windowStart, windowEnd = todayEnd;
+
+            switch (equityPeriod) {
+                case '1D':
+                    windowStart = new Date(equityDay.getFullYear(), equityDay.getMonth(), equityDay.getDate());
+                    windowEnd   = new Date(equityDay.getFullYear(), equityDay.getMonth(), equityDay.getDate(), 23, 59, 59, 999);
+                    break;
+                case '1W':  windowStart = new Date(now - 7   * 86400000); break;
+                case '1M':  windowStart = new Date(now - 30  * 86400000); break;
+                case '3M':  windowStart = new Date(now - 90  * 86400000); break;
+                case 'YTD': windowStart = new Date(now.getFullYear(), 0, 1); break;
+                case '1Y':  windowStart = new Date(now - 365 * 86400000); break;
+                default: // ALL
+                    windowStart = closedTrades.length > 0
+                        ? new Date(new Date(effectiveChartDate(closedTrades[0])).setHours(0, 0, 0, 0))
+                        : new Date(now.getFullYear(), 0, 1);
+            }
+
+            // Build trade points filtered to window
+            let tradePoints;
+            if (equityPeriod === '1D') {
+                // Individual trades by time for intra-day granularity
+                const dayTrades = closedTrades.filter(t => {
+                    const d = new Date(effectiveChartDate(t));
+                    return d >= windowStart && d <= windowEnd;
+                });
+                let cum = 0;
+                tradePoints = dayTrades.map(t => {
+                    cum += t.pnl;
+                    return { x: new Date(effectiveChartDate(t)), y: cum, pnl: t.pnl, ticker: t.ticker };
+                });
+            } else {
+                const filtered = closedTrades.filter(t => {
+                    const d = new Date(effectiveChartDate(t));
+                    return d >= windowStart && d <= windowEnd;
+                });
+                const dailyMap = {};
+                filtered.forEach(trade => {
+                    const d = new Date(effectiveChartDate(trade));
+                    const key = d.toISOString().slice(0, 10);
+                    if (!dailyMap[key]) dailyMap[key] = { date: d, pnl: 0, tickers: [] };
+                    dailyMap[key].pnl += trade.pnl;
+                    if (!dailyMap[key].tickers.includes(trade.ticker)) dailyMap[key].tickers.push(trade.ticker);
+                });
+                let cum = 0;
+                tradePoints = Object.keys(dailyMap).sort().map(key => {
+                    const day = dailyMap[key];
+                    cum += day.pnl;
+                    return { x: day.date, y: cum, pnl: day.pnl, ticker: day.tickers.join(', ') };
+                });
+            }
+
+            if (closedTrades.length === 0 || tradePoints.length === 0) {
                 canvasEl.style.display = 'none';
                 emptyState.style.display = 'flex';
                 return;
@@ -2647,23 +2795,6 @@
 
             canvasEl.style.display = 'block';
             emptyState.style.display = 'none';
-
-            // Aggregate by calendar day so the curve shows one point per day, not per trade
-            const dailyMap = {};
-            closedTrades.forEach(trade => {
-                const d = new Date(effectiveChartDate(trade));
-                const dateKey = d.toISOString().slice(0, 10);
-                if (!dailyMap[dateKey]) dailyMap[dateKey] = { date: d, pnl: 0, tickers: [] };
-                dailyMap[dateKey].pnl += trade.pnl;
-                if (!dailyMap[dateKey].tickers.includes(trade.ticker)) dailyMap[dateKey].tickers.push(trade.ticker);
-            });
-
-            let cumulative = 0;
-            const tradePoints = Object.keys(dailyMap).sort().map(dateKey => {
-                const day = dailyMap[dateKey];
-                cumulative += day.pnl;
-                return { x: day.date, y: cumulative, pnl: day.pnl, ticker: day.tickers.join(', ') };
-            });
 
             const cx = canvasEl.getContext('2d');
             const chartH = canvasEl.height || 300;
@@ -2771,9 +2902,12 @@
                     scales: {
                         x: {
                             type: 'time',
-                            time: { unit: 'day', displayFormats: { day: 'MMM d' } },
-                            min: tradePoints[0].x,
-                            max: new Date(),
+                            time: {
+                                unit: equityPeriod === '1D' ? 'hour' : 'day',
+                                displayFormats: { hour: 'h:mm a', day: 'MMM d' }
+                            },
+                            min: windowStart,
+                            max: windowEnd,
                             offset: false,
                             border: { display: false },
                             grid: { display: false },
