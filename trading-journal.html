@@ -2918,23 +2918,6 @@
             panel.innerHTML = `
                 <div class="win-donut-wrap">
                     <canvas id="winDonutChart"></canvas>
-                </div>
-                <div class="win-stats-row">
-                    <div class="win-stat-tile">
-                        <span class="win-stat-tile-label">Wins</span>
-                        <span class="win-stat-tile-value" style="color:#c9b037;">${wins.length} <span style="font-size:0.72rem;font-weight:500;color:rgba(255,255,255,0.35);">(${winPct}%)</span></span>
-                        <span class="win-stat-tile-label" style="color:#4ade80;font-size:0.7rem;font-weight:700;">${avgWin !== null ? fmt(avgWin, true) + ' avg' : '—'}</span>
-                    </div>
-                    <div class="win-stat-tile">
-                        <span class="win-stat-tile-label">Losses</span>
-                        <span class="win-stat-tile-value" style="color:#ef4444;">${losses.length} <span style="font-size:0.72rem;font-weight:500;color:rgba(255,255,255,0.35);">(${lossPct}%)</span></span>
-                        <span class="win-stat-tile-label" style="color:#ef4444;font-size:0.7rem;font-weight:700;">${avgLoss !== null ? fmt(avgLoss, false) + ' avg' : '—'}</span>
-                    </div>
-                    <div class="win-stat-tile">
-                        <span class="win-stat-tile-label">Best Trade</span>
-                        <span class="win-stat-tile-value" style="color:#c9b037;">${fmt(bestTrade.pnl, true)}</span>
-                        <span class="win-stat-tile-label">${bestTrade.ticker}</span>
-                    </div>
                 </div>`;
 
             const canvas = document.getElementById('winDonutChart');
