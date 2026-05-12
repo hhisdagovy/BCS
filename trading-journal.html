@@ -2641,10 +2641,21 @@
             canvasEl.style.display = 'block';
             emptyState.style.display = 'none';
 
+            // Aggregate by calendar day so the curve shows one point per day, not per trade
+            const dailyMap = {};
+            closedTrades.forEach(trade => {
+                const d = new Date(effectiveChartDate(trade));
+                const dateKey = d.toISOString().slice(0, 10);
+                if (!dailyMap[dateKey]) dailyMap[dateKey] = { date: d, pnl: 0, tickers: [] };
+                dailyMap[dateKey].pnl += trade.pnl;
+                if (!dailyMap[dateKey].tickers.includes(trade.ticker)) dailyMap[dateKey].tickers.push(trade.ticker);
+            });
+
             let cumulative = 0;
-            const tradePoints = closedTrades.map(trade => {
-                cumulative += trade.pnl;
-                return { x: new Date(effectiveChartDate(trade)), y: cumulative, pnl: trade.pnl, ticker: trade.ticker };
+            const tradePoints = Object.keys(dailyMap).sort().map(dateKey => {
+                const day = dailyMap[dateKey];
+                cumulative += day.pnl;
+                return { x: day.date, y: cumulative, pnl: day.pnl, ticker: day.tickers.join(', ') };
             });
 
             const cx = canvasEl.getContext('2d');
@@ -2763,39 +2774,31 @@
             });
         }
 
-        // Shared gradient bar plugin factory
-        function makeBarGradientPlugin(positiveTop, positiveBot, negativeTop, negativeBot) {
-            return {
-                id: 'barGradient',
-                beforeDatasetsDraw(chart) {
-                    const { ctx: c, chartArea, scales } = chart;
-                    if (!chartArea) return;
-                    const dataset = chart.data.datasets[0];
-                    const meta    = chart.getDatasetMeta(0);
-                    const isHorizontal = chart.options.indexAxis === 'y';
+        // Scriptable backgroundColor for gradient bars — called at render time when positions are known
+        function makeBarBg(positiveTop, positiveBot, negativeTop, negativeBot) {
+            return function(ctx) {
+                const chart  = ctx.chart;
+                const { ctx: c, chartArea, scales } = chart;
+                if (!chartArea) return positiveTop;
+                const val  = ctx.dataset.data[ctx.dataIndex];
+                const meta = chart.getDatasetMeta(ctx.datasetIndex);
+                const bar  = meta.data[ctx.dataIndex];
+                if (!bar) return positiveTop;
 
-                    dataset.backgroundColor = meta.data.map((bar, i) => {
-                        const val = dataset.data[i];
-                        let grad;
-                        if (isHorizontal) {
-                            const left  = scales.x.getPixelForValue(0);
-                            const right = bar.x + bar.width;
-                            grad = c.createLinearGradient(val >= 0 ? left : right, 0, val >= 0 ? right : left, 0);
-                        } else {
-                            const top    = bar.y;
-                            const bottom = scales.y.getPixelForValue(0);
-                            grad = c.createLinearGradient(0, Math.min(top, bottom), 0, Math.max(top, bottom));
-                        }
-                        if (val >= 0) {
-                            grad.addColorStop(0, positiveTop);
-                            grad.addColorStop(1, positiveBot);
-                        } else {
-                            grad.addColorStop(0, negativeTop);
-                            grad.addColorStop(1, negativeBot);
-                        }
-                        return grad;
-                    });
+                const isHorizontal = chart.options.indexAxis === 'y';
+                let grad;
+                if (isHorizontal) {
+                    const zero  = scales.x.getPixelForValue(0);
+                    const edge  = bar.x;
+                    grad = c.createLinearGradient(val >= 0 ? zero : edge, 0, val >= 0 ? edge : zero, 0);
+                } else {
+                    const top    = bar.y;
+                    const bottom = scales.y.getPixelForValue(0);
+                    grad = c.createLinearGradient(0, Math.min(top, bottom), 0, Math.max(top, bottom));
                 }
+                if (val >= 0) { grad.addColorStop(0, positiveTop); grad.addColorStop(1, positiveBot); }
+                else          { grad.addColorStop(0, negativeTop);  grad.addColorStop(1, negativeBot); }
+                return grad;
             };
         }
 
@@ -2825,12 +2828,13 @@
             const labels = sorted.map(e => e[0]);
             const data   = sorted.map(e => e[1]);
 
+            const tickerBg = makeBarBg('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)');
             charts.pnlByTicker = new Chart(ctx, {
                 type: 'bar',
                 plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
                 data: {
                     labels,
-                    datasets: [{ label: 'P&L', data, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 8, borderSkipped: 'bottom' }]
+                    datasets: [{ label: 'P&L', data, backgroundColor: tickerBg, borderWidth: 0, borderRadius: 8, borderSkipped: 'bottom' }]
                 },
                 options: {
                     responsive: true,
@@ -3025,6 +3029,7 @@
                 return window.reduce((s, v) => s + v, 0) / window.length;
             });
 
+            const monthlyBg = makeBarBg('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)');
             charts.monthlyPnL = new Chart(ctx, {
                 type: 'bar',
                 plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
@@ -3034,7 +3039,7 @@
                         {
                             label: 'Monthly P&L',
                             data,
-                            backgroundColor: 'transparent',
+                            backgroundColor: monthlyBg,
                             borderWidth: 0,
                             borderRadius: 8,
                             borderSkipped: 'bottom',
@@ -3119,6 +3124,7 @@
             const colors  = data.map(val => val >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)');
             const borders = data.map(val => val >= 0 ? '#10b981' : '#ef4444');
 
+            const stratBg = makeBarBg('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)');
             charts.strategyPnL = new Chart(ctx, {
                 type: 'bar',
                 plugins: [makeBarGradientPlugin('rgba(16,185,129,0.9)', 'rgba(16,185,129,0.12)', 'rgba(239,68,68,0.9)', 'rgba(239,68,68,0.12)')],
@@ -3127,7 +3133,7 @@
                     datasets: [{
                         label: 'P&L',
                         data,
-                        backgroundColor: 'transparent',
+                        backgroundColor: stratBg,
                         borderWidth: 0,
                         borderRadius: 6,
                         borderSkipped: 'left',
