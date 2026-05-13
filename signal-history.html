@@ -2037,6 +2037,7 @@
             document.getElementById('se-stock').value        = signal.stock || 'SPY';
             document.getElementById('se-contract-type').value = signal.contractType || 'Call';
             document.getElementById('se-status').value       = signal.status || 'Open';
+            document.getElementById('se-signal-title').value = signal.signalTitle || '';
             document.getElementById('se-price').value        = signal.price != null ? signal.price : '';
             document.getElementById('se-strike').value       = signal.strike != null ? signal.strike : '';
             document.getElementById('se-expiration').value   = signal.expiration || '';
@@ -2046,6 +2047,7 @@
             document.getElementById('se-tp2-at').value       = toLocalDatetimeValue(signal.tp2At);
             document.getElementById('se-exit-reason').value  = signal.exitReason || '';
             document.getElementById('se-exit-price').value   = signal.exitPrice != null ? signal.exitPrice : '';
+            document.getElementById('se-closed-at').value    = toLocalDatetimeValue(signal.closedAt);
 
             const errEl = document.getElementById('se-error');
             if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
@@ -2087,6 +2089,7 @@
                 stock:         document.getElementById('se-stock').value,
                 contract_type: document.getElementById('se-contract-type').value,
                 status:        document.getElementById('se-status').value,
+                signal_title:  document.getElementById('se-signal-title').value || null,
                 price:         numOrNull('se-price'),
                 strike:        numOrNull('se-strike'),
                 expiration:    document.getElementById('se-expiration').value || null,
@@ -2096,6 +2099,7 @@
                 tp2_at:        isoOrNull('se-tp2-at'),
                 exit_reason:   document.getElementById('se-exit-reason').value || null,
                 exit_price:    numOrNull('se-exit-price'),
+                closed_at:     isoOrNull('se-closed-at'),
             };
 
             try {
@@ -2575,6 +2579,10 @@
                     <option value="Closed">Closed</option>
                 </select>
             </div>
+            <div class="se-field full">
+                <label class="se-label" for="se-signal-title">Signal Type</label>
+                <input class="se-input" type="text" id="se-signal-title" placeholder="e.g. Momentum Breakout">
+            </div>
             <div class="se-field">
                 <label class="se-label" for="se-price">Entry Price ($)</label>
                 <input class="se-input" type="number" id="se-price" step="0.01" min="0">
@@ -2622,6 +2630,10 @@
             <div class="se-field">
                 <label class="se-label" for="se-exit-price">Exit Price ($)</label>
                 <input class="se-input" type="number" id="se-exit-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-closed-at">Closed At</label>
+                <input class="se-input" type="datetime-local" id="se-closed-at">
             </div>
             <div class="se-error" id="se-error"></div>
         </div>
