@@ -1022,6 +1022,8 @@
         .hsp-col.calls .hsp-stat-bar-fill { background: linear-gradient(90deg, #4ade80, #86efac); }
         .hsp-col.puts  .hsp-stat-bar-fill { background: linear-gradient(90deg, #f87171, #fca5a5); }
 
+        .hsp-avg-move strong { color: rgba(255,255,255,0.45); }
+
         .hsp-loading {
             text-align: center;
             padding: 2rem 1rem;
@@ -1484,6 +1486,29 @@
             if (backdrop) backdrop.classList.remove('open');
             if (panel)    panel.classList.remove('open');
             document.body.style.overflow = '';
+        }
+
+        function statsPeriodToDates(period) {
+            const now   = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (period === 'ALL') return { from: null, to: null };
+            if (period === '1D')  return { from: new Date(today), to: null };
+            if (period === '1W') {
+                const f = new Date(today); f.setDate(today.getDate() - 6);
+                return { from: f, to: null };
+            }
+            if (period === '1M') {
+                const f = new Date(today); f.setMonth(today.getMonth() - 1);
+                return { from: f, to: null };
+            }
+            if (period === 'YTD') {
+                return { from: new Date(today.getFullYear(), 0, 1), to: null };
+            }
+            if (period === '1Y') {
+                const f = new Date(today); f.setFullYear(today.getFullYear() - 1);
+                return { from: f, to: null };
+            }
+            return { from: null, to: null };
         }
 
         function statsPeriodToDates(period) {
