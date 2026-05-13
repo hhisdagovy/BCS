@@ -831,6 +831,22 @@
         .trade-pnl-amount.positive { color: #4ade80; }
         .trade-pnl-amount.negative { color: #f87171; }
         .trade-pnl-amount.neutral  { color: var(--gray-text); }
+        .trade-pnl-pct { font-size: 0.7rem; font-weight: 600; opacity: 0.75; }
+        .trade-pnl-pct.positive { color: #4ade80; }
+        .trade-pnl-pct.negative { color: #f87171; }
+        .trade-pnl-pct.neutral  { color: var(--gray-text); }
+
+        .live-return-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+            font-size: 0.78rem;
+        }
+        .live-return-label { color: rgba(255,255,255,0.38); }
+        .live-return-val { font-weight: 700; color: rgba(255,255,255,0.5); }
+        .live-return-val.positive { color: #4ade80; }
+        .live-return-val.negative { color: #f87171; }
 
         .trade-status-badge {
             display: inline-flex;
@@ -1785,6 +1801,10 @@
                     <button type="button" class="btn-add-exit" onclick="addExitRow()">
                         <i class="fas fa-plus"></i> Add Exit Level
                     </button>
+                    <div class="live-return-wrap">
+                        <span class="live-return-label">Est. Return</span>
+                        <span id="liveReturn" class="live-return-val">—</span>
+                    </div>
                 </div>
 
                 <!-- Option Type toggle (options only) -->
@@ -1993,6 +2013,34 @@
         }
 
         // Exit level helpers
+        function updateLiveReturn() {
+            const el = document.getElementById('liveReturn');
+            if (!el) return;
+            const entryPrice = parseFloat(document.getElementById('entryPrice').value);
+            const direction  = document.querySelector('[data-field="direction"] .toggle-btn.active')?.dataset.value || 'Long';
+            const exits = [...document.querySelectorAll('#exitRowsContainer .exit-row')].map(row => ({
+                price: parseFloat(row.querySelector('.exit-price').value) || 0,
+                qty:   parseFloat(row.querySelector('.exit-qty').value)   || 0
+            })).filter(e => e.price > 0 && e.qty > 0);
+
+            if (!entryPrice || exits.length === 0) {
+                el.textContent = '—';
+                el.className = 'live-return-val';
+                return;
+            }
+            const totalQty     = exits.reduce((s, e) => s + e.qty, 0);
+            const weightedExit = exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty;
+            const priceDiff    = direction === 'Long' ? weightedExit - entryPrice : entryPrice - weightedExit;
+            const pct          = (priceDiff / entryPrice) * 100;
+            el.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+            el.className = 'live-return-val ' + (pct > 0 ? 'positive' : pct < 0 ? 'negative' : '');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('entryPrice').addEventListener('input', updateLiveReturn);
+            document.getElementById('exitRowsContainer').addEventListener('input', updateLiveReturn);
+        });
+
         window.addExitRow = function(qty = '', price = '') {
             const qtyLabel = document.getElementById('tradeType').value === 'Option' ? 'Contracts' : 'Shares';
             const row = document.createElement('div');
@@ -2002,6 +2050,7 @@
                 <input type="number" class="exit-price" placeholder="Price ($)"   step="0.01" min="0" value="${price}">
                 <button type="button" class="exit-remove-btn" onclick="removeExitRow(this)" title="Remove"><i class="fas fa-times"></i></button>`;
             document.getElementById('exitRowsContainer').appendChild(row);
+            updateLiveReturn();
         };
 
         window.removeExitRow = function(btn) {
@@ -2154,8 +2203,17 @@
                         ? total + (exit.price - trade.entryPrice) * exit.qty
                         : total + (trade.entryPrice - exit.price) * exit.qty;
                 }, 0);
+
+                // % return based on price movement (multiplier doesn't affect %)
+                const totalQty   = exits.reduce((s, e) => s + e.qty, 0);
+                const weightedExit = exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty;
+                const priceDiff  = trade.direction === 'Long'
+                    ? weightedExit - trade.entryPrice
+                    : trade.entryPrice - weightedExit;
+                trade.returnPct = trade.entryPrice > 0 ? (priceDiff / trade.entryPrice) * 100 : null;
             } else {
                 trade.pnl = 0;
+                trade.returnPct = null;
             }
 
             if (editingTradeId) {
@@ -2219,16 +2277,36 @@
                     }
                 }
 
+                backfillReturnPct();
                 renderTradesList();
                 updateStats();
                 renderCharts(); renderHeatmap();
             } catch (error) {
                 console.error('Error loading trades:', error);
                 trades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
+                backfillReturnPct();
                 renderTradesList();
                 updateStats();
                 renderCharts(); renderHeatmap();
             }
+        }
+
+        function backfillReturnPct() {
+            let dirty = false;
+            trades.forEach(trade => {
+                if (trade.returnPct != null) return; // already calculated
+                if (trade.status !== 'Closed' || !trade.exits || trade.exits.length === 0) return;
+                const entryPrice = parseFloat(trade.entryPrice);
+                if (!entryPrice) return;
+                const totalQty     = trade.exits.reduce((s, e) => s + e.qty, 0);
+                const weightedExit = trade.exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty;
+                const priceDiff    = trade.direction === 'Long'
+                    ? weightedExit - entryPrice
+                    : entryPrice - weightedExit;
+                trade.returnPct = (priceDiff / entryPrice) * 100;
+                dirty = true;
+            });
+            if (dirty) saveTrades();
         }
 
         // Reset form
@@ -2366,6 +2444,9 @@
                 const isOption = trade.tradeType === 'Option';
                 const pnlSign = trade.pnl > 0 ? '+' : '';
                 const pnlClass = trade.pnl > 0 ? 'positive' : trade.pnl < 0 ? 'negative' : 'neutral';
+                const returnPct = (trade.status === 'Closed' && trade.returnPct != null)
+                    ? (trade.returnPct >= 0 ? '+' : '') + trade.returnPct.toFixed(1) + '%'
+                    : '—';
                 const openTimeStr = formatTradeDateTime(trade.date);
                 const details = isOption
                     ? `${trade.optionType || ''} $${trade.strikePrice || ''} | ${trade.contracts || ''}C`
@@ -2393,6 +2474,7 @@
                         <span class="trade-badge ${isOption ? 'option' : 'stock'}">${trade.tradeType || 'Stock'}</span>
                         <div class="trade-pnl">
                             <div class="trade-pnl-amount ${pnlClass}">${pnlSign}$${Math.abs(trade.pnl).toFixed(2)}</div>
+                            <div class="trade-pnl-pct ${pnlClass}">${returnPct}</div>
                         </div>
                         <span class="trade-status-badge ${trade.status.toLowerCase()}">${trade.status}</span>
                         <i class="fas fa-chevron-down trade-chevron"></i>
@@ -2422,6 +2504,10 @@
                             <div>
                                 <div class="trade-detail-label">Strategy</div>
                                 <div class="trade-detail-value">${trade.strategy || '-'}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Return</div>
+                                <div class="trade-detail-value ${pnlClass}">${returnPct}</div>
                             </div>
                         </div>
                         ${notesHTML}
