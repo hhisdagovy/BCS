@@ -720,7 +720,7 @@
             justify-content: space-between;
             margin-bottom: 1rem;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.65rem;
         }
 
         .hist-stats-title {
@@ -734,17 +734,48 @@
             gap: 0.4rem;
         }
 
+        /* Period filter bar — mirrors equity-period-btn from trading-journal */
+        .hsp-period-bar {
+            display: flex;
+            gap: 0.12rem;
+        }
+
+        .hsp-period-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0.28rem 0.6rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            font-family: inherit;
+            border-radius: 6px;
+            transition: background 0.18s, color 0.18s;
+        }
+
+        .hsp-period-btn:hover { color: rgba(255,255,255,0.65); }
+
+        .hsp-period-btn.active {
+            background: rgba(201,176,55,0.15);
+            color: var(--primary-gold);
+        }
+
         .hist-stats-summary {
+            width: 100%;
             font-size: 0.7rem;
             color: rgba(255,255,255,0.3);
             letter-spacing: 0.02em;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 0.65rem;
+            margin-top: 0.1rem;
         }
 
         .hist-stats-summary strong {
-            color: rgba(255,255,255,0.55);
+            color: rgba(255,255,255,0.6);
             font-weight: 700;
         }
 
+        /* Cards row */
         .hsp-cards-row {
             display: flex;
             flex-wrap: wrap;
@@ -753,145 +784,148 @@
 
         .hsp-ticker-card {
             flex: 1;
-            min-width: 160px;
-            max-width: 220px;
-            background: rgba(255,255,255,0.025);
-            border: 1px solid rgba(255,255,255,0.06);
+            min-width: 200px;
+            max-width: 260px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.07);
             border-radius: 12px;
-            padding: 0.85rem 0.9rem;
+            padding: 1rem 1rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        /* Card top row: ticker badge + resolved count */
+        .hsp-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
         }
 
         .hsp-ticker-badge {
             display: inline-block;
-            font-size: 0.72rem;
+            font-size: 0.75rem;
             font-weight: 800;
             letter-spacing: 0.05em;
-            padding: 0.2rem 0.55rem;
+            padding: 0.22rem 0.6rem;
             border-radius: 6px;
-            margin-bottom: 0.65rem;
         }
 
-        .hsp-dir-row {
-            display: flex;
-            align-items: center;
+        .hsp-resolved-count {
+            font-size: 0.62rem;
+            color: rgba(255,255,255,0.25);
+            letter-spacing: 0.02em;
+        }
+
+        /* Two-column calls/puts comparison */
+        .hsp-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 0.5rem;
-            margin-top: 0.45rem;
         }
 
-        .hsp-dir-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.22rem;
-            font-size: 0.58rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            padding: 0.15rem 0.4rem;
-            border-radius: 50px;
-            white-space: nowrap;
-            min-width: 42px;
-            justify-content: center;
-        }
-
-        .hsp-call {
-            background: rgba(74,222,128,0.1);
-            color: #4ade80;
-            border: 1px solid rgba(74,222,128,0.2);
-        }
-
-        .hsp-put {
-            background: rgba(248,113,113,0.1);
-            color: #f87171;
-            border: 1px solid rgba(248,113,113,0.2);
-        }
-
-        .hsp-bars {
-            flex: 1;
+        .hsp-col {
             display: flex;
             flex-direction: column;
-            gap: 0.28rem;
+            gap: 0.55rem;
+            padding: 0.6rem 0.65rem;
+            border-radius: 8px;
         }
 
-        .hsp-bar-row {
+        .hsp-col.calls { background: rgba(74,222,128,0.05); border: 1px solid rgba(74,222,128,0.1); }
+        .hsp-col.puts  { background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.1); }
+
+        .hsp-col-header {
             display: flex;
             align-items: center;
-            gap: 0.35rem;
+            justify-content: space-between;
         }
 
-        .hsp-bar-label {
-            font-size: 0.55rem;
+        .hsp-col-label {
+            font-size: 0.6rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
-            color: rgba(255,255,255,0.3);
-            width: 22px;
-            flex-shrink: 0;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
         }
 
-        .hsp-bar-track {
-            flex: 1;
-            height: 5px;
+        .hsp-col.calls .hsp-col-label { color: #4ade80; }
+        .hsp-col.puts  .hsp-col-label { color: #f87171; }
+
+        .hsp-col-count {
+            font-size: 0.58rem;
+            color: rgba(255,255,255,0.25);
+        }
+
+        .hsp-stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+        }
+
+        .hsp-stat-label {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+        }
+
+        .hsp-stat-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            color: rgba(255,255,255,0.75);
+        }
+
+        .hsp-stat-val.muted { font-size: 0.78rem; color: rgba(255,255,255,0.22); font-weight: 500; }
+
+        .hsp-stat-bar-track {
+            height: 3px;
             border-radius: 999px;
             background: rgba(255,255,255,0.07);
             overflow: hidden;
+            margin-top: 0.1rem;
         }
 
-        .hsp-bar-fill {
+        .hsp-stat-bar-fill {
             display: block;
             height: 100%;
             border-radius: 999px;
-            transition: width 0.45s ease;
+            transition: width 0.5s ease;
         }
 
-        .hsp-tp1 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-        .hsp-tp2 { background: linear-gradient(90deg, #84cc16, #a3e635); }
+        .hsp-col.calls .hsp-stat-bar-fill { background: linear-gradient(90deg, #4ade80, #86efac); }
+        .hsp-col.puts  .hsp-stat-bar-fill { background: linear-gradient(90deg, #f87171, #fca5a5); }
 
-        .hsp-bar-pct {
-            font-size: 0.58rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.45);
-            width: 26px;
-            text-align: right;
-            flex-shrink: 0;
-        }
-
-        .hsp-win-badge {
-            font-size: 0.58rem;
-            font-weight: 700;
-            padding: 0.15rem 0.38rem;
-            border-radius: 6px;
-            background: rgba(74,222,128,0.1);
-            color: #4ade80;
-            border: 1px solid rgba(74,222,128,0.18);
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
+        /* Avg move footnote */
         .hsp-avg-move {
-            font-size: 0.58rem;
-            color: rgba(255,255,255,0.28);
-            margin-top: 0.5rem;
-            padding-top: 0.45rem;
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.25);
+            margin-top: 0.6rem;
+            padding-top: 0.5rem;
             border-top: 1px solid rgba(255,255,255,0.05);
-            line-height: 1.4;
+            line-height: 1.5;
         }
+
+        .hsp-avg-move strong { color: rgba(255,255,255,0.45); }
 
         .hsp-loading {
             text-align: center;
-            padding: 1.5rem;
+            padding: 2rem 1rem;
             color: rgba(255,255,255,0.25);
-            font-size: 0.8rem;
+            font-size: 0.82rem;
         }
 
-        .hsp-no-data {
-            font-size: 0.68rem;
-            color: rgba(255,255,255,0.2);
-            font-style: italic;
-            padding: 0.3rem 0 0;
+        @media (max-width: 900px) {
+            .hsp-ticker-card { max-width: 100%; min-width: 180px; }
         }
 
         @media (max-width: 768px) {
             .hsp-cards-row { flex-direction: column; }
             .hsp-ticker-card { max-width: 100%; }
+            .hist-stats-header { flex-direction: column; align-items: flex-start; }
         }
     </style>
 </head>
@@ -939,6 +973,14 @@
             <div class="hist-stats-header">
                 <div class="hist-stats-title">
                     <i class="fas fa-chart-bar"></i> Signal Performance
+                </div>
+                <div class="hsp-period-bar" id="hsp-period-bar">
+                    <button class="hsp-period-btn" data-period="1D">1D</button>
+                    <button class="hsp-period-btn" data-period="1W">1W</button>
+                    <button class="hsp-period-btn" data-period="1M">1M</button>
+                    <button class="hsp-period-btn" data-period="YTD">YTD</button>
+                    <button class="hsp-period-btn" data-period="1Y">1Y</button>
+                    <button class="hsp-period-btn active" data-period="ALL">ALL</button>
                 </div>
                 <div class="hist-stats-summary" id="hist-stats-summary"></div>
             </div>
@@ -1101,6 +1143,7 @@
 
         /* Stats dataset — fetched separately from paginated table */
         let _statsDataset = [];
+        let _statsPeriod  = 'ALL';
 
         function mapDbRow(row) {
             return {
@@ -1144,7 +1187,24 @@
         }
 
         /* ── Signal Performance Stats ── */
-        const LOSS_REASONS = ['Initial Stop Hit', 'Next-Day Continuation Failed'];
+
+        /* Signals are only counted if they reached a known terminal outcome */
+        const TERMINAL_EXIT_REASONS = new Set([
+            'TP3 Final Target',
+            'Initial Stop Hit',
+            'Next-Day Continuation Failed',
+            'Thursday Force Close',
+            'SPY end of day close',
+        ]);
+        const LOSS_REASONS = new Set(['Initial Stop Hit', 'Next-Day Continuation Failed']);
+
+        function isResolved(r) {
+            /* A signal is "resolved" if it has a definitive outcome we can measure */
+            if (r.tp1_at != null) return true;                        // hit at least TP1
+            if (r.tp2_at != null) return true;                        // hit TP2
+            const reason = r.exit_reason || '';
+            return reason !== '' && TERMINAL_EXIT_REASONS.has(reason); // closed with known reason
+        }
 
         function renderStatsLoading() {
             const el = document.getElementById('hist-stats-body');
@@ -1156,87 +1216,128 @@
             if (ticker)    rows = rows.filter(r => r.stock === ticker);
             if (direction) rows = rows.filter(r => (r.contract_type || r.contractType || '') === direction);
 
-            const total       = rows.length;
-            const closed      = rows.filter(r => (r.status || '') === 'Closed');
-            const closedCount = closed.length;
-            const tp1Hit      = closed.filter(r => r.tp1_at != null).length;
-            const tp2Hit      = closed.filter(r => r.tp2_at != null).length;
-            const wins        = closed.filter(r => !LOSS_REASONS.includes(r.exit_reason || '')).length;
+            /* Only resolved signals count toward rates */
+            const resolved      = rows.filter(isResolved);
+            const resolvedCount = resolved.length;
 
-            const tp1Moves = rows
-                .filter(r => r.tp1_at != null && r.tp1_price != null && r.price != null)
+            const tp1Hit = resolved.filter(r => r.tp1_at != null).length;
+            const tp2Hit = resolved.filter(r => r.tp2_at != null).length;
+            const wins   = resolved.filter(r => !LOSS_REASONS.has(r.exit_reason || '')).length;
+
+            /* Avg % move from entry price to TP1 price */
+            const tp1Moves = resolved
+                .filter(r => r.tp1_at != null && r.tp1_price != null && r.price != null && r.price > 0)
                 .map(r => ((r.tp1_price - r.price) / r.price) * 100);
 
             return {
-                total,
-                closedCount,
-                tp1Rate:      closedCount > 0 ? Math.round((tp1Hit / closedCount) * 100) : 0,
-                tp2Rate:      closedCount > 0 ? Math.round((tp2Hit / closedCount) * 100) : 0,
-                winRate:      closedCount > 0 ? Math.round((wins   / closedCount) * 100) : 0,
+                total:        rows.length,
+                resolvedCount,
+                tp1Rate:      resolvedCount > 0 ? Math.round((tp1Hit / resolvedCount) * 100) : null,
+                tp2Rate:      resolvedCount > 0 ? Math.round((tp2Hit / resolvedCount) * 100) : null,
+                winRate:      resolvedCount > 0 ? Math.round((wins   / resolvedCount) * 100) : null,
                 avgMoveToTp1: tp1Moves.length > 0
                     ? Math.round((tp1Moves.reduce((a, b) => a + b, 0) / tp1Moves.length) * 10) / 10
                     : null,
             };
         }
 
-        function renderStatsPanel({ cards, totalTracked, overallTp1Rate, overallWinRate }) {
+        function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallWinRate }) {
             const body    = document.getElementById('hist-stats-body');
             const summary = document.getElementById('hist-stats-summary');
             if (!body) return;
 
             if (summary) {
-                summary.innerHTML = totalTracked > 0
-                    ? `<strong>${totalTracked.toLocaleString()}</strong> signals &middot; <strong>${overallTp1Rate}%</strong> TP1 rate &middot; <strong>${overallWinRate}%</strong> win rate`
-                    : 'No signals in selected range';
+                if (totalResolved > 0) {
+                    summary.innerHTML =
+                        `<strong>${totalSignals.toLocaleString()}</strong> signals &nbsp;&middot;&nbsp; `
+                        + `<strong>${totalResolved.toLocaleString()}</strong> resolved &nbsp;&middot;&nbsp; `
+                        + `<strong>${overallTp1Rate}%</strong> TP1 rate &nbsp;&middot;&nbsp; `
+                        + `<strong>${overallWinRate}%</strong> win rate`;
+                } else {
+                    summary.innerHTML = totalSignals > 0
+                        ? `<strong>${totalSignals.toLocaleString()}</strong> signals &nbsp;&middot;&nbsp; No resolved signals in this period`
+                        : 'No signals in this period';
+                }
             }
 
-            if (cards.length === 0 || totalTracked === 0) {
+            if (cards.length === 0 || totalSignals === 0) {
                 body.innerHTML = '<div class="hsp-loading"><i class="fas fa-satellite-dish"></i> No data for this filter.</div>';
                 return;
             }
 
+            function fmt(val) { return val === null ? '—' : val + '%'; }
+
             const cardsHtml = cards.map(({ ticker, callStats, putStats }) => {
                 const style = STOCK_STYLES[ticker] || STOCK_STYLES.SPY;
 
-                function dirRow(stats, dirClass, dirIcon, label) {
-                    const noData = stats.closedCount === 0;
-                    return `
-                        <div class="hsp-dir-row">
-                            <span class="hsp-dir-pill ${dirClass}">
-                                <i class="fas ${dirIcon}"></i> ${stats.total}
-                            </span>
-                            <div class="hsp-bars">
-                                <div class="hsp-bar-row">
-                                    <span class="hsp-bar-label">TP1</span>
-                                    <div class="hsp-bar-track"><div class="hsp-bar-fill hsp-tp1" style="width:${stats.tp1Rate}%"></div></div>
-                                    <span class="hsp-bar-pct">${noData ? '—' : stats.tp1Rate + '%'}</span>
-                                </div>
-                                <div class="hsp-bar-row">
-                                    <span class="hsp-bar-label">TP2</span>
-                                    <div class="hsp-bar-track"><div class="hsp-bar-fill hsp-tp2" style="width:${stats.tp2Rate}%"></div></div>
-                                    <span class="hsp-bar-pct">${noData ? '—' : stats.tp2Rate + '%'}</span>
-                                </div>
-                            </div>
-                            <span class="hsp-win-badge">${noData ? '—' : stats.winRate + '% W'}</span>
-                        </div>`;
+                function col(stats, colClass) {
+                    const nd = stats.resolvedCount === 0;
+                    return `<div class="hsp-col ${colClass}">
+                        <div class="hsp-col-header">
+                            <span class="hsp-col-label">${colClass === 'calls' ? '▲ Calls' : '▼ Puts'}</span>
+                            <span class="hsp-col-count">${stats.resolvedCount} resolved</span>
+                        </div>
+                        <div class="hsp-stat-item">
+                            <span class="hsp-stat-label">TP1 Rate</span>
+                            <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.tp1Rate)}</span>
+                            <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.tp1Rate || 0}%"></div></div>
+                        </div>
+                        <div class="hsp-stat-item">
+                            <span class="hsp-stat-label">TP2 Rate</span>
+                            <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.tp2Rate)}</span>
+                            <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.tp2Rate || 0}%"></div></div>
+                        </div>
+                        <div class="hsp-stat-item">
+                            <span class="hsp-stat-label">Win Rate</span>
+                            <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.winRate)}</span>
+                            <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.winRate || 0}%"></div></div>
+                        </div>
+                    </div>`;
                 }
 
-                const callAvg = callStats.avgMoveToTp1 != null
-                    ? `Calls avg TP1: <strong>+${callStats.avgMoveToTp1}%</strong>` : '';
-                const putAvg  = putStats.avgMoveToTp1 != null
-                    ? `Puts avg TP1: <strong>+${putStats.avgMoveToTp1}%</strong>` : '';
+                const callAvg = callStats.avgMoveToTp1 != null ? `Calls avg TP1: <strong>+${callStats.avgMoveToTp1}%</strong>` : '';
+                const putAvg  = putStats.avgMoveToTp1  != null ? `Puts avg TP1: <strong>+${putStats.avgMoveToTp1}%</strong>`  : '';
                 const avgLine = [callAvg, putAvg].filter(Boolean).join(' &nbsp;·&nbsp; ');
 
-                return `
-                    <div class="hsp-ticker-card">
+                const totalCard = callStats.total + putStats.total;
+
+                return `<div class="hsp-ticker-card">
+                    <div class="hsp-card-top">
                         <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
-                        ${dirRow(callStats, 'hsp-call', 'fa-arrow-trend-up',   'CALL')}
-                        ${dirRow(putStats,  'hsp-put',  'fa-arrow-trend-down', 'PUT')}
-                        ${avgLine ? `<div class="hsp-avg-move">${avgLine}</div>` : ''}
-                    </div>`;
+                        <span class="hsp-resolved-count">${totalCard} signal${totalCard !== 1 ? 's' : ''}</span>
+                    </div>
+                    <div class="hsp-two-col">
+                        ${col(callStats, 'calls')}
+                        ${col(putStats,  'puts')}
+                    </div>
+                    ${avgLine ? `<div class="hsp-avg-move">${avgLine}</div>` : ''}
+                </div>`;
             }).join('');
 
             body.innerHTML = `<div class="hsp-cards-row">${cardsHtml}</div>`;
+        }
+
+        function statsPeriodToDates(period) {
+            const now   = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (period === 'ALL') return { from: null, to: null };
+            if (period === '1D')  return { from: new Date(today), to: null };
+            if (period === '1W') {
+                const f = new Date(today); f.setDate(today.getDate() - 6);
+                return { from: f, to: null };
+            }
+            if (period === '1M') {
+                const f = new Date(today); f.setMonth(today.getMonth() - 1);
+                return { from: f, to: null };
+            }
+            if (period === 'YTD') {
+                return { from: new Date(today.getFullYear(), 0, 1), to: null };
+            }
+            if (period === '1Y') {
+                const f = new Date(today); f.setFullYear(today.getFullYear() - 1);
+                return { from: f, to: null };
+            }
+            return { from: null, to: null };
         }
 
         function computeAndRenderStats() {
@@ -1256,22 +1357,27 @@
                 putStats:  computeTickerStats(_statsDataset, ticker, 'Put'),
             }));
 
+            /* Summary stats across all visible data */
             const allVisible = _statsDataset.filter(r => {
                 const tickerOk = _allowedTicker
                     ? r.stock === _allowedTicker
                     : (_filterTicker === 'ALL' || r.stock === _filterTicker);
                 const ct = r.contract_type || r.contractType || '';
-                const dirOk = dirFilter ? ct === dirFilter : true;
-                return tickerOk && dirOk;
+                return tickerOk && (dirFilter ? ct === dirFilter : true);
             });
+            const allResolved    = allVisible.filter(isResolved);
+            const overallTp1Rate = allResolved.length > 0
+                ? Math.round(allResolved.filter(r => r.tp1_at != null).length / allResolved.length * 100) : 0;
+            const overallWinRate = allResolved.length > 0
+                ? Math.round(allResolved.filter(r => !LOSS_REASONS.has(r.exit_reason || '')).length / allResolved.length * 100) : 0;
 
-            const allClosed     = allVisible.filter(r => r.status === 'Closed');
-            const overallTp1Rate = allClosed.length > 0
-                ? Math.round((allClosed.filter(r => r.tp1_at != null).length / allClosed.length) * 100) : 0;
-            const overallWinRate = allClosed.length > 0
-                ? Math.round((allClosed.filter(r => !LOSS_REASONS.includes(r.exit_reason || '')).length / allClosed.length) * 100) : 0;
-
-            renderStatsPanel({ cards, totalTracked: allVisible.length, overallTp1Rate, overallWinRate });
+            renderStatsPanel({
+                cards,
+                totalSignals:  allVisible.length,
+                totalResolved: allResolved.length,
+                overallTp1Rate,
+                overallWinRate,
+            });
         }
 
         async function fetchStatsDataset() {
@@ -1285,6 +1391,8 @@
 
             try {
                 if (!_supabase) return;
+                const { from: statsFrom, to: statsTo } = statsPeriodToDates(_statsPeriod);
+
                 let q = _supabase
                     .from('bcs_signals')
                     .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp')
@@ -1292,8 +1400,8 @@
                     .limit(2000);
 
                 if (_allowedTicker) q = q.eq('stock', _allowedTicker);
-                if (_filterFrom)    q = q.gte('timestamp', _filterFrom.toISOString());
-                if (_filterTo)      q = q.lte('timestamp', _filterTo.toISOString());
+                if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
+                if (statsTo)   q = q.lte('timestamp', statsTo.toISOString());
 
                 const { data, error } = await q;
                 if (error) throw error;
@@ -1304,6 +1412,17 @@
             }
 
             computeAndRenderStats();
+        }
+
+        function wireStatsPeriod() {
+            document.querySelectorAll('.hsp-period-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.hsp-period-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    _statsPeriod = btn.dataset.period;
+                    fetchStatsDataset();
+                });
+            });
         }
 
         /* ── Fetch a page of signals ── */
@@ -1883,6 +2002,7 @@
                     const badgeEl = document.getElementById('hist-plan-badge');
                     if (badgeEl) badgeEl.textContent = 'Demo';
                     wireFilters();
+                    wireStatsPeriod();
                     wireRowExpansion();
                     fetchPage(true);
                     fetchSignalHeatmap();
@@ -1898,6 +2018,7 @@
                     _userPlan = 'bundle';
                     if (badgeEl) badgeEl.textContent = 'Staff';
                     wireFilters();
+                    wireStatsPeriod();
                     wireRowExpansion();
                     fetchPage(true);
                     fetchSignalHeatmap();
@@ -1945,6 +2066,7 @@
                 }
 
                 wireFilters();
+                wireStatsPeriod();
                 wireRowExpansion();
                 fetchPage(true);
                 fetchSignalHeatmap();
