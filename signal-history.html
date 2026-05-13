@@ -970,6 +970,7 @@
         .hsp-cards-row {
             display: flex;
             flex-wrap: nowrap;
+            justify-content: center;
             gap: 0.65rem;
             overflow-x: auto;
             padding-bottom: 0.35rem;
@@ -1497,6 +1498,7 @@
             'Next-Day Continuation Failed',
             'Thursday Force Close',
             'SPY end of day close',
+            'Trailing Stop Hit',
         ]);
         const LOSS_REASONS = new Set(['Initial Stop Hit', 'Next-Day Continuation Failed']);
 
@@ -2624,7 +2626,7 @@
                     <option value="Next-Day Continuation Failed">Next-Day Continuation Failed</option>
                     <option value="Thursday Force Close">Thursday Force Close</option>
                     <option value="SPY end of day close">SPY end of day close</option>
-                    <option value="Trailing Stop Loss">Trailing Stop Loss</option>
+                    <option value="Trailing Stop Hit">Trailing Stop Hit</option>
                 </select>
             </div>
             <div class="se-field">
