@@ -35,6 +35,20 @@ export async function isStaffUser(supabase) {
     return true;
 }
 
+/** Site admin — staff row with is_admin = true. */
+export async function isAdminUser(supabase) {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid) return false;
+    const { data, error } = await supabase
+        .from('bcs_site_staff')
+        .select('is_admin')
+        .eq('user_id', uid)
+        .maybeSingle();
+    if (error || !data?.is_admin) return false;
+    return true;
+}
+
 function setupDone(state) {
     const v = state?.setupCompleted;
     if (v === true || v === 'true' || v === 1 || v === '1') return true;

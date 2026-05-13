@@ -612,6 +612,197 @@
         }
         .hist-log-btn:hover { background: rgba(201,176,55,0.25); }
 
+        .hist-action-cell { display: flex; align-items: center; gap: 0.4rem; }
+
+        .hist-edit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.35);
+            cursor: pointer;
+            font-size: 0.65rem;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+            flex-shrink: 0;
+        }
+        .hist-edit-btn:hover {
+            background: rgba(201,176,55,0.12);
+            border-color: rgba(201,176,55,0.4);
+            color: var(--primary-gold);
+        }
+
+        /* ── Signal Edit Modal ── */
+        .se-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1100;
+        }
+        .se-backdrop.open { display: block; }
+
+        .se-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1101;
+            width: min(680px, 94vw);
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #0d1117;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--primary-gold);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        .se-panel.open {
+            display: block;
+            animation: sePopIn 0.2s ease-out;
+        }
+        @keyframes sePopIn {
+            from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
+            to   { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .se-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+        .se-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.55);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .se-title i { color: var(--primary-gold); }
+        .se-close {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: rgba(255,255,255,0.35);
+            font-size: 1.3rem;
+            line-height: 1;
+            padding: 0.25rem 0.4rem;
+            border-radius: 6px;
+            font-family: inherit;
+            transition: color 0.15s, background 0.15s;
+        }
+        .se-close:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.07); }
+
+        .se-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem 1.1rem;
+        }
+        .se-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .se-field.full { grid-column: 1 / -1; }
+        .se-label {
+            font-size: 0.58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: rgba(255,255,255,0.3);
+        }
+        .se-input, .se-select {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.82rem;
+            font-family: inherit;
+            padding: 0.5rem 0.7rem;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.15s;
+        }
+        .se-input:focus, .se-select:focus {
+            outline: none;
+            border-color: rgba(201,176,55,0.5);
+        }
+        .se-select option { background: #1a1f2e; }
+
+        .se-divider {
+            grid-column: 1 / -1;
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin: 0.25rem 0;
+        }
+        .se-section-label {
+            grid-column: 1 / -1;
+            font-size: 0.58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: -0.2rem;
+        }
+
+        .se-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.65rem;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .se-btn-cancel {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.4);
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            padding: 0.5rem 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .se-btn-cancel:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); }
+        .se-btn-save {
+            background: rgba(201,176,55,0.15);
+            border: 1px solid rgba(201,176,55,0.45);
+            color: var(--primary-gold);
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: inherit;
+            padding: 0.5rem 1.4rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .se-btn-save:hover { background: rgba(201,176,55,0.28); }
+        .se-btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
+        .se-error {
+            grid-column: 1 / -1;
+            font-size: 0.72rem;
+            color: #f87171;
+            background: rgba(248,113,113,0.08);
+            border: 1px solid rgba(248,113,113,0.2);
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            display: none;
+        }
+        .se-error.visible { display: block; }
+
         /* ── Responsive ── */
         @media (max-width: 768px) {
             .main-content { padding: 0 1rem 2rem; }
@@ -1215,7 +1406,8 @@
             redirectToAccountIssue,
             fetchMemberState,
             evaluateMemberStateAccess,
-            isStaffUser
+            isStaffUser,
+            isAdminUser
         } from '/assets/js/supabase-auth-check.js';
 
         const STOCK_STYLES = {
@@ -1233,6 +1425,7 @@
         let _userPlan     = 'bundle';
         let _allowedTicker = null;
         let _demoMode     = false;
+        let _isAdmin      = false;
         let _supabase     = null;
 
         /* Active filter state */
@@ -1811,7 +2004,10 @@
                     </td>
                     <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
                     <td>${statusHtml}</td>
-                    <td><button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log Trade</button></td>
+                    <td class="hist-action-cell">
+                        <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log Trade</button>
+                        ${_isAdmin ? `<button class="hist-edit-btn" onclick="event.stopPropagation();openEditSignal(this)" title="Edit signal"><i class="fas fa-pen"></i></button>` : ''}
+                    </td>
                 </tr>`;
             }).join('');
 
@@ -1863,6 +2059,115 @@
             localStorage.setItem('bcs_pending_journal_trade', JSON.stringify(pending));
             window.location.href = 'trading-journal.html';
         };
+
+        /* ── Signal edit modal (admin only) ── */
+        function toLocalDatetimeValue(isoStr) {
+            if (!isoStr) return '';
+            try {
+                const d = new Date(isoStr);
+                if (isNaN(d)) return '';
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            } catch (_) { return ''; }
+        }
+
+        window.openEditSignal = function(btn) {
+            if (!_isAdmin) return;
+            const tr = btn.closest('tr');
+            if (!tr) return;
+            let signal;
+            try { signal = JSON.parse(tr.dataset.fullSignal); } catch (_) { return; }
+
+            document.getElementById('se-signal-id').value   = signal.id || '';
+            document.getElementById('se-stock').value        = signal.stock || 'SPY';
+            document.getElementById('se-contract-type').value = signal.contractType || 'Call';
+            document.getElementById('se-status').value       = signal.status || 'Open';
+            document.getElementById('se-price').value        = signal.price != null ? signal.price : '';
+            document.getElementById('se-strike').value       = signal.strike != null ? signal.strike : '';
+            document.getElementById('se-expiration').value   = signal.expiration || '';
+            document.getElementById('se-tp1-price').value    = signal.tp1Price != null ? signal.tp1Price : '';
+            document.getElementById('se-tp1-at').value       = toLocalDatetimeValue(signal.tp1At);
+            document.getElementById('se-tp2-price').value    = signal.tp2Price != null ? signal.tp2Price : '';
+            document.getElementById('se-tp2-at').value       = toLocalDatetimeValue(signal.tp2At);
+            document.getElementById('se-exit-reason').value  = signal.exitReason || '';
+            document.getElementById('se-exit-price').value   = signal.exitPrice != null ? signal.exitPrice : '';
+
+            const errEl = document.getElementById('se-error');
+            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+            const saveBtn = document.getElementById('se-save-btn');
+            if (saveBtn) saveBtn.disabled = false;
+
+            document.getElementById('se-backdrop').classList.add('open');
+            document.getElementById('se-panel').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        };
+
+        function closeEditModal() {
+            document.getElementById('se-backdrop').classList.remove('open');
+            document.getElementById('se-panel').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        async function saveSignalEdit() {
+            if (!_isAdmin || !_supabase) return;
+            const id = document.getElementById('se-signal-id').value;
+            if (!id) return;
+
+            const saveBtn = document.getElementById('se-save-btn');
+            const errEl   = document.getElementById('se-error');
+            if (saveBtn) saveBtn.disabled = true;
+            if (errEl)   { errEl.textContent = ''; errEl.classList.remove('visible'); }
+
+            function numOrNull(id) {
+                const v = document.getElementById(id).value;
+                return v !== '' ? parseFloat(v) : null;
+            }
+            function isoOrNull(id) {
+                const v = document.getElementById(id).value;
+                if (!v) return null;
+                try { return new Date(v).toISOString(); } catch (_) { return null; }
+            }
+
+            const payload = {
+                stock:         document.getElementById('se-stock').value,
+                contract_type: document.getElementById('se-contract-type').value,
+                status:        document.getElementById('se-status').value,
+                price:         numOrNull('se-price'),
+                strike:        numOrNull('se-strike'),
+                expiration:    document.getElementById('se-expiration').value || null,
+                tp1_price:     numOrNull('se-tp1-price'),
+                tp1_at:        isoOrNull('se-tp1-at'),
+                tp2_price:     numOrNull('se-tp2-price'),
+                tp2_at:        isoOrNull('se-tp2-at'),
+                exit_reason:   document.getElementById('se-exit-reason').value || null,
+                exit_price:    numOrNull('se-exit-price'),
+            };
+
+            try {
+                const { error } = await _supabase
+                    .from('bcs_signals')
+                    .update(payload)
+                    .eq('id', id);
+                if (error) throw error;
+                closeEditModal();
+                fetchPage(true);
+            } catch (err) {
+                console.error('[BCS Edit]', err);
+                if (errEl) {
+                    errEl.textContent = err.message || 'Save failed. Check your permissions.';
+                    errEl.classList.add('visible');
+                }
+                if (saveBtn) saveBtn.disabled = false;
+            }
+        }
+
+        function wireEditModal() {
+            document.getElementById('se-close-btn')?.addEventListener('click', closeEditModal);
+            document.getElementById('se-cancel-btn')?.addEventListener('click', closeEditModal);
+            document.getElementById('se-backdrop')?.addEventListener('click', closeEditModal);
+            document.getElementById('se-save-btn')?.addEventListener('click', saveSignalEdit);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
+        }
 
         /* ── Filter pill event wiring ── */
         /* ── Inline row expansion (delegated, attached once) ── */
@@ -2219,10 +2524,12 @@
                     const badgeEl = document.getElementById('hist-plan-badge');
                     _allowedTicker = null;
                     _userPlan = 'bundle';
-                    if (badgeEl) badgeEl.textContent = 'Staff';
+                    try { _isAdmin = await isAdminUser(_supabase); } catch (_) {}
+                    if (badgeEl) badgeEl.textContent = _isAdmin ? 'Admin' : 'Staff';
                     wireFilters();
                     wireStatsPeriod();
                     wireRowExpansion();
+                    if (_isAdmin) wireEditModal();
                     fetchPage(true);
                     fetchSignalHeatmap();
                     fetchStatsDataset();
@@ -2281,6 +2588,94 @@
 
         initSignalHistory();
     </script>
+    <!-- Signal Edit Modal (admin only) -->
+    <div id="se-backdrop" class="se-backdrop"></div>
+    <div id="se-panel" class="se-panel" role="dialog" aria-modal="true" aria-labelledby="se-title-text">
+        <div class="se-header">
+            <div class="se-title"><i class="fas fa-pen"></i> <span id="se-title-text">Edit Signal</span></div>
+            <button class="se-close" id="se-close-btn" aria-label="Close">&times;</button>
+        </div>
+        <input type="hidden" id="se-signal-id">
+        <div class="se-grid">
+            <div class="se-field">
+                <label class="se-label" for="se-stock">Stock</label>
+                <select class="se-select" id="se-stock">
+                    <option>SPY</option><option>TSLA</option><option>META</option>
+                    <option>AAPL</option><option>NVDA</option><option>AMZN</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-contract-type">Contract Type</label>
+                <select class="se-select" id="se-contract-type">
+                    <option value="Call">Call</option>
+                    <option value="Put">Put</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-status">Status</label>
+                <select class="se-select" id="se-status">
+                    <option value="Open">Open</option>
+                    <option value="TP1">TP1</option>
+                    <option value="TP2">TP2</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-price">Entry Price ($)</label>
+                <input class="se-input" type="number" id="se-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-strike">Strike ($)</label>
+                <input class="se-input" type="number" id="se-strike" step="0.5" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-expiration">Expiration</label>
+                <input class="se-input" type="date" id="se-expiration">
+            </div>
+            <hr class="se-divider">
+            <span class="se-section-label">TP Levels</span>
+            <div class="se-field">
+                <label class="se-label" for="se-tp1-price">TP1 Price ($)</label>
+                <input class="se-input" type="number" id="se-tp1-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-tp1-at">TP1 Hit At</label>
+                <input class="se-input" type="datetime-local" id="se-tp1-at">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-tp2-price">TP2 Price ($)</label>
+                <input class="se-input" type="number" id="se-tp2-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-tp2-at">TP2 Hit At</label>
+                <input class="se-input" type="datetime-local" id="se-tp2-at">
+            </div>
+            <hr class="se-divider">
+            <span class="se-section-label">Close</span>
+            <div class="se-field">
+                <label class="se-label" for="se-exit-reason">Exit Reason</label>
+                <select class="se-select" id="se-exit-reason">
+                    <option value="">— None —</option>
+                    <option value="TP3 Final Target">TP3 Final Target</option>
+                    <option value="Initial Stop Hit">Initial Stop Hit</option>
+                    <option value="Next-Day Continuation Failed">Next-Day Continuation Failed</option>
+                    <option value="Thursday Force Close">Thursday Force Close</option>
+                    <option value="SPY end of day close">SPY end of day close</option>
+                    <option value="Trailing Stop Loss">Trailing Stop Loss</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-exit-price">Exit Price ($)</label>
+                <input class="se-input" type="number" id="se-exit-price" step="0.01" min="0">
+            </div>
+            <div class="se-error" id="se-error"></div>
+        </div>
+        <div class="se-footer">
+            <button class="se-btn-cancel" id="se-cancel-btn">Cancel</button>
+            <button class="se-btn-save" id="se-save-btn"><i class="fas fa-check"></i> Save Changes</button>
+        </div>
+    </div>
+
     <!-- Signal Performance popup -->
     <div id="hsp-popup-backdrop" class="hsp-popup-backdrop"></div>
     <div id="hsp-popup-panel" class="hsp-popup-panel">
