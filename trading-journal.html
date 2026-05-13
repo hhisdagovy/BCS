@@ -681,7 +681,8 @@
             font-weight: 600;
             font-family: inherit;
             cursor: pointer;
-            width: 90px;
+            min-width: 110px;
+            width: auto;
             text-align: right;
             outline: none;
         }
@@ -1906,15 +1907,15 @@
                 });
             });
 
-            const fpDay = flatpickr('#equityDayInput', {
+            flatpickr('#equityDayInput', {
                 dateFormat: 'M j, Y',
-                defaultDate: 'today',
+                defaultDate: new Date(),
                 maxDate: 'today',
+                disableMobile: true,
                 onChange([date]) {
                     if (date) { equityDay = date; renderEquityCurve(); }
                 }
             });
-            fpDay.setDate(new Date(), true);
         }
 
         // Initialize
