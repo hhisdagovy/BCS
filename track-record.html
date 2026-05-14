@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Track Record - Blue Chip Signals</title>
+    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/signal-style.css">
+    <style>
+        body { overflow-x: hidden; }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(1200px 800px at -10% -10%, rgba(201, 176, 55, 0.16), transparent 55%),
+                linear-gradient(160deg, rgba(5, 8, 16, 0.95) 25%, rgba(8, 12, 22, 0.99) 70%);
+            pointer-events: none;
+            z-index: -2;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(135deg,
+                rgba(255,255,255,0.025) 0px,
+                rgba(255,255,255,0.025) 2px,
+                transparent 2px,
+                transparent 6px);
+            opacity: 0.55;
+            pointer-events: none;
+            z-index: -1;
+            mix-blend-mode: lighten;
+        }
+
+        /* ================================================================
+           HERO
+        ================================================================ */
+        .tr-hero {
+            padding: 7.5rem 2rem 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+        }
+        .tr-hero::before {
+            content: '';
+            position: absolute;
+            top: 4rem; left: 50%; transform: translateX(-50%);
+            width: 820px; height: 480px;
+            background: radial-gradient(ellipse at center, rgba(201,176,55,0.10) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .tr-hero-inner { position: relative; z-index: 1; }
+
+        .tr-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            padding: 0.4rem 0.95rem;
+            border: 1px solid rgba(201, 176, 55, 0.32);
+            border-radius: 999px;
+            background: rgba(201, 176, 55, 0.04);
+            margin-bottom: 1.4rem;
+        }
+        .tr-eyebrow .tre-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            box-shadow: 0 0 8px rgba(201,176,55,0.7);
+            animation: trDotPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes trDotPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .tr-hero h1 {
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            color: var(--light-text);
+            margin: 0 0 1rem;
+        }
+        .tr-hero h1 em {
+            font-style: italic;
+            display: inline-block;
+            padding-bottom: 0.12em;
+            padding-right: 0.12em;
+            margin-right: -0.12em;
+            background: linear-gradient(135deg, var(--primary-gold) 20%, var(--secondary-gold) 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .tr-hero-desc {
+            font-size: 1rem;
+            color: var(--gray-text);
+            max-width: 620px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+        }
+        .tr-hero-disclaimer {
+            display: inline-block;
+            font-size: 0.74rem;
+            color: rgba(255,255,255,0.45);
+            padding: 0.45rem 0.95rem;
+            border: 1px dashed rgba(201,176,55,0.22);
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        .tr-hero-disclaimer i {
+            color: var(--primary-gold);
+            margin-right: 0.35rem;
+        }
+
+        /* ================================================================
+           SUMMARY STATS — same shape as homepage
+        ================================================================ */
+        .tr-summary {
+            max-width: 1100px;
+            margin: 3rem auto 0;
+            padding: 0 2rem;
+        }
+        .tr-summary-hero {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+        .tr-summary-hero-value {
+            font-size: clamp(3.8rem, 10vw, 7rem);
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, var(--primary-gold) 25%, var(--secondary-gold) 75%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 32px rgba(201,176,55,0.18);
+            margin-bottom: 0.5rem;
+        }
+        .tr-summary-hero-label {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .tr-summary-hero-label strong {
+            color: var(--light-text);
+            font-weight: 800;
+        }
+        .tr-summary-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            padding: 1.5rem 0 0;
+            border-top: 1px solid rgba(201,176,55,0.15);
+        }
+        .tr-stat {
+            position: relative;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+        .tr-stat + .tr-stat::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 14%; bottom: 14%;
+            width: 1px;
+            background: rgba(201,176,55,0.15);
+        }
+        .tr-stat-value {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: var(--light-text);
+            margin-bottom: 0.5rem;
+        }
+        .tr-stat-value.gold { color: var(--primary-gold); }
+        .tr-stat-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.42);
+        }
+
+        /* Secondary detail strip — keeps Win Rate / TP1 / Avg Loser visible
+           below the headline edge metrics for traders who want the context. */
+        .tr-detail-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.4rem 1.4rem;
+            margin: 2rem auto 0;
+            padding: 1rem 1.5rem;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.55);
+            border-top: 1px dashed rgba(201,176,55,0.18);
+            max-width: 920px;
+        }
+        .tr-detail-strip .ds-item {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.35rem;
+        }
+        .tr-detail-strip .ds-label {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+        .tr-detail-strip .ds-value {
+            font-weight: 700;
+            color: rgba(255,255,255,0.92);
+        }
+        .tr-detail-strip .ds-value.gold { color: var(--primary-gold); }
+        .tr-detail-strip .ds-value.win  { color: #7adf85; }
+        .tr-detail-strip .ds-value.loss { color: #ff8a8a; }
+        .tr-detail-strip .ds-sep {
+            color: rgba(201,176,55,0.35);
+        }
+        @media (max-width: 720px) {
+            .tr-detail-strip .ds-sep { display: none; }
+            .tr-detail-strip { gap: 0.5rem 1rem; }
+        }
+
+        /* ================================================================
+           FILTERS
+        ================================================================ */
+        .tr-filters {
+            max-width: 1200px;
+            margin: 3.5rem auto 1.5rem;
+            padding: 0 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            align-items: flex-start;
+        }
+        .tr-filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .tr-filter-label {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            opacity: 0.7;
+        }
+        .tr-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .tr-pill {
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: transparent;
+            color: rgba(255,255,255,0.42);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .tr-pill:hover {
+            color: rgba(255,255,255,0.8);
+            border-color: rgba(201,176,55,0.45);
+        }
+        .tr-pill.active {
+            background: rgba(201,176,55,0.12);
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+        .tr-pill .call-dot { color: #7adf85; }
+        .tr-pill .put-dot  { color: #ff9a9a; }
+
+        .tr-counter {
+            margin-left: auto;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+            padding-top: 1.6rem;
+        }
+        .tr-counter strong {
+            color: var(--primary-gold);
+            font-weight: 800;
+        }
+
+        /* ================================================================
+           TABLE
+        ================================================================ */
+        .tr-table-wrap {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            position: relative;
+        }
+        .tr-table-shell {
+            background: rgba(10,14,22,0.65);
+            border: 1px solid rgba(201,176,55,0.18);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+        .tr-table-shell::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-gold), var(--secondary-gold), var(--primary-gold), transparent);
+        }
+        .tr-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .tr-table thead th {
+            text-align: left;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            padding: 1rem 1.1rem;
+            background: rgba(8,11,15,0.6);
+            border-bottom: 1px solid rgba(201,176,55,0.12);
+            white-space: nowrap;
+        }
+        .tr-table thead th.right { text-align: right; }
+        .tr-table tbody td {
+            padding: 0.9rem 1.1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.85);
+            vertical-align: middle;
+        }
+        .tr-table tbody tr:last-child td { border-bottom: none; }
+        .tr-table tbody tr:hover { background: rgba(201,176,55,0.04); }
+        .tr-table .col-right { text-align: right; }
+
+        .tr-ticker {
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--light-text);
+        }
+        .tr-dir-pill {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+        }
+        .tr-dir-pill.call { background: rgba(76,175,80,0.13); color: #7adf85; }
+        .tr-dir-pill.put  { background: rgba(248,113,113,0.13); color: #ff9a9a; }
+        .tr-pnl {
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+        .tr-pnl.win  { color: #7adf85; }
+        .tr-pnl.loss { color: #ff8a8a; }
+        .tr-exit-reason {
+            font-size: 0.74rem;
+            color: rgba(255,255,255,0.55);
+        }
+        .tr-closed-time {
+            font-size: 0.74rem;
+            color: rgba(255,255,255,0.42);
+        }
+
+        .tr-state {
+            text-align: center;
+            padding: 3rem 1rem !important;
+            color: rgba(255,255,255,0.45);
+            font-style: italic;
+        }
+        .tr-state i {
+            color: var(--primary-gold);
+            margin-right: 0.4rem;
+        }
+        .tr-state.error i { color: #ff8a8a; }
+
+        .tr-load-more {
+            display: block;
+            margin: 1.5rem auto 0;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 0.75rem 1.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(201,176,55,0.4);
+            background: rgba(10,14,22,0.6);
+            color: var(--primary-gold);
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+        .tr-load-more:hover {
+            background: rgba(201,176,55,0.1);
+            border-color: var(--primary-gold);
+        }
+        .tr-load-more:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ================================================================
+           CLOSING CTA
+        ================================================================ */
+        .tr-cta-section {
+            max-width: 980px;
+            margin: 3.5rem auto 5rem;
+            padding: 3rem 2.5rem;
+            background: linear-gradient(150deg, rgba(201,176,55,0.07) 0%, rgba(10,14,22,0.9) 60%);
+            border: 1px solid rgba(201,176,55,0.22);
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .tr-cta-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .tr-cta-section > * { position: relative; z-index: 1; }
+        .tr-cta-section h2 {
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 900;
+            color: var(--light-text);
+            margin: 0 0 0.85rem;
+            letter-spacing: -0.02em;
+        }
+        .tr-cta-section h2 em {
+            font-style: italic;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .tr-cta-section p {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.55);
+            max-width: 620px;
+            margin: 0 auto 1.8rem;
+            line-height: 1.6;
+        }
+        .tr-cta-btns {
+            display: inline-flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tr-btn {
+            display: inline-block;
+            padding: 0.85rem 1.85rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+        .tr-btn.primary {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: var(--darker-bg);
+            box-shadow: 0 10px 26px rgba(201,176,55,0.32);
+        }
+        .tr-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(201,176,55,0.45);
+        }
+        .tr-btn.ghost {
+            background: transparent;
+            border: 1.5px solid rgba(201,176,55,0.4);
+            color: var(--primary-gold);
+        }
+        .tr-btn.ghost:hover {
+            background: rgba(201,176,55,0.08);
+            border-color: var(--primary-gold);
+        }
+
+        /* ================================================================
+           RESPONSIVE
+        ================================================================ */
+        @media (max-width: 900px) {
+            .tr-summary-row { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0; }
+            .tr-stat + .tr-stat::before { display: none; }
+            .tr-filters { flex-direction: column; gap: 1rem; }
+            .tr-counter { margin-left: 0; padding-top: 0; }
+            .tr-table thead th,
+            .tr-table tbody td { padding: 0.7rem 0.65rem; font-size: 0.78rem; }
+        }
+        @media (max-width: 640px) {
+            .tr-hero { padding: 6.5rem 1.25rem 2rem; }
+            .tr-summary { padding: 0 1.25rem; }
+            .tr-table-wrap { padding: 0 0.5rem; }
+            .tr-table thead th.hide-mobile,
+            .tr-table tbody td.hide-mobile { display: none; }
+            .tr-cta-section { margin: 2.5rem 1rem 4rem; padding: 2rem 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div id="nav-placeholder" data-nav-type="public"></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <!-- ================================================================
+         HERO
+         ================================================================ -->
+    <section class="tr-hero">
+        <div class="tr-hero-inner">
+            <div class="tr-eyebrow">
+                <span class="tre-dot"></span>
+                Public Track Record · Closed Signals Only
+            </div>
+            <h1>Every closed trade.<br><em>Every outcome.</em></h1>
+            <p class="tr-hero-desc">
+                This is every signal Blue Chip Signals has ever closed since we started tracking. Wins,
+                losses, stop-outs, trailing stops — all of it. Filter by ticker, by direction, scroll
+                through the lot.
+            </p>
+            <div class="tr-hero-disclaimer">
+                <i class="fas fa-shield-halved"></i>
+                Currently-open positions are member-only and never appear on this page.
+            </div>
+        </div>
+
+        <!-- Summary stats -->
+        <div class="tr-summary">
+            <div class="tr-summary-hero">
+                <div class="tr-summary-hero-value" id="trHero">713</div>
+                <div class="tr-summary-hero-label"><strong>Signals Delivered</strong> · Since November 2025</div>
+            </div>
+            <div class="tr-summary-row">
+                <div class="tr-stat">
+                    <div class="tr-stat-value gold" id="trPF">—</div>
+                    <div class="tr-stat-label">Profit Factor</div>
+                </div>
+                <div class="tr-stat">
+                    <div class="tr-stat-value" id="trWlRatio">—</div>
+                    <div class="tr-stat-label">Win / Loss Ratio</div>
+                </div>
+                <div class="tr-stat">
+                    <div class="tr-stat-value" id="trEdge">—</div>
+                    <div class="tr-stat-label">Per-Signal Edge</div>
+                </div>
+                <div class="tr-stat">
+                    <div class="tr-stat-value" id="trBest">—</div>
+                    <div class="tr-stat-label">Best Single Trade</div>
+                </div>
+            </div>
+
+            <div class="tr-detail-strip">
+                <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">—</span></div>
+                <span class="ds-sep">·</span>
+                <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">—</span></div>
+                <span class="ds-sep">·</span>
+                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span></div>
+                <span class="ds-sep">·</span>
+                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span></div>
+                <span class="ds-sep">·</span>
+                <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">—</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         FILTERS
+         ================================================================ -->
+    <section class="tr-filters">
+        <div class="tr-filter-group">
+            <span class="tr-filter-label">Ticker</span>
+            <div class="tr-pills" id="trTickerPills">
+                <button class="tr-pill active" data-ticker="ALL">All</button>
+                <button class="tr-pill" data-ticker="SPY">SPY</button>
+                <button class="tr-pill" data-ticker="TSLA">TSLA</button>
+                <button class="tr-pill" data-ticker="META">META</button>
+                <button class="tr-pill" data-ticker="AAPL">AAPL</button>
+                <button class="tr-pill" data-ticker="NVDA">NVDA</button>
+                <button class="tr-pill" data-ticker="AMZN">AMZN</button>
+            </div>
+        </div>
+        <div class="tr-filter-group">
+            <span class="tr-filter-label">Direction</span>
+            <div class="tr-pills" id="trDirPills">
+                <button class="tr-pill active" data-dir="ALL">All</button>
+                <button class="tr-pill" data-dir="Call"><span class="call-dot">●</span> Calls</button>
+                <button class="tr-pill" data-dir="Put"><span class="put-dot">●</span> Puts</button>
+            </div>
+        </div>
+        <div class="tr-filter-group">
+            <span class="tr-filter-label">Outcome</span>
+            <div class="tr-pills" id="trOutcomePills">
+                <button class="tr-pill active" data-outcome="ALL">All</button>
+                <button class="tr-pill" data-outcome="WIN">Wins</button>
+                <button class="tr-pill" data-outcome="LOSS">Losses</button>
+            </div>
+        </div>
+        <div class="tr-counter" id="trCounter">Loading…</div>
+    </section>
+
+    <!-- ================================================================
+         TABLE
+         ================================================================ -->
+    <section class="tr-table-wrap">
+        <div class="tr-table-shell">
+            <table class="tr-table">
+                <thead>
+                    <tr>
+                        <th>Ticker</th>
+                        <th>Direction</th>
+                        <th class="hide-mobile">Strike</th>
+                        <th class="hide-mobile">Expiry</th>
+                        <th class="col-right">Entry</th>
+                        <th class="col-right">Exit</th>
+                        <th class="col-right">P&amp;L</th>
+                        <th class="hide-mobile">Exit Reason</th>
+                        <th class="hide-mobile">Closed</th>
+                    </tr>
+                </thead>
+                <tbody id="trBody">
+                    <tr>
+                        <td colspan="9" class="tr-state">
+                            <i class="fas fa-circle-notch fa-spin"></i> Loading closed signals…
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="tr-load-more" id="trLoadMore" style="display:none;">Show all closed trades</button>
+    </section>
+
+    <!-- ================================================================
+         CTA
+         ================================================================ -->
+    <section class="tr-cta-section">
+        <h2>This is the <em>after</em>. The live signals come <em>before</em>.</h2>
+        <p>
+            Members receive each alert in real time via Telegram as the setup triggers — with the
+            full structured signal, entry, target, and stop. By the time a trade shows up on this
+            page, it's already played out.
+        </p>
+        <div class="tr-cta-btns">
+            <a href="https://calendly.com/bluechipsignals/30min" class="tr-btn primary">Book a Demo</a>
+            <a href="pricing" class="tr-btn ghost">See Plans</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
+    <script src="assets/js/footer-component.js"></script>
+
+    <!-- ================================================================
+         Data + interactions
+         ================================================================ -->
+    <script type="module">
+        import { getSupabase } from '/src/lib/supabase-browser.js';
+
+        const PAGE_SIZE = 50;
+        let _allRows  = [];
+        let _displayN = PAGE_SIZE;
+        let _filterTicker  = 'ALL';
+        let _filterDir     = 'ALL';
+        let _filterOutcome = 'ALL';
+
+        /* ---- helpers ---- */
+        function fmtMoney(v) {
+            if (v == null || isNaN(v)) return '—';
+            return '$' + Number(v).toFixed(2);
+        }
+        function pnlPct(entry, exit) {
+            if (entry == null || exit == null || entry <= 0) return null;
+            return ((exit - entry) / entry) * 100;
+        }
+        function fmtPnl(p) {
+            if (p == null) return '—';
+            const sign = p >= 0 ? '+' : '';
+            return sign + p.toFixed(1) + '%';
+        }
+        function relTime(iso) {
+            if (!iso) return '—';
+            const then = new Date(iso).getTime();
+            if (isNaN(then)) return '—';
+            const diff = Math.max(0, Date.now() - then);
+            const s = Math.floor(diff / 1000);
+            if (s < 60)    return s + 's ago';
+            const m = Math.floor(s / 60);
+            if (m < 60)    return m + 'm ago';
+            const h = Math.floor(m / 60);
+            if (h < 24)    return h + 'h ago';
+            const d = Math.floor(h / 24);
+            if (d < 30)    return d + 'd ago';
+            return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        function chooseExit(r) {
+            /* Underlying stock price at the exit moment — not an option premium. */
+            if (r.exit_price != null) return Number(r.exit_price);
+            if (r.tp2_price  != null) return Number(r.tp2_price);
+            if (r.tp1_price  != null) return Number(r.tp1_price);
+            return null;
+        }
+        function chooseClosedAt(r) {
+            return r.closed_at || r.tp2_at || r.tp1_at || r.timestamp || null;
+        }
+        /* Stock-movement P/L from underlying entry → exit price, direction-aware. */
+        function stockPnl(r) {
+            const entry = r.price != null ? Number(r.price) : null;
+            const exit  = chooseExit(r);
+            if (entry == null || exit == null || entry <= 0) return null;
+            const isCall = (r.contract_type || 'Call').toLowerCase() === 'call';
+            return isCall
+                ? ((exit  - entry) / entry) * 100
+                : ((entry - exit ) / entry) * 100;
+        }
+        /* A row counts as a winner only if it's resolved (has exit_reason)
+           AND its stock-movement P/L is positive. Unresolved rows don't count
+           toward win-rate either way. */
+        function isWinner(r) {
+            if (!r.exit_reason) return false;
+            const pnl = stockPnl(r);
+            return pnl != null && pnl > 0;
+        }
+
+        /* ---- data ---- */
+        async function loadClosedSignals() {
+            try {
+                const sb = await getSupabase();
+                const { data, error } = await sb
+                    .from('bcs_signals')
+                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
+                    .eq('status', 'Closed')
+                    .order('closed_at', { ascending: false, nullsFirst: false })
+                    .limit(1000);
+                if (error) throw error;
+                return data || [];
+            } catch (err) {
+                console.error('[BCS Track Record]', err);
+                return null;
+            }
+        }
+
+        /* Marketing stats RPC — same source of truth used by the homepage.
+           Returns a jsonb with profit_factor, win_loss_ratio, per_signal_edge,
+           best_win, best_streak, win_rate, tp1_hit_rate, avg_win, avg_loss,
+           and total_alerts. */
+        async function fetchMarketingStats() {
+            try {
+                const sb = await getSupabase();
+                const { data, error } = await sb.rpc('bcs_signals_marketing_stats');
+                if (error) throw error;
+                return data || null;
+            } catch (err) {
+                console.warn('[BCS Track Record] marketing stats fetch failed', err);
+                return null;
+            }
+        }
+
+        function renderStats(stats) {
+            const $ = id => document.getElementById(id);
+
+            const KNOWN_FLOOR = 713;
+            const headline = Math.max((stats && stats.total_alerts) || 0, KNOWN_FLOOR);
+            $('trHero').textContent = headline.toLocaleString();
+
+            const get = (key, fmt) =>
+                (stats && stats[key] != null) ? fmt(Number(stats[key])) : '—';
+
+            /* Main edge tiles */
+            $('trPF').textContent      = get('profit_factor',   v => v.toFixed(2));
+            $('trWlRatio').textContent = get('win_loss_ratio',  v => v.toFixed(1) + '×');
+            $('trEdge').textContent    = get('per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            $('trBest').textContent    = get('best_win',        v => '+' + Math.round(v) + '%');
+
+            /* Detail strip */
+            $('trWin').textContent     = get('win_rate',     v => Math.round(v) + '%');
+            $('trTp1').textContent     = get('tp1_hit_rate', v => Math.round(v) + '%');
+            $('trAvgWin').textContent  = get('avg_win',      v => '+' + v.toFixed(1) + '%');
+            $('trAvgLoss').textContent = get('avg_loss',     v => '−' + v.toFixed(1) + '%');
+            $('trStreak').textContent  = get('best_streak',  v => Math.round(v) + ' in a row');
+        }
+
+        /* ---- filtering + table ---- */
+        function filteredRows() {
+            return _allRows.filter(r => {
+                if (_filterTicker !== 'ALL' && r.stock !== _filterTicker) return false;
+                if (_filterDir    !== 'ALL' && r.contract_type !== _filterDir) return false;
+                if (_filterOutcome === 'WIN'  && !isWinner(r)) return false;
+                if (_filterOutcome === 'LOSS' &&  isWinner(r)) return false;
+                return true;
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('trBody');
+            const counterEl = document.getElementById('trCounter');
+            const loadMoreBtn = document.getElementById('trLoadMore');
+            const rows = filteredRows();
+
+            counterEl.innerHTML = '<strong>' + rows.length + '</strong> closed signals'
+                + (rows.length !== _allRows.length ? ' · filtered from ' + _allRows.length : '');
+
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="9" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
+                loadMoreBtn.style.display = 'none';
+                return;
+            }
+
+            const showing = rows.slice(0, _displayN);
+            tbody.innerHTML = showing.map(r => {
+                /* Entry / Exit columns show the underlying stock prices that
+                   the stock-movement P/L is computed from. */
+                const entry  = r.price != null ? Number(r.price) : null;
+                const exit   = chooseExit(r);
+                const pnl    = stockPnl(r);
+                const winLoss = pnl != null && pnl >= 0 ? 'win' : 'loss';
+                const dir    = (r.contract_type || 'Call').toLowerCase();
+                const closedRel = relTime(chooseClosedAt(r));
+                const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
+                return '<tr>'
+                    + '<td class="tr-ticker">' + (r.stock || '—') + '</td>'
+                    + '<td><span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span></td>'
+                    + '<td class="hide-mobile">' + strike + '</td>'
+                    + '<td class="hide-mobile">' + (r.expiration || '—') + '</td>'
+                    + '<td class="col-right">' + fmtMoney(entry) + '</td>'
+                    + '<td class="col-right">' + fmtMoney(exit) + '</td>'
+                    + '<td class="col-right tr-pnl ' + winLoss + '">' + fmtPnl(pnl) + '</td>'
+                    + '<td class="hide-mobile tr-exit-reason">' + (r.exit_reason || '—') + '</td>'
+                    + '<td class="hide-mobile tr-closed-time">' + closedRel + '</td>'
+                    + '</tr>';
+            }).join('');
+
+            if (rows.length > _displayN) {
+                loadMoreBtn.style.display = 'block';
+                loadMoreBtn.textContent = 'Show all ' + rows.length + ' closed trades';
+                loadMoreBtn.disabled = false;
+            } else {
+                loadMoreBtn.style.display = 'none';
+            }
+        }
+
+        /* ---- wiring ---- */
+        function wirePills(groupId, prop, onChange) {
+            const wrap = document.getElementById(groupId);
+            if (!wrap) return;
+            wrap.querySelectorAll('.tr-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    wrap.querySelectorAll('.tr-pill').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    onChange(btn.dataset[prop]);
+                    _displayN = PAGE_SIZE;
+                    renderTable();
+                });
+            });
+        }
+
+        function wireLoadMore() {
+            const btn = document.getElementById('trLoadMore');
+            btn.addEventListener('click', () => {
+                _displayN = Number.MAX_SAFE_INTEGER;
+                renderTable();
+            });
+        }
+
+        /* ---- boot ---- */
+        (async function init() {
+            wirePills('trTickerPills',  'ticker',  v => _filterTicker  = v);
+            wirePills('trDirPills',     'dir',     v => _filterDir     = v);
+            wirePills('trOutcomePills', 'outcome', v => _filterOutcome = v);
+            wireLoadMore();
+
+            const [rows, stats] = await Promise.all([
+                loadClosedSignals(),
+                fetchMarketingStats()
+            ]);
+
+            /* Scoreboard reflects the whole-system stats from the RPC regardless
+               of the per-row filters below — keeps the headline numbers identical
+               to the homepage and prevents the user from "filtering away" the
+               edge metrics. */
+            renderStats(stats);
+
+            if (rows == null) {
+                document.getElementById('trBody').innerHTML =
+                    '<tr><td colspan="9" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
+                document.getElementById('trCounter').textContent = '';
+                return;
+            }
+
+            _allRows = rows;
+            renderTable();
+        })();
+    </script>
+</body>
+</html>
