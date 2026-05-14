@@ -162,6 +162,7 @@
                     '<ul class="nav-stocks-dropdown">' + desktopDropdownItems + '</ul>' +
                 '</li>' +
                 '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
+                '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 '<li><a href="' + base + 'contact">CONTACT</a></li>' +
                 '<li><a href="' + base + 'faq">FAQ</a></li>' +

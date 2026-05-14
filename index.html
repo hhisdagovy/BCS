@@ -8,312 +8,1211 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        /* Full-screen deck panels */
-        .panel {
-            min-height: 100vh;
-            scroll-snap-align: start;
-            scroll-snap-stop: always;
-            display: flex;
-            align-items: center;
-            padding: 4rem 0; /* retain breathing room under fixed nav */
-        }
-
-        .panel-card {
+        /* ================================================================
+           TAPE HERO — split-pane scrubber experience
+        ================================================================ */
+        .tape-hero {
+            --split: 50%;
+            position: relative;
             width: 100%;
-            transform: translateY(12px) scale(0.985);
-            opacity: 0;
-            transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform, opacity;
-        }
-
-        .panel.in-view .panel-card {
-            transform: translateY(0) scale(1);
-            opacity: 1;
-        }
-
-        /* Hero Section */
-        .hero {
-            margin-top: 0;
-            padding: 4rem 2rem;
-            min-height: 80vh;
-            display: flex;
-            align-items: center;
-            background: radial-gradient(circle at 50% 50%, rgba(201, 176, 55, 0.1), transparent 50%);
-            position: relative;
-        }
-        .hero::after {
-            content: '';
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
-            height: 180px;
-            background: linear-gradient(to bottom, transparent, var(--darker-bg));
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .hero-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .hero-content h2 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            line-height: 1.25;
-            margin-bottom: 1.5rem;
-            padding-bottom: 0.05em;
-            color: var(--light-text);
-            -webkit-text-fill-color: var(--light-text);
-        }
-        .hero-content h2 em {
-            display: block;
-            font-style: italic;
-            padding-bottom: 0.1em;            
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-content p {
-            font-size: 1.25rem;
-            color: var(--gray-text);
-            margin-bottom: 2rem;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .cta-button {
-            display: inline-block;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: var(--darker-bg);
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .cta-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(201, 176, 55, 0.3);
-        }
-
-        .hero-visual {
-            position: relative;
-            perspective: 1000px;
-        }
-
-        .phone-mockup {
-            background: linear-gradient(160deg, rgba(18,22,36,0.97) 0%, rgba(8,11,20,0.99) 100%);
-            border: 1px solid rgba(201, 176, 55, 0.25);
-            border-radius: 28px;
-            padding: 1.25rem 1rem 2.5rem;
-            box-shadow:
-                0 0 0 1px rgba(255,255,255,0.04) inset,
-                0 30px 80px rgba(0,0,0,0.6),
-                0 0 60px rgba(201,176,55,0.1);
-            position: relative;
-            height: 520px;
+            min-height: 78vh;
+            max-height: 920px;
             overflow: hidden;
-        }
-        .phone-mockup::before {
-            content: '';
-            position: absolute; top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, rgba(201,176,55,0.55), transparent);
-            border-radius: 28px 28px 0 0;
-            z-index: 10;
+            background: var(--darker-bg);
+            user-select: none;
+            touch-action: pan-y;
+            cursor: ew-resize;
         }
 
-        .signal-carousel {
-            position: relative;
-            height: 100%;
+        .tape-hero-labels {
+            position: absolute;
+            top: 1.25rem;
+            left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 6;
+            pointer-events: none;
+        }
+        .tape-label {
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .tape-label.left  {
+            color: rgba(248,113,113,0.85);
+            background: rgba(248,113,113,0.06);
+            border: 1px solid rgba(248,113,113,0.25);
+        }
+        .tape-label.right {
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.06);
+            border: 1px solid rgba(201,176,55,0.3);
+        }
+
+        /* Both panes are full-bleed; clip-path reveals each half */
+        .tape-pane {
+            position: absolute;
+            inset: 0;
             display: flex;
             align-items: center;
             justify-content: center;
+            pointer-events: none;
+            will-change: clip-path;
         }
-
-        .signal-preview {
-            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.9) 55%);
-            border: 1px solid rgba(201,176,55,0.2);
-            border-top: 3px solid rgba(201,176,55,0.4);
-            border-radius: 18px;
-            padding: 1.5rem;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            position: absolute;
-            width: 90%;
-            overflow: hidden;
-            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            transform-origin: center;
-            cursor: pointer;
+        .tape-pane.chaos {
+            clip-path: inset(0 calc(100% - var(--split)) 0 0);
+            background:
+                radial-gradient(circle at 30% 40%, rgba(190,30,30,0.10), transparent 55%),
+                linear-gradient(160deg, rgba(20,8,10,0.95) 25%, rgba(8,5,8,0.99) 70%);
         }
-        /* Shimmer on hover for active card only */
-        .signal-preview::before {
+        .tape-pane.chaos::before {
             content: '';
             position: absolute;
             inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(
-                105deg,
-                transparent 30%,
-                rgba(255,255,255,0.07) 50%,
-                transparent 70%
+            background: repeating-linear-gradient(
+                135deg,
+                rgba(255,255,255,0.02) 0px,
+                rgba(255,255,255,0.02) 1px,
+                transparent 1px,
+                transparent 5px
             );
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s ease;
+            opacity: 0.7;
+            mix-blend-mode: lighten;
             pointer-events: none;
-            z-index: 0;
+            animation: chaos-noise 8s linear infinite;
         }
-        .signal-preview.active:hover::before {
-            opacity: 1;
-            animation: index-shimmer-sweep 0.65s ease forwards;
+        .tape-pane.chaos::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 60% 30%, rgba(248,113,113,0.08), transparent 50%);
+            animation: chaos-flicker 3.5s ease-in-out infinite;
+            pointer-events: none;
         }
-
-        .signal-preview.active {
-            transform: translateY(0) scale(1);
-            opacity: 1;
-            z-index: 3;
+        @keyframes chaos-noise {
+            from { transform: translate(0,0); }
+            to   { transform: translate(-20px, -8px); }
         }
-
-        .signal-preview.next {
-            transform: translateY(80px) scale(0.9);
-            opacity: 0.5;
-            z-index: 2;
-        }
-
-        .signal-preview.prev {
-            transform: translateY(-80px) scale(0.9);
-            opacity: 0.5;
-            z-index: 2;
+        @keyframes chaos-flicker {
+            0%, 100% { opacity: 0.55; }
+            42%      { opacity: 0.15; }
+            54%      { opacity: 0.95; }
+            70%      { opacity: 0.4;  }
         }
 
-        .signal-preview.hidden {
-            transform: translateY(100px) scale(0.8);
-            opacity: 0;
-            z-index: 1;
+        .tape-pane.clarity {
+            clip-path: inset(0 0 0 var(--split));
+            background:
+                radial-gradient(circle at 50% 50%, rgba(201,176,55,0.10), transparent 55%),
+                linear-gradient(160deg, rgba(5,8,16,0.96) 25%, rgba(8,12,22,0.99) 70%);
+        }
+        .tape-pane.clarity::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.55;
+            pointer-events: none;
         }
 
-        .signal-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-            position: relative;
-            z-index: 1;
+        /* ---------- CHAOS CONTENT ---------- */
+        .chaos-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
         }
-
-        .signal-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-        }
-
-        .signal-icon img {
-            width: 28px;
-            height: 28px;
-        }
-
-        .signal-icon.tsla { background-color: #E82127; color: white; }
-        .signal-icon.meta { background-color: #1877F2; color: white; }
-        .signal-icon.aapl { background-color: #999999; color: white; }
-        .signal-icon.spy { background-color: var(--primary-gold); color: var(--darker-bg); }
-        .signal-icon.nvda { background-color: #76B900; color: white; }
-        .signal-icon.amzn { background-color: #FF9900; color: white; }
-
-        .signal-title {
-            flex: 1;
-        }
-
-        .signal-details {
-            background: rgba(0,0,0,0.22);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 12px;
-            padding: 1rem;
-            font-family: inherit;
+        .chaos-card {
+            position: absolute;
+            min-width: 240px;
+            max-width: 300px;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            background: linear-gradient(150deg, rgba(50,15,15,0.92) 0%, rgba(20,8,10,0.95) 100%);
+            border: 1px solid rgba(248,113,113,0.25);
+            border-left: 3px solid rgba(248,113,113,0.55);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+            color: rgba(255,200,200,0.95);
+            font-family: 'Trebuchet MS', sans-serif;
             font-size: 0.85rem;
-            color: rgba(255,255,255,0.75);
+            line-height: 1.35;
+            transform: rotate(-2deg);
+            opacity: 0.92;
+            will-change: transform;
+        }
+        .chaos-card .cc-headline {
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ff9a9a;
+            margin-bottom: 0.25rem;
+            font-size: 0.92rem;
+        }
+        .chaos-card .cc-sub {
+            color: rgba(255,255,255,0.55);
+            font-size: 0.72rem;
+        }
+        .chaos-card .cc-stamp {
+            position: absolute;
+            top: 0.5rem; right: 0.5rem;
+            font-size: 0.55rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            padding: 0.15rem 0.4rem;
+            border: 1px solid rgba(248,113,113,0.4);
+            color: rgba(248,113,113,0.85);
+            border-radius: 3px;
+            transform: rotate(7deg);
+        }
+
+        .chaos-card.c1 { top: 14%;  left: 6%;  animation: drift-a 14s ease-in-out infinite; }
+        .chaos-card.c2 { top: 42%;  left: 22%; animation: drift-b 17s ease-in-out infinite; transform: rotate(3deg); }
+        .chaos-card.c3 { top: 68%;  left: 5%;  animation: drift-c 12s ease-in-out infinite; transform: rotate(-5deg); }
+        .chaos-card.c4 { top: 22%;  left: 38%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
+
+        @keyframes drift-a {
+            0%, 100% { transform: translate(0,0)     rotate(-2deg); }
+            50%      { transform: translate(18px,-12px) rotate(-4deg); }
+        }
+        @keyframes drift-b {
+            0%, 100% { transform: translate(0,0)     rotate(3deg); }
+            50%      { transform: translate(-14px,10px) rotate(5deg); }
+        }
+        @keyframes drift-c {
+            0%, 100% { transform: translate(0,0)     rotate(-5deg); }
+            50%      { transform: translate(22px,-8px) rotate(-2deg); }
+        }
+        @keyframes drift-d {
+            0%, 100% { transform: translate(0,0)     rotate(2deg); }
+            50%      { transform: translate(-18px,14px) rotate(-1deg); }
+        }
+
+        /* Chaos ticker — running conflicting calls */
+        .chaos-ticker {
+            position: absolute;
+            left: 0; right: 0;
+            height: 22px;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            opacity: 0.6;
+        }
+        .chaos-ticker.top    { top: 36%; }
+        .chaos-ticker.middle { top: 58%; }
+        .chaos-ticker .ct-track {
+            display: inline-flex;
+            white-space: nowrap;
+            animation: ct-scroll 22s linear infinite;
+        }
+        .chaos-ticker.middle .ct-track { animation-duration: 28s; animation-direction: reverse; }
+        .chaos-ticker .ct-item {
+            padding: 0 1.5rem;
+            color: rgba(255,180,180,0.7);
+        }
+        .chaos-ticker .ct-buy  { color: rgba(120,255,160,0.7); }
+        .chaos-ticker .ct-sell { color: rgba(255,120,120,0.7); }
+        @keyframes ct-scroll {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+        /* Red flash alert banner — sits across the top of chaos pane */
+        .chaos-alert-banner {
+            position: absolute;
+            top: 4.2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.4rem 0.95rem;
+            background: rgba(248,113,113,0.18);
+            border: 1px solid rgba(248,113,113,0.55);
+            border-radius: 6px;
+            color: #ff9a9a;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: 0 0 24px rgba(248,113,113,0.2);
+            animation: alert-flash 2.6s ease-in-out infinite;
+        }
+        @keyframes alert-flash {
+            0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+            20%      { opacity: 0.25; }
+            24%      { opacity: 1; transform: translateX(-50%) scale(1.04); }
+            55%      { opacity: 0.85; }
+        }
+
+        /* Fake DM bubble */
+        .chaos-dm {
+            position: absolute;
+            bottom: 16%;
+            left: 30%;
+            max-width: 240px;
+            padding: 0.65rem 0.9rem 0.75rem;
+            background: linear-gradient(150deg, rgba(55,28,80,0.92) 0%, rgba(28,12,40,0.95) 100%);
+            border: 1px solid rgba(180,100,255,0.32);
+            border-radius: 12px 12px 12px 2px;
+            color: rgba(220,200,255,0.95);
+            font-size: 0.75rem;
+            line-height: 1.4;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+            transform: rotate(1deg);
+            animation: dm-pop 7s ease-in-out infinite;
+        }
+        .chaos-dm .cd-from {
+            font-size: 0.58rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: rgba(180,150,255,0.7);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        @keyframes dm-pop {
+            0%, 100%  { opacity: 0; transform: translateY(24px) rotate(1deg); }
+            25%, 75%  { opacity: 0.92; transform: translateY(0) rotate(1deg); }
+        }
+
+        /* Fake countdown badge */
+        .chaos-countdown {
+            position: absolute;
+            top: 26%;
+            right: 6%;
+            padding: 0.35rem 0.7rem 0.4rem;
+            background: rgba(255,150,30,0.12);
+            border: 1px solid rgba(255,150,30,0.55);
+            border-radius: 5px;
+            color: #ffb15c;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            transform: rotate(-3deg);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+        }
+        .chaos-countdown .ccd-label {
+            display: block;
+            font-size: 0.5rem;
+            letter-spacing: 0.22em;
+            color: rgba(255,177,92,0.75);
+            text-transform: uppercase;
+            margin-bottom: 0.1rem;
+        }
+
+        /* "STOPPED OUT -78%" loss stamp */
+        .chaos-loss-stamp {
+            position: absolute;
+            top: 70%;
+            right: 16%;
+            padding: 0.45rem 0.75rem 0.5rem;
+            border: 2px solid rgba(248,113,113,0.7);
+            border-radius: 4px;
+            color: #ff8a8a;
+            font-weight: 900;
+            font-size: 0.66rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            transform: rotate(-9deg);
+            box-shadow: inset 0 0 0 1px rgba(248,113,113,0.3), 0 6px 16px rgba(0,0,0,0.5);
+            background: rgba(40,15,15,0.7);
+            text-align: center;
+            line-height: 1.1;
+        }
+        .chaos-loss-stamp .cls-pct {
+            display: block;
+            font-size: 1.4rem;
+            letter-spacing: -0.02em;
+            margin-top: 0.1rem;
+        }
+
+        /* Floating emoji cluster */
+        .chaos-emoji-cluster {
+            position: absolute;
+            top: 8%;
+            right: 26%;
+            font-size: 1.35rem;
+            letter-spacing: -0.08em;
+            opacity: 0.7;
+            filter: drop-shadow(0 2px 8px rgba(255,150,30,0.3));
+            animation: emoji-jitter 4.2s ease-in-out infinite;
+        }
+        @keyframes emoji-jitter {
+            0%, 100% { transform: translate(0,0) rotate(-4deg); }
+            25%      { transform: translate(8px,-4px) rotate(2deg); }
+            50%      { transform: translate(-4px,6px) rotate(-2deg); }
+            75%      { transform: translate(6px,2px) rotate(4deg); }
+        }
+
+        /* Glitchy fake "screenshot" of a green candle chart */
+        .chaos-fake-chart {
+            position: absolute;
+            top: 54%;
+            left: 38%;
+            width: 140px;
+            height: 70px;
+            background:
+                linear-gradient(180deg, rgba(15,20,15,0.85), rgba(8,12,8,0.95)),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 8px),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 12px);
+            border: 1px solid rgba(120,200,120,0.3);
+            border-radius: 6px;
+            transform: rotate(4deg);
+            opacity: 0.65;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.5);
+            animation: glitch-flicker 5s steps(2) infinite;
+        }
+        .chaos-fake-chart::before {
+            content: '';
+            position: absolute;
+            bottom: 8px; left: 10%;
+            width: 80%; height: 2px;
+            background: linear-gradient(to right, transparent, #6dff8a, #6dff8a, transparent);
+            transform: rotate(-12deg);
+            box-shadow: 0 0 8px rgba(109,255,138,0.6);
+        }
+        .chaos-fake-chart::after {
+            content: '+$10,432';
+            position: absolute;
+            top: 6px; left: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: rgba(109,255,138,0.85);
+            letter-spacing: 0.04em;
+        }
+        @keyframes glitch-flicker {
+            0%, 100% { opacity: 0.65; filter: none; }
+            45%      { opacity: 0.4; filter: hue-rotate(20deg) saturate(1.4); }
+            55%      { opacity: 0.8; }
+        }
+
+        /* Two more drifting cards — more density */
+        .chaos-card.c5 {
+            top: 4%;
+            left: 54%;
+            animation: drift-e 13s ease-in-out infinite;
+            transform: rotate(-3deg);
+            opacity: 0.82;
+        }
+        .chaos-card.c6 {
+            top: 58%;
+            left: 56%;
+            animation: drift-f 11s ease-in-out infinite;
+            transform: rotate(4deg);
+            opacity: 0.75;
+        }
+        @keyframes drift-e {
+            0%, 100% { transform: translate(0,0)         rotate(-3deg); }
+            50%      { transform: translate(-14px,18px)  rotate(-6deg); }
+        }
+        @keyframes drift-f {
+            0%, 100% { transform: translate(0,0)         rotate(4deg); }
+            50%      { transform: translate(16px,-12px)  rotate(2deg); }
+        }
+
+        /* Green "PROFIT!!" toast that pops in/out */
+        .chaos-toast {
+            position: absolute;
+            top: 18%;
+            left: 14%;
+            padding: 0.55rem 0.9rem;
+            background: linear-gradient(135deg, rgba(76,175,80,0.92), rgba(46,125,50,0.92));
+            border: 1px solid rgba(120,255,140,0.55);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 18px rgba(76,175,80,0.45);
+            transform: rotate(-3deg);
+            white-space: nowrap;
+            animation: toast-pop 7.5s ease-in-out infinite;
+            opacity: 0;
+        }
+        .chaos-toast .ct-icon {
+            display: inline-block;
+            margin-right: 0.25rem;
+            transform: rotate(-12deg);
+        }
+        @keyframes toast-pop {
+            0%, 100% { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(0.88); }
+            8%, 26%  { opacity: 1; transform: translateY(0)    rotate(-3deg) scale(1); }
+            32%      { opacity: 0; transform: translateY(-14px) rotate(-3deg) scale(0.9); }
+        }
+
+        /* Strobing "VIP ONLY" button */
+        .chaos-vip-btn {
+            position: absolute;
+            bottom: 26%;
+            right: 7%;
+            padding: 0.6rem 0.95rem;
+            background: linear-gradient(135deg, #ff5722, #ffc107);
+            color: #1a0a00;
+            font-weight: 900;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.2) inset, 0 8px 18px rgba(255,87,34,0.5);
+            transform: rotate(-5deg);
+            animation: vip-strobe 1.5s ease-in-out infinite;
+            white-space: nowrap;
+        }
+        @keyframes vip-strobe {
+            0%, 100% { transform: rotate(-5deg) scale(1);    filter: brightness(1)   saturate(1.1); }
+            50%      { transform: rotate(-5deg) scale(1.07); filter: brightness(1.4) saturate(1.4); }
+        }
+
+        /* Third ticker — bottom edge of chaos pane */
+        .chaos-ticker.bottom { top: auto; bottom: 6%; }
+        .chaos-ticker.bottom .ct-track { animation-duration: 17s; }
+
+        /* Brief red strobe overlay — fires every ~9s */
+        .chaos-crash-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 50%, rgba(248,113,113,0.22), transparent 60%);
+            mix-blend-mode: screen;
+            opacity: 0;
+            pointer-events: none;
+            animation: crash-flash 9s ease-in-out infinite;
+        }
+        @keyframes crash-flash {
+            0%, 86%, 100% { opacity: 0; }
+            88%           { opacity: 1; }
+            90%           { opacity: 0.25; }
+            92%           { opacity: 1; }
+            95%           { opacity: 0; }
+        }
+
+        /* Brief RGB glitch shift — fires every ~11s */
+        .chaos-glitch {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(255,0,0,0.06), transparent 6%),
+                linear-gradient(270deg, rgba(0,255,255,0.06), transparent 6%);
+            mix-blend-mode: screen;
+            opacity: 0;
+            pointer-events: none;
+            animation: glitch-shift 11s ease-in-out infinite;
+        }
+        @keyframes glitch-shift {
+            0%, 82%, 100% { opacity: 0; transform: translateX(0); }
+            83%           { opacity: 0.7; transform: translateX(4px); }
+            84%           { opacity: 0;   transform: translateX(-3px); }
+            85%           { opacity: 0.8; transform: translateX(2px); }
+            86%           { opacity: 0;   transform: translateX(0); }
+        }
+
+        /* Jittering 1-line notification "🚨 N people just joined!" */
+        .chaos-join-toast {
+            position: absolute;
+            bottom: 42%;
+            left: 8%;
+            padding: 0.35rem 0.7rem;
+            background: rgba(20,18,28,0.95);
+            border: 1px solid rgba(180,100,255,0.4);
+            border-radius: 6px;
+            color: rgba(220,200,255,0.95);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+            animation: join-toast 5.5s ease-in-out infinite;
+            opacity: 0;
+            white-space: nowrap;
+        }
+        .chaos-join-toast .cjt-dot {
+            color: #ff6b6b;
+            margin-right: 0.3rem;
+        }
+        @keyframes join-toast {
+            0%, 100% { opacity: 0; transform: translateX(-20px); }
+            12%, 38% { opacity: 0.95; transform: translateX(0); }
+            48%      { opacity: 0; transform: translateX(8px); }
+        }
+
+        /* Spinning rocket emoji in a corner */
+        .chaos-rocket {
+            position: absolute;
+            top: 50%;
+            left: 8%;
+            font-size: 1.6rem;
+            opacity: 0.55;
+            filter: drop-shadow(0 0 6px rgba(255,150,30,0.4));
+            animation: rocket-spin 4s linear infinite;
+        }
+        @keyframes rocket-spin {
+            from { transform: rotate(0deg)   translateX(4px) rotate(0deg); }
+            to   { transform: rotate(360deg) translateX(4px) rotate(-360deg); }
+        }
+
+        /* ---------- CLARITY CONTENT ---------- */
+        .clarity-stage {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            padding: 0 1.5rem;
+            text-align: left;
+        }
+        /* Crest watermark behind the card */
+        .clarity-watermark {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(280px, 36vw, 460px);
+            height: clamp(280px, 36vw, 460px);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            opacity: 0.085;
+            background-image: url('assets/images/Crest logo.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: drop-shadow(0 0 32px rgba(201,176,55,0.25));
+        }
+        /* Decorative frame: thin gold corner brackets around the card */
+        .clarity-frame {
             position: relative;
             z-index: 1;
         }
-        .signal-row {
+        .clarity-frame::before,
+        .clarity-frame::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border: 1.5px solid var(--primary-gold);
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        .clarity-frame::before {
+            top: -10px; left: -10px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .clarity-frame::after {
+            bottom: -10px; right: -10px;
+            border-left: none;
+            border-top: none;
+        }
+        .clarity-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            margin-bottom: 0.85rem;
+        }
+        .clarity-eyebrow .ce-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #4caf50;
+            box-shadow: 0 0 8px rgba(76,175,80,0.7);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1;    transform: scale(1); }
+            50%      { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .clarity-card {
+            position: relative;
+            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
+            border: 1px solid rgba(201,176,55,0.28);
+            border-top: 3px solid var(--primary-gold);
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem 1.35rem;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            min-height: 280px;
+        }
+        .clarity-card.fading { opacity: 0; transform: translateY(8px); }
+        .clarity-card { transition: opacity 0.35s ease, transform 0.35s ease; }
+
+        .cc-row-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.9rem;
+        }
+        .cc-ticker {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--light-text);
+            letter-spacing: 0.04em;
+        }
+        .cc-dir {
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            letter-spacing: 0.12em;
+        }
+        .cc-dir.call { background: rgba(76,175,80,0.12); border:1px solid rgba(76,175,80,0.35); color:#7adf85; }
+        .cc-dir.put  { background: rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.35); color:#ff9a9a; }
+
+        .cc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem 1rem;
+            margin-bottom: 0.9rem;
+        }
+        .cc-cell {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+        }
+        .cc-cell .k {
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 0.04em;
+        }
+        .cc-cell .v {
+            color: rgba(255,255,255,0.92);
+            font-weight: 600;
+        }
+
+        .cc-pnl-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.65rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+        .cc-pnl {
+            font-size: 1.85rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+        .cc-pnl.win  { color: #7adf85; }
+        .cc-pnl.loss { color: #ff8a8a; }
+        .cc-pnl-meta {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 0.04em;
+        }
+        .cc-reason {
+            margin-top: 0.6rem;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 0.02em;
+        }
+        .cc-closed-at {
+            margin-top: 0.4rem;
+            font-size: 0.66rem;
+            color: rgba(255,255,255,0.32);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* Verified badge — sits at the top of the card */
+        .clarity-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(201,176,55,0.95);
+            padding: 0.25rem 0.55rem;
+            border: 1px solid rgba(201,176,55,0.32);
+            border-radius: 999px;
+            background: rgba(201,176,55,0.05);
+            margin-bottom: 0.85rem;
+        }
+        .clarity-verified i {
+            color: var(--primary-gold);
+            font-size: 0.8rem;
+        }
+
+        /* Trade chart — visual journey from entry → exit */
+        .cc-sparkline {
+            margin: 1rem 0 0;
+            width: 100%;
+            position: relative;
+            border-top: 1px dashed rgba(201,176,55,0.18);
+            padding-top: 0.7rem;
+        }
+        .cc-sparkline-svg-wrap {
+            width: 100%;
+            height: 92px;
+            position: relative;
+        }
+        .cc-sparkline svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+        .cc-sparkline .spark-grid {
+            stroke: rgba(201,176,55,0.1);
+            stroke-dasharray: 2 4;
+            stroke-width: 1;
+            vector-effect: non-scaling-stroke;
+        }
+        .cc-sparkline .spark-line {
+            fill: none;
+            stroke-width: 1.7;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+            vector-effect: non-scaling-stroke;
+        }
+        .cc-sparkline .spark-area {
+            opacity: 0.55;
+        }
+        /* HTML endpoint dots — kept outside SVG so they don't get stretched
+           into ovals by preserveAspectRatio="none". Positioned by JS in % */
+        .cc-sparkline .spark-dot {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 1.5px solid var(--darker-bg);
+            pointer-events: none;
+            box-sizing: border-box;
+            z-index: 2;
+        }
+        .cc-sparkline .spark-dot.entry {
+            background: rgba(255,255,255,0.92);
+        }
+        .cc-sparkline .spark-dot.exit {
+            /* fill + glow assigned by JS so it can match win/loss colour */
+        }
+        .cc-sparkline-axis {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.2rem 0;
-            color: rgba(255,255,255,0.65);
-        }
-        .signal-row span:last-child {
-            color: rgba(255,255,255,0.9);
-            font-weight: 500;
-        }
-        .signal-row .call { color: #4caf50; font-weight: 600; }
-        .signal-row .put { color: #ef5350; font-weight: 600; }
-        .signal-contract-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            color: var(--primary-gold);
+            margin-top: 0.45rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
-            margin: 0.6rem 0 0.4rem;
-            padding-top: 0.6rem;
-            border-top: 1px solid rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.32);
         }
-        .signal-telegram {
-            margin-top: 0.75rem;
-            text-align: center;
-            font-size: 0.82rem;
-            color: #0088cc;
+        .cc-sparkline-axis .axis-mid {
+            flex: 1;
+            height: 1px;
+            margin: 0 0.7rem;
+            background: linear-gradient(90deg,
+                rgba(201,176,55,0) 0%,
+                rgba(201,176,55,0.18) 50%,
+                rgba(201,176,55,0) 100%);
+        }
+
+        /* Auto-rotating subtitle */
+        .clarity-auto-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.58rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.32);
+            margin-top: 1rem;
+        }
+        .clarity-auto-indicator .cai-dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            opacity: 0.7;
+            animation: pulse-dot 2.4s ease-in-out infinite;
+        }
+        .clarity-auto-indicator a {
+            color: var(--primary-gold);
+            text-decoration: none;
+            opacity: 0.85;
+        }
+        .clarity-auto-indicator a:hover { opacity: 1; }
+
+        /* ---------- SCRUBBER ---------- */
+        .tape-scrubber {
+            position: absolute;
+            top: 0; bottom: 0;
+            left: var(--split);
+            width: 2px;
+            background: linear-gradient(to bottom,
+                transparent 0%,
+                rgba(201,176,55,0.7) 12%,
+                var(--primary-gold) 50%,
+                rgba(201,176,55,0.7) 88%,
+                transparent 100%);
+            transform: translateX(-1px);
+            z-index: 7;
+            pointer-events: none;
+            box-shadow: 0 0 18px rgba(201,176,55,0.45);
+        }
+        .tape-handle {
+            position: absolute;
+            top: 50%;
+            left: var(--split);
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(150deg, rgba(20,20,30,0.95) 0%, rgba(10,12,18,0.98) 100%);
+            border: 1.5px solid var(--primary-gold);
+            box-shadow:
+                0 0 22px rgba(201,176,55,0.45),
+                inset 0 1px 0 rgba(255,255,255,0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.4rem;
+            gap: 3px;
+            z-index: 8;
+            cursor: grab;
+            touch-action: none;
+            animation: handle-pulse 2.6s ease-in-out infinite;
+        }
+        .tape-handle:active { cursor: grabbing; animation: none; }
+        .tape-handle .grip {
+            width: 2px;
+            height: 22px;
+            background: linear-gradient(to bottom, transparent, var(--primary-gold), transparent);
+            border-radius: 2px;
+        }
+        .tape-handle::before,
+        .tape-handle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            border-style: solid;
+            border-color: transparent;
+        }
+        .tape-handle::before {
+            left: -10px;
+            border-width: 5px 6px 5px 0;
+            border-right-color: var(--primary-gold);
+            opacity: 0.7;
+        }
+        .tape-handle::after {
+            right: -10px;
+            border-width: 5px 0 5px 6px;
+            border-left-color: var(--primary-gold);
+            opacity: 0.7;
+        }
+        @keyframes handle-pulse {
+            0%, 100% { box-shadow: 0 0 22px rgba(201,176,55,0.45); }
+            50%      { box-shadow: 0 0 38px rgba(201,176,55,0.75); }
         }
 
-        .carousel-indicators {
+        /* CTA block — sits over both panes, centered at bottom of hero */
+        .tape-cta {
             position: absolute;
-            bottom: -30px;
+            left: 50%;
+            bottom: 2.25rem;
+            transform: translateX(-50%);
+            z-index: 9;
+            text-align: center;
+            pointer-events: auto;
+        }
+        .tape-cta .tape-cta-hint {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 0.7rem;
+        }
+        .tape-cta .tape-cta-btns {
+            display: inline-flex;
+            gap: 0.85rem;
+        }
+        .tape-btn {
+            display: inline-block;
+            padding: 0.85rem 1.85rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+        .tape-btn.primary {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: var(--darker-bg);
+            box-shadow: 0 10px 26px rgba(201,176,55,0.32);
+        }
+        .tape-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(201,176,55,0.45);
+        }
+        .tape-btn.ghost {
+            background: rgba(8,11,20,0.6);
+            border: 1.5px solid rgba(201,176,55,0.4);
+            color: var(--primary-gold);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .tape-btn.ghost:hover {
+            border-color: var(--primary-gold);
+            background: rgba(201,176,55,0.1);
+        }
+
+        /* Mobile toggle — only shown when drag is impractical */
+        .tape-mobile-toggle {
+            display: none;
+        }
+
+        /* ================================================================
+           LIVE CLOSED-SIGNAL TAPE STRIP
+        ================================================================ */
+        .closed-tape-section {
+            background: rgba(8,11,15,0.97);
+            border-top: 1px solid rgba(201,176,55,0.12);
+            border-bottom: 1px solid rgba(201,176,55,0.08);
+            padding: 0.8rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .closed-tape-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem 0.6rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+        .closed-tape-head .cts-label {
+            color: rgba(255,255,255,0.45);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .closed-tape-head .cts-label::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            box-shadow: 0 0 6px rgba(201,176,55,0.6);
+        }
+        .closed-tape-head .cts-market {
+            color: rgba(255,255,255,0.45);
+        }
+        .closed-tape-head .cts-market .dot-open   { color: #4caf50; }
+        .closed-tape-head .cts-market .dot-closed { color: #ef5350; }
+
+        .closed-tape-wrap {
+            position: relative;
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+        }
+        .closed-tape-track {
+            display: flex;
+            width: max-content;
+            will-change: transform;
+            /* Scroll motion is driven by startTapeLoop() in JS for pixel-perfect wrap. */
+        }
+        .ct-tape-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 1.4rem;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .ct-tape-item .cti-tkr  {
+            font-weight: 800;
+            color: var(--light-text);
+            letter-spacing: 0.04em;
+        }
+        .ct-tape-item .cti-dir  {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            letter-spacing: 0.08em;
+        }
+        .ct-tape-item .cti-dir.call { background: rgba(76,175,80,0.13); color: #7adf85; }
+        .ct-tape-item .cti-dir.put  { background: rgba(248,113,113,0.13); color: #ff9a9a; }
+        .ct-tape-item .cti-pnl  {
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+        .ct-tape-item .cti-pnl.win  { color: #7adf85; }
+        .ct-tape-item .cti-pnl.loss { color: #ff8a8a; }
+        .ct-tape-item .cti-time {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.72rem;
+        }
+        .ct-tape-empty {
+            padding: 0.6rem 1.5rem;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+        }
+
+        /* ================================================================
+           NUMBERS SECTION — editorial scoreboard
+        ================================================================ */
+        .numbers-section {
+            background: var(--darker-bg);
+            padding: 5.5rem 2rem 5.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .numbers-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+        .numbers-section::after {
+            content: '';
+            position: absolute;
+            top: -8%;
             left: 50%;
             transform: translateX(-50%);
-            display: flex;
-            gap: 8px;
+            width: 1000px;
+            height: 520px;
+            background: radial-gradient(ellipse at center, rgba(201,176,55,0.10), transparent 65%);
+            pointer-events: none;
+            z-index: 0;
         }
-
-        .carousel-dot {
-            width: 8px;
-            height: 8px;
+        .numbers-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .numbers-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            padding: 0.42rem 0.95rem;
+            border: 1px solid rgba(201,176,55,0.28);
+            border-radius: 999px;
+            background: rgba(201,176,55,0.04);
+            margin-bottom: 2.4rem;
+        }
+        .numbers-eyebrow .ne-dot {
+            width: 6px; height: 6px;
             border-radius: 50%;
-            background: rgba(201, 176, 55, 0.3);
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .carousel-dot.active {
             background: var(--primary-gold);
-            width: 24px;
-            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(201,176,55,0.7);
+            animation: pulse-dot 2.4s ease-in-out infinite;
         }
+        .numbers-hero { margin-bottom: 2.6rem; }
+        .nh-value {
+            font-size: clamp(5rem, 14vw, 11rem);
+            font-weight: 900;
+            line-height: 0.92;
+            letter-spacing: -0.06em;
+            background: linear-gradient(135deg, var(--primary-gold) 25%, var(--secondary-gold) 75%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 32px rgba(201,176,55,0.18);
+            margin-bottom: 0.7rem;
+        }
+        .nh-label {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .nh-label strong {
+            color: var(--light-text);
+            font-weight: 800;
+        }
+        .numbers-rule {
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(201,176,55,0.45), transparent);
+            margin: 0 auto 2.4rem;
+            max-width: 600px;
+        }
+        .numbers-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            margin-bottom: 2.4rem;
+        }
+        .nr-stat {
+            position: relative;
+            padding: 0 1.5rem;
+        }
+        .nr-stat + .nr-stat::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12%; bottom: 12%;
+            width: 1px;
+            background: rgba(201,176,55,0.18);
+        }
+        .nr-value {
+            font-size: clamp(1.85rem, 3.6vw, 2.8rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: var(--light-text);
+            margin-bottom: 0.55rem;
+        }
+        .nr-value.gold { color: var(--primary-gold); }
+        .nr-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.42);
+        }
+        .numbers-trust {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.42);
+            line-height: 1.6;
+            font-style: italic;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+        .numbers-trust a {
+            color: var(--primary-gold);
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(201,176,55,0.4);
+            font-style: normal;
+        }
+        .numbers-trust a:hover { border-bottom-style: solid; }
 
-        /* Features Section */
+        /* ================================================================
+           FEATURES MARQUEE (preserved)
+        ================================================================ */
         .features {
             padding: 5rem 0 6rem;
-            min-height: auto;
             background: var(--darker-bg);
             position: relative;
             overflow: hidden;
@@ -326,10 +1225,7 @@
             pointer-events: none;
             z-index: 0;
         }
-        .features-container {
-            position: relative;
-            z-index: 1;
-        }
+        .features-container { position: relative; z-index: 1; }
         .section-title {
             text-align: center;
             font-size: 2.6rem;
@@ -338,14 +1234,12 @@
             letter-spacing: 0.3px;
             padding: 0 2rem;
         }
-        /* Marquee wrapper — clips overflow and applies edge fades */
         .features-marquee-wrap {
             overflow: hidden;
             -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
             mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
             padding: 1rem 0 3rem;
         }
-        /* Scrolling track — contains cards × 2 for seamless loop */
         .features-track {
             display: flex;
             gap: 0;
@@ -353,7 +1247,6 @@
             will-change: transform;
             animation: marquee-scroll 50s linear infinite;
         }
-
         @keyframes marquee-scroll {
             from { transform: translateX(0); }
             to   { transform: translateX(var(--marquee-shift, -50%)); }
@@ -362,7 +1255,6 @@
             0%   { background-position: -200% center; }
             100% { background-position: 200% center; }
         }
-        /* Individual card */
         .feature-bubble {
             position: relative;
             flex: 0 0 260px;
@@ -380,18 +1272,12 @@
             user-select: none;
             overflow: hidden;
         }
-        /* Shimmer overlay on hover */
         .feature-bubble::before {
             content: '';
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background: linear-gradient(
-                105deg,
-                transparent 30%,
-                rgba(255,255,255,0.07) 50%,
-                transparent 70%
-            );
+            background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
             background-size: 200% 100%;
             opacity: 0;
             transition: opacity 0.35s ease;
@@ -402,14 +1288,12 @@
             opacity: 1;
             animation: index-shimmer-sweep 0.65s ease forwards;
         }
-        /* Alternate heights for wave effect */
         .feature-bubble:nth-child(even) { transform: translateY(28px); }
         .feature-bubble:hover {
             transform: translateY(-8px) !important;
             border-color: rgba(201,176,55,0.5);
             box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
         }
-        /* Gold connector dot */
         .feature-bubble::after {
             content: '';
             position: absolute; bottom: -8px; left: 50%;
@@ -440,112 +1324,16 @@
             position: relative;
             z-index: 1;
         }
-        @media (max-width: 768px) {
-            .section-title { font-size: 1.5rem; margin-bottom: 1.5rem; }
-            .features-track { animation-duration: 100s; }
-        }
-        
-        /* Pricing Section */
-        .pricing {
-            padding: 4rem 2rem;
-            background: var(--darker-bg);
-        }
 
-        .pricing-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .pricing-card {
-            background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
-            border-radius: 20px;
-            padding: 3rem 2rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
-        }
-        /* Shimmer overlay on hover */
-        .pricing-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(
-                105deg,
-                transparent 30%,
-                rgba(255,255,255,0.07) 50%,
-                transparent 70%
-            );
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s ease;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .pricing-card:hover::before {
-            opacity: 1;
-            animation: index-shimmer-sweep 0.65s ease forwards;
-        }
-
-        .pricing-card.featured {
-            border-color: var(--primary-gold);
-            border-top-color: var(--primary-gold);
-            transform: scale(1.05);
-        }
-
-        .pricing-card:hover {
-            border-color: rgba(201,176,55,0.5);
-            border-top-color: var(--primary-gold);
-            transform: translateY(-5px);
-            box-shadow: 0 10px 32px rgba(0,0,0,0.35);
-        }
-        .pricing-card.featured:hover {
-            transform: scale(1.05) translateY(-5px);
-        }
-        .pricing-card > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        .price-tag {
-            font-size: 3rem;
-            font-weight: 700;
-            color: var(--primary-gold);
-            margin: 1rem 0;
-        }
-
-        .price-period {
-            font-size: 1rem;
-            color: var(--gray-text);
-        }
-
-        .savings-badge {
-            position: absolute;
-            top: -15px;
-            right: 20px;
-            background: var(--success-green);
-            color: var(--darker-bg);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-weight: 600;
-        }
-
-        /* Testimonials Carousel */
+        /* ================================================================
+           TESTIMONIALS (preserved)
+        ================================================================ */
         .testimonials {
             padding: 6rem 2rem;
             position: relative;
             overflow: hidden;
             cursor: default;
         }
-
         .testimonials-slider-container {
             position: relative;
             max-width: 900px;
@@ -555,7 +1343,6 @@
             flex-direction: column;
             align-items: center;
         }
-
         .testimonials-bg-quote {
             position: absolute;
             top: -3rem;
@@ -569,13 +1356,7 @@
             user-select: none;
             z-index: 0;
         }
-
-        .testimonials-track {
-            position: relative;
-            width: 100%;
-            z-index: 1;
-        }
-
+        .testimonials-track { position: relative; width: 100%; z-index: 1; }
         .testimonial-slide {
             display: none;
             flex-direction: column;
@@ -583,35 +1364,28 @@
             text-align: center;
             padding: 0 1rem;
         }
-
         .testimonial-slide.active {
             display: flex;
             animation: testimonial-float 5s ease-in-out infinite alternate;
         }
-
         @keyframes testimonial-float {
             from { transform: translateY(0); }
             to   { transform: translateY(-4px); }
         }
-
         @keyframes testimonial-quote-in {
             from { opacity: 0; transform: translateY(12px) scale(0.98); }
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
-
         @keyframes testimonial-author-in {
             from { opacity: 0; transform: translateY(12px) scale(0.98); }
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
-
         .testimonial-slide.active .testimonial-text {
             animation: testimonial-quote-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
         }
-
         .testimonial-slide.active .testimonial-author {
             animation: testimonial-author-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
         }
-
         .testimonial-text {
             font-size: clamp(1.1rem, 2.5vw, 1.6rem);
             font-style: italic;
@@ -620,37 +1394,31 @@
             max-width: 820px;
             margin: 0 auto 2rem;
         }
-
         .testimonial-author {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 0.25rem;
         }
-
         .author-name {
             color: var(--primary-gold);
             font-weight: 600;
             font-size: 1.05rem;
             letter-spacing: 0.04em;
         }
-
         .author-role {
             color: var(--gray-text);
             font-size: 0.88rem;
             letter-spacing: 0.03em;
         }
-
         .testimonials-dots {
             display: flex;
             gap: 0.6rem;
             margin-top: 2.5rem;
             z-index: 1;
         }
-
         .testimonials-dots .dot {
-            width: 10px;
-            height: 10px;
+            width: 10px; height: 10px;
             border-radius: 50%;
             border: 1px solid rgba(201,176,55,0.3);
             background: rgba(201,176,55,0.05);
@@ -660,26 +1428,22 @@
             padding: 0;
             transition: background 0.25s, transform 0.25s, box-shadow 0.25s, border-color 0.25s;
         }
-
         .testimonials-dots .dot:hover {
             background: rgba(201,176,55,0.15);
             border-color: rgba(201,176,55,0.5);
         }
-
         .testimonials-dots .dot.active {
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             border-color: transparent;
             transform: scale(1.25);
             box-shadow: 0 0 12px rgba(201,176,55,0.4);
         }
-
         .testimonials-arrows {
             display: flex;
             gap: 1rem;
             margin-top: 1.5rem;
             z-index: 1;
         }
-
         .testimonials-prev,
         .testimonials-next {
             background: rgba(10,14,22,0.6);
@@ -687,8 +1451,7 @@
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(201,176,55,0.35);
             color: var(--primary-gold);
-            width: 42px;
-            height: 42px;
+            width: 42px; height: 42px;
             border-radius: 50%;
             font-size: 1.1rem;
             cursor: pointer;
@@ -697,7 +1460,6 @@
             justify-content: center;
             transition: background 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.2s;
         }
-
         .testimonials-prev:hover,
         .testimonials-next:hover {
             background: linear-gradient(150deg, rgba(201,176,55,0.15), rgba(201,176,55,0.05));
@@ -714,7 +1476,9 @@
             border-top: 1px solid rgba(201, 176, 55, 0.2);
         }
 
-        /* ---- Index Ticker Bar ---- */
+        /* ================================================================
+           INDEX TICKER BAR (preserved)
+        ================================================================ */
         .index-ticker-wrap {
             position: relative;
             width: 100%;
@@ -740,456 +1504,444 @@
         .index-ticker-dot.up      { background:#4ade80; }
         .index-ticker-dot.down    { background:#ef4444; }
 
-        /* Responsive */
+        /* ================================================================
+           RESPONSIVE
+        ================================================================ */
+        @media (max-width: 900px) {
+            .stats-tiles-inner { grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+            .stats-tile { padding: 1.2rem 1.1rem; }
+            .stats-tile .st-value { font-size: 2rem; }
+        }
+
         @media (max-width: 768px) {
-            /* Mobile refinements: faster reveals, no snap, ensure visibility */
-            body { scroll-snap-type: none; }
-            .panel { min-height: auto; padding: 2.25rem 0; }
-            .panel-card { opacity: 1; transform: none; transition-duration: 300ms; }
-            .hero { padding: 2.2rem 1.25rem; margin-top: 0; }
-            .hero-container {
-                grid-template-columns: 1fr;
-                text-align: center;
-                gap: 1.6rem;
+            .tape-hero {
+                min-height: 0;
+                height: auto;
+                cursor: default;
+                padding-bottom: 1.5rem;
             }
+            .tape-hero-labels { display: none; }
 
-            .hero-buttons {
+            /* Mobile: stack panes, drop the scrubber, use toggle */
+            .tape-pane {
+                position: relative;
+                inset: auto;
+                clip-path: none !important;
+                min-height: 360px;
+                width: 100%;
+                display: none;
+            }
+            .tape-pane.active { display: flex; }
+            .tape-scrubber, .tape-handle { display: none; }
+
+            .tape-mobile-toggle {
+                display: flex;
                 justify-content: center;
-                gap: 1rem;
+                gap: 0.5rem;
+                padding: 1.2rem 1rem 0.5rem;
+                background: var(--darker-bg);
             }
-            
-            .hero-content h2 { font-size: 2.2rem; line-height: 1.25; }
-            .hero-content p { font-size: 1.05rem; }
-        }
-
-        /* Animations */
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .phone-mockup {
-            animation: float 3s ease-in-out infinite;
-        }
-
-        /* Limited Offer Banner */
-        .limited-offer {
-            padding: 0 2rem;
-            margin-top: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .limited-offer-container {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: var(--darker-bg);
-            padding: 3rem 2rem;
-            text-align: center;
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(201, 176, 55, 0.4);
-            max-width: 1200px;
-            margin: 0 auto;
-            position: relative;
-            overflow: hidden;
-            animation: pulse-glow 2.5s infinite ease-in-out;
-        }
-
-        /* Hero badge */
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.25);
-            border-radius: 50px;
-            padding: 0.3rem 0.9rem;
-            font-size: 0.78rem;
-            color: var(--primary-gold);
-            letter-spacing: 0.04em;
-            margin-bottom: 1rem;
-        }
-        .hero-badge-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #4caf50;
-            box-shadow: 0 0 6px rgba(76,175,80,0.8);
-            animation: pulse-dot 2s infinite;
-            flex-shrink: 0;
-        }
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.35; }
-        }
-        @keyframes pulse-glow {
-            0% {
-                box-shadow: 0 10px 30px rgba(201, 176, 55, 0.3);
+            .tmt-btn {
+                font-family: inherit;
+                font-size: 0.7rem;
+                font-weight: 800;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                padding: 0.5rem 0.9rem;
+                border-radius: 999px;
+                background: rgba(10,14,22,0.6);
+                border: 1px solid rgba(201,176,55,0.3);
+                color: rgba(255,255,255,0.55);
+                cursor: pointer;
+                transition: background 0.2s, color 0.2s, border-color 0.2s;
             }
-            50% {
-                box-shadow: 0 15px 50px rgba(201, 176, 55, 0.5);
+            .tmt-btn.active {
+                background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+                color: var(--darker-bg);
+                border-color: transparent;
             }
-            100% {
-                box-shadow: 0 10px 30px rgba(201, 176, 55, 0.3);
+            .tmt-btn[data-target="chaos"].active {
+                background: rgba(248,113,113,0.18);
+                color: #ff9a9a;
+                border-color: rgba(248,113,113,0.5);
+            }
+
+            .chaos-card { transform: rotate(-2deg) scale(0.85); transform-origin: top left; }
+            .chaos-card.c4 { display: none; }
+            .clarity-stage { padding: 0 1rem; }
+            .clarity-card { min-height: 240px; padding: 1rem 1.1rem 1.1rem; }
+            .cc-pnl { font-size: 1.55rem; }
+
+            .tape-cta {
+                position: relative;
+                left: auto;
+                bottom: auto;
+                transform: none;
+                margin-top: 1rem;
+                padding: 0.5rem 1rem 1rem;
+            }
+            .tape-cta .tape-cta-btns { flex-wrap: wrap; justify-content: center; }
+            .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
+
+            .section-title { font-size: 1.5rem; margin-bottom: 1.5rem; }
+            .features-track { animation-duration: 100s; }
+            .features { padding: 3rem 0 4rem; }
+            .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
+            .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
+            .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tape-pane.chaos::before,
+            .tape-pane.chaos::after,
+            .chaos-card,
+            .chaos-ticker .ct-track,
+            .tape-handle,
+            .clarity-eyebrow .ce-dot,
+            .closed-tape-track,
+            .features-track,
+            .index-ticker-wrap .ticker-track {
+                animation: none !important;
             }
         }
-
-        .offer-icon {
-            font-size: 3rem;
-            color: var(--darker-bg);
-            margin-bottom: 1rem;
-        }
-
-        .limited-offer-container h2 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            font-weight: 700;
-        }
-
-        .limited-offer-container p {
-            font-size: 1.2rem;
-            max-width: 700px;
-            margin: 0 auto 2rem;
-            color: #2c2c2c;
-        }
-
-        #countdown-timer {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .timer-unit {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: rgba(0,0,0,0.1);
-            padding: 0.5rem 1rem;
-            border-radius: 10px;
-        }
-
-        .timer-unit span {
-            font-size: 2.5rem;
-            font-weight: 700;
-            line-height: 1;
-        }
-
-        .timer-unit small {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            font-weight: 600;
-        }
-
-        .offer-cta {
-            background: var(--darker-bg);
-            color: var(--primary-gold);
-            border: 2px solid var(--darker-bg);
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s, color 0.3s;
-            display: inline-block;
-        }
-
-        .offer-cta:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            background: transparent;
-            color: var(--darker-bg);
-        }
-        @media (max-width: 600px) {
-            .limited-offer-container {
-              width: 100%;
-              max-width: 100%;
-              margin: 0;
-              padding: 1rem;
-              box-sizing: border-box;
-            }
-            .limited-offer-container h2 {
-              font-size: 1.4rem;
-              line-height: 1.2;
-              margin-bottom: 0.5rem;
-            }
-            .limited-offer-container p {
-              font-size: 0.9rem;
-              margin-bottom: 1rem;
-            }
-            #countdown-timer {
-              display: flex;
-              gap: 0.5rem;
-              margin: 1rem 0;
-            }
-            #countdown-timer .timer-unit {
-              flex: 1;
-              padding: 0.5rem;
-            }
-            #countdown-timer .timer-unit span {
-              font-size: 1.2rem;
-            }
-            #countdown-timer .timer-unit small {
-              font-size: 0.7rem;
-            }
-            .offer-cta {
-              padding: 0.6rem 1.2rem;
-              font-size: 0.9rem;
-            }
-        }
-
     </style>
-    
 </head>
 <body>
     <!-- Navigation -->
     <div id="nav-placeholder" data-nav-type="public"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Live Ticker Bar -->
+    <!-- Live Index Ticker Bar -->
     <div class="index-ticker-wrap">
         <div class="ticker-track" id="indexTickerTrack">
             <div class="index-ticker-item"><span class="index-ticker-dot"></span><span class="index-ticker-sym">Loading...</span></div>
         </div>
     </div>
 
-    <!-- Hero Section -->
-    <section class="hero panel">
-        <div class="hero-container panel-card">
-            <div class="hero-content">
-                <span class="hero-badge"><span class="hero-badge-dot"></span> Daily Signals -  Live Market Hours</span>
-                <h2>Precision signals,<br><em>built on logic.</em></h2>
-                <p>Algo Based Option Signals For Large Cap Equities</p>
-                <div class="hero-buttons">
-                    <a href="https://calendly.com/bluechipsignals/30min" class="cta-button">Book a Demo</a>
-                    <a href="contact" class="cta-button" style="background: none; border: 2px solid var(--primary-gold); color: var(--primary-gold);">Contact Support</a>
+    <!-- ================================================================
+         TAPE HERO — chaos vs clarity scrubber
+         ================================================================ -->
+    <section class="tape-hero" id="tapeHero">
+
+        <!-- Pane labels -->
+        <div class="tape-hero-labels">
+            <span class="tape-label left">Out There</span>
+            <span class="tape-label right">In Here</span>
+        </div>
+
+        <!-- Mobile toggle (hidden on desktop) -->
+        <div class="tape-mobile-toggle" id="tapeMobileToggle">
+            <button class="tmt-btn" data-target="chaos">Out There</button>
+            <button class="tmt-btn active" data-target="clarity">In Here</button>
+        </div>
+
+        <!-- CHAOS PANE -->
+        <div class="tape-pane chaos" id="tapePaneChaos">
+            <div class="chaos-stage" aria-hidden="true">
+
+                <div class="chaos-alert-banner">⚠ Alert · Alert · Alert ⚠</div>
+
+                <div class="chaos-emoji-cluster">🚀🌙💎🙌🔥</div>
+
+                <div class="chaos-card c1">
+                    <span class="cc-stamp">Expired</span>
+                    <div class="cc-headline">🚀🚀 GME 0DTE LOTTO!!</div>
+                    <div class="cc-sub">100% gainz guaranteed. DM for VIP.</div>
+                </div>
+
+                <div class="chaos-card c2">
+                    <span class="cc-stamp">Stopped Out</span>
+                    <div class="cc-headline">URGENT: SHORT SPY NOW</div>
+                    <div class="cc-sub">Crash incoming. Trust me bro.</div>
+                </div>
+
+                <div class="chaos-card c3">
+                    <div class="cc-headline">TSLA looking spicy 👀</div>
+                    <div class="cc-sub">No entry. No stop. Just vibes.</div>
+                </div>
+
+                <div class="chaos-card c4">
+                    <span class="cc-stamp">Late Fill</span>
+                    <div class="cc-headline">🔥 Last chance: JOIN VIP</div>
+                    <div class="cc-sub">Only 3 spots left (every day).</div>
+                </div>
+
+                <div class="chaos-countdown">
+                    <span class="ccd-label">Offer ends in</span>
+                    00:14:32
+                </div>
+
+                <div class="chaos-fake-chart"></div>
+
+                <div class="chaos-dm">
+                    <div class="cd-from">📩 CryptoLordVIP · just now</div>
+                    yo bro come 2 my discord 🚀🚀 only $99/mo · 100x gainz guaranteed 💎🙌
+                </div>
+
+                <div class="chaos-loss-stamp">
+                    Stopped Out
+                    <span class="cls-pct">−78%</span>
+                </div>
+
+                <div class="chaos-ticker top">
+                    <div class="ct-track">
+                        <span class="ct-item ct-buy">▲ BUY SPY 0DTE</span>
+                        <span class="ct-item ct-sell">▼ SHORT SPY NOW</span>
+                        <span class="ct-item ct-buy">▲ TSLA TO $500</span>
+                        <span class="ct-item ct-sell">▼ TSLA CRASHING</span>
+                        <span class="ct-item ct-buy">▲ NVDA MOON</span>
+                        <span class="ct-item ct-sell">▼ NVDA DUMP</span>
+                        <span class="ct-item ct-buy">▲ AAPL BREAKOUT</span>
+                        <span class="ct-item ct-sell">▼ AAPL REJECT</span>
+                        <span class="ct-item ct-buy">▲ BUY SPY 0DTE</span>
+                        <span class="ct-item ct-sell">▼ SHORT SPY NOW</span>
+                        <span class="ct-item ct-buy">▲ TSLA TO $500</span>
+                        <span class="ct-item ct-sell">▼ TSLA CRASHING</span>
+                        <span class="ct-item ct-buy">▲ NVDA MOON</span>
+                        <span class="ct-item ct-sell">▼ NVDA DUMP</span>
+                        <span class="ct-item ct-buy">▲ AAPL BREAKOUT</span>
+                        <span class="ct-item ct-sell">▼ AAPL REJECT</span>
+                    </div>
+                </div>
+
+                <div class="chaos-ticker middle">
+                    <div class="ct-track">
+                        <span class="ct-item">META TO 1000 LFG</span>
+                        <span class="ct-item">AMZN PUT LOAD UP</span>
+                        <span class="ct-item">SECRET WHALE PLAY</span>
+                        <span class="ct-item">DM ME FOR ALERTS</span>
+                        <span class="ct-item">GUARANTEED RETURNS</span>
+                        <span class="ct-item">META TO 1000 LFG</span>
+                        <span class="ct-item">AMZN PUT LOAD UP</span>
+                        <span class="ct-item">SECRET WHALE PLAY</span>
+                        <span class="ct-item">DM ME FOR ALERTS</span>
+                        <span class="ct-item">GUARANTEED RETURNS</span>
+                    </div>
+                </div>
+
+                <!-- Two more drifting cards for density -->
+                <div class="chaos-card c5">
+                    <span class="cc-stamp">Late Fill</span>
+                    <div class="cc-headline">⚡ 0DTE PRINTING NOW</div>
+                    <div class="cc-sub">"Trust the levels bro" — no levels given</div>
+                </div>
+
+                <div class="chaos-card c6">
+                    <div class="cc-headline">✨ 5★ REVIEW POSTED ✨</div>
+                    <div class="cc-sub">"life changing!!!1!" — anonymous</div>
+                </div>
+
+                <!-- Green PROFIT!! toast -->
+                <div class="chaos-toast">
+                    <span class="ct-icon">🤑</span> +$5,432 PROFIT TODAY!!
+                </div>
+
+                <!-- Strobing VIP button -->
+                <div class="chaos-vip-btn">★ VIP · LAST 2 SPOTS ★</div>
+
+                <!-- Third (bottom) ticker line, faster -->
+                <div class="chaos-ticker bottom">
+                    <div class="ct-track">
+                        <span class="ct-item">SECRET MOON PLAY</span>
+                        <span class="ct-item">ENDS TONIGHT</span>
+                        <span class="ct-item">100% WIN RATE PROMISE</span>
+                        <span class="ct-item">JOIN BEFORE PRICE GOES UP</span>
+                        <span class="ct-item">DM FOR ACCESS</span>
+                        <span class="ct-item">WHALE INSIDER TIP</span>
+                        <span class="ct-item">DON'T MISS OUT 🚀</span>
+                        <span class="ct-item">SECRET MOON PLAY</span>
+                        <span class="ct-item">ENDS TONIGHT</span>
+                        <span class="ct-item">100% WIN RATE PROMISE</span>
+                        <span class="ct-item">JOIN BEFORE PRICE GOES UP</span>
+                        <span class="ct-item">DM FOR ACCESS</span>
+                        <span class="ct-item">WHALE INSIDER TIP</span>
+                        <span class="ct-item">DON'T MISS OUT 🚀</span>
+                    </div>
+                </div>
+
+                <!-- Brief red strobe overlay -->
+                <div class="chaos-crash-flash"></div>
+
+                <!-- Brief RGB glitch shift -->
+                <div class="chaos-glitch"></div>
+
+                <!-- "N people just joined!" toast -->
+                <div class="chaos-join-toast">
+                    <span class="cjt-dot">●</span> 47 people just joined the VIP discord
+                </div>
+
+                <!-- Spinning rocket -->
+                <div class="chaos-rocket">🚀</div>
+            </div>
+        </div>
+
+        <!-- CLARITY PANE -->
+        <div class="tape-pane clarity active" id="tapePaneClarity">
+            <div class="clarity-stage">
+                <div class="clarity-watermark" aria-hidden="true"></div>
+
+                <div class="clarity-eyebrow">
+                    <span class="ce-dot"></span>
+                    Closed Signal · Live from Signal History
+                </div>
+
+                <div class="clarity-frame">
+                    <article class="clarity-card" id="clarityCard">
+                        <div class="clarity-verified">
+                            <i class="fas fa-circle-check"></i> Verified · Blue Chip Signals
+                        </div>
+
+                        <div class="cc-row-head">
+                            <span class="cc-ticker" id="ccTicker">AAPL</span>
+                            <span class="cc-dir call" id="ccDir">CALL</span>
+                        </div>
+
+                        <div class="cc-grid">
+                            <div class="cc-cell"><span class="k">Strike</span><span class="v" id="ccStrike">$197.50</span></div>
+                            <div class="cc-cell"><span class="k">Expiry</span><span class="v" id="ccExpiry">2025-05-23</span></div>
+                            <div class="cc-cell"><span class="k">Entry</span><span class="v" id="ccEntry">$2.85</span></div>
+                            <div class="cc-cell"><span class="k">Exit</span><span class="v" id="ccExit">$5.21</span></div>
+                        </div>
+
+                        <div class="cc-pnl-row">
+                            <span class="cc-pnl win" id="ccPnl">+82.8%</span>
+                            <span class="cc-pnl-meta">stock movement</span>
+                        </div>
+
+                        <div class="cc-sparkline" id="ccSparkline">
+                            <div class="cc-sparkline-svg-wrap">
+                                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkGradientWin" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%"   stop-color="rgba(122,223,133,0.35)"/>
+                                            <stop offset="100%" stop-color="rgba(122,223,133,0)"/>
+                                        </linearGradient>
+                                        <linearGradient id="sparkGradientLoss" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%"   stop-color="rgba(255,138,138,0.30)"/>
+                                            <stop offset="100%" stop-color="rgba(255,138,138,0)"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Midline reference -->
+                                    <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
+                                    <!-- Filled area + line -->
+                                    <path class="spark-area" d=""></path>
+                                    <path class="spark-line" d=""></path>
+                                </svg>
+                                <!-- HTML dots (perfect circles regardless of SVG stretch) -->
+                                <div class="spark-dot entry" id="ccSparkDotEntry"></div>
+                                <div class="spark-dot exit"  id="ccSparkDotExit"></div>
+                            </div>
+                            <div class="cc-sparkline-axis">
+                                <span>Entry</span>
+                                <span class="axis-mid"></span>
+                                <span>Exit</span>
+                            </div>
+                        </div>
+
+                        <div class="cc-reason" id="ccReason">Exit: TP2 hit</div>
+                        <div class="cc-closed-at" id="ccClosedAt">Closed · loading…</div>
+                    </article>
+                </div>
+
+                <div class="clarity-auto-indicator">
+                    <span class="cai-dot"></span> Auto-rotating · See more on
+                    <a href="track-record">&nbsp;track record</a>
                 </div>
             </div>
-            <div class="hero-visual">
-                <div class="phone-mockup">
-                    <div class="signal-carousel">
-                        <div class="signal-preview active" data-stock="TSLA">
-                            <div class="signal-header">
-                                <div class="signal-icon tsla"><img src="assets/images/tesla-logo.svg" alt="Tesla Logo"></div>
-                                <div class="signal-title">
-                                    <strong>TSLA Call Signal</strong><br>
-                                    <small style="color: #888;">Momentum Breakout</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$339.96</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$339.39</span></div>
-                                <div class="signal-row"><span>MFI</span><span>63.00</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>TSLA</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="call">Call</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$337.50</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$3.48</span></div>
-                                <div class="signal-row"><span>Volume</span><span>66,367</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview next" data-stock="META">
-                            <div class="signal-header">
-                                <div class="signal-icon meta"><i class="fab fa-meta"></i></div>
-                                <div class="signal-title">
-                                    <strong>META Call Signal</strong><br>
-                                    <small style="color: #888;">Post-Earnings Gap</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$645.28</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$644.01</span></div>
-                                <div class="signal-row"><span>MFI</span><span>68.42</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>META</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="call">Call</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$642.50</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$4.75</span></div>
-                                <div class="signal-row"><span>Volume</span><span>48,293</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="AAPL">
-                            <div class="signal-header">
-                                <div class="signal-icon aapl"><i class="fab fa-apple"></i></div>
-                                <div class="signal-title">
-                                    <strong>AAPL Call Signal</strong><br>
-                                    <small style="color: #888;">VWAP Breakout</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$200.09</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$199.70</span></div>
-                                <div class="signal-row"><span>MFI</span><span>71.18</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>AAPL</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="call">Call</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$197.50</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$2.85</span></div>
-                                <div class="signal-row"><span>Volume</span><span>52,841</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="SPY">
-                            <div class="signal-header">
-                                <div class="signal-icon spy"><i class="fas fa-chart-line"></i></div>
-                                <div class="signal-title">
-                                    <strong>SPY Put Signal</strong><br>
-                                    <small style="color: #888;">Support Breakdown</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$590.90</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$591.20</span></div>
-                                <div class="signal-row"><span>MFI</span><span>28.50</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>SPY</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="put">Put</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$587.00</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$2.95</span></div>
-                                <div class="signal-row"><span>Volume</span><span>72,341</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="NVDA">
-                            <div class="signal-header">
-                                <div class="signal-icon nvda"><i class="fas fa-microchip"></i></div>
-                                <div class="signal-title">
-                                    <strong>NVDA Put Signal</strong><br>
-                                    <small style="color: #888;">VWAP Reject</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$135.30</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$135.80</span></div>
-                                <div class="signal-row"><span>MFI</span><span>32.15</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>NVDA</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="put">Put</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$132.50</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$2.45</span></div>
-                                <div class="signal-row"><span>Volume</span><span>58,912</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="AMZN">
-                            <div class="signal-header">
-                                <div class="signal-icon amzn"><i class="fab fa-amazon"></i></div>
-                                <div class="signal-title">
-                                    <strong>AMZN Put Signal</strong><br>
-                                    <small style="color: #888;">Bearish Reject</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$204.91</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$205.20</span></div>
-                                <div class="signal-row"><span>MFI</span><span>29.80</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>AMZN</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="put">Put</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$202.50</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$2.65</span></div>
-                                <div class="signal-row"><span>Volume</span><span>48,291</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="TSLA-Put">
-                            <div class="signal-header">
-                                <div class="signal-icon tsla"><img src="assets/images/tesla-logo.svg" alt="Tesla Logo"></div>
-                                <div class="signal-title">
-                                    <strong>TSLA Put Signal</strong><br>
-                                    <small style="color: #888;">Support Break</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$339.96</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$340.50</span></div>
-                                <div class="signal-row"><span>MFI</span><span>31.20</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>TSLA</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="put">Put</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$335.00</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$3.85</span></div>
-                                <div class="signal-row"><span>Volume</span><span>54,102</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="META-Put">
-                            <div class="signal-header">
-                                <div class="signal-icon meta"><i class="fab fa-meta"></i></div>
-                                <div class="signal-title">
-                                    <strong>META Put Signal</strong><br>
-                                    <small style="color: #888;">Resistance Reject</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$645.28</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$646.00</span></div>
-                                <div class="signal-row"><span>MFI</span><span>27.40</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>META</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="put">Put</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$640.00</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$4.20</span></div>
-                                <div class="signal-row"><span>Volume</span><span>41,588</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                        <div class="signal-preview hidden" data-stock="AAPL-Put">
-                            <div class="signal-header">
-                                <div class="signal-icon aapl"><i class="fab fa-apple"></i></div>
-                                <div class="signal-title">
-                                    <strong>AAPL Put Signal</strong><br>
-                                    <small style="color: #888;">Overhead Reject</small>
-                                </div>
-                            </div>
-                            <div class="signal-details">
-                                <div class="signal-row"><span>Price</span><span>$200.09</span></div>
-                                <div class="signal-row"><span>VWAP</span><span>$200.45</span></div>
-                                <div class="signal-row"><span>MFI</span><span>30.65</span></div>
-                                <div class="signal-contract-label">Suggested Contract</div>
-                                <div class="signal-row"><span>Ticker</span><span>AAPL</span></div>
-                                <div class="signal-row"><span>C/P</span><span class="put">Put</span></div>
-                                <div class="signal-row"><span>Strike Price</span><span>$197.50</span></div>
-                                <div class="signal-row"><span>Premium</span><span>$2.45</span></div>
-                                <div class="signal-row"><span>Volume</span><span>47,203</span></div>
-                                <div class="signal-row"><span>Exp</span><span>2025-05-23</span></div>
-                                <div class="signal-telegram"><i class="fab fa-telegram"></i> Delivered via Telegram</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="carousel-indicators">
-                        <span class="carousel-dot active" data-index="0"></span>
-                        <span class="carousel-dot" data-index="1"></span>
-                        <span class="carousel-dot" data-index="2"></span>
-                        <span class="carousel-dot" data-index="3"></span>
-                        <span class="carousel-dot" data-index="4"></span>
-                        <span class="carousel-dot" data-index="5"></span>
-                        <span class="carousel-dot" data-index="6"></span>
-                        <span class="carousel-dot" data-index="7"></span>
-                        <span class="carousel-dot" data-index="8"></span>
-                    </div>
-                </div>
+        </div>
+
+        <!-- Scrubber and handle -->
+        <div class="tape-scrubber" aria-hidden="true"></div>
+        <div class="tape-handle" id="tapeHandle" role="slider"
+             aria-label="Drag to compare noisy signal services with Blue Chip Signals"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+             tabindex="0">
+            <span class="grip"></span><span class="grip"></span>
+        </div>
+
+        <!-- CTA -->
+        <div class="tape-cta">
+            <span class="tape-cta-hint">Drag the divider · See the difference</span>
+            <div class="tape-cta-btns">
+                <a href="https://calendly.com/bluechipsignals/30min" class="tape-btn primary">Book a Demo</a>
+                <a href="track-record" class="tape-btn ghost">See Live Track Record</a>
             </div>
         </div>
     </section>
 
-    
+    <!-- ================================================================
+         LIVE CLOSED-SIGNAL TAPE STRIP
+         ================================================================ -->
+    <section class="closed-tape-section">
+        <div class="closed-tape-head">
+            <span class="cts-label">Recent Closed · From Signal History</span>
+            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
+        </div>
+        <div class="closed-tape-wrap">
+            <div class="closed-tape-track" id="closedTapeTrack">
+                <div class="ct-tape-empty">Loading recent closes…</div>
+            </div>
+        </div>
+    </section>
 
-    <!-- Features Section -->
-    <section id="features" class="features panel">
+    <!-- ================================================================
+         THE NUMBERS — editorial scoreboard
+         ================================================================ -->
+    <section class="numbers-section">
+        <div class="numbers-inner">
+            <div class="numbers-eyebrow">
+                <span class="ne-dot"></span>
+                The Numbers · Pulled From Signal History
+            </div>
+
+            <div class="numbers-hero">
+                <div class="nh-value" id="numHero">713</div>
+                <div class="nh-label"><strong>Signals Delivered</strong> · Since November 2025</div>
+            </div>
+
+            <hr class="numbers-rule">
+
+            <div class="numbers-row">
+                <div class="nr-stat">
+                    <div class="nr-value gold" id="numPF">—</div>
+                    <div class="nr-label">Profit Factor</div>
+                </div>
+                <div class="nr-stat">
+                    <div class="nr-value" id="numWlRatio">—</div>
+                    <div class="nr-label">Win / Loss Ratio</div>
+                </div>
+                <div class="nr-stat">
+                    <div class="nr-value" id="numEdge">—</div>
+                    <div class="nr-label">Per-Signal Edge</div>
+                </div>
+                <div class="nr-stat">
+                    <div class="nr-value" id="numBest">—</div>
+                    <div class="nr-label">Best Single Trade</div>
+                </div>
+            </div>
+
+            <div class="numbers-trust">
+                Longest winning streak: <strong id="numStreak" style="color:var(--primary-gold);font-style:normal;">—</strong> in a row.
+                Every number above is computed live from
+                <a href="track-record">our public track record</a>.
+                No screenshots, no edits.
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         FEATURES (preserved marquee)
+         ================================================================ -->
+    <section id="features" class="features">
         <div class="features-container">
             <h2 class="section-title">Why Blue Chip?</h2>
         </div>
         <div class="features-marquee-wrap">
             <div class="features-track">
-                <!-- Set 1 -->
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
                     <h3>VWAP &amp; MFI Analysis</h3>
@@ -1203,7 +1955,7 @@
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-gem"></i></div>
                     <h3>Blue-Chip Focus</h3>
-                    <p>Trade the most liquid and reliable stocks in the market -  perfect for both day trading and swing trading strategies.</p>
+                    <p>Trade the most liquid and reliable stocks in the market. Perfect for both day trading and swing trading strategies.</p>
                 </div>
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
@@ -1213,7 +1965,7 @@
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
                     <h3>Simple &amp; Clear</h3>
-                    <p>No complex analysis needed — we provide exact entry points and contract details for immediate action.</p>
+                    <p>No complex analysis needed. We provide exact entry points and contract details for immediate action.</p>
                 </div>
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-coins"></i></div>
@@ -1234,12 +1986,12 @@
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
                     <h3>No Experience Required</h3>
-                    <p>Signals are formatted for immediate action — no need to interpret charts or run your own analysis.</p>
+                    <p>Signals are formatted for immediate action. No need to interpret charts or run your own analysis.</p>
                 </div>
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
-                    <h3>5 Blue-Chip Stocks & 1 ETF</h3>
-                    <p>Focused coverage of SPY, TSLA, META, NVDA, AAPL, and AMZN — the most liquid names in the market.</p>
+                    <h3>5 Blue-Chip Stocks &amp; 1 ETF</h3>
+                    <p>Focused coverage of SPY, TSLA, META, NVDA, AAPL, and AMZN. The most liquid names in the market.</p>
                 </div>
                 <div class="feature-bubble">
                     <div class="feature-icon"><i class="fas fa-eye"></i></div>
@@ -1251,7 +2003,7 @@
                     <h3>Market-Hours Coverage</h3>
                     <p>Signals are timed to market open volatility windows when the highest-probability setups occur.</p>
                 </div>
-                <!-- Set 2 — duplicate for seamless loop -->
+                <!-- Duplicate set for seamless marquee loop -->
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
                     <h3>VWAP &amp; MFI Analysis</h3>
@@ -1265,7 +2017,7 @@
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-gem"></i></div>
                     <h3>Blue-Chip Focus</h3>
-                    <p>Trade the most liquid and reliable stocks in the market — perfect for both day trading and swing trading strategies.</p>
+                    <p>Trade the most liquid and reliable stocks in the market. Perfect for both day trading and swing trading strategies.</p>
                 </div>
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
@@ -1275,7 +2027,7 @@
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
                     <h3>Simple &amp; Clear</h3>
-                    <p>No complex analysis needed — we provide exact entry points and contract details for immediate action.</p>
+                    <p>No complex analysis needed. We provide exact entry points and contract details for immediate action.</p>
                 </div>
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-coins"></i></div>
@@ -1296,12 +2048,12 @@
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
                     <h3>No Experience Required</h3>
-                    <p>Signals are formatted for immediate action — no need to interpret charts or run your own analysis.</p>
+                    <p>Signals are formatted for immediate action. No need to interpret charts or run your own analysis.</p>
                 </div>
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
-                    <h3>6 Blue-Chip Stocks</h3>
-                    <p>Focused coverage of SPY, TSLA, META, NVDA, AAPL, and AMZN — the most liquid names in the market.</p>
+                    <h3>5 Blue-Chip Stocks &amp; 1 ETF</h3>
+                    <p>Focused coverage of SPY, TSLA, META, NVDA, AAPL, and AMZN. The most liquid names in the market.</p>
                 </div>
                 <div class="feature-bubble" aria-hidden="true">
                     <div class="feature-icon"><i class="fas fa-eye"></i></div>
@@ -1317,12 +2069,11 @@
         </div>
     </section>
 
-
-    
-
-    <!-- Testimonials -->
-    <section id="testimonials" class="testimonials panel">
-        <div class="panel-card" style="background:transparent;border:none;box-shadow:none;">
+    <!-- ================================================================
+         TESTIMONIALS (preserved)
+         ================================================================ -->
+    <section id="testimonials" class="testimonials">
+        <div>
             <h2 class="section-title">What Our Traders Are Saying</h2>
             <div class="testimonials-slider-container">
                 <div class="testimonials-bg-quote">"</div>
@@ -1438,113 +2189,164 @@
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
 
+    <!-- ================================================================
+         Page interaction logic
+         ================================================================ -->
     <script>
-        // Smooth scrolling
+        /* Smooth scrolling for any anchor link */
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (!target) return;
                 e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
+                target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        /* ============================================================
+           SCRUBBER DRAG — sets --split on .tape-hero
+           ============================================================ */
+        (function () {
+            const hero    = document.getElementById('tapeHero');
+            const handle  = document.getElementById('tapeHandle');
+            if (!hero || !handle) return;
+
+            const MIN = 8;   // percent
+            const MAX = 92;
+            const DEFAULT = 50;
+
+            let dragging = false;
+            let demoTimer = null;
+
+            function setSplit(pct) {
+                const clamped = Math.max(MIN, Math.min(MAX, pct));
+                hero.style.setProperty('--split', clamped + '%');
+                handle.setAttribute('aria-valuenow', Math.round(clamped));
+            }
+
+            function pctFromEvent(ev) {
+                const rect = hero.getBoundingClientRect();
+                const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+                return (x / rect.width) * 100;
+            }
+
+            function onDown(ev) {
+                if (window.matchMedia('(max-width: 768px)').matches) return;
+                dragging = true;
+                clearTimeout(demoTimer);
+                handle.style.transition = 'none';
+                document.body.style.cursor = 'grabbing';
+                if (ev.pointerId !== undefined) handle.setPointerCapture(ev.pointerId);
+                ev.preventDefault();
+            }
+
+            function onMove(ev) {
+                if (!dragging) return;
+                setSplit(pctFromEvent(ev));
+            }
+
+            function onUp(ev) {
+                if (!dragging) return;
+                dragging = false;
+                document.body.style.cursor = '';
+                /* spring back toward center */
+                handle.style.transition = '';
+                const current = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
+                /* animate back to center */
+                const startTs = performance.now();
+                const startVal = current;
+                const duration = 520;
+                function tick(now) {
+                    const t = Math.min(1, (now - startTs) / duration);
+                    const eased = 1 - Math.pow(1 - t, 3); /* easeOutCubic */
+                    setSplit(startVal + (DEFAULT - startVal) * eased);
+                    if (t < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            }
+
+            /* Pointer events (covers mouse + touch in modern browsers) */
+            handle.addEventListener('pointerdown', onDown);
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+
+            /* Also let the user click anywhere on the hero to nudge the split */
+            hero.addEventListener('click', function (ev) {
+                if (ev.target.closest('.tape-cta')) return;
+                if (ev.target === handle || ev.target.parentElement === handle) return;
+                if (window.matchMedia('(max-width: 768px)').matches) return;
+                const pct = pctFromEvent(ev);
+                /* gentle slide */
+                const startVal = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
+                const startTs = performance.now();
+                const duration = 380;
+                function tick(now) {
+                    const t = Math.min(1, (now - startTs) / duration);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    setSplit(startVal + (pct - startVal) * eased);
+                    if (t < 1) requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+                /* then spring back */
+                setTimeout(() => {
+                    const s2 = performance.now();
+                    const v2 = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
+                    function tick2(now) {
+                        const t = Math.min(1, (now - s2) / 520);
+                        const eased = 1 - Math.pow(1 - t, 3);
+                        setSplit(v2 + (DEFAULT - v2) * eased);
+                        if (t < 1) requestAnimationFrame(tick2);
+                    }
+                    requestAnimationFrame(tick2);
+                }, duration + 220);
+            });
+
+            /* Keyboard support */
+            handle.addEventListener('keydown', function (ev) {
+                const current = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
+                if (ev.key === 'ArrowLeft')  { setSplit(current - 5); ev.preventDefault(); }
+                if (ev.key === 'ArrowRight') { setSplit(current + 5); ev.preventDefault(); }
+                if (ev.key === 'Home')       { setSplit(MIN); ev.preventDefault(); }
+                if (ev.key === 'End')        { setSplit(MAX); ev.preventDefault(); }
+            });
+
+            /* Brief demo wiggle after load to teach the gesture */
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                !window.matchMedia('(max-width: 768px)').matches) {
+                demoTimer = setTimeout(function () {
+                    const startTs = performance.now();
+                    function tick(now) {
+                        if (dragging) return;
+                        const t = Math.min(1, (now - startTs) / 1700);
+                        /* sine wave: 50 → 35 → 50 */
+                        const split = 50 + Math.sin(t * Math.PI * 2) * (-12);
+                        setSplit(split);
+                        if (t < 1) requestAnimationFrame(tick);
+                        else      setSplit(50);
+                    }
+                    requestAnimationFrame(tick);
+                }, 1400);
+            }
+
+            /* Mobile pane toggle */
+            const toggle = document.getElementById('tapeMobileToggle');
+            if (toggle) {
+                toggle.querySelectorAll('.tmt-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        toggle.querySelectorAll('.tmt-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const target = btn.dataset.target;
+                        document.getElementById('tapePaneChaos').classList.toggle('active', target === 'chaos');
+                        document.getElementById('tapePaneClarity').classList.toggle('active', target === 'clarity');
+                    });
                 });
-            });
-        });
+            }
+        })();
 
-        // Carousel functionality
-        const carousel = document.querySelector('.signal-carousel');
-        const signals = Array.from(document.querySelectorAll('.signal-preview'));
-        const dots = document.querySelectorAll('.carousel-dot');
-
-        // Shuffle Calls and Puts so they're intermixed (Fisher-Yates)
-        for (let i = signals.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [signals[i], signals[j]] = [signals[j], signals[i]];
-        }
-        signals.forEach((el, i) => {
-            el.classList.remove('active', 'next', 'prev', 'hidden');
-            if (i === 0) el.classList.add('active');
-            else if (i === 1) el.classList.add('next');
-            else if (i === signals.length - 1) el.classList.add('prev');
-            else el.classList.add('hidden');
-            carousel.appendChild(el);
-        });
-        let currentIndex = 0;
-
-        function updateCarousel(index) {
-            signals.forEach((signal, i) => {
-                signal.classList.remove('active', 'next', 'prev', 'hidden');
-                
-                if (i === index) {
-                    signal.classList.add('active');
-                } else if (i === (index + 1) % signals.length) {
-                    signal.classList.add('next');
-                } else if (i === (index - 1 + signals.length) % signals.length) {
-                    signal.classList.add('prev');
-                } else {
-                    signal.classList.add('hidden');
-                }
-            });
-
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === index);
-            });
-        }
-
-        // Auto-rotate carousel
-        setInterval(() => {
-            currentIndex = (currentIndex + 1) % signals.length;
-            updateCarousel(currentIndex);
-        }, 3000);
-
-        // Click on dots to navigate
-        dots.forEach((dot, index) => {
-            dot.addEventListener('click', () => {
-                currentIndex = index;
-                updateCarousel(currentIndex);
-            });
-        });
-
-        // Click on cards to rotate
-        signals.forEach((signal, index) => {
-            signal.addEventListener('click', () => {
-                if (signal.classList.contains('next')) {
-                    currentIndex = (currentIndex + 1) % signals.length;
-                } else if (signal.classList.contains('prev')) {
-                    currentIndex = (currentIndex - 1 + signals.length) % signals.length;
-                }
-                updateCarousel(currentIndex);
-            });
-        });
-
-        // Add smooth, slightly delayed scroll-reveal
-        const observerOptions = { threshold: 0.06, rootMargin: '0px 0px -40px 0px' };
-
-        const revealObserver = new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const el = entry.target;
-                    el.style.opacity = '1';
-                    el.style.transform = 'translateY(0)';
-                    // Reveal once, then stop observing to prevent jitter
-                    obs.unobserve(el);
-                }
-            });
-        }, observerOptions);
-
-        function primeReveal(elements, baseDelayMs = 30) {
-            elements.forEach((el, index) => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(12px)';
-                el.style.transition = 'opacity 450ms cubic-bezier(0.22, 1, 0.36, 1), transform 450ms cubic-bezier(0.22, 1, 0.36, 1)';
-                el.style.transitionDelay = `${index * baseDelayMs}ms`;
-                el.style.willChange = 'opacity, transform';
-                revealObserver.observe(el);
-            });
-        }
-
-        // Subtle fade for section titles
-        primeReveal(document.querySelectorAll('.section-title'), 0);
-
-        // Testimonials carousel
+        /* ============================================================
+           TESTIMONIALS CAROUSEL
+           ============================================================ */
         (function() {
             const slides = document.querySelectorAll('.testimonial-slide');
             const dotBtns = document.querySelectorAll('.testimonials-dots .dot');
@@ -1553,7 +2355,6 @@
             const section = document.getElementById('testimonials');
 
             if (!slides.length) return;
-
             let idx = 0;
             let autoTimer = null;
 
@@ -1564,150 +2365,516 @@
                 slides[idx].classList.add('active');
                 dotBtns[idx].classList.add('active');
             }
-
             function startAuto() {
                 if (autoTimer) clearInterval(autoTimer);
                 autoTimer = setInterval(() => showSlide(idx + 1), 7000);
             }
-
             function stopAuto() {
-                if (autoTimer) {
-                    clearInterval(autoTimer);
-                    autoTimer = null;
-                }
+                if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
             }
-
-            function onHoverIn() { stopAuto(); }
-            function onHoverOut() { startAuto(); }
-
             dotBtns.forEach((dot, i) => dot.addEventListener('click', () => { stopAuto(); showSlide(i); }));
             prevBtn.addEventListener('click', () => { stopAuto(); showSlide(idx - 1); });
             nextBtn.addEventListener('click', () => { stopAuto(); showSlide(idx + 1); });
-
             if (section) {
-                section.addEventListener('mouseenter', onHoverIn);
-                section.addEventListener('mouseleave', onHoverOut);
+                section.addEventListener('mouseenter', stopAuto);
+                section.addEventListener('mouseleave', startAuto);
             }
-
             startAuto();
         })();
 
-        // Deck panel observer for section-level animation
-        const panelObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('in-view');
+        /* ============================================================
+           MARKET STATUS (US Eastern, NYSE hours, Mon-Fri 9:30-16:00)
+           ============================================================ */
+        (function () {
+            const el = document.getElementById('marketStatus');
+            if (!el) return;
+
+            function update() {
+                const now = new Date();
+                const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+                const dow = ny.getDay();   /* 0 Sun ... 6 Sat */
+                const minutes = ny.getHours() * 60 + ny.getMinutes();
+                const open  = 9 * 60 + 30;
+                const close = 16 * 60;
+                const isWeekday = dow >= 1 && dow <= 5;
+                const isOpen = isWeekday && minutes >= open && minutes < close;
+
+                if (isOpen) {
+                    const left = close - minutes;
+                    const h = Math.floor(left / 60);
+                    const m = left % 60;
+                    el.innerHTML = '<span class="dot-open">●</span> Markets Open · '
+                        + (h ? h + 'h ' : '') + m + 'm to close';
                 } else {
-                    entry.target.classList.remove('in-view');
+                    el.innerHTML = '<span class="dot-closed">●</span> Markets Closed';
                 }
-            });
-        }, { threshold: 0.35 });
+            }
+            update();
+            setInterval(update, 60000);
+        })();
+    </script>
 
-        document.querySelectorAll('.panel').forEach(p => panelObserver.observe(p));
+    <!-- ================================================================
+         Closed signal data — fetch real Supabase rows
+         ================================================================ -->
+    <script type="module">
+        import { getSupabase } from '/src/lib/supabase-browser.js';
 
-        // Countdown Timer for Limited Offer
-        function startCountdown() {
-            const countdownElement = document.getElementById('countdown-timer');
-            if (!countdownElement) return;
+        /* Curated fallback used if the Supabase fetch returns nothing.
+           price + exit_price are STOCK prices (underlying), not option premiums —
+           P/L is computed as stock movement, direction-aware for puts. */
+        const FALLBACK = [
+            { stock: 'AAPL', contract_type: 'Call', strike: 197.50, expiration: '2025-05-23',
+              price: 198.50, premium: 2.85, exit_price: 207.20, exit_reason: 'TP2 hit',
+              closed_at: null, timestamp: null },
+            { stock: 'TSLA', contract_type: 'Call', strike: 337.50, expiration: '2025-05-16',
+              price: 338.10, premium: 3.48, exit_price: 358.20, exit_reason: 'TP3 Final Target',
+              closed_at: null, timestamp: null },
+            { stock: 'SPY',  contract_type: 'Put',  strike: 587.00, expiration: '2025-05-09',
+              price: 590.90, premium: 2.95, exit_price: 585.40, exit_reason: 'Trailing Stop Hit',
+              closed_at: null, timestamp: null },
+            { stock: 'NVDA', contract_type: 'Put',  strike: 132.50, expiration: '2025-05-23',
+              price: 135.30, premium: 2.45, exit_price: 139.50, exit_reason: 'Initial Stop Hit',
+              closed_at: null, timestamp: null },
+            { stock: 'META', contract_type: 'Call', strike: 642.50, expiration: '2025-05-30',
+              price: 645.28, premium: 4.75, exit_price: 666.40, exit_reason: 'TP2 hit',
+              closed_at: null, timestamp: null },
+            { stock: 'AMZN', contract_type: 'Put',  strike: 202.50, expiration: '2025-05-23',
+              price: 204.91, premium: 2.65, exit_price: 200.30, exit_reason: 'TP1 hit',
+              closed_at: null, timestamp: null }
+        ];
 
-            // Set the target date: 10 days from now
-            const countdownDate = new Date().getTime() + 10 * 24 * 60 * 60 * 1000;
-
-            const daysEl = document.getElementById('days');
-            const hoursEl = document.getElementById('hours');
-            const minutesEl = document.getElementById('minutes');
-            const secondsEl = document.getElementById('seconds');
-
-            const interval = setInterval(() => {
-                const now = new Date().getTime();
-                const distance = countdownDate - now;
-
-                if (distance < 0) {
-                    clearInterval(interval);
-                    countdownElement.innerHTML = "<h4>Offer Expired!</h4>";
-                    return;
-                }
-
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                if(daysEl) daysEl.innerText = days.toString().padStart(2, '0');
-                if(hoursEl) hoursEl.innerText = hours.toString().padStart(2, '0');
-                if(minutesEl) minutesEl.innerText = minutes.toString().padStart(2, '0');
-                if(secondsEl) secondsEl.innerText = seconds.toString().padStart(2, '0');
-            }, 1000);
+        /* ---- Utilities ---- */
+        function fmtMoney(v) {
+            if (v == null || isNaN(v)) return '—';
+            return '$' + Number(v).toFixed(2);
+        }
+        function pnlPct(entry, exit) {
+            if (entry == null || exit == null || entry <= 0) return null;
+            return ((exit - entry) / entry) * 100;
+        }
+        function fmtPnl(p) {
+            if (p == null) return '—';
+            const sign = p >= 0 ? '+' : '';
+            return sign + p.toFixed(1) + '%';
+        }
+        function relTime(iso) {
+            if (!iso) return null;
+            const then = new Date(iso).getTime();
+            if (isNaN(then)) return null;
+            const diff = Math.max(0, Date.now() - then);
+            const s = Math.floor(diff / 1000);
+            if (s < 60)    return s + 's ago';
+            const m = Math.floor(s / 60);
+            if (m < 60)    return m + 'm ago';
+            const h = Math.floor(m / 60);
+            if (h < 24)    return h + 'h ago';
+            const d = Math.floor(h / 24);
+            if (d < 7)     return d + 'd ago';
+            return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         }
 
-        startCountdown(); // Call the function to start the timer
-        
+        /* Pick the most reliable exit STOCK price for a row.
+           These are underlying-asset prices, not option premiums. */
+        function chooseExit(row) {
+            if (row.exit_price != null) return Number(row.exit_price);
+            if (row.tp2_price  != null) return Number(row.tp2_price);
+            if (row.tp1_price  != null) return Number(row.tp1_price);
+            return null;
+        }
+        /* Best available "closed at" timestamp. */
+        function chooseClosedAt(row) {
+            return row.closed_at || row.tp2_at || row.tp1_at || row.timestamp || null;
+        }
+
+        /* Stock-movement P/L. The entry is the underlying stock price at signal
+           time (`price`), the exit is the underlying stock price at trade close
+           (`exit_price`). Sign is flipped for puts so a downward stock move
+           reads as a positive P/L for the position. */
+        function stockPnl(row) {
+            const entry = row.price != null ? Number(row.price) : null;
+            const exit  = chooseExit(row);
+            if (entry == null || exit == null || entry <= 0) return null;
+            const isCall = (row.contract_type || 'Call').toLowerCase() === 'call';
+            return isCall
+                ? ((exit  - entry) / entry) * 100
+                : ((entry - exit ) / entry) * 100;
+        }
+
+        /* ---- Fetch closed signals only (NEVER open).
+               Returns { rows, isLive } so callers know whether to compute
+               stats from this data or treat it as visual-only fallback. ---- */
+        async function fetchClosed() {
+            try {
+                const sb = await getSupabase();
+                const { data, error } = await sb
+                    .from('bcs_signals')
+                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
+                    .eq('status', 'Closed')
+                    .order('closed_at', { ascending: false, nullsFirst: false })
+                    .limit(40);
+                if (error) throw error;
+                if (data && data.length) return { rows: data, isLive: true };
+                return { rows: FALLBACK, isLive: false };
+            } catch (err) {
+                console.warn('[BCS Home] closed signal fetch failed; using fallback', err);
+                return { rows: FALLBACK, isLive: false };
+            }
+        }
+
+        /* Marketing stats RPC — single source of truth for the scoreboard.
+           Returns a jsonb with total_alerts, profit_factor, win_loss_ratio,
+           per_signal_edge, best_win, best_streak, and the rate/count fields.
+           Both this page and the track-record page call the same function so
+           the numbers can't disagree. */
+        async function fetchMarketingStats() {
+            try {
+                const sb = await getSupabase();
+                const { data, error } = await sb.rpc('bcs_signals_marketing_stats');
+                if (error) throw error;
+                return data || null;
+            } catch (err) {
+                console.warn('[BCS Home] marketing stats fetch failed', err);
+                return null;
+            }
+        }
+
+        /* Build the trade-chart line for the clarity card.
+           - Y-axis is centered on the midline; entry sits at center, exit lands
+             at a vertical offset proportional to the P/L magnitude.
+           - Even a tiny ±1% move registers visually because we clamp magnitude
+             to a minimum (otherwise sparklines for small wins/losses look flat).
+           - The line carries realistic price-action chop (multi-frequency
+             sine + deterministic noise), damped near the endpoints so the
+             entry and exit dots sit cleanly on the line. */
+        function renderSparkline(pnl) {
+            const wrap = document.getElementById('ccSparkline');
+            if (!wrap) return;
+            const svg = wrap.querySelector('svg');
+            if (!svg) return;
+            const line     = svg.querySelector('.spark-line');
+            const area     = svg.querySelector('.spark-area');
+            const entryDot = document.getElementById('ccSparkDotEntry');
+            const exitDot  = document.getElementById('ccSparkDotExit');
+            if (!line || !area || !entryDot || !exitDot) return;
+
+            const W     = 200;
+            const H     = 60;
+            const PAD_X = 4;
+            const PAD_Y = 7;
+            const midY  = H / 2;
+            const startX = PAD_X;
+            const endX   = W - PAD_X;
+
+            if (pnl == null) {
+                line.setAttribute('d', '');
+                area.setAttribute('d', '');
+                entryDot.style.left = (startX / W * 100) + '%';
+                entryDot.style.top  = '50%';
+                exitDot.style.left  = (endX / W * 100) + '%';
+                exitDot.style.top   = '50%';
+                return;
+            }
+
+            const isWin = pnl >= 0;
+
+            /* Magnitude scales |P/L| into the vertical range.
+               Floor at 0.55 so even a +2% win reads as a clear trend
+               (otherwise the line looks suspiciously flat). */
+            const magnitude     = Math.min(1, Math.max(0.55, Math.abs(pnl) / 10));
+            const verticalRange = midY - PAD_Y;
+            const endY = isWin
+                ? midY - magnitude * verticalRange
+                : midY + magnitude * verticalRange;
+
+            /* Build the price path. Three layered components:
+                 1. Smooth s-curve trajectory (cosine-based, biased slightly
+                    early so the chart looks like a breakout, not a coast).
+                    Derivative is 0 at both endpoints → no kink at the exit.
+                 2. Early pullback against the trade direction (gaussian bump
+                    around t≈0.18). Mirrors how real trades rarely go straight.
+                 3. Multi-frequency chop with sin(t·π) envelope → noisy in the
+                    middle, settles at endpoints so the dots sit cleanly on
+                    the line without any forced snap. */
+            const N   = 64;
+            const pts = [];
+
+            const pullbackAmp = verticalRange * 0.22;
+            const pullbackDir = isWin ? +1 : -1;   /* opposite of final direction */
+
+            for (let i = 0; i <= N; i++) {
+                const t = i / N;
+                const x = startX + (endX - startX) * t;
+
+                /* s-curve trajectory with a mild early-bias */
+                const sCurve = 0.5 - 0.5 * Math.cos(Math.pow(t, 0.92) * Math.PI);
+                const trend  = midY + (endY - midY) * sCurve;
+
+                /* Initial pullback against the trade (gaussian bump near t≈0.18) */
+                const pullback = pullbackDir * pullbackAmp
+                                * Math.exp(-Math.pow((t - 0.18) / 0.10, 2));
+
+                /* Realistic, deterministic chop */
+                const chopA = Math.sin(t * Math.PI *  5.3 + 0.4) * 1.9;
+                const chopB = Math.sin(t * Math.PI * 11.7 + 1.1) * 1.2;
+                const chopC = Math.sin(t * Math.PI * 21.1 + 0.5) * 0.7;
+                const envelope = Math.sin(t * Math.PI);   /* 0 at both ends */
+                const chop = (chopA + chopB + chopC) * envelope;
+
+                pts.push([x, trend + pullback + chop]);
+            }
+
+            /* Endpoints already land at (startX, midY) and (endX, endY)
+               by construction — envelope and pullback are both 0 there.
+               Anchor exactly to avoid floating-point drift. */
+            pts[0] = [startX, midY];
+            pts[N] = [endX,   endY];
+
+            const linePath = pts
+                .map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(2) + ',' + p[1].toFixed(2))
+                .join(' ');
+            const areaPath = linePath + ' L' + endX + ',' + H + ' L' + startX + ',' + H + ' Z';
+
+            line.setAttribute('d', linePath);
+            area.setAttribute('d', areaPath);
+
+            /* Position HTML dots via % so they stay perfectly circular even
+               with the SVG stretched by preserveAspectRatio="none" */
+            entryDot.style.left = (startX / W * 100) + '%';
+            entryDot.style.top  = (midY   / H * 100) + '%';
+            exitDot.style.left  = (endX   / W * 100) + '%';
+            exitDot.style.top   = (endY   / H * 100) + '%';
+
+            /* Direction-coloured line + glow + exit dot */
+            const color = isWin ? '#7adf85' : '#ff8a8a';
+            const glow  = isWin ? 'rgba(122,223,133,0.45)' : 'rgba(255,138,138,0.45)';
+            line.style.stroke = color;
+            line.style.filter = 'drop-shadow(0 0 4px ' + glow + ')';
+            area.setAttribute('fill', isWin ? 'url(#sparkGradientWin)' : 'url(#sparkGradientLoss)');
+            exitDot.style.background = color;
+            exitDot.style.boxShadow  = '0 0 8px ' + glow;
+        }
+
+        /* ---- Render: clarity-pane rotator ---- */
+        function renderClarityCard(row) {
+            const card = document.getElementById('clarityCard');
+            if (!card) return;
+
+            card.classList.add('fading');
+            setTimeout(() => {
+                const dir   = (row.contract_type || 'Call');
+                const isCall = dir.toLowerCase() === 'call';
+                const entry = row.price != null ? Number(row.price) : null;
+                const exit  = chooseExit(row);
+                const pnl   = stockPnl(row);
+                const closedAt = chooseClosedAt(row);
+                const rel = relTime(closedAt);
+
+                const $ = id => document.getElementById(id);
+                $('ccTicker').textContent = row.stock || '—';
+                const dirEl = $('ccDir');
+                dirEl.textContent = isCall ? 'CALL' : 'PUT';
+                dirEl.classList.toggle('call', isCall);
+                dirEl.classList.toggle('put',  !isCall);
+                $('ccStrike').textContent = row.strike != null ? '$' + Number(row.strike).toFixed(2) : '—';
+                $('ccExpiry').textContent = row.expiration || '—';
+                $('ccEntry').textContent  = fmtMoney(entry);
+                $('ccExit').textContent   = fmtMoney(exit);
+
+                const pnlEl = $('ccPnl');
+                pnlEl.textContent = fmtPnl(pnl);
+                pnlEl.classList.toggle('win',  pnl != null && pnl >= 0);
+                pnlEl.classList.toggle('loss', pnl != null && pnl <  0);
+
+                $('ccReason').textContent = row.exit_reason
+                    ? 'Exit: ' + row.exit_reason
+                    : 'Trade closed.';
+                $('ccClosedAt').textContent = rel
+                    ? 'Closed · ' + rel
+                    : 'Recently closed';
+
+                renderSparkline(pnl);
+
+                card.classList.remove('fading');
+            }, 280);
+        }
+
+        /* ---- Render: bottom live tape strip.
+               renderTapeStrip ONLY swaps DOM + re-measures. The scroll loop
+               (startTapeLoopOnce) starts on first call and then runs forever —
+               position is preserved across 90s refresh cycles so the tape
+               doesn't visibly snap back to the start each time. ---- */
+        function renderTapeStrip(rows) {
+            const track = document.getElementById('closedTapeTrack');
+            if (!track) return;
+            if (!rows.length) {
+                track.innerHTML = '<div class="ct-tape-empty">Loading recent closed signals…</div>';
+                _tapeHalfWidth = 0;
+                return;
+            }
+            const html = rows.map(r => {
+                const pnl = stockPnl(r);
+                const dir = (r.contract_type || 'Call').toLowerCase();
+                const rel = relTime(chooseClosedAt(r));
+                const cls = pnl != null && pnl >= 0 ? 'win' : 'loss';
+                return '<div class="ct-tape-item">'
+                    + '<span class="cti-tkr">' + (r.stock || '—') + '</span>'
+                    + '<span class="cti-dir ' + dir + '">' + dir.toUpperCase() + '</span>'
+                    + '<span class="cti-pnl ' + cls + '">' + fmtPnl(pnl) + '</span>'
+                    + (rel ? '<span class="cti-time">· ' + rel + '</span>' : '')
+                    + '</div>';
+            }).join('');
+            /* duplicate for seamless wrap */
+            track.innerHTML = html + html;
+            measureTapeWidth(track);
+            if (!_tapeLoopStarted) {
+                _tapeLoopStarted = true;
+                startTapeLoopOnce(track);
+            }
+        }
+
+        /* JS-driven scroll loop for the closed-tape strip.
+           - Measures the first set's exact pixel width into _tapeHalfWidth
+           - Translates the track one frame at a time using _tapePos
+           - When we cross -_tapeHalfWidth we add _tapeHalfWidth back, which
+             jumps invisibly because the second set is pixel-identical
+           - The rAF loop runs ONCE for the page lifetime; subsequent re-renders
+             update DOM and re-measure but never restart the loop. */
+        let _tapePos = 0;
+        let _tapeHalfWidth = 0;
+        let _tapePaused = false;
+        let _tapeLoopStarted = false;
+
+        function measureTapeWidth(track) {
+            const items = track.querySelectorAll('.ct-tape-item');
+            if (items.length < 2) { _tapeHalfWidth = 0; return; }
+            const halfCount = items.length / 2;
+            let totalPx = 0;
+            for (let i = 0; i < halfCount; i++) {
+                const item = items[i];
+                const style = window.getComputedStyle(item);
+                totalPx += item.offsetWidth
+                         + parseFloat(style.marginLeft  || 0)
+                         + parseFloat(style.marginRight || 0);
+            }
+            if (!totalPx) return;
+            _tapeHalfWidth = totalPx;
+            /* Normalize position in case the new width is smaller than the
+               accumulated scroll (rare, but possible on resize/content change). */
+            if (_tapePos <= -_tapeHalfWidth) {
+                _tapePos = _tapePos % _tapeHalfWidth;
+            }
+        }
+
+        function startTapeLoopOnce(track) {
+            track.onmouseenter = () => { _tapePaused = true;  };
+            track.onmouseleave = () => { _tapePaused = false; };
+
+            const PX_PER_SEC = 55;
+            let lastT = performance.now();
+
+            function step(now) {
+                const dt = Math.min(0.05, (now - lastT) / 1000); /* clamp tab-switch jumps */
+                lastT = now;
+                if (!_tapePaused && _tapeHalfWidth > 0) {
+                    _tapePos -= PX_PER_SEC * dt;
+                    if (_tapePos <= -_tapeHalfWidth) _tapePos += _tapeHalfWidth;
+                    track.style.transform = 'translate3d(' + _tapePos.toFixed(2) + 'px, 0, 0)';
+                }
+                requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        window.addEventListener('resize', () => {
+            clearTimeout(window.__bcsTapeResize);
+            window.__bcsTapeResize = setTimeout(() => {
+                const track = document.getElementById('closedTapeTrack');
+                if (track) measureTapeWidth(track);
+            }, 200);
+        });
+
+        /* ---- Render: editorial "Numbers" scoreboard.
+               Consumes the RPC blob directly. If the RPC failed (stats === null)
+               or the database has no resolved signals yet, every supporting
+               tile shows '—' so we never publish unbacked numbers. ---- */
+        function renderStats(stats) {
+            const $ = id => document.getElementById(id);
+
+            /* Hero number: total alerts delivered. 713 is the verified floor;
+               once the live count exceeds it, the live value wins. */
+            const KNOWN_FLOOR = 713;
+            const headline = Math.max((stats && stats.total_alerts) || 0, KNOWN_FLOOR);
+            if ($('numHero')) $('numHero').textContent = headline.toLocaleString();
+
+            const get = (key, fmt) =>
+                (stats && stats[key] != null) ? fmt(Number(stats[key])) : '—';
+
+            if ($('numPF'))      $('numPF').textContent      = get('profit_factor',   v => v.toFixed(2));
+            if ($('numWlRatio')) $('numWlRatio').textContent = get('win_loss_ratio',  v => v.toFixed(1) + '×');
+            if ($('numEdge'))    $('numEdge').textContent    = get('per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            if ($('numBest'))    $('numBest').textContent    = get('best_win',        v => '+' + Math.round(v) + '%');
+            if ($('numStreak'))  $('numStreak').textContent  = get('best_streak',     v => String(Math.round(v)));
+        }
+
+        /* ---- Rotator: cycle the clarity card through fetched rows.
+               Dataset can be refreshed in place via refreshClarityRotatorData
+               so newly-closed signals appear without restarting the rotation. ---- */
+        let _rotatorRows = [];
+        let _rotatorIdx = 0;
+        let _rotatorTimer = null;
+        function startClarityRotator(rows) {
+            _rotatorRows = rows.slice();
+            if (!_rotatorRows.length) return;
+            _rotatorIdx = 0;
+            renderClarityCard(_rotatorRows[0]);
+            if (_rotatorTimer) clearInterval(_rotatorTimer);
+            _rotatorTimer = setInterval(() => {
+                if (!_rotatorRows.length) return;
+                _rotatorIdx = (_rotatorIdx + 1) % _rotatorRows.length;
+                renderClarityCard(_rotatorRows[_rotatorIdx]);
+            }, 6000);
+        }
+        function refreshClarityRotatorData(rows) {
+            _rotatorRows = rows.slice();
+            if (_rotatorIdx >= _rotatorRows.length) _rotatorIdx = 0;
+        }
+
+        /* ---- Boot.
+               Renders once on load, then re-fetches every 90s so the page stays
+               dynamic — as new signals close, the stats / tape / rotator update
+               without a hard reload. ---- */
+        async function loadAndRender(firstRun) {
+            const [result, stats] = await Promise.all([
+                fetchClosed(),
+                fetchMarketingStats()
+            ]);
+            const { rows } = result;
+            renderTapeStrip(rows.slice(0, 24));
+            renderStats(stats);
+            if (firstRun) {
+                startClarityRotator(rows.slice(0, 12));
+            } else {
+                /* On subsequent reloads, keep the rotator running but feed it the
+                   freshest closed set without resetting the timer. */
+                refreshClarityRotatorData(rows.slice(0, 12));
+            }
+        }
+        loadAndRender(true);
+        setInterval(() => loadAndRender(false), 90 * 1000);
     </script>
+
+    <!-- Stock-price ticker logic for the top index ticker -->
     <script type="module" src="assets/js/stock-prices.js"></script>
-    <script>
-        // Stripe Button Mobile Optimization
-        function optimizeStripeButtons() {
-            const stripeButtons = document.querySelectorAll('stripe-buy-button');
-            
-            stripeButtons.forEach(button => {
-                // Apply mobile-friendly styles directly
-                if (window.innerWidth <= 768) {
-                    button.style.width = '100%';
-                    button.style.maxWidth = '100%';
-                    button.style.display = 'block';
-                    button.style.margin = '0 auto';
-                    
-                    if (window.innerWidth <= 600) {
-                        button.style.transform = 'scale(0.9)';
-                        button.style.transformOrigin = 'center';
-                    }
-                    
-                    if (window.innerWidth <= 375) {
-                        button.style.transform = 'scale(0.8)';
-                        button.style.transformOrigin = 'center';
-                    }
-                }
-                
-                // Try to access and modify the shadow DOM if possible
-                setTimeout(() => {
-                    try {
-                        const shadowRoot = button.shadowRoot;
-                        if (shadowRoot) {
-                            const innerButton = shadowRoot.querySelector('button');
-                            if (innerButton && window.innerWidth <= 768) {
-                                innerButton.style.width = '100%';
-                                innerButton.style.maxWidth = '100%';
-                                innerButton.style.fontSize = window.innerWidth <= 600 ? '0.85rem' : '0.9rem';
-                                innerButton.style.padding = window.innerWidth <= 600 ? '0.6rem 0.8rem' : '0.8rem 1rem';
-                            }
-                        }
-                    } catch (e) {
-                        // Shadow DOM access might be restricted
-                        console.log('Shadow DOM access restricted for Stripe buttons');
-                    }
-                }, 2000); // Wait for Stripe buttons to fully load
-            });
-        }
 
-        // Run optimization when DOM is loaded
-        document.addEventListener('DOMContentLoaded', optimizeStripeButtons);
-        
-        // Run optimization when window is resized
-        window.addEventListener('resize', optimizeStripeButtons);
-        
-        // Run optimization periodically to catch dynamically loaded Stripe buttons
-        setTimeout(optimizeStripeButtons, 3000);
-        setTimeout(optimizeStripeButtons, 5000);
-    </script>
-
-    <!-- Supabase: redirect if already signed in -->
+    <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
         redirectIfLoggedIn('dashboard.html');
         updateAuthButton('login.html');
     </script>
 
-    <!-- Live Index Ticker Bar -->
+    <!-- Live Index Ticker Bar — Finnhub feed -->
     <script>
     (function () {
         var FINNHUB_KEY = 'd0lumg9r01qpni31glsgd0lumg9r01qpni31glt0';
@@ -1767,13 +2934,12 @@
     })();
     </script>
 
+    <!-- Marquee: compute exact pixel shift so iOS Safari loops the features track correctly -->
     <script>
-    /* ---- Marquee: compute exact pixel shift so iOS Safari loops correctly ---- */
     (function () {
         function setMarqueeShift() {
             var track = document.querySelector('.features-track');
             if (!track) return;
-            /* Measure only the first set (non-aria-hidden cards) */
             var cards = track.querySelectorAll('.feature-bubble:not([aria-hidden])');
             if (!cards.length) return;
             var totalPx = 0;
@@ -1790,7 +2956,6 @@
         } else {
             setMarqueeShift();
         }
-        /* Re-measure on resize in case of font/zoom changes */
         window.addEventListener('resize', setMarqueeShift);
     })();
     </script>
