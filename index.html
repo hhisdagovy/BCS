@@ -745,15 +745,15 @@
 
         /* Trade chart — visual journey from entry → exit */
         .cc-sparkline {
-            margin: 0.9rem 0 0;
+            margin: 1rem 0 0;
             width: 100%;
             position: relative;
             border-top: 1px dashed rgba(201,176,55,0.18);
-            padding-top: 0.55rem;
+            padding-top: 0.7rem;
         }
         .cc-sparkline-svg-wrap {
             width: 100%;
-            height: 64px;
+            height: 92px;
             position: relative;
         }
         .cc-sparkline svg {
@@ -776,22 +776,32 @@
             vector-effect: non-scaling-stroke;
         }
         .cc-sparkline .spark-area {
-            opacity: 0.6;
+            opacity: 0.55;
         }
-        .cc-sparkline .spark-entry,
-        .cc-sparkline .spark-exit {
-            stroke: var(--darker-bg);
-            stroke-width: 1.5;
-            vector-effect: non-scaling-stroke;
+        /* HTML endpoint dots — kept outside SVG so they don't get stretched
+           into ovals by preserveAspectRatio="none". Positioned by JS in % */
+        .cc-sparkline .spark-dot {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 1.5px solid var(--darker-bg);
+            pointer-events: none;
+            box-sizing: border-box;
+            z-index: 2;
         }
-        .cc-sparkline .spark-entry {
-            fill: rgba(255,255,255,0.9);
+        .cc-sparkline .spark-dot.entry {
+            background: rgba(255,255,255,0.92);
+        }
+        .cc-sparkline .spark-dot.exit {
+            /* fill + glow assigned by JS so it can match win/loss colour */
         }
         .cc-sparkline-axis {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 0.35rem;
+            margin-top: 0.45rem;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 0.6rem;
             font-weight: 700;
@@ -1817,12 +1827,13 @@
                                     </defs>
                                     <!-- Midline reference -->
                                     <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
-                                    <!-- Filled area + line + endpoint dots -->
+                                    <!-- Filled area + line -->
                                     <path class="spark-area" d=""></path>
                                     <path class="spark-line" d=""></path>
-                                    <circle class="spark-entry" cx="3"   cy="30" r="3.5"></circle>
-                                    <circle class="spark-exit"  cx="197" cy="30" r="3.5"></circle>
                                 </svg>
+                                <!-- HTML dots (perfect circles regardless of SVG stretch) -->
+                                <div class="spark-dot entry" id="ccSparkDotEntry"></div>
+                                <div class="spark-dot exit"  id="ccSparkDotExit"></div>
                             </div>
                             <div class="cc-sparkline-axis">
                                 <span>Entry</span>
@@ -2543,77 +2554,105 @@
             if (!svg) return;
             const line     = svg.querySelector('.spark-line');
             const area     = svg.querySelector('.spark-area');
-            const entryDot = svg.querySelector('.spark-entry');
-            const exitDot  = svg.querySelector('.spark-exit');
+            const entryDot = document.getElementById('ccSparkDotEntry');
+            const exitDot  = document.getElementById('ccSparkDotExit');
             if (!line || !area || !entryDot || !exitDot) return;
 
-            const W   = 200;
-            const H   = 60;
-            const PAD = 8;
-            const midY = H / 2;
+            const W     = 200;
+            const H     = 60;
+            const PAD_X = 4;
+            const PAD_Y = 7;
+            const midY  = H / 2;
+            const startX = PAD_X;
+            const endX   = W - PAD_X;
 
             if (pnl == null) {
                 line.setAttribute('d', '');
                 area.setAttribute('d', '');
-                entryDot.setAttribute('cy', midY);
-                exitDot.setAttribute('cy',  midY);
+                entryDot.style.left = (startX / W * 100) + '%';
+                entryDot.style.top  = '50%';
+                exitDot.style.left  = (endX / W * 100) + '%';
+                exitDot.style.top   = '50%';
                 return;
             }
 
             const isWin = pnl >= 0;
 
-            /* Visual magnitude: 0% = flat; ±15% maps to the full vertical range.
-               We also floor magnitude at 0.18 so small moves still read as
-               a clear up/down trend. */
-            const magnitude = Math.min(1, Math.max(0.18, Math.abs(pnl) / 15));
-            const verticalRange = midY - PAD;
+            /* Magnitude scales |P/L| into the vertical range.
+               Floor at 0.55 so even a +2% win reads as a clear trend
+               (otherwise the line looks suspiciously flat). */
+            const magnitude     = Math.min(1, Math.max(0.55, Math.abs(pnl) / 10));
+            const verticalRange = midY - PAD_Y;
             const endY = isWin
                 ? midY - magnitude * verticalRange
                 : midY + magnitude * verticalRange;
 
-            /* Generate the line points */
-            const N = 48;
+            /* Build the price path. Three layered components:
+                 1. Smooth s-curve trajectory (cosine-based, biased slightly
+                    early so the chart looks like a breakout, not a coast).
+                    Derivative is 0 at both endpoints → no kink at the exit.
+                 2. Early pullback against the trade direction (gaussian bump
+                    around t≈0.18). Mirrors how real trades rarely go straight.
+                 3. Multi-frequency chop with sin(t·π) envelope → noisy in the
+                    middle, settles at endpoints so the dots sit cleanly on
+                    the line without any forced snap. */
+            const N   = 64;
             const pts = [];
+
+            const pullbackAmp = verticalRange * 0.22;
+            const pullbackDir = isWin ? +1 : -1;   /* opposite of final direction */
+
             for (let i = 0; i <= N; i++) {
                 const t = i / N;
-                /* Base trajectory: gently curved, accelerating toward the exit */
-                const eased = Math.pow(t, 1.3);
-                const base  = midY + (endY - midY) * eased;
-                /* Multi-frequency chop, deterministic */
-                const chopA = Math.sin(t * Math.PI * 5.7) * 2.4;
-                const chopB = Math.sin(t * Math.PI * 11.3 + 0.6) * 1.3;
-                const chopC = Math.sin(t * Math.PI * 23.1) * 0.7;
-                /* Damp near endpoints so dots align cleanly */
-                const damp  = Math.sin(t * Math.PI);
-                const wig   = (chopA + chopB + chopC) * damp * 0.85;
-                pts.push([t * W, base + wig]);
+                const x = startX + (endX - startX) * t;
+
+                /* s-curve trajectory with a mild early-bias */
+                const sCurve = 0.5 - 0.5 * Math.cos(Math.pow(t, 0.92) * Math.PI);
+                const trend  = midY + (endY - midY) * sCurve;
+
+                /* Initial pullback against the trade (gaussian bump near t≈0.18) */
+                const pullback = pullbackDir * pullbackAmp
+                                * Math.exp(-Math.pow((t - 0.18) / 0.10, 2));
+
+                /* Realistic, deterministic chop */
+                const chopA = Math.sin(t * Math.PI *  5.3 + 0.4) * 1.9;
+                const chopB = Math.sin(t * Math.PI * 11.7 + 1.1) * 1.2;
+                const chopC = Math.sin(t * Math.PI * 21.1 + 0.5) * 0.7;
+                const envelope = Math.sin(t * Math.PI);   /* 0 at both ends */
+                const chop = (chopA + chopB + chopC) * envelope;
+
+                pts.push([x, trend + pullback + chop]);
             }
-            /* Force endpoints to sit exactly at entry/exit */
-            pts[0]            = [3,         midY];
-            pts[pts.length-1] = [W - 3,     endY];
+
+            /* Endpoints already land at (startX, midY) and (endX, endY)
+               by construction — envelope and pullback are both 0 there.
+               Anchor exactly to avoid floating-point drift. */
+            pts[0] = [startX, midY];
+            pts[N] = [endX,   endY];
 
             const linePath = pts
                 .map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(2) + ',' + p[1].toFixed(2))
                 .join(' ');
-            const areaPath = linePath + ' L' + (W - 3) + ',' + H + ' L3,' + H + ' Z';
+            const areaPath = linePath + ' L' + endX + ',' + H + ' L' + startX + ',' + H + ' Z';
 
             line.setAttribute('d', linePath);
             area.setAttribute('d', areaPath);
 
-            /* Anchor endpoint dots to the actual line ends */
-            entryDot.setAttribute('cx', pts[0][0]);
-            entryDot.setAttribute('cy', pts[0][1]);
-            exitDot.setAttribute('cx', pts[pts.length-1][0]);
-            exitDot.setAttribute('cy', pts[pts.length-1][1]);
+            /* Position HTML dots via % so they stay perfectly circular even
+               with the SVG stretched by preserveAspectRatio="none" */
+            entryDot.style.left = (startX / W * 100) + '%';
+            entryDot.style.top  = (midY   / H * 100) + '%';
+            exitDot.style.left  = (endX   / W * 100) + '%';
+            exitDot.style.top   = (endY   / H * 100) + '%';
 
-            /* Color the line + fill + exit dot to match the P/L direction */
+            /* Direction-coloured line + glow + exit dot */
             const color = isWin ? '#7adf85' : '#ff8a8a';
             const glow  = isWin ? 'rgba(122,223,133,0.45)' : 'rgba(255,138,138,0.45)';
             line.style.stroke = color;
             line.style.filter = 'drop-shadow(0 0 4px ' + glow + ')';
             area.setAttribute('fill', isWin ? 'url(#sparkGradientWin)' : 'url(#sparkGradientLoss)');
-            exitDot.setAttribute('fill', color);
-            exitDot.style.filter = 'drop-shadow(0 0 5px ' + glow + ')';
+            exitDot.style.background = color;
+            exitDot.style.boxShadow  = '0 0 8px ' + glow;
         }
 
         /* ---- Render: clarity-pane rotator ---- */
