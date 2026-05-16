@@ -1925,7 +1925,7 @@
            WHAT WOULD YOU DO — closed signal audit
         ================================================================ */
         .audit-section {
-            padding: 5.6rem 2rem;
+            padding: 5.5rem 2rem;
             background: var(--darker-bg);
             position: relative;
             overflow: hidden;
@@ -1948,8 +1948,7 @@
         }
         .audit-head {
             text-align: center;
-            max-width: 760px;
-            margin: 0 auto 2.6rem;
+            margin: 0 0 3.5rem;
         }
         .audit-eyebrow {
             display: inline-flex;
@@ -1959,12 +1958,12 @@
             font-weight: 800;
             letter-spacing: 0.22em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.55);
+            color: rgba(255,255,255,0.5);
             padding: 0.42rem 0.95rem;
             border: 1px solid rgba(201,176,55,0.28);
             border-radius: 999px;
             background: rgba(201,176,55,0.04);
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.4rem;
         }
         .audit-eyebrow .audit-dot {
             width: 6px; height: 6px;
@@ -1974,17 +1973,18 @@
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
         .audit-title {
-            font-size: clamp(2rem, 4vw, 2.9rem);
-            font-weight: 850;
+            font-size: clamp(1.9rem, 4vw, 2.8rem);
+            font-weight: 800;
             color: var(--primary-gold);
-            letter-spacing: 0;
-            margin: 0 0 0.9rem;
+            letter-spacing: 0.3px;
+            margin: 0;
         }
         .audit-copy {
-            color: rgba(255,255,255,0.68);
-            font-size: clamp(0.98rem, 1.8vw, 1.1rem);
-            line-height: 1.75;
-            margin: 0;
+            max-width: 620px;
+            margin: 0.9rem auto 0;
+            color: rgba(255,255,255,0.55);
+            font-size: 0.95rem;
+            line-height: 1.7;
         }
         .audit-empty {
             max-width: 720px;
@@ -2009,21 +2009,14 @@
         .audit-card,
         .audit-outcome {
             position: relative;
-            border: 1px solid rgba(201,176,55,0.18);
+            border: 1px solid rgba(201,176,55,0.28);
+            border-top: 3px solid var(--primary-gold);
             background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-            border-radius: 14px;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.03);
+            border-radius: 16px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
             overflow: hidden;
         }
         .audit-card { padding: 1.4rem; }
-        .audit-card::before,
-        .audit-outcome::before {
-            content: '';
-            position: absolute;
-            inset: 0 0 auto;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(201,176,55,0.85), transparent);
-        }
         .audit-case-top {
             display: flex;
             align-items: center;
