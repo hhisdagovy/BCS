@@ -55,6 +55,11 @@
             border: 1px solid rgba(201,176,55,0.3);
         }
 
+        /* Pane stage wrappers — invisible passthrough on desktop,
+           horizontal slider on mobile (see the 768px block). */
+        .tape-stage { position: absolute; inset: 0; }
+        .tape-track { position: absolute; inset: 0; }
+
         /* Both panes are full-bleed; clip-path reveals each half */
         .tape-pane {
             position: absolute;
@@ -1209,263 +1214,500 @@
         .numbers-trust a:hover { border-bottom-style: solid; }
 
         /* ================================================================
-           FEATURES MARQUEE (preserved)
+           ANATOMY OF AN ALERT — interactive exploded diagram
         ================================================================ */
-        .features {
-            padding: 5rem 0 6rem;
+        .anatomy {
+            padding: 5.5rem 2rem;
             background: var(--darker-bg);
             position: relative;
             overflow: hidden;
         }
-        .features::before {
-            content: '';
-            position: absolute; inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .features-container { position: relative; z-index: 1; }
-        .section-title {
-            text-align: center;
-            font-size: 2.6rem;
-            margin-bottom: 3rem;
-            color: var(--primary-gold);
-            letter-spacing: 0.3px;
-            padding: 0 2rem;
-        }
-        .features-marquee-wrap {
-            overflow: hidden;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-            padding: 1rem 0 3rem;
-        }
-        .features-track {
-            display: flex;
-            gap: 0;
-            width: max-content;
-            will-change: transform;
-            animation: marquee-scroll 50s linear infinite;
-        }
-        @keyframes marquee-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(var(--marquee-shift, -50%)); }
-        }
-        @keyframes index-shimmer-sweep {
-            0%   { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-        .feature-bubble {
-            position: relative;
-            flex: 0 0 260px;
-            margin-right: 1.5rem;
-            background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
-            border-radius: 20px;
-            padding: 1.5rem 1.4rem 1.8rem;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            cursor: default;
-            user-select: none;
-            overflow: hidden;
-        }
-        .feature-bubble::before {
+        .anatomy::before {
             content: '';
             position: absolute;
             inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s ease;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
             pointer-events: none;
+            opacity: 0.45;
             z-index: 0;
         }
-        .feature-bubble:hover::before {
-            opacity: 1;
-            animation: index-shimmer-sweep 0.65s ease forwards;
+        .anatomy-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
         }
-        .feature-bubble:nth-child(even) { transform: translateY(28px); }
-        .feature-bubble:hover {
-            transform: translateY(-8px) !important;
-            border-color: rgba(201,176,55,0.5);
-            box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
+        .anatomy-head {
+            text-align: center;
+            margin-bottom: 3.5rem;
         }
-        .feature-bubble::after {
-            content: '';
-            position: absolute; bottom: -8px; left: 50%;
-            transform: translateX(-50%);
-            width: 9px; height: 9px; border-radius: 50%;
-            background: rgba(201,176,55,0.6);
-            box-shadow: 0 0 8px rgba(201,176,55,0.4);
-        }
-        .feature-icon {
-            width: 48px; height: 48px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 1rem;
-            background: linear-gradient(180deg, rgba(201,176,55,0.12), rgba(201,176,55,0.03));
+        .anatomy-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            padding: 0.42rem 0.95rem;
             border: 1px solid rgba(201,176,55,0.28);
-            position: relative;
-            z-index: 1;
+            border-radius: 999px;
+            background: rgba(201,176,55,0.04);
+            margin-bottom: 1.4rem;
         }
-        .feature-icon i { color: var(--primary-gold); font-size: 1.2rem; }
-        .feature-bubble h3 { font-size: 0.95rem; letter-spacing: 0.2px; margin-bottom: 0.45rem; position: relative; z-index: 1; }
-        .feature-bubble p { font-size: 0.82rem; color: rgba(255,255,255,0.58); line-height: 1.6; margin: 0; position: relative; z-index: 1; }
-        .feature-bubble .feature-disclaimer {
-            display: block;
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.28);
-            margin-top: 0.5rem;
-            font-style: italic;
-            line-height: 1.4;
-            position: relative;
-            z-index: 1;
+        .anatomy-eyebrow .ae-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            box-shadow: 0 0 8px rgba(201,176,55,0.7);
+            animation: pulse-dot 2.4s ease-in-out infinite;
+        }
+        .anatomy-title {
+            font-size: clamp(1.9rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: var(--primary-gold);
+            letter-spacing: 0.3px;
+            margin: 0;
+        }
+        .anatomy-lead {
+            max-width: 620px;
+            margin: 0.9rem auto 0;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.55);
         }
 
-        /* ================================================================
-           TESTIMONIALS (preserved)
-        ================================================================ */
-        .testimonials {
-            padding: 6rem 2rem;
+        /* 3-column exploded diagram */
+        .anatomy-diagram {
+            display: grid;
+            grid-template-columns: 1fr minmax(300px, 360px) 1fr;
+            align-items: center;
+            gap: 2rem;
+        }
+        .anatomy-col {
+            display: grid;
+            gap: 1.1rem;
+            align-content: center;
+        }
+
+        /* Callout cards */
+        .callout {
             position: relative;
-            overflow: hidden;
-            cursor: default;
-        }
-        .testimonials-slider-container {
-            position: relative;
-            max-width: 900px;
-            margin: 0 auto;
-            min-height: 280px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            gap: 0.7rem;
+            align-items: flex-start;
+            padding: 0.85rem 1rem;
+            border-radius: 14px;
+            background: linear-gradient(150deg, rgba(201,176,55,0.05) 0%, rgba(10,14,22,0.6) 100%);
+            border: 1px solid rgba(201,176,55,0.14);
+            transition: border-color 0.25s ease, background 0.25s ease,
+                        transform 0.25s ease, box-shadow 0.25s ease;
         }
-        .testimonials-bg-quote {
-            position: absolute;
-            top: -3rem;
-            left: 0;
-            font-size: clamp(12rem, 22vw, 20rem);
-            line-height: 1;
-            color: var(--primary-gold);
-            opacity: 0.09;
-            font-family: Georgia, serif;
-            pointer-events: none;
-            user-select: none;
-            z-index: 0;
-        }
-        .testimonials-track { position: relative; width: 100%; z-index: 1; }
-        .testimonial-slide {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 0 1rem;
-        }
-        .testimonial-slide.active {
-            display: flex;
-            animation: testimonial-float 5s ease-in-out infinite alternate;
-        }
-        @keyframes testimonial-float {
-            from { transform: translateY(0); }
-            to   { transform: translateY(-4px); }
-        }
-        @keyframes testimonial-quote-in {
-            from { opacity: 0; transform: translateY(12px) scale(0.98); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes testimonial-author-in {
-            from { opacity: 0; transform: translateY(12px) scale(0.98); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .testimonial-slide.active .testimonial-text {
-            animation: testimonial-quote-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
-        }
-        .testimonial-slide.active .testimonial-author {
-            animation: testimonial-author-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
-        }
-        .testimonial-text {
-            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
-            font-style: italic;
-            color: var(--light-text);
-            line-height: 1.7;
-            max-width: 820px;
-            margin: 0 auto 2rem;
-        }
-        .testimonial-author {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        .author-name {
-            color: var(--primary-gold);
-            font-weight: 600;
-            font-size: 1.05rem;
-            letter-spacing: 0.04em;
-        }
-        .author-role {
-            color: var(--gray-text);
-            font-size: 0.88rem;
-            letter-spacing: 0.03em;
-        }
-        .testimonials-dots {
-            display: flex;
-            gap: 0.6rem;
-            margin-top: 2.5rem;
-            z-index: 1;
-        }
-        .testimonials-dots .dot {
-            width: 10px; height: 10px;
-            border-radius: 50%;
-            border: 1px solid rgba(201,176,55,0.3);
-            background: rgba(201,176,55,0.05);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            cursor: pointer;
-            padding: 0;
-            transition: background 0.25s, transform 0.25s, box-shadow 0.25s, border-color 0.25s;
-        }
-        .testimonials-dots .dot:hover {
-            background: rgba(201,176,55,0.15);
-            border-color: rgba(201,176,55,0.5);
-        }
-        .testimonials-dots .dot.active {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            border-color: transparent;
-            transform: scale(1.25);
-            box-shadow: 0 0 12px rgba(201,176,55,0.4);
-        }
-        .testimonials-arrows {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1.5rem;
-            z-index: 1;
-        }
-        .testimonials-prev,
-        .testimonials-next {
-            background: rgba(10,14,22,0.6);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(201,176,55,0.35);
-            color: var(--primary-gold);
-            width: 42px; height: 42px;
-            border-radius: 50%;
-            font-size: 1.1rem;
-            cursor: pointer;
+        .callout-icon {
+            flex: 0 0 auto;
+            width: 40px; height: 40px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+            background: linear-gradient(180deg, rgba(201,176,55,0.12), rgba(201,176,55,0.03));
+            border: 1px solid rgba(201,176,55,0.28);
         }
-        .testimonials-prev:hover,
-        .testimonials-next:hover {
-            background: linear-gradient(150deg, rgba(201,176,55,0.15), rgba(201,176,55,0.05));
+        .callout-icon i { color: var(--primary-gold); font-size: 1rem; }
+        .callout-body { flex: 1; min-width: 0; }
+        .callout-body h3 {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--light-text);
+            margin: 0 0 0.25rem;
+        }
+        .callout-body p {
+            font-size: 0.76rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.55);
+            margin: 0;
+        }
+        /* Horizontal connector + pin dot bridging callout -> card */
+        .callout-connector {
+            position: absolute;
+            top: 50%;
+            width: 2rem;
+            height: 1px;
+        }
+        .callout-connector::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            box-shadow: 0 0 6px rgba(201,176,55,0.6);
+            transform: translateY(-50%);
+        }
+        .anatomy-col.left .callout-connector {
+            right: -2rem;
+            background: linear-gradient(to right, rgba(201,176,55,0), rgba(201,176,55,0.55));
+        }
+        .anatomy-col.left .callout-connector::after { right: -3px; }
+        .anatomy-col.right .callout-connector {
+            left: -2rem;
+            background: linear-gradient(to left, rgba(201,176,55,0), rgba(201,176,55,0.55));
+        }
+        .anatomy-col.right .callout-connector::after { left: -3px; }
+
+        /* Highlight states (driven by the hover-link script) */
+        .callout.highlighted {
+            border-color: rgba(201,176,55,0.55);
+            background: linear-gradient(150deg, rgba(201,176,55,0.13) 0%, rgba(10,14,22,0.7) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 0 22px rgba(201,176,55,0.15);
+        }
+        .alert-card [data-part].highlighted {
+            background: rgba(201,176,55,0.1);
+            box-shadow: inset 0 0 0 1px rgba(201,176,55,0.5);
+        }
+
+        /* Mobile tour dots — hidden on desktop, revealed by the 980px block */
+        .anatomy-tour-dots {
+            display: none;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .atd-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(201,176,55,0.45);
+            background: rgba(201,176,55,0.1);
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+        .atd-dot.active {
+            background: var(--primary-gold);
             border-color: var(--primary-gold);
-            box-shadow: 0 4px 16px rgba(201,176,55,0.2);
-            transform: translateY(-1px);
+            transform: scale(1.25);
+        }
+        @keyframes anatomyCalloutIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Center sample alert card */
+        .anatomy-card-wrap {
+            display: flex;
+            justify-content: center;
+        }
+        .anatomy-frame {
+            position: relative;
+            width: 100%;
+        }
+        .anatomy-frame::before,
+        .anatomy-frame::after {
+            content: '';
+            position: absolute;
+            width: 22px; height: 22px;
+            border: 1.5px solid var(--primary-gold);
+            opacity: 0.8;
+            pointer-events: none;
+        }
+        .anatomy-frame::before {
+            top: -10px; left: -10px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .anatomy-frame::after {
+            bottom: -10px; right: -10px;
+            border-left: none;
+            border-top: none;
+        }
+        .alert-card {
+            position: relative;
+            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
+            border: 1px solid rgba(201,176,55,0.28);
+            border-top: 3px solid var(--primary-gold);
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem 1.35rem;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .alert-card.part-glow {
+            border-color: rgba(201,176,55,0.5);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 30px rgba(201,176,55,0.22);
+        }
+        .alert-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(201,176,55,0.95);
+            padding: 0.25rem 0.55rem;
+            border: 1px solid rgba(201,176,55,0.32);
+            border-radius: 999px;
+            background: rgba(201,176,55,0.05);
+            margin-bottom: 0.9rem;
+        }
+        .alert-verified i { color: var(--primary-gold); font-size: 0.8rem; }
+        .ac-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 -0.45rem 0.5rem;
+            padding: 0.35rem 0.45rem;
+            border-radius: 8px;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ac-ticker {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--light-text);
+            letter-spacing: 0.04em;
+        }
+        .ac-dir {
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            letter-spacing: 0.12em;
+        }
+        .ac-dir.call {
+            background: rgba(76,175,80,0.12);
+            border: 1px solid rgba(76,175,80,0.35);
+            color: #7adf85;
+        }
+        .ac-setup {
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.62);
+            margin: 0 -0.45rem 0.7rem;
+            padding: 0.4rem 0.45rem;
+            border-radius: 8px;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ac-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem 0.6rem;
+            margin: 0 -0.45rem 0.8rem;
+        }
+        .ac-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            padding: 0.35rem 0.45rem;
+            border-radius: 6px;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ac-cell .k {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.4);
+        }
+        .ac-cell .v {
+            font-size: 0.84rem;
+            color: rgba(255,255,255,0.92);
+            font-weight: 600;
+        }
+        .ac-cell .v.stop { color: #ff9a9a; }
+        .ac-targets {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin: 0 -0.45rem;
+            padding: 0.4rem 0.45rem;
+            border-radius: 8px;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ac-tp {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(76,175,80,0.1);
+            border: 1px solid rgba(76,175,80,0.28);
+            color: #7adf85;
+        }
+
+        /* Delivery strip below the diagram */
+        .anatomy-delivery {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+        .ad-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+        }
+        .ad-item i { color: var(--primary-gold); }
+        .ad-sep {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: rgba(201,176,55,0.5);
+        }
+
+        /* ================================================================
+           TESTIMONIAL WALL — counter-scrolling member voices
+        ================================================================ */
+        .twall {
+            padding: 5.5rem 0;
+            background: var(--darker-bg);
+            position: relative;
+            overflow: hidden;
+        }
+        .twall::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            pointer-events: none;
+            opacity: 0.4;
+            z-index: 0;
+        }
+        .twall-head {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+        }
+        .twall-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            padding: 0.42rem 0.95rem;
+            border: 1px solid rgba(201,176,55,0.28);
+            border-radius: 999px;
+            background: rgba(201,176,55,0.04);
+            margin-bottom: 1.4rem;
+        }
+        .twall-eyebrow .tw-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            box-shadow: 0 0 8px rgba(201,176,55,0.7);
+            animation: pulse-dot 2.4s ease-in-out infinite;
+        }
+        .twall-title {
+            font-size: clamp(1.9rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: var(--primary-gold);
+            letter-spacing: 0.3px;
+            margin: 0;
+        }
+        .twall-rows {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .twall-row-wrap {
+            overflow: hidden;
+            padding: 1rem 0;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+        }
+        .twall-track {
+            display: flex;
+            width: max-content;
+            will-change: transform;
+            animation: twall-scroll 64s linear infinite;
+        }
+        .twall-track.reverse { animation-direction: reverse; }
+        .twall-track:hover { animation-play-state: paused; }
+        @keyframes twall-scroll {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+        .twall-card {
+            flex: 0 0 clamp(280px, 24vw, 340px);
+            display: flex;
+            flex-direction: column;
+            margin-right: 1.1rem;
+            background: linear-gradient(150deg, rgba(201,176,55,0.07) 0%, rgba(10,14,22,0.9) 55%);
+            border: 1px solid rgba(201,176,55,0.18);
+            border-radius: 14px;
+            padding: 1.25rem 1.3rem;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+        .twall-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(201,176,55,0.4);
+            box-shadow: 0 14px 34px rgba(0,0,0,0.4), 0 0 24px rgba(201,176,55,0.14);
+        }
+        .twall-quote {
+            flex: 1;
+            font-size: 0.86rem;
+            line-height: 1.65;
+            font-style: italic;
+            color: rgba(255,255,255,0.78);
+            margin: 0 0 1.1rem;
+        }
+        .twall-author {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .twall-avatar {
+            flex: 0 0 auto;
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--darker-bg);
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+        }
+        .twall-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            min-width: 0;
+        }
+        .twall-name {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--primary-gold);
+            font-weight: 700;
+            font-size: 0.84rem;
+            letter-spacing: 0.02em;
+        }
+        .twall-name .verified-tick {
+            color: var(--primary-gold);
+            font-size: 0.72rem;
+        }
+        .twall-role {
+            color: var(--gray-text);
+            font-size: 0.74rem;
         }
 
         /* Footer */
@@ -1513,6 +1755,35 @@
             .stats-tile .st-value { font-size: 2rem; }
         }
 
+        /* Anatomy diagram collapses to one column before the side
+           callout columns get too cramped to read. */
+        @media (max-width: 980px) {
+            .anatomy-diagram {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                max-width: 440px;
+                margin: 0 auto;
+            }
+            .anatomy-card-wrap { order: -1; }
+            /* Promote the 6 callouts to grid items sharing one slot — the
+               auto-tour reveals one step at a time instead of stacking all 6. */
+            .anatomy-col { display: contents; }
+            .callout-connector { display: none; }
+            .callout {
+                display: none;
+                min-height: 96px;
+                align-items: center;
+            }
+            .callout.is-current {
+                display: flex;
+                animation: anatomyCalloutIn 0.45s ease;
+            }
+            .anatomy-tour-dots {
+                display: flex;
+                order: 1;
+            }
+        }
+
         @media (max-width: 768px) {
             .tape-hero {
                 min-height: 0;
@@ -1522,16 +1793,30 @@
             }
             .tape-hero-labels { display: none; }
 
-            /* Mobile: stack panes, drop the scrubber, use toggle */
+            /* Mobile: panes slide horizontally inside a clipped stage */
+            .tape-stage {
+                position: relative;
+                inset: auto;
+                width: 100%;
+                overflow: hidden;
+            }
+            .tape-track {
+                position: relative;
+                inset: auto;
+                display: flex;
+                width: 200%;
+                transform: translateX(0);
+                transition: transform 0.7s cubic-bezier(0.66, 0, 0.2, 1);
+            }
+            .tape-track.show-clarity { transform: translateX(-50%); }
             .tape-pane {
                 position: relative;
                 inset: auto;
                 clip-path: none !important;
-                min-height: 360px;
-                width: 100%;
-                display: none;
+                flex: 0 0 50%;
+                width: 50%;
+                min-height: 420px;
             }
-            .tape-pane.active { display: flex; }
             .tape-scrubber, .tape-handle { display: none; }
 
             .tape-mobile-toggle {
@@ -1580,13 +1865,31 @@
                 margin-top: 1rem;
                 padding: 0.5rem 1rem 1rem;
             }
+            /* No dragging on touch — the divider hint doesn't apply. */
+            .tape-cta .tape-cta-hint { display: none; }
             .tape-cta .tape-cta-btns { flex-wrap: wrap; justify-content: center; }
             .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
 
-            .section-title { font-size: 1.5rem; margin-bottom: 1.5rem; }
-            .features-track { animation-duration: 100s; }
-            .features { padding: 3rem 0 4rem; }
+            .anatomy { padding: 3.2rem 1rem 3.8rem; }
+            .anatomy-title,
+            .twall-title { font-size: 1.6rem; }
+            .anatomy-delivery { flex-direction: column; gap: 0.55rem; }
+            .ad-sep { display: none; }
+            .twall { padding: 3.5rem 0; }
+            .twall-card { flex-basis: 78vw; }
+            .twall-rows { gap: 0.4rem; }
             .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
+        }
+
+        /* The 4-stat scoreboard can't hold four columns on a phone —
+           drop it to a 2x2 grid so nothing overflows off-screen. */
+        @media (max-width: 640px) {
+            .numbers-row {
+                grid-template-columns: 1fr 1fr;
+                row-gap: 2.25rem;
+            }
+            .nr-stat { padding: 0 0.75rem; }
+            .nr-stat:nth-child(3)::before { display: none; }
         }
 
         @media (max-width: 480px) {
@@ -1603,10 +1906,23 @@
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
-            .features-track,
+            .twall-track,
             .index-ticker-wrap .ticker-track {
                 animation: none !important;
             }
+            .twall-row-wrap {
+                -webkit-mask-image: none;
+                mask-image: none;
+                overflow: visible;
+            }
+            .twall-track {
+                flex-wrap: wrap;
+                width: 100%;
+                justify-content: center;
+            }
+            .twall-card.is-dupe { display: none; }
+            .tape-track { transition: none !important; }
+            .callout.is-current { animation: none !important; }
         }
     </style>
 </head>
@@ -1635,9 +1951,13 @@
 
         <!-- Mobile toggle (hidden on desktop) -->
         <div class="tape-mobile-toggle" id="tapeMobileToggle">
-            <button class="tmt-btn" data-target="chaos">Out There</button>
-            <button class="tmt-btn active" data-target="clarity">In Here</button>
+            <button class="tmt-btn active" data-target="chaos">Out There</button>
+            <button class="tmt-btn" data-target="clarity">In Here</button>
         </div>
+
+        <!-- Pane stage — clip-path split on desktop, sliding track on mobile -->
+        <div class="tape-stage" id="tapeStage">
+        <div class="tape-track" id="tapeTrack">
 
         <!-- CHAOS PANE -->
         <div class="tape-pane chaos" id="tapePaneChaos">
@@ -1780,7 +2100,7 @@
         </div>
 
         <!-- CLARITY PANE -->
-        <div class="tape-pane clarity active" id="tapePaneClarity">
+        <div class="tape-pane clarity" id="tapePaneClarity">
             <div class="clarity-stage">
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
@@ -1853,6 +2173,8 @@
                 </div>
             </div>
         </div>
+        </div><!-- /.tape-track -->
+        </div><!-- /.tape-stage -->
 
         <!-- Scrubber and handle -->
         <div class="tape-scrubber" aria-hidden="true"></div>
@@ -1934,253 +2256,134 @@
     </section>
 
     <!-- ================================================================
-         FEATURES (preserved marquee)
+         ANATOMY OF AN ALERT — interactive exploded diagram
          ================================================================ -->
-    <section id="features" class="features">
-        <div class="features-container">
-            <h2 class="section-title">Why Blue Chip?</h2>
-        </div>
-        <div class="features-marquee-wrap">
-            <div class="features-track">
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
-                    <h3>VWAP &amp; MFI Analysis</h3>
-                    <p>Our signals use Volume Weighted Average Price and Money Flow Index to identify optimal entry points with high probability of success.</p>
+    <section id="features" class="anatomy">
+        <div class="anatomy-inner">
+            <div class="anatomy-head">
+                <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
+                <h2 class="anatomy-title">Anatomy of an Alert</h2>
+                <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead &mdash; every part spelled out, nothing left to guess.</p>
+            </div>
+
+            <div class="anatomy-diagram">
+                <!-- LEFT callouts -->
+                <div class="anatomy-col left">
+                    <div class="callout is-current" data-target="part-ticker">
+                        <div class="callout-icon"><i class="fas fa-gem"></i></div>
+                        <div class="callout-body">
+                            <h3>Blue-chip names only</h3>
+                            <p>SPY, TSLA, META, NVDA, AAPL, AMZN &mdash; the most liquid names on the market, nothing thinly traded.</p>
+                        </div>
+                        <span class="callout-connector"></span>
+                    </div>
+                    <div class="callout" data-target="part-setup">
+                        <div class="callout-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="callout-body">
+                            <h3>Algo-based entry</h3>
+                            <p>Each entry is pinpointed by our algorithm &mdash; a tested, multi-factor model, not a gut-feel call.</p>
+                        </div>
+                        <span class="callout-connector"></span>
+                    </div>
+                    <div class="callout" data-target="part-stop">
+                        <div class="callout-icon"><i class="fas fa-shield-halved"></i></div>
+                        <div class="callout-body">
+                            <h3>Built-in risk management</h3>
+                            <p>A defined stop on every alert. You know your max downside before you ever enter.</p>
+                        </div>
+                        <span class="callout-connector"></span>
+                    </div>
                 </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                    <h3>2-4 Daily Alerts</h3>
-                    <p>Get the perfect balance of quality and quantity with multiple trading opportunities throughout each trading day.</p>
+
+                <!-- CENTER: sample alert card -->
+                <div class="anatomy-card-wrap">
+                    <div class="anatomy-frame">
+                        <article class="alert-card">
+                            <span class="alert-verified"><i class="fas fa-shield-halved"></i> Sample Alert Format</span>
+                            <div class="ac-head" data-part="part-ticker">
+                                <span class="ac-ticker">NVDA</span>
+                                <span class="ac-dir call">CALL</span>
+                            </div>
+                            <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold &mdash; momentum confirmation, not a guess.</p>
+                            <div class="ac-grid">
+                                <div class="ac-cell" data-part="part-setup">
+                                    <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
+                                </div>
+                                <div class="ac-cell" data-part="part-contract">
+                                    <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
+                                </div>
+                                <div class="ac-cell" data-part="part-stop">
+                                    <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
+                                </div>
+                                <div class="ac-cell" data-part="part-targets">
+                                    <span class="k">Targets</span><span class="v">3 scaled</span>
+                                </div>
+                            </div>
+                            <div class="ac-targets" data-part="part-targets">
+                                <span class="ac-tp">TP1 $131.20</span>
+                                <span class="ac-tp">TP2 $133.00</span>
+                                <span class="ac-tp">TP3 $135.50</span>
+                            </div>
+                        </article>
+                    </div>
                 </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-gem"></i></div>
-                    <h3>Blue-Chip Focus</h3>
-                    <p>Trade the most liquid and reliable stocks in the market. Perfect for both day trading and swing trading strategies.</p>
+
+                <!-- RIGHT callouts -->
+                <div class="anatomy-col right">
+                    <div class="callout" data-target="part-card">
+                        <div class="callout-icon"><i class="fas fa-eye"></i></div>
+                        <div class="callout-body">
+                            <h3>Simple, clear, transparent</h3>
+                            <p>No charts to read, no black box. If you can read this card, you can take the trade.</p>
+                        </div>
+                        <span class="callout-connector"></span>
+                    </div>
+                    <div class="callout" data-target="part-contract">
+                        <div class="callout-icon"><i class="fas fa-file-contract"></i></div>
+                        <div class="callout-body">
+                            <h3>The exact contract</h3>
+                            <p>Strike and expiry spelled out. Works for any account size that can afford a single contract.</p>
+                        </div>
+                        <span class="callout-connector"></span>
+                    </div>
+                    <div class="callout" data-target="part-targets">
+                        <div class="callout-icon"><i class="fas fa-bullseye"></i></div>
+                        <div class="callout-body">
+                            <h3>Scaled take-profit</h3>
+                            <p>Three targets &mdash; TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
+                        </div>
+                        <span class="callout-connector"></span>
+                    </div>
                 </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
-                    <h3>Telegram Delivery</h3>
-                    <p>Instant alerts delivered directly to your phone via dedicated Telegram channels for each stock.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
-                    <h3>Simple &amp; Clear</h3>
-                    <p>No complex analysis needed. We provide exact entry points and contract details for immediate action.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-coins"></i></div>
-                    <h3>Any Account Size</h3>
-                    <p>Whether you're starting small or trading large, our signals work for any account size that can afford the contract.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
-                    <h3>Built-In Risk Management</h3>
-                    <p>Every signal includes a clear stop-loss level so you always know your max downside before entering.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-history"></i></div>
-                    <h3>Proven Track Record</h3>
-                    <p>Consistent, documented performance across multiple market conditions since launch.</p>
-                    <span class="feature-disclaimer">Past performance does not indicate future results.</span>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
-                    <h3>No Experience Required</h3>
-                    <p>Signals are formatted for immediate action. No need to interpret charts or run your own analysis.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
-                    <h3>5 Blue-Chip Stocks &amp; 1 ETF</h3>
-                    <p>Focused coverage of SPY, TSLA, META, NVDA, AAPL, and AMZN. The most liquid names in the market.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-eye"></i></div>
-                    <h3>100% Transparent</h3>
-                    <p>Every alert shows the exact entry, target, and stop. No black box. No guessing.</p>
-                </div>
-                <div class="feature-bubble">
-                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
-                    <h3>Market-Hours Coverage</h3>
-                    <p>Signals are timed to market open volatility windows when the highest-probability setups occur.</p>
-                </div>
-                <!-- Duplicate set for seamless marquee loop -->
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
-                    <h3>VWAP &amp; MFI Analysis</h3>
-                    <p>Our signals use Volume Weighted Average Price and Money Flow Index to identify optimal entry points with high probability of success.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                    <h3>2-4 Daily Alerts</h3>
-                    <p>Get the perfect balance of quality and quantity with multiple trading opportunities throughout each trading day.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-gem"></i></div>
-                    <h3>Blue-Chip Focus</h3>
-                    <p>Trade the most liquid and reliable stocks in the market. Perfect for both day trading and swing trading strategies.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
-                    <h3>Telegram Delivery</h3>
-                    <p>Instant alerts delivered directly to your phone via dedicated Telegram channels for each stock.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
-                    <h3>Simple &amp; Clear</h3>
-                    <p>No complex analysis needed. We provide exact entry points and contract details for immediate action.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-coins"></i></div>
-                    <h3>Any Account Size</h3>
-                    <p>Whether you're starting small or trading large, our signals work for any account size that can afford the contract.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
-                    <h3>Built-In Risk Management</h3>
-                    <p>Every signal includes a clear stop-loss level so you always know your max downside before entering.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-history"></i></div>
-                    <h3>Proven Track Record</h3>
-                    <p>Consistent, documented performance across multiple market conditions since launch.</p>
-                    <span class="feature-disclaimer">Past performance does not indicate future results.</span>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
-                    <h3>No Experience Required</h3>
-                    <p>Signals are formatted for immediate action. No need to interpret charts or run your own analysis.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
-                    <h3>5 Blue-Chip Stocks &amp; 1 ETF</h3>
-                    <p>Focused coverage of SPY, TSLA, META, NVDA, AAPL, and AMZN. The most liquid names in the market.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-eye"></i></div>
-                    <h3>100% Transparent</h3>
-                    <p>Every alert shows the exact entry, target, and stop. No black box. No guessing.</p>
-                </div>
-                <div class="feature-bubble" aria-hidden="true">
-                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
-                    <h3>Market-Hours Coverage</h3>
-                    <p>Signals are timed to market open volatility windows when the highest-probability setups occur.</p>
-                </div>
+
+                <!-- Mobile tour progress dots (hidden on desktop) -->
+                <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
+            </div>
+
+            <div class="anatomy-delivery">
+                <span class="ad-item"><i class="fab fa-telegram"></i> Delivered to Telegram</span>
+                <span class="ad-sep"></span>
+                <span class="ad-item"><i class="fas fa-bolt"></i> 2&ndash;4 setups per day</span>
+                <span class="ad-sep"></span>
+                <span class="ad-item"><i class="fas fa-list-check"></i> Every call logged to the public track record</span>
             </div>
         </div>
     </section>
 
     <!-- ================================================================
-         TESTIMONIALS (preserved)
+         TESTIMONIAL WALL — counter-scrolling member voices
          ================================================================ -->
-    <section id="testimonials" class="testimonials">
-        <div>
-            <h2 class="section-title">What Our Traders Are Saying</h2>
-            <div class="testimonials-slider-container">
-                <div class="testimonials-bg-quote">"</div>
-                <div class="testimonials-track">
-                    <div class="testimonial-slide active">
-                        <p class="testimonial-text">Caught a TSLA call at $337.50 that hit 80% profit in two days. The timing on these momentum signals is honestly impressive. Not every trade wins but the winners definitely make up for it.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Marcus T.</span>
-                            <span class="author-role">Day Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">I work a 9-5 so I can't watch charts all day. Getting these signals straight to Telegram during market hours is perfect for me. Just get alerts, check the setup, and execute if it makes sense.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Sarah Chen</span>
-                            <span class="author-role">Part-time Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Been trading SPY options for 3 years. The momentum-based approach here actually aligns with what I was doing manually. Now I just get the alerts when conditions line up instead of staring at charts.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">David K.</span>
-                            <span class="author-role">Options Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Really solid momentum signals. Only downside is sometimes you get 2-3 signals at once and have to pick which ones to take. But that's better than having no setups at all I guess!</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Tyler R.</span>
-                            <span class="author-role">Swing Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">The META and NVDA signals have been money for me. I like that it focuses on just buy signals when momentum is strong. Keeps things simple and I manage my own exits based on my risk tolerance.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Jennifer M.</span>
-                            <span class="author-role">Tech Stock Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Joined three weeks ago and already up 12% on my options account. The strike prices and expiration suggestions are realistic, not some crazy lottery ticket plays. Actually tradeable setups.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Alex P.</span>
-                            <span class="author-role">New Subscriber</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Love that I don't have to join Discord or watch videos. Just clean signal notifications with price, entry zone and the contract details. In and out, exactly what I needed.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Robert G.</span>
-                            <span class="author-role">Busy Professional</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Lost money on other signal services before. This one actually explains the setup, like why the level matters and where to enter. I can verify it myself before entering. Game changer for me.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Mike D.</span>
-                            <span class="author-role">Retail Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">The journal feature is underrated. I log my trades there and it keeps me honest about my actual P&amp;L. Combined with the signals it's a solid setup for someone learning to trade consistently.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Priya S.</span>
-                            <span class="author-role">Building Discipline</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">AMZN has been great lately. I only trade 2-3 tickers so the focused approach works. Don't need 50 ideas a day.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Kevin L.</span>
-                            <span class="author-role">Swing Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Been using it for two months. I don't take every signal, maybe 40%, but the ones I do take have been profitable overall. Quality over quantity.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Chris H.</span>
-                            <span class="author-role">Selective Trader</span>
-                        </div>
-                    </div>
-                    <div class="testimonial-slide">
-                        <p class="testimonial-text">Finally something that isn't a pump-and-dump or "join my discord for 10 alerts a day." Just legit momentum plays on names I actually want to trade. Refreshing.</p>
-                        <div class="testimonial-author">
-                            <span class="author-name">Jordan W.</span>
-                            <span class="author-role">Frustrated Former Subscriber</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="testimonials-dots">
-                    <button class="dot active" data-index="0" aria-label="Testimonial 1"></button>
-                    <button class="dot" data-index="1" aria-label="Testimonial 2"></button>
-                    <button class="dot" data-index="2" aria-label="Testimonial 3"></button>
-                    <button class="dot" data-index="3" aria-label="Testimonial 4"></button>
-                    <button class="dot" data-index="4" aria-label="Testimonial 5"></button>
-                    <button class="dot" data-index="5" aria-label="Testimonial 6"></button>
-                    <button class="dot" data-index="6" aria-label="Testimonial 7"></button>
-                    <button class="dot" data-index="7" aria-label="Testimonial 8"></button>
-                    <button class="dot" data-index="8" aria-label="Testimonial 9"></button>
-                    <button class="dot" data-index="9" aria-label="Testimonial 10"></button>
-                    <button class="dot" data-index="10" aria-label="Testimonial 11"></button>
-                    <button class="dot" data-index="11" aria-label="Testimonial 12"></button>
-                </div>
-                <div class="testimonials-arrows">
-                    <button class="testimonials-prev" aria-label="Previous testimonial">&#8592;</button>
-                    <button class="testimonials-next" aria-label="Next testimonial">&#8594;</button>
-                </div>
+    <section id="testimonials" class="twall">
+        <div class="twall-head">
+            <span class="twall-eyebrow"><span class="tw-dot"></span>Member Voices</span>
+            <h2 class="twall-title">What Our Traders Are Saying</h2>
+        </div>
+        <div class="twall-rows">
+            <div class="twall-row-wrap">
+                <div class="twall-track" id="twallTrackTop"></div>
+            </div>
+            <div class="twall-row-wrap">
+                <div class="twall-track reverse" id="twallTrackBottom"></div>
             </div>
         </div>
     </section>
@@ -2249,20 +2452,8 @@
                 if (!dragging) return;
                 dragging = false;
                 document.body.style.cursor = '';
-                /* spring back toward center */
                 handle.style.transition = '';
-                const current = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
-                /* animate back to center */
-                const startTs = performance.now();
-                const startVal = current;
-                const duration = 520;
-                function tick(now) {
-                    const t = Math.min(1, (now - startTs) / duration);
-                    const eased = 1 - Math.pow(1 - t, 3); /* easeOutCubic */
-                    setSplit(startVal + (DEFAULT - startVal) * eased);
-                    if (t < 1) requestAnimationFrame(tick);
-                }
-                requestAnimationFrame(tick);
+                /* The divider stays exactly where the user released it. */
             }
 
             /* Pointer events (covers mouse + touch in modern browsers) */
@@ -2271,13 +2462,12 @@
             window.addEventListener('pointerup', onUp);
             window.addEventListener('pointercancel', onUp);
 
-            /* Also let the user click anywhere on the hero to nudge the split */
+            /* Click anywhere on the hero to glide the split there — and keep it. */
             hero.addEventListener('click', function (ev) {
                 if (ev.target.closest('.tape-cta')) return;
                 if (ev.target === handle || ev.target.parentElement === handle) return;
                 if (window.matchMedia('(max-width: 768px)').matches) return;
                 const pct = pctFromEvent(ev);
-                /* gentle slide */
                 const startVal = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
                 const startTs = performance.now();
                 const duration = 380;
@@ -2288,18 +2478,6 @@
                     if (t < 1) requestAnimationFrame(tick);
                 }
                 requestAnimationFrame(tick);
-                /* then spring back */
-                setTimeout(() => {
-                    const s2 = performance.now();
-                    const v2 = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
-                    function tick2(now) {
-                        const t = Math.min(1, (now - s2) / 520);
-                        const eased = 1 - Math.pow(1 - t, 3);
-                        setSplit(v2 + (DEFAULT - v2) * eased);
-                        if (t < 1) requestAnimationFrame(tick2);
-                    }
-                    requestAnimationFrame(tick2);
-                }, duration + 220);
             });
 
             /* Keyboard support */
@@ -2329,57 +2507,181 @@
                 }, 1400);
             }
 
-            /* Mobile pane toggle */
+            /* Mobile pane slider — opens on "Out There", glides to "In Here" */
             const toggle = document.getElementById('tapeMobileToggle');
+            const track  = document.getElementById('tapeTrack');
+            let introTimer = null;
+
+            function showMobilePane(target) {
+                if (track) track.classList.toggle('show-clarity', target === 'clarity');
+                if (toggle) {
+                    toggle.querySelectorAll('.tmt-btn').forEach(function (b) {
+                        b.classList.toggle('active', b.dataset.target === target);
+                    });
+                }
+            }
+
             if (toggle) {
-                toggle.querySelectorAll('.tmt-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        toggle.querySelectorAll('.tmt-btn').forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-                        const target = btn.dataset.target;
-                        document.getElementById('tapePaneChaos').classList.toggle('active', target === 'chaos');
-                        document.getElementById('tapePaneClarity').classList.toggle('active', target === 'clarity');
+                toggle.querySelectorAll('.tmt-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+                        showMobilePane(btn.dataset.target);
                     });
                 });
+            }
+
+            /* Intro on mobile: hold on the chaos side, then glide to clarity. */
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    showMobilePane('clarity');
+                } else {
+                    showMobilePane('chaos');
+                    introTimer = setTimeout(function () {
+                        showMobilePane('clarity');
+                        introTimer = null;
+                    }, 1900);
+                }
             }
         })();
 
         /* ============================================================
-           TESTIMONIALS CAROUSEL
+           TESTIMONIAL WALL — two counter-scrolling rows
            ============================================================ */
-        (function() {
-            const slides = document.querySelectorAll('.testimonial-slide');
-            const dotBtns = document.querySelectorAll('.testimonials-dots .dot');
-            const prevBtn = document.querySelector('.testimonials-prev');
-            const nextBtn = document.querySelector('.testimonials-next');
-            const section = document.getElementById('testimonials');
+        (function () {
+            const TESTIMONIALS = [
+                { text: "Caught a TSLA call at $337.50 that hit 80% profit in two days. The timing on these momentum signals is honestly impressive. Not every trade wins but the winners definitely make up for it.", name: "Marcus T.", role: "Day Trader" },
+                { text: "I work a 9-5 so I can't watch charts all day. Getting these signals straight to Telegram during market hours is perfect for me. Just get alerts, check the setup, and execute if it makes sense.", name: "Sarah Chen", role: "Part-time Trader" },
+                { text: "Been trading SPY options for 3 years. The momentum-based approach here actually aligns with what I was doing manually. Now I just get the alerts when conditions line up instead of staring at charts.", name: "David K.", role: "Options Trader" },
+                { text: "Really solid momentum signals. Only downside is sometimes you get 2-3 signals at once and have to pick which ones to take. But that's better than having no setups at all I guess!", name: "Tyler R.", role: "Swing Trader" },
+                { text: "The META and NVDA signals have been money for me. I like that it focuses on just buy signals when momentum is strong. Keeps things simple and I manage my own exits based on my risk tolerance.", name: "Jennifer M.", role: "Tech Stock Trader" },
+                { text: "Joined three weeks ago and already up 12% on my options account. The strike prices and expiration suggestions are realistic, not some crazy lottery ticket plays. Actually tradeable setups.", name: "Alex P.", role: "New Subscriber" },
+                { text: "Love that I don't have to join Discord or watch videos. Just clean signal notifications with price, entry zone and the contract details. In and out, exactly what I needed.", name: "Robert G.", role: "Busy Professional" },
+                { text: "Lost money on other signal services before. This one actually explains the setup, like why the level matters and where to enter. I can verify it myself before entering. Game changer for me.", name: "Mike D.", role: "Retail Trader" },
+                { text: "The journal feature is underrated. I log my trades there and it keeps me honest about my actual P&amp;L. Combined with the signals it's a solid setup for someone learning to trade consistently.", name: "Priya S.", role: "Building Discipline" },
+                { text: "AMZN has been great lately. I only trade 2-3 tickers so the focused approach works. Don't need 50 ideas a day.", name: "Kevin L.", role: "Swing Trader" },
+                { text: "Been using it for two months. I don't take every signal, maybe 40%, but the ones I do take have been profitable overall. Quality over quantity.", name: "Chris H.", role: "Selective Trader" },
+                { text: "Finally something that isn't a pump-and-dump or \"join my discord for 10 alerts a day.\" Just legit momentum plays on names I actually want to trade. Refreshing.", name: "Jordan W.", role: "Frustrated Former Subscriber" }
+            ];
+            const topTrack = document.getElementById('twallTrackTop');
+            const botTrack = document.getElementById('twallTrackBottom');
+            if (!topTrack || !botTrack) return;
 
-            if (!slides.length) return;
-            let idx = 0;
-            let autoTimer = null;
+            function initials(name) {
+                return name.trim().split(/\s+/).map(function (w) { return w.charAt(0); })
+                    .join('').slice(0, 2).toUpperCase();
+            }
+            function cardHTML(t, dupe) {
+                return '<article class="twall-card' + (dupe ? ' is-dupe" aria-hidden="true"' : '"') + '>' +
+                    '<p class="twall-quote">' + t.text + '</p>' +
+                    '<div class="twall-author">' +
+                        '<span class="twall-avatar">' + initials(t.name) + '</span>' +
+                        '<span class="twall-meta">' +
+                            '<span class="twall-name">' + t.name +
+                                ' <i class="fas fa-circle-check verified-tick"></i></span>' +
+                            '<span class="twall-role">' + t.role + '</span>' +
+                        '</span>' +
+                    '</div></article>';
+            }
+            function fill(track, arr) {
+                var real = arr.map(function (t) { return cardHTML(t, false); }).join('');
+                var dupe = arr.map(function (t) { return cardHTML(t, true);  }).join('');
+                track.innerHTML = real + dupe;
+            }
+            fill(topTrack, TESTIMONIALS.slice(0, 6));
+            fill(botTrack, TESTIMONIALS.slice(6));
+        })();
 
-            function showSlide(n) {
-                slides[idx].classList.remove('active');
-                dotBtns[idx].classList.remove('active');
-                idx = (n + slides.length) % slides.length;
-                slides[idx].classList.add('active');
-                dotBtns[idx].classList.add('active');
+        /* ============================================================
+           ANATOMY OF AN ALERT
+           Desktop: hover a callout (or card part) to spotlight its pair.
+           Mobile:  the hover becomes an auto-advancing tour — one callout
+                    at a time, each spotlighting the matching card part.
+           ============================================================ */
+        (function () {
+            const diagram = document.querySelector('.anatomy-diagram');
+            if (!diagram) return;
+            const card = diagram.querySelector('.alert-card');
+            const callouts = Array.prototype.slice.call(
+                diagram.querySelectorAll('.callout[data-target]'));
+
+            function setHi(targetId, on) {
+                diagram.querySelectorAll('[data-part="' + targetId + '"]').forEach(function (p) {
+                    p.classList.toggle('highlighted', on);
+                });
+                const co = diagram.querySelector('.callout[data-target="' + targetId + '"]');
+                if (co) co.classList.toggle('highlighted', on);
+                if (targetId === 'part-card' && card) card.classList.toggle('part-glow', on);
             }
-            function startAuto() {
-                if (autoTimer) clearInterval(autoTimer);
-                autoTimer = setInterval(() => showSlide(idx + 1), 7000);
+
+            /* ---- Desktop hover ---- */
+            callouts.forEach(function (co) {
+                const t = co.getAttribute('data-target');
+                co.addEventListener('mouseenter', function () { setHi(t, true); });
+                co.addEventListener('mouseleave', function () { setHi(t, false); });
+            });
+            diagram.querySelectorAll('[data-part]').forEach(function (part) {
+                const t = part.getAttribute('data-part');
+                part.addEventListener('mouseenter', function () { setHi(t, true); });
+                part.addEventListener('mouseleave', function () { setHi(t, false); });
+            });
+
+            /* ---- Mobile auto-tour ---- */
+            const dotsWrap = document.getElementById('anatomyTourDots');
+            const mqMobile = window.matchMedia('(max-width: 980px)');
+            const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let tourIdx = 0;
+            let tourTimer = null;
+
+            function goToStep(i) {
+                tourIdx = (i + callouts.length) % callouts.length;
+                callouts.forEach(function (co, n) {
+                    const on = n === tourIdx;
+                    co.classList.toggle('is-current', on);
+                    setHi(co.getAttribute('data-target'), on);
+                });
+                if (dotsWrap) {
+                    Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
+                        dot.classList.toggle('active', n === tourIdx);
+                    });
+                }
             }
-            function stopAuto() {
-                if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+            function restartTimer() {
+                if (tourTimer) clearInterval(tourTimer);
+                tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
             }
-            dotBtns.forEach((dot, i) => dot.addEventListener('click', () => { stopAuto(); showSlide(i); }));
-            prevBtn.addEventListener('click', () => { stopAuto(); showSlide(idx - 1); });
-            nextBtn.addEventListener('click', () => { stopAuto(); showSlide(idx + 1); });
-            if (section) {
-                section.addEventListener('mouseenter', stopAuto);
-                section.addEventListener('mouseleave', startAuto);
+            function stopTour() {
+                if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+                callouts.forEach(function (co) {
+                    co.classList.remove('is-current');
+                    setHi(co.getAttribute('data-target'), false);
+                });
             }
-            startAuto();
+            function syncTour() {
+                if (mqMobile.matches) {
+                    goToStep(tourIdx);
+                    if (!mqReduce.matches) restartTimer();
+                } else {
+                    stopTour();
+                }
+            }
+
+            if (dotsWrap && !dotsWrap.children.length) {
+                callouts.forEach(function (co, i) {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'atd-dot';
+                    dot.setAttribute('aria-label', 'Show alert detail ' + (i + 1));
+                    dot.addEventListener('click', function () {
+                        goToStep(i);
+                        if (!mqReduce.matches) restartTimer();
+                    });
+                    dotsWrap.appendChild(dot);
+                });
+            }
+
+            syncTour();
+            if (mqMobile.addEventListener) mqMobile.addEventListener('change', syncTour);
+            else if (mqMobile.addListener) mqMobile.addListener(syncTour);
         })();
 
         /* ============================================================
@@ -2931,32 +3233,6 @@
             refresh();
             setInterval(refresh, 60000);
         });
-    })();
-    </script>
-
-    <!-- Marquee: compute exact pixel shift so iOS Safari loops the features track correctly -->
-    <script>
-    (function () {
-        function setMarqueeShift() {
-            var track = document.querySelector('.features-track');
-            if (!track) return;
-            var cards = track.querySelectorAll('.feature-bubble:not([aria-hidden])');
-            if (!cards.length) return;
-            var totalPx = 0;
-            cards.forEach(function (card) {
-                var style = window.getComputedStyle(card);
-                totalPx += card.offsetWidth
-                         + parseFloat(style.marginLeft  || 0)
-                         + parseFloat(style.marginRight || 0);
-            });
-            track.style.setProperty('--marquee-shift', '-' + totalPx + 'px');
-        }
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', setMarqueeShift);
-        } else {
-            setMarqueeShift();
-        }
-        window.addEventListener('resize', setMarqueeShift);
     })();
     </script>
 </body>
