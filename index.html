@@ -1565,32 +1565,36 @@
         }
 
         /* ================================================================
-           TESTIMONIAL WALL — counter-scrolling member voices
+           WHAT WOULD YOU DO — closed signal audit
         ================================================================ */
-        .twall {
-            padding: 5.5rem 0;
+        .audit-section {
+            padding: 5.6rem 2rem;
             background: var(--darker-bg);
             position: relative;
             overflow: hidden;
         }
-        .twall::before {
+        .audit-section::before {
             content: '';
             position: absolute;
             inset: 0;
             background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
             background-size: 38px 38px;
             pointer-events: none;
-            opacity: 0.4;
+            opacity: 0.45;
             z-index: 0;
         }
-        .twall-head {
+        .audit-inner {
             position: relative;
             z-index: 1;
-            text-align: center;
-            padding: 0 2rem;
-            margin-bottom: 3rem;
+            max-width: 1180px;
+            margin: 0 auto;
         }
-        .twall-eyebrow {
+        .audit-head {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 2.6rem;
+        }
+        .audit-eyebrow {
             display: inline-flex;
             align-items: center;
             gap: 0.55rem;
@@ -1598,116 +1602,334 @@
             font-weight: 800;
             letter-spacing: 0.22em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
+            color: rgba(255,255,255,0.55);
             padding: 0.42rem 0.95rem;
             border: 1px solid rgba(201,176,55,0.28);
             border-radius: 999px;
             background: rgba(201,176,55,0.04);
-            margin-bottom: 1.4rem;
+            margin-bottom: 1.2rem;
         }
-        .twall-eyebrow .tw-dot {
+        .audit-eyebrow .audit-dot {
             width: 6px; height: 6px;
             border-radius: 50%;
             background: var(--primary-gold);
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
-        .twall-title {
-            font-size: clamp(1.9rem, 4vw, 2.8rem);
-            font-weight: 800;
+        .audit-title {
+            font-size: clamp(2rem, 4vw, 2.9rem);
+            font-weight: 850;
             color: var(--primary-gold);
-            letter-spacing: 0.3px;
+            letter-spacing: 0;
+            margin: 0 0 0.9rem;
+        }
+        .audit-copy {
+            color: rgba(255,255,255,0.68);
+            font-size: clamp(0.98rem, 1.8vw, 1.1rem);
+            line-height: 1.75;
             margin: 0;
         }
-        .twall-rows {
+        .audit-empty {
+            max-width: 720px;
+            margin: 0 auto;
+            text-align: center;
+            color: rgba(255,255,255,0.72);
+            border: 1px solid rgba(201,176,55,0.2);
+            background: rgba(10,14,22,0.82);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+        .audit-empty a {
+            color: var(--primary-gold);
+            border-bottom: 1px dotted rgba(201,176,55,0.55);
+        }
+        .audit-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+        .audit-card,
+        .audit-outcome {
             position: relative;
-            z-index: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-        .twall-row-wrap {
-            overflow: hidden;
-            padding: 1rem 0;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
-        }
-        .twall-track {
-            display: flex;
-            width: max-content;
-            will-change: transform;
-            animation: twall-scroll 64s linear infinite;
-        }
-        .twall-track.reverse { animation-direction: reverse; }
-        .twall-track:hover { animation-play-state: paused; }
-        @keyframes twall-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-        .twall-card {
-            flex: 0 0 clamp(280px, 24vw, 340px);
-            display: flex;
-            flex-direction: column;
-            margin-right: 1.1rem;
-            background: linear-gradient(150deg, rgba(201,176,55,0.07) 0%, rgba(10,14,22,0.9) 55%);
             border: 1px solid rgba(201,176,55,0.18);
+            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
             border-radius: 14px;
-            padding: 1.25rem 1.3rem;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.3);
-            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.03);
+            overflow: hidden;
         }
-        .twall-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(201,176,55,0.4);
-            box-shadow: 0 14px 34px rgba(0,0,0,0.4), 0 0 24px rgba(201,176,55,0.14);
+        .audit-card { padding: 1.4rem; }
+        .audit-card::before,
+        .audit-outcome::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(201,176,55,0.85), transparent);
         }
-        .twall-quote {
-            flex: 1;
-            font-size: 0.86rem;
-            line-height: 1.65;
-            font-style: italic;
-            color: rgba(255,255,255,0.78);
-            margin: 0 0 1.1rem;
+        .audit-case-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
         }
-        .twall-author {
+        .audit-case-count,
+        .audit-time {
+            color: rgba(255,255,255,0.54);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+        .audit-ticket {
+            border: 1px solid rgba(201,176,55,0.14);
+            background: rgba(201,176,55,0.05);
+            border-radius: 12px;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+        }
+        .audit-ticket-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .audit-symbol {
             display: flex;
             align-items: center;
             gap: 0.65rem;
-        }
-        .twall-avatar {
-            flex: 0 0 auto;
-            width: 38px; height: 38px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: var(--darker-bg);
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-        }
-        .twall-meta {
-            display: flex;
-            flex-direction: column;
-            gap: 0.1rem;
             min-width: 0;
         }
-        .twall-name {
+        .audit-ticker {
+            color: var(--light-text);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            line-height: 0.95;
+        }
+        .audit-dir {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 64px;
+            padding: 0.42rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+        .audit-dir.call {
+            color: #7adf85;
+            background: rgba(122,223,133,0.1);
+            border: 1px solid rgba(122,223,133,0.36);
+        }
+        .audit-dir.put {
+            color: #ff8a8a;
+            background: rgba(255,138,138,0.1);
+            border: 1px solid rgba(255,138,138,0.34);
+        }
+        .audit-setup {
+            color: rgba(255,255,255,0.82);
+            font-size: 1rem;
+            line-height: 1.65;
+            margin: 0 0 1.05rem;
+        }
+        .audit-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.7rem;
+        }
+        .audit-cell {
+            min-width: 0;
+            border: 1px solid rgba(201,176,55,0.12);
+            background: rgba(255,255,255,0.025);
+            border-radius: 10px;
+            padding: 0.78rem 0.82rem;
+        }
+        .audit-cell .k {
+            display: block;
+            color: rgba(255,255,255,0.44);
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.34rem;
+        }
+        .audit-cell .v {
+            display: block;
+            color: var(--light-text);
+            font-size: 0.9rem;
+            font-weight: 760;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .audit-decision {
+            margin-top: 1.1rem;
+            border-top: 1px solid rgba(201,176,55,0.12);
+            padding-top: 1.05rem;
+        }
+        .audit-decision-label {
+            color: rgba(255,255,255,0.58);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+        .audit-actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.7rem;
+        }
+        .audit-choice,
+        .audit-next {
+            font-family: inherit;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 850;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, opacity 0.22s ease;
+        }
+        .audit-choice {
+            border: 1px solid rgba(201,176,55,0.28);
+            color: rgba(255,255,255,0.86);
+            background: rgba(255,255,255,0.035);
+            padding: 0.82rem 0.8rem;
+        }
+        .audit-choice:hover,
+        .audit-choice.active {
+            transform: translateY(-2px);
+            border-color: rgba(201,176,55,0.72);
+            background: rgba(201,176,55,0.12);
+            color: var(--primary-gold);
+        }
+        .audit-note {
+            color: rgba(255,255,255,0.46);
+            font-size: 0.78rem;
+            line-height: 1.6;
+            margin: 0.95rem 0 0;
+        }
+        .audit-outcome {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            padding: 1.4rem;
+        }
+        .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
+        .audit-outcome.is-locked .audit-lock { display: flex; }
+        .audit-lock {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255,255,255,0.72);
+            background: linear-gradient(180deg, rgba(5,8,16,0.3), rgba(5,8,16,0.82));
+        }
+        .audit-lock-inner {
+            max-width: 250px;
+            font-size: 0.92rem;
+            line-height: 1.65;
+        }
+        .audit-lock-inner i {
+            display: block;
+            color: var(--primary-gold);
+            font-size: 1.45rem;
+            margin-bottom: 0.7rem;
+        }
+        .audit-outcome-label {
+            color: rgba(255,255,255,0.54);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 0.9rem;
+        }
+        .audit-choice-copy {
+            color: rgba(255,255,255,0.78);
+            font-size: 0.92rem;
+            line-height: 1.65;
+            min-height: 3rem;
+            margin: 0 0 1rem;
+        }
+        .audit-result {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.55rem;
+            color: var(--light-text);
+            font-size: clamp(2.1rem, 5vw, 3.2rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        .audit-result.win { color: #7adf85; }
+        .audit-result.loss { color: #ff8a8a; }
+        .audit-result span {
+            color: rgba(255,255,255,0.48);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .audit-outcome-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+        .audit-outcome-cell {
+            border: 1px solid rgba(201,176,55,0.12);
+            background: rgba(255,255,255,0.025);
+            border-radius: 10px;
+            padding: 0.78rem 0.82rem;
+        }
+        .audit-outcome-cell .k {
+            display: block;
+            color: rgba(255,255,255,0.44);
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.34rem;
+        }
+        .audit-outcome-cell .v {
+            color: var(--light-text);
+            font-size: 0.88rem;
+            font-weight: 740;
+        }
+        .audit-next-row {
             display: flex;
             align-items: center;
-            gap: 0.35rem;
-            color: var(--primary-gold);
-            font-weight: 700;
-            font-size: 0.84rem;
-            letter-spacing: 0.02em;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(201,176,55,0.12);
         }
-        .twall-name .verified-tick {
+        .audit-record-link {
             color: var(--primary-gold);
-            font-size: 0.72rem;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(201,176,55,0.5);
         }
-        .twall-role {
-            color: var(--gray-text);
-            font-size: 0.74rem;
+        .audit-next {
+            border: 1px solid rgba(201,176,55,0.42);
+            background: linear-gradient(135deg, rgba(201,176,55,0.9), rgba(226,207,181,0.92));
+            color: var(--darker-bg);
+            padding: 0.78rem 1.15rem;
+            white-space: nowrap;
+        }
+        .audit-next:disabled {
+            cursor: not-allowed;
+            opacity: 0.48;
+            transform: none;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.58);
         }
 
         /* Footer */
@@ -1872,12 +2094,16 @@
 
             .anatomy { padding: 3.2rem 1rem 3.8rem; }
             .anatomy-title,
-            .twall-title { font-size: 1.6rem; }
+            .audit-title { font-size: 1.6rem; }
             .anatomy-delivery { flex-direction: column; gap: 0.55rem; }
             .ad-sep { display: none; }
-            .twall { padding: 3.5rem 0; }
-            .twall-card { flex-basis: 78vw; }
-            .twall-rows { gap: 0.4rem; }
+            .audit-section { padding: 3.5rem 1rem; }
+            .audit-head { margin-bottom: 1.8rem; }
+            .audit-shell { grid-template-columns: 1fr; }
+            .audit-grid { grid-template-columns: 1fr 1fr; }
+            .audit-actions { grid-template-columns: 1fr; }
+            .audit-next-row { flex-direction: column; align-items: stretch; }
+            .audit-record-link { text-align: center; }
             .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
         }
 
@@ -1896,6 +2122,9 @@
             .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
             .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
             .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
+            .audit-ticket-head { flex-direction: column; align-items: flex-start; }
+            .audit-symbol { width: 100%; justify-content: space-between; }
+            .audit-ticker { font-size: 2rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1906,21 +2135,10 @@
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
-            .twall-track,
+            .audit-eyebrow .audit-dot,
             .index-ticker-wrap .ticker-track {
                 animation: none !important;
             }
-            .twall-row-wrap {
-                -webkit-mask-image: none;
-                mask-image: none;
-                overflow: visible;
-            }
-            .twall-track {
-                flex-wrap: wrap;
-                width: 100%;
-                justify-content: center;
-            }
-            .twall-card.is-dupe { display: none; }
             .tape-track { transition: none !important; }
             .callout.is-current { animation: none !important; }
         }
@@ -2371,19 +2589,123 @@
     </section>
 
     <!-- ================================================================
-         TESTIMONIAL WALL — counter-scrolling member voices
+         WHAT WOULD YOU DO — closed signal audit
          ================================================================ -->
-    <section id="testimonials" class="twall">
-        <div class="twall-head">
-            <span class="twall-eyebrow"><span class="tw-dot"></span>Member Voices</span>
-            <h2 class="twall-title">What Our Traders Are Saying</h2>
-        </div>
-        <div class="twall-rows">
-            <div class="twall-row-wrap">
-                <div class="twall-track" id="twallTrackTop"></div>
+    <section id="signal-audit" class="audit-section">
+        <div class="audit-inner">
+            <div class="audit-head">
+                <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
+                <h2 class="audit-title">What Would You Do?</h2>
+                <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
-            <div class="twall-row-wrap">
-                <div class="twall-track reverse" id="twallTrackBottom"></div>
+
+            <div class="audit-empty" id="auditEmpty">
+                Closed signal cases are loading. <a href="track-record">View the public track record</a>.
+            </div>
+
+            <div class="audit-shell" id="auditExperience" hidden>
+                <article class="audit-card">
+                    <div class="audit-case-top">
+                        <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
+                        <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
+                    </div>
+
+                    <div class="audit-ticket">
+                        <div class="audit-ticket-head">
+                            <div class="audit-symbol">
+                                <span class="audit-ticker" id="auditTicker">—</span>
+                                <span class="audit-dir call" id="auditDir">CALL</span>
+                            </div>
+                            <span class="audit-time">Signal Setup</span>
+                        </div>
+
+                        <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
+
+                        <div class="audit-grid">
+                            <div class="audit-cell">
+                                <span class="k">Entry</span>
+                                <span class="v" id="auditEntry">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">Strike</span>
+                                <span class="v" id="auditStrike">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">Expiry</span>
+                                <span class="v" id="auditExpiry">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">Premium</span>
+                                <span class="v" id="auditPremium">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">VWAP</span>
+                                <span class="v" id="auditVwap">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">MFI</span>
+                                <span class="v" id="auditMfi">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">Volume</span>
+                                <span class="v" id="auditVolume">—</span>
+                            </div>
+                            <div class="audit-cell">
+                                <span class="k">Record</span>
+                                <span class="v">Closed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="audit-decision">
+                        <div class="audit-decision-label">Your call before seeing the result</div>
+                        <div class="audit-actions" id="auditChoices">
+                            <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
+                            <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
+                            <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
+                        </div>
+                        <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
+                    </div>
+                </article>
+
+                <aside class="audit-outcome is-locked" id="auditOutcome">
+                    <div class="audit-lock">
+                        <div class="audit-lock-inner">
+                            <i class="fas fa-lock"></i>
+                            Choose Take It, Wait, or Skip to reveal the logged outcome.
+                        </div>
+                    </div>
+
+                    <div class="audit-reveal">
+                        <div class="audit-outcome-label">Logged Outcome</div>
+                        <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
+                        <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
+
+                        <div class="audit-outcome-grid">
+                            <div class="audit-outcome-cell">
+                                <span class="k">Exit</span>
+                                <span class="v" id="auditExit">—</span>
+                            </div>
+                            <div class="audit-outcome-cell">
+                                <span class="k">Closed</span>
+                                <span class="v" id="auditClosed">—</span>
+                            </div>
+                            <div class="audit-outcome-cell">
+                                <span class="k">Reason</span>
+                                <span class="v" id="auditReason">—</span>
+                            </div>
+                            <div class="audit-outcome-cell">
+                                <span class="k">Record</span>
+                                <span class="v">Public track record</span>
+                            </div>
+                        </div>
+
+                        <div class="audit-next-row">
+                            <a class="audit-record-link" href="track-record">Open full track record</a>
+                            <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
     </section>
@@ -2542,53 +2864,6 @@
                     }, 1900);
                 }
             }
-        })();
-
-        /* ============================================================
-           TESTIMONIAL WALL — two counter-scrolling rows
-           ============================================================ */
-        (function () {
-            const TESTIMONIALS = [
-                { text: "Caught a TSLA call at $337.50 that hit 80% profit in two days. The timing on these momentum signals is honestly impressive. Not every trade wins but the winners definitely make up for it.", name: "Marcus T.", role: "Day Trader" },
-                { text: "I work a 9-5 so I can't watch charts all day. Getting these signals straight to Telegram during market hours is perfect for me. Just get alerts, check the setup, and execute if it makes sense.", name: "Sarah Chen", role: "Part-time Trader" },
-                { text: "Been trading SPY options for 3 years. The momentum-based approach here actually aligns with what I was doing manually. Now I just get the alerts when conditions line up instead of staring at charts.", name: "David K.", role: "Options Trader" },
-                { text: "Really solid momentum signals. Only downside is sometimes you get 2-3 signals at once and have to pick which ones to take. But that's better than having no setups at all I guess!", name: "Tyler R.", role: "Swing Trader" },
-                { text: "The META and NVDA signals have been money for me. I like that it focuses on just buy signals when momentum is strong. Keeps things simple and I manage my own exits based on my risk tolerance.", name: "Jennifer M.", role: "Tech Stock Trader" },
-                { text: "Joined three weeks ago and already up 12% on my options account. The strike prices and expiration suggestions are realistic, not some crazy lottery ticket plays. Actually tradeable setups.", name: "Alex P.", role: "New Subscriber" },
-                { text: "Love that I don't have to join Discord or watch videos. Just clean signal notifications with price, entry zone and the contract details. In and out, exactly what I needed.", name: "Robert G.", role: "Busy Professional" },
-                { text: "Lost money on other signal services before. This one actually explains the setup, like why the level matters and where to enter. I can verify it myself before entering. Game changer for me.", name: "Mike D.", role: "Retail Trader" },
-                { text: "The journal feature is underrated. I log my trades there and it keeps me honest about my actual P&amp;L. Combined with the signals it's a solid setup for someone learning to trade consistently.", name: "Priya S.", role: "Building Discipline" },
-                { text: "AMZN has been great lately. I only trade 2-3 tickers so the focused approach works. Don't need 50 ideas a day.", name: "Kevin L.", role: "Swing Trader" },
-                { text: "Been using it for two months. I don't take every signal, maybe 40%, but the ones I do take have been profitable overall. Quality over quantity.", name: "Chris H.", role: "Selective Trader" },
-                { text: "Finally something that isn't a pump-and-dump or \"join my discord for 10 alerts a day.\" Just legit momentum plays on names I actually want to trade. Refreshing.", name: "Jordan W.", role: "Frustrated Former Subscriber" }
-            ];
-            const topTrack = document.getElementById('twallTrackTop');
-            const botTrack = document.getElementById('twallTrackBottom');
-            if (!topTrack || !botTrack) return;
-
-            function initials(name) {
-                return name.trim().split(/\s+/).map(function (w) { return w.charAt(0); })
-                    .join('').slice(0, 2).toUpperCase();
-            }
-            function cardHTML(t, dupe) {
-                return '<article class="twall-card' + (dupe ? ' is-dupe" aria-hidden="true"' : '"') + '>' +
-                    '<p class="twall-quote">' + t.text + '</p>' +
-                    '<div class="twall-author">' +
-                        '<span class="twall-avatar">' + initials(t.name) + '</span>' +
-                        '<span class="twall-meta">' +
-                            '<span class="twall-name">' + t.name +
-                                ' <i class="fas fa-circle-check verified-tick"></i></span>' +
-                            '<span class="twall-role">' + t.role + '</span>' +
-                        '</span>' +
-                    '</div></article>';
-            }
-            function fill(track, arr) {
-                var real = arr.map(function (t) { return cardHTML(t, false); }).join('');
-                var dupe = arr.map(function (t) { return cardHTML(t, true);  }).join('');
-                track.innerHTML = real + dupe;
-            }
-            fill(topTrack, TESTIMONIALS.slice(0, 6));
-            fill(botTrack, TESTIMONIALS.slice(6));
         })();
 
         /* ============================================================
@@ -2775,6 +3050,52 @@
             if (d < 7)     return d + 'd ago';
             return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         }
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function fmtVolume(v) {
+            if (v == null || isNaN(v)) return '—';
+            return Number(v).toLocaleString();
+        }
+        function fmtMetric(v, decimals = 2) {
+            if (v == null || isNaN(v)) return '—';
+            return Number(v).toFixed(decimals);
+        }
+        const ET_CLOCK_FORMATTER = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+        });
+        const ET_DISPLAY_FORMATTER = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+        });
+        function etMinutes(iso) {
+            if (!iso) return null;
+            const date = new Date(iso);
+            if (isNaN(date.getTime())) return null;
+            const parts = ET_CLOCK_FORMATTER.formatToParts(date);
+            const hour = Number(parts.find(part => part.type === 'hour')?.value);
+            const minute = Number(parts.find(part => part.type === 'minute')?.value);
+            if (isNaN(hour) || isNaN(minute)) return null;
+            return hour * 60 + minute;
+        }
+        function formatEtTime(iso) {
+            if (!iso) return 'After 10:00 AM ET';
+            const date = new Date(iso);
+            if (isNaN(date.getTime())) return 'After 10:00 AM ET';
+            return ET_DISPLAY_FORMATTER.format(date);
+        }
 
         /* Pick the most reliable exit STOCK price for a row.
            These are underlying-asset prices, not option premiums. */
@@ -2811,7 +3132,7 @@
                 const sb = await getSupabase();
                 const { data, error } = await sb
                     .from('bcs_signals')
-                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
+                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
                     .eq('status', 'Closed')
                     .order('closed_at', { ascending: false, nullsFirst: false })
                     .limit(40);
@@ -3119,6 +3440,146 @@
             if ($('numStreak'))  $('numStreak').textContent  = get('best_streak',     v => String(Math.round(v)));
         }
 
+        /* ---- Render: "What Would You Do?" closed-signal audit.
+               Uses only live closed rows with signal timestamps at/after
+               10:00 AM ET. Fallback rows are intentionally not shown here. ---- */
+        const auditState = {
+            cases: [],
+            index: 0,
+            revealed: false,
+            selected: null,
+            hasInteracted: false
+        };
+        const AUDIT_COPY = {
+            take: "You chose to act. Here's how the logged trade resolved.",
+            wait: "Waiting changes your fill. Here's the logged result.",
+            skip: "Skipping is valid. Here's what the setup did."
+        };
+        function auditEl(id) {
+            return document.getElementById(id);
+        }
+        function setAuditText(id, value) {
+            const el = auditEl(id);
+            if (el) el.textContent = value;
+        }
+        function isAuditEligible(row) {
+            const minutes = etMinutes(row.timestamp);
+            return minutes != null && minutes >= 10 * 60;
+        }
+        function buildSetupText(row) {
+            if (row.signal_title) return row.signal_title;
+            const dir = (row.contract_type || 'Call').toUpperCase();
+            return `${row.stock || 'This ticker'} ${dir} setup logged after 10:00 AM ET. Review the contract, entry, and context before seeing the result.`;
+        }
+        function renderAuditVisibility(hasCases) {
+            const empty = auditEl('auditEmpty');
+            const experience = auditEl('auditExperience');
+            if (empty) empty.hidden = hasCases;
+            if (experience) experience.hidden = !hasCases;
+        }
+        function renderAuditCase() {
+            const row = auditState.cases[auditState.index];
+            renderAuditVisibility(Boolean(row));
+            if (!row) return;
+
+            const dir = row.contract_type || 'Call';
+            const isCall = dir.toLowerCase() === 'call';
+            const exit = chooseExit(row);
+            const pnl = stockPnl(row);
+            const closedAt = chooseClosedAt(row);
+            const outcome = auditEl('auditOutcome');
+            const resultEl = auditEl('auditResult');
+            const nextBtn = auditEl('auditNextCase');
+
+            setAuditText('auditCaseCount', `Case ${auditState.index + 1} of ${auditState.cases.length}`);
+            setAuditText('auditSignalTime', `Signal sent ${formatEtTime(row.timestamp)}`);
+            setAuditText('auditTicker', row.stock || '—');
+            setAuditText('auditSetupText', buildSetupText(row));
+            setAuditText('auditEntry', fmtMoney(row.price));
+            setAuditText('auditStrike', row.strike != null ? '$' + Number(row.strike).toFixed(2) : '—');
+            setAuditText('auditExpiry', row.expiration || '—');
+            setAuditText('auditPremium', fmtMoney(row.premium));
+            setAuditText('auditVwap', fmtMoney(row.vwap));
+            setAuditText('auditMfi', fmtMetric(row.mfi, 1));
+            setAuditText('auditVolume', fmtVolume(row.volume));
+            setAuditText('auditExit', fmtMoney(exit));
+            setAuditText('auditClosed', closedAt ? formatEtTime(closedAt) : 'Recently closed');
+            setAuditText('auditReason', row.exit_reason || 'Trade closed.');
+            setAuditText('auditChoiceCopy', auditState.revealed && auditState.selected
+                ? AUDIT_COPY[auditState.selected]
+                : 'Make your decision first.');
+
+            const dirEl = auditEl('auditDir');
+            if (dirEl) {
+                dirEl.textContent = isCall ? 'CALL' : 'PUT';
+                dirEl.classList.toggle('call', isCall);
+                dirEl.classList.toggle('put', !isCall);
+            }
+
+            if (resultEl) {
+                resultEl.innerHTML = `${escapeHtml(fmtPnl(pnl))} <span>stock movement</span>`;
+                resultEl.classList.toggle('win', auditState.revealed && pnl != null && pnl >= 0);
+                resultEl.classList.toggle('loss', auditState.revealed && pnl != null && pnl < 0);
+                if (!auditState.revealed) {
+                    resultEl.innerHTML = '— <span>stock movement</span>';
+                    resultEl.classList.remove('win', 'loss');
+                }
+            }
+            if (outcome) outcome.classList.toggle('is-locked', !auditState.revealed);
+
+            document.querySelectorAll('[data-audit-choice]').forEach((button) => {
+                const isActive = auditState.revealed && button.dataset.auditChoice === auditState.selected;
+                button.classList.toggle('active', isActive);
+                button.disabled = auditState.revealed;
+            });
+
+            if (nextBtn) {
+                nextBtn.disabled = !auditState.revealed;
+                nextBtn.textContent = !auditState.revealed
+                    ? 'Choose first'
+                    : (auditState.index === auditState.cases.length - 1 ? 'See Full Track Record' : 'Next Case');
+            }
+        }
+        function renderAuditCases(rows, options = {}) {
+            if (options.preserveActive && auditState.hasInteracted) return;
+            auditState.cases = rows
+                .filter(isAuditEligible)
+                .slice(0, 5);
+            auditState.index = 0;
+            auditState.revealed = false;
+            auditState.selected = null;
+            renderAuditCase();
+        }
+        function setupAuditEvents() {
+            const choices = auditEl('auditChoices');
+            const nextBtn = auditEl('auditNextCase');
+            if (choices) {
+                choices.addEventListener('click', (event) => {
+                    const button = event.target.closest('[data-audit-choice]');
+                    if (!button || auditState.revealed) return;
+                    auditState.selected = button.dataset.auditChoice;
+                    auditState.revealed = true;
+                    auditState.hasInteracted = true;
+                    renderAuditCase();
+                });
+            }
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    if (!auditState.revealed) return;
+                    auditState.hasInteracted = true;
+                    if (auditState.index >= auditState.cases.length - 1) {
+                        window.location.href = 'track-record';
+                        return;
+                    }
+                    auditState.index += 1;
+                    auditState.revealed = false;
+                    auditState.selected = null;
+                    renderAuditCase();
+                });
+            }
+        }
+        setupAuditEvents();
+
         /* ---- Rotator: cycle the clarity card through fetched rows.
                Dataset can be refreshed in place via refreshClarityRotatorData
                so newly-closed signals appear without restarting the rotation. ---- */
@@ -3154,6 +3615,7 @@
             const { rows } = result;
             renderTapeStrip(rows.slice(0, 24));
             renderStats(stats);
+            renderAuditCases(result.isLive ? rows : [], { preserveActive: !firstRun });
             if (firstRun) {
                 startClarityRotator(rows.slice(0, 12));
             } else {
