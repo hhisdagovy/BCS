@@ -563,6 +563,357 @@
             to   { transform: rotate(360deg) translateX(4px) rotate(-360deg); }
         }
 
+        /* Desktop noise storm: unread messages stacking faster than you can read */
+        .chaos-message-rain {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+        }
+        .chaos-message-col {
+            position: absolute;
+            top: 0;
+            bottom: auto;
+            width: min(10.5vw, 160px);
+            display: flex;
+            flex-direction: column;
+            opacity: 0.42;
+            filter: blur(0.15px);
+            animation: msg-rain-loop 16s linear infinite;
+            will-change: transform;
+        }
+        .chaos-message-col.col1 { left: 0.5%; animation-duration: 15s; }
+        .chaos-message-col.col2 { left: 8.5%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
+        .chaos-message-col.col3 { left: 16.5%; animation-duration: 13s; opacity: 0.43; }
+        .chaos-message-col.col4 { left: 24.5%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
+        .chaos-message-col.col5 { left: 32.5%; animation-duration: 17s; opacity: 0.38; }
+        .chaos-message-col.col6 { left: 40.5%; animation-direction: reverse; animation-duration: 24s; opacity: 0.28; }
+        .chaos-message-segment {
+            display: flex;
+            flex-direction: column;
+            gap: 0.34rem;
+            padding-bottom: 0.34rem;
+        }
+        .chaos-message {
+            display: block;
+            width: fit-content;
+            max-width: 100%;
+            padding: 0.34rem 0.5rem;
+            border: 1px solid rgba(248,113,113,0.18);
+            border-radius: 5px;
+            background: rgba(45,12,15,0.58);
+            color: rgba(255,205,205,0.72);
+            font-family: 'Courier New', monospace;
+            font-size: clamp(0.58rem, 0.82vw, 0.72rem);
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+        }
+        .chaos-message:nth-child(3n) {
+            align-self: flex-end;
+            color: rgba(130,255,170,0.7);
+            border-color: rgba(120,255,160,0.16);
+            background: rgba(10,42,20,0.42);
+        }
+        .chaos-message:nth-child(4n) {
+            color: rgba(255,188,105,0.75);
+            border-color: rgba(255,188,105,0.18);
+            background: rgba(58,34,8,0.48);
+        }
+        .chaos-message:nth-child(5n) {
+            transform: translateX(18px);
+        }
+        @keyframes msg-rain-loop {
+            from { transform: translateY(0); }
+            to   { transform: translateY(-33.333%); }
+        }
+
+        /* Foreground interruption popups: alerts that keep stealing attention */
+        .chaos-interrupt {
+            position: absolute;
+            z-index: 4;
+            min-width: 178px;
+            max-width: 255px;
+            padding: 0.62rem 0.76rem;
+            border-radius: 9px;
+            background: linear-gradient(150deg, rgba(75,16,18,0.95), rgba(25,8,12,0.96));
+            border: 1px solid rgba(248,113,113,0.45);
+            color: rgba(255,230,230,0.95);
+            box-shadow: 0 14px 34px rgba(0,0,0,0.58), 0 0 24px rgba(248,113,113,0.14);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.94) rotate(-1deg);
+            animation: interrupt-pop 9s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
+            will-change: opacity, transform;
+        }
+        .chaos-interrupt.i1 { top: 16%; left: 28%; animation-delay: 0.4s; }
+        .chaos-interrupt.i2 { top: 47%; left: 8%; animation-delay: 2.1s; transform: translateY(18px) scale(0.94) rotate(2deg); }
+        .chaos-interrupt.i3 { top: 36%; left: 36%; animation-delay: 3.8s; }
+        .chaos-interrupt.i4 { bottom: 18%; left: 30%; animation-delay: 5.4s; transform: translateY(18px) scale(0.94) rotate(-3deg); }
+        .chaos-interrupt.i5 { top: 9%; left: 38%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
+        .chaos-interrupt.i6 { bottom: 30%; left: 21%; animation-delay: 6.6s; }
+        .chaos-interrupt.i7 { top: 61%; left: 34%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
+        .chaos-interrupt.i8 { top: 25%; left: 4%; animation-delay: 7.4s; }
+        .interrupt-kicker {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.7rem;
+            color: rgba(255,140,140,0.88);
+            font-size: 0.56rem;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 0.28rem;
+        }
+        .interrupt-kicker::after {
+            content: 'now';
+            color: rgba(255,255,255,0.34);
+            font-size: 0.5rem;
+        }
+        .interrupt-text {
+            font-size: 0.78rem;
+            font-weight: 850;
+            line-height: 1.3;
+        }
+        .interrupt-meta {
+            margin-top: 0.22rem;
+            color: rgba(255,255,255,0.44);
+            font-size: 0.62rem;
+            line-height: 1.35;
+        }
+        @keyframes interrupt-pop {
+            0%, 15%, 100% { opacity: 0; transform: translateY(18px) scale(0.94) rotate(-1deg); }
+            18%, 34%      { opacity: 0.98; transform: translateY(0) scale(1) rotate(0deg); }
+            37%           { opacity: 0.22; transform: translateY(-3px) scale(1.03) rotate(1deg); }
+            40%, 52%      { opacity: 0.95; transform: translateY(0) scale(1) rotate(0deg); }
+            58%           { opacity: 0; transform: translateY(-18px) scale(0.96) rotate(1deg); }
+        }
+
+        /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits, crossfire */
+        .chaos-unread-counter {
+            position: absolute;
+            z-index: 5;
+            top: 10%;
+            left: 38%;
+            min-width: 142px;
+            padding: 0.5rem 0.72rem;
+            border-radius: 10px;
+            border: 1px solid rgba(248,113,113,0.42);
+            background: rgba(20,8,12,0.84);
+            color: rgba(255,230,230,0.9);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.55), 0 0 22px rgba(248,113,113,0.12);
+            font-family: 'Courier New', monospace;
+            transform: rotate(2deg);
+            animation: unread-pulse 1.25s steps(2) infinite;
+        }
+        .chaos-unread-counter .uc-label {
+            display: block;
+            color: rgba(255,140,140,0.78);
+            font-size: 0.52rem;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 0.16rem;
+        }
+        .chaos-unread-counter .uc-count {
+            display: block;
+            font-size: 1.15rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+        .chaos-unread-counter .uc-count::before {
+            content: '1,248';
+            animation: unread-count-swap 3.2s steps(1) infinite;
+        }
+        .chaos-unread-counter .uc-meta {
+            display: block;
+            margin-top: 0.18rem;
+            color: rgba(255,255,255,0.42);
+            font-size: 0.58rem;
+        }
+        @keyframes unread-count-swap {
+            0%, 18%  { content: '1,248'; }
+            19%, 36% { content: '1,311'; }
+            37%, 56% { content: '1,402'; }
+            57%, 78% { content: '1,586'; }
+            79%, 100% { content: '1,741'; }
+        }
+        @keyframes unread-pulse {
+            0%, 100% { filter: brightness(1); }
+            50%      { filter: brightness(1.35); }
+        }
+
+        .chaos-typing-storm {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .typing-pill {
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.18rem;
+            padding: 0.28rem 0.52rem;
+            border-radius: 999px;
+            border: 1px solid rgba(180,100,255,0.28);
+            background: rgba(25,14,36,0.68);
+            color: rgba(220,200,255,0.78);
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: typing-burst 4.8s ease-in-out infinite;
+        }
+        .typing-pill::after {
+            content: '...';
+            display: inline-block;
+            width: 1.3em;
+            color: rgba(255,255,255,0.62);
+            animation: typing-dots 1s steps(4) infinite;
+        }
+        .typing-pill.t1 { top: 22%; left: 12%; animation-delay: 0.2s; }
+        .typing-pill.t2 { top: 34%; left: 68%; animation-delay: 1.4s; }
+        .typing-pill.t3 { top: 64%; left: 28%; animation-delay: 2.4s; }
+        .typing-pill.t4 { top: 74%; left: 58%; animation-delay: 3.2s; }
+        .typing-pill.t5 { top: 12%; left: 43%; animation-delay: 4s; }
+        @keyframes typing-burst {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            18%, 58% { opacity: 0.9; transform: translateY(0); }
+            72%      { opacity: 0; transform: translateY(-8px); }
+        }
+        @keyframes typing-dots {
+            0% { clip-path: inset(0 100% 0 0); }
+            35% { clip-path: inset(0 66% 0 0); }
+            70% { clip-path: inset(0 33% 0 0); }
+            100% { clip-path: inset(0 0 0 0); }
+        }
+
+        .chaos-stack {
+            position: absolute;
+            z-index: 3;
+            top: 30%;
+            left: 32%;
+            width: 235px;
+            height: 155px;
+            pointer-events: none;
+        }
+        .stack-bubble {
+            position: absolute;
+            left: 0;
+            right: 0;
+            padding: 0.48rem 0.65rem;
+            border-radius: 10px 10px 10px 2px;
+            border: 1px solid rgba(248,113,113,0.28);
+            background: rgba(48,12,16,0.88);
+            color: rgba(255,220,220,0.9);
+            font-size: 0.68rem;
+            font-weight: 800;
+            line-height: 1.25;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.45);
+            opacity: 0;
+            transform: translateY(42px) scale(0.96);
+            animation: stack-collapse 7.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+        }
+        .stack-bubble.s1 { top: 0; animation-delay: 0s; }
+        .stack-bubble.s2 { top: 34px; left: 14px; animation-delay: 0.55s; background: rgba(34,16,50,0.88); border-color: rgba(180,100,255,0.28); }
+        .stack-bubble.s3 { top: 68px; left: -8px; animation-delay: 1.1s; background: rgba(55,30,8,0.88); border-color: rgba(255,188,105,0.28); }
+        .stack-bubble.s4 { top: 102px; left: 10px; animation-delay: 1.65s; }
+        @keyframes stack-collapse {
+            0%, 100% { opacity: 0; transform: translateY(42px) scale(0.96); }
+            12%, 58% { opacity: 0.95; transform: translateY(0) scale(1); }
+            70%      { opacity: 0.2; transform: translateY(-16px) scale(0.98); }
+            82%      { opacity: 0; transform: translateY(-28px) scale(0.94); }
+        }
+
+        .chaos-delete-flashes {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .delete-flash {
+            position: absolute;
+            padding: 0.28rem 0.52rem;
+            border-radius: 4px;
+            border: 1px dashed rgba(255,170,170,0.45);
+            background: rgba(35,8,12,0.72);
+            color: rgba(255,175,175,0.82);
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: deleted-flicker 6.6s steps(2) infinite;
+        }
+        .delete-flash.d1 { top: 19%; left: 50%; animation-delay: 0.5s; }
+        .delete-flash.d2 { top: 53%; left: 16%; animation-delay: 2.2s; }
+        .delete-flash.d3 { top: 78%; left: 46%; animation-delay: 4.1s; }
+        @keyframes deleted-flicker {
+            0%, 74%, 100% { opacity: 0; transform: translateX(0); }
+            76% { opacity: 0.9; transform: translateX(-2px); }
+            78% { opacity: 0.2; transform: translateX(2px); }
+            80% { opacity: 0.95; transform: translateX(0); }
+            86% { opacity: 0; transform: translateX(6px); }
+        }
+
+        .chaos-crossfire {
+            position: absolute;
+            inset: -18% -12%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0.72;
+        }
+        .crossfire-line {
+            position: absolute;
+            left: -18%;
+            right: -18%;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255,130,130,0.72);
+            text-shadow: 0 0 8px rgba(248,113,113,0.28);
+            transform: rotate(-16deg);
+        }
+        .crossfire-line span {
+            display: inline-flex;
+            padding-right: 2.5rem;
+            animation: crossfire-left 18s linear infinite;
+        }
+        .crossfire-line.cf1 { top: 29%; }
+        .crossfire-line.cf2 {
+            top: 57%;
+            color: rgba(125,255,165,0.66);
+            transform: rotate(15deg);
+        }
+        .crossfire-line.cf2 span {
+            animation-name: crossfire-right;
+            animation-duration: 15s;
+        }
+        @keyframes crossfire-left {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+        @keyframes crossfire-right {
+            from { transform: translateX(-50%); }
+            to   { transform: translateX(0); }
+        }
+
         /* ---------- CLARITY CONTENT ---------- */
         .clarity-stage {
             position: relative;
@@ -2075,6 +2426,16 @@
 
             .chaos-card { transform: rotate(-2deg) scale(0.85); transform-origin: top left; }
             .chaos-card.c4 { display: none; }
+            .chaos-message-col.col5,
+            .chaos-message-col.col6,
+            .chaos-interrupt.i5,
+            .chaos-interrupt.i6,
+            .chaos-interrupt.i7,
+            .chaos-interrupt.i8,
+            .chaos-crossfire,
+            .chaos-stack,
+            .chaos-delete-flashes,
+            .chaos-unread-counter { display: none; }
             .clarity-stage { padding: 0 1rem; }
             .clarity-card { min-height: 240px; padding: 1rem 1.1rem 1.1rem; }
             .cc-pnl { font-size: 1.55rem; }
@@ -2131,6 +2492,15 @@
             .tape-pane.chaos::before,
             .tape-pane.chaos::after,
             .chaos-card,
+            .chaos-message-col,
+            .chaos-interrupt,
+            .chaos-unread-counter,
+            .chaos-unread-counter .uc-count::before,
+            .typing-pill,
+            .typing-pill::after,
+            .stack-bubble,
+            .delete-flash,
+            .crossfire-line span,
             .chaos-ticker .ct-track,
             .tape-handle,
             .clarity-eyebrow .ce-dot,
@@ -2180,6 +2550,196 @@
         <!-- CHAOS PANE -->
         <div class="tape-pane chaos" id="tapePaneChaos">
             <div class="chaos-stage" aria-hidden="true">
+                <div class="chaos-message-rain">
+                    <div class="chaos-message-col col1">
+                        <span class="chaos-message">SPY 0DTE NOW</span>
+                        <span class="chaos-message">entry moved again</span>
+                        <span class="chaos-message">NVDA CALLS???</span>
+                        <span class="chaos-message">late fill still okay?</span>
+                        <span class="chaos-message">VIP alert in 2 min</span>
+                        <span class="chaos-message">stop? what stop</span>
+                        <span class="chaos-message">TSLA moon candle</span>
+                        <span class="chaos-message">who took this?</span>
+                        <span class="chaos-message">AAPL puts loading</span>
+                        <span class="chaos-message">next one prints</span>
+                        <span class="chaos-message">SPY 0DTE NOW</span>
+                        <span class="chaos-message">entry moved again</span>
+                        <span class="chaos-message">NVDA CALLS???</span>
+                        <span class="chaos-message">late fill still okay?</span>
+                        <span class="chaos-message">10 new mentions</span>
+                        <span class="chaos-message">averaging now</span>
+                        <span class="chaos-message">same contract?</span>
+                        <span class="chaos-message">alert expired?</span>
+                    </div>
+                    <div class="chaos-message-col col2">
+                        <span class="chaos-message">WAIT NO CALLS</span>
+                        <span class="chaos-message">actually puts</span>
+                        <span class="chaos-message">DM for contract</span>
+                        <span class="chaos-message">just averaged down</span>
+                        <span class="chaos-message">META to 1000</span>
+                        <span class="chaos-message">chart looks insane</span>
+                        <span class="chaos-message">signal deleted</span>
+                        <span class="chaos-message">premium doubled</span>
+                        <span class="chaos-message">load before close</span>
+                        <span class="chaos-message">WAIT NO CALLS</span>
+                        <span class="chaos-message">actually puts</span>
+                        <span class="chaos-message">DM for contract</span>
+                        <span class="chaos-message">just averaged down</span>
+                        <span class="chaos-message">TP? no idea</span>
+                        <span class="chaos-message">alert room locked</span>
+                        <span class="chaos-message">contract not found</span>
+                        <span class="chaos-message">reload the app</span>
+                    </div>
+                    <div class="chaos-message-col col3">
+                        <span class="chaos-message">87 alerts in 3 min</span>
+                        <span class="chaos-message">FOMO entry</span>
+                        <span class="chaos-message">no time to explain</span>
+                        <span class="chaos-message">AMZN lotto</span>
+                        <span class="chaos-message">stop moved lower</span>
+                        <span class="chaos-message">whale flow spotted</span>
+                        <span class="chaos-message">take profits??</span>
+                        <span class="chaos-message">too late?</span>
+                        <span class="chaos-message">VIP ONLY SETUP</span>
+                        <span class="chaos-message">87 alerts in 3 min</span>
+                        <span class="chaos-message">FOMO entry</span>
+                        <span class="chaos-message">no time to explain</span>
+                        <span class="chaos-message">chat moving fast</span>
+                        <span class="chaos-message">missed the fill</span>
+                        <span class="chaos-message">new strike posted</span>
+                        <span class="chaos-message">ignore comments</span>
+                    </div>
+                    <div class="chaos-message-col col4">
+                        <span class="chaos-message">1,248 unread</span>
+                        <span class="chaos-message">new alert dropped</span>
+                        <span class="chaos-message">SPY calls and puts</span>
+                        <span class="chaos-message">contract changed</span>
+                        <span class="chaos-message">join before close</span>
+                        <span class="chaos-message">loss not counted</span>
+                        <span class="chaos-message">screenshot win soon</span>
+                        <span class="chaos-message">secret whale play</span>
+                        <span class="chaos-message">100% win rate</span>
+                        <span class="chaos-message">1,248 unread</span>
+                        <span class="chaos-message">new alert dropped</span>
+                        <span class="chaos-message">SPY calls and puts</span>
+                        <span class="chaos-message">VIP closing soon</span>
+                        <span class="chaos-message">everyone enter now</span>
+                        <span class="chaos-message">where is stop?</span>
+                        <span class="chaos-message">charts delayed</span>
+                    </div>
+                    <div class="chaos-message-col col5">
+                        <span class="chaos-message">another signal??</span>
+                        <span class="chaos-message">TSLA scalp live</span>
+                        <span class="chaos-message">NVDA reversed</span>
+                        <span class="chaos-message">take partials maybe</span>
+                        <span class="chaos-message">not financial advice</span>
+                        <span class="chaos-message">whale just loaded</span>
+                        <span class="chaos-message">buy before alert</span>
+                        <span class="chaos-message">fills are bad</span>
+                        <span class="chaos-message">put/call typo</span>
+                        <span class="chaos-message">another signal??</span>
+                        <span class="chaos-message">TSLA scalp live</span>
+                        <span class="chaos-message">NVDA reversed</span>
+                        <span class="chaos-message">take partials maybe</span>
+                        <span class="chaos-message">not financial advice</span>
+                        <span class="chaos-message">whale just loaded</span>
+                    </div>
+                    <div class="chaos-message-col col6">
+                        <span class="chaos-message">typing...</span>
+                        <span class="chaos-message">premium spiked</span>
+                        <span class="chaos-message">signal room muted</span>
+                        <span class="chaos-message">AAPL runner?</span>
+                        <span class="chaos-message">SPY candle broke</span>
+                        <span class="chaos-message">late but in</span>
+                        <span class="chaos-message">admin deleted msg</span>
+                        <span class="chaos-message">next alert better</span>
+                        <span class="chaos-message">hold overnight?</span>
+                        <span class="chaos-message">typing...</span>
+                        <span class="chaos-message">premium spiked</span>
+                        <span class="chaos-message">signal room muted</span>
+                        <span class="chaos-message">AAPL runner?</span>
+                        <span class="chaos-message">SPY candle broke</span>
+                        <span class="chaos-message">late but in</span>
+                    </div>
+                </div>
+
+                <div class="chaos-interrupt i1">
+                    <div class="interrupt-kicker">New Alert</div>
+                    <div class="interrupt-text">3 signals just dropped. Price already moved.</div>
+                    <div class="interrupt-meta">SPY · TSLA · NVDA · no entry range</div>
+                </div>
+                <div class="chaos-interrupt i2">
+                    <div class="interrupt-kicker">Ping Storm</div>
+                    <div class="interrupt-text">87 unread messages since you opened the chart.</div>
+                    <div class="interrupt-meta">discord-vip-chat · typing...</div>
+                </div>
+                <div class="chaos-interrupt i3">
+                    <div class="interrupt-kicker">Late Fill</div>
+                    <div class="interrupt-text">Contract is up 42%. Still take it?</div>
+                    <div class="interrupt-meta">no stop posted · no targets posted</div>
+                </div>
+                <div class="chaos-interrupt i4">
+                    <div class="interrupt-kicker">Correction</div>
+                    <div class="interrupt-text">Ignore last alert. New ticker coming.</div>
+                    <div class="interrupt-meta">previous message deleted</div>
+                </div>
+                <div class="chaos-interrupt i5">
+                    <div class="interrupt-kicker">New Ping</div>
+                    <div class="interrupt-text">12 VIP mentions while you were reading.</div>
+                    <div class="interrupt-meta">none include an exit plan</div>
+                </div>
+                <div class="chaos-interrupt i6">
+                    <div class="interrupt-kicker">Moved Stop</div>
+                    <div class="interrupt-text">Stop adjusted again. “Trust the process.”</div>
+                    <div class="interrupt-meta">no original invalidation level</div>
+                </div>
+                <div class="chaos-interrupt i7">
+                    <div class="interrupt-kicker">Contract Swap</div>
+                    <div class="interrupt-text">Wrong expiry. Use next week instead.</div>
+                    <div class="interrupt-meta">alert edited 4 minutes later</div>
+                </div>
+                <div class="chaos-interrupt i8">
+                    <div class="interrupt-kicker">FOMO Alert</div>
+                    <div class="interrupt-text">Entry gone. “Still room if you’re quick.”</div>
+                    <div class="interrupt-meta">premium +68% since posted</div>
+                </div>
+
+                <div class="chaos-crossfire">
+                    <div class="crossfire-line cf1">
+                        <span>BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · </span>
+                        <span>BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · </span>
+                    </div>
+                    <div class="crossfire-line cf2">
+                        <span>NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · </span>
+                        <span>NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · </span>
+                    </div>
+                </div>
+
+                <div class="chaos-unread-counter">
+                    <span class="uc-label">Unread pings</span>
+                    <span class="uc-count"></span>
+                    <span class="uc-meta">and climbing</span>
+                </div>
+
+                <div class="chaos-typing-storm">
+                    <span class="typing-pill t1">vip-room typing</span>
+                    <span class="typing-pill t2">admin typing</span>
+                    <span class="typing-pill t3">alerts typing</span>
+                    <span class="typing-pill t4">members typing</span>
+                    <span class="typing-pill t5">support typing</span>
+                </div>
+
+                <div class="chaos-stack">
+                    <div class="stack-bubble s1">SPY alert just changed</div>
+                    <div class="stack-bubble s2">Wait, different expiry</div>
+                    <div class="stack-bubble s3">New entry posted above</div>
+                    <div class="stack-bubble s4">Ignore last, market flipped</div>
+                </div>
+
+                <div class="chaos-delete-flashes">
+                    <span class="delete-flash d1">message deleted</span>
+                    <span class="delete-flash d2">alert edited</span>
+                    <span class="delete-flash d3">contract changed</span>
+                </div>
 
                 <div class="chaos-alert-banner">⚠ Alert · Alert · Alert ⚠</div>
 
@@ -2864,6 +3424,25 @@
                     }, 1900);
                 }
             }
+        })();
+
+        /* ============================================================
+           CHAOS MESSAGE RAIN — seamless doomscroll loops
+           ============================================================ */
+        (function () {
+            const columns = document.querySelectorAll('.chaos-message-col');
+            if (!columns.length) return;
+            columns.forEach(function (column) {
+                if (column.dataset.loopReady === 'true') return;
+                const messages = Array.from(column.children);
+                if (!messages.length) return;
+                const segmentHtml = messages.map(function (node) { return node.outerHTML; }).join('');
+                column.innerHTML =
+                    '<div class="chaos-message-segment">' + segmentHtml + '</div>' +
+                    '<div class="chaos-message-segment" aria-hidden="true">' + segmentHtml + '</div>' +
+                    '<div class="chaos-message-segment" aria-hidden="true">' + segmentHtml + '</div>';
+                column.dataset.loopReady = 'true';
+            });
         })();
 
         /* ============================================================
