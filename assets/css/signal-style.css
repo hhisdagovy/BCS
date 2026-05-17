@@ -1902,111 +1902,92 @@ stripe-buy-button {
     font-size: 0.75rem;
 }
 
-/* ---- Metrics Strip ---- */
-.sp-metrics {
+
+/* ---- Strategy Snapshot ribbon ---- */
+.sp-strat {
     max-width: 1200px;
     margin: 3rem auto;
     padding: 0 2rem;
 }
 
-.sp-metrics-grid {
+.sp-strat-ribbon {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
+    border-top: 1px solid rgba(201,176,55,0.14);
+    border-bottom: 1px solid rgba(201,176,55,0.14);
+    padding: 2.5rem 0;
 }
 
-.sp-metric-card {
-    background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-    border: 1px solid rgba(201,176,55,0.28);
-    border-top: 3px solid var(--primary-gold);
-    border-radius: 18px;
-    padding: 1.75rem 1.5rem;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(16px);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: opacity 0.45s cubic-bezier(0.22,1,0.36,1),
-                transform 0.45s cubic-bezier(0.22,1,0.36,1),
-                border-color 0.25s, box-shadow 0.25s;
-}
-
-.sp-metric-card.sp-card-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* Background number (01, 02, etc.) */
-.sp-metric-card::before {
-    content: attr(data-idx);
-    position: absolute;
-    bottom: -8px; right: 8px;
-    font-size: 4.5rem;
-    font-weight: 900;
-    color: var(--primary-gold);
-    opacity: 0.06;
-    line-height: 1;
-    pointer-events: none;
-    z-index: 0;
-}
-
-/* Shimmer overlay on hover */
-.sp-metric-card::after {
+/* Centered gold accent tick on the top hairline */
+.sp-strat-ribbon::before {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-        105deg,
-        transparent 30%,
-        rgba(255,255,255,0.07) 50%,
-        transparent 70%
-    );
-    background-size: 200% 100%;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-    z-index: 1;
+    left: 50%;
+    top: -1px;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: var(--primary-gold);
+    box-shadow: 0 0 12px rgba(201,176,55,0.45);
 }
 
-.sp-metric-card.sp-card-visible:hover::after {
-    opacity: 1;
-    animation: sp-shimmer-sweep 0.65s ease forwards;
+.sp-strat-col {
+    display: flex;
+    flex-direction: column;
+    padding: 0 1.75rem;
+    border-left: 1px solid rgba(201,176,55,0.14);
 }
+.sp-strat-col:first-child { border-left: none; }
 
-.sp-metric-card.sp-card-visible:hover {
-    border-color: rgba(201,176,55,0.5);
-    transform: translateY(-4px);
-    box-shadow: 0 10px 32px rgba(0,0,0,0.35);
-}
-
-.sp-metric-card .sp-m-icon {
-    font-size: 1.6rem;
-    color: var(--primary-gold);
-    margin-bottom: 0.75rem;
-    position: relative;
-    z-index: 2;
-}
-
-.sp-metric-card .sp-m-value {
-    font-size: 1.9rem;
-    font-weight: 800;
-    color: var(--light-text);
-    margin-bottom: 0.35rem;
-    line-height: 1.1;
-    position: relative;
-    z-index: 2;
-}
-
-.sp-metric-card .sp-m-label {
-    font-size: 0.8rem;
-    color: var(--gray-text);
+.sp-strat-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.85rem;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
+    color: var(--primary-gold);
+}
+
+.sp-strat-index {
+    font-family: 'Courier New', monospace;
+    font-weight: 500;
     letter-spacing: 0.05em;
-    position: relative;
-    z-index: 2;
+    color: rgba(255,255,255,0.45);
+}
+
+.sp-strat-tick {
+    width: 14px;
+    height: 1px;
+    background: rgba(201,176,55,0.28);
+}
+
+.sp-strat-value {
+    min-height: 2rem;
+    margin-bottom: 0.65rem;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: #fff;
+}
+.sp-strat-value.is-long { font-size: 1.65rem; }
+
+.sp-strat-sub {
+    margin-bottom: 0.7rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    color: var(--primary-gold);
+}
+
+.sp-strat-desc {
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--gray-text);
+    text-wrap: pretty;
 }
 
 /* ---- Why Trade Section ---- */
@@ -2043,7 +2024,7 @@ stripe-buy-button {
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-    padding: 1rem 0 2rem;
+    padding: 1.25rem 0;
 }
 
 /* Scrolling track -  contains cards × 2 for seamless loop */
@@ -2060,9 +2041,14 @@ stripe-buy-button {
     to   { transform: translateX(var(--sp-why-shift, -50%)); }
 }
 
+/* Pause the marquee while hovered so cards can be read */
+.sp-why-marquee-wrap:hover .sp-why-track {
+    animation-play-state: paused;
+}
+
 .sp-why-card {
-    flex: 0 0 270px;
-    margin-right: 1.5rem;
+    flex: 0 0 290px;
+    margin-right: 1.75rem;
     background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
     border: 1px solid rgba(201,176,55,0.28);
     border-top: 3px solid var(--primary-gold);
@@ -2076,9 +2062,6 @@ stripe-buy-button {
     -webkit-backdrop-filter: blur(14px);
     transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
 }
-
-/* Wave effect -  odd/even offset */
-.sp-why-track .sp-why-card:nth-child(even) { transform: translateY(28px); }
 
 /* Background number (01, 02, etc.) */
 .sp-why-card::before {
@@ -2120,7 +2103,7 @@ stripe-buy-button {
 
 .sp-why-card:hover {
     border-color: rgba(201,176,55,0.55);
-    transform: translateY(-8px) !important;
+    transform: translateY(-8px);
     box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
 }
 
@@ -2155,6 +2138,23 @@ stripe-buy-button {
     margin: 0;
     position: relative;
     z-index: 2;
+}
+
+/* Reduced motion: drop the marquee, show a static wrapped grid */
+@media (prefers-reduced-motion: reduce) {
+    .sp-why-track {
+        animation: none;
+        width: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.75rem;
+    }
+    .sp-why-card { margin-right: 0; }
+    .sp-why-card[aria-hidden="true"] { display: none; }
+    .sp-why-marquee-wrap {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
 }
 
 /* ---- Signal Example Section ---- */
@@ -2567,7 +2567,14 @@ stripe-buy-button {
     .sp-cta-btn { align-self: center; }
     .sp-why-track { animation-duration: 90s; }
     .sp-strategy-grid { grid-template-columns: 1fr; }
-    .sp-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .sp-strat-ribbon { grid-template-columns: 1fr; }
+    .sp-strat-col {
+        padding: 1.75rem 0;
+        border-left: none;
+        border-top: 1px solid rgba(201,176,55,0.14);
+    }
+    .sp-strat-col:first-child { border-top: none; padding-top: 0; }
+    .sp-strat-col:last-child { padding-bottom: 0; }
 }
 
 @media (max-width: 768px) {
@@ -2616,24 +2623,11 @@ stripe-buy-button {
         padding: 1.5rem 0;
     }
     .sp-why-track { animation-duration: 120s; }
-    .sp-metrics-grid { grid-template-columns: repeat(2, 1fr); }
-    /* Metric cards: prevent text overflow on mobile */
-    .sp-metric-card {
-        min-width: 0;
-    }
-    .sp-metric-card .sp-m-value {
-        font-size: clamp(1.2rem, 4.5vw, 1.9rem);
-        overflow-wrap: break-word;
-        word-break: break-word;
-    }
-    .sp-metric-card .sp-m-label {
-        overflow-wrap: break-word;
-    }
     .sp-cta-card { padding: 2.5rem 1.5rem; }
     .sp-cta-card h2 { font-size: 1.5rem; }
     .sp-section-header h2 { font-size: 1.4rem; }
     .sp-why { padding: 0 1.25rem; }
-    .sp-metrics { padding: 0 1.25rem; }
+    .sp-strat { padding: 0 1.25rem; }
     .sp-example { padding: 1.5rem 1.25rem; }
     .sp-strategy { padding: 0 1.25rem; }
     .sp-tools { padding: 0 1.25rem; }
@@ -2641,9 +2635,5 @@ stripe-buy-button {
 }
 
 @media (max-width: 480px) {
-    .sp-metrics-grid { grid-template-columns: 1fr 1fr; }
     .sp-strategy-grid { grid-template-columns: 1fr; }
-    .sp-metric-card .sp-m-value {
-        font-size: 1.3rem;
-    }
 }
