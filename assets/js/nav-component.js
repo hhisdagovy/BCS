@@ -199,6 +199,13 @@
                 '<button class="sub-panel-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
             '</div>' +
+            '<div class="nav-sub-panel nav-about-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' +
+                    '<li><a href="' + base + 'about">Our Story</a></li>' +
+                    '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
+                '</ul>' +
+            '</div>' +
         '</div>';
     }
 
