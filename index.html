@@ -3106,7 +3106,7 @@
             </div>
 
             <div class="numbers-hero">
-                <div class="nh-value" id="numHero">713</div>
+                <div class="nh-value" id="numHero">—</div>
                 <div class="nh-label"><strong>Signals Delivered</strong> · Since November 2025</div>
             </div>
 
@@ -4113,8 +4113,10 @@
             /* Hero number: total alerts delivered. 713 is the verified floor;
                once the live count exceeds it, the live value wins. */
             const KNOWN_FLOOR = 713;
-            const headline = Math.max((stats && stats.total_alerts) || 0, KNOWN_FLOOR);
-            if ($('numHero')) $('numHero').textContent = headline.toLocaleString();
+            const headline = stats && stats.total_alerts != null
+                ? Math.max(Number(stats.total_alerts), KNOWN_FLOOR)
+                : null;
+            if ($('numHero')) $('numHero').textContent = headline != null ? headline.toLocaleString() : '—';
 
             const get = (key, fmt) =>
                 (stats && stats[key] != null) ? fmt(Number(stats[key])) : '—';
