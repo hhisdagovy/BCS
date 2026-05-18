@@ -583,12 +583,8 @@ footer {
     }
 
     /* Hide the mobile-only li and button on desktop */
-    .nav-stocks-mobile-li {
-        display: none;
-    }
-
-    .nav-about-mobile-story,
-    .nav-about-mobile-dd {
+    .nav-stocks-mobile-li,
+    .nav-about-mobile-li {
         display: none;
     }
 
@@ -698,8 +694,7 @@ footer {
         display: none;
     }
 
-    .nav-about-mobile-story,
-    .nav-about-mobile-dd {
+    .nav-about-mobile-li {
         display: list-item;
     }
 
@@ -724,10 +719,33 @@ footer {
         line-height: 1;
     }
 
+    .nav-about-mobile-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--light-text);
+        font-size: clamp(1.05rem, 4.5vw, 1.3rem);
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 0.45rem 0;
+        font-family: inherit;
+    }
+
+    .nav-about-mobile-btn span {
+        font-size: 1.4rem;
+        color: var(--primary-gold);
+        line-height: 1;
+    }
+
     /* Hide main menu items when sub-panel is open
-       Both selectors needed: .active.stocks-open beats the nth-child stagger rules (specificity 0,3,1) */
+       Both selectors needed: .active.stocks-open / .active.about-open beats nth-child stagger rules */
     .nav-links.stocks-open > li,
-    .nav-links.active.stocks-open > li {
+    .nav-links.active.stocks-open > li,
+    .nav-links.about-open > li,
+    .nav-links.active.about-open > li {
         opacity: 0 !important;
         pointer-events: none;
         transition: opacity 0.2s ease;

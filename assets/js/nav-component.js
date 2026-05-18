@@ -30,15 +30,18 @@
     /* ---------- Hamburger toggle ---------- */
     var hamburger   = nav.querySelector('.hamburger-menu');
     var navLinks    = nav.querySelector('.nav-links');
-    var subPanelEl  = nav.querySelector('.nav-sub-panel');
+    var subPanelEl      = nav.querySelector('.nav-sub-panel');
+    var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
 
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
             navLinks.classList.remove('stocks-open');
+            navLinks.classList.remove('about-open');
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
             if (subPanelEl) subPanelEl.classList.remove('active');
+            if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
             unlockBodyScroll();
         }
     }
@@ -52,7 +55,9 @@
                 lockBodyScroll();
             } else {
                 if (subPanelEl) subPanelEl.classList.remove('active');
+                if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
+                navLinks.classList.remove('about-open');
                 unlockBodyScroll();
             }
         });
@@ -80,6 +85,24 @@
         subPanelBack.addEventListener('click', function () {
             subPanelEl.classList.remove('active');
             navLinks.classList.remove('stocks-open');
+        });
+    }
+
+    /* ---------- Mobile About sub-panel ---------- */
+    var mobileAboutBtn   = nav.querySelector('.nav-about-mobile-btn');
+    var subPanelAboutBack = nav.querySelector('.sub-panel-about-back');
+
+    if (mobileAboutBtn && aboutSubPanelEl) {
+        mobileAboutBtn.addEventListener('click', function () {
+            aboutSubPanelEl.classList.add('active');
+            navLinks.classList.add('about-open');
+        });
+    }
+
+    if (subPanelAboutBack && aboutSubPanelEl) {
+        subPanelAboutBack.addEventListener('click', function () {
+            aboutSubPanelEl.classList.remove('active');
+            navLinks.classList.remove('about-open');
         });
     }
 
@@ -167,14 +190,13 @@
                 '<li><a href="' + base + 'contact">CONTACT</a></li>' +
                 '<li><a href="' + base + 'faq">FAQ</a></li>' +
                 '<li class="nav-about-item">' +
-                    '<a href="#" class="nav-about-trigger">ABOUT <span class="stocks-caret">&#9660;</span></a>' +
+                    '<a href="#" class="nav-about-trigger">ABOUT US <span class="stocks-caret">&#9660;</span></a>' +
                     '<ul class="nav-about-dropdown">' +
                         '<li><a href="' + base + 'about">Our Story</a></li>' +
                         '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
                     '</ul>' +
                 '</li>' +
-                '<li class="nav-about-mobile-story"><a href="' + base + 'about">OUR STORY</a></li>' +
-                '<li class="nav-about-mobile-dd"><a href="' + base + 'about/due-diligence">DUE DILIGENCE</a></li>' +
+                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">ABOUT US <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'login" class="login-btn" id="authButton">' +
                     '<i class="fas fa-sign-in-alt"></i> Login' +
                 '</a></li>' +
@@ -182,6 +204,13 @@
             '<div class="nav-sub-panel">' +
                 '<button class="sub-panel-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
+            '</div>' +
+            '<div class="nav-sub-panel nav-about-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' +
+                    '<li><a href="' + base + 'about">Our Story</a></li>' +
+                    '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
+                '</ul>' +
             '</div>' +
         '</div>';
     }
