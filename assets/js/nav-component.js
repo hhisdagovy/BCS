@@ -189,14 +189,8 @@
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 '<li><a href="' + base + 'contact">CONTACT</a></li>' +
                 '<li><a href="' + base + 'faq">FAQ</a></li>' +
-                '<li class="nav-about-item">' +
-                    '<a href="#" class="nav-about-trigger">ABOUT US <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-about-dropdown">' +
-                        '<li><a href="' + base + 'about">Our Story</a></li>' +
-                        '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                    '</ul>' +
-                '</li>' +
-                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">ABOUT US <span>&#8250;</span></button></li>' +
+                '<li class="nav-about-item"><a href="' + base + 'about">ABOUT US</a></li>' +
+                '<li class="nav-about-mobile-li"><a href="' + base + 'about">ABOUT US</a></li>' +
                 '<li><a href="' + base + 'login" class="login-btn" id="authButton">' +
                     '<i class="fas fa-sign-in-alt"></i> Login' +
                 '</a></li>' +
@@ -204,13 +198,6 @@
             '<div class="nav-sub-panel">' +
                 '<button class="sub-panel-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
-            '</div>' +
-            '<div class="nav-sub-panel nav-about-sub-panel">' +
-                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' +
-                    '<li><a href="' + base + 'about">Our Story</a></li>' +
-                    '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                '</ul>' +
             '</div>' +
         '</div>';
     }
