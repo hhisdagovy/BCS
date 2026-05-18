@@ -487,7 +487,7 @@ Your ticker selection is pending &mdash; log in to your dashboard to choose your
 <tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;">&nbsp;</td></tr>
 <tr>
 <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Access</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;"><strong>Lifetime Access</strong> <span style="color:#A0A0A0;font-size:12px;">&mdash; no monthly or annual fees</span></td>
+<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;"><strong>Annual Membership</strong> <span style="color:#A0A0A0;font-size:12px;">&mdash; renews unless canceled</span></td>
 </tr>
 <tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;">&nbsp;</td></tr>
 <tr>
@@ -633,7 +633,7 @@ function buildFulfillmentEmailText({
 
   const orderSummaryLines: string[] = [
     `Plan: ${planDisplayName}`,
-    "Access: Lifetime Access — no monthly or annual fees",
+    "Access: Annual Membership - renews unless canceled",
   ];
   if (pricingInfo.hasDiscount) {
     orderSummaryLines.push(
