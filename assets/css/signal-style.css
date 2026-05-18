@@ -45,6 +45,26 @@ a {
     text-decoration: none;
 }
 
+.bcs-legal-note {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(201,176,55,0.18);
+    border-radius: 10px;
+    background: rgba(201,176,55,0.055);
+    color: rgba(235,235,235,0.68);
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.bcs-legal-note a {
+    color: var(--primary-gold);
+    text-decoration: none;
+}
+
+.bcs-legal-note a:hover {
+    text-decoration: underline;
+}
+
 .signal-page-icon {
     font-size: 3.5rem;
     margin: 1rem auto;

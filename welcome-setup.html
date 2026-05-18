@@ -331,12 +331,27 @@
                     <span>I have read and agree to the
                         <a href="terms" target="_blank"
                             style="color:var(--primary-gold);text-decoration:underline;text-underline-offset:3px;">
-                            Terms &amp; Conditions
+                            Terms of Service
                         </a>
-                        and
+                        ,
                         <a href="privacy" target="_blank"
                             style="color:var(--primary-gold);text-decoration:underline;text-underline-offset:3px;">
                             Privacy Policy
+                        </a>
+                        ,
+                        <a href="disclaimer" target="_blank"
+                            style="color:var(--primary-gold);text-decoration:underline;text-underline-offset:3px;">
+                            Risk Disclaimer
+                        </a>
+                        ,
+                        <a href="refund" target="_blank"
+                            style="color:var(--primary-gold);text-decoration:underline;text-underline-offset:3px;">
+                            Refund Policy
+                        </a>
+                        and
+                        <a href="cancellation" target="_blank"
+                            style="color:var(--primary-gold);text-decoration:underline;text-underline-offset:3px;">
+                            Cancellation &amp; Renewal Policy
                         </a>
                     </span>
                 </label>
@@ -491,7 +506,7 @@
             }
 
             if (!document.getElementById('termsCheckbox').checked) {
-                errorMessage.textContent = 'You must agree to the Terms & Conditions to continue.';
+                errorMessage.textContent = 'You must agree to the legal terms and policies to continue.';
                 errorMessage.style.display = 'block';
                 return;
             }
