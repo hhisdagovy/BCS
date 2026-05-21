@@ -230,12 +230,89 @@
         .tr-detail-strip .ds-value.gold { color: var(--primary-gold); }
         .tr-detail-strip .ds-value.win  { color: #7adf85; }
         .tr-detail-strip .ds-value.loss { color: #ff8a8a; }
+        .tr-detail-strip .ds-basis {
+            font-size: 0.5rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            padding: 0.1rem 0.36rem;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 999px;
+            margin-left: 0.15rem;
+            white-space: nowrap;
+        }
         .tr-detail-strip .ds-sep {
             color: rgba(201,176,55,0.35);
         }
         @media (max-width: 720px) {
             .tr-detail-strip .ds-sep { display: none; }
             .tr-detail-strip { gap: 0.5rem 1rem; }
+        }
+
+        /* ================================================================
+           METHODOLOGY — how stock moves translate to contract P&L
+        ================================================================ */
+        .tr-method {
+            max-width: 760px;
+            margin: 2.5rem auto 0;
+            padding: 0 2rem;
+        }
+        .tr-method-inner {
+            padding: 0;
+        }
+        .tr-method-desc {
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.45);
+            margin: 0 0 0.9rem;
+            text-align: center;
+        }
+        .tr-method-desc strong { color: rgba(255,255,255,0.7); font-weight: 600; }
+        .tr-method-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin: 0 0 0.9rem;
+        }
+        .tr-method-card {
+            text-align: center;
+            padding: 0.65rem 0.4rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .tr-method-card.win  { border-color: rgba(122,223,133,0.14); }
+        .tr-method-card.loss { border-color: rgba(255,138,138,0.14); }
+        .tr-method-card-label {
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 0.35rem;
+        }
+        .tr-method-card-value {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: -0.005em;
+            line-height: 1;
+        }
+        .tr-method-card.win  .tr-method-card-value { color: rgba(122,223,133,0.85); }
+        .tr-method-card.loss .tr-method-card-value { color: rgba(255,138,138,0.85); }
+        .tr-method-note {
+            font-size: 0.72rem;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+            font-style: italic;
+            padding: 0 0.5rem;
+        }
+        @media (max-width: 720px) {
+            .tr-method { padding: 0 1rem; }
+            .tr-method-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
+            .tr-method-desc { font-size: 0.74rem; }
+            .tr-method-note { font-size: 0.68rem; }
         }
 
         /* ================================================================
@@ -653,11 +730,43 @@
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">—</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span><span class="ds-basis">Stock</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span><span class="ds-basis">Stock</span></div>
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">—</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         METHODOLOGY — how stock moves translate to contract P&L
+         ================================================================ -->
+    <section class="tr-method">
+        <div class="tr-method-inner">
+            <p class="tr-method-desc">
+                Numbers above track the <strong>underlying stock</strong>, not contract premium. Rough conversion:
+            </p>
+            <div class="tr-method-grid">
+                <div class="tr-method-card win">
+                    <div class="tr-method-card-label">TP1</div>
+                    <div class="tr-method-card-value">+30–40%</div>
+                </div>
+                <div class="tr-method-card win">
+                    <div class="tr-method-card-label">TP2</div>
+                    <div class="tr-method-card-value">+60–70%</div>
+                </div>
+                <div class="tr-method-card win">
+                    <div class="tr-method-card-label">TP3</div>
+                    <div class="tr-method-card-value">+80%+</div>
+                </div>
+                <div class="tr-method-card loss">
+                    <div class="tr-method-card-label">Initial Stop</div>
+                    <div class="tr-method-card-value">−25 to −30%</div>
+                </div>
+            </div>
+            <div class="tr-method-note">
+                After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.
             </div>
         </div>
     </section>
@@ -711,7 +820,7 @@
                         <th class="hide-mobile">Expiry</th>
                         <th class="col-right">Entry</th>
                         <th class="col-right">Exit</th>
-                        <th class="col-right">P&amp;L</th>
+                        <th class="col-right">P&amp;L (Stock)</th>
                         <th class="hide-mobile">Exit Reason</th>
                         <th class="hide-mobile">Closed</th>
                     </tr>
