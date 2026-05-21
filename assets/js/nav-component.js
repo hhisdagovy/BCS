@@ -132,7 +132,10 @@
 
     /* Define a fallback logout for public pages (contact, faq, roadmap, etc.)
        that don't import Supabase directly.  Protected pages override this with
-       their own window.logout that calls Supabase signOut() before clearing. */
+       their own window.logout that calls supabase.auth.signOut() before clearing.
+       On protected pages this fallback can briefly win the race before the page's
+       module script overrides it; if so we still need to drop the Supabase auth
+       token so /index.html's redirectIfLoggedIn doesn't bounce the user back. */
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
@@ -140,6 +143,16 @@
             localStorage.removeItem('bluechip_is_admin');
             sessionStorage.removeItem('bluechip_logged_in');
             sessionStorage.removeItem('bluechip_user_email');
+            try {
+                for (var i = localStorage.length - 1; i >= 0; i--) {
+                    var lk = localStorage.key(i);
+                    if (lk && lk.indexOf('sb-') === 0) localStorage.removeItem(lk);
+                }
+                for (var j = sessionStorage.length - 1; j >= 0; j--) {
+                    var sk = sessionStorage.key(j);
+                    if (sk && sk.indexOf('sb-') === 0) sessionStorage.removeItem(sk);
+                }
+            } catch (_) {}
             window.location.replace(base + 'login');
         };
     }
