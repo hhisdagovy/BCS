@@ -2351,6 +2351,70 @@
             .card-stats  { order: 3; }
             .card-stocks { order: 4; }
         }
+
+        /* ================================================================
+           METHODOLOGY — how stock moves translate to contract P&L
+           Educational only. Does NOT relabel the user's journal P&L.
+        ================================================================ */
+        .dash-method-card {
+            max-width: 720px;
+            margin: 0 auto 1.5rem;
+            padding: 0 1.5rem;
+        }
+        .dash-method-desc {
+            font-size: 0.76rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.4);
+            margin: 0 0 0.8rem;
+            text-align: center;
+        }
+        .dash-method-desc strong { color: rgba(255,255,255,0.7); font-weight: 600; }
+        .dash-method-desc a { color: rgba(201,176,55,0.7); text-decoration: none; border-bottom: 1px dashed rgba(201,176,55,0.3); }
+        .dash-method-desc a:hover { color: var(--primary-gold); }
+        .dash-method-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+        .dash-method-pill {
+            text-align: center;
+            padding: 0.6rem 0.4rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .dash-method-pill.win  { border-color: rgba(122,223,133,0.14); }
+        .dash-method-pill.loss { border-color: rgba(255,138,138,0.14); }
+        .dash-method-pill-label {
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 0.3rem;
+        }
+        .dash-method-pill-val {
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: -0.005em;
+            line-height: 1;
+        }
+        .dash-method-pill.win  .dash-method-pill-val { color: rgba(122,223,133,0.85); }
+        .dash-method-pill.loss .dash-method-pill-val { color: rgba(255,138,138,0.85); }
+        .dash-method-note {
+            font-size: 0.7rem;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.38);
+            text-align: center;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            .dash-method-card { padding: 0 1rem; }
+            .dash-method-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
+            .dash-method-desc { font-size: 0.72rem; }
+            .dash-method-note { font-size: 0.66rem; }
+        }
     </style>
 </head>
 <body>
@@ -2503,6 +2567,34 @@
                 <div id="sig-detail-content"></div>
             </div>
         </section>
+
+        <!-- Methodology — BCS signal P&L is stock-based; contract conversions -->
+        <div class="dash-method-card">
+            <p class="dash-method-desc">
+                Published P&amp;L on <a href="signal-history">Signal History</a> and <a href="track-record">Track Record</a> tracks the <strong>underlying stock</strong>, not contract premium. Rough conversion:
+            </p>
+            <div class="dash-method-grid">
+                <div class="dash-method-pill win">
+                    <div class="dash-method-pill-label">TP1</div>
+                    <div class="dash-method-pill-val">+30–40%</div>
+                </div>
+                <div class="dash-method-pill win">
+                    <div class="dash-method-pill-label">TP2</div>
+                    <div class="dash-method-pill-val">+60–70%</div>
+                </div>
+                <div class="dash-method-pill win">
+                    <div class="dash-method-pill-label">TP3</div>
+                    <div class="dash-method-pill-val">+80%+</div>
+                </div>
+                <div class="dash-method-pill loss">
+                    <div class="dash-method-pill-label">Initial Stop</div>
+                    <div class="dash-method-pill-val">−25 to −30%</div>
+                </div>
+            </div>
+            <div class="dash-method-note">
+                After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.
+            </div>
+        </div>
 
         <!-- Bento Grid -->
         <div class="bento-grid">

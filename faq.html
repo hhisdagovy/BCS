@@ -405,7 +405,7 @@
         <!-- Accordion content -->
         <div class="faq-content">
 
-            <!-- Hardcoded fallback (shown when Firestore is empty) -->
+            <!-- Hardcoded fallback (shown when Supabase is empty) -->
             <div id="faq-hardcoded">
             <!-- General -->
             <div class="faq-group reveal" id="cat-general" data-cat="general">
@@ -548,8 +548,8 @@
             </div>
             </div><!-- end #faq-hardcoded -->
 
-            <!-- Firestore-rendered content (shown when admin has seeded FAQ) -->
-            <div id="faq-firestore-content" style="display:none;"></div>
+            <!-- Supabase-rendered content (shown when admin has seeded FAQ) -->
+            <div id="faq-supabase-content" style="display:none;"></div>
 
             <p class="faq-no-results" id="faqNoResults">No questions match your search. Try different keywords or <a href="contact" style="color:var(--primary-gold)">contact us directly</a>.</p>
         </div>
@@ -570,7 +570,7 @@
     <script src="assets/js/footer-component.js"></script>
 
     <script>
-        /* ---- Accordion (event delegation so it works for Firestore-rendered content too) ---- */
+        /* ---- Accordion (event delegation so it works for Supabase-rendered content too) ---- */
         document.querySelector('.faq-content').addEventListener('click', function(e) {
             var question = e.target.closest('.faq-question');
             if (!question) return;
@@ -646,7 +646,7 @@
 
     </script>
 
-    <!-- Supabase FAQ loader (replaces Firestore faq_items) -->
+    <!-- Supabase FAQ loader -->
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
 
@@ -679,7 +679,7 @@
 
         async function loadFaqFromSupabase() {
             const hardcoded = document.getElementById('faq-hardcoded');
-            const remoteEl = document.getElementById('faq-firestore-content');
+            const remoteEl = document.getElementById('faq-supabase-content');
             if (!hardcoded || !remoteEl) return;
 
             try {
