@@ -773,8 +773,8 @@
         };
     }
 
-    /* ── Normalize flat Firestore/demo signal → nested contract shape for buildCard ── */
-    function normalizeFirestoreDoc(data, id) {
+    /* ── Normalize flat backend/demo signal → nested contract shape for buildCard ── */
+    function normalizeFlatSignalDoc(data, id) {
         var ts = data.timestamp;
         if (ts && typeof ts.toDate === 'function') {
             ts = ts.toDate().toISOString().replace('T', ' ').slice(0, 19);
@@ -888,7 +888,7 @@
             /* Demo mode: render mock signals, skip network fetch */
             if (window._BCS_DEMO_SIGNALS) {
                 var demoSignals = window._BCS_DEMO_SIGNALS.map(function (s) {
-                    return normalizeFirestoreDoc(s, s.id);
+                    return normalizeFlatSignalDoc(s, s.id);
                 });
                 window._BCS_DEMO_SIGNALS = null;
                 _allSignals = demoSignals;

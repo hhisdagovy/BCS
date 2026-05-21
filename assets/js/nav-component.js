@@ -131,8 +131,8 @@
     }
 
     /* Define a fallback logout for public pages (contact, faq, roadmap, etc.)
-       that don't import Firebase directly.  Protected pages override this with
-       their own window.logout that calls Firebase signOut() before clearing. */
+       that don't import Supabase directly.  Protected pages override this with
+       their own window.logout that calls Supabase signOut() before clearing. */
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
