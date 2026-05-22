@@ -230,18 +230,6 @@
         .tr-detail-strip .ds-value.gold { color: var(--primary-gold); }
         .tr-detail-strip .ds-value.win  { color: #7adf85; }
         .tr-detail-strip .ds-value.loss { color: #ff8a8a; }
-        .tr-detail-strip .ds-basis {
-            font-size: 0.5rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-            padding: 0.1rem 0.36rem;
-            border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 999px;
-            margin-left: 0.15rem;
-            white-space: nowrap;
-        }
         .tr-detail-strip .ds-sep {
             color: rgba(201,176,55,0.35);
         }
@@ -251,68 +239,73 @@
         }
 
         /* ================================================================
-           METHODOLOGY — how stock moves translate to contract P&L
+           FOOTNOTE — methodology + disclaimer, below the table
         ================================================================ */
-        .tr-method {
-            max-width: 760px;
+        .tr-footnote {
+            max-width: 980px;
             margin: 2.5rem auto 0;
-            padding: 0 2rem;
-        }
-        .tr-method-inner {
-            padding: 0;
-        }
-        .tr-method-desc {
-            font-size: 0.78rem;
-            line-height: 1.55;
-            color: rgba(255,255,255,0.45);
-            margin: 0 0 0.9rem;
+            padding: 1.5rem 2rem 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
             text-align: center;
         }
-        .tr-method-desc strong { color: rgba(255,255,255,0.7); font-weight: 600; }
-        .tr-method-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.5rem;
-            margin: 0 0 0.9rem;
+        .tr-fn-method {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem;
+            margin-bottom: 0.85rem;
         }
-        .tr-method-card {
-            text-align: center;
-            padding: 0.65rem 0.4rem;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-        .tr-method-card.win  { border-color: rgba(122,223,133,0.14); }
-        .tr-method-card.loss { border-color: rgba(255,138,138,0.14); }
-        .tr-method-card-label {
-            font-size: 0.5rem;
+        .tr-fn-label {
+            font-size: 0.6rem;
             font-weight: 700;
             letter-spacing: 0.14em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 0.35rem;
+            color: rgba(255,255,255,0.3);
         }
-        .tr-method-card-value {
-            font-size: 0.85rem;
+        .tr-fn-pill {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.3rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .tr-fn-pill.win  { border-color: rgba(122,223,133,0.14); }
+        .tr-fn-pill.loss { border-color: rgba(255,138,138,0.14); }
+        .tr-fn-pill-name {
+            font-size: 0.5rem;
             font-weight: 700;
-            letter-spacing: -0.005em;
-            line-height: 1;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
         }
-        .tr-method-card.win  .tr-method-card-value { color: rgba(122,223,133,0.85); }
-        .tr-method-card.loss .tr-method-card-value { color: rgba(255,138,138,0.85); }
-        .tr-method-note {
+        .tr-fn-pill-val {
             font-size: 0.72rem;
-            line-height: 1.5;
-            color: rgba(255,255,255,0.4);
-            text-align: center;
-            font-style: italic;
-            padding: 0 0.5rem;
+            font-weight: 700;
         }
-        @media (max-width: 720px) {
-            .tr-method { padding: 0 1rem; }
-            .tr-method-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
-            .tr-method-desc { font-size: 0.74rem; }
-            .tr-method-note { font-size: 0.68rem; }
+        .tr-fn-pill.win  .tr-fn-pill-val { color: rgba(122,223,133,0.75); }
+        .tr-fn-pill.loss .tr-fn-pill-val { color: rgba(255,138,138,0.75); }
+        .tr-fn-ratchet {
+            font-size: 0.68rem;
+            color: rgba(255,255,255,0.32);
+            font-style: italic;
+            margin: 0 0 1rem;
+        }
+        .tr-fn-disclaimer {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.28);
+            font-style: italic;
+            line-height: 1.6;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        .tr-fn-disclaimer i { margin-right: 0.3rem; color: rgba(255,255,255,0.22); }
+        .tr-fn-disclaimer a { color: rgba(201,176,55,0.5); text-decoration: none; border-bottom: 1px solid rgba(201,176,55,0.2); }
+        @media (max-width: 640px) {
+            .tr-footnote { padding: 1.25rem 1rem 0; }
+            .tr-fn-method { gap: 0.4rem; }
         }
 
         /* ================================================================
@@ -690,14 +683,8 @@
             </div>
             <h1>Every closed trade.<br><em>Every outcome.</em></h1>
             <p class="tr-hero-desc">
-                This is every signal Blue Chip Signals has ever closed since we started tracking. Wins,
-                losses, stop-outs, trailing stops — all of it. Filter by ticker, by direction, scroll
-                through the lot.
+                Wins, losses, and stop-outs.
             </p>
-            <div class="tr-hero-disclaimer">
-                <i class="fas fa-shield-halved"></i>
-                Currently-open positions are member-only and never appear on this page. Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Review the <a href="disclaimer" style="color:var(--primary-gold);text-decoration:underline;">Risk Disclaimer</a>.
-            </div>
         </div>
 
         <!-- Summary stats -->
@@ -730,43 +717,11 @@
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">—</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span><span class="ds-basis">Stock</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span><span class="ds-basis">Stock</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span></div>
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">—</span></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
-         METHODOLOGY — how stock moves translate to contract P&L
-         ================================================================ -->
-    <section class="tr-method">
-        <div class="tr-method-inner">
-            <p class="tr-method-desc">
-                Numbers above track the <strong>underlying stock</strong>, not contract premium. Rough conversion:
-            </p>
-            <div class="tr-method-grid">
-                <div class="tr-method-card win">
-                    <div class="tr-method-card-label">TP1</div>
-                    <div class="tr-method-card-value">+30–40%</div>
-                </div>
-                <div class="tr-method-card win">
-                    <div class="tr-method-card-label">TP2</div>
-                    <div class="tr-method-card-value">+60–70%</div>
-                </div>
-                <div class="tr-method-card win">
-                    <div class="tr-method-card-label">TP3</div>
-                    <div class="tr-method-card-value">+80%+</div>
-                </div>
-                <div class="tr-method-card loss">
-                    <div class="tr-method-card-label">Initial Stop</div>
-                    <div class="tr-method-card-value">−25 to −30%</div>
-                </div>
-            </div>
-            <div class="tr-method-note">
-                After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.
             </div>
         </div>
     </section>
@@ -838,6 +793,23 @@
     </section>
 
     <!-- ================================================================
+         FOOTNOTE — methodology reference + disclaimer
+         ================================================================ -->
+    <div class="tr-footnote">
+        <div class="tr-fn-method">
+            <span class="tr-fn-label">Stock → contract (approx.)</span>
+            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+30–40%</span></span>
+            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+60–70%</span></span>
+            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+80%+</span></span>
+            <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−25 to −30%</span></span>
+        </div>
+        <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.</p>
+        <p class="tr-fn-disclaimer">
+            <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
+        </p>
+    </div>
+
+    <!-- ================================================================
          CTA
          ================================================================ -->
     <section class="tr-cta-section">
@@ -849,7 +821,6 @@
         </p>
         <div class="tr-cta-btns">
             <a href="https://calendly.com/bluechipsignals/30min" class="tr-btn primary">Book a Demo</a>
-            <a href="pricing" class="tr-btn ghost">See Plans</a>
         </div>
     </section>
 
