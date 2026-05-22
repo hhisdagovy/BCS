@@ -230,6 +230,18 @@
         .tr-detail-strip .ds-value.gold { color: var(--primary-gold); }
         .tr-detail-strip .ds-value.win  { color: #7adf85; }
         .tr-detail-strip .ds-value.loss { color: #ff8a8a; }
+        .tr-detail-strip .ds-basis {
+            font-size: 0.5rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            padding: 0.1rem 0.36rem;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 999px;
+            margin-left: 0.15rem;
+            white-space: nowrap;
+        }
         .tr-detail-strip .ds-sep {
             color: rgba(201,176,55,0.35);
         }
@@ -717,11 +729,43 @@
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">—</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span><span class="ds-basis">Stock</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span><span class="ds-basis">Stock</span></div>
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">—</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         METHODOLOGY — how stock moves translate to contract P&L
+         ================================================================ -->
+    <section class="tr-method">
+        <div class="tr-method-inner">
+            <p class="tr-method-desc">
+                Numbers above track the <strong>underlying stock</strong>, not contract premium. Rough conversion:
+            </p>
+            <div class="tr-method-grid">
+                <div class="tr-method-card win">
+                    <div class="tr-method-card-label">TP1</div>
+                    <div class="tr-method-card-value">+30–40%</div>
+                </div>
+                <div class="tr-method-card win">
+                    <div class="tr-method-card-label">TP2</div>
+                    <div class="tr-method-card-value">+60–70%</div>
+                </div>
+                <div class="tr-method-card win">
+                    <div class="tr-method-card-label">TP3</div>
+                    <div class="tr-method-card-value">+80%+</div>
+                </div>
+                <div class="tr-method-card loss">
+                    <div class="tr-method-card-label">Initial Stop</div>
+                    <div class="tr-method-card-value">−25 to −30%</div>
+                </div>
+            </div>
+            <div class="tr-method-note">
+                After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.
             </div>
         </div>
     </section>
