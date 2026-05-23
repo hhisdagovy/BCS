@@ -1419,8 +1419,8 @@
 
             </div><!-- end #rm-hardcoded-milestones -->
 
-            <!-- Firestore-rendered deck cards (replaces hardcoded when seeded) -->
-            <div id="rm-firestore-milestones" style="display:contents"></div>
+            <!-- Supabase-rendered deck cards (replaces hardcoded when seeded) -->
+            <div id="rm-supabase-milestones" style="display:contents"></div>
 
         </div><!-- end .rm-deck-row -->
 
@@ -1522,7 +1522,7 @@
             </div>`;
         }
 
-        function bindFirestoreCards(container) {
+        function bindSupabaseCards(container) {
             /* Re-apply active filter if one is set */
             const activeBtn = document.querySelector('.rm-filter-btn[class*="active-"]');
             if (activeBtn) {
@@ -1577,12 +1577,12 @@
                 }));
 
                 const hardcoded = document.getElementById('rm-hardcoded-milestones');
-                const container = document.getElementById('rm-firestore-milestones');
+                const container = document.getElementById('rm-supabase-milestones');
                 if (!container) return;
 
                 if (hardcoded) hardcoded.style.display = 'none';
                 container.innerHTML = milestones.map(buildMilestoneHTML).join('');
-                bindFirestoreCards(container);
+                bindSupabaseCards(container);
 
                 /* Update Roadmap Phases hero stat from real data */
                 updateHeroStat('stat-roadmap-phases', milestones.length);
@@ -1695,7 +1695,7 @@
         });
 
         /* ================================================================
-           3. PROGRESS BAR — driven by Firestore module script above
+           3. PROGRESS BAR — driven by Supabase module script above
         ================================================================ */
 
         /* ================================================================
@@ -1803,7 +1803,7 @@
             if (e.key === 'Escape') closeFan();
         });
 
-        /* Event delegation — works for both hardcoded and Firestore-rendered cards */
+        /* Event delegation — works for both hardcoded and Supabase-rendered cards */
         document.addEventListener('click', function (e) {
             /* Ignore clicks inside the popout panel itself */
             if (e.target.closest('#rm-popout-panel')) return;

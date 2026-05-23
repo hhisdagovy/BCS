@@ -4,13 +4,11 @@
 
 **Frontend** — Static HTML/vanilla JS, deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`.
 
-**Backend** — Python Flask API (`backend/main_flask.py`) deployed on Railway. Reads/writes Supabase (primary) and Firebase Firestore (legacy, still partially active). Config: `railway.toml` / `nixpacks.toml`.
+**Backend** — Python Flask API (`backend/main_flask.py`) deployed on Railway. Reads/writes Supabase. Config: `railway.toml` / `nixpacks.toml`.
 
-**Database** — Supabase (PostgreSQL). Firebase Firestore is being phased out; see `docs/MIGRATE_FIRESTORE_TO_SUPABASE.md`.
+**Database** — Supabase (PostgreSQL).
 
-**Two function systems** — both currently active:
-- `supabase/functions/` (Deno/TypeScript, deployed via Supabase CLI) — **the modern path**. Handles member onboarding, admin user create/delete, CRM email, and the active Stripe fulfillment (`stripe-checkout-fulfillment`). Shared utilities in `supabase/functions/_shared/` (`cors.ts`, `stripe.ts`, `crm-email.ts`).
-- `functions/` (Firebase Cloud Functions, Node 20) — **legacy**, still receives Stripe webhooks for older flows and writes to Firestore. New work goes in Supabase Edge Functions, not here.
+**Edge Functions** — `supabase/functions/` (Deno/TypeScript, deployed via Supabase CLI). Handles member onboarding, admin user create/delete, CRM email, and Stripe fulfillment (`stripe-checkout-fulfillment`). Shared utilities in `supabase/functions/_shared/` (`cors.ts`, `stripe.ts`, `crm-email.ts`).
 
 ## Secrets — Critical Pattern
 
@@ -25,7 +23,7 @@ assets/js/power-hour-momentum.js ← POLYGON_API_KEY (inlined directly)
 
 **Never hardcode real keys.** If adding a new API key: add the placeholder token to the source file, add the secret to GitHub Secrets, and add a `sed` injection step in `.github/workflows/deploy.yml`.
 
-Railway env vars for the Flask backend: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`.
+Railway env vars for the Flask backend: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Navigation Component
 
@@ -65,9 +63,8 @@ assets/js/       — Shared frontend modules (config, nav, auth, market data)
 assets/css/      — Stylesheets (global.css + page-specific)
 src/lib/         — Supabase browser client + shared utilities
 backend/         — Flask API (main_flask.py, requirements.txt, Procfile)
-functions/       — Firebase Cloud Functions (Stripe webhooks)
-supabase/        — Supabase config, migrations, CRM
-docs/            — Migration docs, SQL scripts, architecture notes
+supabase/        — Supabase config, migrations, edge functions, CRM
+docs/            — SQL scripts, architecture notes
 crm/             — CRM sub-app (Supabase-backed)
 pages/           — Additional sub-pages
 ```
@@ -78,7 +75,6 @@ pages/           — Additional sub-pages
 - **Flask backend**: Railway auto-deploys from `main` using `nixpacks.toml`.
 - **Supabase Edge Functions**: `supabase functions deploy <name>` from repo root. Not auto-deployed.
 - **Supabase migrations**: `supabase db push`, or paste into SQL Editor. Filename convention: `YYYYMMDD_description.sql` (add `HHMMSS` suffix when multiple land the same day, e.g. `20260319000001_*`).
-- **Firebase Functions** (legacy): `firebase deploy --only functions` — only when touching the legacy Stripe webhook path.
 
 ## Migrations — Do Not Delete
 
@@ -90,7 +86,6 @@ Files in `supabase/migrations/` are the schema history. **Never `git rm` an old 
 - **Admin isolation**: admin logic lives in `admin.html` + `check-admin.html`. Never expose admin state to public pages.
 - **No secret leaks**: `assets/js/config.js` and `src/lib/supabase-browser.js` must only contain `%%PLACEHOLDER%%` tokens — never real values.
 - **Nav changes are global**: editing `nav-component.js` affects every page simultaneously.
-- **Supabase over Firestore**: new features write to Supabase. Firestore writes in `backend/main_flask.py` and `functions/index.js` are legacy.
 - **HTML files contain inline `<style>` and `<script>`**: most pages are large self-contained files (e.g. `trading-journal.html` ~3.7k lines, `trade-planner.html` ~1.5k lines). Page-specific JS/CSS lives inline; only genuinely shared code goes in `assets/`. Don't blindly extract — match the existing pattern for the page you're editing.
 
 ## Project Memory
