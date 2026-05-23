@@ -251,7 +251,7 @@
         }
 
         /* ================================================================
-           FOOTNOTE — methodology + disclaimer, below the table
+           FOOTNOTE — methodology + disclaimer, under the win-rate strip
         ================================================================ */
         .tr-footnote {
             max-width: 980px;
@@ -735,6 +735,23 @@
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">—</span></div>
             </div>
+
+            <!-- ========================================================
+                 FOOTNOTE — methodology reference + disclaimer
+                 ======================================================== -->
+            <div class="tr-footnote">
+                <div class="tr-fn-method">
+                    <span class="tr-fn-label">Stock → contract (approx.)</span>
+                    <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+30–40%</span></span>
+                    <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+60–70%</span></span>
+                    <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+80%+</span></span>
+                    <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−25 to −30%</span></span>
+                </div>
+                <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.</p>
+                <p class="tr-fn-disclaimer">
+                    <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
+                </p>
+            </div>
         </div>
     </section>
 
@@ -803,23 +820,6 @@
         </div>
         <button class="tr-load-more" id="trLoadMore" style="display:none;">Show all closed trades</button>
     </section>
-
-    <!-- ================================================================
-         FOOTNOTE — methodology reference + disclaimer
-         ================================================================ -->
-    <div class="tr-footnote">
-        <div class="tr-fn-method">
-            <span class="tr-fn-label">Stock → contract (approx.)</span>
-            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+30–40%</span></span>
-            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+60–70%</span></span>
-            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+80%+</span></span>
-            <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−25 to −30%</span></span>
-        </div>
-        <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.</p>
-        <p class="tr-fn-disclaimer">
-            <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
-        </p>
-    </div>
 
     <!-- ================================================================
          CTA
