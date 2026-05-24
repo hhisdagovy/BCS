@@ -1576,6 +1576,68 @@
             .hsp-two-col { grid-template-columns: 1fr; }
             .hist-stats-header { flex-direction: column; align-items: flex-start; }
         }
+
+        /* ================================================================
+           METHODOLOGY — how stock moves translate to contract P&L
+        ================================================================ */
+        .hist-method-card {
+            padding: 0;
+            margin: 0 0 1.25rem;
+            max-width: 720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hist-method-desc {
+            font-size: 0.76rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.42);
+            margin: 0 0 0.8rem;
+            text-align: center;
+        }
+        .hist-method-desc strong { color: rgba(255,255,255,0.7); font-weight: 600; }
+        .hist-method-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+        .hist-method-pill {
+            text-align: center;
+            padding: 0.6rem 0.4rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .hist-method-pill.win  { border-color: rgba(122,223,133,0.14); }
+        .hist-method-pill.loss { border-color: rgba(255,138,138,0.14); }
+        .hist-method-pill-label {
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 0.3rem;
+        }
+        .hist-method-pill-val {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: -0.005em;
+            line-height: 1;
+        }
+        .hist-method-pill.win  .hist-method-pill-val { color: rgba(122,223,133,0.85); }
+        .hist-method-pill.loss .hist-method-pill-val { color: rgba(255,138,138,0.85); }
+        .hist-method-note {
+            font-size: 0.7rem;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.38);
+            text-align: center;
+            font-style: italic;
+        }
+        @media (max-width: 720px) {
+            .hist-method-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
+            .hist-method-desc { font-size: 0.72rem; }
+            .hist-method-note { font-size: 0.66rem; }
+        }
     </style>
 </head>
 <body>
@@ -1636,6 +1698,34 @@
             </div>
             <div class="hist-stats-body" id="hist-stats-body">
                 <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
+            </div>
+        </div>
+
+        <!-- Methodology — how stock moves translate to contract P&L -->
+        <div class="hist-method-card">
+            <p class="hist-method-desc">
+                Stats above track the <strong>underlying stock</strong>, not contract premium. Rough conversion:
+            </p>
+            <div class="hist-method-grid">
+                <div class="hist-method-pill win">
+                    <div class="hist-method-pill-label">TP1</div>
+                    <div class="hist-method-pill-val">+30–40%</div>
+                </div>
+                <div class="hist-method-pill win">
+                    <div class="hist-method-pill-label">TP2</div>
+                    <div class="hist-method-pill-val">+60–70%</div>
+                </div>
+                <div class="hist-method-pill win">
+                    <div class="hist-method-pill-label">TP3</div>
+                    <div class="hist-method-pill-val">+80%+</div>
+                </div>
+                <div class="hist-method-pill loss">
+                    <div class="hist-method-pill-label">Initial Stop</div>
+                    <div class="hist-method-pill-val">−25 to −30%</div>
+                </div>
+            </div>
+            <div class="hist-method-note">
+                After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.
             </div>
         </div>
 
@@ -2062,7 +2152,7 @@
                         <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.winRate || 0}%"></div></div>
                     </div>
                     ${stats.avgMoveToTp1 != null
-                        ? `<div class="hsp-stat-item"><span class="hsp-stat-label">Avg Move to TP1</span><span class="hsp-stat-val" style="font-size:0.9rem;">+${stats.avgMoveToTp1}%</span></div>`
+                        ? `<div class="hsp-stat-item"><span class="hsp-stat-label">Avg Move to TP1 <span style="font-size:0.55rem;font-weight:700;letter-spacing:0.1em;color:rgba(255,255,255,0.35);padding:0.05rem 0.3rem;border:1px solid rgba(255,255,255,0.14);border-radius:999px;margin-left:0.25rem;text-transform:uppercase;">Stock</span></span><span class="hsp-stat-val" style="font-size:0.9rem;">+${stats.avgMoveToTp1}%</span></div>`
                         : ''}
                 </div>`;
             }

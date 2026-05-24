@@ -27,6 +27,20 @@ body {
     margin: 0;
 }
 
+/* Full-width ambient glow — painted on main (genuinely wall-to-wall). A single two-stop
+   radial fade to transparent GOLD (same hue, alpha-only) avoids the dark-band artifact
+   of the `transparent` keyword and the slope kink of a 3-stop gradient — so the fade is
+   seamless with no box edges and no hard lines from any angle. */
+main {
+    background-image:
+        radial-gradient(ellipse 58% 36% at 50% 30%,
+            rgba(201,176,55,0.13) 0%,
+            rgba(201,176,55,0) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 2400px;
+    background-position: center top;
+}
+
 a {
     text-decoration: none;
 }
@@ -1637,17 +1651,6 @@ stripe-buy-button {
     margin-left: auto;
     margin-right: auto;
     margin-top: 110px;
-}
-
-.sp-hero::before {
-    content: '';
-    position: absolute;
-    top: -100px; left: -15%; right: -15%; bottom: -80px;
-    background:
-        radial-gradient(circle at 35% 55%, var(--signal-glow, rgba(201,176,55,0.10)), transparent 50%),
-        radial-gradient(circle at 72% 30%, rgba(201,176,55,0.05), transparent 45%);
-    pointer-events: none;
-    z-index: 0;
 }
 
 /* Desktop: animated dot-grid drift behind hero */

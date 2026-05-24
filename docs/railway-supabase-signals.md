@@ -1,6 +1,6 @@
 # Railway backend → Supabase `bcs_signals`
 
-The Flask app in `backend/main_flask.py` (deployed on Railway) used to mirror new signals to **Firestore**. That path is replaced by **`public.bcs_signals`** using the **Supabase service role key** (server-side only — never expose it in the browser).
+The Flask app in `backend/main_flask.py` (deployed on Railway) mirrors new signals into **`public.bcs_signals`** using the **Supabase service role key** (server-side only — never expose it in the browser).
 
 ## What was wired
 
@@ -24,9 +24,7 @@ Add these in the Railway service (same project as your Supabase database):
    - Used only on the server.  
    - Bypasses RLS — required for the backend to insert/update/delete without a user session.
 
-3. **Remove (optional)** — `FIREBASE_SERVICE_ACCOUNT_JSON` is no longer used **for signals**. You can keep it only if you still use **Demo accounts** in Railway (`/admin/demo-accounts`), which still touch Firestore + Firebase Auth.
-
-4. **Redeploy** after changing env vars so `pip install` picks up `supabase` from `backend/requirements.txt`.
+3. **Redeploy** after changing env vars so `pip install` picks up `supabase` from `backend/requirements.txt`.
 
 ## Local development
 
@@ -55,4 +53,4 @@ Table **`public.bcs_signals`** is defined in `supabase/migrations/20260324_bcs_p
 
 ## Historical note
 
-Legacy data that only existed in Firestore or old SQLite files is **not** auto-imported. One-time backfill: export CSV / script `INSERT` into `bcs_signals`, or run a small migration job.
+Legacy data that only existed in old SQLite files is **not** auto-imported. One-time backfill: export CSV / script `INSERT` into `bcs_signals`, or run a small migration job.
