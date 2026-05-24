@@ -141,6 +141,7 @@
             font-weight: 900;
             line-height: 0.95;
             letter-spacing: -0.05em;
+            font-variant-numeric: tabular-nums;
             background: linear-gradient(135deg, var(--primary-gold) 25%, var(--secondary-gold) 75%);
             -webkit-background-clip: text;
             background-clip: text;
@@ -184,6 +185,7 @@
             font-weight: 900;
             line-height: 1;
             letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
             color: var(--light-text);
             margin-bottom: 0.5rem;
         }
@@ -225,6 +227,7 @@
         }
         .tr-detail-strip .ds-value {
             font-weight: 700;
+            font-variant-numeric: tabular-nums;
             color: rgba(255,255,255,0.92);
         }
         .tr-detail-strip .ds-value.gold { color: var(--primary-gold); }
@@ -706,38 +709,38 @@
         <!-- Summary stats -->
         <div class="tr-summary">
             <div class="tr-summary-hero">
-                <div class="tr-summary-hero-value" id="trHero">—</div>
+                <div class="tr-summary-hero-value" id="trHero">0</div>
                 <div class="tr-summary-hero-label"><strong>Signals Delivered</strong> · Since November 2025</div>
             </div>
             <div class="tr-summary-row">
                 <div class="tr-stat">
-                    <div class="tr-stat-value gold" id="trPF">—</div>
+                    <div class="tr-stat-value gold" id="trPF">0</div>
                     <div class="tr-stat-label">Profit Factor</div>
                 </div>
                 <div class="tr-stat">
-                    <div class="tr-stat-value" id="trWlRatio">—</div>
+                    <div class="tr-stat-value" id="trWlRatio">0</div>
                     <div class="tr-stat-label">Win / Loss Ratio</div>
                 </div>
                 <div class="tr-stat">
-                    <div class="tr-stat-value" id="trEdge">—</div>
+                    <div class="tr-stat-value" id="trEdge">0</div>
                     <div class="tr-stat-label">Per-Signal Edge</div>
                 </div>
                 <div class="tr-stat">
-                    <div class="tr-stat-value" id="trBest">—</div>
+                    <div class="tr-stat-value" id="trBest">0</div>
                     <div class="tr-stat-label">Best Single Trade</div>
                 </div>
             </div>
 
             <div class="tr-detail-strip">
-                <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">—</span></div>
+                <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">0</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">—</span></div>
+                <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">0</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">—</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">—</span></div>
+                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
                 <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">—</span></div>
+                <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">0</span></div>
             </div>
 
             <!-- ========================================================
@@ -856,6 +859,7 @@
         let _filterTicker  = 'ALL';
         let _filterDir     = 'ALL';
         let _filterOutcome = 'ALL';
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         /* ---- helpers ---- */
         function fmtMoney(v) {
@@ -870,6 +874,50 @@
             if (p == null) return '—';
             const sign = p >= 0 ? '+' : '';
             return sign + p.toFixed(1) + '%';
+        }
+        function animateStatText(id, target, formatter) {
+            const el = document.getElementById(id);
+            const value = Number(target);
+            if (!el || !Number.isFinite(value)) return;
+
+            const format = typeof formatter === 'function'
+                ? formatter
+                : v => Math.round(v).toLocaleString();
+            const finalText = format(value);
+
+            if (el._trStatFrame) cancelAnimationFrame(el._trStatFrame);
+            if (reduceMotion || value === 0) {
+                el.textContent = finalText;
+                return;
+            }
+
+            const duration = 4000;
+            const startTime = performance.now();
+
+            function ease(t) {
+                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+            }
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = value * ease(progress);
+                el.textContent = progress < 1 ? format(current) : finalText;
+                if (progress < 1) {
+                    el._trStatFrame = requestAnimationFrame(step);
+                } else {
+                    el._trStatFrame = null;
+                }
+            }
+
+            el.textContent = format(0);
+            el._trStatFrame = requestAnimationFrame(step);
+        }
+        function setStatText(id, text) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el._trStatFrame) cancelAnimationFrame(el._trStatFrame);
+            el._trStatFrame = null;
+            el.textContent = text;
         }
         function relTime(iso) {
             if (!iso) return '—';
@@ -950,29 +998,47 @@
         }
 
         function renderStats(stats) {
-            const $ = id => document.getElementById(id);
+            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trBest', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss', 'trStreak'];
+            if (!stats) {
+                statIds.forEach(id => setStatText(id, '—'));
+                return;
+            }
 
             const KNOWN_FLOOR = 713;
             const headline = stats && stats.total_alerts != null
                 ? Math.max(Number(stats.total_alerts), KNOWN_FLOOR)
                 : null;
-            $('trHero').textContent = headline != null ? headline.toLocaleString() : '—';
+            if (headline != null && Number.isFinite(headline)) {
+                animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
+            } else {
+                setStatText('trHero', '—');
+            }
 
-            const get = (key, fmt) =>
-                (stats && stats[key] != null) ? fmt(Number(stats[key])) : '—';
+            const get = key =>
+                (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
+                    ? Number(stats[key])
+                    : null;
+            const render = (id, key, formatter) => {
+                const value = get(key);
+                if (value == null) {
+                    setStatText(id, '—');
+                    return;
+                }
+                animateStatText(id, value, formatter);
+            };
 
             /* Main edge tiles */
-            $('trPF').textContent      = get('profit_factor',   v => v.toFixed(2));
-            $('trWlRatio').textContent = get('win_loss_ratio',  v => v.toFixed(1) + '×');
-            $('trEdge').textContent    = get('per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-            $('trBest').textContent    = get('best_win',        v => '+' + Math.round(v) + '%');
+            render('trPF',      'profit_factor',   v => v.toFixed(2));
+            render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
+            render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            render('trBest',    'best_win',        v => (v > 0 ? '+' : '') + Math.round(v) + '%');
 
             /* Detail strip */
-            $('trWin').textContent     = get('win_rate',     v => Math.round(v) + '%');
-            $('trTp1').textContent     = get('tp1_hit_rate', v => Math.round(v) + '%');
-            $('trAvgWin').textContent  = get('avg_win',      v => '+' + v.toFixed(1) + '%');
-            $('trAvgLoss').textContent = get('avg_loss',     v => '−' + v.toFixed(1) + '%');
-            $('trStreak').textContent  = get('best_streak',  v => Math.round(v) + ' in a row');
+            render('trWin',     'win_rate',      v => Math.round(v) + '%');
+            render('trTp1',     'tp1_hit_rate',  v => Math.round(v) + '%');
+            render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
+            render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
+            render('trStreak',  'best_streak',   v => Math.round(v) + ' in a row');
         }
 
         /* ---- filtering + table ---- */

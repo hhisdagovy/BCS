@@ -276,6 +276,14 @@
             letter-spacing: 0.06em;
             margin-bottom: 0.45rem;
         }
+        .form-label-note {
+            color: rgba(255,255,255,0.38);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-left: 0.25rem;
+            text-transform: none;
+        }
         .form-group input,
         .form-group select,
         .form-group textarea {
@@ -553,8 +561,8 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000" required>
+                        <label for="phone">Phone Number <span class="form-label-note">Optional</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000">
                     </div>
                     <div class="form-group">
                         <label for="topic">How can we help?</label>
@@ -595,6 +603,7 @@
         const errorMessage = document.getElementById('errorMessage');
 
         function validatePhoneNumber(phone) {
+            if (!phone.trim()) return true;
             const justDigits = phone.replace(/\D/g, '');
             return justDigits.length >= 10;
         }
@@ -608,7 +617,7 @@
             errorMessage.style.display = 'none';
 
             if (!validatePhoneNumber(phoneInput.value)) {
-                errorMessage.textContent = 'Please enter a valid phone number with at least 10 digits.';
+                errorMessage.textContent = 'Please enter a valid phone number with at least 10 digits, or leave the phone field blank.';
                 errorMessage.style.display = 'block';
                 phoneInput.focus();
                 return;

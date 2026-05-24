@@ -24,35 +24,39 @@
             cursor: ew-resize;
         }
 
-        .tape-hero-labels {
+        .tape-pane-label {
             position: absolute;
-            top: 1.25rem;
-            left: 0; right: 0;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 2rem;
-            z-index: 6;
-            pointer-events: none;
-        }
-        .tape-label {
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.22em;
+            top: 1.45rem;
+            z-index: 4;
+            text-align: center;
+            font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+            font-weight: 900;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            padding: 0.4rem 0.85rem;
+            padding: 0.62rem 1.1rem;
             border-radius: 999px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 12px 34px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.08);
+            pointer-events: none;
+            white-space: nowrap;
+            transform: translateX(-50%);
         }
-        .tape-label.left  {
-            color: rgba(248,113,113,0.85);
-            background: rgba(248,113,113,0.06);
-            border: 1px solid rgba(248,113,113,0.25);
+        /* Stacked at center — pane clip-path splits both badges at the divider */
+        .tape-pane.chaos .tape-pane-label,
+        .tape-pane.clarity .tape-pane-label {
+            left: 50%;
         }
-        .tape-label.right {
+        .tape-pane.chaos .tape-pane-label {
+            color: #ffd0d0;
+            background: rgba(248,113,113,0.16);
+            border: 1.5px solid rgba(248,113,113,0.52);
+        }
+        .tape-pane.clarity .tape-pane-label {
             color: var(--primary-gold);
-            background: rgba(201,176,55,0.06);
-            border: 1px solid rgba(201,176,55,0.3);
+            background: rgba(201,176,55,0.14);
+            border: 1.5px solid rgba(201,176,55,0.58);
+            box-shadow: 0 12px 34px rgba(0,0,0,0.36), 0 0 24px rgba(201,176,55,0.16), inset 0 1px 0 rgba(255,255,255,0.08);
         }
 
         /* Pane stage wrappers — invisible passthrough on desktop,
@@ -71,6 +75,7 @@
             will-change: clip-path;
         }
         .tape-pane.chaos {
+            z-index: 1;
             clip-path: inset(0 calc(100% - var(--split)) 0 0);
             background:
                 radial-gradient(circle at 30% 40%, rgba(190,30,30,0.10), transparent 55%),
@@ -112,6 +117,7 @@
         }
 
         .tape-pane.clarity {
+            z-index: 2;
             clip-path: inset(0 0 0 var(--split));
             background:
                 radial-gradient(circle at 50% 50%, rgba(201,176,55,0.10), transparent 55%),
@@ -1214,13 +1220,11 @@
             left: var(--split);
             width: 2px;
             background: linear-gradient(to bottom,
-                transparent 0%,
-                rgba(201,176,55,0.7) 12%,
+                rgba(201,176,55,0.7) 0%,
                 var(--primary-gold) 50%,
-                rgba(201,176,55,0.7) 88%,
-                transparent 100%);
+                rgba(201,176,55,0.7) 100%);
             transform: translateX(-1px);
-            z-index: 7;
+            z-index: 6;
             pointer-events: none;
             box-shadow: 0 0 18px rgba(201,176,55,0.45);
         }
@@ -1288,15 +1292,6 @@
             z-index: 9;
             text-align: center;
             pointer-events: auto;
-        }
-        .tape-cta .tape-cta-hint {
-            display: block;
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 0.7rem;
         }
         .tape-cta .tape-cta-btns {
             display: inline-flex;
@@ -1495,6 +1490,7 @@
             font-weight: 900;
             line-height: 0.92;
             letter-spacing: -0.06em;
+            font-variant-numeric: tabular-nums;
             background: linear-gradient(135deg, var(--primary-gold) 25%, var(--secondary-gold) 75%);
             -webkit-background-clip: text;
             background-clip: text;
@@ -1543,6 +1539,7 @@
             font-weight: 900;
             line-height: 1;
             letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
             color: var(--light-text);
             margin-bottom: 0.55rem;
         }
@@ -1562,6 +1559,7 @@
             max-width: 560px;
             margin: 0 auto;
         }
+        .numbers-trust strong { font-variant-numeric: tabular-nums; }
         .numbers-trust a {
             color: var(--primary-gold);
             text-decoration: none;
@@ -2363,7 +2361,9 @@
                 cursor: default;
                 padding-bottom: 1.5rem;
             }
-            .tape-hero-labels { display: none; }
+            .tape-pane .tape-pane-label {
+                display: none;
+            }
 
             /* Mobile: panes slide horizontally inside a clipped stage */
             .tape-stage {
@@ -2394,17 +2394,19 @@
             .tape-mobile-toggle {
                 display: flex;
                 justify-content: center;
-                gap: 0.5rem;
+                gap: 0.45rem;
                 padding: 1.2rem 1rem 0.5rem;
                 background: var(--darker-bg);
             }
             .tmt-btn {
                 font-family: inherit;
-                font-size: 0.7rem;
-                font-weight: 800;
-                letter-spacing: 0.14em;
+                flex: 1 1 0;
+                max-width: 190px;
+                font-size: 0.54rem;
+                font-weight: 900;
+                letter-spacing: 0.03em;
                 text-transform: uppercase;
-                padding: 0.5rem 0.9rem;
+                padding: 0.7rem 0.75rem;
                 border-radius: 999px;
                 background: rgba(10,14,22,0.6);
                 border: 1px solid rgba(201,176,55,0.3);
@@ -2453,8 +2455,6 @@
                 margin-top: 1rem;
                 padding: 0.5rem 1rem 1rem;
             }
-            /* No dragging on touch — the divider hint doesn't apply. */
-            .tape-cta .tape-cta-hint { display: none; }
             .tape-cta .tape-cta-btns { flex-wrap: wrap; justify-content: center; }
             .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
 
@@ -2536,16 +2536,10 @@
          ================================================================ -->
     <section class="tape-hero" id="tapeHero">
 
-        <!-- Pane labels -->
-        <div class="tape-hero-labels">
-            <span class="tape-label left">Out There</span>
-            <span class="tape-label right">In Here</span>
-        </div>
-
         <!-- Mobile toggle (hidden on desktop) -->
         <div class="tape-mobile-toggle" id="tapeMobileToggle">
-            <button class="tmt-btn active" data-target="chaos">Out There</button>
-            <button class="tmt-btn" data-target="clarity">In Here</button>
+            <button class="tmt-btn active" data-target="chaos">Without Blue Chip Signals</button>
+            <button class="tmt-btn" data-target="clarity">With Blue Chip Signals</button>
         </div>
 
         <!-- Pane stage — clip-path split on desktop, sliding track on mobile -->
@@ -2554,6 +2548,7 @@
 
         <!-- CHAOS PANE -->
         <div class="tape-pane chaos" id="tapePaneChaos">
+            <span class="tape-pane-label" aria-hidden="true">Without Blue Chip Signals</span>
             <div class="chaos-stage" aria-hidden="true">
                 <div class="chaos-message-rain">
                     <div class="chaos-message-col col1">
@@ -2986,6 +2981,7 @@
 
         <!-- CLARITY PANE -->
         <div class="tape-pane clarity" id="tapePaneClarity">
+            <span class="tape-pane-label" aria-hidden="true">With Blue Chip Signals</span>
             <div class="clarity-stage">
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
@@ -3072,7 +3068,6 @@
 
         <!-- CTA -->
         <div class="tape-cta">
-            <span class="tape-cta-hint">Drag the divider · See the difference</span>
             <div class="tape-cta-btns">
                 <a href="https://calendly.com/bluechipsignals/30min" class="tape-btn primary">Book a Demo</a>
                 <a href="track-record" class="tape-btn ghost">See Live Track Record</a>
@@ -3106,7 +3101,7 @@
             </div>
 
             <div class="numbers-hero">
-                <div class="nh-value" id="numHero">—</div>
+                <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong> · Since November 2025</div>
             </div>
 
@@ -3114,25 +3109,25 @@
 
             <div class="numbers-row">
                 <div class="nr-stat">
-                    <div class="nr-value gold" id="numPF">—</div>
+                    <div class="nr-value gold" id="numPF">0</div>
                     <div class="nr-label">Profit Factor</div>
                 </div>
                 <div class="nr-stat">
-                    <div class="nr-value" id="numWlRatio">—</div>
+                    <div class="nr-value" id="numWlRatio">0</div>
                     <div class="nr-label">Win / Loss Ratio</div>
                 </div>
                 <div class="nr-stat">
-                    <div class="nr-value" id="numEdge">—</div>
+                    <div class="nr-value" id="numEdge">0</div>
                     <div class="nr-label">Per-Signal Edge</div>
                 </div>
                 <div class="nr-stat">
-                    <div class="nr-value" id="numBest">—</div>
+                    <div class="nr-value" id="numBest">0</div>
                     <div class="nr-label">Best Single Trade</div>
                 </div>
             </div>
 
             <div class="numbers-trust">
-                Longest winning streak: <strong id="numStreak" style="color:var(--primary-gold);font-style:normal;">—</strong> in a row.
+                Longest winning streak: <strong id="numStreak" style="color:var(--primary-gold);font-style:normal;">0</strong> in a row.
                 Every number above is computed live from
                 <a href="track-record">our public track record</a>.
                 No screenshots, no edits.
@@ -3403,8 +3398,8 @@
             const handle  = document.getElementById('tapeHandle');
             if (!hero || !handle) return;
 
-            const MIN = 8;   // percent
-            const MAX = 92;
+            const MIN = 0;
+            const MAX = 100;
             const DEFAULT = 50;
 
             let dragging = false;
@@ -3496,7 +3491,7 @@
                 }, 1400);
             }
 
-            /* Mobile pane slider — opens on "Out There", glides to "In Here" */
+            /* Mobile pane slider — opens on the left label, then glides to the right label. */
             const toggle = document.getElementById('tapeMobileToggle');
             const track  = document.getElementById('tapeTrack');
             let introTimer = null;
@@ -3706,6 +3701,7 @@
               price: 204.91, premium: 2.65, exit_price: 200.30, exit_reason: 'TP1 hit',
               closed_at: null, timestamp: null }
         ];
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         /* ---- Utilities ---- */
         function fmtMoney(v) {
@@ -3720,6 +3716,50 @@
             if (p == null) return '—';
             const sign = p >= 0 ? '+' : '';
             return sign + p.toFixed(1) + '%';
+        }
+        function animateStatText(id, target, formatter) {
+            const el = document.getElementById(id);
+            const value = Number(target);
+            if (!el || !Number.isFinite(value)) return;
+
+            const format = typeof formatter === 'function'
+                ? formatter
+                : v => Math.round(v).toLocaleString();
+            const finalText = format(value);
+
+            if (el._numStatFrame) cancelAnimationFrame(el._numStatFrame);
+            if (reduceMotion || value === 0) {
+                el.textContent = finalText;
+                return;
+            }
+
+            const duration = 4000;
+            const startTime = performance.now();
+
+            function ease(t) {
+                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+            }
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = value * ease(progress);
+                el.textContent = progress < 1 ? format(current) : finalText;
+                if (progress < 1) {
+                    el._numStatFrame = requestAnimationFrame(step);
+                } else {
+                    el._numStatFrame = null;
+                }
+            }
+
+            el.textContent = format(0);
+            el._numStatFrame = requestAnimationFrame(step);
+        }
+        function setStatText(id, text) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el._numStatFrame) cancelAnimationFrame(el._numStatFrame);
+            el._numStatFrame = null;
+            el.textContent = text;
         }
         function relTime(iso) {
             if (!iso) return null;
@@ -4104,11 +4144,16 @@
         });
 
         /* ---- Render: editorial "Numbers" scoreboard.
-               Consumes the RPC blob directly. If the RPC failed (stats === null)
-               or the database has no resolved signals yet, every supporting
-               tile shows '—' so we never publish unbacked numbers. ---- */
+               The HTML starts at 0 while the RPC is pending. If the RPC failed
+               (stats === null) or the database has no resolved signals yet,
+               every supporting tile shows '—' so we never publish unbacked
+               numbers. ---- */
         function renderStats(stats) {
-            const $ = id => document.getElementById(id);
+            const statIds = ['numHero', 'numPF', 'numWlRatio', 'numEdge', 'numBest', 'numStreak'];
+            if (!stats) {
+                statIds.forEach(id => setStatText(id, '—'));
+                return;
+            }
 
             /* Hero number: total alerts delivered. 713 is the verified floor;
                once the live count exceeds it, the live value wins. */
@@ -4116,16 +4161,30 @@
             const headline = stats && stats.total_alerts != null
                 ? Math.max(Number(stats.total_alerts), KNOWN_FLOOR)
                 : null;
-            if ($('numHero')) $('numHero').textContent = headline != null ? headline.toLocaleString() : '—';
+            if (headline != null && Number.isFinite(headline)) {
+                animateStatText('numHero', headline, v => Math.round(v).toLocaleString());
+            } else {
+                setStatText('numHero', '—');
+            }
 
-            const get = (key, fmt) =>
-                (stats && stats[key] != null) ? fmt(Number(stats[key])) : '—';
+            const get = key =>
+                (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
+                    ? Number(stats[key])
+                    : null;
+            const render = (id, key, formatter) => {
+                const value = get(key);
+                if (value == null) {
+                    setStatText(id, '—');
+                    return;
+                }
+                animateStatText(id, value, formatter);
+            };
 
-            if ($('numPF'))      $('numPF').textContent      = get('profit_factor',   v => v.toFixed(2));
-            if ($('numWlRatio')) $('numWlRatio').textContent = get('win_loss_ratio',  v => v.toFixed(1) + '×');
-            if ($('numEdge'))    $('numEdge').textContent    = get('per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-            if ($('numBest'))    $('numBest').textContent    = get('best_win',        v => '+' + Math.round(v) + '%');
-            if ($('numStreak'))  $('numStreak').textContent  = get('best_streak',     v => String(Math.round(v)));
+            render('numPF',      'profit_factor',   v => v.toFixed(2));
+            render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
+            render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            render('numBest',    'best_win',        v => (v > 0 ? '+' : '') + Math.round(v) + '%');
+            render('numStreak',  'best_streak',     v => String(Math.round(v)));
         }
 
         /* ---- Render: "What Would You Do?" closed-signal audit.

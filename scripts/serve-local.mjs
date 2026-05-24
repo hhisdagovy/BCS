@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { extname, join, normalize, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const args = new Map();
+
+for (let i = 2; i < process.argv.length; i += 1) {
+  const arg = process.argv[i];
+  if (!arg.startsWith('--')) continue;
+  const [key, inlineValue] = arg.slice(2).split('=');
+  const nextValue = inlineValue ?? process.argv[i + 1];
+  args.set(key, nextValue);
+  if (inlineValue == null && nextValue && !nextValue.startsWith('--')) i += 1;
+}
+
+const host = args.get('host') || '127.0.0.1';
+const preferredPort = Number(args.get('port')) || 8000;
+const maxPortAttempts = 20;
+
+const mimeTypes = new Map([
+  ['.avif', 'image/avif'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.gif', 'image/gif'],
+  ['.html', 'text/html; charset=utf-8'],
+  ['.ico', 'image/x-icon'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.json', 'application/json; charset=utf-8'],
+  ['.mjs', 'text/javascript; charset=utf-8'],
+  ['.pdf', 'application/pdf'],
+  ['.png', 'image/png'],
+  ['.svg', 'image/svg+xml'],
+  ['.txt', 'text/plain; charset=utf-8'],
+  ['.webp', 'image/webp'],
+  ['.woff', 'font/woff'],
+  ['.woff2', 'font/woff2']
+]);
+
+async function fileExists(filePath) {
+  try {
+    const fileStat = await stat(filePath);
+    return fileStat.isFile();
+  } catch (_) {
+    return false;
+  }
+}
+
+async function directoryExists(filePath) {
+  try {
+    const fileStat = await stat(filePath);
+    return fileStat.isDirectory();
+  } catch (_) {
+    return false;
+  }
+}
+
+function getSafeRequestPath(requestUrl) {
+  const { pathname } = new URL(requestUrl, 'http://localhost');
+  const decodedPath = decodeURIComponent(pathname);
+  const normalizedPath = normalize(decodedPath).replace(/^(\.\.[/\\])+/, '');
+  return normalizedPath === sep ? '' : normalizedPath.replace(/^[/\\]+/, '');
+}
+
+function isInsideRepo(filePath) {
+  const rel = relative(repoRoot, filePath);
+  return rel && !rel.startsWith('..') && !rel.includes(`..${sep}`);
+}
+
+async function resolveRequestPath(requestUrl) {
+  const safePath = getSafeRequestPath(requestUrl);
+  const basePath = resolve(repoRoot, safePath || 'index.html');
+
+  if (!isInsideRepo(basePath) && basePath !== join(repoRoot, 'index.html')) {
+    return null;
+  }
+
+  const candidates = [];
+  if (safePath) {
+    candidates.push(basePath);
+    if (!extname(safePath)) {
+      candidates.push(`${basePath}.html`);
+      candidates.push(join(basePath, 'index.html'));
+    }
+    if (await directoryExists(basePath)) {
+      candidates.push(join(basePath, 'index.html'));
+    }
+  } else {
+    candidates.push(join(repoRoot, 'index.html'));
+  }
+
+  for (const candidate of candidates) {
+    if (isInsideRepo(candidate) && await fileExists(candidate)) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+function sendText(res, statusCode, text) {
+  res.writeHead(statusCode, {
+    'content-type': 'text/plain; charset=utf-8',
+    'cache-control': 'no-store'
+  });
+  res.end(text);
+}
+
+const server = createServer(async (req, res) => {
+  if (!['GET', 'HEAD'].includes(req.method || '')) {
+    sendText(res, 405, 'Method not allowed');
+    return;
+  }
+
+  try {
+    const filePath = await resolveRequestPath(req.url || '/');
+    if (!filePath) {
+      sendText(res, 404, 'Not found');
+      return;
+    }
+
+    const fileStat = await stat(filePath);
+    res.writeHead(200, {
+      'content-type': mimeTypes.get(extname(filePath).toLowerCase()) || 'application/octet-stream',
+      'content-length': fileStat.size,
+      'cache-control': 'no-store'
+    });
+
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+
+    createReadStream(filePath).pipe(res);
+  } catch (error) {
+    sendText(res, 500, error?.message || 'Server error');
+  }
+});
+
+function listen(port, attemptsLeft = maxPortAttempts) {
+  server.once('error', (error) => {
+    if (error.code === 'EADDRINUSE' && attemptsLeft > 1) {
+      listen(port + 1, attemptsLeft - 1);
+      return;
+    }
+
+    console.error(error);
+    process.exit(1);
+  });
+
+  server.listen(port, host, () => {
+    const address = server.address();
+    console.log(`BCS local server running at http://${host}:${address.port}`);
+    console.log('Extensionless routes are enabled, e.g. /track-record -> /track-record.html');
+  });
+}
+
+listen(preferredPort);
