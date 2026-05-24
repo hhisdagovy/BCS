@@ -1213,6 +1213,202 @@
         }
         .clarity-auto-indicator a:hover { opacity: 1; }
 
+        /* Anatomy moved into the right side of the hero. The stage is centered
+           on the full hero; the divider only masks/reveals it. */
+        .hero-anatomy-stage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            right: auto;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            width: min(78vw, 1160px);
+            max-width: 1160px;
+            margin: 0;
+            padding: 0 clamp(1.75rem, 3vw, 4rem);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hero-anatomy-stage .clarity-watermark {
+            opacity: 0.08;
+        }
+        .hero-anatomy-stage .anatomy-head {
+            text-align: center;
+            margin-bottom: 1.6rem;
+        }
+        .hero-anatomy-stage .anatomy-eyebrow {
+            font-size: 0.64rem;
+            letter-spacing: 0.2em;
+            padding: 0.42rem 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .hero-anatomy-stage .anatomy-title {
+            font-size: clamp(2rem, 3.1vw, 3rem);
+            line-height: 1;
+        }
+        .hero-anatomy-stage .anatomy-lead {
+            max-width: 700px;
+            margin: 0.75rem auto 0;
+            font-size: 0.94rem;
+            line-height: 1.65;
+        }
+        .hero-anatomy-stage .anatomy-diagram {
+            width: min(100%, 1120px);
+            grid-template-columns: minmax(150px, 1fr) minmax(300px, 380px) minmax(150px, 1fr);
+            gap: 1.05rem;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+        .hero-anatomy-stage .anatomy-col {
+            gap: 0.85rem;
+        }
+        .hero-anatomy-stage .callout {
+            gap: 0.65rem;
+            padding: 0.78rem 0.9rem;
+            border-radius: 14px;
+        }
+        .hero-anatomy-stage .callout-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+        }
+        .hero-anatomy-stage .callout-icon i {
+            font-size: 0.95rem;
+        }
+        .hero-anatomy-stage .callout-body h3 {
+            font-size: 0.82rem;
+            margin-bottom: 0.22rem;
+        }
+        .hero-anatomy-stage .callout-body p {
+            font-size: 0.72rem;
+            line-height: 1.48;
+        }
+        .hero-anatomy-stage .callout-connector {
+            width: 1.1rem;
+        }
+        .hero-anatomy-stage .anatomy-col.left .callout-connector { right: -1.1rem; }
+        .hero-anatomy-stage .anatomy-col.right .callout-connector { left: -1.1rem; }
+        .hero-anatomy-stage .alert-card {
+            padding: 1.15rem 1.3rem 1.25rem;
+            border-radius: 16px;
+        }
+        .hero-anatomy-stage .alert-verified {
+            font-size: 0.58rem;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.85rem;
+        }
+        .hero-anatomy-stage .ac-head {
+            margin-bottom: 0.45rem;
+        }
+        .hero-anatomy-stage .ac-ticker {
+            font-size: 1.35rem;
+        }
+        .hero-anatomy-stage .ac-setup {
+            font-size: 0.78rem;
+            line-height: 1.55;
+            margin-bottom: 0.7rem;
+        }
+        .hero-anatomy-stage .ac-grid {
+            gap: 0.35rem 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+        .hero-anatomy-stage .ac-cell {
+            padding-top: 0.35rem;
+            padding-bottom: 0.35rem;
+        }
+        .hero-anatomy-stage .ac-cell .k {
+            font-size: 0.6rem;
+        }
+        .hero-anatomy-stage .ac-cell .v {
+            font-size: 0.84rem;
+        }
+        .hero-anatomy-stage .ac-targets {
+            gap: 0.4rem;
+            padding-top: 0.4rem;
+            padding-bottom: 0.4rem;
+        }
+        .hero-anatomy-stage .ac-tp {
+            font-size: 0.66rem;
+            padding: 0.2rem 0.5rem;
+        }
+        .hero-anatomy-stage .anatomy-delivery {
+            justify-content: center;
+            gap: 0.9rem;
+            margin-top: 1.35rem;
+        }
+        .hero-anatomy-stage .ad-item {
+            font-size: 0.66rem;
+            letter-spacing: 0.04em;
+        }
+
+        .proof-audit-section {
+            padding-top: 5rem;
+        }
+        .anatomy-inner.proof-audit-inner {
+            max-width: 1360px;
+        }
+        .proof-audit-grid {
+            display: grid;
+            grid-template-columns: minmax(320px, 0.52fr) minmax(0, 1.48fr);
+            gap: clamp(1.5rem, 2.5vw, 2.5rem);
+            align-items: start;
+        }
+        .proof-audit-column {
+            min-width: 0;
+        }
+        .proof-audit-section .anatomy-head,
+        .proof-audit-section .audit-head {
+            text-align: left;
+            margin: 0 0 1.6rem;
+        }
+        .proof-audit-section .anatomy-title,
+        .proof-audit-section .audit-title {
+            font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+            line-height: 1.08;
+        }
+        .proof-audit-section .anatomy-lead,
+        .proof-audit-section .audit-copy {
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .proof-carousel-wrap {
+            position: relative;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .proof-audit-section .clarity-stage {
+            width: 100%;
+            max-width: 460px;
+            padding: 0;
+        }
+        .proof-audit-section .clarity-card {
+            min-height: 320px;
+        }
+        .proof-audit-section .audit-shell {
+            grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+            gap: 1.25rem;
+        }
+        .proof-audit-section .audit-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .proof-audit-section .audit-card,
+        .proof-audit-section .audit-outcome {
+            min-width: 0;
+        }
+        .proof-audit-section .audit-card,
+        .proof-audit-section .audit-outcome {
+            height: 100%;
+        }
+        .proof-audit-section .audit-ticker {
+            font-size: clamp(2.2rem, 3.15vw, 3rem);
+        }
+        .proof-audit-section .audit-result {
+            font-size: clamp(1.9rem, 3vw, 2.65rem);
+        }
+
         /* ---------- SCRUBBER ---------- */
         .tape-scrubber {
             position: absolute;
@@ -2352,6 +2548,61 @@
                 display: flex;
                 order: 1;
             }
+            .hero-anatomy-stage {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                transform: none;
+                width: min(92vw, 520px);
+                max-width: 520px;
+                margin: 0 auto;
+                padding: 0 1rem;
+            }
+            .hero-anatomy-stage .anatomy-head {
+                text-align: center;
+            }
+            .hero-anatomy-stage .anatomy-lead {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-anatomy-stage .anatomy-diagram {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                max-width: 440px;
+            }
+            .hero-anatomy-stage .anatomy-col {
+                display: contents;
+            }
+            .hero-anatomy-stage .callout-connector {
+                display: none;
+            }
+            .hero-anatomy-stage .callout {
+                display: none;
+                min-height: 86px;
+                align-items: center;
+            }
+            .hero-anatomy-stage .callout.is-current {
+                display: flex;
+            }
+            .hero-anatomy-stage .anatomy-delivery {
+                justify-content: center;
+            }
+            .proof-audit-grid {
+                grid-template-columns: 1fr;
+            }
+            .proof-audit-section .anatomy-head,
+            .proof-audit-section .audit-head {
+                text-align: center;
+            }
+            .proof-audit-section .anatomy-lead,
+            .proof-audit-section .audit-copy {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .proof-carousel-wrap {
+                justify-content: center;
+            }
         }
 
         @media (max-width: 768px) {
@@ -2446,6 +2697,34 @@
             .clarity-stage { padding: 0 1rem; }
             .clarity-card { min-height: 240px; padding: 1rem 1.1rem 1.1rem; }
             .cc-pnl { font-size: 1.55rem; }
+            .hero-anatomy-stage {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                transform: none;
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 1rem;
+            }
+            .hero-anatomy-stage .anatomy-eyebrow {
+                font-size: 0.52rem;
+            }
+            .hero-anatomy-stage .anatomy-title {
+                font-size: 1.5rem;
+            }
+            .hero-anatomy-stage .anatomy-lead {
+                font-size: 0.72rem;
+            }
+            .hero-anatomy-stage .anatomy-delivery {
+                flex-direction: column;
+                gap: 0.45rem;
+                margin-top: 0.85rem;
+            }
+            .proof-audit-section .clarity-stage {
+                padding: 0;
+            }
 
             .tape-cta {
                 position: relative;
@@ -2463,10 +2742,11 @@
             .audit-title { font-size: 1.6rem; }
             .anatomy-delivery { flex-direction: column; gap: 0.55rem; }
             .ad-sep { display: none; }
-            .audit-section { padding: 3.5rem 1rem; }
             .audit-head { margin-bottom: 1.8rem; }
             .audit-shell { grid-template-columns: 1fr; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
+            .proof-audit-section .audit-shell { grid-template-columns: 1fr; }
+            .proof-audit-section .audit-grid { grid-template-columns: 1fr 1fr; }
             .audit-actions { grid-template-columns: 1fr; }
             .audit-next-row { flex-direction: column; align-items: stretch; }
             .audit-record-link { text-align: center; }
@@ -2982,75 +3262,114 @@
         <!-- CLARITY PANE -->
         <div class="tape-pane clarity" id="tapePaneClarity">
             <span class="tape-pane-label" aria-hidden="true">With Blue Chip Signals</span>
-            <div class="clarity-stage">
+            <div class="hero-anatomy-stage">
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
-                <div class="clarity-eyebrow">
-                    <span class="ce-dot"></span>
-                    Closed Signal · Live from Signal History
+                <div class="anatomy-head">
+                    <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
+                    <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead &mdash; every part spelled out, nothing left to guess.</p>
                 </div>
 
-                <div class="clarity-frame">
-                    <article class="clarity-card" id="clarityCard">
-                        <div class="clarity-verified">
-                            <i class="fas fa-circle-check"></i> Verified · Blue Chip Signals
-                        </div>
-
-                        <div class="cc-row-head">
-                            <span class="cc-ticker" id="ccTicker">AAPL</span>
-                            <span class="cc-dir call" id="ccDir">CALL</span>
-                        </div>
-
-                        <div class="cc-grid">
-                            <div class="cc-cell"><span class="k">Strike</span><span class="v" id="ccStrike">$197.50</span></div>
-                            <div class="cc-cell"><span class="k">Expiry</span><span class="v" id="ccExpiry">2025-05-23</span></div>
-                            <div class="cc-cell"><span class="k">Entry</span><span class="v" id="ccEntry">$2.85</span></div>
-                            <div class="cc-cell"><span class="k">Exit</span><span class="v" id="ccExit">$5.21</span></div>
-                        </div>
-
-                        <div class="cc-pnl-row">
-                            <span class="cc-pnl win" id="ccPnl">+82.8%</span>
-                            <span class="cc-pnl-meta">stock movement</span>
-                        </div>
-
-                        <div class="cc-sparkline" id="ccSparkline">
-                            <div class="cc-sparkline-svg-wrap">
-                                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-                                    <defs>
-                                        <linearGradient id="sparkGradientWin" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%"   stop-color="rgba(122,223,133,0.35)"/>
-                                            <stop offset="100%" stop-color="rgba(122,223,133,0)"/>
-                                        </linearGradient>
-                                        <linearGradient id="sparkGradientLoss" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%"   stop-color="rgba(255,138,138,0.30)"/>
-                                            <stop offset="100%" stop-color="rgba(255,138,138,0)"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <!-- Midline reference -->
-                                    <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
-                                    <!-- Filled area + line -->
-                                    <path class="spark-area" d=""></path>
-                                    <path class="spark-line" d=""></path>
-                                </svg>
-                                <!-- HTML dots (perfect circles regardless of SVG stretch) -->
-                                <div class="spark-dot entry" id="ccSparkDotEntry"></div>
-                                <div class="spark-dot exit"  id="ccSparkDotExit"></div>
+                <div class="anatomy-diagram">
+                    <!-- LEFT callouts -->
+                    <div class="anatomy-col left">
+                        <div class="callout is-current" data-target="part-ticker">
+                            <div class="callout-icon"><i class="fas fa-gem"></i></div>
+                            <div class="callout-body">
+                                <h3>Blue-chip names only</h3>
+                                <p>SPY, TSLA, META, NVDA, AAPL, AMZN &mdash; the most liquid names on the market, nothing thinly traded.</p>
                             </div>
-                            <div class="cc-sparkline-axis">
-                                <span>Entry</span>
-                                <span class="axis-mid"></span>
-                                <span>Exit</span>
-                            </div>
+                            <span class="callout-connector"></span>
                         </div>
+                        <div class="callout" data-target="part-setup">
+                            <div class="callout-icon"><i class="fas fa-chart-line"></i></div>
+                            <div class="callout-body">
+                                <h3>Algo-based entry</h3>
+                                <p>Each entry is pinpointed by our algorithm &mdash; a tested, multi-factor model, not a gut-feel call.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                        <div class="callout" data-target="part-stop">
+                            <div class="callout-icon"><i class="fas fa-shield-halved"></i></div>
+                            <div class="callout-body">
+                                <h3>Built-in risk management</h3>
+                                <p>A defined stop on every alert. You know your max downside before you ever enter.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                    </div>
 
-                        <div class="cc-reason" id="ccReason">Exit: TP2 hit</div>
-                        <div class="cc-closed-at" id="ccClosedAt">Closed · loading…</div>
-                    </article>
+                    <!-- CENTER: sample alert card -->
+                    <div class="anatomy-card-wrap">
+                        <div class="anatomy-frame">
+                            <article class="alert-card">
+                                <span class="alert-verified"><i class="fas fa-shield-halved"></i> Sample Alert Format</span>
+                                <div class="ac-head" data-part="part-ticker">
+                                    <span class="ac-ticker">NVDA</span>
+                                    <span class="ac-dir call">CALL</span>
+                                </div>
+                                <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold &mdash; momentum confirmation, not a guess.</p>
+                                <div class="ac-grid">
+                                    <div class="ac-cell" data-part="part-setup">
+                                        <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
+                                    </div>
+                                    <div class="ac-cell" data-part="part-contract">
+                                        <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
+                                    </div>
+                                    <div class="ac-cell" data-part="part-stop">
+                                        <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
+                                    </div>
+                                    <div class="ac-cell" data-part="part-targets">
+                                        <span class="k">Targets</span><span class="v">3 scaled</span>
+                                    </div>
+                                </div>
+                                <div class="ac-targets" data-part="part-targets">
+                                    <span class="ac-tp">TP1 $131.20</span>
+                                    <span class="ac-tp">TP2 $133.00</span>
+                                    <span class="ac-tp">TP3 $135.50</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT callouts -->
+                    <div class="anatomy-col right">
+                        <div class="callout" data-target="part-card">
+                            <div class="callout-icon"><i class="fas fa-eye"></i></div>
+                            <div class="callout-body">
+                                <h3>Simple, clear, transparent</h3>
+                                <p>No charts to read, no black box. If you can read this card, you can take the trade.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                        <div class="callout" data-target="part-contract">
+                            <div class="callout-icon"><i class="fas fa-file-contract"></i></div>
+                            <div class="callout-body">
+                                <h3>The exact contract</h3>
+                                <p>Strike and expiry spelled out. Works for any account size that can afford a single contract.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                        <div class="callout" data-target="part-targets">
+                            <div class="callout-icon"><i class="fas fa-bullseye"></i></div>
+                            <div class="callout-body">
+                                <h3>Scaled take-profit</h3>
+                                <p>Three targets &mdash; TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                    </div>
+
+                    <!-- Mobile tour progress dots (hidden on desktop) -->
+                    <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
                 </div>
 
-                <div class="clarity-auto-indicator">
-                    <span class="cai-dot"></span> Auto-rotating · See more on
-                    <a href="track-record">&nbsp;track record</a>
+                <div class="anatomy-delivery">
+                    <span class="ad-item"><i class="fab fa-telegram"></i> Delivered to Telegram</span>
+                    <span class="ad-sep"></span>
+                    <span class="ad-item"><i class="fas fa-bolt"></i> 2&ndash;4 setups per day</span>
+                    <span class="ad-sep"></span>
+                    <span class="ad-item"><i class="fas fa-list-check"></i> Logged to the public track record</span>
                 </div>
             </div>
         </div>
@@ -3136,238 +3455,209 @@
     </section>
 
     <!-- ================================================================
-         ANATOMY OF AN ALERT — interactive exploded diagram
+         PROOF + CASE STUDY -- track record next to the closed-signal audit
          ================================================================ -->
-    <section id="features" class="anatomy">
-        <div class="anatomy-inner">
-            <div class="anatomy-head">
-                <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                <h2 class="anatomy-title">Anatomy of an Alert</h2>
-                <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead &mdash; every part spelled out, nothing left to guess.</p>
-            </div>
+    <section id="features" class="anatomy proof-audit-section">
+        <div class="anatomy-inner proof-audit-inner">
+            <div class="proof-audit-grid">
+                <div class="proof-audit-column proof-column">
+                    <div class="anatomy-head">
+                        <span class="anatomy-eyebrow"><span class="ae-dot"></span>Recent Closed Alerts</span>
+                        <h2 class="anatomy-title">Proof From The Track Record</h2>
+                        <p class="anatomy-lead">Now that you know what lands in the feed, here are recent closed signals pulled from the public log &mdash; no screenshots, no edits.</p>
+                    </div>
 
-            <div class="anatomy-diagram">
-                <!-- LEFT callouts -->
-                <div class="anatomy-col left">
-                    <div class="callout is-current" data-target="part-ticker">
-                        <div class="callout-icon"><i class="fas fa-gem"></i></div>
-                        <div class="callout-body">
-                            <h3>Blue-chip names only</h3>
-                            <p>SPY, TSLA, META, NVDA, AAPL, AMZN &mdash; the most liquid names on the market, nothing thinly traded.</p>
+                    <div class="proof-carousel-wrap">
+                        <div class="clarity-stage">
+                            <div class="clarity-watermark" aria-hidden="true"></div>
+
+                            <div class="clarity-eyebrow">
+                                <span class="ce-dot"></span>
+                                Closed Signal · Live from Signal History
+                            </div>
+
+                            <div class="clarity-frame">
+                                <article class="clarity-card" id="clarityCard">
+                                    <div class="clarity-verified">
+                                        <i class="fas fa-circle-check"></i> Verified · Blue Chip Signals
+                                    </div>
+
+                                    <div class="cc-row-head">
+                                        <span class="cc-ticker" id="ccTicker">AAPL</span>
+                                        <span class="cc-dir call" id="ccDir">CALL</span>
+                                    </div>
+
+                                    <div class="cc-grid">
+                                        <div class="cc-cell"><span class="k">Strike</span><span class="v" id="ccStrike">$197.50</span></div>
+                                        <div class="cc-cell"><span class="k">Expiry</span><span class="v" id="ccExpiry">2025-05-23</span></div>
+                                        <div class="cc-cell"><span class="k">Entry</span><span class="v" id="ccEntry">$2.85</span></div>
+                                        <div class="cc-cell"><span class="k">Exit</span><span class="v" id="ccExit">$5.21</span></div>
+                                    </div>
+
+                                    <div class="cc-pnl-row">
+                                        <span class="cc-pnl win" id="ccPnl">+82.8%</span>
+                                        <span class="cc-pnl-meta">stock movement</span>
+                                    </div>
+
+                                    <div class="cc-sparkline" id="ccSparkline">
+                                        <div class="cc-sparkline-svg-wrap">
+                                            <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                                                <defs>
+                                                    <linearGradient id="sparkGradientWin" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%"   stop-color="rgba(122,223,133,0.35)"/>
+                                                        <stop offset="100%" stop-color="rgba(122,223,133,0)"/>
+                                                    </linearGradient>
+                                                    <linearGradient id="sparkGradientLoss" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%"   stop-color="rgba(255,138,138,0.30)"/>
+                                                        <stop offset="100%" stop-color="rgba(255,138,138,0)"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <!-- Midline reference -->
+                                                <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
+                                                <!-- Filled area + line -->
+                                                <path class="spark-area" d=""></path>
+                                                <path class="spark-line" d=""></path>
+                                            </svg>
+                                            <!-- HTML dots stay circular regardless of SVG stretch. -->
+                                            <div class="spark-dot entry" id="ccSparkDotEntry"></div>
+                                            <div class="spark-dot exit"  id="ccSparkDotExit"></div>
+                                        </div>
+                                        <div class="cc-sparkline-axis">
+                                            <span>Entry</span>
+                                            <span class="axis-mid"></span>
+                                            <span>Exit</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="cc-reason" id="ccReason">Exit: TP2 hit</div>
+                                    <div class="cc-closed-at" id="ccClosedAt">Closed · loading…</div>
+                                </article>
+                            </div>
+
+                            <div class="clarity-auto-indicator">
+                                <span class="cai-dot"></span> Auto-rotating · See more on
+                                <a href="track-record">&nbsp;track record</a>
+                            </div>
                         </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-setup">
-                        <div class="callout-icon"><i class="fas fa-chart-line"></i></div>
-                        <div class="callout-body">
-                            <h3>Algo-based entry</h3>
-                            <p>Each entry is pinpointed by our algorithm &mdash; a tested, multi-factor model, not a gut-feel call.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-stop">
-                        <div class="callout-icon"><i class="fas fa-shield-halved"></i></div>
-                        <div class="callout-body">
-                            <h3>Built-in risk management</h3>
-                            <p>A defined stop on every alert. You know your max downside before you ever enter.</p>
-                        </div>
-                        <span class="callout-connector"></span>
                     </div>
                 </div>
 
-                <!-- CENTER: sample alert card -->
-                <div class="anatomy-card-wrap">
-                    <div class="anatomy-frame">
-                        <article class="alert-card">
-                            <span class="alert-verified"><i class="fas fa-shield-halved"></i> Sample Alert Format</span>
-                            <div class="ac-head" data-part="part-ticker">
-                                <span class="ac-ticker">NVDA</span>
-                                <span class="ac-dir call">CALL</span>
+                <div class="proof-audit-column audit-column" id="signal-audit">
+                    <div class="audit-head">
+                        <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
+                        <h2 class="audit-title">What Would You Do?</h2>
+                        <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
+                    </div>
+
+                    <div class="audit-empty" id="auditEmpty">
+                        Closed signal cases are loading. <a href="track-record">View the public track record</a>.
+                    </div>
+
+                    <div class="audit-shell" id="auditExperience" hidden>
+                        <article class="audit-card">
+                            <div class="audit-case-top">
+                                <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
+                                <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
                             </div>
-                            <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold &mdash; momentum confirmation, not a guess.</p>
-                            <div class="ac-grid">
-                                <div class="ac-cell" data-part="part-setup">
-                                    <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
+
+                            <div class="audit-ticket">
+                                <div class="audit-ticket-head">
+                                    <div class="audit-symbol">
+                                        <span class="audit-ticker" id="auditTicker">—</span>
+                                        <span class="audit-dir call" id="auditDir">CALL</span>
+                                    </div>
+                                    <span class="audit-time">Signal Setup</span>
                                 </div>
-                                <div class="ac-cell" data-part="part-contract">
-                                    <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
-                                </div>
-                                <div class="ac-cell" data-part="part-stop">
-                                    <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
-                                </div>
-                                <div class="ac-cell" data-part="part-targets">
-                                    <span class="k">Targets</span><span class="v">3 scaled</span>
+
+                                <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
+
+                                <div class="audit-grid">
+                                    <div class="audit-cell">
+                                        <span class="k">Entry</span>
+                                        <span class="v" id="auditEntry">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Strike</span>
+                                        <span class="v" id="auditStrike">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Expiry</span>
+                                        <span class="v" id="auditExpiry">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Premium</span>
+                                        <span class="v" id="auditPremium">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">VWAP</span>
+                                        <span class="v" id="auditVwap">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">MFI</span>
+                                        <span class="v" id="auditMfi">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Volume</span>
+                                        <span class="v" id="auditVolume">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Record</span>
+                                        <span class="v">Closed</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="ac-targets" data-part="part-targets">
-                                <span class="ac-tp">TP1 $131.20</span>
-                                <span class="ac-tp">TP2 $133.00</span>
-                                <span class="ac-tp">TP3 $135.50</span>
+
+                            <div class="audit-decision">
+                                <div class="audit-decision-label">Your call before seeing the result</div>
+                                <div class="audit-actions" id="auditChoices">
+                                    <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
+                                    <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
+                                    <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
+                                </div>
+                                <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
                             </div>
                         </article>
+
+                        <aside class="audit-outcome is-locked" id="auditOutcome">
+                            <div class="audit-lock">
+                                <div class="audit-lock-inner">
+                                    <i class="fas fa-lock"></i>
+                                    Choose Take It, Wait, or Skip to reveal the logged outcome.
+                                </div>
+                            </div>
+
+                            <div class="audit-reveal">
+                                <div class="audit-outcome-label">Logged Outcome</div>
+                                <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
+                                <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
+
+                                <div class="audit-outcome-grid">
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Exit</span>
+                                        <span class="v" id="auditExit">—</span>
+                                    </div>
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Closed</span>
+                                        <span class="v" id="auditClosed">—</span>
+                                    </div>
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Reason</span>
+                                        <span class="v" id="auditReason">—</span>
+                                    </div>
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Record</span>
+                                        <span class="v">Public track record</span>
+                                    </div>
+                                </div>
+
+                                <div class="audit-next-row">
+                                    <a class="audit-record-link" href="track-record">Open full track record</a>
+                                    <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
+                                </div>
+                            </div>
+                        </aside>
                     </div>
                 </div>
-
-                <!-- RIGHT callouts -->
-                <div class="anatomy-col right">
-                    <div class="callout" data-target="part-card">
-                        <div class="callout-icon"><i class="fas fa-eye"></i></div>
-                        <div class="callout-body">
-                            <h3>Simple, clear, transparent</h3>
-                            <p>No charts to read, no black box. If you can read this card, you can take the trade.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-contract">
-                        <div class="callout-icon"><i class="fas fa-file-contract"></i></div>
-                        <div class="callout-body">
-                            <h3>The exact contract</h3>
-                            <p>Strike and expiry spelled out. Works for any account size that can afford a single contract.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-targets">
-                        <div class="callout-icon"><i class="fas fa-bullseye"></i></div>
-                        <div class="callout-body">
-                            <h3>Scaled take-profit</h3>
-                            <p>Three targets &mdash; TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                </div>
-
-                <!-- Mobile tour progress dots (hidden on desktop) -->
-                <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
-            </div>
-
-            <div class="anatomy-delivery">
-                <span class="ad-item"><i class="fab fa-telegram"></i> Delivered to Telegram</span>
-                <span class="ad-sep"></span>
-                <span class="ad-item"><i class="fas fa-bolt"></i> 2&ndash;4 setups per day</span>
-                <span class="ad-sep"></span>
-                <span class="ad-item"><i class="fas fa-list-check"></i> Every call logged to the public track record</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
-         WHAT WOULD YOU DO — closed signal audit
-         ================================================================ -->
-    <section id="signal-audit" class="audit-section">
-        <div class="audit-inner">
-            <div class="audit-head">
-                <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
-                <h2 class="audit-title">What Would You Do?</h2>
-                <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
-            </div>
-
-            <div class="audit-empty" id="auditEmpty">
-                Closed signal cases are loading. <a href="track-record">View the public track record</a>.
-            </div>
-
-            <div class="audit-shell" id="auditExperience" hidden>
-                <article class="audit-card">
-                    <div class="audit-case-top">
-                        <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
-                        <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
-                    </div>
-
-                    <div class="audit-ticket">
-                        <div class="audit-ticket-head">
-                            <div class="audit-symbol">
-                                <span class="audit-ticker" id="auditTicker">—</span>
-                                <span class="audit-dir call" id="auditDir">CALL</span>
-                            </div>
-                            <span class="audit-time">Signal Setup</span>
-                        </div>
-
-                        <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
-
-                        <div class="audit-grid">
-                            <div class="audit-cell">
-                                <span class="k">Entry</span>
-                                <span class="v" id="auditEntry">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Strike</span>
-                                <span class="v" id="auditStrike">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Expiry</span>
-                                <span class="v" id="auditExpiry">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Premium</span>
-                                <span class="v" id="auditPremium">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">VWAP</span>
-                                <span class="v" id="auditVwap">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">MFI</span>
-                                <span class="v" id="auditMfi">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Volume</span>
-                                <span class="v" id="auditVolume">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Record</span>
-                                <span class="v">Closed</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="audit-decision">
-                        <div class="audit-decision-label">Your call before seeing the result</div>
-                        <div class="audit-actions" id="auditChoices">
-                            <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
-                            <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
-                            <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
-                        </div>
-                        <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
-                    </div>
-                </article>
-
-                <aside class="audit-outcome is-locked" id="auditOutcome">
-                    <div class="audit-lock">
-                        <div class="audit-lock-inner">
-                            <i class="fas fa-lock"></i>
-                            Choose Take It, Wait, or Skip to reveal the logged outcome.
-                        </div>
-                    </div>
-
-                    <div class="audit-reveal">
-                        <div class="audit-outcome-label">Logged Outcome</div>
-                        <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
-                        <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
-
-                        <div class="audit-outcome-grid">
-                            <div class="audit-outcome-cell">
-                                <span class="k">Exit</span>
-                                <span class="v" id="auditExit">—</span>
-                            </div>
-                            <div class="audit-outcome-cell">
-                                <span class="k">Closed</span>
-                                <span class="v" id="auditClosed">—</span>
-                            </div>
-                            <div class="audit-outcome-cell">
-                                <span class="k">Reason</span>
-                                <span class="v" id="auditReason">—</span>
-                            </div>
-                            <div class="audit-outcome-cell">
-                                <span class="k">Record</span>
-                                <span class="v">Public track record</span>
-                            </div>
-                        </div>
-
-                        <div class="audit-next-row">
-                            <a class="audit-record-link" href="track-record">Open full track record</a>
-                            <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
-                        </div>
-                    </div>
-                </aside>
             </div>
         </div>
     </section>
@@ -3585,6 +3875,7 @@
             const dotsWrap = document.getElementById('anatomyTourDots');
             const mqMobile = window.matchMedia('(max-width: 980px)');
             const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const isHeroDiagram = !!diagram.closest('.hero-anatomy-stage');
             let tourIdx = 0;
             let tourTimer = null;
 
@@ -3613,7 +3904,7 @@
                 });
             }
             function syncTour() {
-                if (mqMobile.matches) {
+                if (mqMobile.matches || isHeroDiagram) {
                     goToStep(tourIdx);
                     if (!mqReduce.matches) restartTimer();
                 } else {
@@ -3861,7 +4152,7 @@
                     .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
                     .eq('status', 'Closed')
                     .order('closed_at', { ascending: false, nullsFirst: false })
-                    .limit(40);
+                    .limit(120);
                 if (error) throw error;
                 if (data && data.length) return { rows: data, isLive: true };
                 return { rows: FALLBACK, isLive: false };
@@ -4197,6 +4488,7 @@
             selected: null,
             hasInteracted: false
         };
+        const AUDIT_SESSION_KEY = 'bcs_home_audit_cases_v1';
         const AUDIT_COPY = {
             take: "You chose to act. Here's how the logged trade resolved.",
             wait: "Waiting changes your fill. Here's the logged result.",
@@ -4212,6 +4504,97 @@
         function isAuditEligible(row) {
             const minutes = etMinutes(row.timestamp);
             return minutes != null && minutes >= 10 * 60;
+        }
+        function auditStorage() {
+            try {
+                return window.sessionStorage || null;
+            } catch (err) {
+                return null;
+            }
+        }
+        function auditRowKey(row) {
+            if (!row) return '';
+            if (row.id != null) return 'id:' + String(row.id);
+            return [
+                'row',
+                row.stock,
+                row.contract_type,
+                row.strike,
+                row.expiration,
+                row.timestamp,
+                row.closed_at
+            ].map(value => String(value == null ? '' : value)).join('|');
+        }
+        function readAuditSessionKeys() {
+            const storage = auditStorage();
+            if (!storage) return [];
+            try {
+                const parsed = JSON.parse(storage.getItem(AUDIT_SESSION_KEY) || '[]');
+                return Array.isArray(parsed)
+                    ? parsed.map(key => String(key)).filter(Boolean)
+                    : [];
+            } catch (err) {
+                storage.removeItem(AUDIT_SESSION_KEY);
+                return [];
+            }
+        }
+        function writeAuditSessionKeys(keys) {
+            const storage = auditStorage();
+            if (!storage) return;
+            if (!keys.length) {
+                storage.removeItem(AUDIT_SESSION_KEY);
+                return;
+            }
+            storage.setItem(AUDIT_SESSION_KEY, JSON.stringify(keys));
+        }
+        function shuffledRows(rows) {
+            const copy = rows.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+        function pickSessionAuditCases(rows, excludeRows = [], count = 5) {
+            const eligible = rows.filter(isAuditEligible);
+            if (!eligible.length) {
+                return [];
+            }
+
+            const byKey = new Map();
+            eligible.forEach(row => {
+                const key = auditRowKey(row);
+                if (key && !byKey.has(key)) byKey.set(key, row);
+            });
+
+            const storedRows = readAuditSessionKeys()
+                .map(key => byKey.get(key))
+                .filter(Boolean);
+            const targetCount = Math.min(count, eligible.length);
+            if (storedRows.length >= targetCount) {
+                return storedRows.slice(0, targetCount);
+            }
+
+            const selected = storedRows.slice();
+            const selectedKeys = new Set(selected.map(auditRowKey));
+            const excludedKeys = new Set(excludeRows.map(auditRowKey).filter(Boolean));
+            const candidates = eligible.filter(row => {
+                const key = auditRowKey(row);
+                return key && !selectedKeys.has(key) && !excludedKeys.has(key);
+            });
+            const fallbackCandidates = eligible.filter(row => {
+                const key = auditRowKey(row);
+                return key && !selectedKeys.has(key) && excludedKeys.has(key);
+            });
+
+            [...shuffledRows(candidates), ...shuffledRows(fallbackCandidates)].some(row => {
+                selected.push(row);
+                selectedKeys.add(auditRowKey(row));
+                return selected.length >= targetCount;
+            });
+
+            writeAuditSessionKeys(selected.map(auditRowKey));
+            return selected;
         }
         function buildSetupText(row) {
             if (row.signal_title) return row.signal_title;
@@ -4289,9 +4672,8 @@
         }
         function renderAuditCases(rows, options = {}) {
             if (options.preserveActive && auditState.hasInteracted) return;
-            auditState.cases = rows
-                .filter(isAuditEligible)
-                .slice(0, 5);
+            const excludeRows = Array.isArray(options.excludeRows) ? options.excludeRows : [];
+            auditState.cases = pickSessionAuditCases(rows, excludeRows, 5);
             auditState.index = 0;
             auditState.revealed = false;
             auditState.selected = null;
@@ -4360,15 +4742,19 @@
                 fetchMarketingStats()
             ]);
             const { rows } = result;
+            const proofRows = rows.slice(0, 12);
             renderTapeStrip(rows.slice(0, 24));
             renderStats(stats);
-            renderAuditCases(result.isLive ? rows : [], { preserveActive: !firstRun });
+            renderAuditCases(result.isLive ? rows : [], {
+                preserveActive: !firstRun,
+                excludeRows: proofRows
+            });
             if (firstRun) {
-                startClarityRotator(rows.slice(0, 12));
+                startClarityRotator(proofRows);
             } else {
                 /* On subsequent reloads, keep the rotator running but feed it the
                    freshest closed set without resetting the timer. */
-                refreshClarityRotatorData(rows.slice(0, 12));
+                refreshClarityRotatorData(proofRows);
             }
         }
         loadAndRender(true);
