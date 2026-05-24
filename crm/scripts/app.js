@@ -130,6 +130,8 @@ const visibleClientsCache = {
     result: []
 };
 const workspacePageCache = new Map();
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let lastOverviewMetricsCountUpSignature = '';
 
 function createDefaultMultiFilters() {
     return {
@@ -2260,6 +2262,124 @@ function renderLeadDetailUtilityRow() {
     `;
 }
 
+function formatCountUpNumber(value, {
+    decimals = 0,
+    prefix = '',
+    suffix = '',
+    useGrouping = true
+} = {}) {
+    const number = Number(value);
+    const safeNumber = Number.isFinite(number) ? number : 0;
+    const safeDecimals = Math.max(0, Number(decimals) || 0);
+    const formatted = new Intl.NumberFormat(undefined, {
+        minimumFractionDigits: safeDecimals,
+        maximumFractionDigits: safeDecimals,
+        useGrouping: Boolean(useGrouping)
+    }).format(safeNumber);
+
+    return `${prefix}${formatted}${suffix}`;
+}
+
+function renderCountUpValue(value, options = {}, shouldAnimate = false) {
+    const target = Number(value);
+    const safeTarget = Number.isFinite(target) ? target : 0;
+    const normalizedOptions = {
+        decimals: 0,
+        prefix: '',
+        suffix: '',
+        useGrouping: true,
+        ...options
+    };
+    const finalText = formatCountUpNumber(safeTarget, normalizedOptions);
+
+    if (!shouldAnimate || prefersReducedMotion.matches) {
+        return escapeHtml(finalText);
+    }
+
+    return `
+        <span
+            class="crm-countup-number"
+            data-countup-target="${escapeHtml(String(safeTarget))}"
+            data-countup-decimals="${escapeHtml(String(normalizedOptions.decimals))}"
+            data-countup-prefix="${escapeHtml(normalizedOptions.prefix)}"
+            data-countup-suffix="${escapeHtml(normalizedOptions.suffix)}"
+            data-countup-use-grouping="${normalizedOptions.useGrouping ? '1' : '0'}"
+        >${escapeHtml(formatCountUpNumber(0, normalizedOptions))}</span>
+    `;
+}
+
+function getOverviewMetricsCountUpSignature(metrics) {
+    return [
+        metrics.totalLeads,
+        metrics.totalMembers,
+        metrics.topStatus.count,
+        metrics.topTag.count,
+        metrics.memberShare,
+        metrics.statusCounts.length,
+        metrics.taggedLeadCount
+    ].map((value) => Number(value) || 0).join('|');
+}
+
+function shouldAnimateOverviewMetrics(metrics) {
+    const signature = getOverviewMetricsCountUpSignature(metrics);
+    if (signature === lastOverviewMetricsCountUpSignature) {
+        return false;
+    }
+
+    lastOverviewMetricsCountUpSignature = signature;
+    return true;
+}
+
+function animateCountUpElement(el) {
+    if (!el) return;
+
+    const target = Number(el.dataset.countupTarget);
+    if (!Number.isFinite(target)) return;
+
+    const options = {
+        decimals: Number(el.dataset.countupDecimals) || 0,
+        prefix: el.dataset.countupPrefix || '',
+        suffix: el.dataset.countupSuffix || '',
+        useGrouping: el.dataset.countupUseGrouping !== '0'
+    };
+    const finalText = formatCountUpNumber(target, options);
+
+    if (el._crmCountUpFrame) cancelAnimationFrame(el._crmCountUpFrame);
+    if (prefersReducedMotion.matches || target === 0) {
+        el.textContent = finalText;
+        return;
+    }
+
+    const duration = 4000;
+    const startTime = performance.now();
+
+    function ease(t) {
+        return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+    }
+
+    function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const current = target * ease(progress);
+        el.textContent = progress < 1 ? formatCountUpNumber(current, options) : finalText;
+        if (progress < 1) {
+            el._crmCountUpFrame = requestAnimationFrame(step);
+        } else {
+            el._crmCountUpFrame = null;
+        }
+    }
+
+    el.textContent = formatCountUpNumber(0, options);
+    el._crmCountUpFrame = requestAnimationFrame(step);
+}
+
+function scheduleCountUpAnimations(root) {
+    if (!root) return;
+
+    requestAnimationFrame(() => {
+        root.querySelectorAll('[data-countup-target]').forEach(animateCountUpElement);
+    });
+}
+
 function renderPanels() {
     persistWorkspaceUiState();
     if (state.currentView !== 'email') {
@@ -2292,6 +2412,7 @@ function renderPanels() {
 
     if (state.currentView === 'overview') {
         refs.overviewPanel.innerHTML = renderOverviewPanel();
+        scheduleCountUpAnimations(refs.overviewPanel);
     }
 
     if (state.currentView === 'calendar') {
@@ -2355,6 +2476,7 @@ function renderOverviewPanel() {
     }
 
     const metrics = getDashboardMetrics();
+    const shouldAnimateMetrics = shouldAnimateOverviewMetrics(metrics);
 
     return `
         <div class="ov-page">
@@ -2364,7 +2486,7 @@ function renderOverviewPanel() {
                     <h1>CRM <em>Overview</em></h1>
                     <div class="ov-feature">
                         <span class="ov-feature-label">Active Leads</span>
-                        <div class="ov-feature-number">${metrics.totalLeads.toLocaleString()}</div>
+                        <div class="ov-feature-number">${renderCountUpValue(metrics.totalLeads, {}, shouldAnimateMetrics)}</div>
                     </div>
                 </div>
             </section>
@@ -2375,20 +2497,20 @@ function renderOverviewPanel() {
                 <div class="ov-stat-grid">
                     <article class="ov-stat-tile" id="ov-stat-leads">
                         <div class="ov-stat-tile-label">Total Leads</div>
-                        <div class="ov-stat-tile-value">${metrics.totalLeads.toLocaleString()}</div>
+                        <div class="ov-stat-tile-value">${renderCountUpValue(metrics.totalLeads, {}, shouldAnimateMetrics)}</div>
                     </article>
                     <article class="ov-stat-tile" id="ov-stat-members">
                         <div class="ov-stat-tile-label">Members</div>
-                        <div class="ov-stat-tile-value">${metrics.totalMembers.toLocaleString()}</div>
+                        <div class="ov-stat-tile-value">${renderCountUpValue(metrics.totalMembers, {}, shouldAnimateMetrics)}</div>
                     </article>
                     <article class="ov-stat-tile" id="ov-stat-status">
                         <div class="ov-stat-tile-label">Top Status</div>
-                        <div class="ov-stat-tile-value">${metrics.topStatus.count.toLocaleString()}</div>
+                        <div class="ov-stat-tile-value">${renderCountUpValue(metrics.topStatus.count, {}, shouldAnimateMetrics)}</div>
                         ${metrics.topStatus.label ? `<div class="ov-stat-tile-sub">${escapeHtml(metrics.topStatus.label)}</div>` : ''}
                     </article>
                     <article class="ov-stat-tile" id="ov-stat-tag">
                         <div class="ov-stat-tile-label">Top Tag</div>
-                        <div class="ov-stat-tile-value">${metrics.topTag.count.toLocaleString()}</div>
+                        <div class="ov-stat-tile-value">${renderCountUpValue(metrics.topTag.count, {}, shouldAnimateMetrics)}</div>
                         ${metrics.topTag.label ? `<div class="ov-stat-tile-sub">${escapeHtml(metrics.topTag.label)}</div>` : ''}
                     </article>
                 </div>
@@ -2396,16 +2518,16 @@ function renderOverviewPanel() {
                 <div class="ov-insight-row">
                     <div class="ov-insight-mini">
                         <div class="ov-insight-label">Member Share</div>
-                        <div class="ov-insight-value">${metrics.memberShare}%</div>
+                        <div class="ov-insight-value">${renderCountUpValue(metrics.memberShare, { suffix: '%' }, shouldAnimateMetrics)}</div>
                         <div class="ov-progress-track"><span class="ov-progress-fill" style="width:${metrics.memberShare}%"></span></div>
                     </div>
                     <div class="ov-insight-mini">
                         <div class="ov-insight-label">Statuses Tracked</div>
-                        <div class="ov-insight-value">${metrics.statusCounts.length}</div>
+                        <div class="ov-insight-value">${renderCountUpValue(metrics.statusCounts.length, {}, shouldAnimateMetrics)}</div>
                     </div>
                     <div class="ov-insight-mini">
                         <div class="ov-insight-label">Tagged Leads</div>
-                        <div class="ov-insight-value">${metrics.taggedLeadCount.toLocaleString()}</div>
+                        <div class="ov-insight-value">${renderCountUpValue(metrics.taggedLeadCount, {}, shouldAnimateMetrics)}</div>
                     </div>
                 </div>
 
