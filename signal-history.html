@@ -1800,11 +1800,50 @@
         let _statsDataset = [];
         let _statsPeriod  = 'ALL';
 
+        function normalizeContractType(value) {
+            const normalized = String(value || '').trim().toLowerCase();
+            if (normalized === 'call') return 'Call';
+            if (normalized === 'put') return 'Put';
+            return value || '';
+        }
+
+        function isContractType(row, direction) {
+            return normalizeContractType(row.contract_type || row.contractType) === normalizeContractType(direction);
+        }
+
+        function normalizeExitReason(value) {
+            return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function getTp1At(row) { return row.tp1_at ?? row.tp1At ?? null; }
+        function getTp2At(row) { return row.tp2_at ?? row.tp2At ?? null; }
+        function getTp1Price(row) { return row.tp1_price ?? row.tp1Price ?? null; }
+        function getExitReason(row) { return normalizeExitReason(row.exit_reason || row.exitReason); }
+        function getStatus(row) { return String(row.status || '').trim().toLowerCase(); }
+
+        function hasTp2Hit(row) {
+            const reason = getExitReason(row);
+            const status = getStatus(row);
+            return getTp2At(row) != null
+                || status === 'tp2'
+                || reason === 'tp2 hit'
+                || reason === 'tp3 final target';
+        }
+
+        function hasTp1Hit(row) {
+            const reason = getExitReason(row);
+            const status = getStatus(row);
+            return getTp1At(row) != null
+                || hasTp2Hit(row)
+                || status === 'tp1'
+                || reason === 'tp1 hit';
+        }
+
         function mapDbRow(row) {
             return {
                 id:           row.id,
                 stock:        row.stock,
-                contractType: row.contract_type,
+                contractType: normalizeContractType(row.contract_type),
                 signalTitle:  row.signal_title || null,
                 status:       row.status || 'Open',
                 tp1At:        row.tp1_at    || null,
@@ -1846,20 +1885,19 @@
         /* Signals are only counted if they reached a known terminal outcome */
         const TERMINAL_EXIT_REASONS = new Set([
             'TP3 Final Target',
+            'TP2 hit',
+            'TP1 hit',
             'Initial Stop Hit',
             'Next-Day Continuation Failed',
             'Thursday Force Close',
-            'SPY end of day close',
+            'SPY End Of Day Close',
             'Trailing Stop Hit',
-        ]);
-        const LOSS_REASONS = new Set(['Initial Stop Hit', 'Next-Day Continuation Failed']);
+        ].map(normalizeExitReason));
 
         function isResolved(r) {
             /* A signal is "resolved" if it has a definitive outcome we can measure */
-            if ((r.tp1_at ?? r.tp1At) != null) return true;           // hit at least TP1
-            if ((r.tp2_at ?? r.tp2At) != null) return true;           // hit TP2
-            const reason = r.exit_reason || r.exitReason || '';
-            return reason !== '' && TERMINAL_EXIT_REASONS.has(reason); // closed with known reason
+            if (hasTp1Hit(r) || hasTp2Hit(r)) return true;
+            return TERMINAL_EXIT_REASONS.has(getExitReason(r));        // closed with known reason
         }
 
         function renderStatsLoading() {
@@ -1870,24 +1908,32 @@
         function computeTickerStats(dataset, ticker, direction) {
             let rows = dataset;
             if (ticker)    rows = rows.filter(r => r.stock === ticker);
-            if (direction) rows = rows.filter(r => (r.contract_type || r.contractType || '') === direction);
+            if (direction) rows = rows.filter(r => isContractType(r, direction));
 
             /* Only resolved signals count toward TP rates */
             const resolved      = rows.filter(isResolved);
             const resolvedCount = resolved.length;
 
-            const tp1Hit = resolved.filter(r => r.tp1_at != null).length;
-            const tp2Hit = resolved.filter(r => r.tp2_at != null).length;
-            const tp3Hit = resolved.filter(r => r.exit_reason === 'TP3 Final Target').length;
+            const tp1Hit = resolved.filter(hasTp1Hit).length;
+            const tp2Hit = resolved.filter(hasTp2Hit).length;
+            const tp3Hit = resolved.filter(r => getExitReason(r) === 'tp3 final target').length;
 
             /* Win = closed signal that hit TP1. Ask only once the signal has a terminal exit_reason. */
-            const withTerminalExit = resolved.filter(r => r.exit_reason && TERMINAL_EXIT_REASONS.has(r.exit_reason));
-            const wins = withTerminalExit.filter(r => r.tp1_at != null).length;
+            const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
+            const wins = withTerminalExit.filter(hasTp1Hit).length;
 
             /* Avg % move from entry price to TP1 price */
             const tp1Moves = resolved
-                .filter(r => r.tp1_at != null && r.tp1_price != null && r.price != null && r.price > 0)
-                .map(r => ((r.tp1_price - r.price) / r.price) * 100);
+                .filter(r => hasTp1Hit(r) && getTp1Price(r) != null && r.price != null && r.price > 0)
+                .map(r => {
+                    const entry = Number(r.price);
+                    const tp1Price = Number(getTp1Price(r));
+                    if (!Number.isFinite(entry) || !Number.isFinite(tp1Price) || entry <= 0) return null;
+                    return isContractType(r, 'Put')
+                        ? ((entry - tp1Price) / entry) * 100
+                        : ((tp1Price - entry) / entry) * 100;
+                })
+                .filter(v => v != null);
 
             return {
                 total:        rows.length,
@@ -2059,15 +2105,14 @@
                 const tickerOk = _allowedTicker
                     ? r.stock === _allowedTicker
                     : (_filterTicker === 'ALL' || r.stock === _filterTicker);
-                const ct = r.contract_type || r.contractType || '';
-                return tickerOk && (dirFilter ? ct === dirFilter : true);
+                return tickerOk && (dirFilter ? isContractType(r, dirFilter) : true);
             });
             const allResolved      = allVisible.filter(isResolved);
             const overallTp1Rate   = allResolved.length > 0
-                ? Math.round(allResolved.filter(r => r.tp1_at != null).length / allResolved.length * 100) : 0;
-            const allWithTerminal  = allResolved.filter(r => r.exit_reason && TERMINAL_EXIT_REASONS.has(r.exit_reason));
+                ? Math.round(allResolved.filter(hasTp1Hit).length / allResolved.length * 100) : 0;
+            const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
             const overallWinRate   = allWithTerminal.length > 0
-                ? Math.round(allWithTerminal.filter(r => r.tp1_at != null).length / allWithTerminal.length * 100) : 0;
+                ? Math.round(allWithTerminal.filter(hasTp1Hit).length / allWithTerminal.length * 100) : 0;
 
             renderStatsPanel({
                 cards,
@@ -2139,7 +2184,7 @@
                 if (ticker) filtered = filtered.filter(s => s.stock === ticker);
                 if (_filterDirection !== 'ALL') {
                     const dir = _filterDirection.charAt(0).toUpperCase() + _filterDirection.slice(1).toLowerCase();
-                    filtered = filtered.filter(s => s.contractType === dir);
+                    filtered = filtered.filter(s => isContractType(s, dir));
                 }
                 if (_filterFrom) filtered = filtered.filter(s => new Date(s.timestamp) >= _filterFrom);
                 if (_filterTo)   filtered = filtered.filter(s => new Date(s.timestamp) <= _filterTo);
@@ -2184,7 +2229,7 @@
                     const dir =
                         _filterDirection.charAt(0).toUpperCase() +
                         _filterDirection.slice(1).toLowerCase();
-                    q = q.eq('contract_type', dir);
+                    q = q.ilike('contract_type', dir);
                 }
 
                 if (_filterStatus === 'Open')   q = q.or('status.eq.Open,status.is.null');
