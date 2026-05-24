@@ -1919,6 +1919,66 @@
             return trade.date;
         }
 
+        function normalizeExitRows(trade) {
+            const exits = Array.isArray(trade.exits) ? trade.exits : [];
+            const normalized = exits.map(exit => ({
+                qty: parseFloat(exit.qty),
+                price: parseFloat(exit.price)
+            })).filter(exit => exit.qty > 0 && exit.price > 0);
+
+            if (normalized.length > 0) return normalized;
+
+            const exitPrice = parseFloat(trade.exitPrice);
+            const qty = (trade.tradeType || 'Stock') === 'Option'
+                ? parseFloat(trade.contracts)
+                : parseFloat(trade.shares);
+
+            return qty > 0 && exitPrice > 0 ? [{ qty, price: exitPrice }] : [];
+        }
+
+        function getWeightedExitPrice(exits) {
+            const totalQty = exits.reduce((s, e) => s + e.qty, 0);
+            return totalQty > 0
+                ? exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty
+                : null;
+        }
+
+        function getPriceDiffForReturn(tradeType, direction, entryPrice, exitPrice) {
+            if (tradeType === 'Option') {
+                return exitPrice - entryPrice;
+            }
+
+            return direction === 'Short'
+                ? entryPrice - exitPrice
+                : exitPrice - entryPrice;
+        }
+
+        function calculateReturnPct(tradeType, direction, entryPrice, exits) {
+            const entry = parseFloat(entryPrice);
+            if (!entry || !exits || exits.length === 0) return null;
+
+            const weightedExit = getWeightedExitPrice(exits);
+            if (weightedExit == null) return null;
+
+            const priceDiff = getPriceDiffForReturn(tradeType, direction, entry, weightedExit);
+            return (priceDiff / entry) * 100;
+        }
+
+        function calculateTradePnl(tradeType, direction, entryPrice, exits) {
+            const entry = parseFloat(entryPrice);
+            if (!entry || !exits || exits.length === 0) return 0;
+
+            return exits.reduce((total, exit) => {
+                if (tradeType === 'Option') {
+                    return total + (exit.price - entry) * exit.qty * 100;
+                }
+
+                return direction === 'Short'
+                    ? total + (entry - exit.price) * exit.qty
+                    : total + (exit.price - entry) * exit.qty;
+            }, 0);
+        }
+
         function initEquityPeriodBar() {
             document.querySelectorAll('.equity-period-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2021,6 +2081,7 @@
             const el = document.getElementById('liveReturn');
             if (!el) return;
             const entryPrice = parseFloat(document.getElementById('entryPrice').value);
+            const tradeType = document.getElementById('tradeType').value;
             const direction  = document.querySelector('[data-field="direction"] .toggle-btn.active')?.dataset.value || 'Long';
             const exits = [...document.querySelectorAll('#exitRowsContainer .exit-row')].map(row => ({
                 price: parseFloat(row.querySelector('.exit-price').value) || 0,
@@ -2032,10 +2093,12 @@
                 el.className = 'live-return-val';
                 return;
             }
-            const totalQty     = exits.reduce((s, e) => s + e.qty, 0);
-            const weightedExit = exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty;
-            const priceDiff    = direction === 'Long' ? weightedExit - entryPrice : entryPrice - weightedExit;
-            const pct          = (priceDiff / entryPrice) * 100;
+            const pct = calculateReturnPct(tradeType, direction, entryPrice, exits);
+            if (pct == null) {
+                el.textContent = '—';
+                el.className = 'live-return-val';
+                return;
+            }
             el.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
             el.className = 'live-return-val ' + (pct > 0 ? 'positive' : pct < 0 ? 'negative' : '');
         }
@@ -2076,6 +2139,7 @@
             document.getElementById(fieldId).value = value;
             btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
+            updateLiveReturn();
         };
 
         function syncToggle(fieldId, value) {
@@ -2130,6 +2194,7 @@
             document.querySelectorAll('#exitRowsContainer .exit-qty').forEach(input => {
                 input.placeholder = qtyLabel;
             });
+            updateLiveReturn();
         };
 
         // Form Submit
@@ -2138,7 +2203,7 @@
 
             const tradeType = document.getElementById('tradeType').value;
 
-            // For options, direction is implied by Call (Long) / Put (Short)
+            // For options, keep the badge direction as bullish/bearish: Call = Long, Put = Short.
             const optType = tradeType === 'Option' ? document.getElementById('optionType').value : null;
             const direction = tradeType === 'Option'
                 ? (optType === 'Call' ? 'Long' : optType === 'Put' ? 'Short' : '')
@@ -2166,10 +2231,7 @@
             });
 
             // Weighted-average exit price for legacy compat
-            const totalExitQty = exits.reduce((s, e) => s + e.qty, 0);
-            const weightedExitPrice = totalExitQty > 0
-                ? exits.reduce((s, e) => s + e.price * e.qty, 0) / totalExitQty
-                : null;
+            const weightedExitPrice = getWeightedExitPrice(exits);
 
             const trade = {
                 id: editingTradeId || Date.now().toString(),
@@ -2199,22 +2261,8 @@
 
             // Calculate P&L across all exit levels
             if (exits.length > 0) {
-                trade.pnl = exits.reduce((total, exit) => {
-                    if (tradeType === 'Option') {
-                        return total + (exit.price - trade.entryPrice) * exit.qty * 100;
-                    }
-                    return trade.direction === 'Long'
-                        ? total + (exit.price - trade.entryPrice) * exit.qty
-                        : total + (trade.entryPrice - exit.price) * exit.qty;
-                }, 0);
-
-                // % return based on price movement (multiplier doesn't affect %)
-                const totalQty   = exits.reduce((s, e) => s + e.qty, 0);
-                const weightedExit = exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty;
-                const priceDiff  = trade.direction === 'Long'
-                    ? weightedExit - trade.entryPrice
-                    : trade.entryPrice - weightedExit;
-                trade.returnPct = trade.entryPrice > 0 ? (priceDiff / trade.entryPrice) * 100 : null;
+                trade.pnl = calculateTradePnl(tradeType, trade.direction, trade.entryPrice, exits);
+                trade.returnPct = calculateReturnPct(tradeType, trade.direction, trade.entryPrice, exits);
             } else {
                 trade.pnl = 0;
                 trade.returnPct = null;
@@ -2298,17 +2346,34 @@
         function backfillReturnPct() {
             let dirty = false;
             trades.forEach(trade => {
-                if (trade.returnPct != null) return; // already calculated
-                if (trade.status !== 'Closed' || !trade.exits || trade.exits.length === 0) return;
-                const entryPrice = parseFloat(trade.entryPrice);
-                if (!entryPrice) return;
-                const totalQty     = trade.exits.reduce((s, e) => s + e.qty, 0);
-                const weightedExit = trade.exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty;
-                const priceDiff    = trade.direction === 'Long'
-                    ? weightedExit - entryPrice
-                    : entryPrice - weightedExit;
-                trade.returnPct = (priceDiff / entryPrice) * 100;
-                dirty = true;
+                if (trade.status !== 'Closed') return;
+                const exits = normalizeExitRows(trade);
+                if (exits.length === 0) return;
+
+                const returnPct = calculateReturnPct(
+                    trade.tradeType || 'Stock',
+                    trade.direction || 'Long',
+                    trade.entryPrice,
+                    exits
+                );
+                if (returnPct == null) return;
+
+                const oldReturnPct = parseFloat(trade.returnPct);
+                if (trade.returnPct == null || isNaN(oldReturnPct) || Math.abs(oldReturnPct - returnPct) > 0.0001) {
+                    trade.returnPct = returnPct;
+                    dirty = true;
+                }
+
+                const oldPnl = parseFloat(trade.pnl);
+                if (trade.pnl == null || isNaN(oldPnl)) {
+                    trade.pnl = calculateTradePnl(
+                        trade.tradeType || 'Stock',
+                        trade.direction || 'Long',
+                        trade.entryPrice,
+                        exits
+                    );
+                    dirty = true;
+                }
             });
             if (dirty) saveTrades();
         }
