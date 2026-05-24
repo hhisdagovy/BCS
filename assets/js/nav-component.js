@@ -30,15 +30,18 @@
     /* ---------- Hamburger toggle ---------- */
     var hamburger   = nav.querySelector('.hamburger-menu');
     var navLinks    = nav.querySelector('.nav-links');
-    var subPanelEl  = nav.querySelector('.nav-sub-panel');
+    var subPanelEl      = nav.querySelector('.nav-sub-panel');
+    var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
 
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
             navLinks.classList.remove('stocks-open');
+            navLinks.classList.remove('about-open');
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
             if (subPanelEl) subPanelEl.classList.remove('active');
+            if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
             unlockBodyScroll();
         }
     }
@@ -52,7 +55,9 @@
                 lockBodyScroll();
             } else {
                 if (subPanelEl) subPanelEl.classList.remove('active');
+                if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
+                navLinks.classList.remove('about-open');
                 unlockBodyScroll();
             }
         });
@@ -83,6 +88,24 @@
         });
     }
 
+    /* ---------- Mobile About sub-panel ---------- */
+    var mobileAboutBtn   = nav.querySelector('.nav-about-mobile-btn');
+    var subPanelAboutBack = nav.querySelector('.sub-panel-about-back');
+
+    if (mobileAboutBtn && aboutSubPanelEl) {
+        mobileAboutBtn.addEventListener('click', function () {
+            aboutSubPanelEl.classList.add('active');
+            navLinks.classList.add('about-open');
+        });
+    }
+
+    if (subPanelAboutBack && aboutSubPanelEl) {
+        subPanelAboutBack.addEventListener('click', function () {
+            aboutSubPanelEl.classList.remove('active');
+            navLinks.classList.remove('about-open');
+        });
+    }
+
     /* ============================================================
        Nav HTML templates
        ============================================================ */
@@ -108,8 +131,11 @@
     }
 
     /* Define a fallback logout for public pages (contact, faq, roadmap, etc.)
-       that don't import Firebase directly.  Protected pages override this with
-       their own window.logout that calls Firebase signOut() before clearing. */
+       that don't import Supabase directly.  Protected pages override this with
+       their own window.logout that calls supabase.auth.signOut() before clearing.
+       On protected pages this fallback can briefly win the race before the page's
+       module script overrides it; if so we still need to drop the Supabase auth
+       token so /index.html's redirectIfLoggedIn doesn't bounce the user back. */
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
@@ -117,6 +143,16 @@
             localStorage.removeItem('bluechip_is_admin');
             sessionStorage.removeItem('bluechip_logged_in');
             sessionStorage.removeItem('bluechip_user_email');
+            try {
+                for (var i = localStorage.length - 1; i >= 0; i--) {
+                    var lk = localStorage.key(i);
+                    if (lk && lk.indexOf('sb-') === 0) localStorage.removeItem(lk);
+                }
+                for (var j = sessionStorage.length - 1; j >= 0; j--) {
+                    var sk = sessionStorage.key(j);
+                    if (sk && sk.indexOf('sb-') === 0) sessionStorage.removeItem(sk);
+                }
+            } catch (_) {}
             window.location.replace(base + 'login');
         };
     }
@@ -166,15 +202,8 @@
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 '<li><a href="' + base + 'contact">CONTACT</a></li>' +
                 '<li><a href="' + base + 'faq">FAQ</a></li>' +
-                '<li class="nav-about-item">' +
-                    '<a href="#" class="nav-about-trigger">ABOUT <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-about-dropdown">' +
-                        '<li><a href="' + base + 'about">Our Story</a></li>' +
-                        '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                    '</ul>' +
-                '</li>' +
-                '<li class="nav-about-mobile-story"><a href="' + base + 'about">OUR STORY</a></li>' +
-                '<li class="nav-about-mobile-dd"><a href="' + base + 'about/due-diligence">DUE DILIGENCE</a></li>' +
+                '<li class="nav-about-item"><a href="' + base + 'about">ABOUT US</a></li>' +
+                '<li class="nav-about-mobile-li"><a href="' + base + 'about">ABOUT US</a></li>' +
                 '<li><a href="' + base + 'login" class="login-btn" id="authButton">' +
                     '<i class="fas fa-sign-in-alt"></i> Login' +
                 '</a></li>' +
@@ -182,6 +211,13 @@
             '<div class="nav-sub-panel">' +
                 '<button class="sub-panel-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
+            '</div>' +
+            '<div class="nav-sub-panel nav-about-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' +
+                    '<li><a href="' + base + 'about">Our Story</a></li>' +
+                    '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
+                '</ul>' +
             '</div>' +
         '</div>';
     }

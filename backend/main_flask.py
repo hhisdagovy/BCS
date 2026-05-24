@@ -18,32 +18,11 @@ UUID_RE = re.compile(
     re.IGNORECASE,
 )
 
-import firebase_admin
-from firebase_admin import credentials, firestore as fs_admin
-
 app = Flask(__name__)
 app.secret_key = 'bluechip-signals-secret-key-change-in-production'
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
-# ── Firebase Admin SDK ──────────────────────────────────────────────────────
-# Set FIREBASE_SERVICE_ACCOUNT_JSON in Railway env vars as the full JSON string
-# of a Firebase service-account key file.  If the var is missing the app still
-# works -  Firestore writes are silently skipped.
-_firestore_client = None
-try:
-    _sa_json = os.environ.get('FIREBASE_SERVICE_ACCOUNT_JSON', '')
-    if _sa_json:
-        _sa_dict = json.loads(_sa_json)
-        _cred = credentials.Certificate(_sa_dict)
-        firebase_admin.initialize_app(_cred)
-        _firestore_client = fs_admin.client()
-        print('[BCS] Firebase Admin SDK initialised -  Firestore writes enabled.')
-    else:
-        print('[BCS] FIREBASE_SERVICE_ACCOUNT_JSON not set -  Firestore writes disabled.')
-except Exception as _e:
-    print(f'[BCS] Firebase Admin SDK init failed: {_e}')
-
-# ── Supabase service role — public.bcs_signals (replaces Firestore for history) ──
+# ── Supabase service role — public.bcs_signals ──
 _supabase = None
 try:
     _sb_url = os.environ.get('SUPABASE_URL', '').strip()
@@ -738,6 +717,30 @@ def admin_dashboard():
                                    signals_today=signals_today,
                                    recent_signals=recent_signals)
 
+def _iter_supabase_auth_users(per_page=200):
+    """Yield every Supabase Auth user, paging through the admin API."""
+    page = 1
+    while True:
+        users = _supabase.auth.admin.list_users(page=page, per_page=per_page) or []
+        if not users:
+            return
+        for u in users:
+            yield u
+        if len(users) < per_page:
+            return
+        page += 1
+
+
+def _find_supabase_user_by_email(email):
+    target = (email or '').strip().lower()
+    if not target:
+        return None
+    for u in _iter_supabase_auth_users():
+        if (getattr(u, 'email', '') or '').lower() == target:
+            return u
+    return None
+
+
 @app.route('/admin/demo-accounts', methods=['GET', 'POST'])
 @admin_required
 def demo_accounts():
@@ -750,50 +753,41 @@ def demo_accounts():
 
         if not email:
             error = 'Please enter an email address.'
-        elif not _firestore_client:
-            error = 'Firestore is not configured on this server (FIREBASE_SERVICE_ACCOUNT_JSON missing).'
+        elif not _supabase:
+            error = 'Supabase is not configured on this server (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing).'
         else:
             try:
-                import firebase_admin.auth as fb_auth
-                user_record = fb_auth.get_user_by_email(email)
-                uid = user_record.uid
-                if action == 'add':
-                    _firestore_client.collection('users').document(uid).set(
-                        {
-                            'isDemo':             True,
-                            'setupCompleted':     True,
-                            'profileComplete':    True,
-                            'plan':               'bundle',
-                            'subscriptionStatus': 'Active',
-                        },
-                        merge=True
-                    )
-                    message = f'✓ {email} is now a demo account.'
-                elif action == 'remove':
-                    _firestore_client.collection('users').document(uid).set(
-                        {'isDemo': False},
-                        merge=True
-                    )
-                    message = f'✓ Demo status removed from {email}.'
+                user = _find_supabase_user_by_email(email)
+                if not user:
+                    error = f'No Supabase Auth user found for {email}.'
                 else:
-                    error = 'Unknown action.'
+                    uid = user.id
+                    existing_metadata = dict(getattr(user, 'user_metadata', {}) or {})
+                    if action == 'add':
+                        existing_metadata['is_demo'] = True
+                        _supabase.auth.admin.update_user_by_id(
+                            uid, {'user_metadata': existing_metadata}
+                        )
+                        message = f'✓ {email} is now a demo account.'
+                    elif action == 'remove':
+                        existing_metadata['is_demo'] = False
+                        _supabase.auth.admin.update_user_by_id(
+                            uid, {'user_metadata': existing_metadata}
+                        )
+                        message = f'✓ Demo status removed from {email}.'
+                    else:
+                        error = 'Unknown action.'
             except Exception as e:
                 error = f'Error: {e}'
 
     # Fetch current demo accounts
     demo_users = []
-    if _firestore_client:
+    if _supabase:
         try:
-            docs = _firestore_client.collection('users').where('isDemo', '==', True).stream()
-            for d in docs:
-                data = d.to_dict()
-                # Try to resolve a display email via Firebase Auth
-                try:
-                    import firebase_admin.auth as fb_auth
-                    u = fb_auth.get_user(d.id)
-                    demo_users.append({'email': u.email or d.id, 'uid': d.id})
-                except Exception:
-                    demo_users.append({'email': data.get('email', d.id), 'uid': d.id})
+            for u in _iter_supabase_auth_users():
+                meta = getattr(u, 'user_metadata', {}) or {}
+                if meta.get('is_demo') is True:
+                    demo_users.append({'email': u.email or u.id, 'uid': u.id})
         except Exception as e:
             error = (error or '') + f' (list fetch error: {e})'
 
@@ -1421,9 +1415,8 @@ DEMO_ACCOUNTS_HTML = '''
         </form>
         <p class="note">
             <i class="fas fa-circle-info"></i>
-            The account must already exist in Firebase Auth.
-            This sets <code>isDemo: true</code>, <code>plan: bundle</code>, and <code>subscriptionStatus: Active</code>
-            on their Firestore document so they see mock data on all pages.
+            The account must already exist in Supabase Auth.
+            This sets <code>user_metadata.is_demo: true</code> so they see mock data on all pages.
         </p>
     </div>
 

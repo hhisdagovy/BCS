@@ -1107,7 +1107,7 @@
             updateStats();
         });
 
-        /* ---- Firestore Persistence ---- */
+        /* ---- Supabase Persistence ---- */
         async function savePlans() {
             localStorage.setItem('bcs_trade_plans', JSON.stringify(plans));
             if (!currentUserId) return;

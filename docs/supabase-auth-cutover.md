@@ -2,13 +2,9 @@
 
 Member logins and entitlements use **Supabase Auth** + **`bcs_entitlements`** / **`bcs_channel_access`**. Stripe fulfillment runs in **Supabase Edge Functions** (`stripe-checkout-fulfillment`).
 
-## Auth import (from Firebase, one-time)
-
-Use **Supabase Dashboard → Authentication** (invite/import) or the **Supabase CLI / Management API** to create users. After import, users should use **password reset** to set a password.
-
 ## Link `user_id` on entitlement rows
 
-If `bcs_entitlements.user_id` is **null** or still a **Firebase UID**, fix in **SQL Editor**:
+If `bcs_entitlements.user_id` is **null**, fix in **SQL Editor**:
 
 ```sql
 -- Example: set user_id from Auth by email (run per user or generate from auth.users)
@@ -54,7 +50,3 @@ on conflict (user_id) do nothing;
 supabase functions deploy stripe-checkout-fulfillment
 supabase functions deploy member-onboarding
 ```
-
-## Railway / Firestore (signals)
-
-Live signals may still write to **Firestore** via **`backend/`** until you dual-write to **`bcs_signals`**. That does not affect Supabase Auth.
