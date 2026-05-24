@@ -8,6 +8,17 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --gold-border-soft: rgba(201, 176, 55, 0.14);
+            --gold-border: rgba(201, 176, 55, 0.28);
+            --gold-border-strong: rgba(201, 176, 55, 0.55);
+            --gold-fill-10: rgba(201, 176, 55, 0.10);
+            --muted-text: rgba(255, 255, 255, 0.45);
+            --radius-lg: 15px;
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
         body { overflow-x: hidden; }
 
         body::before {
@@ -567,6 +578,26 @@
 
         .hist-state i { font-size: 1.8rem; display: block; margin-bottom: 0.65rem; }
 
+        .hist-local-file-warning {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.78rem;
+            line-height: 1.55;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .hist-local-file-warning strong {
+            color: var(--secondary-gold);
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .hist-local-file-warning code {
+            color: var(--primary-gold);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.72rem;
+        }
+
         /* ── Load more ── */
         .hist-load-more {
             display: flex;
@@ -814,30 +845,42 @@
             table.hist-table tbody td { padding: 0.6rem 0.75rem; }
         }
 
-        /* ── BCS Signal Activity Heatmap ── */
+        /* ── BCS Signal Activity Polar Year Clock ── */
         .hist-heatmap-card {
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(201,176,55,0.1);
+            background: rgba(10, 14, 22, 0.7);
+            border: 1px solid rgba(201, 176, 55, 0.12);
             border-radius: 14px;
-            padding: 1.25rem 1.5rem;
+            box-shadow: none;
+            overflow: hidden;
             margin-bottom: 1.25rem;
+            animation: shFadeUp 0.65s ease 0.18s both;
         }
+
         .hist-hm-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1rem;
+            gap: 1rem;
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid rgba(201, 176, 55, 0.08);
         }
+
         .hist-hm-title {
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.6);
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.625rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--gray-text);
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
         }
+
+        .hist-hm-title i {
+            color: var(--primary-gold);
+            font-size: 0.9rem;
+        }
+
         .hist-hm-badge {
             font-size: 0.72rem;
             font-weight: 600;
@@ -847,51 +890,357 @@
             padding: 0.18rem 0.6rem;
             border-radius: 20px;
         }
-        .hist-hm-scroll { overflow-x: auto; padding-bottom: 0.5rem; }
-        .hist-hm-scroll svg { display: block; width: 100%; }
-        .hist-heat-cell { cursor: default; transition: opacity 0.15s; }
-        .hist-heat-cell:hover { opacity: 0.75; }
-        .hist-hm-legend {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            margin-top: 0.85rem;
-            font-size: 0.66rem;
-            color: rgba(255,255,255,0.3);
-        }
-        .hist-hm-legend-cells { display: flex; gap: 3px; margin-left: 0.25rem; }
-        .hist-hm-legend-cell { width: 13px; height: 13px; border-radius: 3px; }
-        @media (max-width: 600px) {
-            .hist-hm-scroll { overflow-x: auto; }
-        }
 
         .hist-hm-year-toggle {
             display: flex;
-            gap: 0.3rem;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.375rem;
+            flex-wrap: wrap;
         }
 
         .hist-hm-yr-btn {
+            padding: 5px 14px;
+            border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
-            font-family: inherit;
-            padding: 0.22rem 0.65rem;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.1);
+            letter-spacing: 0.06em;
+            font-family: var(--font-sans);
+            border: 1px solid var(--gold-border-soft);
             background: transparent;
-            color: rgba(255,255,255,0.35);
+            color: var(--gray-text);
             cursor: pointer;
-            transition: all 0.18s;
+            transition: background 0.18s, border-color 0.18s, color 0.18s;
         }
 
         .hist-hm-yr-btn:hover {
-            border-color: rgba(201,176,55,0.4);
-            color: rgba(255,255,255,0.75);
+            border-color: var(--gold-border-strong);
+            color: var(--light-text);
         }
 
         .hist-hm-yr-btn.active {
-            background: rgba(201,176,55,0.13);
-            border-color: rgba(201,176,55,0.45);
+            background: var(--gold-fill-10);
+            border-color: var(--gold-border-strong);
             color: var(--primary-gold);
+        }
+
+        .hist-polar-loading {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.25);
+            padding: 1.25rem 1.5rem;
+        }
+
+        .hist-polar-body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.75rem 2rem 1.25rem;
+            position: relative;
+        }
+
+        .hist-polar-svg {
+            display: block;
+            width: 100%;
+            max-width: 620px;
+            height: auto;
+            overflow: visible;
+            animation: histWheelSettle 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hist-activity-cell {
+            cursor: default;
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: filter 0.18s ease, opacity 0.15s ease, transform 0.18s ease;
+            animation: histActivityCellReveal 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--cell-delay, 0ms);
+        }
+
+        .hist-activity-cell:hover,
+        .hist-activity-cell.is-hovered {
+            filter: drop-shadow(0 0 9px rgba(226, 207, 181, 0.62)) brightness(1.18);
+            opacity: 1;
+            transform: scale(1.018);
+        }
+
+        .hist-hover-cell-pop {
+            opacity: 0;
+            pointer-events: none;
+            transform-box: fill-box;
+            transform-origin: center;
+            stroke: rgba(255,255,255,0.72);
+            stroke-width: 1.2;
+            vector-effect: non-scaling-stroke;
+            filter: drop-shadow(0 0 12px rgba(226,207,181,0.54));
+        }
+
+        .hist-hover-cell-pop.visible {
+            opacity: 1;
+            animation: histCellHoverPop 980ms ease-in-out infinite;
+        }
+
+        .hist-day-label-marker {
+            opacity: 0;
+            fill: rgba(5, 8, 16, 0.86);
+            stroke: rgba(226, 207, 181, 0.34);
+            stroke-width: 0.8;
+            pointer-events: none;
+            animation: histLabelLift 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--label-delay, 420ms);
+        }
+
+        .hist-polar-bg {
+            opacity: 0;
+            animation: histSoftFade 700ms ease forwards;
+        }
+
+        .hist-month-line {
+            opacity: 0;
+            animation: histSoftFade 520ms ease forwards;
+            animation-delay: var(--tick-delay, 280ms);
+        }
+
+        .hist-month-label,
+        .hist-day-label {
+            opacity: 0;
+            pointer-events: none;
+            animation: histLabelLift 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--label-delay, 420ms);
+        }
+
+        .hist-activity-tooltip {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 4;
+            min-width: 148px;
+            padding: 0.55rem 0.65rem;
+            border: 1px solid rgba(226, 207, 181, 0.34);
+            border-radius: 8px;
+            background: rgba(5, 8, 16, 0.94);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.72);
+            font-size: 0.68rem;
+            line-height: 1.4;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(var(--tip-x, 0), var(--tip-y, 0), 0) translate(-50%, calc(-100% - 12px)) scale(0.96);
+            transform-origin: bottom center;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .hist-activity-tooltip.visible {
+            opacity: 1;
+            transform: translate3d(var(--tip-x, 0), var(--tip-y, 0), 0) translate(-50%, calc(-100% - 16px)) scale(1);
+        }
+
+        .hist-activity-tooltip-title {
+            display: block;
+            color: var(--secondary-gold);
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .hist-activity-tooltip-count {
+            display: block;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+            margin-top: 0.14rem;
+        }
+
+        .hist-activity-tooltip-meta {
+            display: block;
+            color: rgba(255,255,255,0.42);
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-top: 0.16rem;
+        }
+
+        .hist-today-line {
+            opacity: 0;
+            stroke-dashoffset: 12;
+            animation: histTodayReveal 760ms ease forwards 760ms,
+                       histTodayDash 1.35s linear infinite 1.35s;
+        }
+
+        .hist-today-dot {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: histTodayDot 1.8s ease-in-out infinite 980ms;
+        }
+
+        .hist-center-number {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: histCenterPop 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards 420ms;
+        }
+
+        .hist-center-label,
+        .hist-center-total {
+            opacity: 0;
+            animation: histLabelLift 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .hist-center-label { animation-delay: 620ms; }
+        .hist-center-total { animation-delay: 720ms; }
+
+        .hist-polar-legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0 2rem 1.5rem;
+            color: var(--muted-text);
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            line-height: 1.6;
+            text-align: center;
+            text-transform: uppercase;
+            flex-wrap: wrap;
+        }
+
+        .hist-polar-legend-line {
+            width: 16px;
+            height: 1px;
+            background: var(--gold-border);
+            flex: 0 0 auto;
+        }
+
+        .hist-polar-legend-scale {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .hist-polar-legend-cells {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .hist-polar-legend-cell {
+            width: 11px;
+            height: 11px;
+            border-radius: 2px;
+            flex: 0 0 auto;
+            opacity: 0;
+            animation: histLegendCell 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--legend-delay, 840ms);
+        }
+
+        @keyframes histWheelSettle {
+            from { opacity: 0; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes histActivityCellReveal {
+            from { opacity: 0; filter: brightness(1.8); }
+            62% { opacity: 0.96; }
+            to { opacity: 1; filter: brightness(1); }
+        }
+
+        @keyframes histCellHoverPop {
+            0% {
+                transform: scale(1.045);
+                filter: drop-shadow(0 0 10px rgba(226,207,181,0.42)) brightness(1.08);
+            }
+            48% {
+                transform: scale(1.14);
+                filter: drop-shadow(0 0 18px rgba(226,207,181,0.82)) brightness(1.24);
+            }
+            100% {
+                transform: scale(1.055);
+                filter: drop-shadow(0 0 10px rgba(226,207,181,0.46)) brightness(1.1);
+            }
+        }
+
+        @keyframes histSoftFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes histLabelLift {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes histTodayReveal {
+            from { opacity: 0; stroke-dashoffset: 12; }
+            to { opacity: 1; stroke-dashoffset: 0; }
+        }
+
+        @keyframes histTodayDash {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -12; }
+        }
+
+        @keyframes histTodayDot {
+            0% { opacity: 0.82; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.32); }
+            100% { opacity: 0.82; transform: scale(1); }
+        }
+
+        @keyframes histCenterPop {
+            from { opacity: 0; transform: scale(0.9); filter: blur(2px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        @keyframes histLegendCell {
+            from { opacity: 0; transform: translateY(3px) scale(0.86); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hist-polar-svg,
+            .hist-activity-cell,
+            .hist-hover-cell-pop,
+            .hist-polar-bg,
+            .hist-month-line,
+            .hist-month-label,
+            .hist-day-label-marker,
+            .hist-day-label,
+            .hist-today-line,
+            .hist-today-dot,
+            .hist-center-number,
+            .hist-center-label,
+            .hist-center-total,
+            .hist-polar-legend-cell {
+                animation: none !important;
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hist-hm-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 0.95rem 1rem;
+            }
+
+            .hist-hm-year-toggle { justify-content: flex-start; }
+
+            .hist-polar-body { padding: 1rem 0.35rem 0.75rem; }
+
+            .hist-polar-legend {
+                gap: 0.55rem;
+                padding: 0 1rem 1rem;
+                font-size: 0.56rem;
+                letter-spacing: 0.12em;
+            }
         }
 
         /* ================================================================
@@ -1253,16 +1602,17 @@
     <!-- Main Content -->
     <div class="main-content">
 
-        <!-- Signal Activity Heatmap -->
+        <!-- Signal Activity Polar Year Clock -->
         <div class="hist-heatmap-card">
             <div class="hist-hm-header">
                 <div class="hist-hm-title">
-                    <i class="fas fa-calendar-days"></i> Signal Activity
+                    <i class="fas fa-compass"></i>
+                    <span id="hist-hm-title-text">Signal Activity</span>
                 </div>
                 <div class="hist-hm-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
             <div id="hist-hm-body">
-                <div style="font-size:0.78rem;color:rgba(255,255,255,0.25);padding:1rem 0;">
+                <div class="hist-polar-loading">
                     <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
                 </div>
             </div>
@@ -1429,6 +1779,8 @@
         let _demoMode     = false;
         let _isAdmin      = false;
         let _supabase     = null;
+        let _totalSignalCount = null;
+        let _activityRows = null;
 
         /* Active filter state */
         let _filterTicker    = 'ALL';
@@ -1504,9 +1856,9 @@
 
         function isResolved(r) {
             /* A signal is "resolved" if it has a definitive outcome we can measure */
-            if (r.tp1_at != null) return true;                        // hit at least TP1
-            if (r.tp2_at != null) return true;                        // hit TP2
-            const reason = r.exit_reason || '';
+            if ((r.tp1_at ?? r.tp1At) != null) return true;           // hit at least TP1
+            if ((r.tp2_at ?? r.tp2At) != null) return true;           // hit TP2
+            const reason = r.exit_reason || r.exitReason || '';
             return reason !== '' && TERMINAL_EXIT_REASONS.has(reason); // closed with known reason
         }
 
@@ -2307,14 +2659,14 @@
             if (!data?.session) window.location.replace('login.html');
         });
 
-        /* ── BCS Signal Activity Heatmap ── */
+        /* ── BCS Signal Activity Polar Year Clock ── */
         function renderHeatmapYearToggle() {
             const el = document.getElementById('hist-hm-year-toggle');
             if (!el) return;
             const currentYear = new Date().getFullYear();
             const years = [currentYear - 1, currentYear];
             el.innerHTML = years.map(y =>
-                `<button class="hist-hm-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}">${y}</button>`
+                `<button type="button" class="hist-hm-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}" aria-pressed="${y === _hmYear}">${y}</button>`
             ).join('');
             el.querySelectorAll('.hist-hm-yr-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2324,93 +2676,426 @@
             });
         }
 
-        function renderSignalHeatmap(timestamps) {
+        const ACTIVITY_TAU = Math.PI * 2;
+        const ACTIVITY_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const ACTIVITY_DAY_LABELS = ['M', 'T', 'W', 'T', 'F'];
+        const ACTIVITY_DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+        function setSvgAttrs(el, attrs) {
+            Object.entries(attrs).forEach(([key, value]) => {
+                el.setAttribute(key, value);
+            });
+            return el;
+        }
+
+        function createSvgEl(tag, attrs) {
+            return setSvgAttrs(document.createElementNS('http://www.w3.org/2000/svg', tag), attrs || {});
+        }
+
+        function ringSector(cx, cy, r1, r2, a1, a2) {
+            const c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const c2 = Math.cos(a2), s2 = Math.sin(a2);
+            const x1 = cx + r1 * c1, y1 = cy + r1 * s1;
+            const x2 = cx + r2 * c1, y2 = cy + r2 * s1;
+            const x3 = cx + r2 * c2, y3 = cy + r2 * s2;
+            const x4 = cx + r1 * c2, y4 = cy + r1 * s2;
+            const large = (a2 - a1) > Math.PI ? 1 : 0;
+            return `M ${x1.toFixed(2)} ${y1.toFixed(2)}`
+                + ` L ${x2.toFixed(2)} ${y2.toFixed(2)}`
+                + ` A ${r2} ${r2} 0 ${large} 1 ${x3.toFixed(2)} ${y3.toFixed(2)}`
+                + ` L ${x4.toFixed(2)} ${y4.toFixed(2)}`
+                + ` A ${r1} ${r1} 0 ${large} 0 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+        }
+
+        function goldFill(count) {
+            if (count <= 0) return 'rgba(255,255,255,0.025)';
+            if (count === 1) return 'rgba(179,161,125,0.30)';
+            if (count === 2) return 'rgba(179,161,125,0.58)';
+            if (count === 3) return 'rgba(179,161,125,0.85)';
+            return '#E2CFB5';
+        }
+
+        function dayOfYear(date) {
+            const start = Date.UTC(date.getFullYear(), 0, 1);
+            const current = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+            return Math.floor((current - start) / 86400000);
+        }
+
+        function weekIndexForDate(date) {
+            return Math.max(0, Math.min(51, Math.floor(dayOfYear(date) / 7)));
+        }
+
+        function tradingDayIndex(date) {
+            const day = date.getDay();
+            if (day >= 1 && day <= 5) return day - 1;
+            /* Weekend timestamps are folded into adjacent trading rings instead of disappearing. */
+            return day === 0 ? 0 : 4;
+        }
+
+        function getMonthWeeks(year) {
+            return ACTIVITY_MONTHS.map((label, idx) => ({
+                label,
+                wk: weekIndexForDate(new Date(year, idx, 1))
+            }));
+        }
+
+        function currentWeekForYear(year) {
+            const today = new Date();
+            if (today.getFullYear() !== year) return null;
+            return weekIndexForDate(today);
+        }
+
+        function getActivityTimestamp(row) {
+            return row.timestamp || row.created_at || row.createdAt || null;
+        }
+
+        function isActivityLoss(row) {
+            const reason = row.exit_reason || row.exitReason || '';
+            return LOSS_REASONS.has(reason);
+        }
+
+        function buildActivityMatrix(rows, year) {
+            const matrix = Array.from({ length: 52 }, () =>
+                Array.from({ length: 5 }, () => ({ count: 0, wins: 0, losses: 0 }))
+            );
+            let totalSignals = 0;
+            let resolvedCount = 0;
+
+            (rows || []).forEach(row => {
+                const ts = getActivityTimestamp(row);
+                if (!ts) return;
+                const date = new Date(ts);
+                if (isNaN(date) || date.getFullYear() !== year) return;
+
+                const week = weekIndexForDate(date);
+                const day = tradingDayIndex(date);
+                const cell = matrix[week][day];
+                cell.count += 1;
+                totalSignals += 1;
+
+                if (isResolved(row)) {
+                    resolvedCount += 1;
+                    if (isActivityLoss(row)) cell.losses += 1;
+                    else cell.wins += 1;
+                }
+            });
+
+            return { matrix, totalSignals, resolvedCount };
+        }
+
+        function getSignalActivityTotal(fallback) {
+            if (Number.isFinite(_totalSignalCount)) return _totalSignalCount;
+
+            const totalEl = document.getElementById('sh-total-count');
+            const parsedHeroTotal = totalEl
+                ? parseInt((totalEl.textContent || '').replace(/,/g, ''), 10)
+                : NaN;
+            if (Number.isFinite(parsedHeroTotal)) return parsedHeroTotal;
+
+            if (_statsPeriod === 'ALL' && Array.isArray(_statsDataset) && _statsDataset.length > 0) {
+                return _statsDataset.length;
+            }
+
+            return fallback;
+        }
+
+        function wireActivityTooltip(wheelBody, tooltip) {
+            if (!wheelBody || !tooltip) return;
+            const titleEl = tooltip.querySelector('.hist-activity-tooltip-title');
+            const countEl = tooltip.querySelector('.hist-activity-tooltip-count');
+            const metaEl = tooltip.querySelector('.hist-activity-tooltip-meta');
+            const hoverCell = wheelBody.querySelector('.hist-hover-cell-pop');
+            let activeCell = null;
+
+            function show(cell) {
+                if (!cell) return;
+                const isNewCell = activeCell !== cell;
+                if (activeCell && activeCell !== cell) activeCell.classList.remove('is-hovered');
+                activeCell = cell;
+                cell.classList.add('is-hovered');
+                if (hoverCell && isNewCell) {
+                    hoverCell.setAttribute('d', cell.getAttribute('d') || '');
+                    hoverCell.setAttribute('fill', cell.getAttribute('fill') || 'rgba(226,207,181,0.92)');
+                    hoverCell.classList.remove('visible');
+                    void hoverCell.getBoundingClientRect();
+                    hoverCell.classList.add('visible');
+                }
+                if (titleEl) titleEl.textContent = cell.dataset.tooltipTitle || '';
+                if (countEl) {
+                    const count = parseInt(cell.dataset.tooltipCount || '0', 10);
+                    countEl.textContent = `${count.toLocaleString()} signal${count === 1 ? '' : 's'}`;
+                }
+                if (metaEl) metaEl.textContent = cell.dataset.tooltipMeta || '';
+                tooltip.classList.add('visible');
+                tooltip.setAttribute('aria-hidden', 'false');
+            }
+
+            function move(event, cell) {
+                show(cell);
+                const rect = wheelBody.getBoundingClientRect();
+                const x = Math.min(Math.max(event.clientX - rect.left, 86), rect.width - 86);
+                const y = Math.min(Math.max(event.clientY - rect.top, 58), rect.height - 12);
+                tooltip.style.setProperty('--tip-x', `${x}px`);
+                tooltip.style.setProperty('--tip-y', `${y}px`);
+            }
+
+            function hide() {
+                if (activeCell) activeCell.classList.remove('is-hovered');
+                activeCell = null;
+                if (hoverCell) hoverCell.classList.remove('visible');
+                tooltip.classList.remove('visible');
+                tooltip.setAttribute('aria-hidden', 'true');
+            }
+
+            wheelBody.addEventListener('pointermove', event => {
+                const cell = event.target.closest?.('.hist-activity-cell');
+                if (!cell || !wheelBody.contains(cell)) {
+                    hide();
+                    return;
+                }
+                move(event, cell);
+            });
+            wheelBody.addEventListener('pointerleave', hide);
+            wheelBody.addEventListener('focusin', event => {
+                const cell = event.target.closest?.('.hist-activity-cell');
+                if (!cell || !wheelBody.contains(cell)) return;
+                const rect = wheelBody.getBoundingClientRect();
+                const cellRect = cell.getBoundingClientRect();
+                show(cell);
+                tooltip.style.setProperty('--tip-x', `${cellRect.left - rect.left + cellRect.width / 2}px`);
+                tooltip.style.setProperty('--tip-y', `${cellRect.top - rect.top + cellRect.height / 2}px`);
+            });
+            wheelBody.addEventListener('focusout', event => {
+                if (!wheelBody.contains(event.relatedTarget)) hide();
+            });
+        }
+
+        function renderSignalHeatmap(rows) {
             const body = document.getElementById('hist-hm-body');
             if (!body) return;
 
             const year = _hmYear;
             renderHeatmapYearToggle();
 
-            const counts = {};
-            timestamps.forEach(function(ts) {
-                if (!ts) return;
-                const d = new Date(ts);
-                if (isNaN(d) || d.getFullYear() !== year) return;
-                const key = d.toISOString().slice(0, 10);
-                counts[key] = (counts[key] || 0) + 1;
+            const titleEl = document.getElementById('hist-hm-title-text');
+            if (titleEl) titleEl.textContent = `Signal Activity · ${year} Ring`;
+
+            const { matrix, totalSignals, resolvedCount } = buildActivityMatrix(rows, year);
+            const displayTotalSignals = getSignalActivityTotal(totalSignals);
+            const monthWeeks = getMonthWeeks(year);
+            const currentWeek = currentWeekForYear(year);
+
+            const SIZE = 620;
+            const CX = SIZE / 2;
+            const CY = SIZE / 2;
+            const R_INNER = 124;
+            const RING_W = 24;
+            const RINGS = 5;
+            const R_OUTER = R_INNER + RINGS * RING_W;
+            const SLICE_PAD = 0.0035;
+            const RADIAL_PAD = 0.6;
+
+            const svg = createSvgEl('svg', {
+                class: 'hist-polar-svg',
+                viewBox: `0 0 ${SIZE} ${SIZE}`,
+                width: SIZE,
+                height: SIZE,
+                role: 'img',
+                'aria-label': `Signal activity for ${year}`
             });
+            svg.appendChild(createSvgEl('circle', {
+                cx: CX,
+                cy: CY,
+                r: R_OUTER + 1,
+                fill: 'rgba(255,255,255,0.012)',
+                class: 'hist-polar-bg'
+            }));
 
-            const CELL = 13, GAP = 3, STEP = CELL + GAP;
-            const jan1    = new Date(year, 0, 1);
-            const startDow = jan1.getDay();
-            const cols    = Math.ceil((365 + startDow) / 7);
-            const W       = cols * STEP + 28;
-            const H       = 7  * STEP + 28;
-            const COLORS  = ['rgba(255,255,255,0.06)', '#0e4429', '#006d32', '#26a641', '#39d353'];
-            const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-            const DAYS    = ['S','M','T','W','T','F','S'];
-            const NS      = 'http://www.w3.org/2000/svg';
-
-            const svg = document.createElementNS(NS, 'svg');
-            svg.setAttribute('width', '100%');
-            svg.setAttribute('height', H);
-            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-
-            [1, 3, 5].forEach(function(d) {
-                const t = document.createElementNS(NS, 'text');
-                t.setAttribute('x', 0); t.setAttribute('y', 24 + d * STEP + Math.floor(CELL / 2));
-                t.setAttribute('dominant-baseline', 'central');
-                t.setAttribute('font-size', '9'); t.setAttribute('fill', 'rgba(255,255,255,0.3)');
-                t.setAttribute('font-family', 'monospace'); t.textContent = DAYS[d];
-                svg.appendChild(t);
-            });
-
-            let lastMonth = -1;
-            for (let col = 0; col < cols; col++) {
-                for (let dow = 0; dow < 7; dow++) {
-                    const dayOffset = col * 7 + dow - startDow;
-                    if (dayOffset < 0 || dayOffset >= 365) continue;
-                    const date = new Date(year, 0, 1 + dayOffset);
-                    if (date.getFullYear() !== year) continue;
-                    const key  = date.toISOString().slice(0, 10);
-                    const cnt  = counts[key] || 0;
-                    const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
-                    const rect = document.createElementNS(NS, 'rect');
-                    rect.setAttribute('x', 28 + col * STEP); rect.setAttribute('y', 24 + dow * STEP);
-                    rect.setAttribute('width', CELL); rect.setAttribute('height', CELL);
-                    rect.setAttribute('rx', 3); rect.setAttribute('fill', COLORS[lvl]);
-                    rect.setAttribute('class', 'hist-heat-cell');
-                    if (cnt > 0) {
-                        const title = document.createElementNS(NS, 'title');
-                        title.textContent = key + ': ' + cnt + ' signal' + (cnt > 1 ? 's' : '');
-                        rect.appendChild(title);
-                    }
-                    svg.appendChild(rect);
-                    const mo = date.getMonth();
-                    if (dow === 0 && mo !== lastMonth) {
-                        lastMonth = mo;
-                        const ml = document.createElementNS(NS, 'text');
-                        ml.setAttribute('x', 28 + col * STEP); ml.setAttribute('y', 14);
-                        ml.setAttribute('font-size', '9.5'); ml.setAttribute('fill', 'rgba(255,255,255,0.4)');
-                        ml.setAttribute('font-family', 'sans-serif'); ml.textContent = MONTHS[mo];
-                        svg.appendChild(ml);
-                    }
+            for (let day = 0; day < 5; day++) {
+                for (let week = 0; week < 52; week++) {
+                    const cell = matrix[week][day];
+                    const tooltipText = `${ACTIVITY_DAY_NAMES[day]} · Week ${week + 1}`;
+                    const r1 = R_INNER + day * RING_W;
+                    const r2 = r1 + RING_W;
+                    const a1 = (week / 52) * ACTIVITY_TAU - ACTIVITY_TAU / 4 + SLICE_PAD;
+                    const a2 = ((week + 1) / 52) * ACTIVITY_TAU - ACTIVITY_TAU / 4 - SLICE_PAD;
+                    const path = createSvgEl('path', {
+                        d: ringSector(CX, CY, r1 + RADIAL_PAD, r2 - RADIAL_PAD, a1, a2),
+                        fill: goldFill(cell.count),
+                        class: 'hist-activity-cell',
+                        style: `--cell-delay:${Math.round(week * 10 + day * 18)}ms`,
+                        tabindex: 0,
+                        role: 'listitem',
+                        'aria-label': `${tooltipText}: ${cell.count} signal${cell.count === 1 ? '' : 's'}`,
+                        'data-tooltip-title': tooltipText,
+                        'data-tooltip-count': cell.count,
+                        'data-tooltip-meta': `${year} signal activity`
+                    });
+                    const title = createSvgEl('title');
+                    title.textContent = `${tooltipText}: ${cell.count} signal${cell.count === 1 ? '' : 's'}`;
+                    path.appendChild(title);
+                    svg.appendChild(path);
                 }
             }
 
+            svg.appendChild(createSvgEl('path', {
+                class: 'hist-hover-cell-pop',
+                d: '',
+                fill: 'transparent'
+            }));
+
+            monthWeeks.forEach(month => {
+                const a = (month.wk / 52) * ACTIVITY_TAU - ACTIVITY_TAU / 4;
+                svg.appendChild(createSvgEl('line', {
+                    x1: CX + (R_INNER - 4) * Math.cos(a),
+                    y1: CY + (R_INNER - 4) * Math.sin(a),
+                    x2: CX + (R_OUTER + 4) * Math.cos(a),
+                    y2: CY + (R_OUTER + 4) * Math.sin(a),
+                    stroke: 'rgba(201,176,55,0.10)',
+                    'stroke-width': 0.6,
+                    class: 'hist-month-line',
+                    style: `--tick-delay:${Math.round(280 + month.wk * 8)}ms`
+                }));
+            });
+
+            monthWeeks.forEach((month, idx) => {
+                const nextWk = idx < monthWeeks.length - 1 ? monthWeeks[idx + 1].wk : 52;
+                const midWk = (month.wk + nextWk) / 2;
+                const a = (midWk / 52) * ACTIVITY_TAU - ACTIVITY_TAU / 4;
+                const labelRadius = R_OUTER + 22;
+                const text = createSvgEl('text', {
+                    x: CX + labelRadius * Math.cos(a),
+                    y: CY + labelRadius * Math.sin(a),
+                    'font-size': 11,
+                    'font-weight': 700,
+                    'font-family': 'var(--font-sans)',
+                    fill: 'rgba(160,160,160,0.78)',
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'middle',
+                    'letter-spacing': 1.8,
+                    class: 'hist-month-label',
+                    style: `--label-delay:${Math.round(460 + idx * 35)}ms`
+                });
+                text.textContent = month.label.toUpperCase();
+                svg.appendChild(text);
+            });
+
+            if (currentWeek != null) {
+                const a = ((currentWeek + 0.5) / 52) * ACTIVITY_TAU - ACTIVITY_TAU / 4;
+                svg.appendChild(createSvgEl('line', {
+                    x1: CX + (R_INNER - 6) * Math.cos(a),
+                    y1: CY + (R_INNER - 6) * Math.sin(a),
+                    x2: CX + (R_OUTER + 14) * Math.cos(a),
+                    y2: CY + (R_OUTER + 14) * Math.sin(a),
+                    stroke: '#E2CFB5',
+                    'stroke-width': 1.3,
+                    'stroke-dasharray': '3 3',
+                    class: 'hist-today-line'
+                }));
+                svg.appendChild(createSvgEl('circle', {
+                    cx: CX + (R_OUTER + 14) * Math.cos(a),
+                    cy: CY + (R_OUTER + 14) * Math.sin(a),
+                    r: 4,
+                    fill: '#E2CFB5',
+                    class: 'hist-today-dot'
+                }));
+            }
+
+            ACTIVITY_DAY_LABELS.forEach((label, idx) => {
+                const r = R_INNER + idx * RING_W + RING_W / 2;
+                svg.appendChild(createSvgEl('circle', {
+                    cx: CX,
+                    cy: CY - r,
+                    r: 8.5,
+                    class: 'hist-day-label-marker',
+                    style: `--label-delay:${Math.round(530 + idx * 55)}ms`
+                }));
+                const text = createSvgEl('text', {
+                    x: CX,
+                    y: CY - r,
+                    dy: 3.2,
+                    'font-size': 10,
+                    'font-weight': 800,
+                    'font-family': 'var(--font-sans)',
+                    fill: '#fff',
+                    'text-anchor': 'middle',
+                    'letter-spacing': 1,
+                    class: 'hist-day-label',
+                    style: `--label-delay:${Math.round(560 + idx * 55)}ms`
+                });
+                text.textContent = label;
+                svg.appendChild(text);
+            });
+
+            const centerNumber = createSvgEl('text', {
+                x: CX,
+                y: CY - 8,
+                'font-size': 78,
+                'font-weight': 900,
+                'font-family': 'var(--font-sans)',
+                fill: '#fff',
+                'text-anchor': 'middle',
+                'letter-spacing': 0,
+                class: 'hist-center-number'
+            });
+            centerNumber.textContent = resolvedCount.toLocaleString();
+            svg.appendChild(centerNumber);
+
+            const resolvedText = createSvgEl('text', {
+                x: CX,
+                y: CY + 22,
+                'font-size': 10,
+                'font-weight': 700,
+                'font-family': 'var(--font-sans)',
+                fill: 'rgba(179,161,125,0.95)',
+                'text-anchor': 'middle',
+                'letter-spacing': 3.5,
+                class: 'hist-center-label'
+            });
+            resolvedText.textContent = 'RESOLVED';
+            svg.appendChild(resolvedText);
+
+            const totalText = createSvgEl('text', {
+                x: CX,
+                y: CY + 44,
+                'font-size': 9,
+                'font-weight': 600,
+                'font-family': 'var(--font-sans)',
+                fill: 'rgba(160,160,160,0.65)',
+                'text-anchor': 'middle',
+                'letter-spacing': 2.5,
+                class: 'hist-center-total'
+            });
+            totalText.textContent = `OF ${displayTotalSignals.toLocaleString()} SIGNALS`;
+            svg.appendChild(totalText);
+
             const wrap = document.createElement('div');
-            const scrollDiv = document.createElement('div');
-            scrollDiv.className = 'hist-hm-scroll';
-            scrollDiv.appendChild(svg);
-            wrap.appendChild(scrollDiv);
+            const wheelBody = document.createElement('div');
+            wheelBody.className = 'hist-polar-body';
+            wheelBody.appendChild(svg);
+            const tooltip = document.createElement('div');
+            tooltip.className = 'hist-activity-tooltip';
+            tooltip.setAttribute('aria-hidden', 'true');
+            tooltip.innerHTML = '<span class="hist-activity-tooltip-title"></span>'
+                + '<span class="hist-activity-tooltip-count"></span>'
+                + '<span class="hist-activity-tooltip-meta"></span>';
+            wheelBody.appendChild(tooltip);
+            wireActivityTooltip(wheelBody, tooltip);
+            wrap.appendChild(wheelBody);
 
-            const leg = document.createElement('div');
-            leg.className = 'hist-hm-legend';
-            leg.innerHTML = 'Less <div class="hist-hm-legend-cells">'
-                + COLORS.map(c => '<div class="hist-hm-legend-cell" style="background:' + c + '"></div>').join('')
-                + '</div> More';
-            wrap.appendChild(leg);
-
+            const legend = document.createElement('div');
+            legend.className = 'hist-polar-legend';
+            legend.innerHTML = '<span>Inner ring · Monday</span>'
+                + '<span class="hist-polar-legend-line"></span>'
+                + '<span class="hist-polar-legend-scale">Less '
+                + '<span class="hist-polar-legend-cells">'
+                + [0, 1, 2, 3, 4].map(count =>
+                    `<span class="hist-polar-legend-cell" style="background:${goldFill(count)};--legend-delay:${840 + count * 60}ms"></span>`
+                ).join('')
+                + '</span> More</span>'
+                + '<span class="hist-polar-legend-line"></span>'
+                + '<span>Outer ring · Friday</span>';
+            wrap.appendChild(legend);
 
             body.innerHTML = '';
             body.appendChild(wrap);
@@ -2418,6 +3103,11 @@
 
         async function fetchSignalHeatmap() {
             try {
+                if (_demoMode) {
+                    _activityRows = window.BCS_DEMO?.SIGNALS || [];
+                    renderSignalHeatmap(_activityRows);
+                    return;
+                }
                 if (!_supabase) return;
                 const year  = _hmYear;
                 const from  = year + '-01-01T00:00:00Z';
@@ -2425,16 +3115,19 @@
                 const ticker = _allowedTicker;
                 let q = _supabase
                     .from('bcs_signals')
-                    .select('timestamp')
+                    .select('timestamp,tp1_at,tp2_at,exit_reason,status')
                     .gte('timestamp', from)
                     .lte('timestamp', to)
-                    .limit(2000);
+                    .limit(5000);
                 if (ticker) q = q.eq('stock', ticker);
-                const { data } = await q;
-                renderSignalHeatmap((data || []).map(r => r.timestamp));
-            } catch (_) {
+                const { data, error } = await q;
+                if (error) throw error;
+                _activityRows = data || [];
+                renderSignalHeatmap(_activityRows);
+            } catch (err) {
+                console.error('[BCS Activity]', err);
                 const body = document.getElementById('hist-hm-body');
-                if (body) body.innerHTML = '';
+                if (body) body.innerHTML = '<div class="hist-polar-loading"><i class="fas fa-circle-exclamation"></i> Activity unavailable.</div>';
             }
         }
 
@@ -2444,7 +3137,11 @@
                     .from('bcs_signals')
                     .select('*', { count: 'exact', head: true });
                 const el = document.getElementById('sh-total-count');
-                if (el && count != null) el.textContent = count.toLocaleString();
+                if (count != null) {
+                    _totalSignalCount = count;
+                    if (el) el.textContent = count.toLocaleString();
+                    if (_activityRows) renderSignalHeatmap(_activityRows);
+                }
             } catch (_) {}
         }
 
@@ -2548,6 +3245,32 @@
         }
 
         initSignalHistory();
+    </script>
+    <script>
+        (function showLocalFileWarning() {
+            if (window.location.protocol !== 'file:') return;
+            window.addEventListener('DOMContentLoaded', function () {
+                var warning = '<div class="hist-local-file-warning">'
+                    + '<strong>Local file mode cannot load account data.</strong>'
+                    + 'Open this page through the local static server so browser modules and Supabase requests can run: '
+                    + '<code>http://localhost:8000/signal-history.html</code>'
+                    + '</div>';
+
+                var activityBody = document.getElementById('hist-hm-body');
+                var statsBody = document.getElementById('hist-stats-body');
+                var statsSummary = document.getElementById('hist-stats-summary');
+                var tableBody = document.getElementById('hist-tbody');
+                var totalCount = document.getElementById('sh-total-count');
+                var planBadge = document.getElementById('hist-plan-badge');
+
+                if (activityBody) activityBody.innerHTML = warning;
+                if (statsBody) statsBody.innerHTML = warning;
+                if (statsSummary) statsSummary.textContent = 'Waiting for localhost server context.';
+                if (tableBody) tableBody.innerHTML = '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-exclamation"></i>Open via localhost to load signal history.</td></tr>';
+                if (totalCount && totalCount.textContent.trim() === '—') totalCount.textContent = '—';
+                if (planBadge && /Loading/i.test(planBadge.textContent || '')) planBadge.textContent = 'Local file mode';
+            });
+        })();
     </script>
     <!-- Signal Edit Modal (admin only) -->
     <div id="se-backdrop" class="se-backdrop"></div>
