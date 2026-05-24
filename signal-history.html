@@ -814,84 +814,153 @@
             table.hist-table tbody td { padding: 0.6rem 0.75rem; }
         }
 
-        /* ── BCS Signal Activity Heatmap ── */
-        .hist-heatmap-card {
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(201,176,55,0.1);
-            border-radius: 14px;
-            padding: 1.25rem 1.5rem;
+        /* ── Signal Activity Polar Year Clock ── */
+        .pa-panel {
+            background: #080B0F;
+            border: 1px solid rgba(201,176,55,0.14);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.03);
+            overflow: hidden;
             margin-bottom: 1.25rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
         }
-        .hist-hm-header {
+
+        .pa-panel.sp-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .pa-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1rem;
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid rgba(201,176,55,0.14);
         }
-        .hist-hm-title {
-            font-size: 0.82rem;
+
+        .pa-header-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.72rem;
             font-weight: 700;
-            color: rgba(255,255,255,0.6);
+            letter-spacing: 0.18em;
             text-transform: uppercase;
-            letter-spacing: 0.07em;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .hist-hm-badge {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: rgba(255,255,255,0.35);
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
-            padding: 0.18rem 0.6rem;
-            border-radius: 20px;
-        }
-        .hist-hm-scroll { overflow-x: auto; padding-bottom: 0.5rem; }
-        .hist-hm-scroll svg { display: block; width: 100%; }
-        .hist-heat-cell { cursor: default; transition: opacity 0.15s; }
-        .hist-heat-cell:hover { opacity: 0.75; }
-        .hist-hm-legend {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            margin-top: 0.85rem;
-            font-size: 0.66rem;
-            color: rgba(255,255,255,0.3);
-        }
-        .hist-hm-legend-cells { display: flex; gap: 3px; margin-left: 0.25rem; }
-        .hist-hm-legend-cell { width: 13px; height: 13px; border-radius: 3px; }
-        @media (max-width: 600px) {
-            .hist-hm-scroll { overflow-x: auto; }
+            color: rgba(160,160,160,0.9);
         }
 
-        .hist-hm-year-toggle {
-            display: flex;
-            gap: 0.3rem;
+        .pa-header-label i {
+            color: var(--primary-gold, #b3a17d);
+            font-size: 0.9rem;
         }
 
-        .hist-hm-yr-btn {
+        /* Year toggle pills */
+        .pa-year-toggle { display: flex; gap: 6px; }
+
+        .pa-yr-btn {
+            padding: 5px 14px;
+            border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
+            letter-spacing: 0.06em;
             font-family: inherit;
-            padding: 0.22rem 0.65rem;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: transparent;
-            color: rgba(255,255,255,0.35);
             cursor: pointer;
-            transition: all 0.18s;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            background: transparent;
+            border: 1px solid rgba(201,176,55,0.14);
+            color: rgba(160,160,160,0.9);
         }
 
-        .hist-hm-yr-btn:hover {
+        .pa-yr-btn:hover {
             border-color: rgba(201,176,55,0.4);
-            color: rgba(255,255,255,0.75);
+            color: rgba(255,255,255,0.8);
         }
 
-        .hist-hm-yr-btn.active {
-            background: rgba(201,176,55,0.13);
-            border-color: rgba(201,176,55,0.45);
-            color: var(--primary-gold);
+        .pa-yr-btn.active {
+            background: rgba(201,176,55,0.10);
+            border-color: rgba(201,176,55,0.55);
+            color: var(--primary-gold, #b3a17d);
+        }
+
+        /* Wheel body */
+        .pa-wheel-body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 2rem 0.75rem;
+        }
+
+        .pa-wheel-container {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .pa-wheel-container svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .pa-loading {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: rgba(255,255,255,0.25);
+            font-size: 0.82rem;
+        }
+
+        /* Legend strip */
+        .pa-legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 0 2rem 1.5rem;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .pa-legend-rule {
+            display: inline-block;
+            width: 16px;
+            height: 1px;
+            background: rgba(201,176,55,0.28);
+            flex-shrink: 0;
+        }
+
+        .pa-legend-scale {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pa-legend-word { color: rgba(255,255,255,0.35); }
+
+        .pa-legend-swatch {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .pa-cell { cursor: default; transition: opacity 0.12s; }
+        .pa-cell:hover { opacity: 0.7; }
+
+        @keyframes paCellIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .pa-wheel-body { padding: 1.25rem 1rem 1rem; }
+            .pa-header { padding: 0.9rem 1rem; }
+            .pa-legend { padding: 0 1rem 1.25rem; gap: 8px; font-size: 0.55rem; }
         }
 
         /* ================================================================
@@ -1315,19 +1384,44 @@
     <!-- Main Content -->
     <div class="main-content">
 
-        <!-- Signal Activity Heatmap -->
-        <div class="hist-heatmap-card">
-            <div class="hist-hm-header">
-                <div class="hist-hm-title">
-                    <i class="fas fa-calendar-days"></i> Signal Activity
-                </div>
-                <div class="hist-hm-year-toggle" id="hist-hm-year-toggle"></div>
+        <!-- Signal Activity Polar Year Clock -->
+        <div class="pa-panel">
+
+            <!-- Header bar -->
+            <div class="pa-header">
+                <span class="pa-header-label">
+                    <i class="fas fa-compass"></i>
+                    <span id="pa-year-label">Signal Activity · 2026 ring</span>
+                </span>
+                <div class="pa-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
-            <div id="hist-hm-body">
-                <div style="font-size:0.78rem;color:rgba(255,255,255,0.25);padding:1rem 0;">
-                    <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
+
+            <!-- Wheel body — SVG injected here by renderSignalHeatmap() -->
+            <div class="pa-wheel-body">
+                <div id="hist-hm-body" class="pa-wheel-container">
+                    <div class="pa-loading">
+                        <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
+                    </div>
                 </div>
             </div>
+
+            <!-- Legend strip -->
+            <div class="pa-legend">
+                <span class="pa-legend-label">Inner ring · Monday</span>
+                <span class="pa-legend-rule"></span>
+                <span class="pa-legend-scale">
+                    <span class="pa-legend-word">Less</span>
+                    <span class="pa-legend-swatch" style="background:rgba(255,255,255,0.025);"></span>
+                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.30);"></span>
+                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.58);"></span>
+                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.85);"></span>
+                    <span class="pa-legend-swatch" style="background:#E2CFB5;"></span>
+                    <span class="pa-legend-word">More</span>
+                </span>
+                <span class="pa-legend-rule"></span>
+                <span class="pa-legend-label">Outer ring · Friday</span>
+            </div>
+
         </div>
 
         <!-- Signal Performance Stats -->
@@ -2397,16 +2491,225 @@
             if (!data?.session) window.location.replace('login.html');
         });
 
-        /* ── BCS Signal Activity Heatmap ── */
+        /* ── Signal Activity Polar Year Clock ── */
+
+        /* ── Geometry (matches design spec exactly) ── */
+        const PA_SIZE      = 620;
+        const PA_CX        = 310;
+        const PA_CY        = 310;
+        const PA_R_INNER   = 124;
+        const PA_RING_W    = 24;
+        const PA_R_OUTER   = PA_R_INNER + 5 * PA_RING_W;   // 244
+        const PA_SLICE_PAD = 0.0035;
+        const PA_RAD_PAD   = 0.6;
+        const PA_TAU       = Math.PI * 2;
+        const PA_SVG_NS    = 'http://www.w3.org/2000/svg';
+
+        const PA_MONTHS = [
+            { label: 'JAN', wk: 0  }, { label: 'FEB', wk: 4  }, { label: 'MAR', wk: 9  },
+            { label: 'APR', wk: 13 }, { label: 'MAY', wk: 17 }, { label: 'JUN', wk: 22 },
+            { label: 'JUL', wk: 26 }, { label: 'AUG', wk: 31 }, { label: 'SEP', wk: 35 },
+            { label: 'OCT', wk: 39 }, { label: 'NOV', wk: 44 }, { label: 'DEC', wk: 48 }
+        ];
+        const PA_DAY_LABELS = ['M', 'T', 'W', 'T', 'F'];
+
+        function paGoldFill(c) {
+            if (c <= 0) return 'rgba(255,255,255,0.025)';
+            if (c === 1) return 'rgba(179,161,125,0.30)';
+            if (c === 2) return 'rgba(179,161,125,0.58)';
+            if (c === 3) return 'rgba(179,161,125,0.85)';
+            return '#E2CFB5';
+        }
+
+        function paRingSector(cx, cy, r1, r2, a1, a2) {
+            const c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const c2 = Math.cos(a2), s2 = Math.sin(a2);
+            const x1 = cx + r1*c1, y1 = cy + r1*s1;
+            const x2 = cx + r2*c1, y2 = cy + r2*s1;
+            const x3 = cx + r2*c2, y3 = cy + r2*s2;
+            const x4 = cx + r1*c2, y4 = cy + r1*s2;
+            const lg = (a2 - a1) > Math.PI ? 1 : 0;
+            return `M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)} A ${r2} ${r2} 0 ${lg} 1 ${x3.toFixed(2)} ${y3.toFixed(2)} L ${x4.toFixed(2)} ${y4.toFixed(2)} A ${r1} ${r1} 0 ${lg} 0 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+        }
+
+        function paSvg(tag, attrs, text) {
+            const el = document.createElementNS(PA_SVG_NS, tag);
+            if (attrs) Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            if (text != null) el.textContent = text;
+            return el;
+        }
+
+        /* ISO week 0-51, trading day 0=Mon…4=Fri (-1 = weekend) */
+        function paWeekDay(dateObj) {
+            const jan1 = new Date(dateObj.getFullYear(), 0, 1);
+            const dayOfYear = Math.floor((dateObj - jan1) / 86400000);
+            const jan1Dow = jan1.getDay();
+            const offset = jan1Dow === 0 ? 6 : jan1Dow - 1;
+            const week = Math.min(Math.floor((dayOfYear + offset) / 7), 51);
+            const dow = dateObj.getDay();   // 0=Sun
+            const day = dow === 0 ? -1 : dow - 1;   // 0=Mon…4=Fri; -1=Sun
+            return { week, day };
+        }
+
+        function paBuildGrid(signals) {
+            const grid = Array.from({ length: 52 }, () =>
+                Array.from({ length: 5 }, () => ({ count: 0, wins: 0, losses: 0 }))
+            );
+            signals.forEach(sig => {
+                if (!sig.timestamp) return;
+                const ts  = typeof sig.timestamp === 'string' ? sig.timestamp : String(sig.timestamp);
+                const dt  = new Date(ts.slice(0, 10) + 'T12:00:00Z');
+                if (isNaN(dt)) return;
+                const { week, day } = paWeekDay(dt);
+                if (day < 0 || day > 4) return;
+                const cell = grid[week][day];
+                cell.count++;
+                const st = String(sig.status || '').toLowerCase();
+                if (st === 'tp1' || st === 'tp2') cell.wins++;
+                else if (st === 'closed') cell.losses++;
+            });
+            return grid;
+        }
+
+        function paCurrentWeek() {
+            return paWeekDay(new Date()).week;
+        }
+
+        function paBuildSvg(grid, resolvedCount, totalSignals, year) {
+            const isCurrentYear = year === new Date().getFullYear();
+            const todayWeek     = isCurrentYear ? paCurrentWeek() : null;
+
+            const svg = paSvg('svg', {
+                viewBox: `0 0 ${PA_SIZE} ${PA_SIZE}`,
+                width: PA_SIZE, height: PA_SIZE,
+                role: 'img', 'aria-label': `Signal activity for ${year}`
+            });
+
+            /* Background disc */
+            svg.appendChild(paSvg('circle', { cx: PA_CX, cy: PA_CY, r: PA_R_OUTER + 1, fill: 'rgba(255,255,255,0.012)' }));
+
+            /* Day cells (52 weeks × 5 days) */
+            for (let w = 0; w < 52; w++) {
+                for (let d = 0; d < 5; d++) {
+                    const cell = grid[w] && grid[w][d];
+                    const cnt  = cell ? cell.count : 0;
+                    const r1   = PA_R_INNER + d * PA_RING_W;
+                    const r2   = r1 + PA_RING_W;
+                    const a1   = (w / 52) * PA_TAU - PA_TAU / 4 + PA_SLICE_PAD;
+                    const a2   = ((w + 1) / 52) * PA_TAU - PA_TAU / 4 - PA_SLICE_PAD;
+                    const p    = paSvg('path', {
+                        d: paRingSector(PA_CX, PA_CY, r1 + PA_RAD_PAD, r2 - PA_RAD_PAD, a1, a2),
+                        fill: paGoldFill(cnt),
+                        class: 'pa-cell'
+                    });
+                    p.style.animationName           = 'paCellIn';
+                    p.style.animationDuration       = cnt > 0 ? '350ms' : '300ms';
+                    p.style.animationDelay          = (w * 14) + 'ms';
+                    p.style.animationFillMode       = 'both';
+                    p.style.animationTimingFunction = 'ease-out';
+                    if (cnt > 0) {
+                        p.appendChild(paSvg('title', {}, `Week ${w + 1} · ${PA_DAY_LABELS[d]}: ${cnt} signal${cnt !== 1 ? 's' : ''}`));
+                    }
+                    svg.appendChild(p);
+                }
+            }
+
+            /* Month dividers */
+            PA_MONTHS.forEach(m => {
+                const a = (m.wk / 52) * PA_TAU - PA_TAU / 4;
+                svg.appendChild(paSvg('line', {
+                    x1: (PA_CX + (PA_R_INNER - 4) * Math.cos(a)).toFixed(2),
+                    y1: (PA_CY + (PA_R_INNER - 4) * Math.sin(a)).toFixed(2),
+                    x2: (PA_CX + (PA_R_OUTER + 4) * Math.cos(a)).toFixed(2),
+                    y2: (PA_CY + (PA_R_OUTER + 4) * Math.sin(a)).toFixed(2),
+                    stroke: 'rgba(201,176,55,0.10)', 'stroke-width': '0.6'
+                }));
+            });
+
+            /* Month labels */
+            PA_MONTHS.forEach((m, i) => {
+                const nextWk = i < PA_MONTHS.length - 1 ? PA_MONTHS[i + 1].wk : 52;
+                const a  = ((m.wk + nextWk) / 2 / 52) * PA_TAU - PA_TAU / 4;
+                const lr = PA_R_OUTER + 22;
+                svg.appendChild(paSvg('text', {
+                    x: (PA_CX + lr * Math.cos(a)).toFixed(2),
+                    y: (PA_CY + lr * Math.sin(a)).toFixed(2),
+                    'font-size': '11', 'font-weight': '700',
+                    'font-family': 'var(--font-sans, sans-serif)',
+                    fill: 'rgba(160,160,160,0.78)',
+                    'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                    'letter-spacing': '1.8'
+                }, m.label));
+            });
+
+            /* Today indicator */
+            if (todayWeek != null) {
+                const a = ((todayWeek + 0.5) / 52) * PA_TAU - PA_TAU / 4;
+                const todayG = paSvg('g', { id: 'pa-today-indicator', opacity: '0' });
+                todayG.appendChild(paSvg('line', {
+                    x1: (PA_CX + (PA_R_INNER - 6) * Math.cos(a)).toFixed(2),
+                    y1: (PA_CY + (PA_R_INNER - 6) * Math.sin(a)).toFixed(2),
+                    x2: (PA_CX + (PA_R_OUTER + 14) * Math.cos(a)).toFixed(2),
+                    y2: (PA_CY + (PA_R_OUTER + 14) * Math.sin(a)).toFixed(2),
+                    stroke: '#E2CFB5', 'stroke-width': '1.3', 'stroke-dasharray': '3 3'
+                }));
+                todayG.appendChild(paSvg('circle', {
+                    cx: (PA_CX + (PA_R_OUTER + 14) * Math.cos(a)).toFixed(2),
+                    cy: (PA_CY + (PA_R_OUTER + 14) * Math.sin(a)).toFixed(2),
+                    r: '4', fill: '#E2CFB5'
+                }));
+                svg.appendChild(todayG);
+            }
+
+            /* Day-of-week labels along 12 o'clock spoke */
+            PA_DAY_LABELS.forEach((label, i) => {
+                const r = PA_R_INNER + i * PA_RING_W + PA_RING_W / 2;
+                svg.appendChild(paSvg('text', {
+                    x: PA_CX, y: (PA_CY - r).toFixed(2), dy: '3.5',
+                    'font-size': '11', 'font-weight': '700',
+                    'font-family': 'var(--font-sans, sans-serif)',
+                    fill: 'rgba(210,200,185,0.82)',
+                    'text-anchor': 'middle', 'letter-spacing': '1'
+                }, label));
+            });
+
+            /* Center figures */
+            svg.appendChild(paSvg('text', {
+                id: 'pa-center-num',
+                x: PA_CX, y: PA_CY - 8,
+                'font-size': '78', 'font-weight': '900',
+                'font-family': 'var(--font-sans, sans-serif)',
+                fill: '#fff', 'text-anchor': 'middle', 'letter-spacing': '-0.04em'
+            }, '0'));
+
+            svg.appendChild(paSvg('text', {
+                x: PA_CX, y: PA_CY + 22,
+                'font-size': '10', 'font-weight': '700',
+                'font-family': 'var(--font-sans, sans-serif)',
+                fill: 'rgba(179,161,125,0.95)',
+                'text-anchor': 'middle', 'letter-spacing': '3.5'
+            }, 'RESOLVED'));
+
+            svg.appendChild(paSvg('text', {
+                x: PA_CX, y: PA_CY + 44,
+                'font-size': '9', 'font-weight': '600',
+                'font-family': 'var(--font-sans, sans-serif)',
+                fill: 'rgba(160,160,160,0.65)',
+                'text-anchor': 'middle', 'letter-spacing': '2.5'
+            }, `OF ${totalSignals.toLocaleString()} SIGNALS`));
+
+            return svg;
+        }
+
         function renderHeatmapYearToggle() {
             const el = document.getElementById('hist-hm-year-toggle');
             if (!el) return;
             const currentYear = new Date().getFullYear();
             const years = [currentYear - 1, currentYear];
             el.innerHTML = years.map(y =>
-                `<button class="hist-hm-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}">${y}</button>`
+                `<button class="pa-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}">${y}</button>`
             ).join('');
-            el.querySelectorAll('.hist-hm-yr-btn').forEach(btn => {
+            el.querySelectorAll('.pa-yr-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     _hmYear = parseInt(btn.dataset.year);
                     fetchSignalHeatmap();
@@ -2414,117 +2717,74 @@
             });
         }
 
-        function renderSignalHeatmap(timestamps) {
+        function renderSignalHeatmap(signals) {
             const body = document.getElementById('hist-hm-body');
             if (!body) return;
 
-            const year = _hmYear;
             renderHeatmapYearToggle();
 
-            const counts = {};
-            timestamps.forEach(function(ts) {
-                if (!ts) return;
-                const d = new Date(ts);
-                if (isNaN(d) || d.getFullYear() !== year) return;
-                const key = d.toISOString().slice(0, 10);
-                counts[key] = (counts[key] || 0) + 1;
-            });
+            /* Update header year label */
+            const labelEl = document.getElementById('pa-year-label');
+            if (labelEl) labelEl.textContent = `Signal Activity · ${_hmYear} ring`;
 
-            const CELL = 13, GAP = 3, STEP = CELL + GAP;
-            const jan1    = new Date(year, 0, 1);
-            const startDow = jan1.getDay();
-            const cols    = Math.ceil((365 + startDow) / 7);
-            const W       = cols * STEP + 28;
-            const H       = 7  * STEP + 28;
-            const COLORS  = ['rgba(255,255,255,0.06)', '#0e4429', '#006d32', '#26a641', '#39d353'];
-            const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-            const DAYS    = ['S','M','T','W','T','F','S'];
-            const NS      = 'http://www.w3.org/2000/svg';
+            const resolved = signals.filter(s => {
+                const st = String(s.status || '').toLowerCase();
+                return st === 'tp1' || st === 'tp2' || st === 'closed';
+            }).length;
 
-            const svg = document.createElementNS(NS, 'svg');
-            svg.setAttribute('width', '100%');
-            svg.setAttribute('height', H);
-            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-
-            [1, 3, 5].forEach(function(d) {
-                const t = document.createElementNS(NS, 'text');
-                t.setAttribute('x', 0); t.setAttribute('y', 24 + d * STEP + Math.floor(CELL / 2));
-                t.setAttribute('dominant-baseline', 'central');
-                t.setAttribute('font-size', '9'); t.setAttribute('fill', 'rgba(255,255,255,0.3)');
-                t.setAttribute('font-family', 'monospace'); t.textContent = DAYS[d];
-                svg.appendChild(t);
-            });
-
-            let lastMonth = -1;
-            for (let col = 0; col < cols; col++) {
-                for (let dow = 0; dow < 7; dow++) {
-                    const dayOffset = col * 7 + dow - startDow;
-                    if (dayOffset < 0 || dayOffset >= 365) continue;
-                    const date = new Date(year, 0, 1 + dayOffset);
-                    if (date.getFullYear() !== year) continue;
-                    const key  = date.toISOString().slice(0, 10);
-                    const cnt  = counts[key] || 0;
-                    const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
-                    const rect = document.createElementNS(NS, 'rect');
-                    rect.setAttribute('x', 28 + col * STEP); rect.setAttribute('y', 24 + dow * STEP);
-                    rect.setAttribute('width', CELL); rect.setAttribute('height', CELL);
-                    rect.setAttribute('rx', 3); rect.setAttribute('fill', COLORS[lvl]);
-                    rect.setAttribute('class', 'hist-heat-cell');
-                    if (cnt > 0) {
-                        const title = document.createElementNS(NS, 'title');
-                        title.textContent = key + ': ' + cnt + ' signal' + (cnt > 1 ? 's' : '');
-                        rect.appendChild(title);
-                    }
-                    svg.appendChild(rect);
-                    const mo = date.getMonth();
-                    if (dow === 0 && mo !== lastMonth) {
-                        lastMonth = mo;
-                        const ml = document.createElementNS(NS, 'text');
-                        ml.setAttribute('x', 28 + col * STEP); ml.setAttribute('y', 14);
-                        ml.setAttribute('font-size', '9.5'); ml.setAttribute('fill', 'rgba(255,255,255,0.4)');
-                        ml.setAttribute('font-family', 'sans-serif'); ml.textContent = MONTHS[mo];
-                        svg.appendChild(ml);
-                    }
-                }
-            }
-
-            const wrap = document.createElement('div');
-            const scrollDiv = document.createElement('div');
-            scrollDiv.className = 'hist-hm-scroll';
-            scrollDiv.appendChild(svg);
-            wrap.appendChild(scrollDiv);
-
-            const leg = document.createElement('div');
-            leg.className = 'hist-hm-legend';
-            leg.innerHTML = 'Less <div class="hist-hm-legend-cells">'
-                + COLORS.map(c => '<div class="hist-hm-legend-cell" style="background:' + c + '"></div>').join('')
-                + '</div> More';
-            wrap.appendChild(leg);
-
+            const grid = paBuildGrid(signals);
+            const svg  = paBuildSvg(grid, resolved, signals.length, _hmYear);
 
             body.innerHTML = '';
-            body.appendChild(wrap);
+            body.appendChild(svg);
+
+            /* ── Count-up animation for center number ── */
+            const centerNumEl = svg.querySelector('#pa-center-num');
+            if (centerNumEl && resolved > 0) {
+                const easeOut = t => 1 - Math.pow(1 - t, 3);
+                const duration = 600;
+                let rafStart = null;
+                setTimeout(() => {
+                    function rafStep(ts) {
+                        if (!rafStart) rafStart = ts;
+                        const elapsed = ts - rafStart;
+                        const t = Math.min(elapsed / duration, 1);
+                        centerNumEl.textContent = Math.round(easeOut(t) * resolved);
+                        if (t < 1) requestAnimationFrame(rafStep);
+                    }
+                    requestAnimationFrame(rafStep);
+                }, 300);
+            }
+
+            /* ── Today indicator fade-in ── */
+            const todayGEl = svg.querySelector('#pa-today-indicator');
+            if (todayGEl) {
+                setTimeout(() => {
+                    todayGEl.style.transition = 'opacity 400ms ease';
+                    todayGEl.style.opacity = '1';
+                }, 750);
+            }
         }
 
         async function fetchSignalHeatmap() {
+            const body = document.getElementById('hist-hm-body');
+            if (body) body.innerHTML = '<div class="pa-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading activity…</div>';
             try {
                 if (!_supabase) return;
-                const year  = _hmYear;
-                const from  = year + '-01-01T00:00:00Z';
-                const to    = year + '-12-31T23:59:59Z';
-                const ticker = _allowedTicker;
+                const from = _hmYear + '-01-01T00:00:00Z';
+                const to   = (_hmYear + 1) + '-01-01T00:00:00Z';
                 let q = _supabase
                     .from('bcs_signals')
-                    .select('timestamp')
+                    .select('timestamp, status')
                     .gte('timestamp', from)
-                    .lte('timestamp', to)
+                    .lt('timestamp', to)
                     .limit(2000);
-                if (ticker) q = q.eq('stock', ticker);
+                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
                 const { data } = await q;
-                renderSignalHeatmap((data || []).map(r => r.timestamp));
+                renderSignalHeatmap(data || []);
             } catch (_) {
-                const body = document.getElementById('hist-hm-body');
-                if (body) body.innerHTML = '';
+                const b = document.getElementById('hist-hm-body');
+                if (b) b.innerHTML = '<div class="pa-loading" style="color:rgba(255,100,100,0.5)"><i class="fas fa-circle-exclamation"></i> Could not load activity</div>';
             }
         }
 
@@ -2638,6 +2898,21 @@
         }
 
         initSignalHistory();
+
+        /* ── Panel entrance: fade-up when scrolled into view ── */
+        (function() {
+            const paPanel = document.querySelector('.pa-panel');
+            if (!paPanel) return;
+            const obs = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('sp-visible');
+                        obs.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            obs.observe(paPanel);
+        })();
     </script>
     <!-- Signal Edit Modal (admin only) -->
     <div id="se-backdrop" class="se-backdrop"></div>
