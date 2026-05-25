@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Git pre-commit hook for Blue Chip Signals
+# Install: bash scripts/install-hooks.sh
+#
+# Checks:
+#   1. No real API keys in sensitive files
+#   2. No real Supabase credentials
+#   3. Warns about console.log in staged JS files
+#   4. Warns if migration files were modified (should never happen)
+
+set -euo pipefail
+
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+NC='\033[0m' # no color
+
+FAILED=0
+WARNED=0
+
+echo "🔍 BCS pre-commit checks..."
+
+# ── 1. Secrets scan on sensitive files ──────────────────────────────────────
+
+SENSITIVE_FILES=(
+  "assets/js/config.js"
+  "src/lib/supabase-browser.js"
+  "assets/js/trend-strength.js"
+  "assets/js/power-hour-momentum.js"
+)
+
+for FILE in "${SENSITIVE_FILES[@]}"; do
+  if ! git diff --cached --name-only | grep -q "^${FILE}$"; then
+    continue  # file not staged, skip
+  fi
+
+  STAGED_CONTENT=$(git show ":${FILE}" 2>/dev/null || true)
+
+  # Real JWT (Supabase anon/service keys start with eyJ)
+  if echo "$STAGED_CONTENT" | grep -qE 'eyJ[A-Za-z0-9_-]{20,}'; then
+    echo -e "${RED}❌ BLOCKED: Real Supabase JWT found in ${FILE}${NC}"
+    echo "   Replace with %%VITE_SUPABASE_PUBLISHABLE_KEY%% placeholder."
+    FAILED=1
+  fi
+
+  # Real Supabase URL
+  if echo "$STAGED_CONTENT" | grep -qE 'https://[a-z0-9]{20,}\.supabase\.co'; then
+    echo -e "${RED}❌ BLOCKED: Real Supabase URL found in ${FILE}${NC}"
+    echo "   Replace with %%VITE_SUPABASE_URL%% placeholder."
+    FAILED=1
+  fi
+
+  # Polygon key pattern (32-char alphanumeric, not wrapped in %%)
+  if echo "$STAGED_CONTENT" | grep -qP "(?<!%%)(?<![A-Z_])[A-Za-z0-9]{32}(?!%%)(?![A-Z_])" 2>/dev/null; then
+    echo -e "${YELLOW}⚠️  WARNING: Possible raw API key in ${FILE} — verify it's a %%PLACEHOLDER%%${NC}"
+    WARNED=1
+  fi
+done
+
+# ── 2. Check .env is not staged ─────────────────────────────────────────────
+
+if git diff --cached --name-only | grep -qE '^\.env'; then
+  echo -e "${RED}❌ BLOCKED: .env file is staged for commit.${NC}"
+  echo "   Add .env to .gitignore and remove it from staging: git rm --cached .env"
+  FAILED=1
+fi
+
+# ── 3. Warn about console.log in staged JS files ────────────────────────────
+
+STAGED_JS=$(git diff --cached --name-only | grep '\.js$' || true)
+
+if [ -n "$STAGED_JS" ]; then
+  for FILE in $STAGED_JS; do
+    if git show ":${FILE}" 2>/dev/null | grep -q 'console\.log'; then
+      echo -e "${YELLOW}⚠️  WARNING: console.log found in ${FILE} — remove before shipping to production${NC}"
+      WARNED=1
+    fi
+  done
+fi
+
+# ── 4. Warn if existing migration files were modified ───────────────────────
+
+MODIFIED_MIGRATIONS=$(git diff --cached --name-only | grep '^supabase/migrations/' || true)
+
+if [ -n "$MODIFIED_MIGRATIONS" ]; then
+  # Check if these are new files or modifications to existing ones
+  for FILE in $MODIFIED_MIGRATIONS; do
+    if git show "HEAD:${FILE}" &>/dev/null; then
+      echo -e "${RED}❌ BLOCKED: Existing migration file modified: ${FILE}${NC}"
+      echo "   Never modify existing migrations. Write a new one to undo changes."
+      FAILED=1
+    fi
+  done
+fi
+
+# ── Result ───────────────────────────────────────────────────────────────────
+
+echo ""
+if [ "$FAILED" -eq 1 ]; then
+  echo -e "${RED}🚫 Commit blocked. Fix the issues above and try again.${NC}"
+  exit 1
+elif [ "$WARNED" -eq 1 ]; then
+  echo -e "${YELLOW}✅ Commit allowed with warnings. Review them before pushing.${NC}"
+  exit 0
+else
+  echo -e "${GREEN}✅ All checks passed.${NC}"
+  exit 0
+fi

@@ -1,98 +1,346 @@
 # CLAUDE.md — Blue Chip Signals
 
+Read this file fully before touching anything. It is the source of truth.
+
+---
+
+## What This Is
+
+**Blue Chip Signals** — premium algorithmic options trading signal service. Members get real-time alerts on large-cap tickers (AAPL, AMZN, META, NVDA, SPY, TSLA) via Telegram. The website is the sales funnel and member portal.
+
+**Domain:** `bluechipsignals.online`
+**Support:** `support@bluechipsignals.online`
+**Founder:** `hamza@bluechipsignals.online`
+
+---
+
 ## Architecture
 
-**Frontend** — Static HTML/vanilla JS, deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`.
+Three tiers. Keep them cleanly separated.
 
-**Backend** — Python Flask API (`backend/main_flask.py`) deployed on Railway. Reads/writes Supabase. Config: `railway.toml` / `nixpacks.toml`.
+```
+FRONTEND (GitHub Pages)
+  Static HTML/CSS/vanilla JS — no build step, no bundler
+  Deployed via .github/workflows/deploy.yml on push to main
+  Files live at root and in pages/, crm/
 
-**Database** — Supabase (PostgreSQL).
+BACKEND (Railway)
+  Python Flask — backend/main_flask.py
+  Auto-deploys from main via nixpacks.toml / railway.toml / Procfile
+  Env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
-**Edge Functions** — `supabase/functions/` (Deno/TypeScript, deployed via Supabase CLI). Handles member onboarding, admin user create/delete, CRM email, and Stripe fulfillment (`stripe-checkout-fulfillment`). Shared utilities in `supabase/functions/_shared/` (`cors.ts`, `stripe.ts`, `crm-email.ts`).
+DATABASE (Supabase)
+  PostgreSQL + Auth + Storage
+  Browser client: src/lib/supabase-browser.js
+  Typed client: src/lib/supabase.ts
+  Migrations: supabase/migrations/
+
+EDGE FUNCTIONS (Supabase / Deno)
+  supabase/functions/ — TypeScript/Deno, deployed via Supabase CLI
+  Handles: member onboarding, admin-create-member, admin-delete-member,
+           CRM email, Stripe checkout fulfillment (stripe-checkout-fulfillment)
+  Shared utilities: supabase/functions/_shared/ (cors.ts, stripe.ts, crm-email.ts)
+  Deploy: supabase functions deploy <name>  ← NOT auto-deployed, manual only
+```
+
+---
 
 ## Secrets — Critical Pattern
 
-API keys are **never committed**. Source files contain `%%PLACEHOLDER%%` tokens; GitHub Actions replaces them at build time:
+**API keys are NEVER committed.** Source files contain `%%PLACEHOLDER%%` tokens.
+GitHub Actions replaces them at build time via `sed` steps in `.github/workflows/deploy.yml`.
 
+Files that contain placeholder tokens:
 ```
-assets/js/config.js          ← POLYGON_API_KEY, ALPHA_VANTAGE_KEY, BLS_API_KEY, TWELVE_DATA_API, FINNHUB_API
-src/lib/supabase-browser.js  ← VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
-assets/js/trend-strength.js  ← POLYGON_API_KEY (inlined directly)
-assets/js/power-hour-momentum.js ← POLYGON_API_KEY (inlined directly)
+assets/js/config.js          ← %%POLYGON_API_KEY%%, %%ALPHA_VANTAGE_KEY%%,
+                                %%BLS_API_KEY%%, %%TWELVE_DATA_API%%, %%FINNHUB_API%%
+src/lib/supabase-browser.js  ← %%VITE_SUPABASE_URL%%, %%VITE_SUPABASE_PUBLISHABLE_KEY%%
+assets/js/trend-strength.js  ← %%POLYGON_API_KEY%% (inlined directly)
+assets/js/power-hour-momentum.js ← %%POLYGON_API_KEY%% (inlined directly)
 ```
 
-**Never hardcode real keys.** If adding a new API key: add the placeholder token to the source file, add the secret to GitHub Secrets, and add a `sed` injection step in `.github/workflows/deploy.yml`.
+**Rules:**
+- Never write a real API key into any source file
+- When adding a new API key: use a new `%%TOKEN_NAME%%` placeholder in the source file,
+  add the real value to GitHub Secrets, and add a `sed` step in deploy.yml
+- Railway env vars for Flask backend are set in Railway dashboard — never in code
+- `assets/js/config.js` must only ever contain `%%PLACEHOLDER%%` tokens — check before editing
 
-Railway env vars for the Flask backend: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+---
 
-## Navigation Component
+## Design System
 
-All pages use a shared nav injected via `assets/js/nav-component.js`. To include it in an HTML page:
+BCS aesthetic is **dark luxury**. Do not deviate.
+
+### CSS Variables (defined in global.css — use these everywhere)
+```css
+--primary-gold:   #b3a17d
+--secondary-gold: #E2CFB5
+--dark-bg:        #080B0F
+--darker-bg:      #050810
+--light-text:     #FFFFFF
+--gray-text:      #A0A0A0
+--field-bg:       rgba(26, 31, 46, 0.7)
+--success-green:  #2a571f
+--danger-red:     #FF3B3B
+```
+
+### Per-signal-page variables (inline `<style>` on each signal page)
+```css
+--signal-accent: [per-ticker color]
+--signal-glow:   [per-ticker rgba glow]
+```
+
+### Stylesheet Rules
+- `signal-style.css` **@imports global.css** — signal pages only need one stylesheet link
+- `guide-style.css` does **not** import global.css — guide pages load both
+- Do not introduce new CSS frameworks or external stylesheets
+- Do not use `overflow: hidden` — always `overflow-x: clip` (hidden breaks position:sticky)
+- Body and html use `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`
+- Guide pages use `'Inter'` font (loaded from system/CDN)
+
+---
+
+## Standard Page Boilerplate
+
+Every HTML page follows this structure:
 
 ```html
-<div id="nav-placeholder" data-nav-type="public"></div>   <!-- public/marketing pages -->
-<div id="nav-placeholder" data-nav-type="internal"></div> <!-- member/admin pages -->
-<script src="/assets/js/nav-component.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[Page Title] - Blue Chip Signals</title>
+    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/signal-style.css">
+    <!-- For guide pages, add: <link rel="stylesheet" href="assets/css/guide-style.css"> -->
+    <style>
+        /* Page-specific styles live here inline */
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="public"></div>  <!-- or "internal" for member pages -->
+    <script src="assets/js/nav-component.js"></script>
+
+    <main>
+        <!-- page content -->
+    </main>
+
+    <script src="assets/js/footer-component.js"></script>
+    <!-- Page-specific scripts below, auth scripts first if member-gated -->
+</body>
+</html>
 ```
 
-Nav changes belong in `nav-component.js`, not in individual HTML files.
+**Nav type values:**
+- `data-nav-type="public"` — marketing, public, auth pages
+- `data-nav-type="internal"` — member dashboard, account, member tools, admin
+
+---
+
+## Navigation and Footer Components
+
+Nav and footer are JavaScript components injected at runtime.
+
+- `assets/js/nav-component.js` — injects the nav using `#nav-placeholder`
+- `assets/js/footer-component.js` — injects the footer (script tag at bottom of `<body>`)
+
+**Never hardcode nav or footer HTML in a page.**
+**Nav changes affect every page — edit nav-component.js only when the task is explicitly about nav.**
+
+---
 
 ## Auth Pattern
 
-Protected pages use `assets/js/supabase-auth-check.js` (ES module import). The Supabase browser client lives in `src/lib/supabase-browser.js`. Member access/plan gating is in `assets/js/supabase-member-access.js`.
+```javascript
+// Logged-in check (public page that adapts for auth state)
+import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
 
-Staff/admin status is checked two ways (either grants access):
-1. Membership in `bcs_site_staff` (public site staff)
-2. CRM `profiles.role` ∈ `{admin, staff, owner, super_admin}`
+// Member-only page (redirect to login if not logged in)
+import { requireAuth } from '/assets/js/supabase-auth-check.js';
 
-Edge Functions like `admin-create-member` enforce this dual check server-side. Do not gate admin-only logic on one path alone.
+// Paid member page (redirect if not a paying member)
+import { requireMember } from '/assets/js/supabase-member-access.js';
+```
 
-## Page Map
+Auth scripts must load before any member-gated content renders.
+Use `type="module"` on script tags that use ES imports.
 
-| Type | Files |
-|------|-------|
-| Public | `index.html`, `about.html`, `pricing.html`, `legal.html`, `terms.html`, `privacy.html`, `disclaimer.html`, `faq.html`, `contact.html`, `book-demo.html`, `roadmap.html` |
-| Auth | `login.html`, `reset-password.html` |
-| Member | `dashboard.html`, `signal-history.html`, `account.html`, `trade-planner.html`, `trading-journal.html`, `track-record.html`, `upgrade.html`, `welcome-setup.html` |
-| Admin | `admin.html`, `check-admin.html` |
+Supabase browser client — always import from the existing client:
+```javascript
+import { supabase } from '/src/lib/supabase-browser.js';
+```
+Never instantiate a second Supabase client.
 
-## Key Directories
+### Admin Access — Dual Check
+Staff/admin status is granted if EITHER condition is true:
+1. User exists in `bcs_site_staff` table (public site staff)
+2. User's `profiles.role` is one of: `admin`, `staff`, `owner`, `super_admin`
+
+Never gate admin logic on only one of these paths. Edge Functions enforce this server-side.
+
+---
+
+## CSS Classes — Quick Reference
+
+### Global (global.css)
+- `.login-btn`, `.logout-btn` — gold gradient pill button
+- `.nav-dashboard-link` — gold colored nav link
+- `.footer-shell`, `.footer-copy`, `.footer-actions`, `.footer-social`, `.footer-trust`
+- `.sd-ticker`, `.sd-name` — dropdown ticker/name text
+
+### Signal Pages (signal-style.css)
+- `.sp-hero`, `.sp-hero-inner` — 2-col grid hero (stacks on mobile)
+- `.sp-badge` — outline pill badge
+- `.sp-ticker` — large gold gradient ticker symbol
+- `.sp-subtitle`, `.sp-description` — hero text
+- `.sp-stat-chips`, `.sp-stat-chip` — small data pills
+- `.sp-cta-btn` — gold gradient CTA button
+- `.sp-phone`, `.sp-phone-screen`, `.sp-tg-header`, `.sp-tg-body`, `.sp-signal-card` — phone mockup
+- `.sp-strat`, `.sp-strat-ribbon`, `.sp-strat-col` — 4-col strategy ribbon
+- `.sp-why`, `.sp-why-marquee-wrap`, `.sp-why-track`, `.sp-why-card` — marquee card strip
+- `.sp-example`, `.sp-mockup-wrap`, `.sp-feature-list` — signal example section
+- `.sp-strategy`, `.sp-strategy-grid`, `.sp-strategy-card` — 3-col strategy cards
+- `.sp-tools`, `.sp-tools-grid`, `.sp-tool-card`, `.sp-tool-btn` — tools section
+- `.sp-cta-section`, `.sp-cta-card`, `.sp-cta-stats`, `.sp-cta-stat` — bottom CTA
+- `.btn-primary`, `.btn-outline` — CTA buttons
+- `.sp-reveal`, `.sp-visible` — scroll reveal (JS adds `.sp-visible`)
+- Animations: `sp-fade-up`, `sp-grid-drift`, `sp-shimmer-sweep`, `sp-pulse`
+
+### Guide Pages (guide-style.css)
+- `.guide-hero`, `.guide-hero-content` — hero section
+- `.guide-badge` — outline pill badge
+- `.guide-title`, `.guide-subtitle` — hero typography
+- `.guide-content` — max-width 1200px wrapper
+- `.content-section` — card: `rgba(26,31,46,0.55)` bg, gold border, 20px radius
+- `.gp-reveal`, `.gp-visible` — scroll reveal
+- `.alert-box` — red warning callout (left border `--danger-red`)
+- `.guide-highlight-box` — gold info callout (left border `--primary-gold`)
+- `.back-button` — pill back link
+
+### News (news-style.css)
+- `.news-container`, `.news-grid` — news layout
+- `.news-card`, `.news-image`, `.news-content`, `.news-title`, `.news-description`
+- `.news-footer`, `.news-publisher`, `.news-date`
+
+---
+
+## Inline Styles and Scripts
+
+**Most HTML pages are large self-contained files** (trading-journal.html ~3.7k lines, trade-planner.html ~1.5k lines). Page-specific JS and CSS lives **inline** in `<style>` and `<script>` blocks inside the HTML file. This is intentional — do not extract to shared files unless the code is genuinely reused across multiple pages.
+
+When adding a new section to an existing page: add styles to the existing `<style>` block in `<head>`, add scripts to the existing `<script>` block(s) at the bottom. Match the pattern of the page you're editing.
+
+---
+
+## File Map
 
 ```
-assets/js/       — Shared frontend modules (config, nav, auth, market data)
-assets/css/      — Stylesheets (global.css + page-specific)
-src/lib/         — Supabase browser client + shared utilities
-backend/         — Flask API (main_flask.py, requirements.txt, Procfile)
-supabase/        — Supabase config, migrations, edge functions, CRM
-docs/            — SQL scripts, architecture notes
-crm/             — CRM sub-app (Supabase-backed)
-pages/           — Additional sub-pages
+Root HTML (public/marketing):
+  index.html, about.html, pricing.html, faq.html, roadmap.html,
+  contact.html, book-demo.html, disclaimer.html, legal.html,
+  terms.html, privacy.html, refund.html, cancellation.html
+
+Auth:
+  login.html, reset-password.html
+
+Member (require auth + paid membership):
+  dashboard.html, signal-history.html, account.html, upgrade.html,
+  trade-planner.html, trading-journal.html, track-record.html
+
+Admin (require staff/admin status — dual check):
+  admin.html, check-admin.html
+
+Due Diligence:
+  about/due-diligence.html, dd.html
+
+Signal pages (one per ticker):
+  pages/signals/{ticker}-signal.html
+
+Guide pages (educational/SEO):
+  pages/guides/{ticker}-{topic}.html
+
+CRM (internal staff tool — Supabase-backed):
+  crm/index.html, crm/scripts/app.js, crm/styles.css
+
+Backend:
+  backend/main_flask.py, backend/requirements.txt, backend/Procfile
+
+Supabase:
+  supabase/migrations/ — schema history (never delete files)
+  supabase/functions/  — Edge Functions (Deno/TypeScript)
+  supabase/config.toml
+
+Key JS:
+  assets/js/config.js           — API key placeholders ONLY
+  assets/js/nav-component.js    — shared nav (touches every page)
+  assets/js/footer-component.js — shared footer
+  assets/js/supabase-auth-check.js
+  assets/js/supabase-member-access.js
+  src/lib/supabase-browser.js   — Supabase browser client (single instance)
 ```
+
+---
 
 ## Deployment
 
-- **Frontend**: push to `main` → GitHub Actions → GitHub Pages. No manual step.
-- **Flask backend**: Railway auto-deploys from `main` using `nixpacks.toml`.
-- **Supabase Edge Functions**: `supabase functions deploy <name>` from repo root. Not auto-deployed.
-- **Supabase migrations**: `supabase db push`, or paste into SQL Editor. Filename convention: `YYYYMMDD_description.sql` (add `HHMMSS` suffix when multiple land the same day, e.g. `20260319000001_*`).
+| Layer | How |
+|-------|-----|
+| Frontend | Push to `main` → GitHub Actions → GitHub Pages automatically |
+| Flask backend | Push to `main` → Railway auto-deploys |
+| Supabase migrations | `supabase db push` — manual, review before running |
+| Edge Functions | `supabase functions deploy <name>` — manual, never auto |
 
-## Migrations — Do Not Delete
+---
 
-Files in `supabase/migrations/` are the schema history. **Never `git rm` an old migration** — it breaks reproducible setup, `supabase db push`, and teammates' local DBs. To revert a schema change, write a new migration that undoes it. For local resets, use `supabase db reset` (dev only).
+## Database Conventions
 
-## Development Rules
+Migration naming: `YYYYMMDD_description.sql`
+Multiple same-day: `YYYYMMDDHHMMSS_description.sql` (e.g. `20260319000001_*`)
 
-- **Mobile first**: check responsive layout on every UI change. Recent commits show frequent mobile fixes.
-- **Admin isolation**: admin logic lives in `admin.html` + `check-admin.html`. Never expose admin state to public pages.
-- **No secret leaks**: `assets/js/config.js` and `src/lib/supabase-browser.js` must only contain `%%PLACEHOLDER%%` tokens — never real values.
-- **Nav changes are global**: editing `nav-component.js` affects every page simultaneously.
-- **HTML files contain inline `<style>` and `<script>`**: most pages are large self-contained files (e.g. `trading-journal.html` ~3.7k lines, `trade-planner.html` ~1.5k lines). Page-specific JS/CSS lives inline; only genuinely shared code goes in `assets/`. Don't blindly extract — match the existing pattern for the page you're editing.
+- **Never delete or modify existing migration files** — they are the schema history
+- To revert: write a new migration that undoes the change
+- Every new table needs RLS enabled and at least one policy
+- Use `IF NOT EXISTS` clauses for idempotency
+- Check `docs/sql/` for reference scripts and grant patterns
 
-## Project Memory
+---
 
-Two layers exist — read both at session start, update when warranted:
+## Copy and Writing Style
 
-1. **`.claude/MEMORY.md`** (manual, gitignored) — north star, current focus, goals, key decisions, open questions. Edit it directly when priorities shift, a meaningful decision is made, or a milestone lands. Don't log every session here; this is the durable signal.
-2. **Auto-memory** (`~/.claude/projects/<this-project>/memory/`, managed by Claude Code) — enabled via `autoMemoryEnabled: true` in `.claude/settings.local.json`. Captures session context automatically and consolidates in the background (`autoDreamEnabled: true`). No manual maintenance needed.
+- Short declarative sentences. One idea per sentence.
+- No em dashes (—). Use a comma or new sentence instead.
+- No hedge words: "might", "could potentially", "perhaps"
+- No fake testimonials or fabricated social proof
+- Signal logs always include some losing trades — authenticity is non-negotiable
+- Numbers beat adjectives: "6 tickers" not "multiple tickers"
+- Narrative arcs that circle back to their opening for long-form copy
 
-When ending a session that involved a decision, a goal change, or a notable milestone, update `.claude/MEMORY.md` before stopping. Routine implementation work goes in auto-memory only.
+---
+
+## Memory System
+
+Two layers — read both at session start:
+
+1. **`.claude/MEMORY.md`** (manual, gitignored) — north star, current focus, goals, key decisions, open questions. Update when priorities shift, a meaningful decision is made, or a milestone lands. Durable signal only.
+2. **Auto-memory** (`~/.claude/projects/<this-project>/memory/`) — enabled via `autoMemoryEnabled: true` in `.claude/settings.local.json`. Captures session context automatically. No manual maintenance.
+
+When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only.
+
+---
+
+## Rules That Must Never Be Broken
+
+1. Never commit real API keys — use `%%PLACEHOLDER%%` tokens only
+2. Never add fake testimonials, fake reviews, or fabricated social proof
+3. Never remove auth guards from member or admin pages
+4. Never modify existing migration files — always write a new one
+5. Never introduce a new CSS framework or external JS library without explicit instruction
+6. Never hardcode nav or footer HTML — use the JS components
+7. Never run a database migration automatically — always flag for manual review
+8. Never use `overflow: hidden` — use `overflow-x: clip` to avoid breaking position:sticky
+9. Never gate admin logic on one auth path alone — always enforce the dual check
+10. Never write copy that makes guarantees about trading returns
+11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
