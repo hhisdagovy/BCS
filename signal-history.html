@@ -925,7 +925,7 @@
 
         .pa-wheel-container {
             width: 100%;
-            max-width: 380px;
+            max-width: 560px;
         }
 
         .pa-wheel-container svg {
@@ -2887,9 +2887,9 @@
         /* ── Signal Activity Polar Year Clock ── */
 
         /* ── Geometry (matches design spec exactly) ── */
-        const PA_SIZE      = 620;
-        const PA_CX        = 310;
-        const PA_CY        = 310;
+        const PA_SIZE      = 680;
+        const PA_CX        = 340;
+        const PA_CY        = 340;
         const PA_R_INNER   = 124;
         const PA_RING_W    = 24;
         const PA_R_OUTER   = PA_R_INNER + 5 * PA_RING_W;   // 244
@@ -3018,11 +3018,11 @@
             PA_MONTHS.forEach((m, i) => {
                 const nextWk = i < PA_MONTHS.length - 1 ? PA_MONTHS[i + 1].wk : 52;
                 const a  = ((m.wk + nextWk) / 2 / 52) * PA_TAU - PA_TAU / 4;
-                const lr = PA_R_OUTER + 22;
+                const lr = PA_R_OUTER + 30;
                 svg.appendChild(paSvg('text', {
                     x: (PA_CX + lr * Math.cos(a)).toFixed(2),
                     y: (PA_CY + lr * Math.sin(a)).toFixed(2),
-                    'font-size': '11', 'font-weight': '700',
+                    'font-size': '14', 'font-weight': '700',
                     'font-family': 'var(--font-sans, sans-serif)',
                     fill: 'rgba(160,160,160,0.78)',
                     'text-anchor': 'middle', 'dominant-baseline': 'middle',
@@ -3054,7 +3054,7 @@
                 const r = PA_R_INNER + i * PA_RING_W + PA_RING_W / 2;
                 svg.appendChild(paSvg('text', {
                     x: PA_CX, y: (PA_CY - r).toFixed(2), dy: '3.5',
-                    'font-size': '11', 'font-weight': '700',
+                    'font-size': '14', 'font-weight': '700',
                     'font-family': 'var(--font-sans, sans-serif)',
                     fill: 'rgba(210,200,185,0.82)',
                     'text-anchor': 'middle', 'letter-spacing': '1'
