@@ -949,13 +949,9 @@
             flex-shrink: 0;
         }
 
-        .pa-cell { cursor: default; transition: opacity 0.12s; }
+        .pa-cell { cursor: default; opacity: 0; transition: opacity 120ms ease-out; }
+        .pa-cell.pa-visible { opacity: 1; }
         .pa-cell:hover { opacity: 0.7; }
-
-        @keyframes paCellIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
 
         @media (max-width: 768px) {
             .pa-wheel-body { padding: 1.25rem 1rem 1rem; }
@@ -1407,7 +1403,7 @@
 
             <!-- Legend strip -->
             <div class="pa-legend">
-                <span class="pa-legend-label">Inner ring · Monday</span>
+                <span class="pa-legend-label">Inner ring · Friday</span>
                 <span class="pa-legend-rule"></span>
                 <span class="pa-legend-scale">
                     <span class="pa-legend-word">Less</span>
@@ -1419,7 +1415,7 @@
                     <span class="pa-legend-word">More</span>
                 </span>
                 <span class="pa-legend-rule"></span>
-                <span class="pa-legend-label">Outer ring · Friday</span>
+                <span class="pa-legend-label">Outer ring · Monday</span>
             </div>
 
         </div>
@@ -2511,7 +2507,7 @@
             { label: 'JUL', wk: 26 }, { label: 'AUG', wk: 31 }, { label: 'SEP', wk: 35 },
             { label: 'OCT', wk: 39 }, { label: 'NOV', wk: 44 }, { label: 'DEC', wk: 48 }
         ];
-        const PA_DAY_LABELS = ['M', 'T', 'W', 'T', 'F'];
+        const PA_DAY_LABELS = ['F', 'T', 'W', 'T', 'M'];   /* inner→outer: Fri…Mon */
 
         function paGoldFill(c) {
             if (c <= 0) return 'rgba(255,255,255,0.025)';
@@ -2539,7 +2535,7 @@
             return el;
         }
 
-        /* ISO week 0-51, trading day 0=Mon…4=Fri (-1 = weekend) */
+        /* ISO week 0-51, ring day 0=Fri (inner)…4=Mon (outer); -1 = weekend */
         function paWeekDay(dateObj) {
             const jan1 = new Date(dateObj.getFullYear(), 0, 1);
             const dayOfYear = Math.floor((dateObj - jan1) / 86400000);
@@ -2547,7 +2543,7 @@
             const offset = jan1Dow === 0 ? 6 : jan1Dow - 1;
             const week = Math.min(Math.floor((dayOfYear + offset) / 7), 51);
             const dow = dateObj.getDay();   // 0=Sun
-            const day = dow === 0 ? -1 : dow - 1;   // 0=Mon…4=Fri; -1=Sun
+            const day = dow === 0 ? -1 : 5 - dow;  // Mon=4(outer)…Fri=0(inner); Sat=-1
             return { week, day };
         }
 
@@ -2575,7 +2571,7 @@
             return paWeekDay(new Date()).week;
         }
 
-        function paBuildSvg(grid, resolvedCount, totalSignals, year) {
+        function paBuildSvg(grid, totalSignals, year) {
             const isCurrentYear = year === new Date().getFullYear();
             const todayWeek     = isCurrentYear ? paCurrentWeek() : null;
 
@@ -2602,11 +2598,6 @@
                         fill: paGoldFill(cnt),
                         class: 'pa-cell'
                     });
-                    p.style.animationName           = 'paCellIn';
-                    p.style.animationDuration       = cnt > 0 ? '350ms' : '300ms';
-                    p.style.animationDelay          = (w * 14) + 'ms';
-                    p.style.animationFillMode       = 'both';
-                    p.style.animationTimingFunction = 'ease-out';
                     if (cnt > 0) {
                         p.appendChild(paSvg('title', {}, `Week ${w + 1} · ${PA_DAY_LABELS[d]}: ${cnt} signal${cnt !== 1 ? 's' : ''}`));
                     }
@@ -2688,7 +2679,7 @@
                 'font-family': 'var(--font-sans, sans-serif)',
                 fill: 'rgba(179,161,125,0.95)',
                 'text-anchor': 'middle', 'letter-spacing': '3.5'
-            }, 'RESOLVED'));
+            }, 'SIGNALS'));
 
             svg.appendChild(paSvg('text', {
                 x: PA_CX, y: PA_CY + 44,
@@ -2696,7 +2687,7 @@
                 'font-family': 'var(--font-sans, sans-serif)',
                 fill: 'rgba(160,160,160,0.65)',
                 'text-anchor': 'middle', 'letter-spacing': '2.5'
-            }, `OF ${totalSignals.toLocaleString()} SIGNALS`));
+            }, `IN ${year}`));
 
             return svg;
         }
@@ -2727,20 +2718,23 @@
             const labelEl = document.getElementById('pa-year-label');
             if (labelEl) labelEl.textContent = `Signal Activity · ${_hmYear} ring`;
 
-            const resolved = signals.filter(s => {
-                const st = String(s.status || '').toLowerCase();
-                return st === 'tp1' || st === 'tp2' || st === 'closed';
-            }).length;
-
+            const totalSignals = signals.length;
             const grid = paBuildGrid(signals);
-            const svg  = paBuildSvg(grid, resolved, signals.length, _hmYear);
+            const svg  = paBuildSvg(grid, totalSignals, _hmYear);
 
             body.innerHTML = '';
             body.appendChild(svg);
 
+            /* ── Cell clockwise sweep: stagger pa-visible class week by week ── */
+            const allCells = Array.from(svg.querySelectorAll('.pa-cell'));
+            for (let w = 0; w < 52; w++) {
+                const weekCells = allCells.slice(w * 5, (w + 1) * 5);
+                setTimeout(() => weekCells.forEach(c => c.classList.add('pa-visible')), w * 14);
+            }
+
             /* ── Count-up animation for center number ── */
             const centerNumEl = svg.querySelector('#pa-center-num');
-            if (centerNumEl && resolved > 0) {
+            if (centerNumEl && totalSignals > 0) {
                 const easeOut = t => 1 - Math.pow(1 - t, 3);
                 const duration = 600;
                 let rafStart = null;
@@ -2749,7 +2743,7 @@
                         if (!rafStart) rafStart = ts;
                         const elapsed = ts - rafStart;
                         const t = Math.min(elapsed / duration, 1);
-                        centerNumEl.textContent = Math.round(easeOut(t) * resolved);
+                        centerNumEl.textContent = Math.round(easeOut(t) * totalSignals);
                         if (t < 1) requestAnimationFrame(rafStep);
                     }
                     requestAnimationFrame(rafStep);
