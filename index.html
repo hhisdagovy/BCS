@@ -15,13 +15,37 @@
             --split: 50%;
             position: relative;
             width: 100%;
-            min-height: 78vh;
-            max-height: 920px;
+            /* Fill the rest of the window below the tape on first load. */
+            min-height: calc(100vh - 130px);
             overflow: hidden;
             background: var(--darker-bg);
             user-select: none;
             touch-action: pan-y;
             cursor: ew-resize;
+        }
+        /* Dissolve the chaos rain into the next section instead of a hard clip. */
+        .tape-hero::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: clamp(80px, 14vh, 160px);
+            background: linear-gradient(to bottom, transparent, var(--darker-bg));
+            pointer-events: none;
+            z-index: 3;
+        }
+        /* Faint gold hairline marking the boundary with the numbers section. */
+        .tape-hero::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(201,176,55,0.22) 50%, transparent);
+            pointer-events: none;
+            z-index: 4;
         }
 
         .tape-pane-label {
@@ -185,7 +209,7 @@
         .chaos-card.c1 { top: 14%;  left: 6%;  animation: drift-a 14s ease-in-out infinite; }
         .chaos-card.c2 { top: 42%;  left: 22%; animation: drift-b 17s ease-in-out infinite; transform: rotate(3deg); }
         .chaos-card.c3 { top: 68%;  left: 5%;  animation: drift-c 12s ease-in-out infinite; transform: rotate(-5deg); }
-        .chaos-card.c4 { top: 22%;  left: 38%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
+        .chaos-card.c4 { top: 40%;  left: 79%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
 
         @keyframes drift-a {
             0%, 100% { transform: translate(0,0)     rotate(-2deg); }
@@ -405,29 +429,6 @@
             55%      { opacity: 0.8; }
         }
 
-        /* Two more drifting cards — more density */
-        .chaos-card.c5 {
-            top: 4%;
-            left: 54%;
-            animation: drift-e 13s ease-in-out infinite;
-            transform: rotate(-3deg);
-            opacity: 0.82;
-        }
-        .chaos-card.c6 {
-            top: 58%;
-            left: 56%;
-            animation: drift-f 11s ease-in-out infinite;
-            transform: rotate(4deg);
-            opacity: 0.75;
-        }
-        @keyframes drift-e {
-            0%, 100% { transform: translate(0,0)         rotate(-3deg); }
-            50%      { transform: translate(-14px,18px)  rotate(-6deg); }
-        }
-        @keyframes drift-f {
-            0%, 100% { transform: translate(0,0)         rotate(4deg); }
-            50%      { transform: translate(16px,-12px)  rotate(2deg); }
-        }
 
         /* Green "PROFIT!!" toast that pops in/out */
         .chaos-toast {
@@ -592,17 +593,10 @@
             will-change: transform;
         }
         .chaos-message-col.col1 { left: 0.5%; animation-duration: 15s; }
-        .chaos-message-col.col2 { left: 8.5%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
-        .chaos-message-col.col3 { left: 16.5%; animation-duration: 13s; opacity: 0.43; }
-        .chaos-message-col.col4 { left: 24.5%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
-        .chaos-message-col.col5 { left: 32.5%; animation-duration: 17s; opacity: 0.38; }
-        .chaos-message-col.col6 { left: 40.5%; animation-direction: reverse; animation-duration: 24s; opacity: 0.28; }
-        .chaos-message-col.col7  { left: 48.5%; animation-duration: 16s; opacity: 0.41; }
-        .chaos-message-col.col8  { left: 56.5%; animation-direction: reverse; animation-duration: 20s; opacity: 0.34; }
-        .chaos-message-col.col9  { left: 64.5%; animation-duration: 14s; opacity: 0.43; }
-        .chaos-message-col.col10 { left: 72.5%; animation-direction: reverse; animation-duration: 23s; opacity: 0.31; }
-        .chaos-message-col.col11 { left: 80.5%; animation-duration: 18s; opacity: 0.37; }
-        .chaos-message-col.col12 { left: 88.5%; animation-direction: reverse; animation-duration: 25s; opacity: 0.27; }
+        .chaos-message-col.col2 { left: 22%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
+        .chaos-message-col.col3 { left: 44%; animation-duration: 13s; opacity: 0.43; }
+        .chaos-message-col.col4 { left: 66%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
+        .chaos-message-col.col5 { left: 88%; animation-duration: 17s; opacity: 0.38; }
         .chaos-message-segment {
             display: flex;
             flex-direction: column;
@@ -666,10 +660,10 @@
         .chaos-interrupt.i2 { top: 47%; left: 8%; animation-delay: 2.1s; transform: translateY(18px) scale(0.94) rotate(2deg); }
         .chaos-interrupt.i3 { top: 36%; left: 36%; animation-delay: 3.8s; }
         .chaos-interrupt.i4 { bottom: 18%; left: 30%; animation-delay: 5.4s; transform: translateY(18px) scale(0.94) rotate(-3deg); }
-        .chaos-interrupt.i5 { top: 9%; left: 38%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
-        .chaos-interrupt.i6 { bottom: 30%; left: 21%; animation-delay: 6.6s; }
-        .chaos-interrupt.i7 { top: 61%; left: 34%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
-        .chaos-interrupt.i8 { top: 25%; left: 4%; animation-delay: 7.4s; }
+        .chaos-interrupt.i5 { top: 34%; left: 69%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
+        .chaos-interrupt.i6 { bottom: 32%; left: 72%; animation-delay: 6.6s; }
+        .chaos-interrupt.i7 { top: 55%; left: 78%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
+        .chaos-interrupt.i8 { top: 48%; left: 67%; animation-delay: 7.4s; }
         .interrupt-kicker {
             display: flex;
             align-items: center;
@@ -706,7 +700,7 @@
             58%           { opacity: 0; transform: translateY(-18px) scale(0.96) rotate(1deg); }
         }
 
-        /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits, crossfire */
+        /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits */
         .chaos-unread-counter {
             position: absolute;
             z-index: 5;
@@ -875,55 +869,6 @@
             78% { opacity: 0.2; transform: translateX(2px); }
             80% { opacity: 0.95; transform: translateX(0); }
             86% { opacity: 0; transform: translateX(6px); }
-        }
-
-        .chaos-crossfire {
-            position: absolute;
-            inset: -18% -12%;
-            z-index: 1;
-            pointer-events: none;
-            overflow: hidden;
-            opacity: 0.72;
-        }
-        .crossfire-line {
-            position: absolute;
-            left: -18%;
-            right: -18%;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            white-space: nowrap;
-            font-family: 'Courier New', monospace;
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,130,130,0.72);
-            text-shadow: 0 0 8px rgba(248,113,113,0.28);
-            transform: rotate(-16deg);
-        }
-        .crossfire-line span {
-            display: inline-flex;
-            padding-right: 2.5rem;
-            animation: crossfire-left 18s linear infinite;
-        }
-        .crossfire-line.cf1 { top: 29%; }
-        .crossfire-line.cf2 {
-            top: 57%;
-            color: rgba(125,255,165,0.66);
-            transform: rotate(15deg);
-        }
-        .crossfire-line.cf2 span {
-            animation-name: crossfire-right;
-            animation-duration: 15s;
-        }
-        @keyframes crossfire-left {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-        @keyframes crossfire-right {
-            from { transform: translateX(-50%); }
-            to   { transform: translateX(0); }
         }
 
         /* ---------- CLARITY CONTENT ---------- */
@@ -1217,7 +1162,7 @@
            on the full hero; the divider only masks/reveals it. */
         .hero-anatomy-stage {
             position: absolute;
-            top: 50%;
+            top: calc(50% - 55px);
             left: 50%;
             right: auto;
             transform: translate(-50%, -50%);
@@ -1358,21 +1303,19 @@
         .proof-audit-column {
             min-width: 0;
         }
-        .proof-audit-section .anatomy-head,
         .proof-audit-section .audit-head {
-            text-align: left;
-            margin: 0 0 1.6rem;
+            text-align: center;
+            margin: 0 auto clamp(2.2rem, 4vw, 3.4rem);
+            max-width: 760px;
         }
-        .proof-audit-section .anatomy-title,
         .proof-audit-section .audit-title {
-            font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+            font-size: clamp(1.9rem, 3.4vw, 2.6rem);
             line-height: 1.08;
         }
-        .proof-audit-section .anatomy-lead,
         .proof-audit-section .audit-copy {
-            max-width: 100%;
-            margin-left: 0;
-            margin-right: 0;
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .proof-carousel-wrap {
             position: relative;
@@ -1483,7 +1426,7 @@
         .tape-cta {
             position: absolute;
             left: 50%;
-            bottom: 2.25rem;
+            bottom: 4.5rem;
             transform: translateX(-50%);
             z-index: 9;
             text-align: center;
@@ -1537,6 +1480,7 @@
             border-top: 1px solid rgba(201,176,55,0.12);
             border-bottom: 1px solid rgba(201,176,55,0.08);
             padding: 0.8rem 0;
+            margin-top: 50px;
             position: relative;
             overflow: hidden;
         }
@@ -2485,34 +2429,6 @@
         }
 
         /* ================================================================
-           INDEX TICKER BAR (preserved)
-        ================================================================ */
-        .index-ticker-wrap {
-            position: relative;
-            width: 100%;
-            margin-top: 86px;
-            overflow: hidden;
-            background: rgba(8,11,15,0.95);
-            border-bottom: 1px solid rgba(201,176,55,0.12);
-            border-top: 1px solid rgba(201,176,55,0.08);
-            padding: 0.4rem 0;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image:         linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-        }
-        .index-ticker-wrap .ticker-track { display:flex; width:max-content; animation: ticker-scroll 48s linear infinite; }
-        .index-ticker-wrap .ticker-track:hover { animation-play-state: paused; }
-        @keyframes ticker-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-        .index-ticker-item { display:inline-flex; align-items:center; gap:0.45rem; padding:0.25rem 1.5rem; font-size:0.78rem; font-weight:600; white-space:nowrap; border-right:1px solid rgba(255,255,255,0.06); text-decoration:none; color:inherit; }
-        .index-ticker-item:hover { background:rgba(201,176,55,0.06); border-radius:6px; }
-        .index-ticker-dot    { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
-        .index-ticker-sym    { color:#fff; letter-spacing:0.04em; }
-        .index-ticker-price  { color:#A0A0A0; }
-        .index-ticker-change.up   { color:#4ade80; }
-        .index-ticker-change.down { color:#ef4444; }
-        .index-ticker-dot.up      { background:#4ade80; }
-        .index-ticker-dot.down    { background:#ef4444; }
-
-        /* ================================================================
            RESPONSIVE
         ================================================================ */
         @media (max-width: 900px) {
@@ -2591,11 +2507,9 @@
             .proof-audit-grid {
                 grid-template-columns: 1fr;
             }
-            .proof-audit-section .anatomy-head,
             .proof-audit-section .audit-head {
                 text-align: center;
             }
-            .proof-audit-section .anatomy-lead,
             .proof-audit-section .audit-copy {
                 margin-left: auto;
                 margin-right: auto;
@@ -2606,6 +2520,8 @@
         }
 
         @media (max-width: 768px) {
+            /* Mobile nav is near full-width, so keep the tape fully below it. */
+            .closed-tape-section { margin-top: 86px; }
             .tape-hero {
                 min-height: 0;
                 height: auto;
@@ -2679,18 +2595,10 @@
             .chaos-card { transform: rotate(-2deg) scale(0.85); transform-origin: top left; }
             .chaos-card.c4 { display: none; }
             .chaos-message-col.col5,
-            .chaos-message-col.col6,
-            .chaos-message-col.col7,
-            .chaos-message-col.col8,
-            .chaos-message-col.col9,
-            .chaos-message-col.col10,
-            .chaos-message-col.col11,
-            .chaos-message-col.col12,
             .chaos-interrupt.i5,
             .chaos-interrupt.i6,
             .chaos-interrupt.i7,
             .chaos-interrupt.i8,
-            .chaos-crossfire,
             .chaos-stack,
             .chaos-delete-flashes,
             .chaos-unread-counter { display: none; }
@@ -2785,13 +2693,11 @@
             .typing-pill::after,
             .stack-bubble,
             .delete-flash,
-            .crossfire-line span,
             .chaos-ticker .ct-track,
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
-            .audit-eyebrow .audit-dot,
-            .index-ticker-wrap .ticker-track {
+            .audit-eyebrow .audit-dot {
                 animation: none !important;
             }
             .tape-track { transition: none !important; }
@@ -2804,12 +2710,20 @@
     <div id="nav-placeholder" data-nav-type="public"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Live Index Ticker Bar -->
-    <div class="index-ticker-wrap">
-        <div class="ticker-track" id="indexTickerTrack">
-            <div class="index-ticker-item"><span class="index-ticker-dot"></span><span class="index-ticker-sym">Loading...</span></div>
+    <!-- ================================================================
+         LIVE CLOSED-SIGNAL TAPE STRIP
+         ================================================================ -->
+    <section class="closed-tape-section">
+        <div class="closed-tape-head">
+            <span class="cts-label">Recent Closed · From Signal History</span>
+            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
         </div>
-    </div>
+        <div class="closed-tape-wrap">
+            <div class="closed-tape-track" id="closedTapeTrack">
+                <div class="ct-tape-empty">Loading recent closes…</div>
+            </div>
+        </div>
+    </section>
 
     <!-- ================================================================
          TAPE HERO — chaos vs clarity scrubber
@@ -2923,125 +2837,6 @@
                         <span class="chaos-message">not financial advice</span>
                         <span class="chaos-message">whale just loaded</span>
                     </div>
-                    <div class="chaos-message-col col6">
-                        <span class="chaos-message">typing...</span>
-                        <span class="chaos-message">premium spiked</span>
-                        <span class="chaos-message">signal room muted</span>
-                        <span class="chaos-message">AAPL runner?</span>
-                        <span class="chaos-message">SPY candle broke</span>
-                        <span class="chaos-message">late but in</span>
-                        <span class="chaos-message">admin deleted msg</span>
-                        <span class="chaos-message">next alert better</span>
-                        <span class="chaos-message">hold overnight?</span>
-                        <span class="chaos-message">typing...</span>
-                        <span class="chaos-message">premium spiked</span>
-                        <span class="chaos-message">signal room muted</span>
-                        <span class="chaos-message">AAPL runner?</span>
-                        <span class="chaos-message">SPY candle broke</span>
-                        <span class="chaos-message">late but in</span>
-                    </div>
-                    <div class="chaos-message-col col7">
-                        <span class="chaos-message">missed it again</span>
-                        <span class="chaos-message">everyone in?</span>
-                        <span class="chaos-message">sold too early</span>
-                        <span class="chaos-message">back in heavy</span>
-                        <span class="chaos-message">this is the one</span>
-                        <span class="chaos-message">down 40% lol</span>
-                        <span class="chaos-message">adding more here</span>
-                        <span class="chaos-message">cut it now??</span>
-                        <span class="chaos-message">weeklies printing</span>
-                        <span class="chaos-message">where's the fill</span>
-                        <span class="chaos-message">missed it again</span>
-                        <span class="chaos-message">everyone in?</span>
-                        <span class="chaos-message">sold too early</span>
-                        <span class="chaos-message">back in heavy</span>
-                        <span class="chaos-message">this is the one</span>
-                    </div>
-                    <div class="chaos-message-col col8">
-                        <span class="chaos-message">theta eating me</span>
-                        <span class="chaos-message">IV crush ouch</span>
-                        <span class="chaos-message">paper hands out</span>
-                        <span class="chaos-message">rolled it out</span>
-                        <span class="chaos-message">alert was wrong</span>
-                        <span class="chaos-message">deleted that call</span>
-                        <span class="chaos-message">new account needed</span>
-                        <span class="chaos-message">refresh again</span>
-                        <span class="chaos-message">app crashed</span>
-                        <span class="chaos-message">theta eating me</span>
-                        <span class="chaos-message">IV crush ouch</span>
-                        <span class="chaos-message">paper hands out</span>
-                        <span class="chaos-message">rolled it out</span>
-                        <span class="chaos-message">alert was wrong</span>
-                        <span class="chaos-message">deleted that call</span>
-                    </div>
-                    <div class="chaos-message-col col9">
-                        <span class="chaos-message">97% accuracy</span>
-                        <span class="chaos-message">limited spots</span>
-                        <span class="chaos-message">DM me proof</span>
-                        <span class="chaos-message">no losses ever</span>
-                        <span class="chaos-message">wild return claim</span>
-                        <span class="chaos-message">whale alert!!</span>
-                        <span class="chaos-message">insider tip</span>
-                        <span class="chaos-message">leaked play</span>
-                        <span class="chaos-message">you're late</span>
-                        <span class="chaos-message">97% accuracy</span>
-                        <span class="chaos-message">limited spots</span>
-                        <span class="chaos-message">DM me proof</span>
-                        <span class="chaos-message">no losses ever</span>
-                        <span class="chaos-message">wild return claim</span>
-                        <span class="chaos-message">whale alert!!</span>
-                    </div>
-                    <div class="chaos-message-col col10">
-                        <span class="chaos-message">buy the dip</span>
-                        <span class="chaos-message">sell the rip</span>
-                        <span class="chaos-message">all in SPY</span>
-                        <span class="chaos-message">yolo calls</span>
-                        <span class="chaos-message">both printing??</span>
-                        <span class="chaos-message">what's the play</span>
-                        <span class="chaos-message">someone explain</span>
-                        <span class="chaos-message">chat too fast</span>
-                        <span class="chaos-message">scrolled past it</span>
-                        <span class="chaos-message">buy the dip</span>
-                        <span class="chaos-message">sell the rip</span>
-                        <span class="chaos-message">all in SPY</span>
-                        <span class="chaos-message">yolo calls</span>
-                        <span class="chaos-message">both printing??</span>
-                        <span class="chaos-message">what's the play</span>
-                    </div>
-                    <div class="chaos-message-col col11">
-                        <span class="chaos-message">1,500 unread</span>
-                        <span class="chaos-message">ping overload</span>
-                        <span class="chaos-message">muted the room</span>
-                        <span class="chaos-message">left the discord</span>
-                        <span class="chaos-message">rejoined again</span>
-                        <span class="chaos-message">pay for tier 2</span>
-                        <span class="chaos-message">secret tier only</span>
-                        <span class="chaos-message">VIP upsell again</span>
-                        <span class="chaos-message">before it moves</span>
-                        <span class="chaos-message">1,500 unread</span>
-                        <span class="chaos-message">ping overload</span>
-                        <span class="chaos-message">muted the room</span>
-                        <span class="chaos-message">left the discord</span>
-                        <span class="chaos-message">rejoined again</span>
-                        <span class="chaos-message">pay for tier 2</span>
-                    </div>
-                    <div class="chaos-message-col col12">
-                        <span class="chaos-message">told you so</span>
-                        <span class="chaos-message">easy money</span>
-                        <span class="chaos-message">should've entered</span>
-                        <span class="chaos-message">size up now</span>
-                        <span class="chaos-message">scared money out</span>
-                        <span class="chaos-message">to the moon</span>
-                        <span class="chaos-message">free money glitch</span>
-                        <span class="chaos-message">trust the process</span>
-                        <span class="chaos-message">next play soon</span>
-                        <span class="chaos-message">told you so</span>
-                        <span class="chaos-message">easy money</span>
-                        <span class="chaos-message">should've entered</span>
-                        <span class="chaos-message">size up now</span>
-                        <span class="chaos-message">scared money out</span>
-                        <span class="chaos-message">to the moon</span>
-                    </div>
                 </div>
 
                 <div class="chaos-interrupt i1">
@@ -3083,17 +2878,6 @@
                     <div class="interrupt-kicker">FOMO Alert</div>
                     <div class="interrupt-text">Entry gone. “Still room if you’re quick.”</div>
                     <div class="interrupt-meta">premium +68% since posted</div>
-                </div>
-
-                <div class="chaos-crossfire">
-                    <div class="crossfire-line cf1">
-                        <span>BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · </span>
-                        <span>BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · </span>
-                    </div>
-                    <div class="crossfire-line cf2">
-                        <span>NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · </span>
-                        <span>NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · </span>
-                    </div>
                 </div>
 
                 <div class="chaos-unread-counter">
@@ -3201,18 +2985,6 @@
                         <span class="ct-item">DM ME FOR ALERTS</span>
                         <span class="ct-item">HYPE RETURNS</span>
                     </div>
-                </div>
-
-                <!-- Two more drifting cards for density -->
-                <div class="chaos-card c5">
-                    <span class="cc-stamp">Late Fill</span>
-                    <div class="cc-headline">⚡ 0DTE PRINTING NOW</div>
-                    <div class="cc-sub">"Trust the levels bro" — no levels given</div>
-                </div>
-
-                <div class="chaos-card c6">
-                    <div class="cc-headline">✨ 5★ REVIEW POSTED ✨</div>
-                    <div class="cc-sub">"life changing!!!1!" — anonymous</div>
                 </div>
 
                 <!-- Green PROFIT!! toast -->
@@ -3395,21 +3167,6 @@
     </section>
 
     <!-- ================================================================
-         LIVE CLOSED-SIGNAL TAPE STRIP
-         ================================================================ -->
-    <section class="closed-tape-section">
-        <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · From Signal History</span>
-            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
-        </div>
-        <div class="closed-tape-wrap">
-            <div class="closed-tape-track" id="closedTapeTrack">
-                <div class="ct-tape-empty">Loading recent closes…</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
          THE NUMBERS — editorial scoreboard
          ================================================================ -->
     <section class="numbers-section">
@@ -3459,18 +3216,16 @@
          ================================================================ -->
     <section id="features" class="anatomy proof-audit-section">
         <div class="anatomy-inner proof-audit-inner">
+            <div class="audit-head">
+                <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
+                <h2 class="audit-title">What Would You Do?</h2>
+                <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
+            </div>
+
             <div class="proof-audit-grid">
                 <div class="proof-audit-column proof-column">
-                    <div class="anatomy-head">
-                        <span class="anatomy-eyebrow"><span class="ae-dot"></span>Recent Closed Alerts</span>
-                        <h2 class="anatomy-title">Proof From The Track Record</h2>
-                        <p class="anatomy-lead">Now that you know what lands in the feed, here are recent closed signals pulled from the public log &mdash; no screenshots, no edits.</p>
-                    </div>
-
                     <div class="proof-carousel-wrap">
                         <div class="clarity-stage">
-                            <div class="clarity-watermark" aria-hidden="true"></div>
-
                             <div class="clarity-eyebrow">
                                 <span class="ce-dot"></span>
                                 Closed Signal · Live from Signal History
@@ -3543,12 +3298,6 @@
                 </div>
 
                 <div class="proof-audit-column audit-column" id="signal-audit">
-                    <div class="audit-head">
-                        <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
-                        <h2 class="audit-title">What Would You Do?</h2>
-                        <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
-                    </div>
-
                     <div class="audit-empty" id="auditEmpty">
                         Closed signal cases are loading. <a href="track-record">View the public track record</a>.
                     </div>
@@ -4024,7 +3773,7 @@
                 return;
             }
 
-            const duration = 4000;
+            const duration = 2400;
             const startTime = performance.now();
 
             function ease(t) {
@@ -4771,64 +4520,5 @@
         updateAuthButton('login.html');
     </script>
 
-    <!-- Live Index Ticker Bar — Finnhub feed -->
-    <script>
-    (function () {
-        var FINNHUB_KEY = 'd0lumg9r01qpni31glsgd0lumg9r01qpni31glt0';
-        var TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
-        var GUIDE_PATHS = {
-            SPY:   'pages/signals/spy-signal.html',
-            TSLA:  'pages/signals/tsla-signal.html',
-            META:  'pages/signals/meta-signal.html',
-            AAPL:  'pages/signals/aapl-signal.html',
-            NVDA:  'pages/signals/nvda-signal.html',
-            AMZN:  'pages/signals/amzn-signal.html',
-            GOOGL: '#',
-            MSFT:  '#',
-            AVGO:  '#',
-            'BRK.B': '#'
-        };
-
-        function fetchQuotes() {
-            return Promise.all(
-                TICKERS.map(function (sym) {
-                    return fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_KEY)
-                        .then(function (r) { return r.json(); })
-                        .then(function (d) { return { sym: sym, price: d.c, change: d.dp }; })
-                        .catch(function ()  { return { sym: sym, price: null, change: null }; });
-                })
-            );
-        }
-
-        function buildHTML(quotes) {
-            var items = quotes.map(function (q) {
-                var dir   = (q.change == null || q.change >= 0) ? 'up' : 'down';
-                var sign  = (q.change != null && q.change >= 0) ? '+' : '';
-                var price = q.price  != null ? '$' + q.price.toFixed(2)         : '—';
-                var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
-                var href  = GUIDE_PATHS[q.sym] || '#';
-                return '<a class="index-ticker-item" href="' + href + '">' +
-                    '<span class="index-ticker-dot ' + dir + '"></span>' +
-                    '<span class="index-ticker-sym">'                    + q.sym  + '</span>' +
-                    '<span class="index-ticker-price">'                  + price  + '</span>' +
-                    '<span class="index-ticker-change ' + dir + '">'     + chg    + '</span>' +
-                '</a>';
-            }).join('');
-            return items + items;
-        }
-
-        function refresh() {
-            fetchQuotes().then(function (quotes) {
-                var track = document.getElementById('indexTickerTrack');
-                if (track) track.innerHTML = buildHTML(quotes);
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            refresh();
-            setInterval(refresh, 60000);
-        });
-    })();
-    </script>
 </body>
 </html>
