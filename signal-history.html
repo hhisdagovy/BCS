@@ -8,6 +8,17 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --gold-border-soft: rgba(201, 176, 55, 0.14);
+            --gold-border: rgba(201, 176, 55, 0.28);
+            --gold-border-strong: rgba(201, 176, 55, 0.55);
+            --gold-fill-10: rgba(201, 176, 55, 0.10);
+            --muted-text: rgba(255, 255, 255, 0.45);
+            --radius-lg: 15px;
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
         body { overflow-x: hidden; }
 
         body::before {
@@ -567,6 +578,26 @@
 
         .hist-state i { font-size: 1.8rem; display: block; margin-bottom: 0.65rem; }
 
+        .hist-local-file-warning {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.78rem;
+            line-height: 1.55;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .hist-local-file-warning strong {
+            color: var(--secondary-gold);
+            display: block;
+            font-size: 0.82rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .hist-local-file-warning code {
+            color: var(--primary-gold);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.72rem;
+        }
+
         /* ── Load more ── */
         .hist-load-more {
             display: flex;
@@ -957,6 +988,325 @@
             .pa-wheel-body { padding: 1.25rem 1rem 1rem; }
             .pa-header { padding: 0.9rem 1rem; }
             .pa-legend { padding: 0 1rem 1.25rem; gap: 8px; font-size: 0.55rem; }
+        }
+
+        .hist-polar-loading {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.25);
+            padding: 1.25rem 1.5rem;
+        }
+
+        .hist-polar-body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.75rem 2rem 1.25rem;
+            position: relative;
+        }
+
+        .hist-polar-svg {
+            display: block;
+            width: 100%;
+            max-width: 620px;
+            height: auto;
+            overflow: visible;
+            animation: histWheelSettle 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hist-activity-cell {
+            cursor: default;
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: filter 0.18s ease, opacity 0.15s ease, transform 0.18s ease;
+            animation: histActivityCellReveal 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--cell-delay, 0ms);
+        }
+
+        .hist-activity-cell:hover,
+        .hist-activity-cell.is-hovered {
+            filter: drop-shadow(0 0 9px rgba(226, 207, 181, 0.62)) brightness(1.18);
+            opacity: 1;
+            transform: scale(1.018);
+        }
+
+        .hist-hover-cell-pop {
+            opacity: 0;
+            pointer-events: none;
+            transform-box: fill-box;
+            transform-origin: center;
+            stroke: rgba(255,255,255,0.72);
+            stroke-width: 1.2;
+            vector-effect: non-scaling-stroke;
+            filter: drop-shadow(0 0 12px rgba(226,207,181,0.54));
+        }
+
+        .hist-hover-cell-pop.visible {
+            opacity: 1;
+            animation: histCellHoverPop 980ms ease-in-out infinite;
+        }
+
+        .hist-day-label-marker {
+            opacity: 0;
+            fill: rgba(5, 8, 16, 0.86);
+            stroke: rgba(226, 207, 181, 0.34);
+            stroke-width: 0.8;
+            pointer-events: none;
+            animation: histLabelLift 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--label-delay, 420ms);
+        }
+
+        .hist-polar-bg {
+            opacity: 0;
+            animation: histSoftFade 700ms ease forwards;
+        }
+
+        .hist-month-line {
+            opacity: 0;
+            animation: histSoftFade 520ms ease forwards;
+            animation-delay: var(--tick-delay, 280ms);
+        }
+
+        .hist-month-label,
+        .hist-day-label {
+            opacity: 0;
+            pointer-events: none;
+            animation: histLabelLift 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--label-delay, 420ms);
+        }
+
+        .hist-activity-tooltip {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 4;
+            min-width: 148px;
+            padding: 0.55rem 0.65rem;
+            border: 1px solid rgba(226, 207, 181, 0.34);
+            border-radius: 8px;
+            background: rgba(5, 8, 16, 0.94);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.72);
+            font-size: 0.68rem;
+            line-height: 1.4;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(var(--tip-x, 0), var(--tip-y, 0), 0) translate(-50%, calc(-100% - 12px)) scale(0.96);
+            transform-origin: bottom center;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .hist-activity-tooltip.visible {
+            opacity: 1;
+            transform: translate3d(var(--tip-x, 0), var(--tip-y, 0), 0) translate(-50%, calc(-100% - 16px)) scale(1);
+        }
+
+        .hist-activity-tooltip-title {
+            display: block;
+            color: var(--secondary-gold);
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .hist-activity-tooltip-count {
+            display: block;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+            margin-top: 0.14rem;
+        }
+
+        .hist-activity-tooltip-meta {
+            display: block;
+            color: rgba(255,255,255,0.42);
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-top: 0.16rem;
+        }
+
+        .hist-today-line {
+            opacity: 0;
+            stroke-dashoffset: 12;
+            animation: histTodayReveal 760ms ease forwards 760ms,
+                       histTodayDash 1.35s linear infinite 1.35s;
+        }
+
+        .hist-today-dot {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: histTodayDot 1.8s ease-in-out infinite 980ms;
+        }
+
+        .hist-center-number {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: histCenterPop 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards 420ms;
+        }
+
+        .hist-center-label,
+        .hist-center-total {
+            opacity: 0;
+            animation: histLabelLift 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .hist-center-label { animation-delay: 620ms; }
+        .hist-center-total { animation-delay: 720ms; }
+
+        .hist-polar-legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0 2rem 1.5rem;
+            color: var(--muted-text);
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            line-height: 1.6;
+            text-align: center;
+            text-transform: uppercase;
+            flex-wrap: wrap;
+        }
+
+        .hist-polar-legend-line {
+            width: 16px;
+            height: 1px;
+            background: var(--gold-border);
+            flex: 0 0 auto;
+        }
+
+        .hist-polar-legend-scale {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .hist-polar-legend-cells {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .hist-polar-legend-cell {
+            width: 11px;
+            height: 11px;
+            border-radius: 2px;
+            flex: 0 0 auto;
+            opacity: 0;
+            animation: histLegendCell 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--legend-delay, 840ms);
+        }
+
+        @keyframes histWheelSettle {
+            from { opacity: 0; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes histActivityCellReveal {
+            from { opacity: 0; filter: brightness(1.8); }
+            62% { opacity: 0.96; }
+            to { opacity: 1; filter: brightness(1); }
+        }
+
+        @keyframes histCellHoverPop {
+            0% {
+                transform: scale(1.045);
+                filter: drop-shadow(0 0 10px rgba(226,207,181,0.42)) brightness(1.08);
+            }
+            48% {
+                transform: scale(1.14);
+                filter: drop-shadow(0 0 18px rgba(226,207,181,0.82)) brightness(1.24);
+            }
+            100% {
+                transform: scale(1.055);
+                filter: drop-shadow(0 0 10px rgba(226,207,181,0.46)) brightness(1.1);
+            }
+        }
+
+        @keyframes histSoftFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes histLabelLift {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes histTodayReveal {
+            from { opacity: 0; stroke-dashoffset: 12; }
+            to { opacity: 1; stroke-dashoffset: 0; }
+        }
+
+        @keyframes histTodayDash {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -12; }
+        }
+
+        @keyframes histTodayDot {
+            0% { opacity: 0.82; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.32); }
+            100% { opacity: 0.82; transform: scale(1); }
+        }
+
+        @keyframes histCenterPop {
+            from { opacity: 0; transform: scale(0.9); filter: blur(2px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        @keyframes histLegendCell {
+            from { opacity: 0; transform: translateY(3px) scale(0.86); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hist-polar-svg,
+            .hist-activity-cell,
+            .hist-hover-cell-pop,
+            .hist-polar-bg,
+            .hist-month-line,
+            .hist-month-label,
+            .hist-day-label-marker,
+            .hist-day-label,
+            .hist-today-line,
+            .hist-today-dot,
+            .hist-center-number,
+            .hist-center-label,
+            .hist-center-total,
+            .hist-polar-legend-cell {
+                animation: none !important;
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hist-hm-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 0.95rem 1rem;
+            }
+
+            .hist-hm-year-toggle { justify-content: flex-start; }
+
+            .hist-polar-body { padding: 1rem 0.35rem 0.75rem; }
+
+            .hist-polar-legend {
+                gap: 0.55rem;
+                padding: 0 1rem 1rem;
+                font-size: 0.56rem;
+                letter-spacing: 0.12em;
+            }
         }
 
         /* ================================================================
@@ -1609,6 +1959,8 @@
         let _demoMode     = false;
         let _isAdmin      = false;
         let _supabase     = null;
+        let _totalSignalCount = null;
+        let _activityRows = null;
 
         /* Active filter state */
         let _filterTicker    = 'ALL';
@@ -1628,11 +1980,50 @@
         let _statsDataset = [];
         let _statsPeriod  = 'ALL';
 
+        function normalizeContractType(value) {
+            const normalized = String(value || '').trim().toLowerCase();
+            if (normalized === 'call') return 'Call';
+            if (normalized === 'put') return 'Put';
+            return value || '';
+        }
+
+        function isContractType(row, direction) {
+            return normalizeContractType(row.contract_type || row.contractType) === normalizeContractType(direction);
+        }
+
+        function normalizeExitReason(value) {
+            return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function getTp1At(row) { return row.tp1_at ?? row.tp1At ?? null; }
+        function getTp2At(row) { return row.tp2_at ?? row.tp2At ?? null; }
+        function getTp1Price(row) { return row.tp1_price ?? row.tp1Price ?? null; }
+        function getExitReason(row) { return normalizeExitReason(row.exit_reason || row.exitReason); }
+        function getStatus(row) { return String(row.status || '').trim().toLowerCase(); }
+
+        function hasTp2Hit(row) {
+            const reason = getExitReason(row);
+            const status = getStatus(row);
+            return getTp2At(row) != null
+                || status === 'tp2'
+                || reason === 'tp2 hit'
+                || reason === 'tp3 final target';
+        }
+
+        function hasTp1Hit(row) {
+            const reason = getExitReason(row);
+            const status = getStatus(row);
+            return getTp1At(row) != null
+                || hasTp2Hit(row)
+                || status === 'tp1'
+                || reason === 'tp1 hit';
+        }
+
         function mapDbRow(row) {
             return {
                 id:           row.id,
                 stock:        row.stock,
-                contractType: row.contract_type,
+                contractType: normalizeContractType(row.contract_type),
                 signalTitle:  row.signal_title || null,
                 status:       row.status || 'Open',
                 tp1At:        row.tp1_at    || null,
@@ -1674,20 +2065,19 @@
         /* Signals are only counted if they reached a known terminal outcome */
         const TERMINAL_EXIT_REASONS = new Set([
             'TP3 Final Target',
+            'TP2 hit',
+            'TP1 hit',
             'Initial Stop Hit',
             'Next-Day Continuation Failed',
             'Thursday Force Close',
-            'SPY end of day close',
+            'SPY End Of Day Close',
             'Trailing Stop Hit',
-        ]);
-        const LOSS_REASONS = new Set(['Initial Stop Hit', 'Next-Day Continuation Failed']);
+        ].map(normalizeExitReason));
 
         function isResolved(r) {
             /* A signal is "resolved" if it has a definitive outcome we can measure */
-            if (r.tp1_at != null) return true;                        // hit at least TP1
-            if (r.tp2_at != null) return true;                        // hit TP2
-            const reason = r.exit_reason || '';
-            return reason !== '' && TERMINAL_EXIT_REASONS.has(reason); // closed with known reason
+            if (hasTp1Hit(r) || hasTp2Hit(r)) return true;
+            return TERMINAL_EXIT_REASONS.has(getExitReason(r));        // closed with known reason
         }
 
         function renderStatsLoading() {
@@ -1698,24 +2088,32 @@
         function computeTickerStats(dataset, ticker, direction) {
             let rows = dataset;
             if (ticker)    rows = rows.filter(r => r.stock === ticker);
-            if (direction) rows = rows.filter(r => (r.contract_type || r.contractType || '') === direction);
+            if (direction) rows = rows.filter(r => isContractType(r, direction));
 
             /* Only resolved signals count toward TP rates */
             const resolved      = rows.filter(isResolved);
             const resolvedCount = resolved.length;
 
-            const tp1Hit = resolved.filter(r => r.tp1_at != null).length;
-            const tp2Hit = resolved.filter(r => r.tp2_at != null).length;
-            const tp3Hit = resolved.filter(r => r.exit_reason === 'TP3 Final Target').length;
+            const tp1Hit = resolved.filter(hasTp1Hit).length;
+            const tp2Hit = resolved.filter(hasTp2Hit).length;
+            const tp3Hit = resolved.filter(r => getExitReason(r) === 'tp3 final target').length;
 
             /* Win = closed signal that hit TP1. Ask only once the signal has a terminal exit_reason. */
-            const withTerminalExit = resolved.filter(r => r.exit_reason && TERMINAL_EXIT_REASONS.has(r.exit_reason));
-            const wins = withTerminalExit.filter(r => r.tp1_at != null).length;
+            const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
+            const wins = withTerminalExit.filter(hasTp1Hit).length;
 
             /* Avg % move from entry price to TP1 price */
             const tp1Moves = resolved
-                .filter(r => r.tp1_at != null && r.tp1_price != null && r.price != null && r.price > 0)
-                .map(r => ((r.tp1_price - r.price) / r.price) * 100);
+                .filter(r => hasTp1Hit(r) && getTp1Price(r) != null && r.price != null && r.price > 0)
+                .map(r => {
+                    const entry = Number(r.price);
+                    const tp1Price = Number(getTp1Price(r));
+                    if (!Number.isFinite(entry) || !Number.isFinite(tp1Price) || entry <= 0) return null;
+                    return isContractType(r, 'Put')
+                        ? ((entry - tp1Price) / entry) * 100
+                        : ((tp1Price - entry) / entry) * 100;
+                })
+                .filter(v => v != null);
 
             return {
                 total:        rows.length,
@@ -1887,15 +2285,14 @@
                 const tickerOk = _allowedTicker
                     ? r.stock === _allowedTicker
                     : (_filterTicker === 'ALL' || r.stock === _filterTicker);
-                const ct = r.contract_type || r.contractType || '';
-                return tickerOk && (dirFilter ? ct === dirFilter : true);
+                return tickerOk && (dirFilter ? isContractType(r, dirFilter) : true);
             });
             const allResolved      = allVisible.filter(isResolved);
             const overallTp1Rate   = allResolved.length > 0
-                ? Math.round(allResolved.filter(r => r.tp1_at != null).length / allResolved.length * 100) : 0;
-            const allWithTerminal  = allResolved.filter(r => r.exit_reason && TERMINAL_EXIT_REASONS.has(r.exit_reason));
+                ? Math.round(allResolved.filter(hasTp1Hit).length / allResolved.length * 100) : 0;
+            const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
             const overallWinRate   = allWithTerminal.length > 0
-                ? Math.round(allWithTerminal.filter(r => r.tp1_at != null).length / allWithTerminal.length * 100) : 0;
+                ? Math.round(allWithTerminal.filter(hasTp1Hit).length / allWithTerminal.length * 100) : 0;
 
             renderStatsPanel({
                 cards,
@@ -1967,7 +2364,7 @@
                 if (ticker) filtered = filtered.filter(s => s.stock === ticker);
                 if (_filterDirection !== 'ALL') {
                     const dir = _filterDirection.charAt(0).toUpperCase() + _filterDirection.slice(1).toLowerCase();
-                    filtered = filtered.filter(s => s.contractType === dir);
+                    filtered = filtered.filter(s => isContractType(s, dir));
                 }
                 if (_filterFrom) filtered = filtered.filter(s => new Date(s.timestamp) >= _filterFrom);
                 if (_filterTo)   filtered = filtered.filter(s => new Date(s.timestamp) <= _filterTo);
@@ -2012,7 +2409,7 @@
                     const dir =
                         _filterDirection.charAt(0).toUpperCase() +
                         _filterDirection.slice(1).toLowerCase();
-                    q = q.eq('contract_type', dir);
+                    q = q.ilike('contract_type', dir);
                 }
 
                 if (_filterStatus === 'Open')   q = q.or('status.eq.Open,status.is.null');
@@ -2764,6 +3161,11 @@
             const body = document.getElementById('hist-hm-body');
             if (body) body.innerHTML = '<div class="pa-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading activity…</div>';
             try {
+                if (_demoMode) {
+                    _activityRows = window.BCS_DEMO?.SIGNALS || [];
+                    renderSignalHeatmap(_activityRows);
+                    return;
+                }
                 if (!_supabase) return;
                 const from = _hmYear + '-01-01T00:00:00Z';
                 const to   = (_hmYear + 1) + '-01-01T00:00:00Z';
@@ -2788,7 +3190,11 @@
                     .from('bcs_signals')
                     .select('*', { count: 'exact', head: true });
                 const el = document.getElementById('sh-total-count');
-                if (el && count != null) el.textContent = count.toLocaleString();
+                if (count != null) {
+                    _totalSignalCount = count;
+                    if (el) el.textContent = count.toLocaleString();
+                    if (_activityRows) renderSignalHeatmap(_activityRows);
+                }
             } catch (_) {}
         }
 
@@ -2906,6 +3312,32 @@
                 });
             }, { threshold: 0.1 });
             obs.observe(paPanel);
+        })();
+    </script>
+    <script>
+        (function showLocalFileWarning() {
+            if (window.location.protocol !== 'file:') return;
+            window.addEventListener('DOMContentLoaded', function () {
+                var warning = '<div class="hist-local-file-warning">'
+                    + '<strong>Local file mode cannot load account data.</strong>'
+                    + 'Open this page through the local static server so browser modules and Supabase requests can run: '
+                    + '<code>http://localhost:8000/signal-history.html</code>'
+                    + '</div>';
+
+                var activityBody = document.getElementById('hist-hm-body');
+                var statsBody = document.getElementById('hist-stats-body');
+                var statsSummary = document.getElementById('hist-stats-summary');
+                var tableBody = document.getElementById('hist-tbody');
+                var totalCount = document.getElementById('sh-total-count');
+                var planBadge = document.getElementById('hist-plan-badge');
+
+                if (activityBody) activityBody.innerHTML = warning;
+                if (statsBody) statsBody.innerHTML = warning;
+                if (statsSummary) statsSummary.textContent = 'Waiting for localhost server context.';
+                if (tableBody) tableBody.innerHTML = '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-exclamation"></i>Open via localhost to load signal history.</td></tr>';
+                if (totalCount && totalCount.textContent.trim() === '—') totalCount.textContent = '—';
+                if (planBadge && /Loading/i.test(planBadge.textContent || '')) planBadge.textContent = 'Local file mode';
+            });
         })();
     </script>
     <!-- Signal Edit Modal (admin only) -->

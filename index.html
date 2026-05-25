@@ -15,44 +15,72 @@
             --split: 50%;
             position: relative;
             width: 100%;
-            min-height: 78vh;
-            max-height: 920px;
+            /* Fill the rest of the window below the tape on first load. */
+            min-height: calc(100vh - 130px);
             overflow: hidden;
             background: var(--darker-bg);
             user-select: none;
             touch-action: pan-y;
             cursor: ew-resize;
         }
-
-        .tape-hero-labels {
+        /* Dissolve the chaos rain into the next section instead of a hard clip. */
+        .tape-hero::after {
+            content: '';
             position: absolute;
-            top: 1.25rem;
-            left: 0; right: 0;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 2rem;
-            z-index: 6;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: clamp(80px, 14vh, 160px);
+            background: linear-gradient(to bottom, transparent, var(--darker-bg));
             pointer-events: none;
+            z-index: 3;
         }
-        .tape-label {
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.22em;
+        /* Faint gold hairline marking the boundary with the numbers section. */
+        .tape-hero::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(201,176,55,0.22) 50%, transparent);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .tape-pane-label {
+            position: absolute;
+            top: 1.45rem;
+            z-index: 4;
+            text-align: center;
+            font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+            font-weight: 900;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            padding: 0.4rem 0.85rem;
+            padding: 0.62rem 1.1rem;
             border-radius: 999px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 12px 34px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.08);
+            pointer-events: none;
+            white-space: nowrap;
+            transform: translateX(-50%);
         }
-        .tape-label.left  {
-            color: rgba(248,113,113,0.85);
-            background: rgba(248,113,113,0.06);
-            border: 1px solid rgba(248,113,113,0.25);
+        /* Stacked at center — pane clip-path splits both badges at the divider */
+        .tape-pane.chaos .tape-pane-label,
+        .tape-pane.clarity .tape-pane-label {
+            left: 50%;
         }
-        .tape-label.right {
+        .tape-pane.chaos .tape-pane-label {
+            color: #ffd0d0;
+            background: rgba(248,113,113,0.16);
+            border: 1.5px solid rgba(248,113,113,0.52);
+        }
+        .tape-pane.clarity .tape-pane-label {
             color: var(--primary-gold);
-            background: rgba(201,176,55,0.06);
-            border: 1px solid rgba(201,176,55,0.3);
+            background: rgba(201,176,55,0.14);
+            border: 1.5px solid rgba(201,176,55,0.58);
+            box-shadow: 0 12px 34px rgba(0,0,0,0.36), 0 0 24px rgba(201,176,55,0.16), inset 0 1px 0 rgba(255,255,255,0.08);
         }
 
         /* Pane stage wrappers — invisible passthrough on desktop,
@@ -71,6 +99,7 @@
             will-change: clip-path;
         }
         .tape-pane.chaos {
+            z-index: 1;
             clip-path: inset(0 calc(100% - var(--split)) 0 0);
             background:
                 radial-gradient(circle at 30% 40%, rgba(190,30,30,0.10), transparent 55%),
@@ -112,6 +141,7 @@
         }
 
         .tape-pane.clarity {
+            z-index: 2;
             clip-path: inset(0 0 0 var(--split));
             background:
                 radial-gradient(circle at 50% 50%, rgba(201,176,55,0.10), transparent 55%),
@@ -179,7 +209,7 @@
         .chaos-card.c1 { top: 14%;  left: 6%;  animation: drift-a 14s ease-in-out infinite; }
         .chaos-card.c2 { top: 42%;  left: 22%; animation: drift-b 17s ease-in-out infinite; transform: rotate(3deg); }
         .chaos-card.c3 { top: 68%;  left: 5%;  animation: drift-c 12s ease-in-out infinite; transform: rotate(-5deg); }
-        .chaos-card.c4 { top: 22%;  left: 38%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
+        .chaos-card.c4 { top: 40%;  left: 79%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
 
         @keyframes drift-a {
             0%, 100% { transform: translate(0,0)     rotate(-2deg); }
@@ -399,29 +429,6 @@
             55%      { opacity: 0.8; }
         }
 
-        /* Two more drifting cards — more density */
-        .chaos-card.c5 {
-            top: 4%;
-            left: 54%;
-            animation: drift-e 13s ease-in-out infinite;
-            transform: rotate(-3deg);
-            opacity: 0.82;
-        }
-        .chaos-card.c6 {
-            top: 58%;
-            left: 56%;
-            animation: drift-f 11s ease-in-out infinite;
-            transform: rotate(4deg);
-            opacity: 0.75;
-        }
-        @keyframes drift-e {
-            0%, 100% { transform: translate(0,0)         rotate(-3deg); }
-            50%      { transform: translate(-14px,18px)  rotate(-6deg); }
-        }
-        @keyframes drift-f {
-            0%, 100% { transform: translate(0,0)         rotate(4deg); }
-            50%      { transform: translate(16px,-12px)  rotate(2deg); }
-        }
 
         /* Green "PROFIT!!" toast that pops in/out */
         .chaos-toast {
@@ -586,17 +593,10 @@
             will-change: transform;
         }
         .chaos-message-col.col1 { left: 0.5%; animation-duration: 15s; }
-        .chaos-message-col.col2 { left: 8.5%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
-        .chaos-message-col.col3 { left: 16.5%; animation-duration: 13s; opacity: 0.43; }
-        .chaos-message-col.col4 { left: 24.5%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
-        .chaos-message-col.col5 { left: 32.5%; animation-duration: 17s; opacity: 0.38; }
-        .chaos-message-col.col6 { left: 40.5%; animation-direction: reverse; animation-duration: 24s; opacity: 0.28; }
-        .chaos-message-col.col7  { left: 48.5%; animation-duration: 16s; opacity: 0.41; }
-        .chaos-message-col.col8  { left: 56.5%; animation-direction: reverse; animation-duration: 20s; opacity: 0.34; }
-        .chaos-message-col.col9  { left: 64.5%; animation-duration: 14s; opacity: 0.43; }
-        .chaos-message-col.col10 { left: 72.5%; animation-direction: reverse; animation-duration: 23s; opacity: 0.31; }
-        .chaos-message-col.col11 { left: 80.5%; animation-duration: 18s; opacity: 0.37; }
-        .chaos-message-col.col12 { left: 88.5%; animation-direction: reverse; animation-duration: 25s; opacity: 0.27; }
+        .chaos-message-col.col2 { left: 22%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
+        .chaos-message-col.col3 { left: 44%; animation-duration: 13s; opacity: 0.43; }
+        .chaos-message-col.col4 { left: 66%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
+        .chaos-message-col.col5 { left: 88%; animation-duration: 17s; opacity: 0.38; }
         .chaos-message-segment {
             display: flex;
             flex-direction: column;
@@ -660,10 +660,10 @@
         .chaos-interrupt.i2 { top: 47%; left: 8%; animation-delay: 2.1s; transform: translateY(18px) scale(0.94) rotate(2deg); }
         .chaos-interrupt.i3 { top: 36%; left: 36%; animation-delay: 3.8s; }
         .chaos-interrupt.i4 { bottom: 18%; left: 30%; animation-delay: 5.4s; transform: translateY(18px) scale(0.94) rotate(-3deg); }
-        .chaos-interrupt.i5 { top: 9%; left: 38%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
-        .chaos-interrupt.i6 { bottom: 30%; left: 21%; animation-delay: 6.6s; }
-        .chaos-interrupt.i7 { top: 61%; left: 34%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
-        .chaos-interrupt.i8 { top: 25%; left: 4%; animation-delay: 7.4s; }
+        .chaos-interrupt.i5 { top: 34%; left: 69%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
+        .chaos-interrupt.i6 { bottom: 32%; left: 72%; animation-delay: 6.6s; }
+        .chaos-interrupt.i7 { top: 55%; left: 78%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
+        .chaos-interrupt.i8 { top: 48%; left: 67%; animation-delay: 7.4s; }
         .interrupt-kicker {
             display: flex;
             align-items: center;
@@ -700,7 +700,7 @@
             58%           { opacity: 0; transform: translateY(-18px) scale(0.96) rotate(1deg); }
         }
 
-        /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits, crossfire */
+        /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits */
         .chaos-unread-counter {
             position: absolute;
             z-index: 5;
@@ -869,55 +869,6 @@
             78% { opacity: 0.2; transform: translateX(2px); }
             80% { opacity: 0.95; transform: translateX(0); }
             86% { opacity: 0; transform: translateX(6px); }
-        }
-
-        .chaos-crossfire {
-            position: absolute;
-            inset: -18% -12%;
-            z-index: 1;
-            pointer-events: none;
-            overflow: hidden;
-            opacity: 0.72;
-        }
-        .crossfire-line {
-            position: absolute;
-            left: -18%;
-            right: -18%;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            white-space: nowrap;
-            font-family: 'Courier New', monospace;
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,130,130,0.72);
-            text-shadow: 0 0 8px rgba(248,113,113,0.28);
-            transform: rotate(-16deg);
-        }
-        .crossfire-line span {
-            display: inline-flex;
-            padding-right: 2.5rem;
-            animation: crossfire-left 18s linear infinite;
-        }
-        .crossfire-line.cf1 { top: 29%; }
-        .crossfire-line.cf2 {
-            top: 57%;
-            color: rgba(125,255,165,0.66);
-            transform: rotate(15deg);
-        }
-        .crossfire-line.cf2 span {
-            animation-name: crossfire-right;
-            animation-duration: 15s;
-        }
-        @keyframes crossfire-left {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-        @keyframes crossfire-right {
-            from { transform: translateX(-50%); }
-            to   { transform: translateX(0); }
         }
 
         /* ---------- CLARITY CONTENT ---------- */
@@ -1207,6 +1158,200 @@
         }
         .clarity-auto-indicator a:hover { opacity: 1; }
 
+        /* Anatomy moved into the right side of the hero. The stage is centered
+           on the full hero; the divider only masks/reveals it. */
+        .hero-anatomy-stage {
+            position: absolute;
+            top: calc(50% - 55px);
+            left: 50%;
+            right: auto;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            width: min(78vw, 1160px);
+            max-width: 1160px;
+            margin: 0;
+            padding: 0 clamp(1.75rem, 3vw, 4rem);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hero-anatomy-stage .clarity-watermark {
+            opacity: 0.08;
+        }
+        .hero-anatomy-stage .anatomy-head {
+            text-align: center;
+            margin-bottom: 1.6rem;
+        }
+        .hero-anatomy-stage .anatomy-eyebrow {
+            font-size: 0.64rem;
+            letter-spacing: 0.2em;
+            padding: 0.42rem 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .hero-anatomy-stage .anatomy-title {
+            font-size: clamp(2rem, 3.1vw, 3rem);
+            line-height: 1;
+        }
+        .hero-anatomy-stage .anatomy-lead {
+            max-width: 700px;
+            margin: 0.75rem auto 0;
+            font-size: 0.94rem;
+            line-height: 1.65;
+        }
+        .hero-anatomy-stage .anatomy-diagram {
+            width: min(100%, 1120px);
+            grid-template-columns: minmax(150px, 1fr) minmax(300px, 380px) minmax(150px, 1fr);
+            gap: 1.05rem;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+        .hero-anatomy-stage .anatomy-col {
+            gap: 0.85rem;
+        }
+        .hero-anatomy-stage .callout {
+            gap: 0.65rem;
+            padding: 0.78rem 0.9rem;
+            border-radius: 14px;
+        }
+        .hero-anatomy-stage .callout-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+        }
+        .hero-anatomy-stage .callout-icon i {
+            font-size: 0.95rem;
+        }
+        .hero-anatomy-stage .callout-body h3 {
+            font-size: 0.82rem;
+            margin-bottom: 0.22rem;
+        }
+        .hero-anatomy-stage .callout-body p {
+            font-size: 0.72rem;
+            line-height: 1.48;
+        }
+        .hero-anatomy-stage .callout-connector {
+            width: 1.1rem;
+        }
+        .hero-anatomy-stage .anatomy-col.left .callout-connector { right: -1.1rem; }
+        .hero-anatomy-stage .anatomy-col.right .callout-connector { left: -1.1rem; }
+        .hero-anatomy-stage .alert-card {
+            padding: 1.15rem 1.3rem 1.25rem;
+            border-radius: 16px;
+        }
+        .hero-anatomy-stage .alert-verified {
+            font-size: 0.58rem;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.85rem;
+        }
+        .hero-anatomy-stage .ac-head {
+            margin-bottom: 0.45rem;
+        }
+        .hero-anatomy-stage .ac-ticker {
+            font-size: 1.35rem;
+        }
+        .hero-anatomy-stage .ac-setup {
+            font-size: 0.78rem;
+            line-height: 1.55;
+            margin-bottom: 0.7rem;
+        }
+        .hero-anatomy-stage .ac-grid {
+            gap: 0.35rem 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+        .hero-anatomy-stage .ac-cell {
+            padding-top: 0.35rem;
+            padding-bottom: 0.35rem;
+        }
+        .hero-anatomy-stage .ac-cell .k {
+            font-size: 0.6rem;
+        }
+        .hero-anatomy-stage .ac-cell .v {
+            font-size: 0.84rem;
+        }
+        .hero-anatomy-stage .ac-targets {
+            gap: 0.4rem;
+            padding-top: 0.4rem;
+            padding-bottom: 0.4rem;
+        }
+        .hero-anatomy-stage .ac-tp {
+            font-size: 0.66rem;
+            padding: 0.2rem 0.5rem;
+        }
+        .hero-anatomy-stage .anatomy-delivery {
+            justify-content: center;
+            gap: 0.9rem;
+            margin-top: 1.35rem;
+        }
+        .hero-anatomy-stage .ad-item {
+            font-size: 0.66rem;
+            letter-spacing: 0.04em;
+        }
+
+        .proof-audit-section {
+            padding-top: 5rem;
+        }
+        .anatomy-inner.proof-audit-inner {
+            max-width: 1360px;
+        }
+        .proof-audit-grid {
+            display: grid;
+            grid-template-columns: minmax(320px, 0.52fr) minmax(0, 1.48fr);
+            gap: clamp(1.5rem, 2.5vw, 2.5rem);
+            align-items: start;
+        }
+        .proof-audit-column {
+            min-width: 0;
+        }
+        .proof-audit-section .audit-head {
+            text-align: center;
+            margin: 0 auto clamp(2.2rem, 4vw, 3.4rem);
+            max-width: 760px;
+        }
+        .proof-audit-section .audit-title {
+            font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+            line-height: 1.08;
+        }
+        .proof-audit-section .audit-copy {
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .proof-carousel-wrap {
+            position: relative;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .proof-audit-section .clarity-stage {
+            width: 100%;
+            max-width: 460px;
+            padding: 0;
+        }
+        .proof-audit-section .clarity-card {
+            min-height: 320px;
+        }
+        .proof-audit-section .audit-shell {
+            grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+            gap: 1.25rem;
+        }
+        .proof-audit-section .audit-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .proof-audit-section .audit-card,
+        .proof-audit-section .audit-outcome {
+            min-width: 0;
+        }
+        .proof-audit-section .audit-card,
+        .proof-audit-section .audit-outcome {
+            height: 100%;
+        }
+        .proof-audit-section .audit-ticker {
+            font-size: clamp(2.2rem, 3.15vw, 3rem);
+        }
+        .proof-audit-section .audit-result {
+            font-size: clamp(1.9rem, 3vw, 2.65rem);
+        }
+
         /* ---------- SCRUBBER ---------- */
         .tape-scrubber {
             position: absolute;
@@ -1214,13 +1359,11 @@
             left: var(--split);
             width: 2px;
             background: linear-gradient(to bottom,
-                transparent 0%,
-                rgba(201,176,55,0.7) 12%,
+                rgba(201,176,55,0.7) 0%,
                 var(--primary-gold) 50%,
-                rgba(201,176,55,0.7) 88%,
-                transparent 100%);
+                rgba(201,176,55,0.7) 100%);
             transform: translateX(-1px);
-            z-index: 7;
+            z-index: 6;
             pointer-events: none;
             box-shadow: 0 0 18px rgba(201,176,55,0.45);
         }
@@ -1283,20 +1426,11 @@
         .tape-cta {
             position: absolute;
             left: 50%;
-            bottom: 2.25rem;
+            bottom: 4.5rem;
             transform: translateX(-50%);
             z-index: 9;
             text-align: center;
             pointer-events: auto;
-        }
-        .tape-cta .tape-cta-hint {
-            display: block;
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 0.7rem;
         }
         .tape-cta .tape-cta-btns {
             display: inline-flex;
@@ -1346,6 +1480,7 @@
             border-top: 1px solid rgba(201,176,55,0.12);
             border-bottom: 1px solid rgba(201,176,55,0.08);
             padding: 0.8rem 0;
+            margin-top: 50px;
             position: relative;
             overflow: hidden;
         }
@@ -1495,6 +1630,7 @@
             font-weight: 900;
             line-height: 0.92;
             letter-spacing: -0.06em;
+            font-variant-numeric: tabular-nums;
             background: linear-gradient(135deg, var(--primary-gold) 25%, var(--secondary-gold) 75%);
             -webkit-background-clip: text;
             background-clip: text;
@@ -1543,6 +1679,7 @@
             font-weight: 900;
             line-height: 1;
             letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
             color: var(--light-text);
             margin-bottom: 0.55rem;
         }
@@ -1562,6 +1699,7 @@
             max-width: 560px;
             margin: 0 auto;
         }
+        .numbers-trust strong { font-variant-numeric: tabular-nums; }
         .numbers-trust a {
             color: var(--primary-gold);
             text-decoration: none;
@@ -2291,34 +2429,6 @@
         }
 
         /* ================================================================
-           INDEX TICKER BAR (preserved)
-        ================================================================ */
-        .index-ticker-wrap {
-            position: relative;
-            width: 100%;
-            margin-top: 86px;
-            overflow: hidden;
-            background: rgba(8,11,15,0.95);
-            border-bottom: 1px solid rgba(201,176,55,0.12);
-            border-top: 1px solid rgba(201,176,55,0.08);
-            padding: 0.4rem 0;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image:         linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-        }
-        .index-ticker-wrap .ticker-track { display:flex; width:max-content; animation: ticker-scroll 48s linear infinite; }
-        .index-ticker-wrap .ticker-track:hover { animation-play-state: paused; }
-        @keyframes ticker-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-        .index-ticker-item { display:inline-flex; align-items:center; gap:0.45rem; padding:0.25rem 1.5rem; font-size:0.78rem; font-weight:600; white-space:nowrap; border-right:1px solid rgba(255,255,255,0.06); text-decoration:none; color:inherit; }
-        .index-ticker-item:hover { background:rgba(201,176,55,0.06); border-radius:6px; }
-        .index-ticker-dot    { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
-        .index-ticker-sym    { color:#fff; letter-spacing:0.04em; }
-        .index-ticker-price  { color:#A0A0A0; }
-        .index-ticker-change.up   { color:#4ade80; }
-        .index-ticker-change.down { color:#ef4444; }
-        .index-ticker-dot.up      { background:#4ade80; }
-        .index-ticker-dot.down    { background:#ef4444; }
-
-        /* ================================================================
            RESPONSIVE
         ================================================================ */
         @media (max-width: 900px) {
@@ -2354,16 +2464,73 @@
                 display: flex;
                 order: 1;
             }
+            .hero-anatomy-stage {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                transform: none;
+                width: min(92vw, 520px);
+                max-width: 520px;
+                margin: 0 auto;
+                padding: 0 1rem;
+            }
+            .hero-anatomy-stage .anatomy-head {
+                text-align: center;
+            }
+            .hero-anatomy-stage .anatomy-lead {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-anatomy-stage .anatomy-diagram {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                max-width: 440px;
+            }
+            .hero-anatomy-stage .anatomy-col {
+                display: contents;
+            }
+            .hero-anatomy-stage .callout-connector {
+                display: none;
+            }
+            .hero-anatomy-stage .callout {
+                display: none;
+                min-height: 86px;
+                align-items: center;
+            }
+            .hero-anatomy-stage .callout.is-current {
+                display: flex;
+            }
+            .hero-anatomy-stage .anatomy-delivery {
+                justify-content: center;
+            }
+            .proof-audit-grid {
+                grid-template-columns: 1fr;
+            }
+            .proof-audit-section .audit-head {
+                text-align: center;
+            }
+            .proof-audit-section .audit-copy {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .proof-carousel-wrap {
+                justify-content: center;
+            }
         }
 
         @media (max-width: 768px) {
+            /* Mobile nav is near full-width, so keep the tape fully below it. */
+            .closed-tape-section { margin-top: 86px; }
             .tape-hero {
                 min-height: 0;
                 height: auto;
                 cursor: default;
                 padding-bottom: 1.5rem;
             }
-            .tape-hero-labels { display: none; }
+            .tape-pane .tape-pane-label {
+                display: none;
+            }
 
             /* Mobile: panes slide horizontally inside a clipped stage */
             .tape-stage {
@@ -2394,17 +2561,19 @@
             .tape-mobile-toggle {
                 display: flex;
                 justify-content: center;
-                gap: 0.5rem;
+                gap: 0.45rem;
                 padding: 1.2rem 1rem 0.5rem;
                 background: var(--darker-bg);
             }
             .tmt-btn {
                 font-family: inherit;
-                font-size: 0.7rem;
-                font-weight: 800;
-                letter-spacing: 0.14em;
+                flex: 1 1 0;
+                max-width: 190px;
+                font-size: 0.54rem;
+                font-weight: 900;
+                letter-spacing: 0.03em;
                 text-transform: uppercase;
-                padding: 0.5rem 0.9rem;
+                padding: 0.7rem 0.75rem;
                 border-radius: 999px;
                 background: rgba(10,14,22,0.6);
                 border: 1px solid rgba(201,176,55,0.3);
@@ -2426,24 +2595,44 @@
             .chaos-card { transform: rotate(-2deg) scale(0.85); transform-origin: top left; }
             .chaos-card.c4 { display: none; }
             .chaos-message-col.col5,
-            .chaos-message-col.col6,
-            .chaos-message-col.col7,
-            .chaos-message-col.col8,
-            .chaos-message-col.col9,
-            .chaos-message-col.col10,
-            .chaos-message-col.col11,
-            .chaos-message-col.col12,
             .chaos-interrupt.i5,
             .chaos-interrupt.i6,
             .chaos-interrupt.i7,
             .chaos-interrupt.i8,
-            .chaos-crossfire,
             .chaos-stack,
             .chaos-delete-flashes,
             .chaos-unread-counter { display: none; }
             .clarity-stage { padding: 0 1rem; }
             .clarity-card { min-height: 240px; padding: 1rem 1.1rem 1.1rem; }
             .cc-pnl { font-size: 1.55rem; }
+            .hero-anatomy-stage {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                transform: none;
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 1rem;
+            }
+            .hero-anatomy-stage .anatomy-eyebrow {
+                font-size: 0.52rem;
+            }
+            .hero-anatomy-stage .anatomy-title {
+                font-size: 1.5rem;
+            }
+            .hero-anatomy-stage .anatomy-lead {
+                font-size: 0.72rem;
+            }
+            .hero-anatomy-stage .anatomy-delivery {
+                flex-direction: column;
+                gap: 0.45rem;
+                margin-top: 0.85rem;
+            }
+            .proof-audit-section .clarity-stage {
+                padding: 0;
+            }
 
             .tape-cta {
                 position: relative;
@@ -2453,8 +2642,6 @@
                 margin-top: 1rem;
                 padding: 0.5rem 1rem 1rem;
             }
-            /* No dragging on touch — the divider hint doesn't apply. */
-            .tape-cta .tape-cta-hint { display: none; }
             .tape-cta .tape-cta-btns { flex-wrap: wrap; justify-content: center; }
             .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
 
@@ -2463,10 +2650,11 @@
             .audit-title { font-size: 1.6rem; }
             .anatomy-delivery { flex-direction: column; gap: 0.55rem; }
             .ad-sep { display: none; }
-            .audit-section { padding: 3.5rem 1rem; }
             .audit-head { margin-bottom: 1.8rem; }
             .audit-shell { grid-template-columns: 1fr; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
+            .proof-audit-section .audit-shell { grid-template-columns: 1fr; }
+            .proof-audit-section .audit-grid { grid-template-columns: 1fr 1fr; }
             .audit-actions { grid-template-columns: 1fr; }
             .audit-next-row { flex-direction: column; align-items: stretch; }
             .audit-record-link { text-align: center; }
@@ -2505,13 +2693,11 @@
             .typing-pill::after,
             .stack-bubble,
             .delete-flash,
-            .crossfire-line span,
             .chaos-ticker .ct-track,
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
-            .audit-eyebrow .audit-dot,
-            .index-ticker-wrap .ticker-track {
+            .audit-eyebrow .audit-dot {
                 animation: none !important;
             }
             .tape-track { transition: none !important; }
@@ -2524,28 +2710,30 @@
     <div id="nav-placeholder" data-nav-type="public"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Live Index Ticker Bar -->
-    <div class="index-ticker-wrap">
-        <div class="ticker-track" id="indexTickerTrack">
-            <div class="index-ticker-item"><span class="index-ticker-dot"></span><span class="index-ticker-sym">Loading...</span></div>
+    <!-- ================================================================
+         LIVE CLOSED-SIGNAL TAPE STRIP
+         ================================================================ -->
+    <section class="closed-tape-section">
+        <div class="closed-tape-head">
+            <span class="cts-label">Recent Closed · From Signal History</span>
+            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
         </div>
-    </div>
+        <div class="closed-tape-wrap">
+            <div class="closed-tape-track" id="closedTapeTrack">
+                <div class="ct-tape-empty">Loading recent closes…</div>
+            </div>
+        </div>
+    </section>
 
     <!-- ================================================================
          TAPE HERO — chaos vs clarity scrubber
          ================================================================ -->
     <section class="tape-hero" id="tapeHero">
 
-        <!-- Pane labels -->
-        <div class="tape-hero-labels">
-            <span class="tape-label left">Out There</span>
-            <span class="tape-label right">In Here</span>
-        </div>
-
         <!-- Mobile toggle (hidden on desktop) -->
         <div class="tape-mobile-toggle" id="tapeMobileToggle">
-            <button class="tmt-btn active" data-target="chaos">Out There</button>
-            <button class="tmt-btn" data-target="clarity">In Here</button>
+            <button class="tmt-btn active" data-target="chaos">Without Blue Chip Signals</button>
+            <button class="tmt-btn" data-target="clarity">With Blue Chip Signals</button>
         </div>
 
         <!-- Pane stage — clip-path split on desktop, sliding track on mobile -->
@@ -2554,6 +2742,7 @@
 
         <!-- CHAOS PANE -->
         <div class="tape-pane chaos" id="tapePaneChaos">
+            <span class="tape-pane-label" aria-hidden="true">Without Blue Chip Signals</span>
             <div class="chaos-stage" aria-hidden="true">
                 <div class="chaos-message-rain">
                     <div class="chaos-message-col col1">
@@ -2648,125 +2837,6 @@
                         <span class="chaos-message">not financial advice</span>
                         <span class="chaos-message">whale just loaded</span>
                     </div>
-                    <div class="chaos-message-col col6">
-                        <span class="chaos-message">typing...</span>
-                        <span class="chaos-message">premium spiked</span>
-                        <span class="chaos-message">signal room muted</span>
-                        <span class="chaos-message">AAPL runner?</span>
-                        <span class="chaos-message">SPY candle broke</span>
-                        <span class="chaos-message">late but in</span>
-                        <span class="chaos-message">admin deleted msg</span>
-                        <span class="chaos-message">next alert better</span>
-                        <span class="chaos-message">hold overnight?</span>
-                        <span class="chaos-message">typing...</span>
-                        <span class="chaos-message">premium spiked</span>
-                        <span class="chaos-message">signal room muted</span>
-                        <span class="chaos-message">AAPL runner?</span>
-                        <span class="chaos-message">SPY candle broke</span>
-                        <span class="chaos-message">late but in</span>
-                    </div>
-                    <div class="chaos-message-col col7">
-                        <span class="chaos-message">missed it again</span>
-                        <span class="chaos-message">everyone in?</span>
-                        <span class="chaos-message">sold too early</span>
-                        <span class="chaos-message">back in heavy</span>
-                        <span class="chaos-message">this is the one</span>
-                        <span class="chaos-message">down 40% lol</span>
-                        <span class="chaos-message">adding more here</span>
-                        <span class="chaos-message">cut it now??</span>
-                        <span class="chaos-message">weeklies printing</span>
-                        <span class="chaos-message">where's the fill</span>
-                        <span class="chaos-message">missed it again</span>
-                        <span class="chaos-message">everyone in?</span>
-                        <span class="chaos-message">sold too early</span>
-                        <span class="chaos-message">back in heavy</span>
-                        <span class="chaos-message">this is the one</span>
-                    </div>
-                    <div class="chaos-message-col col8">
-                        <span class="chaos-message">theta eating me</span>
-                        <span class="chaos-message">IV crush ouch</span>
-                        <span class="chaos-message">paper hands out</span>
-                        <span class="chaos-message">rolled it out</span>
-                        <span class="chaos-message">alert was wrong</span>
-                        <span class="chaos-message">deleted that call</span>
-                        <span class="chaos-message">new account needed</span>
-                        <span class="chaos-message">refresh again</span>
-                        <span class="chaos-message">app crashed</span>
-                        <span class="chaos-message">theta eating me</span>
-                        <span class="chaos-message">IV crush ouch</span>
-                        <span class="chaos-message">paper hands out</span>
-                        <span class="chaos-message">rolled it out</span>
-                        <span class="chaos-message">alert was wrong</span>
-                        <span class="chaos-message">deleted that call</span>
-                    </div>
-                    <div class="chaos-message-col col9">
-                        <span class="chaos-message">97% accuracy</span>
-                        <span class="chaos-message">limited spots</span>
-                        <span class="chaos-message">DM me proof</span>
-                        <span class="chaos-message">no losses ever</span>
-                        <span class="chaos-message">wild return claim</span>
-                        <span class="chaos-message">whale alert!!</span>
-                        <span class="chaos-message">insider tip</span>
-                        <span class="chaos-message">leaked play</span>
-                        <span class="chaos-message">you're late</span>
-                        <span class="chaos-message">97% accuracy</span>
-                        <span class="chaos-message">limited spots</span>
-                        <span class="chaos-message">DM me proof</span>
-                        <span class="chaos-message">no losses ever</span>
-                        <span class="chaos-message">wild return claim</span>
-                        <span class="chaos-message">whale alert!!</span>
-                    </div>
-                    <div class="chaos-message-col col10">
-                        <span class="chaos-message">buy the dip</span>
-                        <span class="chaos-message">sell the rip</span>
-                        <span class="chaos-message">all in SPY</span>
-                        <span class="chaos-message">yolo calls</span>
-                        <span class="chaos-message">both printing??</span>
-                        <span class="chaos-message">what's the play</span>
-                        <span class="chaos-message">someone explain</span>
-                        <span class="chaos-message">chat too fast</span>
-                        <span class="chaos-message">scrolled past it</span>
-                        <span class="chaos-message">buy the dip</span>
-                        <span class="chaos-message">sell the rip</span>
-                        <span class="chaos-message">all in SPY</span>
-                        <span class="chaos-message">yolo calls</span>
-                        <span class="chaos-message">both printing??</span>
-                        <span class="chaos-message">what's the play</span>
-                    </div>
-                    <div class="chaos-message-col col11">
-                        <span class="chaos-message">1,500 unread</span>
-                        <span class="chaos-message">ping overload</span>
-                        <span class="chaos-message">muted the room</span>
-                        <span class="chaos-message">left the discord</span>
-                        <span class="chaos-message">rejoined again</span>
-                        <span class="chaos-message">pay for tier 2</span>
-                        <span class="chaos-message">secret tier only</span>
-                        <span class="chaos-message">VIP upsell again</span>
-                        <span class="chaos-message">before it moves</span>
-                        <span class="chaos-message">1,500 unread</span>
-                        <span class="chaos-message">ping overload</span>
-                        <span class="chaos-message">muted the room</span>
-                        <span class="chaos-message">left the discord</span>
-                        <span class="chaos-message">rejoined again</span>
-                        <span class="chaos-message">pay for tier 2</span>
-                    </div>
-                    <div class="chaos-message-col col12">
-                        <span class="chaos-message">told you so</span>
-                        <span class="chaos-message">easy money</span>
-                        <span class="chaos-message">should've entered</span>
-                        <span class="chaos-message">size up now</span>
-                        <span class="chaos-message">scared money out</span>
-                        <span class="chaos-message">to the moon</span>
-                        <span class="chaos-message">free money glitch</span>
-                        <span class="chaos-message">trust the process</span>
-                        <span class="chaos-message">next play soon</span>
-                        <span class="chaos-message">told you so</span>
-                        <span class="chaos-message">easy money</span>
-                        <span class="chaos-message">should've entered</span>
-                        <span class="chaos-message">size up now</span>
-                        <span class="chaos-message">scared money out</span>
-                        <span class="chaos-message">to the moon</span>
-                    </div>
                 </div>
 
                 <div class="chaos-interrupt i1">
@@ -2808,17 +2878,6 @@
                     <div class="interrupt-kicker">FOMO Alert</div>
                     <div class="interrupt-text">Entry gone. “Still room if you’re quick.”</div>
                     <div class="interrupt-meta">premium +68% since posted</div>
-                </div>
-
-                <div class="chaos-crossfire">
-                    <div class="crossfire-line cf1">
-                        <span>BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · </span>
-                        <span>BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · BUY SPY CALLS · NO WAIT PUTS · </span>
-                    </div>
-                    <div class="crossfire-line cf2">
-                        <span>NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · </span>
-                        <span>NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · NVDA BREAKOUT · NVDA REJECTED · TSLA SEND IT · TSLA SHORT NOW · </span>
-                    </div>
                 </div>
 
                 <div class="chaos-unread-counter">
@@ -2928,18 +2987,6 @@
                     </div>
                 </div>
 
-                <!-- Two more drifting cards for density -->
-                <div class="chaos-card c5">
-                    <span class="cc-stamp">Late Fill</span>
-                    <div class="cc-headline">⚡ 0DTE PRINTING NOW</div>
-                    <div class="cc-sub">"Trust the levels bro" — no levels given</div>
-                </div>
-
-                <div class="chaos-card c6">
-                    <div class="cc-headline">✨ 5★ REVIEW POSTED ✨</div>
-                    <div class="cc-sub">"life changing!!!1!" — anonymous</div>
-                </div>
-
                 <!-- Green PROFIT!! toast -->
                 <div class="chaos-toast">
                     <span class="ct-icon">🤑</span> +$5,432 PROFIT TODAY!!
@@ -2986,75 +3033,115 @@
 
         <!-- CLARITY PANE -->
         <div class="tape-pane clarity" id="tapePaneClarity">
-            <div class="clarity-stage">
+            <span class="tape-pane-label" aria-hidden="true">With Blue Chip Signals</span>
+            <div class="hero-anatomy-stage">
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
-                <div class="clarity-eyebrow">
-                    <span class="ce-dot"></span>
-                    Closed Signal · Live from Signal History
+                <div class="anatomy-head">
+                    <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
+                    <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead &mdash; every part spelled out, nothing left to guess.</p>
                 </div>
 
-                <div class="clarity-frame">
-                    <article class="clarity-card" id="clarityCard">
-                        <div class="clarity-verified">
-                            <i class="fas fa-circle-check"></i> Verified · Blue Chip Signals
-                        </div>
-
-                        <div class="cc-row-head">
-                            <span class="cc-ticker" id="ccTicker">AAPL</span>
-                            <span class="cc-dir call" id="ccDir">CALL</span>
-                        </div>
-
-                        <div class="cc-grid">
-                            <div class="cc-cell"><span class="k">Strike</span><span class="v" id="ccStrike">$197.50</span></div>
-                            <div class="cc-cell"><span class="k">Expiry</span><span class="v" id="ccExpiry">2025-05-23</span></div>
-                            <div class="cc-cell"><span class="k">Entry</span><span class="v" id="ccEntry">$2.85</span></div>
-                            <div class="cc-cell"><span class="k">Exit</span><span class="v" id="ccExit">$5.21</span></div>
-                        </div>
-
-                        <div class="cc-pnl-row">
-                            <span class="cc-pnl win" id="ccPnl">+82.8%</span>
-                            <span class="cc-pnl-meta">stock movement</span>
-                        </div>
-
-                        <div class="cc-sparkline" id="ccSparkline">
-                            <div class="cc-sparkline-svg-wrap">
-                                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-                                    <defs>
-                                        <linearGradient id="sparkGradientWin" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%"   stop-color="rgba(122,223,133,0.35)"/>
-                                            <stop offset="100%" stop-color="rgba(122,223,133,0)"/>
-                                        </linearGradient>
-                                        <linearGradient id="sparkGradientLoss" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%"   stop-color="rgba(255,138,138,0.30)"/>
-                                            <stop offset="100%" stop-color="rgba(255,138,138,0)"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <!-- Midline reference -->
-                                    <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
-                                    <!-- Filled area + line -->
-                                    <path class="spark-area" d=""></path>
-                                    <path class="spark-line" d=""></path>
-                                </svg>
-                                <!-- HTML dots (perfect circles regardless of SVG stretch) -->
-                                <div class="spark-dot entry" id="ccSparkDotEntry"></div>
-                                <div class="spark-dot exit"  id="ccSparkDotExit"></div>
+                <div class="anatomy-diagram">
+                    <!-- LEFT callouts -->
+                    <div class="anatomy-col left">
+                        <div class="callout is-current" data-target="part-ticker">
+                            <div class="callout-icon"><i class="fas fa-gem"></i></div>
+                            <div class="callout-body">
+                                <h3>Blue-chip names only</h3>
+                                <p>SPY, TSLA, META, NVDA, AAPL, AMZN &mdash; the most liquid names on the market, nothing thinly traded.</p>
                             </div>
-                            <div class="cc-sparkline-axis">
-                                <span>Entry</span>
-                                <span class="axis-mid"></span>
-                                <span>Exit</span>
-                            </div>
+                            <span class="callout-connector"></span>
                         </div>
+                        <div class="callout" data-target="part-setup">
+                            <div class="callout-icon"><i class="fas fa-chart-line"></i></div>
+                            <div class="callout-body">
+                                <h3>Algo-based entry</h3>
+                                <p>Each entry is pinpointed by our algorithm &mdash; a tested, multi-factor model, not a gut-feel call.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                        <div class="callout" data-target="part-stop">
+                            <div class="callout-icon"><i class="fas fa-shield-halved"></i></div>
+                            <div class="callout-body">
+                                <h3>Built-in risk management</h3>
+                                <p>A defined stop on every alert. You know your max downside before you ever enter.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                    </div>
 
-                        <div class="cc-reason" id="ccReason">Exit: TP2 hit</div>
-                        <div class="cc-closed-at" id="ccClosedAt">Closed · loading…</div>
-                    </article>
+                    <!-- CENTER: sample alert card -->
+                    <div class="anatomy-card-wrap">
+                        <div class="anatomy-frame">
+                            <article class="alert-card">
+                                <span class="alert-verified"><i class="fas fa-shield-halved"></i> Sample Alert Format</span>
+                                <div class="ac-head" data-part="part-ticker">
+                                    <span class="ac-ticker">NVDA</span>
+                                    <span class="ac-dir call">CALL</span>
+                                </div>
+                                <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold &mdash; momentum confirmation, not a guess.</p>
+                                <div class="ac-grid">
+                                    <div class="ac-cell" data-part="part-setup">
+                                        <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
+                                    </div>
+                                    <div class="ac-cell" data-part="part-contract">
+                                        <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
+                                    </div>
+                                    <div class="ac-cell" data-part="part-stop">
+                                        <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
+                                    </div>
+                                    <div class="ac-cell" data-part="part-targets">
+                                        <span class="k">Targets</span><span class="v">3 scaled</span>
+                                    </div>
+                                </div>
+                                <div class="ac-targets" data-part="part-targets">
+                                    <span class="ac-tp">TP1 $131.20</span>
+                                    <span class="ac-tp">TP2 $133.00</span>
+                                    <span class="ac-tp">TP3 $135.50</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT callouts -->
+                    <div class="anatomy-col right">
+                        <div class="callout" data-target="part-card">
+                            <div class="callout-icon"><i class="fas fa-eye"></i></div>
+                            <div class="callout-body">
+                                <h3>Simple, clear, transparent</h3>
+                                <p>No charts to read, no black box. If you can read this card, you can take the trade.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                        <div class="callout" data-target="part-contract">
+                            <div class="callout-icon"><i class="fas fa-file-contract"></i></div>
+                            <div class="callout-body">
+                                <h3>The exact contract</h3>
+                                <p>Strike and expiry spelled out. Works for any account size that can afford a single contract.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                        <div class="callout" data-target="part-targets">
+                            <div class="callout-icon"><i class="fas fa-bullseye"></i></div>
+                            <div class="callout-body">
+                                <h3>Scaled take-profit</h3>
+                                <p>Three targets &mdash; TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
+                            </div>
+                            <span class="callout-connector"></span>
+                        </div>
+                    </div>
+
+                    <!-- Mobile tour progress dots (hidden on desktop) -->
+                    <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
                 </div>
 
-                <div class="clarity-auto-indicator">
-                    <span class="cai-dot"></span> Auto-rotating · See more on
-                    <a href="track-record">&nbsp;track record</a>
+                <div class="anatomy-delivery">
+                    <span class="ad-item"><i class="fab fa-telegram"></i> Delivered to Telegram</span>
+                    <span class="ad-sep"></span>
+                    <span class="ad-item"><i class="fas fa-bolt"></i> 2&ndash;4 setups per day</span>
+                    <span class="ad-sep"></span>
+                    <span class="ad-item"><i class="fas fa-list-check"></i> Logged to the public track record</span>
                 </div>
             </div>
         </div>
@@ -3072,25 +3159,9 @@
 
         <!-- CTA -->
         <div class="tape-cta">
-            <span class="tape-cta-hint">Drag the divider · See the difference</span>
             <div class="tape-cta-btns">
                 <a href="https://calendly.com/bluechipsignals/30min" class="tape-btn primary">Book a Demo</a>
                 <a href="track-record" class="tape-btn ghost">See Live Track Record</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
-         LIVE CLOSED-SIGNAL TAPE STRIP
-         ================================================================ -->
-    <section class="closed-tape-section">
-        <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · From Signal History</span>
-            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
-        </div>
-        <div class="closed-tape-wrap">
-            <div class="closed-tape-track" id="closedTapeTrack">
-                <div class="ct-tape-empty">Loading recent closes…</div>
             </div>
         </div>
     </section>
@@ -3106,7 +3177,7 @@
             </div>
 
             <div class="numbers-hero">
-                <div class="nh-value" id="numHero">—</div>
+                <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong> · Since November 2025</div>
             </div>
 
@@ -3114,25 +3185,25 @@
 
             <div class="numbers-row">
                 <div class="nr-stat">
-                    <div class="nr-value gold" id="numPF">—</div>
+                    <div class="nr-value gold" id="numPF">0</div>
                     <div class="nr-label">Profit Factor</div>
                 </div>
                 <div class="nr-stat">
-                    <div class="nr-value" id="numWlRatio">—</div>
+                    <div class="nr-value" id="numWlRatio">0</div>
                     <div class="nr-label">Win / Loss Ratio</div>
                 </div>
                 <div class="nr-stat">
-                    <div class="nr-value" id="numEdge">—</div>
+                    <div class="nr-value" id="numEdge">0</div>
                     <div class="nr-label">Per-Signal Edge</div>
                 </div>
                 <div class="nr-stat">
-                    <div class="nr-value" id="numBest">—</div>
+                    <div class="nr-value" id="numBest">0</div>
                     <div class="nr-label">Best Single Trade</div>
                 </div>
             </div>
 
             <div class="numbers-trust">
-                Longest winning streak: <strong id="numStreak" style="color:var(--primary-gold);font-style:normal;">—</strong> in a row.
+                Longest winning streak: <strong id="numStreak" style="color:var(--primary-gold);font-style:normal;">0</strong> in a row.
                 Every number above is computed live from
                 <a href="track-record">our public track record</a>.
                 No screenshots, no edits.
@@ -3141,238 +3212,201 @@
     </section>
 
     <!-- ================================================================
-         ANATOMY OF AN ALERT — interactive exploded diagram
+         PROOF + CASE STUDY -- track record next to the closed-signal audit
          ================================================================ -->
-    <section id="features" class="anatomy">
-        <div class="anatomy-inner">
-            <div class="anatomy-head">
-                <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                <h2 class="anatomy-title">Anatomy of an Alert</h2>
-                <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead &mdash; every part spelled out, nothing left to guess.</p>
-            </div>
-
-            <div class="anatomy-diagram">
-                <!-- LEFT callouts -->
-                <div class="anatomy-col left">
-                    <div class="callout is-current" data-target="part-ticker">
-                        <div class="callout-icon"><i class="fas fa-gem"></i></div>
-                        <div class="callout-body">
-                            <h3>Blue-chip names only</h3>
-                            <p>SPY, TSLA, META, NVDA, AAPL, AMZN &mdash; the most liquid names on the market, nothing thinly traded.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-setup">
-                        <div class="callout-icon"><i class="fas fa-chart-line"></i></div>
-                        <div class="callout-body">
-                            <h3>Algo-based entry</h3>
-                            <p>Each entry is pinpointed by our algorithm &mdash; a tested, multi-factor model, not a gut-feel call.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-stop">
-                        <div class="callout-icon"><i class="fas fa-shield-halved"></i></div>
-                        <div class="callout-body">
-                            <h3>Built-in risk management</h3>
-                            <p>A defined stop on every alert. You know your max downside before you ever enter.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                </div>
-
-                <!-- CENTER: sample alert card -->
-                <div class="anatomy-card-wrap">
-                    <div class="anatomy-frame">
-                        <article class="alert-card">
-                            <span class="alert-verified"><i class="fas fa-shield-halved"></i> Sample Alert Format</span>
-                            <div class="ac-head" data-part="part-ticker">
-                                <span class="ac-ticker">NVDA</span>
-                                <span class="ac-dir call">CALL</span>
-                            </div>
-                            <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold &mdash; momentum confirmation, not a guess.</p>
-                            <div class="ac-grid">
-                                <div class="ac-cell" data-part="part-setup">
-                                    <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
-                                </div>
-                                <div class="ac-cell" data-part="part-contract">
-                                    <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
-                                </div>
-                                <div class="ac-cell" data-part="part-stop">
-                                    <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
-                                </div>
-                                <div class="ac-cell" data-part="part-targets">
-                                    <span class="k">Targets</span><span class="v">3 scaled</span>
-                                </div>
-                            </div>
-                            <div class="ac-targets" data-part="part-targets">
-                                <span class="ac-tp">TP1 $131.20</span>
-                                <span class="ac-tp">TP2 $133.00</span>
-                                <span class="ac-tp">TP3 $135.50</span>
-                            </div>
-                        </article>
-                    </div>
-                </div>
-
-                <!-- RIGHT callouts -->
-                <div class="anatomy-col right">
-                    <div class="callout" data-target="part-card">
-                        <div class="callout-icon"><i class="fas fa-eye"></i></div>
-                        <div class="callout-body">
-                            <h3>Simple, clear, transparent</h3>
-                            <p>No charts to read, no black box. If you can read this card, you can take the trade.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-contract">
-                        <div class="callout-icon"><i class="fas fa-file-contract"></i></div>
-                        <div class="callout-body">
-                            <h3>The exact contract</h3>
-                            <p>Strike and expiry spelled out. Works for any account size that can afford a single contract.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                    <div class="callout" data-target="part-targets">
-                        <div class="callout-icon"><i class="fas fa-bullseye"></i></div>
-                        <div class="callout-body">
-                            <h3>Scaled take-profit</h3>
-                            <p>Three targets &mdash; TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
-                        </div>
-                        <span class="callout-connector"></span>
-                    </div>
-                </div>
-
-                <!-- Mobile tour progress dots (hidden on desktop) -->
-                <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
-            </div>
-
-            <div class="anatomy-delivery">
-                <span class="ad-item"><i class="fab fa-telegram"></i> Delivered to Telegram</span>
-                <span class="ad-sep"></span>
-                <span class="ad-item"><i class="fas fa-bolt"></i> 2&ndash;4 setups per day</span>
-                <span class="ad-sep"></span>
-                <span class="ad-item"><i class="fas fa-list-check"></i> Every call logged to the public track record</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
-         WHAT WOULD YOU DO — closed signal audit
-         ================================================================ -->
-    <section id="signal-audit" class="audit-section">
-        <div class="audit-inner">
+    <section id="features" class="anatomy proof-audit-section">
+        <div class="anatomy-inner proof-audit-inner">
             <div class="audit-head">
                 <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
                 <h2 class="audit-title">What Would You Do?</h2>
                 <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
 
-            <div class="audit-empty" id="auditEmpty">
-                Closed signal cases are loading. <a href="track-record">View the public track record</a>.
-            </div>
+            <div class="proof-audit-grid">
+                <div class="proof-audit-column proof-column">
+                    <div class="proof-carousel-wrap">
+                        <div class="clarity-stage">
+                            <div class="clarity-eyebrow">
+                                <span class="ce-dot"></span>
+                                Closed Signal · Live from Signal History
+                            </div>
 
-            <div class="audit-shell" id="auditExperience" hidden>
-                <article class="audit-card">
-                    <div class="audit-case-top">
-                        <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
-                        <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
-                    </div>
+                            <div class="clarity-frame">
+                                <article class="clarity-card" id="clarityCard">
+                                    <div class="clarity-verified">
+                                        <i class="fas fa-circle-check"></i> Verified · Blue Chip Signals
+                                    </div>
 
-                    <div class="audit-ticket">
-                        <div class="audit-ticket-head">
-                            <div class="audit-symbol">
-                                <span class="audit-ticker" id="auditTicker">—</span>
-                                <span class="audit-dir call" id="auditDir">CALL</span>
-                            </div>
-                            <span class="audit-time">Signal Setup</span>
-                        </div>
+                                    <div class="cc-row-head">
+                                        <span class="cc-ticker" id="ccTicker">AAPL</span>
+                                        <span class="cc-dir call" id="ccDir">CALL</span>
+                                    </div>
 
-                        <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
+                                    <div class="cc-grid">
+                                        <div class="cc-cell"><span class="k">Strike</span><span class="v" id="ccStrike">$197.50</span></div>
+                                        <div class="cc-cell"><span class="k">Expiry</span><span class="v" id="ccExpiry">2025-05-23</span></div>
+                                        <div class="cc-cell"><span class="k">Entry</span><span class="v" id="ccEntry">$2.85</span></div>
+                                        <div class="cc-cell"><span class="k">Exit</span><span class="v" id="ccExit">$5.21</span></div>
+                                    </div>
 
-                        <div class="audit-grid">
-                            <div class="audit-cell">
-                                <span class="k">Entry</span>
-                                <span class="v" id="auditEntry">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Strike</span>
-                                <span class="v" id="auditStrike">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Expiry</span>
-                                <span class="v" id="auditExpiry">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Premium</span>
-                                <span class="v" id="auditPremium">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">VWAP</span>
-                                <span class="v" id="auditVwap">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">MFI</span>
-                                <span class="v" id="auditMfi">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Volume</span>
-                                <span class="v" id="auditVolume">—</span>
-                            </div>
-                            <div class="audit-cell">
-                                <span class="k">Record</span>
-                                <span class="v">Closed</span>
-                            </div>
-                        </div>
-                    </div>
+                                    <div class="cc-pnl-row">
+                                        <span class="cc-pnl win" id="ccPnl">+82.8%</span>
+                                        <span class="cc-pnl-meta">stock movement</span>
+                                    </div>
 
-                    <div class="audit-decision">
-                        <div class="audit-decision-label">Your call before seeing the result</div>
-                        <div class="audit-actions" id="auditChoices">
-                            <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
-                            <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
-                            <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
-                        </div>
-                        <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
-                    </div>
-                </article>
+                                    <div class="cc-sparkline" id="ccSparkline">
+                                        <div class="cc-sparkline-svg-wrap">
+                                            <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                                                <defs>
+                                                    <linearGradient id="sparkGradientWin" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%"   stop-color="rgba(122,223,133,0.35)"/>
+                                                        <stop offset="100%" stop-color="rgba(122,223,133,0)"/>
+                                                    </linearGradient>
+                                                    <linearGradient id="sparkGradientLoss" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%"   stop-color="rgba(255,138,138,0.30)"/>
+                                                        <stop offset="100%" stop-color="rgba(255,138,138,0)"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <!-- Midline reference -->
+                                                <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
+                                                <!-- Filled area + line -->
+                                                <path class="spark-area" d=""></path>
+                                                <path class="spark-line" d=""></path>
+                                            </svg>
+                                            <!-- HTML dots stay circular regardless of SVG stretch. -->
+                                            <div class="spark-dot entry" id="ccSparkDotEntry"></div>
+                                            <div class="spark-dot exit"  id="ccSparkDotExit"></div>
+                                        </div>
+                                        <div class="cc-sparkline-axis">
+                                            <span>Entry</span>
+                                            <span class="axis-mid"></span>
+                                            <span>Exit</span>
+                                        </div>
+                                    </div>
 
-                <aside class="audit-outcome is-locked" id="auditOutcome">
-                    <div class="audit-lock">
-                        <div class="audit-lock-inner">
-                            <i class="fas fa-lock"></i>
-                            Choose Take It, Wait, or Skip to reveal the logged outcome.
+                                    <div class="cc-reason" id="ccReason">Exit: TP2 hit</div>
+                                    <div class="cc-closed-at" id="ccClosedAt">Closed · loading…</div>
+                                </article>
+                            </div>
+
+                            <div class="clarity-auto-indicator">
+                                <span class="cai-dot"></span> Auto-rotating · See more on
+                                <a href="track-record">&nbsp;track record</a>
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="audit-reveal">
-                        <div class="audit-outcome-label">Logged Outcome</div>
-                        <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
-                        <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
-
-                        <div class="audit-outcome-grid">
-                            <div class="audit-outcome-cell">
-                                <span class="k">Exit</span>
-                                <span class="v" id="auditExit">—</span>
-                            </div>
-                            <div class="audit-outcome-cell">
-                                <span class="k">Closed</span>
-                                <span class="v" id="auditClosed">—</span>
-                            </div>
-                            <div class="audit-outcome-cell">
-                                <span class="k">Reason</span>
-                                <span class="v" id="auditReason">—</span>
-                            </div>
-                            <div class="audit-outcome-cell">
-                                <span class="k">Record</span>
-                                <span class="v">Public track record</span>
-                            </div>
-                        </div>
-
-                        <div class="audit-next-row">
-                            <a class="audit-record-link" href="track-record">Open full track record</a>
-                            <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
-                        </div>
+                <div class="proof-audit-column audit-column" id="signal-audit">
+                    <div class="audit-empty" id="auditEmpty">
+                        Closed signal cases are loading. <a href="track-record">View the public track record</a>.
                     </div>
-                </aside>
+
+                    <div class="audit-shell" id="auditExperience" hidden>
+                        <article class="audit-card">
+                            <div class="audit-case-top">
+                                <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
+                                <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
+                            </div>
+
+                            <div class="audit-ticket">
+                                <div class="audit-ticket-head">
+                                    <div class="audit-symbol">
+                                        <span class="audit-ticker" id="auditTicker">—</span>
+                                        <span class="audit-dir call" id="auditDir">CALL</span>
+                                    </div>
+                                    <span class="audit-time">Signal Setup</span>
+                                </div>
+
+                                <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
+
+                                <div class="audit-grid">
+                                    <div class="audit-cell">
+                                        <span class="k">Entry</span>
+                                        <span class="v" id="auditEntry">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Strike</span>
+                                        <span class="v" id="auditStrike">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Expiry</span>
+                                        <span class="v" id="auditExpiry">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Premium</span>
+                                        <span class="v" id="auditPremium">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">VWAP</span>
+                                        <span class="v" id="auditVwap">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">MFI</span>
+                                        <span class="v" id="auditMfi">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Volume</span>
+                                        <span class="v" id="auditVolume">—</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="k">Record</span>
+                                        <span class="v">Closed</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="audit-decision">
+                                <div class="audit-decision-label">Your call before seeing the result</div>
+                                <div class="audit-actions" id="auditChoices">
+                                    <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
+                                    <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
+                                    <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
+                                </div>
+                                <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
+                            </div>
+                        </article>
+
+                        <aside class="audit-outcome is-locked" id="auditOutcome">
+                            <div class="audit-lock">
+                                <div class="audit-lock-inner">
+                                    <i class="fas fa-lock"></i>
+                                    Choose Take It, Wait, or Skip to reveal the logged outcome.
+                                </div>
+                            </div>
+
+                            <div class="audit-reveal">
+                                <div class="audit-outcome-label">Logged Outcome</div>
+                                <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
+                                <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
+
+                                <div class="audit-outcome-grid">
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Exit</span>
+                                        <span class="v" id="auditExit">—</span>
+                                    </div>
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Closed</span>
+                                        <span class="v" id="auditClosed">—</span>
+                                    </div>
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Reason</span>
+                                        <span class="v" id="auditReason">—</span>
+                                    </div>
+                                    <div class="audit-outcome-cell">
+                                        <span class="k">Record</span>
+                                        <span class="v">Public track record</span>
+                                    </div>
+                                </div>
+
+                                <div class="audit-next-row">
+                                    <a class="audit-record-link" href="track-record">Open full track record</a>
+                                    <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -3403,8 +3437,8 @@
             const handle  = document.getElementById('tapeHandle');
             if (!hero || !handle) return;
 
-            const MIN = 8;   // percent
-            const MAX = 92;
+            const MIN = 0;
+            const MAX = 100;
             const DEFAULT = 50;
 
             let dragging = false;
@@ -3496,7 +3530,7 @@
                 }, 1400);
             }
 
-            /* Mobile pane slider — opens on "Out There", glides to "In Here" */
+            /* Mobile pane slider — opens on the left label, then glides to the right label. */
             const toggle = document.getElementById('tapeMobileToggle');
             const track  = document.getElementById('tapeTrack');
             let introTimer = null;
@@ -3590,6 +3624,7 @@
             const dotsWrap = document.getElementById('anatomyTourDots');
             const mqMobile = window.matchMedia('(max-width: 980px)');
             const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const isHeroDiagram = !!diagram.closest('.hero-anatomy-stage');
             let tourIdx = 0;
             let tourTimer = null;
 
@@ -3618,7 +3653,7 @@
                 });
             }
             function syncTour() {
-                if (mqMobile.matches) {
+                if (mqMobile.matches || isHeroDiagram) {
                     goToStep(tourIdx);
                     if (!mqReduce.matches) restartTimer();
                 } else {
@@ -3706,6 +3741,7 @@
               price: 204.91, premium: 2.65, exit_price: 200.30, exit_reason: 'TP1 hit',
               closed_at: null, timestamp: null }
         ];
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         /* ---- Utilities ---- */
         function fmtMoney(v) {
@@ -3720,6 +3756,50 @@
             if (p == null) return '—';
             const sign = p >= 0 ? '+' : '';
             return sign + p.toFixed(1) + '%';
+        }
+        function animateStatText(id, target, formatter) {
+            const el = document.getElementById(id);
+            const value = Number(target);
+            if (!el || !Number.isFinite(value)) return;
+
+            const format = typeof formatter === 'function'
+                ? formatter
+                : v => Math.round(v).toLocaleString();
+            const finalText = format(value);
+
+            if (el._numStatFrame) cancelAnimationFrame(el._numStatFrame);
+            if (reduceMotion || value === 0) {
+                el.textContent = finalText;
+                return;
+            }
+
+            const duration = 2400;
+            const startTime = performance.now();
+
+            function ease(t) {
+                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+            }
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = value * ease(progress);
+                el.textContent = progress < 1 ? format(current) : finalText;
+                if (progress < 1) {
+                    el._numStatFrame = requestAnimationFrame(step);
+                } else {
+                    el._numStatFrame = null;
+                }
+            }
+
+            el.textContent = format(0);
+            el._numStatFrame = requestAnimationFrame(step);
+        }
+        function setStatText(id, text) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el._numStatFrame) cancelAnimationFrame(el._numStatFrame);
+            el._numStatFrame = null;
+            el.textContent = text;
         }
         function relTime(iso) {
             if (!iso) return null;
@@ -3821,7 +3901,7 @@
                     .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
                     .eq('status', 'Closed')
                     .order('closed_at', { ascending: false, nullsFirst: false })
-                    .limit(40);
+                    .limit(120);
                 if (error) throw error;
                 if (data && data.length) return { rows: data, isLive: true };
                 return { rows: FALLBACK, isLive: false };
@@ -4104,11 +4184,16 @@
         });
 
         /* ---- Render: editorial "Numbers" scoreboard.
-               Consumes the RPC blob directly. If the RPC failed (stats === null)
-               or the database has no resolved signals yet, every supporting
-               tile shows '—' so we never publish unbacked numbers. ---- */
+               The HTML starts at 0 while the RPC is pending. If the RPC failed
+               (stats === null) or the database has no resolved signals yet,
+               every supporting tile shows '—' so we never publish unbacked
+               numbers. ---- */
         function renderStats(stats) {
-            const $ = id => document.getElementById(id);
+            const statIds = ['numHero', 'numPF', 'numWlRatio', 'numEdge', 'numBest', 'numStreak'];
+            if (!stats) {
+                statIds.forEach(id => setStatText(id, '—'));
+                return;
+            }
 
             /* Hero number: total alerts delivered. 713 is the verified floor;
                once the live count exceeds it, the live value wins. */
@@ -4116,16 +4201,30 @@
             const headline = stats && stats.total_alerts != null
                 ? Math.max(Number(stats.total_alerts), KNOWN_FLOOR)
                 : null;
-            if ($('numHero')) $('numHero').textContent = headline != null ? headline.toLocaleString() : '—';
+            if (headline != null && Number.isFinite(headline)) {
+                animateStatText('numHero', headline, v => Math.round(v).toLocaleString());
+            } else {
+                setStatText('numHero', '—');
+            }
 
-            const get = (key, fmt) =>
-                (stats && stats[key] != null) ? fmt(Number(stats[key])) : '—';
+            const get = key =>
+                (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
+                    ? Number(stats[key])
+                    : null;
+            const render = (id, key, formatter) => {
+                const value = get(key);
+                if (value == null) {
+                    setStatText(id, '—');
+                    return;
+                }
+                animateStatText(id, value, formatter);
+            };
 
-            if ($('numPF'))      $('numPF').textContent      = get('profit_factor',   v => v.toFixed(2));
-            if ($('numWlRatio')) $('numWlRatio').textContent = get('win_loss_ratio',  v => v.toFixed(1) + '×');
-            if ($('numEdge'))    $('numEdge').textContent    = get('per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-            if ($('numBest'))    $('numBest').textContent    = get('best_win',        v => '+' + Math.round(v) + '%');
-            if ($('numStreak'))  $('numStreak').textContent  = get('best_streak',     v => String(Math.round(v)));
+            render('numPF',      'profit_factor',   v => v.toFixed(2));
+            render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
+            render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            render('numBest',    'best_win',        v => (v > 0 ? '+' : '') + Math.round(v) + '%');
+            render('numStreak',  'best_streak',     v => String(Math.round(v)));
         }
 
         /* ---- Render: "What Would You Do?" closed-signal audit.
@@ -4138,6 +4237,7 @@
             selected: null,
             hasInteracted: false
         };
+        const AUDIT_SESSION_KEY = 'bcs_home_audit_cases_v1';
         const AUDIT_COPY = {
             take: "You chose to act. Here's how the logged trade resolved.",
             wait: "Waiting changes your fill. Here's the logged result.",
@@ -4153,6 +4253,97 @@
         function isAuditEligible(row) {
             const minutes = etMinutes(row.timestamp);
             return minutes != null && minutes >= 10 * 60;
+        }
+        function auditStorage() {
+            try {
+                return window.sessionStorage || null;
+            } catch (err) {
+                return null;
+            }
+        }
+        function auditRowKey(row) {
+            if (!row) return '';
+            if (row.id != null) return 'id:' + String(row.id);
+            return [
+                'row',
+                row.stock,
+                row.contract_type,
+                row.strike,
+                row.expiration,
+                row.timestamp,
+                row.closed_at
+            ].map(value => String(value == null ? '' : value)).join('|');
+        }
+        function readAuditSessionKeys() {
+            const storage = auditStorage();
+            if (!storage) return [];
+            try {
+                const parsed = JSON.parse(storage.getItem(AUDIT_SESSION_KEY) || '[]');
+                return Array.isArray(parsed)
+                    ? parsed.map(key => String(key)).filter(Boolean)
+                    : [];
+            } catch (err) {
+                storage.removeItem(AUDIT_SESSION_KEY);
+                return [];
+            }
+        }
+        function writeAuditSessionKeys(keys) {
+            const storage = auditStorage();
+            if (!storage) return;
+            if (!keys.length) {
+                storage.removeItem(AUDIT_SESSION_KEY);
+                return;
+            }
+            storage.setItem(AUDIT_SESSION_KEY, JSON.stringify(keys));
+        }
+        function shuffledRows(rows) {
+            const copy = rows.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+        function pickSessionAuditCases(rows, excludeRows = [], count = 5) {
+            const eligible = rows.filter(isAuditEligible);
+            if (!eligible.length) {
+                return [];
+            }
+
+            const byKey = new Map();
+            eligible.forEach(row => {
+                const key = auditRowKey(row);
+                if (key && !byKey.has(key)) byKey.set(key, row);
+            });
+
+            const storedRows = readAuditSessionKeys()
+                .map(key => byKey.get(key))
+                .filter(Boolean);
+            const targetCount = Math.min(count, eligible.length);
+            if (storedRows.length >= targetCount) {
+                return storedRows.slice(0, targetCount);
+            }
+
+            const selected = storedRows.slice();
+            const selectedKeys = new Set(selected.map(auditRowKey));
+            const excludedKeys = new Set(excludeRows.map(auditRowKey).filter(Boolean));
+            const candidates = eligible.filter(row => {
+                const key = auditRowKey(row);
+                return key && !selectedKeys.has(key) && !excludedKeys.has(key);
+            });
+            const fallbackCandidates = eligible.filter(row => {
+                const key = auditRowKey(row);
+                return key && !selectedKeys.has(key) && excludedKeys.has(key);
+            });
+
+            [...shuffledRows(candidates), ...shuffledRows(fallbackCandidates)].some(row => {
+                selected.push(row);
+                selectedKeys.add(auditRowKey(row));
+                return selected.length >= targetCount;
+            });
+
+            writeAuditSessionKeys(selected.map(auditRowKey));
+            return selected;
         }
         function buildSetupText(row) {
             if (row.signal_title) return row.signal_title;
@@ -4230,9 +4421,8 @@
         }
         function renderAuditCases(rows, options = {}) {
             if (options.preserveActive && auditState.hasInteracted) return;
-            auditState.cases = rows
-                .filter(isAuditEligible)
-                .slice(0, 5);
+            const excludeRows = Array.isArray(options.excludeRows) ? options.excludeRows : [];
+            auditState.cases = pickSessionAuditCases(rows, excludeRows, 5);
             auditState.index = 0;
             auditState.revealed = false;
             auditState.selected = null;
@@ -4301,15 +4491,19 @@
                 fetchMarketingStats()
             ]);
             const { rows } = result;
+            const proofRows = rows.slice(0, 12);
             renderTapeStrip(rows.slice(0, 24));
             renderStats(stats);
-            renderAuditCases(result.isLive ? rows : [], { preserveActive: !firstRun });
+            renderAuditCases(result.isLive ? rows : [], {
+                preserveActive: !firstRun,
+                excludeRows: proofRows
+            });
             if (firstRun) {
-                startClarityRotator(rows.slice(0, 12));
+                startClarityRotator(proofRows);
             } else {
                 /* On subsequent reloads, keep the rotator running but feed it the
                    freshest closed set without resetting the timer. */
-                refreshClarityRotatorData(rows.slice(0, 12));
+                refreshClarityRotatorData(proofRows);
             }
         }
         loadAndRender(true);
@@ -4326,64 +4520,5 @@
         updateAuthButton('login.html');
     </script>
 
-    <!-- Live Index Ticker Bar — Finnhub feed -->
-    <script>
-    (function () {
-        var FINNHUB_KEY = 'd0lumg9r01qpni31glsgd0lumg9r01qpni31glt0';
-        var TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
-        var GUIDE_PATHS = {
-            SPY:   'pages/signals/spy-signal.html',
-            TSLA:  'pages/signals/tsla-signal.html',
-            META:  'pages/signals/meta-signal.html',
-            AAPL:  'pages/signals/aapl-signal.html',
-            NVDA:  'pages/signals/nvda-signal.html',
-            AMZN:  'pages/signals/amzn-signal.html',
-            GOOGL: '#',
-            MSFT:  '#',
-            AVGO:  '#',
-            'BRK.B': '#'
-        };
-
-        function fetchQuotes() {
-            return Promise.all(
-                TICKERS.map(function (sym) {
-                    return fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_KEY)
-                        .then(function (r) { return r.json(); })
-                        .then(function (d) { return { sym: sym, price: d.c, change: d.dp }; })
-                        .catch(function ()  { return { sym: sym, price: null, change: null }; });
-                })
-            );
-        }
-
-        function buildHTML(quotes) {
-            var items = quotes.map(function (q) {
-                var dir   = (q.change == null || q.change >= 0) ? 'up' : 'down';
-                var sign  = (q.change != null && q.change >= 0) ? '+' : '';
-                var price = q.price  != null ? '$' + q.price.toFixed(2)         : '—';
-                var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
-                var href  = GUIDE_PATHS[q.sym] || '#';
-                return '<a class="index-ticker-item" href="' + href + '">' +
-                    '<span class="index-ticker-dot ' + dir + '"></span>' +
-                    '<span class="index-ticker-sym">'                    + q.sym  + '</span>' +
-                    '<span class="index-ticker-price">'                  + price  + '</span>' +
-                    '<span class="index-ticker-change ' + dir + '">'     + chg    + '</span>' +
-                '</a>';
-            }).join('');
-            return items + items;
-        }
-
-        function refresh() {
-            fetchQuotes().then(function (quotes) {
-                var track = document.getElementById('indexTickerTrack');
-                if (track) track.innerHTML = buildHTML(quotes);
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            refresh();
-            setInterval(refresh, 60000);
-        });
-    })();
-    </script>
 </body>
 </html>
