@@ -1,7 +1,6 @@
-import { ALPHA_VANTAGE_KEY } from './config.js';
+import { ALPHA_VANTAGE_KEY, FINNHUB_API } from './config.js';
 
-const FINNHUB_TOKEN = 'ctrlh6hr01qhlbactc50ctrlh6hr01qhlbactc5g';
-const AV_URL        = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=TSLA&outputsize=compact&apikey=${ALPHA_VANTAGE_KEY}`;
+const AV_URL = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=TSLA&outputsize=compact&apikey=${ALPHA_VANTAGE_KEY}`;
 const CACHE_KEY     = () => `tsla_candles_${new Date().toISOString().slice(0, 10)}`;
 
 /* ── Helpers ────────────────────────────────────────────────────────────────── */
@@ -71,7 +70,7 @@ async function getCandles() {
 }
 
 async function getLivePrice() {
-    const res  = await fetch(`https://finnhub.io/api/v1/quote?symbol=TSLA&token=${FINNHUB_TOKEN}`);
+    const res  = await fetch(`https://finnhub.io/api/v1/quote?symbol=TSLA&token=${FINNHUB_API}`);
     const data = await res.json();
     return data.c || null;
 }
