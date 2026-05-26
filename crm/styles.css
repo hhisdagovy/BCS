@@ -35,7 +35,7 @@
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     min-height: 420px;
     border-radius: 28px;
-    overflow: hidden;
+    overflow-x: clip;
     border: 1px solid rgba(201, 176, 55, 0.28);
     border-top: 3px solid var(--primary-gold);
     background:
@@ -47,7 +47,7 @@
 .calendar-hero-photo-panel,
 .calendar-hero-content-panel {
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .calendar-hero-photo-panel {
@@ -851,7 +851,7 @@
     display: grid;
     grid-template-columns: 60px minmax(0, 1fr);
     max-height: calc(56px * 11);
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: auto;
     min-width: 790px;
     scrollbar-width: none;
@@ -917,7 +917,7 @@
     background: linear-gradient(180deg, rgba(201, 176, 55, 0.18), rgba(201, 176, 55, 0.1));
     color: var(--light-text);
     text-align: left;
-    overflow: hidden;
+    overflow-x: clip;
     z-index: 2;
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
 }
@@ -1250,11 +1250,11 @@ body.crm-body {
     background-color: transparent;
     background-image: var(--crm-page-background);
     overscroll-behavior-y: auto;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body.crm-body.crm-nav-open {
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 html::before {
@@ -1314,7 +1314,7 @@ button {
     padding: clamp(4rem, 8vh, 5.5rem) 2rem;
     background: radial-gradient(circle at 50% 50%, rgba(201, 176, 55, 0.08), transparent 50%);
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .login-wrapper::before {
@@ -1362,7 +1362,7 @@ button {
     -webkit-backdrop-filter: blur(14px);
     position: relative;
     z-index: 1;
-    overflow: hidden;
+    overflow-x: clip;
     transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     animation: login-card-float 5s ease-in-out infinite alternate;
 }
@@ -1656,7 +1656,7 @@ button {
 
 .auth-hero {
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
     padding: 2.5rem;
 }
 
@@ -1851,7 +1851,7 @@ button {
     grid-template-columns: minmax(0, 1fr);
     position: relative;
     isolation: isolate;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: visible;
 }
 
@@ -1867,7 +1867,7 @@ button {
     align-items: center;
     gap: 1.1rem;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     z-index: 1;
 }
 
@@ -1927,7 +1927,7 @@ button {
     text-align: left;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .crm-sidebar-link.active {
@@ -1979,7 +1979,7 @@ button {
     padding: 1.35rem;
     position: relative;
     isolation: isolate;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: visible;
     z-index: 2;
 }
@@ -2239,7 +2239,7 @@ button {
     transform-origin: top right;
     transition: opacity 0.28s ease, visibility 0s linear 0.28s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 80;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .crm-desktop-nav-panel::before {
@@ -2521,7 +2521,7 @@ button {
     box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    overflow: hidden;
+    overflow-x: clip;
     z-index: 75;
 }
 
@@ -2855,7 +2855,7 @@ button {
 }
 
 .crm-table-card {
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .panel-head,
@@ -2951,7 +2951,7 @@ button {
     border: 1px solid rgba(201, 176, 55, 0.18);
     border-radius: 20px;
     padding: 2rem 2rem 1.75rem;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .crm-admin-hero-glow {
@@ -3838,7 +3838,7 @@ button {
     background: rgba(10, 14, 22, 0.7);
     border: 1px solid rgba(201, 176, 55, 0.12);
     border-radius: 14px;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .lead-history-advanced-shell {
@@ -3865,7 +3865,7 @@ button {
     box-shadow: 0 24px 54px rgba(0, 0, 0, 0.36);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    overflow: hidden;
+    overflow-x: clip;
     z-index: 45;
 }
 
@@ -4293,7 +4293,7 @@ button {
     border-radius: 14px;
     padding: 1rem 1.2rem;
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .ov-stat-tile::before {
@@ -4378,7 +4378,7 @@ button {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     margin-top: 0.5rem;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .ov-progress-fill {
@@ -4402,7 +4402,7 @@ button {
     border-radius: 16px;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .ov-card::before {
@@ -4599,7 +4599,7 @@ button {
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.07);
     background: rgba(255, 255, 255, 0.03);
-    overflow: hidden;
+    overflow-x: clip;
     transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -4963,7 +4963,7 @@ button {
 }
 
 .lead-summary-card {
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .lead-detail-layout {
@@ -5198,7 +5198,7 @@ button {
     position: relative;
     display: grid;
     gap: 1rem;
-    overflow: hidden;
+    overflow-x: clip;
     border-radius: 22px;
     border: 1px solid rgba(201, 176, 55, 0.28);
     border-top: 3px solid var(--primary-gold);
@@ -5303,7 +5303,7 @@ button {
 
 .crm-search-preview-section {
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
     display: grid;
     gap: 0.9rem;
     border-radius: 20px;
@@ -5722,7 +5722,7 @@ button {
 .lead-detail-hero,
 .crm-settings-hero {
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .lead-detail-hero {
@@ -5830,7 +5830,7 @@ button {
 }
 
 .lead-detail-contact-card {
-    overflow: hidden;
+    overflow-x: clip;
     background: linear-gradient(150deg, rgba(201, 176, 55, 0.1) 0%, rgba(10, 14, 22, 0.88) 55%);
     border: 1px solid rgba(201, 176, 55, 0.28);
     border-top: 3px solid var(--primary-gold);
@@ -6135,7 +6135,7 @@ button {
     width: min(980px, 100%);
     max-height: min(84vh, 920px);
     padding: 0;
-    overflow: hidden;
+    overflow-x: clip;
     border-radius: 28px;
     border: 1px solid rgba(201, 176, 55, 0.22);
     border-top: 3px solid var(--primary-gold);
@@ -6346,7 +6346,7 @@ button {
     box-shadow: 0 16px 30px rgba(0, 0, 0, 0.22);
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .crm-settings-nav-card,
@@ -6855,7 +6855,7 @@ button {
     background: rgba(255, 255, 255, 0.03);
     display: grid;
     place-items: center;
-    overflow: hidden;
+    overflow-x: clip;
     color: var(--crm-text-soft);
     text-align: center;
     padding: 0.6rem;
@@ -6896,7 +6896,7 @@ button {
 
 .crm-signature-upload-button {
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .crm-signature-upload-button input {
@@ -6958,7 +6958,7 @@ button {
         linear-gradient(180deg, rgba(11, 16, 26, 0.98) 0%, rgba(17, 24, 38, 0.96) 100%);
     color: #f6f7fb;
     box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28);
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .crm-signature-preview-card a {
@@ -7020,7 +7020,7 @@ button {
     justify-self: center;
     align-self: center;
     border-radius: 999px;
-    overflow: hidden;
+    overflow-x: clip;
     display: grid;
     place-items: center;
     background: linear-gradient(180deg, #1e2b42 0%, #111927 100%);
@@ -7136,7 +7136,7 @@ button {
     align-items: flex-end;
     padding: 0.82rem;
     border-radius: 18px;
-    overflow: hidden;
+    overflow-x: clip;
     border: 1px solid rgba(201, 176, 55, 0.16);
     background:
         linear-gradient(135deg, rgba(18, 28, 45, 0.98) 0%, rgba(25, 38, 58, 0.94) 100%);
@@ -7465,7 +7465,7 @@ button {
 .crm-email-preview-shell {
     border: 1px solid rgba(201, 176, 55, 0.2);
     border-radius: 10px;
-    overflow: hidden;
+    overflow-x: clip;
     background: #fff;
     min-height: 200px;
 }
@@ -7693,7 +7693,7 @@ button {
 
 .crm-email-thread-topline strong,
 .crm-email-thread-subject {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -7705,7 +7705,7 @@ button {
 }
 
 .crm-email-thread-snippet {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -8120,7 +8120,7 @@ button {
     body.crm-body.crm-nav-open {
         height: 100vh;
         height: 100dvh;
-        overflow: hidden;
+        overflow-x: clip;
     }
 
     .crm-sidebar {
@@ -8133,7 +8133,7 @@ button {
         height: 100dvh;
         max-height: 100vh;
         max-height: 100dvh;
-        overflow: hidden;
+        overflow-x: clip;
     }
 
     .crm-shell.sidebar-open .crm-stage::before {
@@ -8206,7 +8206,7 @@ button {
         display: block;
         max-height: 0;
         opacity: 0;
-        overflow: hidden;
+        overflow-x: clip;
         transform: translateY(-10px) scale(0.94);
         transform-origin: top center;
         transition: max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
