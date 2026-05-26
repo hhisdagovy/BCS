@@ -196,13 +196,22 @@
         });
 
         function openModal() {
+            var scrollY = window.scrollY;
             backdrop.classList.add('open');
-            document.body.style.overflow = 'hidden';
+            document.body.style.position = 'fixed';
+            document.body.style.top = '-' + scrollY + 'px';
+            document.body.style.width = '100%';
+            document.body.dataset.gnScrollY = scrollY;
         }
 
         function closeModal() {
+            var savedY = parseInt(document.body.dataset.gnScrollY || '0', 10);
             backdrop.classList.remove('open');
-            document.body.style.overflow = '';
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.width = '';
+            delete document.body.dataset.gnScrollY;
+            window.scrollTo(0, savedY);
         }
     });
 
