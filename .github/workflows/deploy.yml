@@ -39,6 +39,7 @@ jobs:
           POLYGON_API_KEY_2:            ${{ secrets.POLYGON_API_KEY_2 }}
           ALPHA_VANTAGE_KEY:            ${{ secrets.ALPHA_VANTAGE_KEY }}
           BLS_API_KEY:                  ${{ secrets.BLS_API_KEY }}
+          FRED_API_KEY:                 ${{ secrets.FRED_API_KEY }}
           VITE_SUPABASE_URL:            ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           TWELVE_DATA_API:              ${{ secrets.TWELVE_DATA_API }}
@@ -54,6 +55,7 @@ jobs:
           # Alpha Vantage and BLS keys -  central config only (TSLA financials imports from config.js)
           sed -i "s|%%ALPHA_VANTAGE_KEY%%|${ALPHA_VANTAGE_KEY}|g" assets/js/config.js
           sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g"             assets/js/config.js
+          sed -i "s|%%FRED_API_KEY%%|${FRED_API_KEY}|g"           assets/js/config.js
 
           # Supabase CRM config -  browser runtime reads injected values first in production
           sed -i "s|%%VITE_SUPABASE_URL%%|${VITE_SUPABASE_URL}|g" src/lib/supabase-browser.js

@@ -306,7 +306,7 @@
                     <div class="data-card-date"><i class="fas fa-calendar-check"></i><span id="econ-ppi-date">Loading…</span></div>
                 </div>
 
-                <!-- Fed Funds Rate (static  - FOMC changes only 8×/year) -->
+                <!-- Fed Funds Rate (live target range via FRED) -->
                 <div class="data-card" id="econ-card-fed">
                     <div class="data-card-top">
                         <span class="data-card-icon"><i class="fas fa-landmark"></i></span>
@@ -314,15 +314,15 @@
                     </div>
                     <div class="data-card-label">Fed Funds Rate</div>
                     <div class="data-value-row">
-                        <span class="data-value" id="econ-fed-value">4.25–4.50%</span>
+                        <span class="data-value loading" id="econ-fed-value">0.00–0.00%</span>
                     </div>
-                    <div class="data-card-date"><i class="fas fa-calendar-check"></i>Target Range · Dec 2024</div>
+                    <div class="data-card-date"><i class="fas fa-calendar-check"></i><span id="econ-fed-date">Loading…</span></div>
                 </div>
             </div>
 
             <p class="econ-source-note">
                 <i class="fas fa-circle-info"></i>
-                CPI &amp; PPI: U.S. Bureau of Labor Statistics Public API &nbsp;·&nbsp; Fed Rate: Federal Reserve FOMC (set 8×/year)
+                CPI &amp; PPI: U.S. Bureau of Labor Statistics Public API &nbsp;·&nbsp; Fed Rate: Federal Reserve Economic Data (FRED)
             </p>
         </section>
 
