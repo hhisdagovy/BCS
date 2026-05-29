@@ -9,9 +9,15 @@
        window.closeSignalChart()        — close it
 
    The signal object is the same shape produced by backend-signals.js:
-       { stock, price, timestamp, status, signal_title, exit_price, exit_reason,
-         tp1_price, tp2_price, tp3_price, stop_price, stop,
+       { stock, price, timestamp, status, signal_title,
+         tp1_price, tp2_price,            // TP1 / TP2 target prices
+         exit_price, exit_reason, closed_at, // how/where the trade ended
          contract: { type, strike, premium, expiration } }
+
+   TP3 / Stop / time-close are NOT separate price fields — they ARE the close.
+   exit_price + exit_reason describe it: "TP3 Final Target" (a winning close at
+   the final target), "...Stop..." (stopped out), or a time-based force close.
+   The exit line is coloured/labelled from exit_reason accordingly.
    ============================================================================ */
 (function () {
     'use strict';
@@ -78,35 +84,80 @@
         var p = function (n) { return String(n).padStart(2, '0'); };
         return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
     }
-    function ymdMinusMonths(months) {
-        var d = new Date();
-        d.setMonth(d.getMonth() - months);
-        return toDateStr(d.getTime());
-    }
     function todayStr() { return toDateStr(Date.now()); }
 
-    /* Entry date for the marker — derived from the signal timestamp. */
-    function entryDateStr(signal) {
-        if (!signal.timestamp) return null;
-        var raw = String(signal.timestamp);
-        var d = new Date(raw.indexOf('Z') === -1 && raw.indexOf('T') !== -1 ? raw + 'Z' : raw);
-        return isNaN(d) ? null : toDateStr(d.getTime());
+    var DAY_MS = 86400000;
+
+    /* Parse a signal timestamp ('YYYY-MM-DD HH:MM:SS', ISO, etc.) to epoch ms.
+       Bare timestamps with no zone are treated as UTC (matches the backend). */
+    function toMs(v) {
+        if (v == null || v === '') return null;
+        var raw = String(v).trim().replace(' ', 'T');
+        if (raw.indexOf('Z') === -1 && !/[+-]\d\d:?\d\d$/.test(raw)) raw += 'Z';
+        var d = new Date(raw);
+        return isNaN(d) ? null : d.getTime();
     }
 
-    /* ── Polygon daily aggregates ── */
-    async function fetchDaily(ticker) {
-        var from = ymdMinusMonths(8);
+    /* ── Timeframes ──
+       Each maps to a Polygon aggregate granularity + lookback window. Intraday
+       frames use UNIX-second times; daily/weekly use 'YYYY-MM-DD' (the formats
+       Lightweight Charts expects for each). */
+    var TIMEFRAMES = [
+        { key: '15m', label: '15m', mult: 15, span: 'minute', days: 5,    intraday: true },
+        { key: '1H',  label: '1H',  mult: 1,  span: 'hour',   days: 30,   intraday: true },
+        { key: '1D',  label: '1D',  mult: 1,  span: 'day',    days: 240,  intraday: false },
+        { key: '1W',  label: '1W',  mult: 1,  span: 'week',   days: 1095, intraday: false }
+    ];
+    var DEFAULT_TF = '1D';
+    function getTf(key) {
+        for (var i = 0; i < TIMEFRAMES.length; i++) if (TIMEFRAMES[i].key === key) return TIMEFRAMES[i];
+        return getTf(DEFAULT_TF);
+    }
+
+    /* ── Polygon aggregates for a given timeframe ──
+       Returns { candles, times } aligned by index: candles[] feeds the series,
+       times[] holds each bar's epoch-ms (for placing markers by date). */
+    async function fetchAggs(ticker, tf) {
+        var from = toDateStr(Date.now() - tf.days * DAY_MS);
         var to   = todayStr();
         var url  = 'https://api.polygon.io/v2/aggs/ticker/' + encodeURIComponent(ticker) +
-                   '/range/1/day/' + from + '/' + to +
-                   '?adjusted=true&sort=asc&limit=400&apiKey=' + POLYGON_API_KEY;
+                   '/range/' + tf.mult + '/' + tf.span + '/' + from + '/' + to +
+                   '?adjusted=true&sort=asc&limit=50000&apiKey=' + POLYGON_API_KEY;
         var res  = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error('Market data unavailable (' + res.status + ')');
         var data = await res.json();
-        if (!data.results || !data.results.length) throw new Error('No price history for ' + ticker);
-        return data.results.map(function (b) {
-            return { time: toDateStr(b.t), open: b.o, high: b.h, low: b.l, close: b.c };
+        if (!data.results || !data.results.length) throw new Error('No ' + tf.label + ' history for ' + ticker);
+        var candles = [], times = [];
+        data.results.forEach(function (b) {
+            candles.push({
+                time: tf.intraday ? Math.floor(b.t / 1000) : toDateStr(b.t),
+                open: b.o, high: b.h, low: b.l, close: b.c
+            });
+            times.push(b.t);
         });
+        return { candles: candles, times: times };
+    }
+
+    /* Index of the bar nearest a target epoch, or -1 if the target sits well
+       outside the loaded range (so we don't pin a marker to the chart edge). */
+    function nearestBarIndex(times, targetMs) {
+        if (!times.length || targetMs == null) return -1;
+        if (targetMs < times[0] - DAY_MS || targetMs > times[times.length - 1] + DAY_MS) return -1;
+        var best = 0, bestDiff = Infinity;
+        for (var i = 0; i < times.length; i++) {
+            var diff = Math.abs(times[i] - targetMs);
+            if (diff < bestDiff) { bestDiff = diff; best = i; }
+        }
+        return best;
+    }
+
+    /* Classify a close from its exit_reason into colour + label. */
+    function classifyExit(reason) {
+        var r = String(reason || '').toLowerCase();
+        if (r.indexOf('stop') !== -1) return { color: RED, label: 'Stopped' };
+        if (r.indexOf('tp3') !== -1 || r.indexOf('final target') !== -1 ||
+            r.indexOf('target') !== -1 || /\btp\d?\b/.test(r)) return { color: GREEN, label: 'TP3' };
+        return { color: GOLD_SOFT, label: 'Closed' };
     }
 
     /* ── Chart instance state ── */
@@ -118,9 +169,10 @@
         _series = null; _markersApi = null;
     }
 
-    function buildChart(LWC, container, candles, signal) {
+    function buildChart(LWC, container, data, signal) {
         destroyChart();
         container.innerHTML = '';
+        var candles = data.candles, times = data.times;
 
         _chart = LWC.createChart(container, {
             width: container.clientWidth,
@@ -153,7 +205,7 @@
         _series.setData(candles);
 
         drawLevels(LWC, signal);
-        drawEntryMarker(LWC, signal, candles);
+        drawMarkers(LWC, signal, candles, times);
 
         _chart.timeScale().fitContent();
 
@@ -164,62 +216,87 @@
         _ro.observe(container);
     }
 
-    /* Horizontal price lines for entry / targets / stop. */
+    /* Horizontal price lines: Entry, TP1, TP2, and the close (TP3/Stop/Closed,
+       derived from exit_price + exit_reason). tp3_price/stop_price are honoured
+       too if a future signal ever carries them explicitly. */
     function drawLevels(LWC, signal) {
         var dashed = LWC.LineStyle ? LWC.LineStyle.Dashed : 2;
         var levels = [
-            { price: num(signal.price),                                 color: GOLD,  title: 'Entry' },
-            { price: num(signal.tp1_price),                             color: GREEN, title: 'TP1' },
-            { price: num(signal.tp2_price),                             color: GREEN, title: 'TP2' },
-            { price: num(signal.tp3_price),                             color: GREEN, title: 'TP3' },
+            { price: num(signal.price),       color: GOLD,  title: 'Entry' },
+            { price: num(signal.tp1_price),   color: GREEN, title: 'TP1' },
+            { price: num(signal.tp2_price),   color: GREEN, title: 'TP2' },
+            { price: num(signal.tp3_price),   color: GREEN, title: 'TP3' },
             { price: num(signal.stop_price != null ? signal.stop_price : signal.stop), color: RED, title: 'Stop' }
         ];
+
+        /* The close. exit_reason decides whether it was TP3 / a stop / a time-close. */
+        var exitPx = num(signal.exit_price);
+        if (exitPx != null) {
+            var ex = classifyExit(signal.exit_reason);
+            levels.push({ price: exitPx, color: ex.color, title: ex.label, exit: true });
+        }
+
         var legend = [];
         levels.forEach(function (lv) {
             if (lv.price == null) return;
             _series.createPriceLine({
                 price: lv.price,
                 color: lv.color,
-                lineWidth: lv.title === 'Entry' ? 2 : 1,
+                lineWidth: (lv.title === 'Entry' || lv.exit) ? 2 : 1,
                 lineStyle: lv.title === 'Entry' ? 0 : dashed,
                 axisLabelVisible: true,
                 title: lv.title
             });
             legend.push({ color: lv.color, label: lv.title, value: fmtMoney(lv.price) });
         });
-        renderLegend(legend, signal);
+        renderLegend(legend);
     }
 
-    /* Arrow marker on the entry day. */
-    function drawEntryMarker(LWC, signal, candles) {
-        var date = entryDateStr(signal);
-        if (!date || !candles.length) return;
-        /* Snap to the last available bar if the entry date is ahead of the data. */
-        var last = candles[candles.length - 1].time;
-        if (date > last) date = last;
+    /* Arrow on the entry bar, plus a marker on the close bar (when closed). */
+    function drawMarkers(LWC, signal, candles, times) {
+        if (!candles.length) return;
         var isCall = String((signal.contract || {}).type || '').toLowerCase() === 'call';
-        var marker = {
-            time: date,
-            position: isCall ? 'belowBar' : 'aboveBar',
-            color: isCall ? GREEN : RED,
-            shape: isCall ? 'arrowUp' : 'arrowDown',
-            text: 'Entry'
-        };
+        var markers = [];
+
+        var ei = nearestBarIndex(times, toMs(signal.timestamp));
+        if (ei !== -1) {
+            markers.push({
+                _i: ei, time: candles[ei].time,
+                position: isCall ? 'belowBar' : 'aboveBar',
+                color: isCall ? GREEN : RED,
+                shape: isCall ? 'arrowUp' : 'arrowDown',
+                text: 'Entry'
+            });
+        }
+
+        if (num(signal.exit_price) != null) {
+            var xi = nearestBarIndex(times, toMs(signal.closed_at) || toMs(signal.timestamp));
+            if (xi !== -1) {
+                var ex = classifyExit(signal.exit_reason);
+                markers.push({
+                    _i: xi, time: candles[xi].time,
+                    position: isCall ? 'aboveBar' : 'belowBar',
+                    color: ex.color, shape: 'circle', text: ex.label
+                });
+            }
+        }
+
+        /* Lightweight Charts requires markers sorted by time ascending. */
+        markers.sort(function (a, b) { return a._i - b._i; });
+        markers.forEach(function (m) { delete m._i; });
+        if (!markers.length) return;
+
         if (typeof LWC.createSeriesMarkers === 'function') {
-            _markersApi = LWC.createSeriesMarkers(_series, [marker]);
+            _markersApi = LWC.createSeriesMarkers(_series, markers);
         } else if (typeof _series.setMarkers === 'function') {
-            _series.setMarkers([marker]);
+            _series.setMarkers(markers);
         }
     }
 
-    function renderLegend(items, signal) {
+    function renderLegend(items) {
         var box = el('scLegend');
         if (!box) return;
-        var last = items.slice();
-        if (num(signal.exit_price) != null) {
-            last.push({ color: GOLD_SOFT, label: 'Exit', value: fmtMoney(signal.exit_price) });
-        }
-        box.innerHTML = last.map(function (it) {
+        box.innerHTML = items.map(function (it) {
             return '<span class="sc-legend-item">' +
                        '<span class="sc-legend-dot" style="background:' + it.color + ';"></span>' +
                        '<span class="sc-legend-label">' + it.label + '</span>' +
@@ -270,12 +347,23 @@
     function show(id) { var n = el(id); if (n) n.style.display = 'flex'; }
     function hide(id) { var n = el(id); if (n) n.style.display = 'none'; }
 
+    /* Highlight the active timeframe button in the modal header. */
+    function syncTfButtons() {
+        var bar = el('scTfBar');
+        if (!bar) return;
+        bar.querySelectorAll('.sc-tf-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.tf === _currentTf);
+        });
+    }
+
     /* ── Public API ── */
     var _currentSignal = null;
+    var _currentTf = DEFAULT_TF;
 
-    async function render(signal) {
+    async function render(signal, tfKey) {
         var container = el('scChart');
         if (!container) return;
+        var tf = getTf(tfKey || _currentTf);
         hide('scError');
         show('scLoading');
         destroyChart();
@@ -286,13 +374,13 @@
                 throw new Error('Live market data is not configured');
             }
             var LWC = await loadLib();
-            var candles = await fetchDaily(String(signal.stock || '').toUpperCase());
-            /* Bail if the user closed or switched signals while we were loading. */
-            if (_currentSignal !== signal) return;
+            var data = await fetchAggs(String(signal.stock || '').toUpperCase(), tf);
+            /* Bail if the user closed or switched signals/timeframe while loading. */
+            if (_currentSignal !== signal || _currentTf !== tf.key) return;
             hide('scLoading');
-            buildChart(LWC, container, candles, signal);
+            buildChart(LWC, container, data, signal);
         } catch (err) {
-            if (_currentSignal !== signal) return;
+            if (_currentSignal !== signal || _currentTf !== tf.key) return;
             hide('scLoading');
             var msg = el('scErrorMsg');
             if (msg) msg.textContent = (err && err.message) ? err.message : 'Could not load chart';
@@ -309,13 +397,23 @@
         if (!signal || !signal.stock) return;
 
         _currentSignal = signal;
+        _currentTf = DEFAULT_TF;
         fillHeader(signal);
+        syncTfButtons();
 
         var modal = el('signalChartModal');
         if (modal) modal.classList.add('open');
         document.body.style.overflow = 'hidden';
 
-        render(signal);
+        render(signal, _currentTf);
+    };
+
+    /* Timeframe toggle (wired to the header buttons). */
+    window.setSignalChartTimeframe = function (key) {
+        if (!_currentSignal || key === _currentTf) return;
+        _currentTf = getTf(key).key;
+        syncTfButtons();
+        render(_currentSignal, _currentTf);
     };
 
     window.closeSignalChart = function () {
