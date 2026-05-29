@@ -3,7 +3,7 @@ import { BLS_API_KEY, FRED_API_KEY } from './config.js';
 
 const KEY       = BLS_API_KEY;
 const FRED_KEY  = FRED_API_KEY;
-const CACHE_KEY = 'bls_econ_v4'; // v4: adds Fed funds rate (FRED)
+const CACHE_KEY = 'bls_econ_v5'; // v5: adds release calendar (FRED)
 const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 
 // Shown only if the FRED fetch fails (e.g. key not injected in local dev).
@@ -180,7 +180,44 @@ async function fetchAll() {
   const fed = await fetchFedRate();
   if (fed) results.fed = fed;
 
+  // Upcoming release calendar (FRED) — next CPI / PPI / jobs dates
+  const calendar = await fetchCalendar();
+  if (calendar) results.calendar = calendar;
+
   return Object.keys(results).length > 0 ? results : null;
+}
+
+/* ── Upcoming release dates (FRED) ── */
+// FRED release IDs: 10 = CPI, 46 = PPI, 50 = Employment Situation (NFP)
+const RELEASES = [
+  { key: 'cpi',  id: 10, name: 'CPI & Core CPI', icon: 'fa-receipt' },
+  { key: 'ppi',  id: 46, name: 'PPI',            icon: 'fa-industry' },
+  { key: 'jobs', id: 50, name: 'Jobs Report',    icon: 'fa-briefcase' },
+];
+
+async function fetchCalendar() {
+  const today = new Date().toISOString().slice(0, 10);
+  const out   = [];
+
+  try {
+    for (const r of RELEASES) {
+      const url = 'https://api.stlouisfed.org/fred/release/dates'
+        + `?release_id=${r.id}&api_key=${FRED_KEY}&file_type=json`
+        + `&include_release_dates_with_no_data=true&sort_order=asc`
+        + `&realtime_start=${today}&limit=6`;
+
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const dates = ((await res.json()).release_dates || []).map(d => d.date);
+      const next  = dates.find(d => d >= today); // first upcoming date
+      if (next) out.push({ name: r.name, icon: r.icon, date: next });
+    }
+  } catch {
+    return null;
+  }
+
+  out.sort((a, b) => a.date.localeCompare(b.date));
+  return out.length ? out : null;
 }
 
 /* ── Fed funds target range (FRED) ── */
@@ -274,6 +311,9 @@ function renderAll(data, fromCache) {
   // Overall macro-bias rollup banner (only if we have at least one reading)
   if (signals.length) renderBias(rollup(signals));
 
+  // Upcoming release calendar
+  renderCalendar(data.calendar);
+
   // Timestamp
   const stamp = document.getElementById('econ-last-updated');
   if (stamp) {
@@ -321,6 +361,49 @@ function renderBias(b) {
     `<span class="econ-bias-note">${b.note}</span>`;
 }
 
+// Upcoming-release calendar with live countdowns
+function renderCalendar(items) {
+  const wrap = document.getElementById('econ-calendar');
+  if (!wrap) return;
+  if (!items || !items.length) {
+    wrap.innerHTML = '<p class="econ-cal-empty">Upcoming release dates are unavailable right now.</p>';
+    return;
+  }
+  wrap.innerHTML = items.map(it => {
+    const days = daysUntil(it.date);
+    const soon = days <= 2 ? ' soon' : '';
+    return `<div class="econ-cal-card">
+        <span class="econ-cal-icon"><i class="fas ${it.icon}"></i></span>
+        <div class="econ-cal-body">
+          <span class="econ-cal-name">${it.name}</span>
+          <span class="econ-cal-date">${formatFullDate(it.date)}</span>
+        </div>
+        <span class="econ-cal-countdown${soon}">${countdownLabel(days)}</span>
+      </div>`;
+  }).join('');
+}
+
+// Whole-day difference between an ISO date and today
+function daysUntil(iso) {
+  const target = new Date(iso + 'T00:00:00');
+  const now    = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.round((target - now) / 86400000);
+}
+
+function countdownLabel(days) {
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `in ${days} days`;
+}
+
+// "2026-06-10" → "Wed, Jun 10"
+function formatFullDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
 // "2026-05-07" → "May 2026"
 function formatMonthYear(iso) {
   const d = new Date(iso + 'T00:00:00');
@@ -344,6 +427,7 @@ function renderError() {
     banner.innerHTML = '<span class="econ-bias-pill">Backdrop unavailable</span>' +
       '<span class="econ-bias-note">Live macro data could not be loaded right now.</span>';
   }
+  renderCalendar(null);
   const stamp = document.getElementById('econ-last-updated');
   if (stamp) stamp.textContent = 'Data unavailable -  check BLS API';
 }

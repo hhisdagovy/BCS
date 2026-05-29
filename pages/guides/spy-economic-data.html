@@ -253,6 +253,85 @@
         .interp-bullish .interp-label { color: #4ade80; }
         .interp-neutral .interp-label { color: rgba(255,255,255,0.6); }
 
+        /* ── Upcoming-release calendar ── */
+        .econ-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .econ-cal-card {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: rgba(15, 19, 32, 0.7);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 1rem 1.15rem;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .econ-cal-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(201,176,55,0.4);
+        }
+
+        .econ-cal-icon {
+            width: 38px; height: 38px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(201,176,55,0.12);
+            color: var(--primary-gold);
+            font-size: 0.95rem;
+        }
+
+        .econ-cal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .econ-cal-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--light-text);
+        }
+
+        .econ-cal-date {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .econ-cal-countdown {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .econ-cal-countdown.soon {
+            color: #f97316;
+            border-color: rgba(249,115,22,0.4);
+            background: rgba(249,115,22,0.08);
+        }
+
+        .econ-cal-empty {
+            color: var(--gray-text);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
         .resources-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -314,6 +393,15 @@
         <a href="../signals/spy-signal" class="back-button">
             <i class="fas fa-arrow-left"></i> Back to SPY Signals
         </a>
+
+        <!-- Upcoming Releases (live countdowns via FRED) -->
+        <section class="content-section">
+            <h2><i class="fas fa-calendar-day"></i> Upcoming Releases</h2>
+            <p>Know what is coming and when. Live countdowns to the next market-moving prints:</p>
+            <div class="econ-cal-grid" id="econ-calendar">
+                <p class="econ-cal-empty">Loading release schedule…</p>
+            </div>
+        </section>
 
         <!-- Latest Economic Data -->
         <section class="content-section">
