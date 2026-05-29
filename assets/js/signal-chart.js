@@ -86,6 +86,15 @@
     }
     function todayStr() { return toDateStr(Date.now()); }
 
+    /* Calendar date in US Eastern (for "is this bar from today?" freshness). */
+    function etDateStr(ms) {
+        try {
+            var d = new Date(new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+            var p = function (n) { return String(n).padStart(2, '0'); };
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        } catch (_) { return toDateStr(ms); }
+    }
+
     var DAY_MS = 86400000;
 
     /* Parse a signal timestamp ('YYYY-MM-DD HH:MM:SS', ISO, etc.) to epoch ms.
@@ -103,12 +112,9 @@
        frames use UNIX-second times; daily/weekly use 'YYYY-MM-DD' (the formats
        Lightweight Charts expects for each). */
     var TIMEFRAMES = [
-        { key: '15m', label: '15m', mult: 15, span: 'minute', days: 5,    intraday: true },
-        { key: '1H',  label: '1H',  mult: 1,  span: 'hour',   days: 30,   intraday: true },
-        { key: '1D',  label: '1D',  mult: 1,  span: 'day',    days: 240,  intraday: false },
-        { key: '1W',  label: '1W',  mult: 1,  span: 'week',   days: 1095, intraday: false }
+        { key: '15m', label: '15m', mult: 15, span: 'minute', days: 8, intraday: true }
     ];
-    var DEFAULT_TF = '1D';
+    var DEFAULT_TF = '15m';
     function getTf(key) {
         for (var i = 0; i < TIMEFRAMES.length; i++) if (TIMEFRAMES[i].key === key) return TIMEFRAMES[i];
         return getTf(DEFAULT_TF);
@@ -210,27 +216,39 @@
     function startPolling(ticker, tf, signal, lastT) {
         stopPolling();
         _pollCtx = { ticker: ticker, tf: tf, signal: signal, lastT: lastT || 0 };
-        setLive(isMarketOpen() ? 'live' : 'closed');
+        updateIndicators();
         _pollTimer = setInterval(pollTick, POLL_MS);
     }
 
     async function pollTick() {
         var ctx = _pollCtx;
         if (!ctx || !_chart || !_series) return;
-        if (!isMarketOpen()) { setLive('closed'); return; }
-        setLive('live');
+        if (!isMarketOpen()) { updateIndicators(); return; }
         try {
             var tail = await fetchTail(ctx.ticker, ctx.tf);
             /* Bail if signal/timeframe changed or modal closed while fetching. */
             if (!tail || _pollCtx !== ctx || _currentSignal !== ctx.signal) return;
-            if (tail.t < ctx.lastT) return;             // never feed older data to update()
-            ctx.lastT = tail.t;
-            _series.update(tail.bar);
-            updateLastPrice(ctx.signal, tail.bar.close);
+            if (tail.t >= ctx.lastT) {                  // never feed older data to update()
+                ctx.lastT = tail.t;
+                _series.update(tail.bar);
+                updateLastPrice(ctx.signal, tail.bar.close);
+            }
+            updateIndicators();
         } catch (_) { /* transient network/rate errors are ignored until next tick */ }
     }
 
-    /* Header live indicator: 'live' | 'closed' | 'off'. */
+    /* Recompute the header indicator + "data through" note from market state
+       and how fresh the latest loaded bar is. When the data plan starts
+       delivering same-day bars, this flips itself to "Live" automatically. */
+    function updateIndicators() {
+        var ctx = _pollCtx;
+        if (!ctx) { setLive('off'); setDataNote(null); return; }
+        var stale = ctx.lastT && etDateStr(ctx.lastT) < etDateStr(Date.now());
+        setLive(!isMarketOpen() ? 'closed' : (stale ? 'delayed' : 'live'));
+        setDataNote(stale ? ctx.lastT : null);
+    }
+
+    /* Header indicator: 'live' | 'delayed' | 'closed' | 'off'. */
     function setLive(state) {
         var n = el('scLive');
         if (!n) return;
@@ -238,7 +256,20 @@
         n.style.display = 'inline-flex';
         n.className = 'sc-live ' + state;
         var label = n.querySelector('.sc-live-label');
-        if (label) label.textContent = state === 'live' ? 'Live' : 'Market closed';
+        if (label) label.textContent =
+            state === 'live'    ? 'Live' :
+            state === 'delayed' ? 'Delayed' : 'Market closed';
+    }
+
+    /* "Data through {date}" caption — shown only when the latest bar is stale,
+       which is what makes a same-day entry/exit line sit above the candles. */
+    function setDataNote(lastT) {
+        var n = el('scDataNote');
+        if (!n) return;
+        if (!lastT) { n.style.display = 'none'; n.textContent = ''; return; }
+        var label = new Date(lastT).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        n.textContent = 'Data through ' + label;
+        n.style.display = 'inline';
     }
 
     /* Reflect the latest traded price (and move vs entry) in the header. */
@@ -439,15 +470,6 @@
     function show(id) { var n = el(id); if (n) n.style.display = 'flex'; }
     function hide(id) { var n = el(id); if (n) n.style.display = 'none'; }
 
-    /* Highlight the active timeframe button in the modal header. */
-    function syncTfButtons() {
-        var bar = el('scTfBar');
-        if (!bar) return;
-        bar.querySelectorAll('.sc-tf-btn').forEach(function (b) {
-            b.classList.toggle('active', b.dataset.tf === _currentTf);
-        });
-    }
-
     /* ── Public API ── */
     var _currentSignal = null;
     var _currentTf = DEFAULT_TF;
@@ -459,6 +481,7 @@
         hide('scError');
         show('scLoading');
         setLive('off');
+        setDataNote(null);
         destroyChart();
         container.innerHTML = '';
 
@@ -492,21 +515,12 @@
         _currentSignal = signal;
         _currentTf = DEFAULT_TF;
         fillHeader(signal);
-        syncTfButtons();
 
         var modal = el('signalChartModal');
         if (modal) modal.classList.add('open');
         document.body.style.overflow = 'hidden';
 
         render(signal, _currentTf);
-    };
-
-    /* Timeframe toggle (wired to the header buttons). */
-    window.setSignalChartTimeframe = function (key) {
-        if (!_currentSignal || key === _currentTf) return;
-        _currentTf = getTf(key).key;
-        syncTfButtons();
-        render(_currentSignal, _currentTf);
     };
 
     window.closeSignalChart = function () {
