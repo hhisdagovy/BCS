@@ -12,6 +12,15 @@
         AMZN: { bg: 'rgba(255,153,0,0.12)',    color: '#ff9900', top: 'linear-gradient(90deg,#ff9900,#fbbf24)' },
     };
 
+    const STOCK_SEARCH_ALIASES = {
+        SPY:  ['S&P 500 ETF Trust', 'S&P 500 ETF'],
+        TSLA: ['Tesla, Inc.', 'Tesla Inc.'],
+        META: ['Meta Platforms'],
+        AAPL: ['Apple Inc.'],
+        NVDA: ['NVIDIA Corporation', 'NVIDIA Corp.'],
+        AMZN: ['Amazon.com, Inc.', 'Amazon.com'],
+    };
+
     /* ── Module-level state ── */
     var _tickerFilter    = null;   // hard lock for single-channel users (null = bundle/all)
     var _limit           = 9;
@@ -19,6 +28,8 @@
     var _allSignals      = [];     // cached last fetch result
     var _activeTicker    = 'ALL';  // user-selected filter pill
     var _activeDirection = 'ALL';  // 'ALL' | 'CALL' | 'PUT'
+    var _activeStatus    = 'ALL';  // 'ALL' | 'OPEN' | 'TP_HIT' | 'CLOSED'
+    var _tickerSearch    = '';
     var _supabaseClient  = null;   // set via BCSSignals.init({ supabase })
     /** @type {Record<string, boolean>|null|undefined} null/undefined = all channels on */
     var _channelEnabled  = null;
@@ -29,18 +40,34 @@
     var _autoplayTimer        = null;   // auto-rotate interval
     var _carouselClickWired   = false;  // ensure click handler is attached only once
 
-    /* ── View mode: 'carousel' | 'grid' ── */
-    var _viewMode = (function () {
-        try { return localStorage.getItem('bcs_signal_view') || 'carousel'; } catch (_) { return 'carousel'; }
-    }());
+    /* ── View mode: Stage 4 command center (legacy carousel/grid helpers retained below) ── */
+    var _viewMode = 'command';
 
     /* ── Refresh label state ── */
     var _lastFetchTs       = null;
     var _refreshLabelTimer = null;
 
     /* ── Helpers ── */
+    function parseSignalDate(ts) {
+        if (!ts) return null;
+        if (ts && typeof ts.toDate === 'function') return ts.toDate();
+        if (ts instanceof Date) return isNaN(ts) ? null : ts;
+
+        var raw = String(ts).trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)) {
+            raw = raw.replace(' ', 'T') + 'Z';
+        } else if (/^\d{4}-\d{2}-\d{2}T/.test(raw) && !/[zZ]|[+-]\d\d:?\d\d$/.test(raw)) {
+            raw += 'Z';
+        }
+
+        var d = new Date(raw);
+        return isNaN(d) ? null : d;
+    }
+
     function timeAgo(ts) {
-        const diff = Math.floor((Date.now() - new Date(ts + 'Z').getTime()) / 1000);
+        const d = parseSignalDate(ts);
+        if (!d) return '';
+        const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
         if (diff < 60)    return diff + 's ago';
         if (diff < 3600)  return Math.floor(diff / 60) + 'm ago';
         if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
@@ -57,7 +84,7 @@
 
     /* Returns { label, cls } where cls is '' | 'soon' | 'urgent' | 'expired' */
     function formatExpWithUrgency(exp) {
-        if (!exp) return { label: '-', cls: '' };
+        if (!exp) return { label: '', cls: '' };
         try {
             var d = new Date(exp + 'T12:00:00');
             var now = new Date();
@@ -65,11 +92,274 @@
             var expMidnight   = new Date(d.getFullYear(), d.getMonth(), d.getDate());
             var diffDays = Math.round((expMidnight - todayMidnight) / 86400000);
             var datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            if (diffDays < 0)   return { label: 'Exp ' + datePart + ' · EXPIRED', cls: 'expired' };
-            if (diffDays === 0) return { label: 'Exp TODAY', cls: 'urgent' };
-            if (diffDays <= 3)  return { label: 'Exp ' + datePart + ' · ' + diffDays + 'd left', cls: 'soon' };
-            return { label: 'Exp ' + datePart, cls: '' };
+            if (diffDays < 0)   return { label: datePart, cls: 'expired' };
+            if (diffDays === 0) return { label: datePart, cls: 'urgent' };
+            if (diffDays <= 3)  return { label: datePart, cls: 'soon' };
+            return { label: datePart, cls: '' };
         } catch (_) { return { label: exp, cls: '' }; }
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function fmtMoney(v) {
+        if (v == null || v === '') return '';
+        var n = parseFloat(v);
+        return isNaN(n) ? '' : '$' + n.toFixed(2);
+    }
+
+    function fmtNum(v, decimals) {
+        if (v == null || v === '') return '';
+        var n = parseFloat(v);
+        return isNaN(n) ? '' : n.toFixed(decimals == null ? 2 : decimals);
+    }
+
+    function fmtInt(v) {
+        if (v == null || v === '') return '';
+        var n = parseInt(v, 10);
+        return isNaN(n) ? '' : n.toLocaleString();
+    }
+
+    function formatSignalDateTime(ts) {
+        var d = parseSignalDate(ts);
+        if (!d) return '';
+        return d.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'America/New_York'
+        }) + ' ' + d.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'America/New_York'
+        });
+    }
+
+    function formatSignalDateParts(ts) {
+        var d = parseSignalDate(ts);
+        if (!d) return null;
+        return {
+            date: d.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                timeZone: 'America/New_York'
+            }),
+            time: d.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: 'America/New_York'
+            })
+        };
+    }
+
+    function hasOwn(obj, key) {
+        return Object.prototype.hasOwnProperty.call(obj || {}, key);
+    }
+
+    function compactSearchText(value) {
+        return stockUpper(value).replace(/[^A-Z0-9]/g, '');
+    }
+
+    function signalSearchTerms(s) {
+        var ticker = stockUpper(s && s.stock);
+        var terms = [ticker];
+        ['company', 'company_name', 'stock_name', 'name', 'ticker_name', 'symbol_name'].forEach(function (key) {
+            if (s && s[key]) terms.push(s[key]);
+        });
+        (STOCK_SEARCH_ALIASES[ticker] || []).forEach(function (alias) {
+            terms.push(alias);
+        });
+        return terms;
+    }
+
+    function signalMatchesSearch(s, query) {
+        var needle = stockUpper(query);
+        var compactNeedle = compactSearchText(query);
+        if (!needle) return true;
+
+        return signalSearchTerms(s).some(function (term) {
+            var haystack = stockUpper(term);
+            if (haystack.indexOf(needle) !== -1) return true;
+            return compactNeedle && compactSearchText(term).indexOf(compactNeedle) !== -1;
+        });
+    }
+
+    function formatDuration(exp) {
+        if (!exp) return '';
+        try {
+            var d = new Date(exp + 'T12:00:00');
+            if (isNaN(d)) return '';
+            var now = new Date();
+            var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var expiry = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            var diffDays = Math.round((expiry - today) / 86400000);
+            if (diffDays < 0) return 'Expired';
+            if (diffDays === 0) return '0D Left';
+            return diffDays + 'D Left';
+        } catch (_) {
+            return '';
+        }
+    }
+
+    function buildChartHref(stock) {
+        var ticker = stockUpper(stock).toLowerCase();
+        return ticker ? 'pages/signals/' + ticker + '-signal.html' : 'signal-history';
+    }
+
+    function getStatusMeta(s) {
+        var raw = String(s.status || 'Open').trim();
+        var lower = raw.toLowerCase();
+        var reason = String(s.exit_reason || '').trim();
+        var stopped = (lower === 'closed' || lower === 'stopped') && /stop|failed/i.test(reason);
+
+        if (stopped) return { label: 'Stopped', dataStatus: 'stopped', cls: 'stopped' };
+        if (lower.indexOf('tp2') !== -1) return { label: 'TP2 Hit', dataStatus: 'tp2', cls: 'tp2' };
+        if (lower.indexOf('tp1') !== -1) return { label: 'TP1 Hit', dataStatus: 'tp1', cls: 'tp1' };
+        if (lower === 'closed') return { label: 'Closed', dataStatus: 'closed', cls: 'closed' };
+        if (lower === 'open' || !raw) return { label: 'Open', dataStatus: 'open', cls: 'open' };
+        return { label: raw, dataStatus: 'open', cls: 'open' };
+    }
+
+    function signalHasTpHit(s) {
+        var statusLower = String(s.status || '').toLowerCase();
+        var reasonLower = String(s.exit_reason || '').toLowerCase();
+        return !!s.tp1_at || !!s.tp2_at ||
+            statusLower.indexOf('tp1') !== -1 ||
+            statusLower.indexOf('tp2') !== -1 ||
+            reasonLower.indexOf('tp1') !== -1 ||
+            reasonLower.indexOf('tp2') !== -1 ||
+            reasonLower.indexOf('tp3') !== -1;
+    }
+
+    function signalMatchesStatus(s, status) {
+        var normalized = String(status || 'ALL').toUpperCase();
+        var statusLower = String(s.status || 'Open').toLowerCase();
+        if (normalized === 'ALL') return true;
+        if (normalized === 'OPEN') return statusLower === 'open' || statusLower === '';
+        if (normalized === 'TP_HIT') return signalHasTpHit(s);
+        if (normalized === 'CLOSED') return statusLower === 'closed' || statusLower === 'stopped';
+        return true;
+    }
+
+    function buildDetailCell(label, value, extraClass) {
+        if (value == null || value === '' || value === '-') return '';
+        return '<div class="sig-contract-cell ' + (extraClass || '') + '">' +
+            '<span>' + escapeHtml(label) + '</span>' +
+            '<strong>' + escapeHtml(value) + '</strong>' +
+        '</div>';
+    }
+
+    function buildSignalMetricCell(label, value) {
+        if (value == null || value === '' || value === '-') return '';
+        return '<div class="sig-metric-cell">' +
+            '<span>' + escapeHtml(label) + '</span>' +
+            '<strong>' + escapeHtml(value) + '</strong>' +
+        '</div>';
+    }
+
+    function buildSignalMetricGrid(s, contract) {
+        var rows = [
+            buildSignalMetricCell('VWAP', fmtMoney(s.vwap)),
+            buildSignalMetricCell('MFI', fmtNum(s.mfi, 1)),
+            buildSignalMetricCell('Volume', fmtInt(contract.volume != null ? contract.volume : s.volume))
+        ].filter(Boolean);
+
+        if (!rows.length) return '';
+        return '<div class="sig-metric-grid" aria-label="Signal Metrics">' + rows.join('') + '</div>';
+    }
+
+    function buildProgressRow(s, statusMeta) {
+        var statusLower = String(s.status || '').toLowerCase();
+        var reason = String(s.exit_reason || '').toLowerCase();
+        var tp1Done = !!s.tp1_at || statusLower.indexOf('tp1') !== -1 || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp1') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1;
+        var tp2Done = !!s.tp2_at || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1;
+        var tp3Done = reason.indexOf('tp3') !== -1 || !!s.tp3_at;
+        var stopDone = statusMeta.dataStatus === 'stopped';
+        var terminalDone = !!s.closed_at || s.exit_price != null || statusMeta.dataStatus === 'closed' || statusMeta.dataStatus === 'stopped' || !!s.exit_reason;
+
+        var steps = [{
+            label: 'Entry',
+            value: fmtMoney(s.price),
+            valueLabel: 'Entry',
+            dateParts: formatSignalDateParts(s.timestamp),
+            cls: 'done entry',
+            done: true
+        }];
+
+        if (hasOwn(s, 'tp1_at') || hasOwn(s, 'tp1_price') || tp1Done) {
+            steps.push({
+                label: 'TP1',
+                value: fmtMoney(s.tp1_price),
+                valueLabel: 'Price',
+                dateParts: tp1Done ? formatSignalDateParts(s.tp1_at) : null,
+                cls: tp1Done ? 'done tp1' : 'pending tp1',
+                done: tp1Done
+            });
+        }
+
+        if (hasOwn(s, 'tp2_at') || hasOwn(s, 'tp2_price') || tp2Done) {
+            steps.push({
+                label: 'TP2',
+                value: fmtMoney(s.tp2_price),
+                valueLabel: 'Price',
+                dateParts: tp2Done ? formatSignalDateParts(s.tp2_at) : null,
+                cls: tp2Done ? 'done tp2' : 'pending tp2',
+                done: tp2Done
+            });
+        }
+
+        if (hasOwn(s, 'tp3_at') || hasOwn(s, 'tp3_price') || tp3Done) {
+            steps.push({
+                label: 'TP3',
+                value: fmtMoney(s.tp3_price != null ? s.tp3_price : (tp3Done ? s.exit_price : null)),
+                valueLabel: 'Price',
+                dateParts: tp3Done ? formatSignalDateParts(s.tp3_at || s.closed_at) : null,
+                cls: tp3Done ? 'done tp3' : 'pending tp3',
+                done: tp3Done
+            });
+        }
+
+        if (hasOwn(s, 'stop_price') || hasOwn(s, 'stop') || stopDone || terminalDone) {
+            var terminalLabel = statusMeta.dataStatus === 'stopped' ? 'Stop' : 'Closed';
+            steps.push({
+                label: terminalDone ? terminalLabel : 'Stop',
+                value: fmtMoney(terminalDone ? s.exit_price : (s.stop_price != null ? s.stop_price : s.stop)),
+                valueLabel: terminalDone ? 'Exit' : 'Stop',
+                dateParts: terminalDone ? formatSignalDateParts(s.closed_at) : null,
+                cls: terminalDone ? 'done ' + (statusMeta.dataStatus === 'stopped' ? 'stop' : 'closed') : 'pending stop',
+                done: terminalDone
+            });
+        }
+
+        var latestDoneIndex = -1;
+        steps.forEach(function (step, index) {
+            if (step.done) latestDoneIndex = index;
+        });
+        if (latestDoneIndex >= 0) {
+            steps[latestDoneIndex].cls += ' current';
+        }
+
+        return '<div class="sig-progress-row" style="--sig-step-count:' + steps.length + ';">' +
+            '<div class="sig-progress-label">Progress</div>' +
+            '<div class="sig-progress-track">' +
+                steps.map(function (step) {
+                    return '<div class="sig-progress-step ' + step.cls + '">' +
+                        '<span class="sig-progress-dot"></span>' +
+                        '<span class="sig-progress-step-label">' + escapeHtml(step.label) + '</span>' +
+                        (step.value ? '<span class="sig-progress-step-value">' + escapeHtml(step.valueLabel || 'Price') + ': ' + escapeHtml(step.value) + '</span>' : '') +
+                        (step.dateParts ? '<span class="sig-progress-step-date">' + escapeHtml(step.dateParts.date) + '</span>' : '') +
+                        (step.dateParts ? '<span class="sig-progress-step-time">' + escapeHtml(step.dateParts.time) + '</span>' : '') +
+                    '</div>';
+                }).join('') +
+            '</div>' +
+        '</div>';
     }
 
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
@@ -106,62 +396,77 @@
 
     /* ── Card builder ── */
     function buildCard(s) {
+        var contract = s.contract || {};
         const style    = STOCK_STYLES[s.stock] || { bg: 'rgba(201,176,55,0.1)', color: '#c9b037', top: 'linear-gradient(90deg,#c9b037,#e2cfb5)' };
-        const isCall   = (s.contract.type || '').toLowerCase() === 'call';
+        const typeLower = String(contract.type || '').toLowerCase();
+        const isCall   = typeLower === 'call';
+        const isPut    = typeLower === 'put';
         const dirClass = isCall ? 'call' : 'put';
         const dirIcon  = isCall ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
         const dirLabel = isCall ? 'CALL' : 'PUT';
-        const strike   = s.contract.strike  != null ? '$' + parseFloat(s.contract.strike).toFixed(2)  : '-';
-        const premium  = s.contract.premium != null ? '$' + parseFloat(s.contract.premium).toFixed(2) : '-';
-        const price    = s.price  != null ? '$' + parseFloat(s.price).toFixed(2)  : '-';
-        const expInfo  = formatExpWithUrgency(s.contract.expiration);
+        const directionLabel = (isCall || isPut)
+            ? '<span class="sig-contract-type ' + dirClass + '"><i class="fas ' + dirIcon + '"></i> ' + dirLabel + '</span>'
+            : '';
+        const strike   = fmtMoney(contract.strike);
+        const premium  = fmtMoney(contract.premium);
+        const price    = fmtMoney(s.price) || '-';
+        const expInfo  = formatExpWithUrgency(contract.expiration);
+        const duration = formatDuration(contract.expiration);
+        const statusMeta = getStatusMeta(s);
+        const signalTime = timeAgo(s.timestamp);
 
         const signalTypeLabel = s.signal_title
-            ? '<span class="sig-signal-type">' + s.signal_title + '</span>'
+            ? '<span class="sig-signal-type">' + escapeHtml(s.signal_title) + '</span>'
             : '';
 
-        const status = s.status || 'Open';
-        const statusLower = status.toLowerCase();
-        const dataStatus = statusLower === 'tp1' ? 'tp1'
-                         : statusLower === 'tp2' ? 'tp2'
-                         : statusLower === 'closed' ? 'closed'
-                         : 'open';
+        var contractDetails = [
+            buildDetailCell('Strike', strike),
+            buildDetailCell('Premium', premium),
+            buildDetailCell('Expiry', expInfo.label, expInfo.cls ? 'sig-exp-' + expInfo.cls : ''),
+            buildDetailCell('Duration', duration)
+        ].join('');
 
-        var tpChip = '';
-        if (status === 'TP1') {
-            tpChip = '<span class="sig-tp-badge tp1-badge">TP1 HIT</span>';
-        } else if (status === 'TP2') {
-            tpChip = '<span class="sig-tp-badge tp2-badge">TP2 HIT</span>';
-        } else if (status === 'Closed') {
-            tpChip = '<span class="sig-tp-badge closed">CLOSED</span>';
-        }
+        var journalSignal = escapeHtml(JSON.stringify(s));
 
-        var expChipCls = 'sig-contract-chip sig-exp-chip' + (expInfo.cls ? ' sig-exp-' + expInfo.cls : '');
-
-        return '<div class="sig-card" data-signal-id="' + (s.id != null ? String(s.id) : '') + '" data-status="' + dataStatus + '" style="--sig-top:' + style.top + ';">' +
+        return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
-                    '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + s.stock + '</span>' +
-                    '<span class="sig-contract-type ' + dirClass + '"><i class="fas ' + dirIcon + '"></i> ' + dirLabel + '</span>' +
+                    '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
+                    directionLabel +
                     signalTypeLabel +
                 '</div>' +
                 '<div class="sig-card-right">' +
-                    '<span class="sig-time">' + timeAgo(s.timestamp) + '</span>' +
-                    tpChip +
+                    '<span class="sig-status-badge ' + statusMeta.cls + '">' + escapeHtml(statusMeta.label) + '</span>' +
+                    (signalTime ? '<span class="sig-time">' + escapeHtml(signalTime) + '</span>' : '') +
                 '</div>' +
             '</div>' +
 
-            '<span class="sig-entry-label">Entry Price</span>' +
-            '<div class="sig-entry-price">' + price + '</div>' +
+            '<div class="sig-featured-body">' +
+                '<div class="sig-entry-block">' +
+                    '<span class="sig-entry-label">Entry Price</span>' +
+                    '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
+                '</div>' +
 
-            '<div class="sig-contract-footer">' +
-                '<span class="sig-contract-chip">' + strike + ' strike</span>' +
-                '<span class="sig-contract-chip">' + premium + ' prem</span>' +
-                '<span class="' + expChipCls + '">' + expInfo.label + '</span>' +
+                '<div class="sig-featured-details">' +
+                    (contractDetails ? '<div class="sig-contract-grid">' + contractDetails + '</div>' : '') +
+                    buildSignalMetricGrid(s, contract) +
+                '</div>' +
             '</div>' +
 
-            '<div class="sig-card-hint"><i class="fas fa-chevron-down"></i> Tap for details</div>' +
+            buildProgressRow(s, statusMeta) +
+
+            '<div class="sig-card-actions">' +
+                '<a class="sig-action-btn primary" href="' + escapeHtml(buildChartHref(s.stock)) + '" onclick="event.stopPropagation();">' +
+                    '<i class="fas fa-chart-line"></i><span>View Chart</span>' +
+                '</a>' +
+                '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();">' +
+                    '<i class="fas fa-clock-rotate-left"></i><span>View History</span>' +
+                '</a>' +
+                '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);">' +
+                    '<i class="fas fa-book-open"></i><span>Open Journal</span>' +
+                '</button>' +
+            '</div>' +
 
         '</div>';
     }
@@ -200,7 +505,41 @@
 
         /* Sync track height to active card */
         var active = container.querySelector('.sig-card.active');
-        if (active) container.style.height = active.offsetHeight + 'px';
+        if (active && _viewMode !== 'command') container.style.height = active.offsetHeight + 'px';
+
+        var activityList = document.getElementById('sig-activity-list');
+        if (activityList) {
+            activityList.querySelectorAll('.sig-activity-row').forEach(function (row) {
+                row.classList.toggle('active', parseInt(row.dataset.idx, 10) === index);
+            });
+        }
+
+        _syncCommandFeaturedHeight();
+    }
+
+    function _syncCommandFeaturedHeight() {
+        if (_viewMode !== 'command') return;
+        var container = document.getElementById('latest-signals-list');
+        if (!container) return;
+
+        var active = container.querySelector('.sig-card.active');
+        if (!active) {
+            container.style.height = '';
+            return;
+        }
+
+        active.style.minHeight = '';
+        container.style.height = '';
+
+        requestAnimationFrame(function () {
+            var activityPanel = document.querySelector('.sig-activity-panel');
+            var naturalHeight = active.scrollHeight || active.offsetHeight || 0;
+            var activityHeight = activityPanel ? activityPanel.offsetHeight : 0;
+            var targetHeight = Math.max(naturalHeight, activityHeight);
+            if (!targetHeight) return;
+            container.style.height = targetHeight + 'px';
+            active.style.minHeight = targetHeight + 'px';
+        });
     }
 
     /* ── Autoplay ── */
@@ -283,8 +622,8 @@
         document.querySelectorAll('.sig-card.detail-open').forEach(function (c) {
             c.classList.remove('detail-open');
         });
-        /* Resume autoplay when panel closes */
-        _startAutoplay();
+        /* Resume autoplay only for the retained legacy carousel path. */
+        if (_viewMode === 'carousel') _startAutoplay();
     }
 
     function _toggleDetailPanel(card) {
@@ -327,6 +666,14 @@
             if (!card) return;
             var total = _carouselSignals.length;
             if (!total) return;
+            var detailsBtn = e.target.closest('[data-sig-action="details"]');
+            if (detailsBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (card.classList.contains('active')) _toggleDetailPanel(card);
+                return;
+            }
+            if (_viewMode === 'command') return;
             if (card.classList.contains('next')) {
                 _updateCarousel((_carouselIndex + 1) % total);
                 return;
@@ -352,12 +699,91 @@
         }
     }
 
+    function buildActivityRow(s, index) {
+        var contract = s.contract || {};
+        var typeLower = String(contract.type || '').toLowerCase();
+        var isCall = typeLower === 'call';
+        var isPut = typeLower === 'put';
+        var style = STOCK_STYLES[s.stock] || { bg: 'rgba(201,176,55,0.1)', color: '#c9b037' };
+        var statusMeta = getStatusMeta(s);
+        var signalTime = timeAgo(s.timestamp);
+        var directionHtml = (isCall || isPut)
+            ? '<span class="sig-activity-dir ' + (isCall ? 'call' : 'put') + '">' +
+                '<i class="fas ' + (isCall ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down') + '"></i>' +
+                (isCall ? 'CALL' : 'PUT') +
+              '</span>'
+            : '';
+
+        return '<button type="button" class="sig-activity-row" data-idx="' + index + '">' +
+            '<span class="sig-activity-ticker" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
+            '<span class="sig-activity-main">' +
+                '<span class="sig-activity-top">' +
+                    directionHtml +
+                    (s.signal_title ? '<span class="sig-activity-type">' + escapeHtml(s.signal_title) + '</span>' : '') +
+                '</span>' +
+            '</span>' +
+            '<span class="sig-activity-side">' +
+                '<span class="sig-status-badge ' + statusMeta.cls + '">' + escapeHtml(statusMeta.label) + '</span>' +
+                (signalTime ? '<span class="sig-time">' + escapeHtml(signalTime) + '</span>' : '') +
+            '</span>' +
+        '</button>';
+    }
+
+    function _renderActivityList(signals) {
+        var list = document.getElementById('sig-activity-list');
+        if (!list) return;
+        var recent = (signals || []).slice(0, 6);
+        if (!recent.length) {
+            list.innerHTML = '<p class="sig-activity-empty">No recent signals.</p>';
+            return;
+        }
+        list.innerHTML = recent.map(buildActivityRow).join('');
+    }
+
+    function _wireActivityList() {
+        var list = document.getElementById('sig-activity-list');
+        if (!list || list.dataset.wired === '1') return;
+        list.dataset.wired = '1';
+        list.addEventListener('click', function (e) {
+            var row = e.target.closest('.sig-activity-row');
+            if (!row) return;
+            var idx = parseInt(row.dataset.idx, 10);
+            if (isNaN(idx)) return;
+            _closeDetailPanel();
+            _updateCarousel(idx);
+        });
+    }
+
     /* ── Carousel: store filtered set and re-render from index 0 ── */
     function _buildCarousel(signals) {
         _carouselSignals = signals;
         _carouselIndex   = 0;
         _renderCarousel();
         _wireCarouselClick();
+        _wireDetailPanel();
+    }
+
+    function _renderCommandCenter() {
+        var container = document.getElementById('latest-signals-list');
+        var outer = document.querySelector('.sig-carousel-outer');
+        var footer = document.querySelector('.sig-carousel-footer');
+        if (!container) return;
+
+        if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
+        if (footer) footer.style.display = 'none';
+        if (outer) outer.classList.remove('deck-mode', 'grid-mode');
+
+        container.innerHTML = _carouselSignals.map(buildCard).join('');
+        _renderActivityList(_carouselSignals);
+        _updateCarousel(_carouselIndex);
+    }
+
+    function _buildCommandCenter(signals) {
+        _carouselSignals = signals;
+        _carouselIndex = Math.min(_carouselIndex || 0, Math.max(signals.length - 1, 0));
+        _renderCommandCenter();
+        _wireCarouselClick();
+        _wireActivityList();
         _wireDetailPanel();
     }
 
@@ -526,20 +952,13 @@
         var icon      = document.getElementById('sig-view-icon');
         var btn       = document.getElementById('sig-view-toggle');
 
-        if (_viewMode === 'grid') {
-            if (container) { container.classList.remove('grid-mode'); }
-            if (outer)     { outer.classList.remove('grid-mode'); }
-            if (icon) { icon.className = 'fas fa-film'; }
-            if (btn)  btn.classList.add('active');
-            _renderTickerDeck(signals);
-        } else {
-            if (container) container.classList.remove('grid-mode');
-            if (outer)     { outer.classList.remove('grid-mode'); outer.classList.remove('deck-mode'); }
-            if (footer)    footer.style.display = '';
-            if (icon) { icon.className = 'fas fa-grip'; }
-            if (btn)  btn.classList.remove('active');
-            _buildCarousel(signals);
-        }
+        _viewMode = 'command';
+        if (container) container.classList.remove('grid-mode');
+        if (outer)     { outer.classList.remove('grid-mode'); outer.classList.remove('deck-mode'); }
+        if (footer)    footer.style.display = 'none';
+        if (icon) { icon.className = 'fas fa-list'; }
+        if (btn)  btn.classList.remove('active');
+        _buildCommandCenter(signals);
     }
 
     /* ── Wire the toggle button (called once on first render) ── */
@@ -556,6 +975,50 @@
         });
     }
 
+    var _filtersWired = false;
+    function _wireSignalFilters() {
+        if (_filtersWired) return;
+        var controls = document.getElementById('sig-bottom-controls');
+        if (!controls) return;
+        _filtersWired = true;
+
+        controls.addEventListener('click', function (e) {
+            var statusBtn = e.target.closest('[data-sig-status]');
+            var dirBtn = e.target.closest('[data-sig-dir]');
+
+            if (statusBtn) {
+                controls.querySelectorAll('[data-sig-status]').forEach(function (btn) {
+                    btn.classList.toggle('active', btn === statusBtn);
+                });
+                _activeStatus = statusBtn.dataset.sigStatus || 'ALL';
+                _carouselIndex = 0;
+                _closeDetailPanel();
+                renderSignals(_allSignals);
+                return;
+            }
+
+            if (dirBtn) {
+                controls.querySelectorAll('[data-sig-dir]').forEach(function (btn) {
+                    btn.classList.toggle('active', btn === dirBtn);
+                });
+                _activeDirection = dirBtn.dataset.sigDir || 'ALL';
+                _carouselIndex = 0;
+                _closeDetailPanel();
+                renderSignals(_allSignals);
+            }
+        });
+
+        var search = document.getElementById('sig-ticker-search');
+        if (search) {
+            search.addEventListener('input', function () {
+                _tickerSearch = stockUpper(search.value);
+                _carouselIndex = 0;
+                _closeDetailPanel();
+                renderSignals(_allSignals);
+            });
+        }
+    }
+
     /* ── Render (applies active filter on top of _allSignals) ── */
     function renderSignals(signals) {
         var container = document.getElementById('latest-signals-list');
@@ -565,6 +1028,7 @@
         if (signals === null) {
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-circle-exclamation"></i> Could not reach signals server. Retrying…</p>';
+            _renderActivityList([]);
             var footer = document.querySelector('.sig-carousel-footer');
             if (footer) footer.style.display = 'none';
             return;
@@ -574,24 +1038,19 @@
         if (_tickerFilter === '__NO_ACCESS__') {
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-hourglass-half"></i> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
+            _renderActivityList([]);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';
             if (badge) badge.textContent = '0';
             return;
         }
         if (_tickerFilter) {
-            signals = signals.filter(function (s) { return stockUpper(s.stock) === _tickerFilter; }).slice(0, 9);
+            signals = signals.filter(function (s) { return stockUpper(s.stock) === _tickerFilter; });
         } else {
-            /* Bundle: apply interactive filters */
+            /* Bundle: apply ticker filter */
             if (_activeTicker !== 'ALL') {
                 signals = signals.filter(function (s) { return stockUpper(s.stock) === _activeTicker; });
             }
-            if (_activeDirection !== 'ALL') {
-                signals = signals.filter(function (s) {
-                    return (s.contract.type || '').toLowerCase() === _activeDirection.toLowerCase();
-                });
-            }
-            signals = signals.slice(0, 9);
         }
 
         /* Site-wide channel toggles */
@@ -602,6 +1061,23 @@
             });
         }
 
+        if (_tickerSearch) {
+            signals = signals.filter(function (s) {
+                return signalMatchesSearch(s, _tickerSearch);
+            });
+        }
+        if (_activeStatus !== 'ALL') {
+            signals = signals.filter(function (s) {
+                return signalMatchesStatus(s, _activeStatus);
+            });
+        }
+        if (_activeDirection !== 'ALL') {
+            signals = signals.filter(function (s) {
+                return ((s.contract || {}).type || '').toLowerCase() === _activeDirection.toLowerCase();
+            });
+        }
+        signals = signals.slice(0, 9);
+
         if (badge) badge.textContent = signals.length;
 
         /* Update quick-stat strips after signals load */
@@ -610,18 +1086,19 @@
         if (signals.length === 0) {
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
+            _renderActivityList([]);
             var footer2 = document.querySelector('.sig-carousel-footer');
             if (footer2) footer2.style.display = 'none';
             return;
         }
 
+        _wireSignalFilters();
         _wireViewToggle(signals);
         _applyViewMode(signals);
     }
 
-    /* ── Update quick-stat strip and performance chips ── */
+    /* ── Update live signal quick stats used by the mission panels ── */
     function _updateSignalStats(filtered) {
-        /* Quick-stats strip */
         var openCount = _allSignals.filter(function (s) { return (s.status || 'Open') === 'Open'; }).length;
 
         var now = new Date();
@@ -638,25 +1115,6 @@
         var qWeek   = document.getElementById('qstatStatus');
         if (qActive) qActive.textContent = openCount + ' Open';
         if (qWeek)   qWeek.textContent   = weekCount + ' This Week';
-
-        /* Performance strip chips */
-        var perfEl = document.getElementById('sig-perf-strip');
-        if (!perfEl) return;
-        var total    = _allSignals.length;
-        var openN    = _allSignals.filter(function (s) { return (s.status || 'Open') === 'Open'; }).length;
-        var closedN  = _allSignals.filter(function (s) {
-            var st = (s.status || '').toLowerCase();
-            return st === 'closed' || st === 'tp1' || st === 'tp2';
-        }).length;
-
-        var lastTs = _allSignals.length ? _allSignals[0].timestamp : null;
-        var lastStr = lastTs ? 'Last: ' + timeAgo(lastTs) : '';
-
-        perfEl.innerHTML =
-            '<span class="sig-perf-chip">' + total + ' signals</span>' +
-            (openN ? '<span class="sig-perf-chip open">' + openN + ' Open</span>' : '') +
-            (closedN ? '<span class="sig-perf-chip muted">' + closedN + ' Closed / TP\'d</span>' : '') +
-            (lastStr ? '<span class="sig-perf-chip muted">' + lastStr + '</span>' : '');
 
         if (typeof window.renderHeroSignals === 'function') window.renderHeroSignals(_allSignals);
     }
@@ -876,6 +1334,8 @@
             _limit           = _tickerFilter ? 30 : 50;
             _activeTicker    = 'ALL';
             _activeDirection = 'ALL';
+            _activeStatus    = 'ALL';
+            _tickerSearch    = '';
             _supabaseClient  = options && options.supabase ? options.supabase : null;
             if (options && Object.prototype.hasOwnProperty.call(options, 'channelEnabled')) {
                 _channelEnabled = options.channelEnabled && typeof options.channelEnabled === 'object'
