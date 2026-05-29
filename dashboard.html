@@ -1318,26 +1318,15 @@
             gap: 0.35rem;
             padding: 0.7rem 1.4rem 0;
         }
-        .sc-tf-btn {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--gray-text);
+        .sc-tf-static {
+            background: rgba(201, 176, 55, 0.16);
+            border: 1px solid rgba(201, 176, 55, 0.5);
+            color: var(--secondary-gold);
             font-size: 0.74rem;
             font-weight: 700;
             letter-spacing: 0.02em;
             padding: 0.3rem 0.7rem;
             border-radius: 7px;
-            cursor: pointer;
-            transition: background 0.18s, color 0.18s, border-color 0.18s;
-        }
-        .sc-tf-btn:hover {
-            color: var(--light-text);
-            border-color: rgba(201, 176, 55, 0.35);
-        }
-        .sc-tf-btn.active {
-            background: rgba(201, 176, 55, 0.16);
-            border-color: rgba(201, 176, 55, 0.5);
-            color: var(--secondary-gold);
         }
         .sc-data-note {
             margin-left: auto;
@@ -3804,10 +3793,7 @@
             </div>
 
             <div id="scTfBar" class="sc-tf-bar">
-                <button type="button" class="sc-tf-btn" data-tf="15m" onclick="setSignalChartTimeframe('15m')">15m</button>
-                <button type="button" class="sc-tf-btn" data-tf="1H"  onclick="setSignalChartTimeframe('1H')">1H</button>
-                <button type="button" class="sc-tf-btn active" data-tf="1D" onclick="setSignalChartTimeframe('1D')">1D</button>
-                <button type="button" class="sc-tf-btn" data-tf="1W"  onclick="setSignalChartTimeframe('1W')">1W</button>
+                <span class="sc-tf-static">15m</span>
                 <span id="scDataNote" class="sc-data-note" style="display:none;"></span>
             </div>
 

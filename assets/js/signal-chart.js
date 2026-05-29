@@ -112,12 +112,9 @@
        frames use UNIX-second times; daily/weekly use 'YYYY-MM-DD' (the formats
        Lightweight Charts expects for each). */
     var TIMEFRAMES = [
-        { key: '15m', label: '15m', mult: 15, span: 'minute', days: 5,    intraday: true },
-        { key: '1H',  label: '1H',  mult: 1,  span: 'hour',   days: 30,   intraday: true },
-        { key: '1D',  label: '1D',  mult: 1,  span: 'day',    days: 240,  intraday: false },
-        { key: '1W',  label: '1W',  mult: 1,  span: 'week',   days: 1095, intraday: false }
+        { key: '15m', label: '15m', mult: 15, span: 'minute', days: 8, intraday: true }
     ];
-    var DEFAULT_TF = '1D';
+    var DEFAULT_TF = '15m';
     function getTf(key) {
         for (var i = 0; i < TIMEFRAMES.length; i++) if (TIMEFRAMES[i].key === key) return TIMEFRAMES[i];
         return getTf(DEFAULT_TF);
@@ -473,15 +470,6 @@
     function show(id) { var n = el(id); if (n) n.style.display = 'flex'; }
     function hide(id) { var n = el(id); if (n) n.style.display = 'none'; }
 
-    /* Highlight the active timeframe button in the modal header. */
-    function syncTfButtons() {
-        var bar = el('scTfBar');
-        if (!bar) return;
-        bar.querySelectorAll('.sc-tf-btn').forEach(function (b) {
-            b.classList.toggle('active', b.dataset.tf === _currentTf);
-        });
-    }
-
     /* ── Public API ── */
     var _currentSignal = null;
     var _currentTf = DEFAULT_TF;
@@ -527,21 +515,12 @@
         _currentSignal = signal;
         _currentTf = DEFAULT_TF;
         fillHeader(signal);
-        syncTfButtons();
 
         var modal = el('signalChartModal');
         if (modal) modal.classList.add('open');
         document.body.style.overflow = 'hidden';
 
         render(signal, _currentTf);
-    };
-
-    /* Timeframe toggle (wired to the header buttons). */
-    window.setSignalChartTimeframe = function (key) {
-        if (!_currentSignal || key === _currentTf) return;
-        _currentTf = getTf(key).key;
-        syncTfButtons();
-        render(_currentSignal, _currentTf);
     };
 
     window.closeSignalChart = function () {
