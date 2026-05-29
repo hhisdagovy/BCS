@@ -160,13 +160,101 @@
         return { color: GOLD_SOFT, label: 'Closed' };
     }
 
+    /* Rough US regular-session check (ET, Mon–Fri 09:30–16:00, holidays ignored). */
+    function isMarketOpen() {
+        try {
+            var et = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+            var day = et.getDay();
+            if (day === 0 || day === 6) return false;
+            var mins = et.getHours() * 60 + et.getMinutes();
+            return mins >= 570 && mins < 960;
+        } catch (_) { return true; }
+    }
+
+    /* The most recent bar for a timeframe (small window, for live polling). */
+    async function fetchTail(ticker, tf) {
+        var from = toDateStr(Date.now() - (tf.intraday ? 2 : 7) * DAY_MS);
+        var url  = 'https://api.polygon.io/v2/aggs/ticker/' + encodeURIComponent(ticker) +
+                   '/range/' + tf.mult + '/' + tf.span + '/' + from + '/' + todayStr() +
+                   '?adjusted=true&sort=asc&limit=200&apiKey=' + POLYGON_API_KEY;
+        var res  = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return null;
+        var data = await res.json();
+        if (!data.results || !data.results.length) return null;
+        var b = data.results[data.results.length - 1];
+        return {
+            t: b.t,
+            bar: { time: tf.intraday ? Math.floor(b.t / 1000) : toDateStr(b.t),
+                   open: b.o, high: b.h, low: b.l, close: b.c }
+        };
+    }
+
     /* ── Chart instance state ── */
     var _chart = null, _series = null, _ro = null, _markersApi = null;
+    var _pollTimer = null, _pollCtx = null;
+    var POLL_MS = 20000;
 
     function destroyChart() {
+        stopPolling();
         if (_ro) { _ro.disconnect(); _ro = null; }
         if (_chart) { _chart.remove(); _chart = null; }
         _series = null; _markersApi = null;
+    }
+
+    /* ── Live polling: update the forming bar on an interval ── */
+    function stopPolling() {
+        if (_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
+        _pollCtx = null;
+    }
+
+    function startPolling(ticker, tf, signal, lastT) {
+        stopPolling();
+        _pollCtx = { ticker: ticker, tf: tf, signal: signal, lastT: lastT || 0 };
+        setLive(isMarketOpen() ? 'live' : 'closed');
+        _pollTimer = setInterval(pollTick, POLL_MS);
+    }
+
+    async function pollTick() {
+        var ctx = _pollCtx;
+        if (!ctx || !_chart || !_series) return;
+        if (!isMarketOpen()) { setLive('closed'); return; }
+        setLive('live');
+        try {
+            var tail = await fetchTail(ctx.ticker, ctx.tf);
+            /* Bail if signal/timeframe changed or modal closed while fetching. */
+            if (!tail || _pollCtx !== ctx || _currentSignal !== ctx.signal) return;
+            if (tail.t < ctx.lastT) return;             // never feed older data to update()
+            ctx.lastT = tail.t;
+            _series.update(tail.bar);
+            updateLastPrice(ctx.signal, tail.bar.close);
+        } catch (_) { /* transient network/rate errors are ignored until next tick */ }
+    }
+
+    /* Header live indicator: 'live' | 'closed' | 'off'. */
+    function setLive(state) {
+        var n = el('scLive');
+        if (!n) return;
+        if (state === 'off') { n.style.display = 'none'; return; }
+        n.style.display = 'inline-flex';
+        n.className = 'sc-live ' + state;
+        var label = n.querySelector('.sc-live-label');
+        if (label) label.textContent = state === 'live' ? 'Live' : 'Market closed';
+    }
+
+    /* Reflect the latest traded price (and move vs entry) in the header. */
+    function updateLastPrice(signal, last) {
+        var n = el('scLast');
+        if (!n || last == null) return;
+        var entry = num(signal.price);
+        var txt = 'Last ' + fmtMoney(last);
+        if (entry != null) {
+            var diff = last - entry;
+            var pct = entry ? (diff / entry) * 100 : 0;
+            txt += '  ·  ' + (diff >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+        }
+        n.textContent = txt;
+        n.classList.toggle('up', entry != null && last >= entry);
+        n.classList.toggle('down', entry != null && last < entry);
     }
 
     function buildChart(LWC, container, data, signal) {
@@ -214,6 +302,10 @@
             if (_chart) _chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
         });
         _ro.observe(container);
+
+        /* Begin live updates of the forming bar. */
+        var lastT = times.length ? times[times.length - 1] : 0;
+        startPolling(String(signal.stock || '').toUpperCase(), getTf(_currentTf), signal, lastT);
     }
 
     /* Horizontal price lines: Entry, TP1, TP2, and the close (TP3/Stop/Closed,
@@ -366,6 +458,7 @@
         var tf = getTf(tfKey || _currentTf);
         hide('scError');
         show('scLoading');
+        setLive('off');
         destroyChart();
         container.innerHTML = '';
 

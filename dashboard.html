@@ -1254,6 +1254,32 @@
             color: var(--gray-text);
             margin-top: 0.1rem;
         }
+        .sc-last.up   { color: #3fb950; }
+        .sc-last.down { color: var(--danger-red); }
+
+        .sc-live {
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.55rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .sc-live.live   { background: rgba(63,185,80,0.14);   color: #6fcf76; }
+        .sc-live.closed { background: rgba(160,160,160,0.14); color: var(--gray-text); }
+        .sc-live-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+        .sc-live.live .sc-live-dot { animation: scLivePulse 1.6s ease-in-out infinite; }
+        @keyframes scLivePulse {
+            0%, 100% { opacity: 1;   box-shadow: 0 0 0 0 rgba(63,185,80,0.5); }
+            50%      { opacity: 0.5; box-shadow: 0 0 0 4px rgba(63,185,80,0); }
+        }
 
         .sc-status {
             font-size: 0.68rem;
@@ -3760,6 +3786,9 @@
                         <div id="scLast" class="sc-last"></div>
                     </div>
                 </div>
+                <span id="scLive" class="sc-live" style="display:none;">
+                    <span class="sc-live-dot"></span><span class="sc-live-label">Live</span>
+                </span>
                 <span id="scStatus" class="sc-status open">Open</span>
                 <button class="sc-close" onclick="closeSignalChart()" aria-label="Close chart">
                     <i class="fas fa-times"></i>
