@@ -86,6 +86,15 @@
     }
     function todayStr() { return toDateStr(Date.now()); }
 
+    /* Calendar date in US Eastern (for "is this bar from today?" freshness). */
+    function etDateStr(ms) {
+        try {
+            var d = new Date(new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+            var p = function (n) { return String(n).padStart(2, '0'); };
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        } catch (_) { return toDateStr(ms); }
+    }
+
     var DAY_MS = 86400000;
 
     /* Parse a signal timestamp ('YYYY-MM-DD HH:MM:SS', ISO, etc.) to epoch ms.
@@ -210,27 +219,39 @@
     function startPolling(ticker, tf, signal, lastT) {
         stopPolling();
         _pollCtx = { ticker: ticker, tf: tf, signal: signal, lastT: lastT || 0 };
-        setLive(isMarketOpen() ? 'live' : 'closed');
+        updateIndicators();
         _pollTimer = setInterval(pollTick, POLL_MS);
     }
 
     async function pollTick() {
         var ctx = _pollCtx;
         if (!ctx || !_chart || !_series) return;
-        if (!isMarketOpen()) { setLive('closed'); return; }
-        setLive('live');
+        if (!isMarketOpen()) { updateIndicators(); return; }
         try {
             var tail = await fetchTail(ctx.ticker, ctx.tf);
             /* Bail if signal/timeframe changed or modal closed while fetching. */
             if (!tail || _pollCtx !== ctx || _currentSignal !== ctx.signal) return;
-            if (tail.t < ctx.lastT) return;             // never feed older data to update()
-            ctx.lastT = tail.t;
-            _series.update(tail.bar);
-            updateLastPrice(ctx.signal, tail.bar.close);
+            if (tail.t >= ctx.lastT) {                  // never feed older data to update()
+                ctx.lastT = tail.t;
+                _series.update(tail.bar);
+                updateLastPrice(ctx.signal, tail.bar.close);
+            }
+            updateIndicators();
         } catch (_) { /* transient network/rate errors are ignored until next tick */ }
     }
 
-    /* Header live indicator: 'live' | 'closed' | 'off'. */
+    /* Recompute the header indicator + "data through" note from market state
+       and how fresh the latest loaded bar is. When the data plan starts
+       delivering same-day bars, this flips itself to "Live" automatically. */
+    function updateIndicators() {
+        var ctx = _pollCtx;
+        if (!ctx) { setLive('off'); setDataNote(null); return; }
+        var stale = ctx.lastT && etDateStr(ctx.lastT) < etDateStr(Date.now());
+        setLive(!isMarketOpen() ? 'closed' : (stale ? 'delayed' : 'live'));
+        setDataNote(stale ? ctx.lastT : null);
+    }
+
+    /* Header indicator: 'live' | 'delayed' | 'closed' | 'off'. */
     function setLive(state) {
         var n = el('scLive');
         if (!n) return;
@@ -238,7 +259,20 @@
         n.style.display = 'inline-flex';
         n.className = 'sc-live ' + state;
         var label = n.querySelector('.sc-live-label');
-        if (label) label.textContent = state === 'live' ? 'Live' : 'Market closed';
+        if (label) label.textContent =
+            state === 'live'    ? 'Live' :
+            state === 'delayed' ? 'Delayed' : 'Market closed';
+    }
+
+    /* "Data through {date}" caption — shown only when the latest bar is stale,
+       which is what makes a same-day entry/exit line sit above the candles. */
+    function setDataNote(lastT) {
+        var n = el('scDataNote');
+        if (!n) return;
+        if (!lastT) { n.style.display = 'none'; n.textContent = ''; return; }
+        var label = new Date(lastT).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        n.textContent = 'Data through ' + label;
+        n.style.display = 'inline';
     }
 
     /* Reflect the latest traded price (and move vs entry) in the header. */
@@ -459,6 +493,7 @@
         hide('scError');
         show('scLoading');
         setLive('off');
+        setDataNote(null);
         destroyChart();
         container.innerHTML = '';
 
