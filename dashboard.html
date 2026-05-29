@@ -1181,6 +1181,174 @@
             color: var(--primary-gold);
         }
 
+        /* ── Signal Chart modal ── */
+        .sc-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .sc-backdrop.open { display: flex; }
+
+        .sc-modal {
+            background: linear-gradient(180deg, rgba(8, 11, 18, 0.98), rgba(5, 8, 16, 0.98));
+            border: 1px solid rgba(201, 176, 55, 0.28);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 920px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+            animation: modalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sc-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.1rem 1.4rem;
+            border-bottom: 1px solid rgba(201, 176, 55, 0.12);
+            flex-wrap: wrap;
+        }
+
+        .sc-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sc-badge {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .sc-header-text { min-width: 0; }
+
+        .sc-contract {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--light-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sc-contract.call { color: #3fb950; }
+        .sc-contract.put  { color: var(--danger-red); }
+
+        .sc-last {
+            font-size: 0.74rem;
+            color: var(--gray-text);
+            margin-top: 0.1rem;
+        }
+
+        .sc-status {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .sc-status.open    { background: rgba(179,161,125,0.16); color: var(--secondary-gold); }
+        .sc-status.hit     { background: rgba(42,87,31,0.35);    color: #6fcf76; }
+        .sc-status.closed  { background: rgba(160,160,160,0.16); color: var(--gray-text); }
+        .sc-status.stopped { background: rgba(255,59,59,0.16);   color: var(--danger-red); }
+
+        .sc-close {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--gray-text);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+        .sc-close:hover { background: rgba(255, 255, 255, 0.12); color: var(--light-text); }
+
+        .sc-chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            padding: 0.5rem 0.75rem 0;
+        }
+
+        #scChart { width: 100%; height: 100%; }
+
+        .sc-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-align: center;
+            color: var(--gray-text);
+            font-size: 0.85rem;
+            background: rgba(5, 8, 16, 0.6);
+        }
+        .sc-overlay .sc-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(201, 176, 55, 0.2);
+            border-top-color: var(--primary-gold);
+            border-radius: 50%;
+            animation: scSpin 0.8s linear infinite;
+        }
+        @keyframes scSpin { to { transform: rotate(360deg); } }
+
+        .sc-retry {
+            margin-top: 0.4rem;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            border: none;
+            color: #0b0b0b;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .sc-error-icon { color: var(--danger-red); font-size: 1.4rem; }
+
+        .sc-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem 1.1rem;
+            padding: 0.85rem 1.4rem 1.1rem;
+            border-top: 1px solid rgba(201, 176, 55, 0.1);
+        }
+        .sc-legend-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; }
+        .sc-legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+        .sc-legend-label { color: var(--gray-text); }
+        .sc-legend-value { color: var(--light-text); font-weight: 700; }
+
+        @media (max-width: 640px) {
+            .sc-backdrop { padding: 0; align-items: stretch; }
+            .sc-modal { max-width: none; border-radius: 0; height: 100%; }
+            .sc-chart-wrap { height: auto; flex: 1; }
+        }
+
         /* button reset for signals-link */
         button.signals-link {
             background: none;
@@ -3554,6 +3722,40 @@
         </div>
     </div>
 
+    <!-- Signal Chart Modal -->
+    <div id="signalChartModal" class="sc-backdrop">
+        <div class="sc-modal">
+            <div class="sc-header">
+                <div class="sc-header-left">
+                    <span id="scBadge" class="sc-badge"></span>
+                    <div class="sc-header-text">
+                        <div id="scContract" class="sc-contract">Signal chart</div>
+                        <div id="scLast" class="sc-last"></div>
+                    </div>
+                </div>
+                <span id="scStatus" class="sc-status open">Open</span>
+                <button class="sc-close" onclick="closeSignalChart()" aria-label="Close chart">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="sc-chart-wrap">
+                <div id="scChart"></div>
+                <div id="scLoading" class="sc-overlay">
+                    <div class="sc-spinner"></div>
+                    <span>Loading chart&hellip;</span>
+                </div>
+                <div id="scError" class="sc-overlay">
+                    <i class="fas fa-triangle-exclamation sc-error-icon"></i>
+                    <span id="scErrorMsg">Could not load chart</span>
+                    <button class="sc-retry" onclick="retrySignalChart()">Retry</button>
+                </div>
+            </div>
+
+            <div id="scLegend" class="sc-legend"></div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
@@ -3565,6 +3767,7 @@
     <script type="module" src="assets/js/bls-data.js"></script>
     <!-- Backend signals -->
     <script src="assets/js/signal-detail.js" defer></script>
+    <script src="assets/js/signal-chart.js" defer></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
     <script src="assets/js/demo-data.js"></script>
