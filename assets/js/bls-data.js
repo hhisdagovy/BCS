@@ -10,27 +10,103 @@ const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 // Keep current so a degraded card is still roughly accurate, not stale-wrong.
 const FED_FALLBACK = { range: '3.50–3.75%', since: null };
 
-// BLS series → card element IDs
+// Ticker profile — the reuse dial (see docs/econ-monitor-rules-engine.md).
+// 'broad-index' is the SPY baseline; Stage 5 will let each guide pass its own.
+const PROFILE = { ticker: 'SPY', sensitivity: 'broad-index' };
+
+// BLS series → card element IDs. `weight` drives the macro-bias rollup:
+// Core CPI ×3 (what the Fed targets), Headline CPI ×2, PPI ×1 (leading, noisy).
 const SERIES = [
   {
     id:      'CUUR0000SA0',     // Headline CPI, not seasonally adjusted
     valueId: 'econ-cpi-value',
     dateId:  'econ-cpi-date',
     trendId: 'econ-cpi-trend',
+    interpId:'econ-cpi-interp',
+    weight:  2,
   },
   {
     id:      'CUUR0000SA0L1E',  // Core CPI (ex food & energy), not seasonally adjusted
     valueId: 'econ-core-value',
     dateId:  'econ-core-date',
     trendId: 'econ-core-trend',
+    interpId:'econ-core-interp',
+    weight:  3,
   },
   {
     id:      'WPSFD4',          // PPI Final Demand, not seasonally adjusted
     valueId: 'econ-ppi-value',
     dateId:  'econ-ppi-date',
     trendId: 'econ-ppi-trend',
+    interpId:'econ-ppi-interp',
+    weight:  1,
   },
 ];
+
+/* ──────────────────────────────────────────────────────────────
+   RULES ENGINE  (Stage 2)
+   Turns a live reading into a Bullish / Neutral / Bearish call for
+   the ticker. Thresholds anchored to the Fed's 2% target; tunable.
+   ────────────────────────────────────────────────────────────── */
+
+// Level vs the Fed's 2% target, and month-over-month direction of Y/Y.
+function classifyInflation(yoyStr, deltaStr) {
+  const v = parseFloat(yoyStr);
+
+  let level;                              // distance from the 2% target
+  if (v < 2.5)       level = 'cool';      // basically at target
+  else if (v <= 3.0) level = 'inline';    // gray zone
+  else               level = 'hot';       // clearly above
+
+  let dir = 'flat';                       // trend of the Y/Y rate
+  if (deltaStr !== null && deltaStr !== undefined) {
+    const d = parseFloat(deltaStr);
+    if (d > 0.1)       dir = 'accel';
+    else if (d < -0.1) dir = 'cooling';
+  }
+
+  return INFLATION_MATRIX[`${level}_${dir}`] || INFLATION_MATRIX.inline_flat;
+}
+
+// score: +1 bearish / 0 neutral / -1 bullish (feeds the weighted rollup)
+const INFLATION_MATRIX = {
+  cool_accel:     { score:  0, tone: 'neutral', label: 'Neutral',            note: 'Below target but ticking up' },
+  cool_flat:      { score: -1, tone: 'bullish', label: 'Bullish · tailwind', note: 'At target and steady' },
+  cool_cooling:   { score: -1, tone: 'bullish', label: 'Bullish · tailwind', note: 'At target and falling' },
+  inline_accel:   { score:  1, tone: 'bearish', label: 'Bearish · headwind', note: 'Above target and rising' },
+  inline_flat:    { score:  0, tone: 'neutral', label: 'Neutral',            note: 'Slightly hot, holding steady' },
+  inline_cooling: { score: -1, tone: 'bullish', label: 'Bullish · tailwind', note: 'Cooling toward target' },
+  hot_accel:      { score:  1, tone: 'bearish', label: 'Bearish · headwind', note: 'Hot and accelerating' },
+  hot_flat:       { score:  1, tone: 'bearish', label: 'Bearish · headwind', note: 'Running hot' },
+  hot_cooling:    { score:  0, tone: 'neutral', label: 'Mixed',              note: 'Hot but improving' },
+};
+
+// Fed funds level vs the ~2.5–3% neutral rate → policy backdrop colour.
+function fedContext(range) {
+  const m = /([\d.]+)[^\d]+([\d.]+)/.exec(range || '');
+  if (!m) return null;
+  const mid = (parseFloat(m[1]) + parseFloat(m[2])) / 2;
+  if (mid > 3.25)  return { tone: 'bearish', label: 'Restrictive'   };
+  if (mid >= 2.25) return { tone: 'neutral', label: 'Neutral'       };
+  return                  { tone: 'bullish', label: 'Accommodative' };
+}
+
+// Weighted rollup → one stance for the whole page.
+function rollup(signals) {
+  const sum = signals.reduce((acc, s) => acc + s.score * s.weight, 0);
+  const t   = PROFILE.ticker;
+
+  if (sum >= 2) {
+    return { tone: 'bearish', label: `Bearish for ${t}`,
+      note: `Inflation is running above the Fed's 2% target, which keeps rate cuts on hold and pressures ${t}. Trade defensively into data.` };
+  }
+  if (sum <= -2) {
+    return { tone: 'bullish', label: `Bullish for ${t}`,
+      note: `Inflation is at or near target and cooling, opening the door to rate cuts. That backdrop supports ${t}.` };
+  }
+  return { tone: 'neutral', label: `Neutral for ${t}`,
+    note: `Inflation signals are mixed. Macro isn't the main driver for ${t} right now — lean on technicals.` };
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Try cache first
@@ -147,6 +223,8 @@ async function fetchFedRate() {
 
 /* ── Render ── */
 function renderAll(data, fromCache) {
+  const signals = [];
+
   SERIES.forEach(s => {
     const d = data[s.id];
     if (!d) return;
@@ -160,6 +238,15 @@ function renderAll(data, fromCache) {
       valEl.textContent = d.yoy + '%';
     }
     if (dateEl) dateEl.textContent = d.date;
+
+    // Rules engine: classify this reading and show the call on the card
+    const c = classifyInflation(d.yoy, d.delta);
+    signals.push({ score: c.score, weight: s.weight });
+    const interpEl = document.getElementById(s.interpId);
+    if (interpEl) {
+      interpEl.className = `data-interp interp-${c.tone}`;
+      interpEl.innerHTML = `<span class="interp-label">${c.label}</span><span class="interp-note">${c.note}</span>`;
+    }
 
     if (trendEl && d.delta !== null) {
       const delta   = parseFloat(d.delta);
@@ -183,6 +270,9 @@ function renderAll(data, fromCache) {
 
   // Fed funds rate — live range + "since" date, or graceful fallback
   renderFed(data.fed || FED_FALLBACK);
+
+  // Overall macro-bias rollup banner (only if we have at least one reading)
+  if (signals.length) renderBias(rollup(signals));
 
   // Timestamp
   const stamp = document.getElementById('econ-last-updated');
@@ -211,6 +301,24 @@ function renderFed(fed) {
       ? `Target Range · since ${formatMonthYear(fed.since)}`
       : 'Target Range';
   }
+
+  // Policy backdrop badge (Restrictive / Neutral / Accommodative)
+  const ctxEl = document.getElementById('econ-fed-interp');
+  const ctx   = fedContext(fed.range);
+  if (ctxEl && ctx) {
+    ctxEl.className = `data-interp interp-${ctx.tone}`;
+    ctxEl.innerHTML = `<span class="interp-label">${ctx.label}</span><span class="interp-note">Policy stance vs neutral rate</span>`;
+  }
+}
+
+// Macro-bias banner at the top of the indicators panel
+function renderBias(b) {
+  const el = document.getElementById('econ-bias-banner');
+  if (!el) return;
+  el.className = `econ-bias-banner bias-${b.tone}`;
+  el.innerHTML =
+    `<span class="econ-bias-pill">${b.label}</span>` +
+    `<span class="econ-bias-note">${b.note}</span>`;
 }
 
 // "2026-05-07" → "May 2026"
@@ -229,6 +337,13 @@ function renderError() {
   });
   // Fed rate has its own source — show the fallback rather than N/A
   renderFed(FED_FALLBACK);
+  // Neutralise the bias banner rather than leaving it on "Analyzing…"
+  const banner = document.getElementById('econ-bias-banner');
+  if (banner) {
+    banner.className = 'econ-bias-banner bias-neutral';
+    banner.innerHTML = '<span class="econ-bias-pill">Backdrop unavailable</span>' +
+      '<span class="econ-bias-note">Live macro data could not be loaded right now.</span>';
+  }
   const stamp = document.getElementById('econ-last-updated');
   if (stamp) stamp.textContent = 'Data unavailable -  check BLS API';
 }
