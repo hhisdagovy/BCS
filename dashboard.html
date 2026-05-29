@@ -3684,9 +3684,9 @@
     </script>
 
     <!-- Live Ticker Bar -->
-    <script>
+    <script type="module">
+    import { FINNHUB_API } from './assets/js/config.js';
     (function () {
-        const FINNHUB_KEY = 'd0lumg9r01qpni31glsgd0lumg9r01qpni31glt0';
         const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
         const GUIDE_PATHS = {
             SPY:   'pages/signals/spy-signal.html',
@@ -3704,7 +3704,7 @@
         async function fetchQuotes() {
             const results = await Promise.all(
                 TICKERS.map(sym =>
-                    fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_KEY)
+                    fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_API)
                         .then(function (r) { return r.json(); })
                         .then(function (d) { return { sym: sym, price: d.c, change: d.dp }; })
                         .catch(function ()  { return { sym: sym, price: null, change: null }; })
