@@ -1,9 +1,14 @@
-// bls-data.js -  Live BLS economic data (CPI, Core CPI, PPI)
-import { BLS_API_KEY } from './config.js';
+// bls-data.js -  Live economic data: CPI, Core CPI, PPI (BLS) + Fed funds rate (FRED)
+import { BLS_API_KEY, FRED_API_KEY } from './config.js';
 
 const KEY       = BLS_API_KEY;
-const CACHE_KEY = 'bls_econ_v3';
+const FRED_KEY  = FRED_API_KEY;
+const CACHE_KEY = 'bls_econ_v4'; // v4: adds Fed funds rate (FRED)
 const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
+
+// Shown only if the FRED fetch fails (e.g. key not injected in local dev).
+// Keep current so a degraded card is still roughly accurate, not stale-wrong.
+const FED_FALLBACK = { range: '3.50–3.75%', since: null };
 
 // BLS series → card element IDs
 const SERIES = [
@@ -92,10 +97,52 @@ async function fetchAll() {
       };
     }
   } catch {
-    return null;
+    // BLS failed — still try Fed below before giving up.
   }
 
+  // Fed funds rate (FRED) — independent of BLS so one failing doesn't sink the other
+  const fed = await fetchFedRate();
+  if (fed) results.fed = fed;
+
   return Object.keys(results).length > 0 ? results : null;
+}
+
+/* ── Fed funds target range (FRED) ── */
+async function fetchFedRate() {
+  const base   = 'https://api.stlouisfed.org/fred/series/observations';
+  // ~2 years of daily points: enough to find the last rate change
+  const common = `&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=750`;
+
+  try {
+    const [upRes, loRes] = await Promise.all([
+      fetch(`${base}?series_id=DFEDTARU${common}`),
+      fetch(`${base}?series_id=DFEDTARL${common}`),
+    ]);
+    if (!upRes.ok || !loRes.ok) return null;
+
+    const up = (await upRes.json()).observations || [];
+    const lo = (await loRes.json()).observations || [];
+    const upObs = up.filter(o => o.value !== '.');
+    const loObs = lo.filter(o => o.value !== '.');
+    if (!upObs.length || !loObs.length) return null;
+
+    const upper = parseFloat(upObs[0].value);
+    const lower = parseFloat(loObs[0].value);
+    if (Number.isNaN(upper) || Number.isNaN(lower)) return null;
+
+    // Walk back through the daily series to find the last time it changed
+    let since = upObs[upObs.length - 1].date;
+    for (let i = 1; i < upObs.length; i++) {
+      if (parseFloat(upObs[i].value) !== upper) {
+        since = upObs[i - 1].date; // first day at the current level
+        break;
+      }
+    }
+
+    return { range: `${lower.toFixed(2)}–${upper.toFixed(2)}%`, since };
+  } catch {
+    return null;
+  }
 }
 
 /* ── Render ── */
@@ -134,6 +181,9 @@ function renderAll(data, fromCache) {
     }
   });
 
+  // Fed funds rate — live range + "since" date, or graceful fallback
+  renderFed(data.fed || FED_FALLBACK);
+
   // Timestamp
   const stamp = document.getElementById('econ-last-updated');
   if (stamp) {
@@ -149,6 +199,27 @@ function renderAll(data, fromCache) {
   }
 }
 
+function renderFed(fed) {
+  const valEl  = document.getElementById('econ-fed-value');
+  const dateEl = document.getElementById('econ-fed-date');
+  if (valEl) {
+    valEl.classList.remove('loading');
+    valEl.textContent = fed.range;
+  }
+  if (dateEl) {
+    dateEl.textContent = fed.since
+      ? `Target Range · since ${formatMonthYear(fed.since)}`
+      : 'Target Range';
+  }
+}
+
+// "2026-05-07" → "May 2026"
+function formatMonthYear(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+}
+
 function renderError() {
   SERIES.forEach(s => {
     const valEl  = document.getElementById(s.valueId);
@@ -156,6 +227,8 @@ function renderError() {
     if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = 'N/A'; }
     if (dateEl) dateEl.textContent = 'Unavailable';
   });
+  // Fed rate has its own source — show the fallback rather than N/A
+  renderFed(FED_FALLBACK);
   const stamp = document.getElementById('econ-last-updated');
   if (stamp) stamp.textContent = 'Data unavailable -  check BLS API';
 }
