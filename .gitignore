@@ -45,3 +45,5 @@ scripts/node_modules/
 # Claude Code — personal memory and local settings (do not commit)
 .claude/MEMORY.md
 .claude/settings.local.json
+.claude/MEMORY.md
+.claude/settings.local.json
