@@ -54,8 +54,8 @@ jobs:
 
           # Alpha Vantage and BLS keys -  central config only (TSLA financials imports from config.js)
           sed -i "s|%%ALPHA_VANTAGE_KEY%%|${ALPHA_VANTAGE_KEY}|g" assets/js/config.js
-          sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g"             assets/js/config.js
-          sed -i "s|%%FRED_API_KEY%%|${FRED_API_KEY}|g"           assets/js/config.js
+          sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g" assets/js/config.js
+          sed -i "s|%%FRED_API_KEY%%|${FRED_API_KEY}|g" assets/js/config.js
 
           # Supabase CRM config -  browser runtime reads injected values first in production
           sed -i "s|%%VITE_SUPABASE_URL%%|${VITE_SUPABASE_URL}|g" src/lib/supabase-browser.js
