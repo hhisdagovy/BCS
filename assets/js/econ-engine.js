@@ -17,7 +17,7 @@ const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
 
 /* ── Constants ────────────────────────────────────────────────── */
 
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_TTL     = 12 * 60 * 60 * 1000; // 12 hours
 
 const FED_FALLBACK = { range: '3.50–3.75%', since: null };
