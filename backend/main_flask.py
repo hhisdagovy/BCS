@@ -276,6 +276,90 @@ def home():
         'version': '1.0.0'
     })
 
+
+# ============================================
+# FRED PROXY  (avoids CORS on browser fetches)
+# ============================================
+
+import urllib.request as _urllib_req
+
+FRED_KEY = os.environ.get('FRED_API_KEY', '')
+FRED_BASE = 'https://api.stlouisfed.org/fred'
+
+def _fred_get(path, params):
+    """Fetch a FRED endpoint server-side and return parsed JSON."""
+    import json as _json
+    qs = '&'.join(f'{k}={v}' for k, v in params.items())
+    url = f'{FRED_BASE}/{path}?api_key={FRED_KEY}&file_type=json&{qs}'
+    with _urllib_req.urlopen(url, timeout=8) as r:
+        return _json.loads(r.read().decode())
+
+@app.route('/api/fred/rate')
+def fred_rate():
+    """Return the current Fed funds target range and the date it was last changed."""
+    if not FRED_KEY:
+        return jsonify({'error': 'FRED_API_KEY not configured'}), 503
+    try:
+        up = _fred_get('series/observations', {'series_id': 'DFEDTARU', 'sort_order': 'desc', 'limit': '750'})
+        lo = _fred_get('series/observations', {'series_id': 'DFEDTARL', 'sort_order': 'desc', 'limit': '750'})
+
+        up_obs = [o for o in up.get('observations', []) if o['value'] != '.']
+        lo_obs = [o for o in lo.get('observations', []) if o['value'] != '.']
+        if not up_obs or not lo_obs:
+            return jsonify({'error': 'No data'}), 502
+
+        upper = float(up_obs[0]['value'])
+        lower = float(lo_obs[0]['value'])
+
+        since = up_obs[-1]['date']
+        for i in range(1, len(up_obs)):
+            if float(up_obs[i]['value']) != upper:
+                since = up_obs[i - 1]['date']
+                break
+
+        return jsonify({
+            'range': f"{lower:.2f}–{upper:.2f}%",
+            'since': since,
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 502
+
+
+@app.route('/api/fred/calendar')
+def fred_calendar():
+    """Return the next scheduled release dates for CPI, PPI, and the jobs report."""
+    if not FRED_KEY:
+        return jsonify({'error': 'FRED_API_KEY not configured'}), 503
+
+    from datetime import date as _date
+    today = _date.today().isoformat()
+
+    releases = [
+        {'key': 'cpi',  'id': 10, 'name': 'CPI & Core CPI', 'icon': 'fa-receipt'},
+        {'key': 'ppi',  'id': 46, 'name': 'PPI',            'icon': 'fa-industry'},
+        {'key': 'jobs', 'id': 50, 'name': 'Jobs Report',    'icon': 'fa-briefcase'},
+    ]
+
+    out = []
+    try:
+        for r in releases:
+            data = _fred_get('release/dates', {
+                'release_id': r['id'],
+                'include_release_dates_with_no_data': 'true',
+                'sort_order': 'asc',
+                'realtime_start': today,
+                'limit': '6',
+            })
+            dates = [d['date'] for d in data.get('release_dates', [])]
+            nxt = next((d for d in dates if d >= today), None)
+            if nxt:
+                out.append({'name': r['name'], 'icon': r['icon'], 'date': nxt})
+
+        out.sort(key=lambda x: x['date'])
+        return jsonify({'releases': out})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 502
+
 @app.route('/api/signals/new', methods=['POST'])
 def create_signal():
     try:

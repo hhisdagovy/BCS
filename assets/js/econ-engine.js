@@ -8,7 +8,12 @@
 // econ-calendar / econ-playbook / econ-bias-banner element IDs.
 // See pages/guides/spy-economic-data.html as the reference implementation.
 
-import { BLS_API_KEY, FRED_API_KEY } from './config.js';
+import { BLS_API_KEY } from './config.js';
+
+// FRED data is proxied through the Flask backend to avoid CORS.
+// Rate: GET /api/fred/rate  → { range, since }
+// Calendar: GET /api/fred/calendar → { releases: [{name, icon, date}] }
+const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
 
 /* ── Constants ────────────────────────────────────────────────── */
 
@@ -108,48 +113,23 @@ async function fetchAll() {
 }
 
 async function fetchFedRate() {
-  const base   = 'https://api.stlouisfed.org/fred/series/observations';
-  const common = `&api_key=${FRED_API_KEY}&file_type=json&sort_order=desc&limit=750`;
   try {
-    const [upRes, loRes] = await Promise.all([
-      fetch(`${base}?series_id=DFEDTARU${common}`),
-      fetch(`${base}?series_id=DFEDTARL${common}`),
-    ]);
-    if (!upRes.ok || !loRes.ok) return null;
-
-    const upObs = ((await upRes.json()).observations || []).filter(o => o.value !== '.');
-    const loObs = ((await loRes.json()).observations || []).filter(o => o.value !== '.');
-    if (!upObs.length || !loObs.length) return null;
-
-    const upper = parseFloat(upObs[0].value);
-    const lower = parseFloat(loObs[0].value);
-    if (Number.isNaN(upper) || Number.isNaN(lower)) return null;
-
-    let since = upObs[upObs.length - 1].date;
-    for (let i = 1; i < upObs.length; i++) {
-      if (parseFloat(upObs[i].value) !== upper) { since = upObs[i - 1].date; break; }
-    }
-    return { range: `${lower.toFixed(2)}–${upper.toFixed(2)}%`, since };
+    const res = await fetch(`${FLASK_BASE}/api/fred/rate`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json.error) return null;
+    return { range: json.range, since: json.since };
   } catch { return null; }
 }
 
 async function fetchCalendar() {
-  const today = new Date().toISOString().slice(0, 10);
-  const out   = [];
   try {
-    for (const r of RELEASES) {
-      const url = `https://api.stlouisfed.org/fred/release/dates?release_id=${r.id}`
-        + `&api_key=${FRED_API_KEY}&file_type=json&include_release_dates_with_no_data=true`
-        + `&sort_order=asc&realtime_start=${today}&limit=6`;
-      const res   = await fetch(url);
-      if (!res.ok) continue;
-      const dates = ((await res.json()).release_dates || []).map(d => d.date);
-      const next  = dates.find(d => d >= today);
-      if (next) out.push({ name: r.name, icon: r.icon, date: next });
-    }
+    const res = await fetch(`${FLASK_BASE}/api/fred/calendar`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json.releases || !json.releases.length) return null;
+    return json.releases;
   } catch { return null; }
-  out.sort((a, b) => a.date.localeCompare(b.date));
-  return out.length ? out : null;
 }
 
 /* ── Rules engine ───────────────────────────────────────────── */
