@@ -309,10 +309,14 @@ function renderAll(data, fromCache) {
   renderFed(data.fed || FED_FALLBACK);
 
   // Overall macro-bias rollup banner (only if we have at least one reading)
-  if (signals.length) renderBias(rollup(signals));
+  const bias = signals.length ? rollup(signals) : null;
+  if (bias) renderBias(bias);
 
   // Upcoming release calendar
   renderCalendar(data.calendar);
+
+  // Trade-the-release playbook (current bias + next scheduled event)
+  renderPlaybook(bias, data.calendar);
 
   // Timestamp
   const stamp = document.getElementById('econ-last-updated');
@@ -383,6 +387,70 @@ function renderCalendar(items) {
   }).join('');
 }
 
+/* ──────────────────────────────────────────────────────────────
+   PLAYBOOK  (Stage 4)
+   Turns the current bias + the next scheduled release into a concrete
+   game plan. Tactics adapt to direction and event proximity.
+   ────────────────────────────────────────────────────────────── */
+function generatePlaybook(bias, calendar) {
+  const tone = bias ? bias.tone : 'neutral';
+  const next = (calendar && calendar.length) ? calendar[0] : null;
+  const days = next ? daysUntil(next.date) : null;
+  const t    = PROFILE.ticker;
+
+  // Headline ties the backdrop to the next event
+  const toneWord = { bearish: 'bearish', bullish: 'bullish', neutral: 'mixed' }[tone];
+  const headline = next
+    ? `${next.name} drops ${countdownLabel(days).toLowerCase()}, and the macro backdrop is ${toneWord}. Here is the plan.`
+    : `Macro backdrop is ${toneWord}. Here is the plan.`;
+
+  const tactics = [];
+
+  // 1) Event-proximity tactic
+  if (days !== null && days <= 5) {
+    tactics.push({ icon: 'fa-compress', text:
+      `High-impact data within ${days} day${days === 1 ? '' : 's'}. Cut position size 50-70% and expect implied volatility to bid into the print.` });
+  } else if (next) {
+    tactics.push({ icon: 'fa-calendar-check', text:
+      `No binary event for ${days} days. Size normally, but mark the ${next.name} date so it does not catch you positioned wrong.` });
+  }
+
+  // 2) Direction tactic, driven by the bias
+  if (tone === 'bearish') {
+    tactics.push({ icon: 'fa-arrow-trend-down', text:
+      `Backdrop favors downside for ${t}. Fade knee-jerk rallies that stall at VWAP or the prior-day high, and lean toward put structures.` });
+  } else if (tone === 'bullish') {
+    tactics.push({ icon: 'fa-arrow-trend-up', text:
+      `Backdrop favors upside for ${t}. Treat dips into support as buyable, and lean toward call structures.` });
+  } else {
+    tactics.push({ icon: 'fa-arrows-left-right', text:
+      `Macro is not the driver right now. Trade the technicals and let the print set direction.` });
+  }
+
+  // 3) Volatility and 4) confirmation tactics (always on)
+  tactics.push({ icon: 'fa-wave-square', text:
+    `Check the weekly ${t} straddle for the implied move before the release, then play the volatility crush after it prints.` });
+  tactics.push({ icon: 'fa-hourglass-half', text:
+    `Let the first 15-minute candle close before entering. That filters out the algorithmic whipsaw.` });
+
+  return { tone, headline, tactics };
+}
+
+function renderPlaybook(bias, calendar) {
+  const headEl = document.getElementById('econ-playbook-headline');
+  const listEl = document.getElementById('econ-playbook');
+  if (!listEl) return;
+
+  const p = generatePlaybook(bias, calendar);
+  if (headEl) {
+    headEl.className = `playbook-headline tone-${p.tone}`;
+    headEl.textContent = p.headline;
+  }
+  listEl.innerHTML = p.tactics.map(t =>
+    `<li><span class="playbook-icon"><i class="fas ${t.icon}"></i></span><span>${t.text}</span></li>`
+  ).join('');
+}
+
 // Whole-day difference between an ISO date and today
 function daysUntil(iso) {
   const target = new Date(iso + 'T00:00:00');
@@ -428,6 +496,10 @@ function renderError() {
       '<span class="econ-bias-note">Live macro data could not be loaded right now.</span>';
   }
   renderCalendar(null);
+  const pbHead = document.getElementById('econ-playbook-headline');
+  if (pbHead) { pbHead.className = 'playbook-headline tone-neutral'; pbHead.textContent = 'Playbook unavailable until live data loads.'; }
+  const pbList = document.getElementById('econ-playbook');
+  if (pbList) pbList.innerHTML = '';
   const stamp = document.getElementById('econ-last-updated');
   if (stamp) stamp.textContent = 'Data unavailable -  check BLS API';
 }
