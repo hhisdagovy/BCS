@@ -6,6 +6,95 @@ import { TWELVE_DATA_API } from './config.js';
 
     var SYMBOL  = 'SPY';
     var REFRESH = 300000; // 5 min
+    var CHART_BARS = 90;   // trading days plotted in the pulse chart
+    var LWC_SRC = 'https://cdn.jsdelivr.net/npm/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js';
+
+    /* ── Lazy Lightweight Charts loader (shared CDN build with signal-chart.js) ── */
+    var _libPromise = null;
+    function loadLib() {
+        if (window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
+        if (_libPromise) return _libPromise;
+        _libPromise = new Promise(function (resolve, reject) {
+            var tag = document.createElement('script');
+            tag.src = LWC_SRC;
+            tag.async = true;
+            tag.onload = function () {
+                if (window.LightweightCharts) resolve(window.LightweightCharts);
+                else reject(new Error('Lightweight Charts failed to initialise'));
+            };
+            tag.onerror = function () { reject(new Error('Could not load charting library')); };
+            document.head.appendChild(tag);
+        });
+        return _libPromise;
+    }
+
+    /* ── Chart state (created once, updated on each refresh) ── */
+    var _chart = null;
+    var _series = null;
+
+    function sentimentColors(score) {
+        if (score >= 50) {
+            return { line: '#4ade80', top: 'rgba(74,222,128,0.28)', bottom: 'rgba(74,222,128,0.0)' };
+        }
+        return { line: '#ef4444', top: 'rgba(239,68,68,0.28)', bottom: 'rgba(239,68,68,0.0)' };
+    }
+
+    function renderPulseChart(points, score) {
+        var container = document.getElementById('pulse-chart');
+        if (!container || !points || !points.length) return;
+        var colors = sentimentColors(score);
+
+        loadLib().then(function (LWC) {
+            if (!_chart) {
+                _chart = LWC.createChart(container, {
+                    width: container.clientWidth,
+                    height: container.clientHeight || 180,
+                    layout: {
+                        background: { type: 'solid', color: 'transparent' },
+                        textColor: 'rgba(255,255,255,0.32)',
+                        fontSize: 10,
+                        attributionLogo: false
+                    },
+                    grid: { vertLines: { visible: false }, horzLines: { visible: false } },
+                    rightPriceScale: { visible: false },
+                    leftPriceScale: { visible: false },
+                    timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true, timeVisible: false, secondsVisible: false },
+                    crosshair: {
+                        mode: 0,
+                        vertLine: { visible: true, labelVisible: false, color: 'rgba(255,255,255,0.15)', width: 1, style: 0 },
+                        horzLine: { visible: false, labelVisible: false }
+                    },
+                    handleScroll: false,
+                    handleScale: false
+                });
+                _series = _chart.addSeries(LWC.AreaSeries, {
+                    lineWidth: 2,
+                    priceLineVisible: false,
+                    lastValueVisible: false,
+                    crosshairMarkerVisible: true,
+                    crosshairMarkerRadius: 3
+                });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    new ResizeObserver(function () {
+                        if (_chart && container.clientWidth) {
+                            _chart.applyOptions({ width: container.clientWidth, height: container.clientHeight || 180 });
+                        }
+                    }).observe(container);
+                }
+            }
+
+            _series.applyOptions({
+                lineColor: colors.line,
+                topColor: colors.top,
+                bottomColor: colors.bottom
+            });
+            _series.setData(points);
+            _chart.timeScale().fitContent();
+        }).catch(function (err) {
+            console.warn('[market-pulse] chart unavailable:', err.message);
+        });
+    }
 
     function buildUrl() {
         return 'https://api.twelvedata.com/time_series'
@@ -78,8 +167,9 @@ import { TWELVE_DATA_API } from './config.js';
                 throw new Error(json.message || 'no data');
             }
 
-            // values[] is newest-first; reverse to oldest-first for MA calc
-            var closes = json.values.map(function (v) { return parseFloat(v.close); }).reverse();
+            // values[] is newest-first; reverse to oldest-first for MA calc + chart
+            var rows   = json.values.slice().reverse();
+            var closes = rows.map(function (v) { return parseFloat(v.close); });
             var price  = closes[closes.length - 1];
 
             var ma20  = calcMA(closes, 20);
@@ -93,6 +183,14 @@ import { TWELVE_DATA_API } from './config.js';
             score = Math.max(0, Math.min(100, Math.round(score)));
 
             applyScore(score, price, ma20, ma50, ma200);
+
+            // Build chart points (last CHART_BARS bars, oldest-first, date-keyed)
+            var points = rows.map(function (v) {
+                return { time: String(v.datetime).slice(0, 10), value: parseFloat(v.close) };
+            }).filter(function (p) {
+                return p.time && !isNaN(p.value);
+            }).slice(-CHART_BARS);
+            renderPulseChart(points, score);
 
             var noteEl = document.getElementById('pulse-note');
             if (noteEl) noteEl.innerHTML = '<i class="fas fa-circle-info"></i>'
