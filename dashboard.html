@@ -31,8 +31,8 @@
         }
 
         .main-content {
-            padding: 0 2rem 2rem;
-            max-width: 1100px;
+            padding: 0 clamp(1.25rem, 3vw, 3rem) 2rem;
+            max-width: 1760px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -40,12 +40,12 @@
         /* ─── Mission Control Hero ─── */
         .dmc-greeting {
             position: relative;
-            padding: 7rem 2rem 1.75rem;
+            padding: 7rem clamp(1.25rem, 3vw, 3rem) 1.75rem;
         }
 
         .dmc-greeting-inner {
             position: relative;
-            max-width: 1100px;
+            max-width: 1760px;
             margin: 0 auto;
             display: flex;
             align-items: center;
@@ -187,10 +187,10 @@
         }
 
         .dmc-panels {
-            max-width: 1100px;
+            max-width: 1760px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
             gap: 1.25rem;
         }
 
@@ -311,14 +311,36 @@
 
         .dmc-pulse-chips {
             display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
+            flex-wrap: wrap;
+            gap: 0.35rem;
         }
 
         .dmc-market-countdown {
             font-size: 0.72rem;
             font-weight: 600;
             color: rgba(255,255,255,0.4);
+        }
+
+        /* Market Pulse panel — chart layout */
+        .pulse-panel { min-height: 300px; }
+
+        .pulse-panel .pulse-top-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.7rem;
+        }
+
+        .pulse-panel .dmc-score-num {
+            margin-bottom: 0;
+            font-size: 2.4rem;
+        }
+
+        #pulse-chart {
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 170px;
+            margin: 0.35rem 0 0.2rem;
+            position: relative;
         }
 
         /* Portfolio panel */
@@ -530,7 +552,7 @@
         }
 
         .stats-tile-value {
-            font-size: 1.5rem;
+            font-size: 1.7rem;
             font-weight: 900;
             line-height: 1;
             letter-spacing: -0.02em;
@@ -3491,63 +3513,54 @@
             </div>
         </section>
 
-        <!-- Mission Panels: Live Signals · Market Pulse · Portfolio -->
+        <!-- Mission Panels: Market Pulse · Portfolio -->
         <div class="dmc-panels-outer">
             <div class="dmc-panels">
 
-                <!-- Panel 1: Live Signals -->
-                <div class="dmc-panel">
-                    <div class="dmc-panel-header">
-                        <i class="fas fa-bolt"></i> Live Signals
-                        <span class="dmc-count-badge" id="qstatChannels">—</span>
-                    </div>
-                    <hr class="dmc-panel-divider">
-                    <div id="hero-signals-list">
-                        <p class="dmc-empty">Loading signals…</p>
-                    </div>
-                    <div class="dmc-week-label" id="hero-week-label"></div>
-                    <hr class="dmc-panel-divider">
-                    <a href="signal-history" class="dmc-panel-footer">View All Signals →</a>
-                </div>
-
-                <!-- Panel 2: Market Pulse -->
-                <div class="dmc-panel">
+                <!-- Panel 1: Market Pulse (with SPY chart) -->
+                <div class="dmc-panel pulse-panel">
                     <div class="dmc-panel-header">
                         <i class="fas fa-chart-line"></i> Market Pulse
                         <span class="pulse-live-badge" style="margin-left:auto;"><span class="pulse-live-dot"></span>SPY</span>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <div class="dmc-score-num" id="pulse-score">--</div>
-                    <div class="dmc-trend-label" id="pulse-label">Loading…</div>
+                    <div class="pulse-top-row">
+                        <div class="dmc-score-num" id="pulse-score">--</div>
+                        <div class="dmc-trend-label" id="pulse-label">Loading…</div>
+                    </div>
+                    <div id="pulse-chart"></div>
                     <hr class="dmc-panel-divider">
                     <div class="dmc-pulse-chips" id="pulse-chips">
                         <span style="font-size:0.68rem;color:rgba(255,255,255,0.22);">Loading…</span>
                     </div>
-                    <hr class="dmc-panel-divider">
-                    <div class="dmc-market-countdown" id="qstatSince">—</div>
+                    <div class="dmc-market-countdown" id="qstatSince" style="margin-top:0.5rem;">—</div>
                 </div>
 
-                <!-- Panel 3: Portfolio -->
+                <!-- Panel 2: Portfolio (quick-glance tiles) -->
                 <div class="dmc-panel">
                     <div class="dmc-panel-header">
                         <i class="fas fa-briefcase"></i> Portfolio
                     </div>
                     <hr class="dmc-panel-divider">
-                    <div class="dmc-stat-row">
-                        <span class="dmc-stat-label">Total P&amp;L</span>
-                        <span class="dmc-stat-val" id="hero-pnl-val">—</span>
-                    </div>
-                    <div class="dmc-stat-row">
-                        <span class="dmc-stat-label">Win Rate</span>
-                        <span class="dmc-stat-val" id="hero-wr-val">—</span>
-                    </div>
-                    <div class="dmc-stat-row">
-                        <span class="dmc-stat-label">Total Trades</span>
-                        <span class="dmc-stat-val" id="hero-trades-val">0</span>
-                    </div>
-                    <div class="dmc-stat-row">
-                        <span class="dmc-stat-label">Open Positions</span>
-                        <span class="dmc-stat-val" id="hero-open-val">0</span>
+                    <div class="stats-tile-grid">
+                        <div class="stats-tile" id="st-pnl">
+                            <div class="stats-tile-label">Total P&amp;L</div>
+                            <div class="stats-tile-value" id="stats-pnl-val">—</div>
+                            <div class="stats-tile-sub" id="stats-pnl-sub">No closed trades</div>
+                        </div>
+                        <div class="stats-tile" id="st-winrate">
+                            <div class="stats-tile-label">Win Rate</div>
+                            <div class="stats-tile-value" id="stats-wr-val">—</div>
+                            <div class="stats-tile-sub" id="stats-wr-sub">0 wins / 0 closed</div>
+                        </div>
+                        <div class="stats-tile" id="st-trades">
+                            <div class="stats-tile-label">Total Trades</div>
+                            <div class="stats-tile-value" id="stats-trades-val">0</div>
+                        </div>
+                        <div class="stats-tile" id="st-open">
+                            <div class="stats-tile-label">Open Positions</div>
+                            <div class="stats-tile-value" id="stats-open-val">0</div>
+                        </div>
                     </div>
                     <hr class="dmc-panel-divider">
                     <a href="trading-journal" class="dmc-panel-footer">Open Journal →</a>
@@ -4298,16 +4311,6 @@
             if (openVal) openVal.textContent = openCount;
             const plansCount = document.getElementById('stats-plans-count');
             if (plansCount) plansCount.textContent = (plans || []).length || '0';
-
-            /* Mirror into Mission Control hero panel */
-            const heroPnl    = document.getElementById('hero-pnl-val');
-            const heroWr     = document.getElementById('hero-wr-val');
-            const heroTrades = document.getElementById('hero-trades-val');
-            const heroOpen   = document.getElementById('hero-open-val');
-            if (heroPnl)    { heroPnl.textContent = pnlStr; heroPnl.style.color = pnlColor; }
-            if (heroWr)     heroWr.textContent     = wrStr;
-            if (heroTrades) heroTrades.textContent = trades.length || '0';
-            if (heroOpen)   heroOpen.textContent   = openCount;
         }
 
         async function loadJournalStats() {
