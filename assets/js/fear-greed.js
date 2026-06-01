@@ -1,6 +1,7 @@
 // fear-greed.js
 (function(){
-  const API_URL = 'https://api.alternative.me/fng/?limit=2&format=json';
+  const CNN_API_URL = 'https://production.dataviz.cnn.io/index/fearandgreed/graphdata';
+  const ALT_API_URL = 'https://api.alternative.me/fng/?limit=2&format=json';
   const REFRESH  = 300000; // 5 min
 
   /* ── Needle animation (SVG attribute -  immune to CSS scaling issues) ── */
@@ -94,21 +95,74 @@
     deltaEl.style.color = color;
   }
 
+  function setSourceNote(text) {
+    const noteEl = document.querySelector('.fg-card-note');
+    if (!noteEl) return;
+    noteEl.textContent = text;
+  }
+
+  function asInt(value) {
+    const n = parseFloat(value);
+    if (!Number.isFinite(n)) return null;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+
+  async function fetchCnnFG() {
+    const res = await fetch(CNN_API_URL, {
+      method: 'GET',
+      mode: 'cors',
+      cache: 'no-store',
+      referrer: 'https://www.cnn.com/markets/fear-and-greed',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) throw new Error('cnn-network');
+    const json = await res.json();
+    const root = json && json.fear_and_greed ? json.fear_and_greed : null;
+    if (!root) throw new Error('cnn-parse');
+
+    const today = asInt(root.score);
+    const yesterday = asInt(root.previous_close);
+    if (today == null) throw new Error('cnn-score');
+    return { today, yesterday };
+  }
+
+  async function fetchAltFG() {
+    const res = await fetch(ALT_API_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('alt-network');
+    const json = await res.json();
+    const items = json && json.data;
+    if (!items || !items[0]) throw new Error('alt-parse');
+
+    const today = asInt(items[0].value);
+    const yesterday = items[1] ? asInt(items[1].value) : null;
+    if (today == null) throw new Error('alt-score');
+    return { today, yesterday, classification: items[0].value_classification || '' };
+  }
+
   async function fetchFG() {
     try {
-      const res  = await fetch(API_URL);
-      if (!res.ok) throw new Error('network');
-      const json = await res.json();
-      const items = json?.data;
-      if (!items || !items[0]) throw new Error('parse');
+      let payload = null;
+      let source = 'cnn';
+      try {
+        payload = await fetchCnnFG();
+      } catch (_) {
+        source = 'alternative';
+        payload = await fetchAltFG();
+      }
 
-      const today     = parseInt(items[0].value, 10);
-      const yesterday = items[1] ? parseInt(items[1].value, 10) : null;
+      const today = payload.today;
+      const yesterday = payload.yesterday;
 
-      applyLegacy(items[0].value, items[0].value_classification);
+      applyLegacy(String(today), payload.classification || zoneFor(today).label);
       applyToGauge(today);
       if (yesterday !== null) applyDelta(today, yesterday);
       if (window.updateFearGreed) window.updateFearGreed(today);
+      if (source === 'cnn') {
+        setSourceNote('CNN Business Fear & Greed Index · refreshes every 5 min');
+      } else {
+        setSourceNote('Alternative.me Fear & Greed (fallback) · refreshes every 5 min');
+      }
     } catch (e) {
       const numEl  = document.getElementById('fg-value-num');
       const labelEl = document.getElementById('fg-class');

@@ -227,6 +227,39 @@
 
         .dmc-panel-header i { color: var(--primary-gold); font-size: 0.7rem; }
 
+        /* Premium treatment for section headers (text-only, no leading icons) */
+        .section-title-premium {
+            position: relative;
+            display: inline-block;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            color: rgba(236, 228, 209, 0.95);
+            text-shadow: 0 1px 10px rgba(201, 176, 55, 0.12);
+            padding-bottom: 0.22rem;
+        }
+
+        .section-title-premium::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(201,176,55,0.75), rgba(226,207,181,0.12));
+        }
+
+        .dmc-panel-header .section-title-premium {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+        }
+
+        .bento-card-title.section-title-premium {
+            font-size: 1rem;
+            margin-bottom: 0;
+            color: rgba(236, 228, 209, 0.95);
+        }
+
         .dmc-count-badge {
             margin-left: auto;
             background: rgba(201,176,55,0.1);
@@ -1886,6 +1919,14 @@
             font-weight: 800;
             color: rgba(255,255,255,0.84);
             letter-spacing: 0;
+        }
+
+        .sig-activity-header .section-title-premium {
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.055em;
+            color: rgba(236, 228, 209, 0.96);
+            text-transform: uppercase;
         }
 
         .sig-activity-list {
@@ -3623,7 +3664,7 @@
                 </div>
                 <aside class="sig-activity-panel" aria-label="Recent Signal Activity">
                     <div class="sig-activity-header">
-                        <h3>Recent Signal Activity</h3>
+                        <h3 class="section-title-premium">Recent Signal Activity</h3>
                     </div>
                     <div class="sig-activity-list" id="sig-activity-list">
                         <p class="sig-activity-empty">Loading activity…</p>
@@ -3643,7 +3684,7 @@
                 <!-- Panel 1: Market Pulse (with SPY chart) -->
                 <div class="dmc-panel pulse-panel">
                     <div class="dmc-panel-header">
-                        <i class="fas fa-chart-line"></i> Market Pulse
+                        <span class="section-title-premium">Pulse Dashboard</span>
                         <span class="pulse-live-badge" style="margin-left:auto;"><span class="pulse-live-dot"></span>SPY</span>
                     </div>
                     <hr class="dmc-panel-divider">
@@ -3662,7 +3703,7 @@
                 <!-- Panel 2: Portfolio (quick-glance tiles) -->
                 <div class="dmc-panel">
                     <div class="dmc-panel-header">
-                        <i class="fas fa-briefcase"></i> Portfolio
+                        <span class="section-title-premium">Portfolio Snapshot</span>
                     </div>
                     <hr class="dmc-panel-divider">
                     <div class="stats-tile-grid">
@@ -3697,7 +3738,7 @@
 
             <!-- Stock Channels Table -->
             <div class="bento-card card-stocks">
-                <div class="bento-card-title"><i class="fas fa-chart-line"></i> Your Signal Channels</div>
+                <div class="bento-card-title section-title-premium">Signal Channels</div>
 
                 <!-- Upcoming Earnings -->
                 <div class="earnings-row" id="earnings-row">
@@ -3864,7 +3905,7 @@
             <div class="bento-card card-econ">
                 <div class="econ-header">
                     <div class="econ-header-left">
-                        <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-line"></i> Key Economic Indicators</span>
+                        <span class="bento-card-title section-title-premium" style="margin:0;">Economic Dashboard</span>
                         <span class="econ-live-badge"><span class="econ-live-dot"></span>Live</span>
                     </div>
                     <span class="econ-timestamp" id="econ-last-updated">Fetching…</span>
@@ -3934,7 +3975,7 @@
             <div class="bento-card card-fg">
                 <div class="fg-card-top">
                     <span class="fg-card-live"><span class="fg-card-live-dot"></span>Live</span>
-                    <div class="bento-card-title" style="margin:0;"><i class="fas fa-gauge-high"></i> Fear &amp; Greed</div>
+                    <div class="bento-card-title section-title-premium" style="margin:0;">Sentiment Gauge</div>
                 </div>
 
                 <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
