@@ -519,7 +519,12 @@
         .sc-recent-date { margin-left: auto; color: rgba(255,255,255,0.3); font-size: 0.66rem; white-space: nowrap; }
         .sc-recent-empty { font-size: 0.72rem; color: rgba(255,255,255,0.25); padding: 0.2rem 0; }
 
-        .sc-detail-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .sc-detail-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
 
         .stock-ticker-icon {
             width: 38px;
@@ -590,6 +595,32 @@
 
         .stock-actions .signals-link:hover {
             color: var(--secondary-gold);
+        }
+
+        .sc-detail-actions .signals-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 34px;
+            padding: 0.44rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 176, 55, 0.28);
+            background: rgba(201, 176, 55, 0.08);
+            color: var(--primary-gold);
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .sc-detail-actions .signals-link:hover {
+            background: rgba(201, 176, 55, 0.14);
+            border-color: rgba(201, 176, 55, 0.45);
+            color: var(--secondary-gold);
+            transform: translateY(-1px);
         }
 
         /* ---- Portfolio Stats card ---- */
@@ -3703,7 +3734,7 @@
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('SPY')">View Guide &rarr;</button>
+                            <button class="signals-link" onclick="openGuideModal('SPY')"><i class="fas fa-book-open"></i> View Guide</button>
                         </div>
                     </div></div>
                 </div>
@@ -3727,7 +3758,7 @@
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('TSLA')">View Guide &rarr;</button>
+                            <button class="signals-link" onclick="openGuideModal('TSLA')"><i class="fas fa-book-open"></i> View Guide</button>
                         </div>
                     </div></div>
                 </div>
@@ -3751,7 +3782,7 @@
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('META')">View Guide &rarr;</button>
+                            <button class="signals-link" onclick="openGuideModal('META')"><i class="fas fa-book-open"></i> View Guide</button>
                         </div>
                     </div></div>
                 </div>
@@ -3775,7 +3806,7 @@
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('AAPL')">View Guide &rarr;</button>
+                            <button class="signals-link" onclick="openGuideModal('AAPL')"><i class="fas fa-book-open"></i> View Guide</button>
                         </div>
                     </div></div>
                 </div>
@@ -3799,7 +3830,7 @@
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('NVDA')">View Guide &rarr;</button>
+                            <button class="signals-link" onclick="openGuideModal('NVDA')"><i class="fas fa-book-open"></i> View Guide</button>
                         </div>
                     </div></div>
                 </div>
@@ -3823,7 +3854,7 @@
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('AMZN')">View Guide &rarr;</button>
+                            <button class="signals-link" onclick="openGuideModal('AMZN')"><i class="fas fa-book-open"></i> View Guide</button>
                         </div>
                     </div></div>
                 </div>
