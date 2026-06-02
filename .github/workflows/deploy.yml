@@ -36,6 +36,7 @@ jobs:
       - name: Inject API secrets
         env:
           POLYGON_API_KEY:              ${{ secrets.POLYGON_API_KEY }}
+          POLYGON_API_KEY_2:            ${{ secrets.POLYGON_API_KEY_2 }}
           ALPHA_VANTAGE_KEY:            ${{ secrets.ALPHA_VANTAGE_KEY }}
           BLS_API_KEY:                  ${{ secrets.BLS_API_KEY }}
           VITE_SUPABASE_URL:            ${{ secrets.VITE_SUPABASE_URL }}
@@ -47,10 +48,12 @@ jobs:
           sed -i "s|%%POLYGON_API_KEY%%|${POLYGON_API_KEY}|g"     assets/js/config.js
           sed -i "s|%%POLYGON_API_KEY%%|${POLYGON_API_KEY}|g"     assets/js/trend-strength.js
           sed -i "s|%%POLYGON_API_KEY%%|${POLYGON_API_KEY}|g"     assets/js/power-hour-momentum.js
+          # Dedicated charting key -  separate rate-limit budget
+          sed -i "s|%%POLYGON_API_KEY_2%%|${POLYGON_API_KEY_2}|g" assets/js/signal-chart.js
 
           # Alpha Vantage and BLS keys -  central config only (TSLA financials imports from config.js)
           sed -i "s|%%ALPHA_VANTAGE_KEY%%|${ALPHA_VANTAGE_KEY}|g" assets/js/config.js
-          sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g"             assets/js/config.js
+          sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g" assets/js/config.js
 
           # Supabase CRM config -  browser runtime reads injected values first in production
           sed -i "s|%%VITE_SUPABASE_URL%%|${VITE_SUPABASE_URL}|g" src/lib/supabase-browser.js

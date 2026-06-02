@@ -57,6 +57,7 @@ assets/js/config.js          ← %%POLYGON_API_KEY%%, %%ALPHA_VANTAGE_KEY%%,
 src/lib/supabase-browser.js  ← %%VITE_SUPABASE_URL%%, %%VITE_SUPABASE_PUBLISHABLE_KEY%%
 assets/js/trend-strength.js  ← %%POLYGON_API_KEY%% (inlined directly)
 assets/js/power-hour-momentum.js ← %%POLYGON_API_KEY%% (inlined directly)
+assets/js/signal-chart.js        ← %%POLYGON_API_KEY_2%% (dedicated charting key, inlined directly)
 ```
 
 **Rules:**

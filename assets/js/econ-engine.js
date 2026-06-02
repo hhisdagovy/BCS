@@ -1,0 +1,391 @@
+// econ-engine.js — Macro rules engine for BCS guide pages.
+//
+// Drop-in usage on any ticker's economic guide page:
+//   import { initEconMonitor } from '/assets/js/econ-engine.js';
+//   initEconMonitor({ ticker: 'NVDA', sensitivity: 'high-beta-growth' });
+//
+// The host page must include the standard indicator card markup and the
+// econ-calendar / econ-playbook / econ-bias-banner element IDs.
+// See pages/guides/spy-economic-data.html as the reference implementation.
+
+import { BLS_API_KEY } from './config.js';
+
+// FRED data is proxied through the Flask backend to avoid CORS.
+// Rate: GET /api/fred/rate  → { range, since }
+// Calendar: GET /api/fred/calendar → { releases: [{name, icon, date}] }
+const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
+
+/* ── Constants ────────────────────────────────────────────────── */
+
+const CACHE_VERSION = 'v6';
+const CACHE_TTL     = 12 * 60 * 60 * 1000; // 12 hours
+
+const FED_FALLBACK = { range: '3.50–3.75%', since: null };
+
+// BLS series → card IDs + rollup weights.
+// Core CPI ×3 (what the Fed targets), Headline ×2, PPI ×1 (leading, noisy).
+const SERIES = [
+  { id: 'CUUR0000SA0',    valueId: 'econ-cpi-value',  dateId: 'econ-cpi-date',  trendId: 'econ-cpi-trend',  interpId: 'econ-cpi-interp',  weight: 2 },
+  { id: 'CUUR0000SA0L1E', valueId: 'econ-core-value', dateId: 'econ-core-date', trendId: 'econ-core-trend', interpId: 'econ-core-interp', weight: 3 },
+  { id: 'WPSFD4',         valueId: 'econ-ppi-value',  dateId: 'econ-ppi-date',  trendId: 'econ-ppi-trend',  interpId: 'econ-ppi-interp',  weight: 1 },
+];
+
+// FRED release IDs for the economic calendar.
+const RELEASES = [
+  { key: 'cpi',  id: 10, name: 'CPI & Core CPI', icon: 'fa-receipt'  },
+  { key: 'ppi',  id: 46, name: 'PPI',            icon: 'fa-industry' },
+  { key: 'jobs', id: 50, name: 'Jobs Report',    icon: 'fa-briefcase' },
+];
+
+/* ── Profile system ────────────────────────────────────────────
+   Pass { ticker, sensitivity } to initEconMonitor().
+   sensitivity controls how sharply the rules engine reacts to a
+   given reading — high-beta tickers get amplified headwind language.
+   Possible values: 'broad-index' | 'high-beta-growth' | 'defensive'
+   ─────────────────────────────────────────────────────────────── */
+const SENSITIVITY_WEIGHTS = {
+  'broad-index':      { rollupBearish: 2,  rollupBullish: -2  },
+  'high-beta-growth': { rollupBearish: 1,  rollupBullish: -1  }, // triggers earlier
+  'defensive':        { rollupBearish: 4,  rollupBullish: -4  }, // triggers later
+};
+
+/* ── Public API ─────────────────────────────────────────────── */
+
+export function initEconMonitor(profile = {}) {
+  const config = {
+    ticker:      profile.ticker      || 'SPY',
+    sensitivity: profile.sensitivity || 'broad-index',
+    cacheKey:    `bcs_econ_${profile.ticker || 'spy'}_${CACHE_VERSION}`,
+  };
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const cached = getCache(config.cacheKey);
+    if (cached) { renderAll(cached, true, config); return; }
+
+    const data = await fetchAll();
+    if (data) { setCache(config.cacheKey, data); renderAll(data, false, config); }
+    else       { renderError(config); }
+  });
+}
+
+/* ── Fetch ──────────────────────────────────────────────────── */
+
+async function fetchAll() {
+  const now       = new Date();
+  const endYear   = now.getFullYear();
+  const startYear = endYear - 2;
+  const results   = {};
+
+  try {
+    for (const s of SERIES) {
+      const url = `https://api.bls.gov/publicAPI/v2/timeseries/data/${s.id}`
+        + `?startyear=${startYear}&endyear=${endYear}&registrationKey=${BLS_API_KEY}`;
+      const res  = await fetch(url);
+      if (!res.ok) continue;
+      const json = await res.json();
+      if (json.status !== 'REQUEST_SUCCEEDED') continue;
+
+      const pts = json.Results.series[0].data;
+      if (pts.length < 13) continue;
+
+      const curr = parseFloat(pts[0].value);
+      const yr0  = parseFloat(pts[12].value);
+      const yoy  = ((curr - yr0) / yr0) * 100;
+
+      let delta = null;
+      if (pts.length >= 14) {
+        const prev = parseFloat(pts[1].value);
+        const yr1  = parseFloat(pts[13].value);
+        delta = yoy - ((prev - yr1) / yr1) * 100;
+      }
+
+      results[s.id] = { yoy: yoy.toFixed(1), delta: delta !== null ? delta.toFixed(2) : null, date: `${pts[0].periodName} ${pts[0].year}` };
+    }
+  } catch { /* BLS failed — continue to FRED */ }
+
+  const fed = await fetchFedRate();
+  if (fed) results.fed = fed;
+
+  const calendar = await fetchCalendar();
+  if (calendar) results.calendar = calendar;
+
+  return Object.keys(results).length > 0 ? results : null;
+}
+
+async function fetchFedRate() {
+  try {
+    const res = await fetch(`${FLASK_BASE}/api/fred/rate`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json.error) return null;
+    return { range: json.range, since: json.since };
+  } catch { return null; }
+}
+
+async function fetchCalendar() {
+  try {
+    const res = await fetch(`${FLASK_BASE}/api/fred/calendar`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json.releases || !json.releases.length) return null;
+    return json.releases;
+  } catch { return null; }
+}
+
+/* ── Rules engine ───────────────────────────────────────────── */
+
+// level (vs 2% target) × direction (MoM change in Y/Y) → score + label
+const INFLATION_MATRIX = {
+  cool_accel:     { score:  0, tone: 'neutral', label: 'Neutral',            note: 'Below target but ticking up' },
+  cool_flat:      { score: -1, tone: 'bullish', label: 'Bullish · tailwind', note: 'At target and steady' },
+  cool_cooling:   { score: -1, tone: 'bullish', label: 'Bullish · tailwind', note: 'At target and falling' },
+  inline_accel:   { score:  1, tone: 'bearish', label: 'Bearish · headwind', note: 'Above target and rising' },
+  inline_flat:    { score:  0, tone: 'neutral', label: 'Neutral',            note: 'Slightly hot, holding steady' },
+  inline_cooling: { score: -1, tone: 'bullish', label: 'Bullish · tailwind', note: 'Cooling toward target' },
+  hot_accel:      { score:  1, tone: 'bearish', label: 'Bearish · headwind', note: 'Hot and accelerating' },
+  hot_flat:       { score:  1, tone: 'bearish', label: 'Bearish · headwind', note: 'Running hot' },
+  hot_cooling:    { score:  0, tone: 'neutral', label: 'Mixed',              note: 'Hot but improving' },
+};
+
+function classifyInflation(yoyStr, deltaStr) {
+  const v     = parseFloat(yoyStr);
+  const level = v < 2.5 ? 'cool' : v <= 3.0 ? 'inline' : 'hot';
+  let   dir   = 'flat';
+  if (deltaStr !== null && deltaStr !== undefined) {
+    const d = parseFloat(deltaStr);
+    if (d > 0.1) dir = 'accel'; else if (d < -0.1) dir = 'cooling';
+  }
+  return INFLATION_MATRIX[`${level}_${dir}`] || INFLATION_MATRIX.inline_flat;
+}
+
+function fedContext(range) {
+  const m = /([\d.]+)[^\d]+([\d.]+)/.exec(range || '');
+  if (!m) return null;
+  const mid = (parseFloat(m[1]) + parseFloat(m[2])) / 2;
+  if (mid > 3.25)  return { tone: 'bearish', label: 'Restrictive'   };
+  if (mid >= 2.25) return { tone: 'neutral', label: 'Neutral'       };
+  return               { tone: 'bullish', label: 'Accommodative' };
+}
+
+function rollup(signals, ticker, sensitivity) {
+  const w   = SENSITIVITY_WEIGHTS[sensitivity] || SENSITIVITY_WEIGHTS['broad-index'];
+  const sum = signals.reduce((acc, s) => acc + s.score * s.weight, 0);
+
+  if (sum >= w.rollupBearish) {
+    return { tone: 'bearish', label: `Bearish for ${ticker}`,
+      note: `Inflation is running above the Fed's 2% target, which keeps rate cuts on hold and pressures ${ticker}. Trade defensively into data.` };
+  }
+  if (sum <= w.rollupBullish) {
+    return { tone: 'bullish', label: `Bullish for ${ticker}`,
+      note: `Inflation is at or near target and cooling, opening the door to rate cuts. That backdrop supports ${ticker}.` };
+  }
+  return { tone: 'neutral', label: `Neutral for ${ticker}`,
+    note: `Inflation signals are mixed. Macro isn't the main driver for ${ticker} right now — lean on technicals.` };
+}
+
+function generatePlaybook(bias, calendar, ticker) {
+  const tone     = bias ? bias.tone : 'neutral';
+  const next     = calendar && calendar.length ? calendar[0] : null;
+  const days     = next ? daysUntil(next.date) : null;
+  const toneWord = { bearish: 'bearish', bullish: 'bullish', neutral: 'mixed' }[tone];
+  const headline = next
+    ? `${next.name} drops ${countdownLabel(days).toLowerCase()}, and the macro backdrop is ${toneWord}. Here is the plan.`
+    : `Macro backdrop is ${toneWord}. Here is the plan.`;
+
+  const tactics = [];
+
+  if (days !== null && days <= 5) {
+    tactics.push({ icon: 'fa-compress', text:
+      `High-impact data within ${days} day${days === 1 ? '' : 's'}. Cut position size 50–70% and expect implied volatility to bid into the print.` });
+  } else if (next) {
+    tactics.push({ icon: 'fa-calendar-check', text:
+      `No binary event for ${days} days. Size normally, but mark the ${next.name} date so it does not catch you positioned wrong.` });
+  }
+
+  if (tone === 'bearish') {
+    tactics.push({ icon: 'fa-arrow-trend-down', text:
+      `Backdrop favors downside for ${ticker}. Fade knee-jerk rallies that stall at VWAP or the prior-day high, and lean toward put structures.` });
+  } else if (tone === 'bullish') {
+    tactics.push({ icon: 'fa-arrow-trend-up', text:
+      `Backdrop favors upside for ${ticker}. Treat dips into support as buyable, and lean toward call structures.` });
+  } else {
+    tactics.push({ icon: 'fa-arrows-left-right', text:
+      `Macro is not the driver right now. Trade the technicals and let the print set direction.` });
+  }
+
+  tactics.push({ icon: 'fa-wave-square', text:
+    `Check the weekly ${ticker} straddle for the implied move before the release, then play the volatility crush after it prints.` });
+  tactics.push({ icon: 'fa-hourglass-half', text:
+    `Let the first 15-minute candle close before entering. That filters out the algorithmic whipsaw.` });
+
+  return { tone, headline, tactics };
+}
+
+/* ── Render ─────────────────────────────────────────────────── */
+
+function renderAll(data, fromCache, config) {
+  const signals = [];
+
+  SERIES.forEach(s => {
+    const d = data[s.id];
+    if (!d) return;
+
+    const valEl   = document.getElementById(s.valueId);
+    const dateEl  = document.getElementById(s.dateId);
+    const trendEl = document.getElementById(s.trendId);
+
+    if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = d.yoy + '%'; }
+    if (dateEl)  dateEl.textContent = d.date;
+
+    const c = classifyInflation(d.yoy, d.delta);
+    signals.push({ score: c.score, weight: s.weight });
+
+    const interpEl = document.getElementById(s.interpId);
+    if (interpEl) {
+      interpEl.className = `data-interp interp-${c.tone}`;
+      interpEl.innerHTML = `<span class="interp-label">${c.label}</span><span class="interp-note">${c.note}</span>`;
+    }
+
+    if (trendEl && d.delta !== null) {
+      const delta = parseFloat(d.delta);
+      const abs   = Math.abs(delta);
+      const sign  = delta > 0 ? '+' : '';
+      if (abs < 0.05) {
+        trendEl.innerHTML = '<span class="trend-flat"><i class="fas fa-minus"></i> flat</span>';
+      } else if (delta > 0) {
+        trendEl.innerHTML = `<span class="trend-up"><i class="fas fa-arrow-trend-up"></i> ${sign}${d.delta}pp</span>`;
+      } else {
+        trendEl.innerHTML = `<span class="trend-down"><i class="fas fa-arrow-trend-down"></i> ${d.delta}pp</span>`;
+      }
+    }
+  });
+
+  renderFed(data.fed || FED_FALLBACK);
+
+  const bias = signals.length ? rollup(signals, config.ticker, config.sensitivity) : null;
+  if (bias) renderBias(bias);
+
+  renderCalendar(data.calendar);
+  renderPlaybook(bias, data.calendar, config.ticker);
+
+  const stamp = document.getElementById('econ-last-updated');
+  if (stamp) {
+    stamp.textContent = fromCache ? 'Data from local cache' : `Updated ${new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+  }
+}
+
+function renderFed(fed) {
+  const valEl  = document.getElementById('econ-fed-value');
+  const dateEl = document.getElementById('econ-fed-date');
+  if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = fed.range; }
+  if (dateEl) dateEl.textContent = fed.since ? `Target Range · since ${formatMonthYear(fed.since)}` : 'Target Range';
+
+  const ctxEl = document.getElementById('econ-fed-interp');
+  const ctx   = fedContext(fed.range);
+  if (ctxEl && ctx) {
+    ctxEl.className = `data-interp interp-${ctx.tone}`;
+    ctxEl.innerHTML = `<span class="interp-label">${ctx.label}</span><span class="interp-note">Policy stance vs neutral rate</span>`;
+  }
+}
+
+function renderBias(b) {
+  const el = document.getElementById('econ-bias-banner');
+  if (!el) return;
+  el.className = `econ-bias-banner bias-${b.tone}`;
+  el.innerHTML = `<span class="econ-bias-pill">${b.label}</span><span class="econ-bias-note">${b.note}</span>`;
+}
+
+function renderCalendar(items) {
+  const wrap = document.getElementById('econ-calendar');
+  if (!wrap) return;
+  if (!items || !items.length) {
+    wrap.innerHTML = '<p class="econ-cal-empty">Upcoming release dates are unavailable right now.</p>';
+    return;
+  }
+  wrap.innerHTML = items.map(it => {
+    const days = daysUntil(it.date);
+    const soon = days <= 2 ? ' soon' : '';
+    return `<div class="econ-cal-card">
+      <span class="econ-cal-icon"><i class="fas ${it.icon}"></i></span>
+      <div class="econ-cal-body">
+        <span class="econ-cal-name">${it.name}</span>
+        <span class="econ-cal-date">${formatFullDate(it.date)}</span>
+      </div>
+      <span class="econ-cal-countdown${soon}">${countdownLabel(days)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderPlaybook(bias, calendar, ticker) {
+  const headEl = document.getElementById('econ-playbook-headline');
+  const listEl = document.getElementById('econ-playbook');
+  if (!listEl) return;
+  const p = generatePlaybook(bias, calendar, ticker);
+  if (headEl) { headEl.className = `playbook-headline tone-${p.tone}`; headEl.textContent = p.headline; }
+  listEl.innerHTML = p.tactics.map(t =>
+    `<li><span class="playbook-icon"><i class="fas ${t.icon}"></i></span><span>${t.text}</span></li>`
+  ).join('');
+}
+
+function renderError(config) {
+  SERIES.forEach(s => {
+    const valEl  = document.getElementById(s.valueId);
+    const dateEl = document.getElementById(s.dateId);
+    if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = 'N/A'; }
+    if (dateEl) dateEl.textContent = 'Unavailable';
+  });
+  renderFed(FED_FALLBACK);
+  const banner = document.getElementById('econ-bias-banner');
+  if (banner) {
+    banner.className = 'econ-bias-banner bias-neutral';
+    banner.innerHTML = '<span class="econ-bias-pill">Backdrop unavailable</span>' +
+      '<span class="econ-bias-note">Live macro data could not be loaded right now.</span>';
+  }
+  renderCalendar(null);
+  const pbHead = document.getElementById('econ-playbook-headline');
+  if (pbHead) { pbHead.className = 'playbook-headline tone-neutral'; pbHead.textContent = 'Playbook unavailable until live data loads.'; }
+  const pbList = document.getElementById('econ-playbook');
+  if (pbList) pbList.innerHTML = '';
+  const stamp = document.getElementById('econ-last-updated');
+  if (stamp) stamp.textContent = 'Data unavailable — check BLS API';
+}
+
+/* ── Helpers ────────────────────────────────────────────────── */
+
+function daysUntil(iso) {
+  const target = new Date(iso + 'T00:00:00');
+  const now    = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.round((target - now) / 86400000);
+}
+
+function countdownLabel(days) {
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `in ${days} days`;
+}
+
+function formatFullDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function formatMonthYear(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function getCache(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (Date.now() - obj.ts > CACHE_TTL) return null;
+    return obj.data;
+  } catch { return null; }
+}
+
+function setCache(key, data) {
+  try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch { /* storage full */ }
+}

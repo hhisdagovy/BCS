@@ -188,6 +188,195 @@
             margin-top: 0.5rem;
         }
 
+        /* ── Macro-bias rollup banner ── */
+        .econ-bias-banner {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+            padding: 1rem 1.25rem;
+            border-radius: 14px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .econ-bias-banner.bias-bearish { border-color: rgba(239,68,68,0.4);  background: rgba(239,68,68,0.07); }
+        .econ-bias-banner.bias-bullish { border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.07); }
+        .econ-bias-banner.bias-neutral { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
+
+        .econ-bias-pill {
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            white-space: nowrap;
+            border: 1px solid currentColor;
+        }
+
+        .bias-bearish .econ-bias-pill { color: #ef4444; }
+        .bias-bullish .econ-bias-pill { color: #4ade80; }
+        .bias-neutral .econ-bias-pill { color: rgba(255,255,255,0.6); }
+
+        .econ-bias-note {
+            font-size: 0.9rem;
+            color: var(--gray-text);
+            flex: 1;
+            min-width: 220px;
+        }
+
+        /* ── Per-card interpretation ── */
+        .data-interp {
+            margin-top: 0.85rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            min-height: 1px;
+        }
+
+        .interp-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        .interp-note {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .interp-bearish .interp-label { color: #ef4444; }
+        .interp-bullish .interp-label { color: #4ade80; }
+        .interp-neutral .interp-label { color: rgba(255,255,255,0.6); }
+
+        /* ── Upcoming-release calendar ── */
+        .econ-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .econ-cal-card {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: rgba(15, 19, 32, 0.7);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 1rem 1.15rem;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .econ-cal-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(201,176,55,0.4);
+        }
+
+        .econ-cal-icon {
+            width: 38px; height: 38px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(201,176,55,0.12);
+            color: var(--primary-gold);
+            font-size: 0.95rem;
+        }
+
+        .econ-cal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .econ-cal-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--light-text);
+        }
+
+        .econ-cal-date {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .econ-cal-countdown {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .econ-cal-countdown.soon {
+            color: #f97316;
+            border-color: rgba(249,115,22,0.4);
+            background: rgba(249,115,22,0.08);
+        }
+
+        .econ-cal-empty {
+            color: var(--gray-text);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* ── Trade-the-release playbook ── */
+        .playbook-headline {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--light-text);
+            margin: 0 0 1.25rem;
+            padding-left: 0.85rem;
+            border-left: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .playbook-headline.tone-bearish { border-left-color: #ef4444; }
+        .playbook-headline.tone-bullish { border-left-color: #4ade80; }
+        .playbook-headline.tone-neutral { border-left-color: rgba(255,255,255,0.25); }
+
+        .playbook-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .playbook-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            color: var(--gray-text);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .playbook-icon {
+            flex-shrink: 0;
+            width: 32px; height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(201,176,55,0.12);
+            color: var(--primary-gold);
+            font-size: 0.85rem;
+            margin-top: 0.05rem;
+        }
+
         .resources-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -250,17 +439,31 @@
             <i class="fas fa-arrow-left"></i> Back to SPY Signals
         </a>
 
+        <!-- Upcoming Releases (live countdowns via FRED) -->
+        <section class="content-section">
+            <h2>Upcoming Releases</h2>
+            <p>Know what is coming and when. Live countdowns to the next market-moving prints:</p>
+            <div class="econ-cal-grid" id="econ-calendar">
+                <p class="econ-cal-empty">Loading release schedule…</p>
+            </div>
+        </section>
+
         <!-- Latest Economic Data -->
         <section class="content-section">
             <div class="econ-panel-header">
                 <div>
-                    <h2 style="margin:0 0 0.3rem;"><i class="fas fa-chart-line"></i> Key Economic Indicators</h2>
+                    <h2 style="margin:0 0 0.3rem;">Key Economic Indicators</h2>
                     <p style="margin:0;color:var(--gray-text);font-size:0.875rem;">Live macro data that moves SPY &mdash; auto-refreshed every 12 hrs</p>
                 </div>
                 <div class="econ-fetch-badge">
                     <span class="econ-fetch-dot"></span>
                     <span id="econ-last-updated">Fetching live data…</span>
                 </div>
+            </div>
+
+            <!-- Overall macro-bias rollup (filled by the rules engine) -->
+            <div class="econ-bias-banner" id="econ-bias-banner">
+                <span class="econ-bias-pill">Analyzing macro backdrop…</span>
             </div>
 
             <div class="data-grid">
@@ -276,6 +479,7 @@
                         <span class="data-trend" id="econ-cpi-trend"></span>
                     </div>
                     <div class="data-card-date"><i class="fas fa-calendar-check"></i><span id="econ-cpi-date">Loading…</span></div>
+                    <div class="data-interp" id="econ-cpi-interp"></div>
                 </div>
 
                 <!-- Core CPI -->
@@ -290,6 +494,7 @@
                         <span class="data-trend" id="econ-core-trend"></span>
                     </div>
                     <div class="data-card-date"><i class="fas fa-calendar-check"></i><span id="econ-core-date">Loading…</span></div>
+                    <div class="data-interp" id="econ-core-interp"></div>
                 </div>
 
                 <!-- PPI -->
@@ -304,9 +509,10 @@
                         <span class="data-trend" id="econ-ppi-trend"></span>
                     </div>
                     <div class="data-card-date"><i class="fas fa-calendar-check"></i><span id="econ-ppi-date">Loading…</span></div>
+                    <div class="data-interp" id="econ-ppi-interp"></div>
                 </div>
 
-                <!-- Fed Funds Rate (static  - FOMC changes only 8×/year) -->
+                <!-- Fed Funds Rate (live target range via FRED) -->
                 <div class="data-card" id="econ-card-fed">
                     <div class="data-card-top">
                         <span class="data-card-icon"><i class="fas fa-landmark"></i></span>
@@ -314,21 +520,29 @@
                     </div>
                     <div class="data-card-label">Fed Funds Rate</div>
                     <div class="data-value-row">
-                        <span class="data-value" id="econ-fed-value">4.25–4.50%</span>
+                        <span class="data-value loading" id="econ-fed-value">0.00–0.00%</span>
                     </div>
-                    <div class="data-card-date"><i class="fas fa-calendar-check"></i>Target Range · Dec 2024</div>
+                    <div class="data-card-date"><i class="fas fa-calendar-check"></i><span id="econ-fed-date">Loading…</span></div>
+                    <div class="data-interp" id="econ-fed-interp"></div>
                 </div>
             </div>
 
             <p class="econ-source-note">
                 <i class="fas fa-circle-info"></i>
-                CPI &amp; PPI: U.S. Bureau of Labor Statistics Public API &nbsp;·&nbsp; Fed Rate: Federal Reserve FOMC (set 8×/year)
+                CPI &amp; PPI: U.S. Bureau of Labor Statistics Public API &nbsp;·&nbsp; Fed Rate: Federal Reserve Economic Data (FRED)
             </p>
+        </section>
+
+        <!-- Trade-the-Release Playbook (live: bias + next event) -->
+        <section class="content-section">
+            <h2>Your Playbook</h2>
+            <p id="econ-playbook-headline" class="playbook-headline tone-neutral">Building your playbook from the latest data…</p>
+            <ul class="playbook-list" id="econ-playbook"></ul>
         </section>
 
         <!-- High-Impact Releases -->
         <section class="content-section">
-            <h2><i class="fas fa-bolt"></i> High-Impact Releases</h2>
+            <h2>High-Impact Releases</h2>
             <p>The S&P 500 moves aggressively on macro data. Know the schedule and understand the mechanics:</p>
             
             <ul>
@@ -342,7 +556,7 @@
 
         <!-- Trading Framework -->
         <section class="content-section">
-            <h2><i class="fas fa-bullseye"></i> Pre-Release Trading Framework</h2>
+            <h2>Pre-Release Trading Framework</h2>
             <p>Plan your trades before the data drops:</p>
             
             <ul>
@@ -356,7 +570,7 @@
 
         <!-- Key Resources -->
         <section class="content-section">
-            <h2><i class="fas fa-tools"></i> Essential Economic Calendars</h2>
+            <h2>Essential Economic Calendars</h2>
             <p>Keep these resources readily available for real-time data:</p>
             
             <div class="resources-grid">
@@ -381,7 +595,7 @@
 
         <!-- Trading Tips -->
         <section class="content-section">
-            <h2><i class="fas fa-lightbulb"></i> Pro Trading Tips</h2>
+            <h2>Pro Trading Tips</h2>
             <ul>
                 <li><strong>Set Price Alerts:</strong> Place alerts at key technical levels BEFORE data releases so you're ready to act.</li>
                 <li><strong>Know the Consensus:</strong> Market moves on surprises, not the absolute number. A "good" CPI that misses expectations can still sell off.</li>

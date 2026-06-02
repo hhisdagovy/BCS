@@ -31,8 +31,8 @@
         }
 
         .main-content {
-            padding: 0 2rem 2rem;
-            max-width: 1100px;
+            padding: 0 clamp(1.25rem, 3vw, 3rem) 2rem;
+            max-width: 1760px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -40,12 +40,12 @@
         /* ─── Mission Control Hero ─── */
         .dmc-greeting {
             position: relative;
-            padding: 7rem 2rem 1.75rem;
+            padding: 7rem clamp(1.25rem, 3vw, 3rem) 1.75rem;
         }
 
         .dmc-greeting-inner {
             position: relative;
-            max-width: 1100px;
+            max-width: 1760px;
             margin: 0 auto;
             display: flex;
             align-items: center;
@@ -187,10 +187,10 @@
         }
 
         .dmc-panels {
-            max-width: 1100px;
+            max-width: 1760px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
             gap: 1.25rem;
         }
 
@@ -226,6 +226,39 @@
         }
 
         .dmc-panel-header i { color: var(--primary-gold); font-size: 0.7rem; }
+
+        /* Premium treatment for section headers (text-only, no leading icons) */
+        .section-title-premium {
+            position: relative;
+            display: inline-block;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            color: rgba(236, 228, 209, 0.95);
+            text-shadow: 0 1px 10px rgba(201, 176, 55, 0.12);
+            padding-bottom: 0.22rem;
+        }
+
+        .section-title-premium::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(201,176,55,0.75), rgba(226,207,181,0.12));
+        }
+
+        .dmc-panel-header .section-title-premium {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+        }
+
+        .bento-card-title.section-title-premium {
+            font-size: 1rem;
+            margin-bottom: 0;
+            color: rgba(236, 228, 209, 0.95);
+        }
 
         .dmc-count-badge {
             margin-left: auto;
@@ -311,14 +344,47 @@
 
         .dmc-pulse-chips {
             display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
+            flex-wrap: wrap;
+            gap: 0.35rem;
         }
 
         .dmc-market-countdown {
             font-size: 0.72rem;
             font-weight: 600;
             color: rgba(255,255,255,0.4);
+        }
+
+        /* Market Pulse panel — chart layout */
+        .pulse-panel { min-height: 300px; }
+
+        .pulse-panel .pulse-top-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.7rem;
+        }
+
+        .pulse-panel .dmc-score-num {
+            margin-bottom: 0;
+            font-size: 2rem;
+        }
+
+        .pulse-panel .dmc-trend-label { font-weight: 600; }
+
+        .ma-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 0.3rem;
+            vertical-align: middle;
+        }
+
+        #pulse-chart {
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 170px;
+            margin: 0.35rem 0 0.2rem;
+            position: relative;
         }
 
         /* Portfolio panel */
@@ -392,15 +458,106 @@
         /* ---- Stock table ---- */
         .card-stocks { grid-column: 1 / -1; overflow: hidden; }
 
+        /* Expandable channel row: column container = compact main + collapsible detail */
         .stock-row {
             display: flex;
-            align-items: center;
-            padding: 0.7rem 0;
+            flex-direction: column;
+            padding: 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            gap: 0.75rem;
         }
 
         .stock-row:last-child { border-bottom: none; }
+
+        .stock-row-main {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.55rem;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: background 0.18s;
+        }
+
+        .stock-row-main:hover { background: rgba(255, 255, 255, 0.025); }
+
+        /* Live quote (price + day change) shown on the compact row */
+        .sc-quote {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.15;
+            min-width: 78px;
+            flex-shrink: 0;
+        }
+        .sc-price  { font-size: 0.85rem; font-weight: 800; color: var(--light-text); }
+        .sc-change { font-size: 0.7rem;  font-weight: 700; }
+        .sc-change.up   { color: #4ade80; }
+        .sc-change.down { color: #f87171; }
+        .sc-quote.loading .sc-price,
+        .sc-quote.loading .sc-change { color: rgba(255,255,255,0.25); }
+
+        .sc-chevron {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.72rem;
+            transition: transform 0.22s, color 0.22s;
+            flex-shrink: 0;
+            width: 14px;
+            text-align: center;
+        }
+        .stock-row.expanded .sc-chevron { transform: rotate(180deg); color: var(--primary-gold); }
+
+        /* Collapsible detail panel */
+        .stock-row-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .stock-row.expanded .stock-row-detail { max-height: 460px; }
+
+        .sc-detail-inner { padding: 0.1rem 0.55rem 0.95rem; }
+
+        .sc-stats { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+        .sc-stat {
+            flex: 1; min-width: 92px;
+            background: rgba(15,19,32,0.6);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 0.5rem 0.7rem;
+        }
+        .sc-stat-label {
+            font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.05em;
+            color: rgba(255,255,255,0.35); font-weight: 600; margin-bottom: 0.22rem;
+        }
+        .sc-stat-val { font-size: 1.05rem; font-weight: 800; color: var(--light-text); line-height: 1; }
+        .sc-stat-val.pos { color: #4ade80; }
+        .sc-stat-val.neg { color: #f87171; }
+        .sc-stat-sub { font-size: 0.56rem; color: rgba(255,255,255,0.3); margin-top: 0.2rem; }
+
+        .sc-recent-label {
+            font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em;
+            color: rgba(255,255,255,0.35); font-weight: 700; margin-bottom: 0.45rem;
+        }
+        .sc-recent-list { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+        .sc-recent-item {
+            display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem;
+            padding: 0.3rem 0.5rem; background: rgba(255,255,255,0.02); border-radius: 7px;
+        }
+        .sc-recent-dir { font-weight: 700; padding: 0.1rem 0.42rem; border-radius: 5px; font-size: 0.62rem; }
+        .sc-recent-dir.call { color: #4ade80; background: rgba(74,222,128,0.1); }
+        .sc-recent-dir.put  { color: #f87171; background: rgba(248,113,113,0.1); }
+        .sc-recent-status { color: rgba(255,255,255,0.6); font-weight: 600; }
+        .sc-recent-status.open  { color: #4ade80; }
+        .sc-recent-status.win   { color: #4ade80; }
+        .sc-recent-status.loss  { color: #f87171; }
+        .sc-recent-date { margin-left: auto; color: rgba(255,255,255,0.3); font-size: 0.66rem; white-space: nowrap; }
+        .sc-recent-empty { font-size: 0.72rem; color: rgba(255,255,255,0.25); padding: 0.2rem 0; }
+
+        .sc-detail-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
 
         .stock-ticker-icon {
             width: 38px;
@@ -473,6 +630,32 @@
             color: var(--secondary-gold);
         }
 
+        .sc-detail-actions .signals-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 34px;
+            padding: 0.44rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 176, 55, 0.28);
+            background: rgba(201, 176, 55, 0.08);
+            color: var(--primary-gold);
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .sc-detail-actions .signals-link:hover {
+            background: rgba(201, 176, 55, 0.14);
+            border-color: rgba(201, 176, 55, 0.45);
+            color: var(--secondary-gold);
+            transform: translateY(-1px);
+        }
+
         /* ---- Portfolio Stats card ---- */
         .card-stats {
             grid-column: 2;
@@ -530,7 +713,7 @@
         }
 
         .stats-tile-value {
-            font-size: 1.5rem;
+            font-size: 1.7rem;
             font-weight: 900;
             line-height: 1;
             letter-spacing: -0.02em;
@@ -1181,6 +1364,224 @@
             color: var(--primary-gold);
         }
 
+        /* ── Signal Chart modal ── */
+        .sc-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .sc-backdrop.open { display: flex; }
+
+        .sc-modal {
+            background: linear-gradient(180deg, rgba(8, 11, 18, 0.98), rgba(5, 8, 16, 0.98));
+            border: 1px solid rgba(201, 176, 55, 0.28);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 920px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+            animation: modalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sc-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.1rem 1.4rem;
+            border-bottom: 1px solid rgba(201, 176, 55, 0.12);
+            flex-wrap: wrap;
+        }
+
+        .sc-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sc-badge {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .sc-header-text { min-width: 0; }
+
+        .sc-contract {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--light-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sc-contract.call { color: #3fb950; }
+        .sc-contract.put  { color: var(--danger-red); }
+
+        .sc-last {
+            font-size: 0.74rem;
+            color: var(--gray-text);
+            margin-top: 0.1rem;
+        }
+        .sc-last.up   { color: #3fb950; }
+        .sc-last.down { color: var(--danger-red); }
+
+        .sc-live {
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.55rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .sc-live.live    { background: rgba(63,185,80,0.14);   color: #6fcf76; }
+        .sc-live.delayed { background: rgba(201,176,55,0.16);  color: var(--secondary-gold); }
+        .sc-live.closed  { background: rgba(160,160,160,0.14); color: var(--gray-text); }
+        .sc-live-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+        .sc-live.live .sc-live-dot { animation: scLivePulse 1.6s ease-in-out infinite; }
+        @keyframes scLivePulse {
+            0%, 100% { opacity: 1;   box-shadow: 0 0 0 0 rgba(63,185,80,0.5); }
+            50%      { opacity: 0.5; box-shadow: 0 0 0 4px rgba(63,185,80,0); }
+        }
+
+        .sc-status {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .sc-status.open    { background: rgba(179,161,125,0.16); color: var(--secondary-gold); }
+        .sc-status.hit     { background: rgba(42,87,31,0.35);    color: #6fcf76; }
+        .sc-status.closed  { background: rgba(160,160,160,0.16); color: var(--gray-text); }
+        .sc-status.stopped { background: rgba(255,59,59,0.16);   color: var(--danger-red); }
+
+        .sc-close {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--gray-text);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+        .sc-close:hover { background: rgba(255, 255, 255, 0.12); color: var(--light-text); }
+
+        .sc-tf-bar {
+            display: flex;
+            gap: 0.35rem;
+            padding: 0.7rem 1.4rem 0;
+        }
+        .sc-tf-static {
+            background: rgba(201, 176, 55, 0.16);
+            border: 1px solid rgba(201, 176, 55, 0.5);
+            color: var(--secondary-gold);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            padding: 0.3rem 0.7rem;
+            border-radius: 7px;
+        }
+        .sc-data-note {
+            margin-left: auto;
+            align-self: center;
+            font-size: 0.68rem;
+            color: var(--gray-text);
+            font-style: italic;
+        }
+
+        .sc-chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            padding: 0.5rem 0.75rem 0;
+        }
+
+        #scChart { width: 100%; height: 100%; }
+
+        .sc-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-align: center;
+            color: var(--gray-text);
+            font-size: 0.85rem;
+            background: rgba(5, 8, 16, 0.6);
+        }
+        .sc-overlay .sc-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(201, 176, 55, 0.2);
+            border-top-color: var(--primary-gold);
+            border-radius: 50%;
+            animation: scSpin 0.8s linear infinite;
+        }
+        @keyframes scSpin { to { transform: rotate(360deg); } }
+
+        .sc-retry {
+            margin-top: 0.4rem;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            border: none;
+            color: #0b0b0b;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .sc-error-icon { color: var(--danger-red); font-size: 1.4rem; }
+
+        .sc-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem 1.1rem;
+            padding: 0.85rem 1.4rem 1.1rem;
+            border-top: 1px solid rgba(201, 176, 55, 0.1);
+        }
+        .sc-legend-item { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; }
+        .sc-legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+        .sc-legend-label { color: var(--gray-text); }
+        .sc-legend-value { color: var(--light-text); font-weight: 700; }
+
+        @media (max-width: 640px) {
+            .sc-backdrop { padding: 0; align-items: stretch; }
+            .sc-modal { max-width: none; border-radius: 0; height: 100%; }
+            .sc-chart-wrap { height: auto; flex: 1; }
+        }
+
         /* button reset for signals-link */
         button.signals-link {
             background: none;
@@ -1242,17 +1643,12 @@
 
         /* ─── 520px: stock rows wrap ─── */
         @media (max-width: 520px) {
-            .stock-row {
+            .stock-row-main {
                 flex-wrap: wrap;
-                gap: 0.35rem 0.75rem;
+                gap: 0.35rem 0.6rem;
             }
 
-            .stock-actions {
-                width: 100%;
-                padding-left: 50px; /* aligns with ticker text after 38px icon + 12px gap */
-                gap: 0.5rem;
-            }
-
+            .sc-quote { min-width: 64px; }
             .stock-actions .tg-btn,
             .stock-actions .signals-link { font-size: 0.72rem; }
         }
@@ -1781,13 +2177,101 @@
             position: relative;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 0.4rem;
+            color: var(--primary-gold);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.2s, opacity 0.2s;
+        }
+
+        .sig-header-action:hover {
+            color: #f0dfb5;
+        }
+
+        .sig-command-center {
+            display: grid;
+            grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.88fr);
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .sig-command-featured {
+            min-width: 0;
+        }
+
+        .sig-command-center .sig-carousel-outer {
+            min-height: 0;
+        }
+
+        .sig-command-center .sig-carousel-track {
+            max-width: none;
+            margin: 0;
+        }
+
+        .sig-command-center .sig-card {
+            max-width: none;
+        }
+
+        .sig-command-center .sig-featured-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sig-command-center .sig-featured-card .sig-progress-row {
+            margin-top: auto;
+        }
+
+        .sig-command-center .sig-featured-card .sig-card-actions {
+            margin-top: 0;
+            padding-top: 1rem;
+        }
+
+        .sig-activity-panel {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.025);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
             overflow: hidden;
         }
 
-        /* ── Sliding track ── */
-        .sig-carousel-track {
-            position: relative;
+        .sig-activity-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1rem 0.7rem;
+            border-bottom: 1px solid rgba(255,255,255,0.055);
+        }
+
+        .sig-activity-header h3 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.84);
+            letter-spacing: 0;
+        }
+
+        .sig-activity-header .section-title-premium {
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.055em;
+            color: rgba(236, 228, 209, 0.96);
+            text-transform: uppercase;
+        }
+
+        .sig-activity-list {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .sig-activity-row {
             width: 100%;
             max-width: 760px;
             margin: 0 auto;
@@ -2027,12 +2511,6 @@
             overflow-wrap: anywhere;
         }
 
-        .sig-stats-row {
-            display: flex;
-            gap: 1.1rem;
-            margin-bottom: 0.5rem;
-        }
-
         .sig-stat {
             display: flex;
             flex-direction: column;
@@ -2069,6 +2547,300 @@
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 5px;
             padding: 0.14rem 0.42rem;
+            white-space: nowrap;
+        }
+
+        .sig-contract-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        .sig-contract-cell {
+            min-width: 0;
+            padding: 0.85rem 0.75rem;
+            border-right: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sig-contract-cell:last-child {
+            border-right: none;
+        }
+
+        .sig-contract-cell span {
+            display: block;
+            margin-bottom: 0.28rem;
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+        }
+
+        .sig-contract-cell strong {
+            display: block;
+            min-width: 0;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.82);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .sig-contract-cell.sig-exp-soon strong { color: #f59e0b; }
+        .sig-contract-cell.sig-exp-urgent strong,
+        .sig-contract-cell.sig-exp-expired strong { color: #ef4444; }
+
+        .sig-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+
+        .sig-metric-cell {
+            min-width: 0;
+            padding: 0.7rem 0.72rem;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.065);
+            background: rgba(255,255,255,0.028);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.024);
+        }
+
+        .sig-metric-cell span {
+            display: block;
+            margin-bottom: 0.22rem;
+            color: rgba(255,255,255,0.34);
+            font-size: 0.58rem;
+            font-weight: 850;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .sig-metric-cell strong {
+            display: block;
+            min-width: 0;
+            color: rgba(255,255,255,0.86);
+            font-size: 0.74rem;
+            font-weight: 850;
+            line-height: 1.25;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        .sig-progress-row {
+            margin-top: 1rem;
+            padding: 0.9rem 0.15rem 0.15rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sig-progress-label {
+            margin-bottom: 0.72rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .sig-progress-track {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(var(--sig-step-count), minmax(0, 1fr));
+            gap: 0;
+            align-items: start;
+            isolation: isolate;
+        }
+
+        .sig-progress-track::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0.42rem;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            z-index: 0;
+        }
+
+        .sig-card.active .sig-progress-track::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0.42rem;
+            height: 2px;
+            background: linear-gradient(90deg,
+                rgba(74,222,128,0.24),
+                rgba(201,176,55,0.5),
+                rgba(74,222,128,0.58),
+                rgba(245,158,11,0.48),
+                rgba(74,222,128,0.24)
+            );
+            background-size: 220% 100%;
+            filter: drop-shadow(0 0 5px rgba(74,222,128,0.24));
+            opacity: 0.64;
+            animation: sigProgressFlow 5.5s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .sig-progress-step {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            gap: 0.24rem;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .sig-progress-dot {
+            position: relative;
+            width: 0.86rem;
+            height: 0.86rem;
+            border-radius: 50%;
+            background: #121826;
+            border: 2px solid rgba(255,255,255,0.22);
+            box-shadow: 0 0 0 4px #0b101b;
+            z-index: 1;
+        }
+
+        .sig-progress-step.done .sig-progress-dot {
+            --sig-pulse-color: rgba(74,222,128,0.38);
+            background: #4ade80;
+            border-color: #4ade80;
+            box-shadow: 0 0 0 4px rgba(74,222,128,0.14);
+        }
+
+        .sig-progress-step.tp1.done .sig-progress-dot {
+            --sig-pulse-color: rgba(245,158,11,0.42);
+            background: #f59e0b;
+            border-color: #f59e0b;
+        }
+        .sig-progress-step.tp2.done .sig-progress-dot,
+        .sig-progress-step.tp3.done .sig-progress-dot,
+        .sig-progress-step.closed.done .sig-progress-dot {
+            --sig-pulse-color: rgba(132,204,22,0.4);
+            background: #84cc16;
+            border-color: #84cc16;
+        }
+        .sig-progress-step.stop.done .sig-progress-dot {
+            --sig-pulse-color: rgba(239,68,68,0.42);
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .sig-progress-step.current .sig-progress-dot::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 1px solid var(--sig-pulse-color, rgba(74,222,128,0.38));
+            border-right-color: transparent;
+            border-bottom-color: rgba(255,255,255,0.16);
+            box-shadow: 0 0 10px var(--sig-pulse-color, rgba(74,222,128,0.38));
+            animation: sigProgressHalo 3.2s linear infinite;
+            pointer-events: none;
+        }
+
+        .sig-progress-step-label {
+            max-width: 100%;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.72);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sig-progress-step.pending .sig-progress-step-label {
+            color: rgba(255,255,255,0.36);
+        }
+
+        .sig-progress-step-value {
+            max-width: 100%;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.46);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .sig-progress-step-date,
+        .sig-progress-step-time {
+            max-width: 100%;
+            color: rgba(255,255,255,0.36);
+            font-size: 0.56rem;
+            font-weight: 650;
+            line-height: 1.18;
+            overflow-wrap: anywhere;
+        }
+
+        @keyframes sigProgressFlow {
+            from { background-position: 0% 50%; }
+            to { background-position: 220% 50%; }
+        }
+
+        @keyframes sigProgressHalo {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sig-card.active .sig-progress-track::after,
+            .sig-progress-step.current .sig-progress-dot::after {
+                animation: none;
+                display: none;
+            }
+        }
+
+        .sig-card-actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .sig-action-btn {
+            min-width: 0;
+            min-height: 2.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.045);
+            color: rgba(255,255,255,0.72);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .sig-action-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255,255,255,0.075);
+            border-color: rgba(255,255,255,0.16);
+            color: rgba(255,255,255,0.9);
+        }
+
+        .sig-action-btn.primary {
+            color: #111827;
+            background: linear-gradient(135deg, #f0dfb5, #c9b037);
+            border-color: rgba(240,223,181,0.8);
+        }
+
+        .sig-action-btn span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
 
@@ -3343,7 +4115,7 @@
 
             <!-- Stock Channels Table -->
             <div class="bento-card card-stocks">
-                <div class="bento-card-title"><i class="fas fa-chart-line"></i> Your Signal Channels</div>
+                <div class="bento-card-title section-title-premium">Signal Channels</div>
 
                 <!-- Upcoming Earnings -->
                 <div class="earnings-row" id="earnings-row">
@@ -3362,57 +4134,147 @@
                 </div>
 
                 <div class="stock-row" data-ticker="SPY">
-                    <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><i class="fas fa-chart-bar"></i></div>
-                    <div class="stock-info"><span class="ticker">SPY</span> <span class="name">S&P 500 ETF Trust</span></div>
-                    <div class="stock-actions">
-                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="SPY" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
-                        <button class="signals-link" onclick="openGuideModal('SPY')">View Guide &rarr;</button>
+                    <div class="stock-row-main">
+                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><i class="fas fa-chart-bar"></i></div>
+                        <div class="stock-info"><span class="ticker">SPY</span> <span class="name">S&P 500 ETF Trust</span></div>
+                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
+                        <div class="stock-actions">
+                            <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="SPY" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
+                        </div>
+                        <i class="fas fa-chevron-down sc-chevron"></i>
                     </div>
+                    <div class="stock-row-detail"><div class="sc-detail-inner">
+                        <div class="sc-stats">
+                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-recent-label">Recent Signals</div>
+                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
+                        <div class="sc-detail-actions">
+                            <button class="signals-link" onclick="openGuideModal('SPY')"><i class="fas fa-book-open"></i> View Guide</button>
+                        </div>
+                    </div></div>
                 </div>
 
                 <div class="stock-row" data-ticker="TSLA">
-                    <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><i class="fas fa-bolt"></i></div>
-                    <div class="stock-info"><span class="ticker">TSLA</span> <span class="name">Tesla, Inc.</span></div>
-                    <div class="stock-actions">
-                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="TSLA" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
-                        <button class="signals-link" onclick="openGuideModal('TSLA')">View Guide &rarr;</button>
+                    <div class="stock-row-main">
+                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><i class="fas fa-bolt"></i></div>
+                        <div class="stock-info"><span class="ticker">TSLA</span> <span class="name">Tesla, Inc.</span></div>
+                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
+                        <div class="stock-actions">
+                            <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="TSLA" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
+                        </div>
+                        <i class="fas fa-chevron-down sc-chevron"></i>
                     </div>
+                    <div class="stock-row-detail"><div class="sc-detail-inner">
+                        <div class="sc-stats">
+                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-recent-label">Recent Signals</div>
+                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
+                        <div class="sc-detail-actions">
+                            <button class="signals-link" onclick="openGuideModal('TSLA')"><i class="fas fa-book-open"></i> View Guide</button>
+                        </div>
+                    </div></div>
                 </div>
 
                 <div class="stock-row" data-ticker="META">
-                    <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>
-                    <div class="stock-info"><span class="ticker">META</span> <span class="name">Meta Platforms</span></div>
-                    <div class="stock-actions">
-                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="META" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
-                        <button class="signals-link" onclick="openGuideModal('META')">View Guide &rarr;</button>
+                    <div class="stock-row-main">
+                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>
+                        <div class="stock-info"><span class="ticker">META</span> <span class="name">Meta Platforms</span></div>
+                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
+                        <div class="stock-actions">
+                            <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="META" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
+                        </div>
+                        <i class="fas fa-chevron-down sc-chevron"></i>
                     </div>
+                    <div class="stock-row-detail"><div class="sc-detail-inner">
+                        <div class="sc-stats">
+                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-recent-label">Recent Signals</div>
+                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
+                        <div class="sc-detail-actions">
+                            <button class="signals-link" onclick="openGuideModal('META')"><i class="fas fa-book-open"></i> View Guide</button>
+                        </div>
+                    </div></div>
                 </div>
 
                 <div class="stock-row" data-ticker="AAPL">
-                    <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>
-                    <div class="stock-info"><span class="ticker">AAPL</span> <span class="name">Apple Inc.</span></div>
-                    <div class="stock-actions">
-                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AAPL" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
-                        <button class="signals-link" onclick="openGuideModal('AAPL')">View Guide &rarr;</button>
+                    <div class="stock-row-main">
+                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>
+                        <div class="stock-info"><span class="ticker">AAPL</span> <span class="name">Apple Inc.</span></div>
+                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
+                        <div class="stock-actions">
+                            <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AAPL" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
+                        </div>
+                        <i class="fas fa-chevron-down sc-chevron"></i>
                     </div>
+                    <div class="stock-row-detail"><div class="sc-detail-inner">
+                        <div class="sc-stats">
+                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-recent-label">Recent Signals</div>
+                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
+                        <div class="sc-detail-actions">
+                            <button class="signals-link" onclick="openGuideModal('AAPL')"><i class="fas fa-book-open"></i> View Guide</button>
+                        </div>
+                    </div></div>
                 </div>
 
                 <div class="stock-row" data-ticker="NVDA">
-                    <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><i class="fas fa-microchip"></i></div>
-                    <div class="stock-info"><span class="ticker">NVDA</span> <span class="name">NVIDIA Corporation</span></div>
-                    <div class="stock-actions">
-                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="NVDA" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
-                        <button class="signals-link" onclick="openGuideModal('NVDA')">View Guide &rarr;</button>
+                    <div class="stock-row-main">
+                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><i class="fas fa-microchip"></i></div>
+                        <div class="stock-info"><span class="ticker">NVDA</span> <span class="name">NVIDIA Corporation</span></div>
+                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
+                        <div class="stock-actions">
+                            <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="NVDA" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
+                        </div>
+                        <i class="fas fa-chevron-down sc-chevron"></i>
                     </div>
+                    <div class="stock-row-detail"><div class="sc-detail-inner">
+                        <div class="sc-stats">
+                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-recent-label">Recent Signals</div>
+                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
+                        <div class="sc-detail-actions">
+                            <button class="signals-link" onclick="openGuideModal('NVDA')"><i class="fas fa-book-open"></i> View Guide</button>
+                        </div>
+                    </div></div>
                 </div>
 
                 <div class="stock-row" data-ticker="AMZN">
-                    <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>
-                    <div class="stock-info"><span class="ticker">AMZN</span> <span class="name">Amazon.com, Inc.</span></div>
-                    <div class="stock-actions">
-                        <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AMZN" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
-                        <button class="signals-link" onclick="openGuideModal('AMZN')">View Guide &rarr;</button>
+                    <div class="stock-row-main">
+                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>
+                        <div class="stock-info"><span class="ticker">AMZN</span> <span class="name">Amazon.com, Inc.</span></div>
+                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
+                        <div class="stock-actions">
+                            <button class="tg-btn tg-btn-loading" type="button" data-telegram-button data-ticker="AMZN" disabled><i class="fas fa-circle-notch fa-spin"></i></button>
+                        </div>
+                        <i class="fas fa-chevron-down sc-chevron"></i>
                     </div>
+                    <div class="stock-row-detail"><div class="sc-detail-inner">
+                        <div class="sc-stats">
+                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
+                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-recent-label">Recent Signals</div>
+                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
+                        <div class="sc-detail-actions">
+                            <button class="signals-link" onclick="openGuideModal('AMZN')"><i class="fas fa-book-open"></i> View Guide</button>
+                        </div>
+                    </div></div>
                 </div>
             </div>
 
@@ -3420,7 +4282,7 @@
             <div class="bento-card card-econ">
                 <div class="econ-header">
                     <div class="econ-header-left">
-                        <span class="bento-card-title" style="margin:0;"><i class="fas fa-chart-line"></i> Key Economic Indicators</span>
+                        <span class="bento-card-title section-title-premium" style="margin:0;">Economic Dashboard</span>
                         <span class="econ-live-badge"><span class="econ-live-dot"></span>Live</span>
                     </div>
                     <span class="econ-timestamp" id="econ-last-updated">Fetching…</span>
@@ -3490,7 +4352,7 @@
             <div class="bento-card card-fg">
                 <div class="fg-card-top">
                     <span class="fg-card-live"><span class="fg-card-live-dot"></span>Live</span>
-                    <div class="bento-card-title" style="margin:0;"><i class="fas fa-gauge-high"></i> Fear &amp; Greed</div>
+                    <div class="bento-card-title section-title-premium" style="margin:0;">Sentiment Gauge</div>
                 </div>
 
                 <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
@@ -3554,6 +4416,48 @@
         </div>
     </div>
 
+    <!-- Signal Chart Modal -->
+    <div id="signalChartModal" class="sc-backdrop">
+        <div class="sc-modal">
+            <div class="sc-header">
+                <div class="sc-header-left">
+                    <span id="scBadge" class="sc-badge"></span>
+                    <div class="sc-header-text">
+                        <div id="scContract" class="sc-contract">Signal chart</div>
+                        <div id="scLast" class="sc-last"></div>
+                    </div>
+                </div>
+                <span id="scLive" class="sc-live" style="display:none;">
+                    <span class="sc-live-dot"></span><span class="sc-live-label">Live</span>
+                </span>
+                <span id="scStatus" class="sc-status open">Open</span>
+                <button class="sc-close" onclick="closeSignalChart()" aria-label="Close chart">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="scTfBar" class="sc-tf-bar">
+                <span class="sc-tf-static">15m</span>
+                <span id="scDataNote" class="sc-data-note" style="display:none;"></span>
+            </div>
+
+            <div class="sc-chart-wrap">
+                <div id="scChart"></div>
+                <div id="scLoading" class="sc-overlay">
+                    <div class="sc-spinner"></div>
+                    <span>Loading chart&hellip;</span>
+                </div>
+                <div id="scError" class="sc-overlay">
+                    <i class="fas fa-triangle-exclamation sc-error-icon"></i>
+                    <span id="scErrorMsg">Could not load chart</span>
+                    <button class="sc-retry" onclick="retrySignalChart()">Retry</button>
+                </div>
+            </div>
+
+            <div id="scLegend" class="sc-legend"></div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
@@ -3565,6 +4469,7 @@
     <script type="module" src="assets/js/bls-data.js"></script>
     <!-- Backend signals -->
     <script src="assets/js/signal-detail.js" defer></script>
+    <script src="assets/js/signal-chart.js" defer></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
     <script src="assets/js/demo-data.js"></script>
@@ -3684,9 +4589,9 @@
     </script>
 
     <!-- Live Ticker Bar -->
-    <script>
+    <script type="module">
+    import { FINNHUB_API } from './assets/js/config.js';
     (function () {
-        const FINNHUB_KEY = 'd0lumg9r01qpni31glsgd0lumg9r01qpni31glt0';
         const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
         const GUIDE_PATHS = {
             SPY:   'pages/signals/spy-signal.html',
@@ -3704,7 +4609,7 @@
         async function fetchQuotes() {
             const results = await Promise.all(
                 TICKERS.map(sym =>
-                    fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_KEY)
+                    fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_API)
                         .then(function (r) { return r.json(); })
                         .then(function (d) { return { sym: sym, price: d.c, change: d.dp }; })
                         .catch(function ()  { return { sym: sym, price: null, change: null }; })
@@ -3730,10 +4635,36 @@
             return items + items; /* duplicate for seamless loop */
         }
 
+        function updateChannelQuotes(quotes) {
+            quotes.forEach(function (q) {
+                var row = document.querySelector('.stock-row[data-ticker="' + q.sym + '"]');
+                if (!row) return;
+                var dir   = (q.change == null || q.change >= 0) ? 'up' : 'down';
+                var sign  = (q.change != null && q.change >= 0) ? '+' : '';
+                var price = q.price  != null ? '$' + q.price.toFixed(2)         : '—';
+                var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
+
+                var quoteEl = row.querySelector('[data-quote]');
+                if (quoteEl) {
+                    quoteEl.classList.remove('loading');
+                    var pEl = quoteEl.querySelector('.sc-price');
+                    var cEl = quoteEl.querySelector('.sc-change');
+                    if (pEl) pEl.textContent = price;
+                    if (cEl) { cEl.textContent = chg; cEl.className = 'sc-change ' + dir; }
+                }
+                /* Mirror into the expanded detail "Day Change" stat */
+                var dayChg = row.querySelector('[data-daychg]');
+                if (dayChg) { dayChg.textContent = chg; dayChg.className = 'sc-stat-val ' + (dir === 'up' ? 'pos' : 'neg'); }
+                var dayPrice = row.querySelector('[data-dayprice]');
+                if (dayPrice) dayPrice.textContent = price;
+            });
+        }
+
         async function refresh() {
             var quotes = await fetchQuotes();
             var track  = document.getElementById('tickerTrack');
             if (track) track.innerHTML = buildHTML(quotes);
+            updateChannelQuotes(quotes);
         }
 
         document.addEventListener('DOMContentLoaded', function () {
@@ -3835,38 +4766,109 @@
             }
         }
 
-        /* ─── Hero: render up to 3 open signals ─── */
-        window.renderHeroSignals = function(signals) {
-            var open = (signals || []).filter(function(s) {
-                return (s.status || 'Open') === 'Open';
-            }).slice(0, 3);
-            var listEl = document.getElementById('hero-signals-list');
-            var weekEl = document.getElementById('hero-week-label');
-            if (!listEl) return;
-            if (!open.length) {
-                listEl.innerHTML = '<p class="dmc-empty">No open signals right now</p>';
-            } else {
-                listEl.innerHTML = open.map(function(s) {
-                    var dir = (s.contract && s.contract.type ? s.contract.type : 'call').toLowerCase();
-                    return '<div class="dmc-signal-row">' +
-                        '<span class="dmc-ticker">' + (s.stock || '') + '</span>' +
-                        '<span class="dmc-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
-                        '<span class="market-dot open" style="margin-left:auto;"></span>' +
-                    '</div>';
-                }).join('');
-            }
-            /* Week count secondary label */
+        /* ─── Signal Channels: per-ticker week count, win rate, recent signals ─── */
+        var SC_CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+
+        function scParseTs(ts) {
+            if (!ts) return null;
+            var d = new Date(ts + (typeof ts === 'string' && ts.length === 19 ? 'Z' : ''));
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function scDir(s) {
+            var t = (s.contract && s.contract.type ? s.contract.type : 'call').toLowerCase();
+            return t.indexOf('put') !== -1 ? 'put' : 'call';
+        }
+
+        /* Outcome: TP hit or favorable exit = win, stop or unfavorable exit = loss */
+        function scStatusInfo(s) {
+            var lower   = String(s.status || 'Open').toLowerCase();
+            var entry   = parseFloat(s.price);
+            var exit    = s.exit_price != null ? parseFloat(s.exit_price) : null;
+            var dir     = scDir(s);
+            var tpHit   = !!s.tp1_at || !!s.tp2_at || lower.indexOf('tp') !== -1;
+            var stopped = lower.indexOf('stop') !== -1;
+            var closed  = lower === 'closed' || s.closed_at != null || exit != null;
+            var terminal = tpHit || stopped || closed;
+            var win = null;
+            if (tpHit) win = true;
+            else if (stopped) win = false;
+            else if (exit != null && !isNaN(entry)) win = (dir === 'put') ? exit < entry : exit > entry;
+            var label, cls;
+            if (!terminal)        { label = 'Open';   cls = 'open'; }
+            else if (win === true)  { label = s.tp2_at ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +'); cls = 'win'; }
+            else if (win === false) { label = stopped ? 'Stopped' : 'Closed −'; cls = 'loss'; }
+            else                    { label = 'Closed'; cls = ''; }
+            return { terminal: terminal, win: win, label: label, cls: cls };
+        }
+
+        /* Called by backend-signals.js on every signal refresh (window.renderHeroSignals hook) */
+        window.renderHeroSignals = function (signals) {
+            signals = signals || [];
             var now = new Date();
             var weekStart = new Date(now);
             weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
             weekStart.setHours(0, 0, 0, 0);
-            var weekCount = (signals || []).filter(function(s) {
-                if (!s.timestamp) return false;
-                var d = new Date(s.timestamp + (s.timestamp.length === 19 ? 'Z' : ''));
-                return d >= weekStart;
-            }).length;
-            if (weekEl) weekEl.textContent = weekCount + ' signals this week';
+
+            SC_CHANNELS.forEach(function (tk) {
+                var row = document.querySelector('.stock-row[data-ticker="' + tk + '"]');
+                if (!row) return;
+                var mine = signals.filter(function (s) { return String(s.stock || '').toUpperCase() === tk; });
+
+                var week = mine.filter(function (s) { var d = scParseTs(s.timestamp); return d && d >= weekStart; }).length;
+
+                var terminal = 0, wins = 0;
+                mine.forEach(function (s) {
+                    var i = scStatusInfo(s);
+                    if (i.terminal && i.win !== null) { terminal++; if (i.win) wins++; }
+                });
+                var wr = terminal ? Math.round(wins / terminal * 100) : null;
+
+                var recent = mine.slice().sort(function (a, b) {
+                    var da = scParseTs(a.timestamp), db = scParseTs(b.timestamp);
+                    return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+                }).slice(0, 3);
+
+                var weekEl = row.querySelector('[data-week]');
+                if (weekEl) weekEl.textContent = week;
+
+                var wrEl  = row.querySelector('[data-winrate]');
+                var wrSub = row.querySelector('[data-winsub]');
+                if (wrEl) {
+                    wrEl.textContent = wr != null ? wr + '%' : '—';
+                    wrEl.className = 'sc-stat-val' + (wr != null ? (wr >= 50 ? ' pos' : ' neg') : '');
+                }
+                if (wrSub) wrSub.textContent = terminal ? (wins + ' / ' + terminal + ' closed') : 'No closed trades';
+
+                var recentEl = row.querySelector('[data-recent]');
+                if (recentEl) {
+                    if (!recent.length) {
+                        recentEl.innerHTML = '<div class="sc-recent-empty">No signals yet for ' + tk + '</div>';
+                    } else {
+                        recentEl.innerHTML = recent.map(function (s) {
+                            var dir  = scDir(s);
+                            var info = scStatusInfo(s);
+                            var d    = scParseTs(s.timestamp);
+                            var dateStr = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+                            return '<div class="sc-recent-item">' +
+                                '<span class="sc-recent-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
+                                '<span class="sc-recent-status ' + info.cls + '">' + info.label + '</span>' +
+                                '<span class="sc-recent-date">' + dateStr + '</span>' +
+                            '</div>';
+                        }).join('');
+                    }
+                }
+            });
         };
+
+        /* Expand/collapse a channel row (ignore clicks on its action buttons) */
+        document.addEventListener('click', function (e) {
+            var main = e.target.closest('.stock-row-main');
+            if (!main) return;
+            if (e.target.closest('button, a, [data-telegram-button]')) return;
+            var row = main.closest('.stock-row');
+            if (row && !row.classList.contains('row-locked')) row.classList.toggle('expanded');
+        });
 
         document.addEventListener('DOMContentLoaded', function () {
             paintHeroMeta();
@@ -4037,16 +5039,6 @@
             if (openVal) openVal.textContent = openCount;
             const plansCount = document.getElementById('stats-plans-count');
             if (plansCount) plansCount.textContent = (plans || []).length || '0';
-
-            /* Mirror into Mission Control hero panel */
-            const heroPnl    = document.getElementById('hero-pnl-val');
-            const heroWr     = document.getElementById('hero-wr-val');
-            const heroTrades = document.getElementById('hero-trades-val');
-            const heroOpen   = document.getElementById('hero-open-val');
-            if (heroPnl)    { heroPnl.textContent = pnlStr; heroPnl.style.color = pnlColor; }
-            if (heroWr)     heroWr.textContent     = wrStr;
-            if (heroTrades) heroTrades.textContent = trades.length || '0';
-            if (heroOpen)   heroOpen.textContent   = openCount;
         }
 
         async function loadJournalStats() {
