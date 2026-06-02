@@ -532,13 +532,9 @@
         container.style.height = '';
 
         requestAnimationFrame(function () {
-            var activityPanel = document.querySelector('.sig-activity-panel');
             var naturalHeight = active.scrollHeight || active.offsetHeight || 0;
-            var activityHeight = activityPanel ? activityPanel.offsetHeight : 0;
-            var targetHeight = Math.max(naturalHeight, activityHeight);
-            if (!targetHeight) return;
-            container.style.height = targetHeight + 'px';
-            active.style.minHeight = targetHeight + 'px';
+            if (!naturalHeight) return;
+            container.style.height = naturalHeight + 'px';
         });
     }
 
