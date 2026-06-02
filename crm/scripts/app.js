@@ -4453,6 +4453,9 @@ function renderAdminPanel() {
             <section class="crm-admin-panel ${state.adminTab === 'team' ? 'active' : ''}">
                 <div class="crm-admin-card">
                     <div class="crm-admin-controls">
+                        <button class="crm-button" data-action="open-create-user-form">
+                            <i class="fa-solid fa-user-plus"></i> Add Employee
+                        </button>
                         <div class="crm-admin-search-wrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <input
@@ -8360,6 +8363,11 @@ function renderModal() {
         return;
     }
 
+    if (state.modal.type === 'create-user-form') {
+        refs.modalLayer.innerHTML = renderCreateUserFormModal();
+        return;
+    }
+
     if (state.modal.type === 'create-duplicate') {
         refs.modalLayer.innerHTML = renderCreateDuplicateModal();
         return;
@@ -8576,6 +8584,59 @@ function renderDuplicateMergeModal() {
                 ` : '<div class="panel-subtitle">No conflicting fields were found. You can merge directly.</div>'}
                 <div class="modal-actions" style="margin-top: 1rem;">
                     <button class="crm-button" type="submit"><i class="fa-solid fa-code-merge"></i> Merge lead</button>
+                    <button class="crm-button-ghost" type="button" data-action="close-modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    `;
+}
+
+function renderCreateUserFormModal() {
+    return `
+        <div class="crm-modal">
+            <div class="modal-head">
+                <div>
+                    <span class="crm-kicker"><i class="fa-solid fa-user-plus"></i> CRM account</span>
+                    <h2 class="modal-title">Add employee</h2>
+                    <p class="panel-subtitle">Create a Supabase Auth account and CRM profile for a new teammate.</p>
+                </div>
+                <button class="crm-button-ghost" data-action="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="create-user-form" style="margin-top: 1rem;">
+                <div class="form-grid">
+                    <label class="form-field">
+                        <span class="form-label">Name</span>
+                        <input class="crm-input" name="name" placeholder="Bill Carter" required>
+                    </label>
+                    <label class="form-field">
+                        <span class="form-label">Email</span>
+                        <input class="crm-input" name="email" type="email" placeholder="employee@example.com" required>
+                    </label>
+                    <label class="form-field">
+                        <span class="form-label">Temporary password</span>
+                        <input class="crm-input" name="password" type="password" minlength="6" autocomplete="new-password" required>
+                        <span class="panel-subtitle">They can change this after signing in.</span>
+                    </label>
+                    <label class="form-field">
+                        <span class="form-label">Role</span>
+                        <select class="crm-select" name="role">
+                            <option value="sales">Sales rep</option>
+                            <option value="senior">Senior rep</option>
+                            <option value="support">Support</option>
+                        </select>
+                    </label>
+                    <label class="form-field">
+                        <span class="form-label">Status</span>
+                        <select class="crm-select" name="isActive">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 1rem;">
+                    <button class="crm-button" type="submit"><i class="fa-solid fa-user-plus"></i> Create employee</button>
                     <button class="crm-button-ghost" type="button" data-action="close-modal">Cancel</button>
                 </div>
             </form>
@@ -11224,6 +11285,16 @@ document.addEventListener('click', async (event) => {
         return;
     }
 
+    if (action === 'open-create-user-form') {
+        if (!hasPermission(state.session, PERMISSIONS.MANAGE_USERS)) {
+            flashNotice('Only admin users can manage sales rep accounts.', 'error');
+            return;
+        }
+
+        openModal({ type: 'create-user-form' });
+        return;
+    }
+
     if (action === 'delete-user-account') {
         if (!hasPermission(state.session, PERMISSIONS.MANAGE_USERS)) {
             flashNotice('Only admin users can manage sales rep accounts.', 'error');
@@ -11783,6 +11854,32 @@ document.addEventListener('submit', async (event) => {
             });
             flashNotice('CRM account saved.', 'success');
             closeModal();
+            await refreshWorkspaceAfterMutation();
+        } catch (error) {
+            flashNotice(error.message, 'error');
+        }
+        return;
+    }
+
+    if (formId === 'create-user-form') {
+        event.preventDefault();
+
+        try {
+            if (!hasPermission(state.session, PERMISSIONS.MANAGE_USERS)) {
+                throw new Error('Only admin users can manage sales rep accounts.');
+            }
+
+            const formData = new FormData(event.target);
+            const user = await authService.createUser({
+                name: formData.get('name'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                role: formData.get('role'),
+                isActive: formData.get('isActive') === 'true'
+            });
+            flashNotice(`${user.name || 'Employee'} was added to the CRM.`, 'success');
+            closeModal();
+            state.adminTab = 'team';
             await refreshWorkspaceAfterMutation();
         } catch (error) {
             flashNotice(error.message, 'error');
