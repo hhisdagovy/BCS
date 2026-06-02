@@ -208,6 +208,11 @@
         }
     }
 
+    function buildChartHref(stock) {
+        var ticker = stockUpper(stock).toLowerCase();
+        return ticker ? 'pages/signals/' + ticker + '-signal.html' : 'signal-history';
+    }
+
     function getStatusMeta(s) {
         var raw = String(s.status || 'Open').trim();
         var lower = raw.toLowerCase();
@@ -452,9 +457,9 @@
             buildProgressRow(s, statusMeta) +
 
             '<div class="sig-card-actions">' +
-                '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);">' +
+                '<a class="sig-action-btn primary" href="' + escapeHtml(buildChartHref(s.stock)) + '" onclick="event.stopPropagation();">' +
                     '<i class="fas fa-chart-line"></i><span>View Chart</span>' +
-                '</button>' +
+                '</a>' +
                 '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();">' +
                     '<i class="fas fa-clock-rotate-left"></i><span>View History</span>' +
                 '</a>' +

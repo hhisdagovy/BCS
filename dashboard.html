@@ -1921,14 +1921,6 @@
             letter-spacing: 0;
         }
 
-        .sig-activity-header .section-title-premium {
-            font-size: 0.86rem;
-            font-weight: 800;
-            letter-spacing: 0.055em;
-            color: rgba(236, 228, 209, 0.96);
-            text-transform: uppercase;
-        }
-
         .sig-activity-list {
             display: flex;
             flex-direction: column;
@@ -2185,13 +2177,101 @@
             position: relative;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 0.4rem;
+            color: var(--primary-gold);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.2s, opacity 0.2s;
+        }
+
+        .sig-header-action:hover {
+            color: #f0dfb5;
+        }
+
+        .sig-command-center {
+            display: grid;
+            grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.88fr);
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .sig-command-featured {
+            min-width: 0;
+        }
+
+        .sig-command-center .sig-carousel-outer {
+            min-height: 0;
+        }
+
+        .sig-command-center .sig-carousel-track {
+            max-width: none;
+            margin: 0;
+        }
+
+        .sig-command-center .sig-card {
+            max-width: none;
+        }
+
+        .sig-command-center .sig-featured-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sig-command-center .sig-featured-card .sig-progress-row {
+            margin-top: auto;
+        }
+
+        .sig-command-center .sig-featured-card .sig-card-actions {
+            margin-top: 0;
+            padding-top: 1rem;
+        }
+
+        .sig-activity-panel {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.025);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
             overflow: hidden;
         }
 
-        /* ── Sliding track ── */
-        .sig-carousel-track {
-            position: relative;
+        .sig-activity-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1rem 0.7rem;
+            border-bottom: 1px solid rgba(255,255,255,0.055);
+        }
+
+        .sig-activity-header h3 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.84);
+            letter-spacing: 0;
+        }
+
+        .sig-activity-header .section-title-premium {
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.055em;
+            color: rgba(236, 228, 209, 0.96);
+            text-transform: uppercase;
+        }
+
+        .sig-activity-list {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .sig-activity-row {
             width: 100%;
             max-width: 760px;
             margin: 0 auto;
@@ -2431,12 +2511,6 @@
             overflow-wrap: anywhere;
         }
 
-        .sig-stats-row {
-            display: flex;
-            gap: 1.1rem;
-            margin-bottom: 0.5rem;
-        }
-
         .sig-stat {
             display: flex;
             flex-direction: column;
@@ -2473,6 +2547,300 @@
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 5px;
             padding: 0.14rem 0.42rem;
+            white-space: nowrap;
+        }
+
+        .sig-contract-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        .sig-contract-cell {
+            min-width: 0;
+            padding: 0.85rem 0.75rem;
+            border-right: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sig-contract-cell:last-child {
+            border-right: none;
+        }
+
+        .sig-contract-cell span {
+            display: block;
+            margin-bottom: 0.28rem;
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+        }
+
+        .sig-contract-cell strong {
+            display: block;
+            min-width: 0;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.82);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .sig-contract-cell.sig-exp-soon strong { color: #f59e0b; }
+        .sig-contract-cell.sig-exp-urgent strong,
+        .sig-contract-cell.sig-exp-expired strong { color: #ef4444; }
+
+        .sig-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+
+        .sig-metric-cell {
+            min-width: 0;
+            padding: 0.7rem 0.72rem;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.065);
+            background: rgba(255,255,255,0.028);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.024);
+        }
+
+        .sig-metric-cell span {
+            display: block;
+            margin-bottom: 0.22rem;
+            color: rgba(255,255,255,0.34);
+            font-size: 0.58rem;
+            font-weight: 850;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .sig-metric-cell strong {
+            display: block;
+            min-width: 0;
+            color: rgba(255,255,255,0.86);
+            font-size: 0.74rem;
+            font-weight: 850;
+            line-height: 1.25;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        .sig-progress-row {
+            margin-top: 1rem;
+            padding: 0.9rem 0.15rem 0.15rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sig-progress-label {
+            margin-bottom: 0.72rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .sig-progress-track {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(var(--sig-step-count), minmax(0, 1fr));
+            gap: 0;
+            align-items: start;
+            isolation: isolate;
+        }
+
+        .sig-progress-track::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0.42rem;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            z-index: 0;
+        }
+
+        .sig-card.active .sig-progress-track::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0.42rem;
+            height: 2px;
+            background: linear-gradient(90deg,
+                rgba(74,222,128,0.24),
+                rgba(201,176,55,0.5),
+                rgba(74,222,128,0.58),
+                rgba(245,158,11,0.48),
+                rgba(74,222,128,0.24)
+            );
+            background-size: 220% 100%;
+            filter: drop-shadow(0 0 5px rgba(74,222,128,0.24));
+            opacity: 0.64;
+            animation: sigProgressFlow 5.5s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .sig-progress-step {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            gap: 0.24rem;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .sig-progress-dot {
+            position: relative;
+            width: 0.86rem;
+            height: 0.86rem;
+            border-radius: 50%;
+            background: #121826;
+            border: 2px solid rgba(255,255,255,0.22);
+            box-shadow: 0 0 0 4px #0b101b;
+            z-index: 1;
+        }
+
+        .sig-progress-step.done .sig-progress-dot {
+            --sig-pulse-color: rgba(74,222,128,0.38);
+            background: #4ade80;
+            border-color: #4ade80;
+            box-shadow: 0 0 0 4px rgba(74,222,128,0.14);
+        }
+
+        .sig-progress-step.tp1.done .sig-progress-dot {
+            --sig-pulse-color: rgba(245,158,11,0.42);
+            background: #f59e0b;
+            border-color: #f59e0b;
+        }
+        .sig-progress-step.tp2.done .sig-progress-dot,
+        .sig-progress-step.tp3.done .sig-progress-dot,
+        .sig-progress-step.closed.done .sig-progress-dot {
+            --sig-pulse-color: rgba(132,204,22,0.4);
+            background: #84cc16;
+            border-color: #84cc16;
+        }
+        .sig-progress-step.stop.done .sig-progress-dot {
+            --sig-pulse-color: rgba(239,68,68,0.42);
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .sig-progress-step.current .sig-progress-dot::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 1px solid var(--sig-pulse-color, rgba(74,222,128,0.38));
+            border-right-color: transparent;
+            border-bottom-color: rgba(255,255,255,0.16);
+            box-shadow: 0 0 10px var(--sig-pulse-color, rgba(74,222,128,0.38));
+            animation: sigProgressHalo 3.2s linear infinite;
+            pointer-events: none;
+        }
+
+        .sig-progress-step-label {
+            max-width: 100%;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.72);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sig-progress-step.pending .sig-progress-step-label {
+            color: rgba(255,255,255,0.36);
+        }
+
+        .sig-progress-step-value {
+            max-width: 100%;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.46);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .sig-progress-step-date,
+        .sig-progress-step-time {
+            max-width: 100%;
+            color: rgba(255,255,255,0.36);
+            font-size: 0.56rem;
+            font-weight: 650;
+            line-height: 1.18;
+            overflow-wrap: anywhere;
+        }
+
+        @keyframes sigProgressFlow {
+            from { background-position: 0% 50%; }
+            to { background-position: 220% 50%; }
+        }
+
+        @keyframes sigProgressHalo {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sig-card.active .sig-progress-track::after,
+            .sig-progress-step.current .sig-progress-dot::after {
+                animation: none;
+                display: none;
+            }
+        }
+
+        .sig-card-actions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .sig-action-btn {
+            min-width: 0;
+            min-height: 2.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.045);
+            color: rgba(255,255,255,0.72);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .sig-action-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255,255,255,0.075);
+            border-color: rgba(255,255,255,0.16);
+            color: rgba(255,255,255,0.9);
+        }
+
+        .sig-action-btn.primary {
+            color: #111827;
+            background: linear-gradient(135deg, #f0dfb5, #c9b037);
+            border-color: rgba(240,223,181,0.8);
+        }
+
+        .sig-action-btn span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
 
@@ -3664,7 +4032,7 @@
                 </div>
                 <aside class="sig-activity-panel" aria-label="Recent Signal Activity">
                     <div class="sig-activity-header">
-                        <h3 class="section-title-premium">Recent Signal Activity</h3>
+                        <h3>Recent Signal Activity</h3>
                     </div>
                     <div class="sig-activity-list" id="sig-activity-list">
                         <p class="sig-activity-empty">Loading activity…</p>
@@ -3677,54 +4045,63 @@
             </div>
         </section>
 
-        <!-- Mission Panels: Market Pulse · Portfolio -->
+        <!-- Mission Panels: Live Signals · Market Pulse · Portfolio -->
         <div class="dmc-panels-outer">
             <div class="dmc-panels">
 
-                <!-- Panel 1: Market Pulse (with SPY chart) -->
-                <div class="dmc-panel pulse-panel">
+                <!-- Panel 1: Live Signals -->
+                <div class="dmc-panel">
                     <div class="dmc-panel-header">
-                        <span class="section-title-premium">Pulse Dashboard</span>
+                        <i class="fas fa-bolt"></i> Live Signals
+                        <span class="dmc-count-badge" id="qstatChannels">—</span>
+                    </div>
+                    <hr class="dmc-panel-divider">
+                    <div id="hero-signals-list">
+                        <p class="dmc-empty">Loading signals…</p>
+                    </div>
+                    <div class="dmc-week-label" id="hero-week-label"></div>
+                    <hr class="dmc-panel-divider">
+                    <a href="signal-history" class="dmc-panel-footer">View All Signals →</a>
+                </div>
+
+                <!-- Panel 2: Market Pulse -->
+                <div class="dmc-panel">
+                    <div class="dmc-panel-header">
+                        <i class="fas fa-chart-line"></i> Market Pulse
                         <span class="pulse-live-badge" style="margin-left:auto;"><span class="pulse-live-dot"></span>SPY</span>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <div class="pulse-top-row">
-                        <div class="dmc-score-num" id="pulse-score">--</div>
-                        <div class="dmc-trend-label" id="pulse-label">Loading…</div>
-                    </div>
-                    <div id="pulse-chart"></div>
+                    <div class="dmc-score-num" id="pulse-score">--</div>
+                    <div class="dmc-trend-label" id="pulse-label">Loading…</div>
                     <hr class="dmc-panel-divider">
                     <div class="dmc-pulse-chips" id="pulse-chips">
                         <span style="font-size:0.68rem;color:rgba(255,255,255,0.22);">Loading…</span>
                     </div>
-                    <div class="dmc-market-countdown" id="qstatSince" style="margin-top:0.5rem;">—</div>
+                    <hr class="dmc-panel-divider">
+                    <div class="dmc-market-countdown" id="qstatSince">—</div>
                 </div>
 
-                <!-- Panel 2: Portfolio (quick-glance tiles) -->
+                <!-- Panel 3: Portfolio -->
                 <div class="dmc-panel">
                     <div class="dmc-panel-header">
-                        <span class="section-title-premium">Portfolio Snapshot</span>
+                        <i class="fas fa-briefcase"></i> Portfolio
                     </div>
                     <hr class="dmc-panel-divider">
-                    <div class="stats-tile-grid">
-                        <div class="stats-tile" id="st-pnl">
-                            <div class="stats-tile-label">Total P&amp;L</div>
-                            <div class="stats-tile-value" id="stats-pnl-val">—</div>
-                            <div class="stats-tile-sub" id="stats-pnl-sub">No closed trades</div>
-                        </div>
-                        <div class="stats-tile" id="st-winrate">
-                            <div class="stats-tile-label">Win Rate</div>
-                            <div class="stats-tile-value" id="stats-wr-val">—</div>
-                            <div class="stats-tile-sub" id="stats-wr-sub">0 wins / 0 closed</div>
-                        </div>
-                        <div class="stats-tile" id="st-trades">
-                            <div class="stats-tile-label">Total Trades</div>
-                            <div class="stats-tile-value" id="stats-trades-val">0</div>
-                        </div>
-                        <div class="stats-tile" id="st-open">
-                            <div class="stats-tile-label">Open Positions</div>
-                            <div class="stats-tile-value" id="stats-open-val">0</div>
-                        </div>
+                    <div class="dmc-stat-row">
+                        <span class="dmc-stat-label">Total P&amp;L</span>
+                        <span class="dmc-stat-val" id="hero-pnl-val">—</span>
+                    </div>
+                    <div class="dmc-stat-row">
+                        <span class="dmc-stat-label">Win Rate</span>
+                        <span class="dmc-stat-val" id="hero-wr-val">—</span>
+                    </div>
+                    <div class="dmc-stat-row">
+                        <span class="dmc-stat-label">Total Trades</span>
+                        <span class="dmc-stat-val" id="hero-trades-val">0</span>
+                    </div>
+                    <div class="dmc-stat-row">
+                        <span class="dmc-stat-label">Open Positions</span>
+                        <span class="dmc-stat-val" id="hero-open-val">0</span>
                     </div>
                     <hr class="dmc-panel-divider">
                     <a href="trading-journal" class="dmc-panel-footer">Open Journal →</a>

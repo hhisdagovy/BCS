@@ -3,6 +3,7 @@ import {
   getSupabaseRememberPreference,
   setSupabaseRememberPreference
 } from '../../../src/lib/supabase-browser.js'
+import { parseFunctionsHttpError } from '../../../src/lib/parse-functions-http-error.js'
 
 const SESSION_KEY = 'bluechip_crm_session_v1'
 const USERS_KEY = 'bluechip_crm_users_v1'
@@ -151,6 +152,57 @@ export class SupabaseAuthService {
     }
 
     const savedUser = mapProfileRow(data)
+    const nextUsers = mergeCachedUsers(this.readUsersCache(), [savedUser]).sort((left, right) => left.name.localeCompare(right.name))
+    this.usersCache = nextUsers
+    localStorage.setItem(USERS_KEY, JSON.stringify(nextUsers))
+    return savedUser
+  }
+
+  async createUser(payload) {
+    await this.assertActiveAdminProfileAccess()
+
+    const fullName = String(payload?.name ?? '').trim()
+    const email = String(payload?.email ?? '').trim().toLowerCase()
+    const password = String(payload?.password ?? '')
+    const role = serializeProfileRole(payload?.role)
+    const active = payload?.isActive !== false
+
+    if (!fullName || !email || !password) {
+      throw new Error('Name, email, and temporary password are required for new CRM employees.')
+    }
+
+    const supabase = await getSupabase()
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+
+    if (sessionError) {
+      throw new Error(sessionError.message || 'Unable to verify the signed-in CRM admin.')
+    }
+
+    const accessToken = sessionData?.session?.access_token
+    if (!accessToken) {
+      throw new Error('Your CRM session expired. Sign in again before creating an employee.')
+    }
+
+    const { data, error } = await supabase.functions.invoke('admin-create-employee', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: {
+        email,
+        password,
+        fullName,
+        role,
+        active
+      }
+    })
+
+    if (error) {
+      throw new Error(await parseFunctionsHttpError(error))
+    }
+
+    if (data?.error) {
+      throw new Error(String(data.error))
+    }
+
+    const savedUser = mapProfileRow(data?.profile)
     const nextUsers = mergeCachedUsers(this.readUsersCache(), [savedUser]).sort((left, right) => left.name.localeCompare(right.name))
     this.usersCache = nextUsers
     localStorage.setItem(USERS_KEY, JSON.stringify(nextUsers))
