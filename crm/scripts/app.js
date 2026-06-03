@@ -101,6 +101,24 @@ const MULTI_FILTER_CONFIG = [
 
 const MULTI_FILTER_LOOKUP = Object.fromEntries(MULTI_FILTER_CONFIG.map((config) => [config.key, config]));
 const DEFAULT_MULTI_FILTER_SECTION_KEY = MULTI_FILTER_CONFIG[0]?.key || 'savedViews';
+
+// Configurable lead-table columns. The operator chooses which appear (column chooser).
+// sortField maps to compareClients / server sort; null = not sortable.
+const LEAD_COLUMNS = [
+    { key: 'fullName', label: 'Full Name', sortField: 'name' },
+    { key: 'firstName', label: 'First Name', sortField: null },
+    { key: 'lastName', label: 'Last Name', sortField: null },
+    { key: 'email', label: 'Email', sortField: 'email' },
+    { key: 'phone', label: 'Phone', sortField: 'phone' },
+    { key: 'tags', label: 'Tags', sortField: null },
+    { key: 'notes', label: 'Notes preview', sortField: null },
+    { key: 'status', label: 'Status', sortField: 'status' },
+    { key: 'updatedAt', label: 'Updated', sortField: 'updatedAt' }
+];
+const LEAD_COLUMN_LOOKUP = Object.fromEntries(LEAD_COLUMNS.map((column) => [column.key, column]));
+const LEAD_COLUMN_KEYS = LEAD_COLUMNS.map((column) => column.key);
+const DEFAULT_LEAD_COLUMNS = ['fullName', 'email', 'phone', 'tags', 'status', 'updatedAt'];
+const NAME_COLUMN_KEYS = ['fullName', 'firstName', 'lastName'];
 const WORKSPACE_UI_STATE_STORAGE_KEY = 'crm:workspace-ui-state';
 const WORKSPACE_PAGE_CACHE_TTL_MS = 2 * 60 * 1000;
 const WORKSPACE_PAGE_CACHE_MAX_ENTRIES = 24;
@@ -310,6 +328,14 @@ const state = {
     desktopNavOpen: false,
     mobileSearchOpen: false,
     filtersPanelOpen: false,
+    filterRailOpen: true,
+    savedViewsMenuOpen: false,
+    actionsMenuOpen: false,
+    columnsMenuOpen: false,
+    activeFilterFields: [],
+    fieldSearch: '',
+    fieldsSectionOpen: true,
+    visibleColumns: ['fullName', 'email', 'phone', 'tags', 'status', 'updatedAt'],
     filterAccordionOpen: createDefaultFilterAccordionState(),
     filterAccordionInitialized: false,
     selectedLeadIds: [],
@@ -400,6 +426,21 @@ function restorePersistedWorkspaceUiState() {
             field: typeof persisted.sort?.field === 'string' ? persisted.sort.field : state.sort.field,
             direction: persisted.sort?.direction === 'asc' ? 'asc' : 'desc'
         };
+        if (typeof persisted.filterRailOpen === 'boolean') {
+            state.filterRailOpen = persisted.filterRailOpen;
+        }
+        if (typeof persisted.fieldsSectionOpen === 'boolean') {
+            state.fieldsSectionOpen = persisted.fieldsSectionOpen;
+        }
+        if (Array.isArray(persisted.activeFilterFields)) {
+            state.activeFilterFields = persisted.activeFilterFields.filter((key) => MULTI_FILTER_LOOKUP[key]);
+        }
+        if (Array.isArray(persisted.visibleColumns)) {
+            const validColumns = persisted.visibleColumns.filter((key) => LEAD_COLUMN_KEYS.includes(key));
+            if (validColumns.length) {
+                state.visibleColumns = validColumns;
+            }
+        }
         state.detailClientId = typeof persisted.detailClientId === 'string' ? persisted.detailClientId : null;
 
         if (state.currentView === 'lead-detail' && !state.detailClientId) {
@@ -426,6 +467,10 @@ function persistWorkspaceUiState() {
             workspaceSearch: state.workspaceSearch,
             filters: state.filters,
             sort: state.sort,
+            filterRailOpen: state.filterRailOpen,
+            fieldsSectionOpen: state.fieldsSectionOpen,
+            activeFilterFields: state.activeFilterFields,
+            visibleColumns: state.visibleColumns,
             detailClientId: state.detailClientId || ''
         }));
     } catch (_error) {
@@ -2382,6 +2427,9 @@ function scheduleCountUpAnimations(root) {
 
 function renderPanels() {
     persistWorkspaceUiState();
+    const railSearchEl = document.getElementById('lead-field-search');
+    const railSearchFocused = Boolean(railSearchEl) && document.activeElement === railSearchEl;
+    const railSearchCaret = railSearchFocused ? (railSearchEl.selectionStart ?? null) : null;
     if (state.currentView !== 'email') {
         clearEmailWorkspaceAutoRefresh();
     }
@@ -2454,6 +2502,20 @@ function renderPanels() {
                 menuScroll.scrollTop = advancedMenuScrollTop;
             }
         });
+    }
+
+    if (railSearchFocused) {
+        const nextRailSearch = document.getElementById('lead-field-search');
+        if (nextRailSearch) {
+            nextRailSearch.focus();
+            if (railSearchCaret !== null) {
+                try {
+                    nextRailSearch.setSelectionRange(railSearchCaret, railSearchCaret);
+                } catch (_error) {
+                    // Some input types reject setSelectionRange; safe to ignore.
+                }
+            }
+        }
     }
 
     requestAnimationFrame(() => queueEmailComposePreviewUpdate());
@@ -3316,9 +3378,6 @@ function renderLeadHistoryPanel({
         : (isAssignedLeadsPage ? 'Already Assigned Leads' : (hasPermission(state.session, PERMISSIONS.ASSIGN_LEADS) ? 'Unassigned Leads' : 'Leads'));
     const workspaceLabelLower = workspaceLabel.toLowerCase();
     const singularLabel = isMembers ? 'member' : 'lead';
-    const statusOptions = CRM_STATUS_OPTIONS;
-    const availableTags = getAvailableTags();
-    const createAction = renderWorkspaceCreateAction(scope, 'toolbar');
     const assignmentViewAction = renderLeadAssignmentViewAction(scope);
     const emptyCreateAction = renderWorkspaceCreateAction(scope, 'empty');
     const tableDescription = isAssignedLeadsPage
@@ -3326,187 +3385,488 @@ function renderLeadHistoryPanel({
         : (hasPermission(state.session, PERMISSIONS.ASSIGN_LEADS)
             ? 'Only unassigned leads stay in this queue so assignment stays clean and intentional.'
             : '');
-    const searchSummary = normalizeWhitespace(state.workspaceSearch)
-        ? `${totalVisibleCount.toLocaleString()} matching ${workspaceLabelLower} for "${escapeHtml(state.workspaceSearch)}".`
-        : `${totalVisibleCount.toLocaleString()} ${workspaceLabelLower} currently in the CRM workspace.`;
-    const heroBadge = activeFilterCount
-        ? `${activeFilterCount} filter${activeFilterCount === 1 ? '' : 's'} active`
-        : `${totalVisibleCount.toLocaleString()} visible`;
+    const railOpen = state.filterRailOpen;
+    const savedViewLabel = activeSavedFilter ? truncate(activeSavedFilter.name, 26) : `All ${workspaceLabel}`;
 
     return `
-        <div class="lead-history-page">
-            <section class="lead-history-hero">
-                <div class="lead-history-hero-left">
-                    <div class="lead-history-scope-switch" role="tablist" aria-label="CRM workspace">
+        <div class="lead-workspace ${railOpen ? 'rail-open' : 'rail-collapsed'}">
+            <header class="lead-workspace-toolbar">
+                <div class="lead-toolbar-left">
+                    <button
+                        class="lead-toolbar-icon-btn lead-toolbar-rail-toggle ${railOpen ? 'active' : ''}"
+                        data-action="toggle-filter-rail"
+                        aria-pressed="${railOpen ? 'true' : 'false'}"
+                        aria-label="${railOpen ? 'Hide filter panel' : 'Show filter panel'}"
+                        title="${railOpen ? 'Hide filters' : 'Show filters'}"
+                    >
+                        <i class="fa-solid fa-sliders"></i>
+                    </button>
+
+                    <div class="lead-views-menu-shell ${state.savedViewsMenuOpen ? 'open' : ''}">
                         <button
-                            class="lead-history-scope-btn ${isMembers ? '' : 'active'}"
+                            class="lead-views-trigger"
+                            data-action="toggle-saved-views-menu"
+                            aria-haspopup="true"
+                            aria-expanded="${state.savedViewsMenuOpen ? 'true' : 'false'}"
+                        >
+                            ${activeSavedFilter ? '<i class="fa-solid fa-bookmark lead-views-trigger-icon"></i>' : ''}
+                            <span class="lead-views-trigger-label">${escapeHtml(savedViewLabel)}</span>
+                            <i class="fa-solid fa-chevron-down lead-views-trigger-caret"></i>
+                        </button>
+                        ${state.savedViewsMenuOpen ? renderSavedViewsMenu(savedFilters, activeSavedFilter, scope, workspaceLabel) : ''}
+                    </div>
+
+                    <div class="lead-scope-switch" role="tablist" aria-label="CRM workspace">
+                        <button
+                            class="lead-scope-btn ${isMembers ? '' : 'active'}"
                             data-action="set-view"
                             data-view="clients"
                             aria-pressed="${isMembers ? 'false' : 'true'}"
-                        >
-                            Leads
-                        </button>
+                        >Leads</button>
                         <button
-                            class="lead-history-scope-btn ${isMembers ? 'active' : ''}"
+                            class="lead-scope-btn ${isMembers ? 'active' : ''}"
                             data-action="set-view"
                             data-view="members"
                             aria-pressed="${isMembers ? 'true' : 'false'}"
-                        >
-                            Members
-                        </button>
-                    </div>
-                </div>
-                <span class="lead-history-hero-badge">${heroBadge}</span>
-            </section>
-
-            <section class="lead-history-filters">
-                <div class="lead-history-filter-group">
-                    <span class="lead-history-filter-label">Status</span>
-                    <select id="status-filter" class="lead-history-select lead-history-toolbar-select">
-                        <option value="all">All statuses</option>
-                        ${statusOptions.map((status) => `
-                            <option value="${status}" ${state.filters.status === status ? 'selected' : ''}>${escapeHtml(titleCase(status))}</option>
-                        `).join('')}
-                    </select>
-                </div>
-
-                <div class="lead-history-filter-divider"></div>
-
-                <div class="lead-history-filter-group">
-                    <span class="lead-history-filter-label">Tag</span>
-                    <select id="tag-filter" class="lead-history-select lead-history-toolbar-select">
-                        <option value="all">All tags</option>
-                        ${availableTags.map((tag) => `
-                            <option value="${escapeHtml(tag)}" ${state.filters.tag === tag ? 'selected' : ''}>${escapeHtml(tag)}</option>
-                        `).join('')}
-                    </select>
-                </div>
-
-                <div class="lead-history-filter-divider"></div>
-
-                <div class="lead-history-filter-group lead-history-filter-group-saved">
-                    <span class="lead-history-filter-label">Saved</span>
-                    ${savedFilters.length ? savedFilters.slice(0, 4).map((filter) => `
-                        <button
-                            class="lead-history-pill ${state.activeSavedFilterId === filter.id ? 'active' : ''}"
-                            data-action="load-saved-filter"
-                            data-filter-id="${filter.id}"
-                        >
-                            ${escapeHtml(truncate(filter.name, 22))}
-                        </button>
-                    `).join('') : '<span class="lead-history-filter-empty">No saved views</span>'}
-                    ${savedFilters.length > 4 ? `<span class="lead-history-filter-empty">+${savedFilters.length - 4} more</span>` : ''}
-                </div>
-
-                <div class="lead-history-advanced-shell ${state.filtersPanelOpen ? 'open' : ''}">
-                    <button
-                        class="lead-history-clear-btn"
-                        data-action="open-filters"
-                        aria-expanded="${state.filtersPanelOpen ? 'true' : 'false'}"
-                        aria-controls="lead-history-advanced-menu"
-                    >
-                        <i class="fa-solid fa-sliders"></i> ${state.filtersPanelOpen ? 'Hide Advanced' : 'Advanced'}${activeFilterCount ? ` (${activeFilterCount})` : ''}
-                    </button>
-                    ${state.filtersPanelOpen ? renderLeadHistoryAdvancedMenu(savedFilters, activeSavedFilter, scope) : ''}
-                </div>
-
-                ${createAction}
-                ${assignmentViewAction}
-
-                <button class="lead-history-clear-btn" data-action="clear-client-filters">
-                    <i class="fa-solid fa-xmark"></i> Clear
-                </button>
-            </section>
-
-            <section class="lead-history-table-card">
-                <div class="lead-history-table-meta">
-                    <div class="lead-history-table-meta-left">
-                        <div class="lead-history-table-title-stack">
-                            <div class="lead-history-table-title-row">
-                                <span class="lead-history-table-title">${isAssignedLeadsPage ? 'Already Assigned Leads' : `All ${workspaceLabel}`}</span>
-                                <span class="lead-history-count-badge">${totalVisibleCount.toLocaleString()}</span>
-                                ${activeSavedFilter ? `<span class="lead-history-meta-chip"><i class="fa-solid fa-bookmark"></i> ${escapeHtml(activeSavedFilter.name)}</span>` : ''}
-                            </div>
-                            ${tableDescription ? `<p class="lead-history-table-copy">${escapeHtml(tableDescription)}</p>` : ''}
-                        </div>
+                        >Members</button>
                     </div>
 
-                    <div class="lead-history-table-meta-right">
-                        <label class="lead-history-page-size">
-                            <span class="lead-history-filter-label">Page Size</span>
-                            <select id="page-size" class="lead-history-select lead-history-page-size-select">
-                                ${[25, 50, 100, 250].map((size) => `
-                                    <option value="${size}" ${state.pageSize === size ? 'selected' : ''}>${size}</option>
-                                `).join('')}
-                            </select>
-                        </label>
+                    <div class="lead-toolbar-meta">
+                        <span class="lead-toolbar-total"><strong>${totalVisibleCount.toLocaleString()}</strong> ${escapeHtml(workspaceLabelLower)}</span>
+                        <span class="lead-toolbar-dot" aria-hidden="true">·</span>
+                        <span class="lead-toolbar-sort">Sort: ${escapeHtml(getSortLabel())}</span>
+                        ${activeFilterCount ? `<span class="lead-toolbar-dot" aria-hidden="true">·</span><span class="lead-toolbar-filtercount">${activeFilterCount} filter${activeFilterCount === 1 ? '' : 's'}</span>` : ''}
                     </div>
                 </div>
 
-                ${canBulkAssign && selectedCount ? `
-                    <div class="lead-history-bulk-bar">
-                        <span class="lead-history-meta-chip"><i class="fa-solid fa-check-double"></i> ${selectedCount} selected</span>
-                        <button class="lead-history-mini-btn" data-action="select-visible-leads" ${paginatedClients.length ? '' : 'disabled'}>
-                            <i class="fa-solid fa-layer-group"></i> Select visible
-                        </button>
-                        <button class="lead-history-mini-btn" data-action="clear-lead-selection" ${selectedCount ? '' : 'disabled'}>
-                            <i class="fa-solid fa-xmark"></i> Clear
-                        </button>
-                        <select id="bulk-assignee" class="lead-history-select lead-history-bulk-select">
-                            <option value="">Choose sales rep</option>
-                            ${getSalesUsers().map((user) => `
-                                <option value="${escapeHtml(user.id)}" ${state.bulkAssignRepId === user.id ? 'selected' : ''}>${escapeHtml(user.name)}</option>
+                <div class="lead-toolbar-right">
+                    <label class="lead-toolbar-pagesize">
+                        <select id="page-size" class="lead-history-select lead-history-page-size-select" aria-label="Records per page">
+                            ${WORKSPACE_PAGE_SIZES.map((size) => `
+                                <option value="${size}" ${state.pageSize === size ? 'selected' : ''}>${size} / page</option>
                             `).join('')}
                         </select>
-                        <button class="lead-history-mini-btn primary" data-action="bulk-assign-selected" ${selectedCount && state.bulkAssignRepId ? '' : 'disabled'}>
-                            <i class="fa-solid fa-user-check"></i> Assign
-                        </button>
-                        <button class="lead-history-mini-btn" data-action="bulk-unassign-selected" ${selectedCount ? '' : 'disabled'}>
-                            <i class="fa-solid fa-user-slash"></i> Unassign
-                        </button>
-                    </div>
-                ` : ''}
+                    </label>
 
-                ${paginatedClients.length ? `
-                    ${renderLeadHistoryTableSection({
-                        clients: paginatedClients,
-                        singularLabel,
-                        count: totalVisibleCount,
-                        canBulkAssign,
-                        selectedLeadIds,
-                        allPageSelected,
-                        emptyMessage: `No ${workspaceLabelLower} found for this filter.`,
-                        withTopSpacing: false,
-                        showHeader: false
-                    })}
+                    <div class="lead-toolbar-pager">
+                        <button class="lead-toolbar-icon-btn" data-action="prev-page" ${state.page === 1 ? 'disabled' : ''} aria-label="Previous page">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <span class="lead-toolbar-pager-copy">${pageStart ? `${pageStart.toLocaleString()}-${pageEnd.toLocaleString()}` : '0'} of ${totalVisibleCount.toLocaleString()}</span>
+                        <button class="lead-toolbar-icon-btn" data-action="next-page" ${state.page >= totalPages ? 'disabled' : ''} aria-label="Next page">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
 
-                    <div class="lead-history-pagination">
-                        <div class="lead-history-pagination-copy">
-                            Showing ${pageStart ? `${pageStart}-${pageEnd}` : '0'} of ${totalVisibleCount.toLocaleString()} ${workspaceLabelLower}.
+                    ${renderLeadColumnsMenu()}
+                    ${renderWorkspaceCreateAction(scope, 'toolbar')}
+                    ${renderLeadActionsMenu({ scope, canBulkAssign, selectedCount, paginatedClients })}
+                </div>
+            </header>
+
+            <div class="lead-workspace-body">
+                ${railOpen ? renderLeadFilterRail({
+                    scope,
+                    workspaceLabel,
+                    workspaceLabelLower,
+                    savedFilters,
+                    activeSavedFilter,
+                    activeFilterCount
+                }) : ''}
+
+                <section class="lead-workspace-main">
+                    ${(assignmentViewAction || tableDescription) ? `
+                        <div class="lead-workspace-subbar">
+                            ${assignmentViewAction}
+                            ${tableDescription ? `<p class="lead-workspace-desc">${escapeHtml(tableDescription)}</p>` : ''}
                         </div>
-                        <div class="row-actions">
-                            <button class="crm-button-ghost" data-action="prev-page" ${state.page === 1 ? 'disabled' : ''}>
-                                <i class="fa-solid fa-arrow-left"></i> Previous
+                    ` : ''}
+
+                    ${canBulkAssign && selectedCount ? `
+                        <div class="lead-history-bulk-bar">
+                            <span class="lead-history-meta-chip"><i class="fa-solid fa-check-double"></i> ${selectedCount} selected</span>
+                            <button class="lead-history-mini-btn" data-action="select-visible-leads" ${paginatedClients.length ? '' : 'disabled'}>
+                                <i class="fa-solid fa-layer-group"></i> Select visible
                             </button>
-                            <span class="lead-history-meta-chip">Page ${state.page} of ${totalPages}</span>
-                            <button class="crm-button-ghost" data-action="next-page" ${state.page >= totalPages ? 'disabled' : ''}>
-                                Next <i class="fa-solid fa-arrow-right"></i>
+                            <button class="lead-history-mini-btn" data-action="clear-lead-selection">
+                                <i class="fa-solid fa-xmark"></i> Clear selection
                             </button>
+                            <span class="lead-history-bulk-hint">Use <strong>Actions</strong> to transfer selected ${workspaceLabelLower}.</span>
                         </div>
-                    </div>
-                ` : `
-                    <div class="lead-history-state">
-                        <i class="fa-solid fa-satellite-dish"></i>
-                        <div>No ${workspaceLabelLower} found for this filter.</div>
-                        <div class="auth-actions" style="justify-content: center; margin-top: 1rem;">
-                            <button class="crm-button-ghost" data-action="clear-client-filters"><i class="fa-solid fa-rotate-left"></i> Clear all filters</button>
-                            ${emptyCreateAction}
+                    ` : ''}
+
+                    ${paginatedClients.length ? `
+                        ${renderLeadHistoryTableSection({
+                            clients: paginatedClients,
+                            singularLabel,
+                            count: totalVisibleCount,
+                            canBulkAssign,
+                            selectedLeadIds,
+                            allPageSelected,
+                            emptyMessage: `No ${workspaceLabelLower} found for this filter.`,
+                            withTopSpacing: false,
+                            showHeader: false
+                        })}
+
+                        <div class="lead-history-pagination">
+                            <div class="lead-history-pagination-copy">
+                                Showing ${pageStart ? `${pageStart.toLocaleString()}-${pageEnd.toLocaleString()}` : '0'} of ${totalVisibleCount.toLocaleString()} ${escapeHtml(workspaceLabelLower)}.
+                            </div>
+                            <div class="row-actions">
+                                <button class="crm-button-ghost" data-action="prev-page" ${state.page === 1 ? 'disabled' : ''}>
+                                    <i class="fa-solid fa-arrow-left"></i> Previous
+                                </button>
+                                <span class="lead-history-meta-chip">Page ${state.page} of ${totalPages}</span>
+                                <button class="crm-button-ghost" data-action="next-page" ${state.page >= totalPages ? 'disabled' : ''}>
+                                    Next <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                `}
-            </section>
+                    ` : `
+                        <div class="lead-history-state">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                            <div>No ${escapeHtml(workspaceLabelLower)} found for this filter.</div>
+                            <div class="auth-actions" style="justify-content: center; margin-top: 1rem;">
+                                <button class="crm-button-ghost" data-action="clear-client-filters"><i class="fa-solid fa-rotate-left"></i> Clear all filters</button>
+                                ${emptyCreateAction}
+                            </div>
+                        </div>
+                    `}
+                </section>
+            </div>
         </div>
     `;
+}
+
+function renderLeadFilterRail({ scope, workspaceLabel, savedFilters, activeSavedFilter, activeFilterCount }) {
+    const statusOptions = CRM_STATUS_OPTIONS;
+    const availableTags = getAvailableTags();
+    const fieldQuery = normalizeWhitespace(state.fieldSearch).toLowerCase();
+    const matchedFields = MULTI_FILTER_CONFIG.filter((config) => !fieldQuery || config.label.toLowerCase().includes(fieldQuery));
+    const fieldsOpen = state.fieldsSectionOpen;
+
+    return `
+        <aside class="lead-filter-rail">
+            <div class="lead-filter-rail-head">
+                <span class="lead-filter-rail-title">Filter ${escapeHtml(workspaceLabel)} by</span>
+                ${activeFilterCount ? `
+                    <button class="lead-filter-rail-clear" data-action="clear-client-filters">Clear (${activeFilterCount})</button>
+                ` : ''}
+            </div>
+
+            <div class="lead-filter-rail-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input
+                    id="lead-field-search"
+                    type="search"
+                    class="lead-filter-rail-search-input"
+                    placeholder="Search filters..."
+                    value="${escapeHtml(state.fieldSearch)}"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Search filter fields"
+                >
+            </div>
+
+            <div class="lead-filter-rail-scroll">
+                <section class="lead-filter-section">
+                    <div class="lead-filter-section-title">Quick Filters</div>
+                    <label class="lead-filter-field">
+                        <span class="lead-filter-field-label">Status</span>
+                        <select id="status-filter" class="crm-select lead-filter-field-select">
+                            <option value="all">All statuses</option>
+                            ${statusOptions.map((status) => `
+                                <option value="${status}" ${state.filters.status === status ? 'selected' : ''}>${escapeHtml(titleCase(status))}</option>
+                            `).join('')}
+                        </select>
+                    </label>
+                    <label class="lead-filter-field">
+                        <span class="lead-filter-field-label">Tag</span>
+                        <select id="tag-filter" class="crm-select lead-filter-field-select">
+                            <option value="all">All tags</option>
+                            ${availableTags.map((tag) => `
+                                <option value="${escapeHtml(tag)}" ${state.filters.tag === tag ? 'selected' : ''}>${escapeHtml(tag)}</option>
+                            `).join('')}
+                        </select>
+                    </label>
+                </section>
+
+                <section class="lead-filter-section">
+                    <button
+                        type="button"
+                        class="lead-filter-section-toggle"
+                        data-action="toggle-fields-section"
+                        aria-expanded="${fieldsOpen ? 'true' : 'false'}"
+                    >
+                        <span>Filter By Fields</span>
+                        <i class="fa-solid fa-chevron-down lead-filter-section-caret ${fieldsOpen ? 'open' : ''}"></i>
+                    </button>
+                    ${fieldsOpen ? `
+                        <div class="lead-field-list">
+                            ${matchedFields.length
+                                ? matchedFields.map((config) => renderFilterFieldRow(config)).join('')
+                                : '<p class="lead-field-empty">No fields match your search.</p>'}
+                        </div>
+                    ` : ''}
+                </section>
+
+                <section class="lead-filter-section lead-filter-section-saved">
+                    ${renderSavedViewsAccordionSection(savedFilters, activeSavedFilter, scope)}
+                </section>
+            </div>
+        </aside>
+    `;
+}
+
+function renderFilterFieldRow(config) {
+    const active = isFilterFieldActive(config.key);
+    const count = state.filters.multi[config.key]?.length || 0;
+
+    return `
+        <div class="lead-field-row ${active ? 'active' : ''}">
+            <label class="lead-field-check">
+                <input
+                    type="checkbox"
+                    class="crm-checkbox"
+                    data-field-toggle="${config.key}"
+                    ${active ? 'checked' : ''}
+                    aria-label="${escapeHtml(config.label)} filter"
+                >
+                <span class="lead-field-name">${escapeHtml(config.label)}</span>
+                ${count ? `<span class="lead-field-count">${count}</span>` : ''}
+            </label>
+            ${active ? `<div class="lead-field-control">${renderFilterFieldControl(config)}</div>` : ''}
+        </div>
+    `;
+}
+
+function renderFilterFieldControl(config) {
+    const values = state.filters.multi[config.key] || [];
+
+    if (config.control === 'select') {
+        return `
+            <select class="crm-select lead-field-control-select" data-filter-select-group="${config.key}" aria-label="${escapeHtml(config.label)} value">
+                <option value="">All ${escapeHtml(config.label.toLowerCase())}s</option>
+                ${(config.options || []).map((option) => `
+                    <option value="${escapeHtml(option)}" ${values[0] === option ? 'selected' : ''}>${escapeHtml(option)}</option>
+                `).join('')}
+            </select>
+        `;
+    }
+
+    return `
+        <div class="multi-filter-shell lead-field-control-tokens">
+            ${values.map((value) => `
+                <span class="filter-token">
+                    <span>${escapeHtml(value)}</span>
+                    <button type="button" class="filter-token-remove" data-action="remove-filter-token" data-group="${config.key}" data-value="${escapeHtml(value)}" aria-label="Remove ${escapeHtml(value)}">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </span>
+            `).join('')}
+            <input class="filter-token-input" data-filter-group="${config.key}" placeholder="${escapeHtml(config.placeholder || '')}" aria-label="${escapeHtml(config.label)} values">
+        </div>
+    `;
+}
+
+function isFilterFieldActive(key) {
+    return state.activeFilterFields.includes(key) || (state.filters.multi[key]?.length > 0);
+}
+
+function toggleFilterField(key) {
+    if (!MULTI_FILTER_LOOKUP[key]) {
+        return;
+    }
+
+    if (isFilterFieldActive(key)) {
+        const hadValues = (state.filters.multi[key]?.length || 0) > 0;
+        state.activeFilterFields = state.activeFilterFields.filter((fieldKey) => fieldKey !== key);
+        clearFilterGroup(key);
+        persistWorkspaceUiState();
+        if (hadValues) {
+            refreshWorkspaceChrome();
+        } else {
+            renderPanels();
+        }
+        return;
+    }
+
+    if (!state.activeFilterFields.includes(key)) {
+        state.activeFilterFields.push(key);
+    }
+    persistWorkspaceUiState();
+    renderPanels();
+    requestAnimationFrame(() => {
+        const control = document.querySelector(`.lead-field-row.active [data-filter-group="${key}"], .lead-field-row.active [data-filter-select-group="${key}"]`);
+        if (control) {
+            control.focus();
+        }
+    });
+}
+
+function renderSavedViewsMenu(savedFilters, activeSavedFilter, scope, workspaceLabel) {
+    const sharedViews = savedFilters.filter((filter) => filter.visibility === 'shared');
+    const privateViews = savedFilters.filter((filter) => filter.visibility !== 'shared');
+
+    const renderViewRow = (filter) => `
+        <div class="lead-views-item-row ${state.activeSavedFilterId === filter.id ? 'active' : ''}">
+            <button class="lead-views-item" data-action="load-saved-filter" data-filter-id="${filter.id}">
+                <span class="lead-views-item-name">${escapeHtml(filter.name)}</span>
+                <span class="lead-views-item-meta">${escapeHtml(filter.createdByName || 'CRM user')}</span>
+            </button>
+            ${canManageSavedFilter(filter) ? `
+                <button class="lead-views-item-action" data-action="edit-saved-filter" data-filter-id="${filter.id}" aria-label="Edit ${escapeHtml(filter.name)}" title="Edit view"><i class="fa-solid fa-pen"></i></button>
+                <button class="lead-views-item-action danger" data-action="delete-saved-filter" data-filter-id="${filter.id}" aria-label="Delete ${escapeHtml(filter.name)}" title="Delete view"><i class="fa-solid fa-trash"></i></button>
+            ` : ''}
+        </div>
+    `;
+
+    return `
+        <div class="lead-views-menu" role="menu">
+            <div class="lead-views-menu-head">
+                <span class="lead-views-menu-title">Views</span>
+                <button class="lead-views-new" data-action="new-custom-view"><i class="fa-solid fa-plus"></i> New Custom View</button>
+            </div>
+            <div class="lead-views-menu-scroll">
+                <button class="lead-views-item lead-views-item-all ${!state.activeSavedFilterId ? 'active' : ''}" data-action="clear-client-filters">
+                    <span class="lead-views-item-name">All ${escapeHtml(workspaceLabel)}</span>
+                    <span class="lead-views-item-meta">No saved filters applied</span>
+                </button>
+                ${savedFilters.length ? '' : '<p class="lead-views-empty">No saved views yet. Set filters in the panel, then choose “New Custom View”.</p>'}
+                ${privateViews.length ? `
+                    <div class="lead-views-group">
+                        <div class="lead-views-group-label">Private Views</div>
+                        ${privateViews.map(renderViewRow).join('')}
+                    </div>
+                ` : ''}
+                ${sharedViews.length ? `
+                    <div class="lead-views-group">
+                        <div class="lead-views-group-label">Shared Views</div>
+                        ${sharedViews.map(renderViewRow).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+}
+
+function renderLeadActionsMenu({ scope, canBulkAssign, selectedCount, paginatedClients }) {
+    const canExport = hasPermission(state.session, PERMISSIONS.EXPORT_LEADS);
+
+    if (!canBulkAssign && !canExport) {
+        return '';
+    }
+
+    const isOpen = state.actionsMenuOpen;
+    const noSelection = !selectedCount;
+    const scopeWord = scope === 'members' ? 'members' : 'leads';
+
+    return `
+        <div class="lead-actions-menu-shell ${isOpen ? 'open' : ''}">
+            <button
+                class="lead-actions-trigger"
+                data-action="toggle-actions-menu"
+                aria-haspopup="true"
+                aria-expanded="${isOpen ? 'true' : 'false'}"
+            >
+                <span>Actions</span>
+                ${selectedCount ? `<span class="lead-actions-count">${selectedCount}</span>` : ''}
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            ${isOpen ? `
+                <div class="lead-actions-menu" role="menu">
+                    ${canBulkAssign ? `
+                        <div class="lead-actions-group">
+                            <div class="lead-actions-group-label">Mass transfer${selectedCount ? ` · ${selectedCount} selected` : ''}</div>
+                            ${noSelection ? '<p class="lead-actions-hint">Select leads in the table to enable transfer.</p>' : ''}
+                            <div class="lead-actions-assign-row">
+                                <select id="bulk-assignee" class="lead-history-select lead-history-bulk-select" ${noSelection ? 'disabled' : ''}>
+                                    <option value="">Choose sales rep</option>
+                                    ${getSalesUsers().map((user) => `
+                                        <option value="${escapeHtml(user.id)}" ${state.bulkAssignRepId === user.id ? 'selected' : ''}>${escapeHtml(user.name)}</option>
+                                    `).join('')}
+                                </select>
+                                <button class="lead-history-mini-btn primary" data-action="bulk-assign-selected" ${selectedCount && state.bulkAssignRepId ? '' : 'disabled'}>
+                                    <i class="fa-solid fa-user-check"></i> Assign
+                                </button>
+                            </div>
+                            <button class="lead-actions-item" data-action="bulk-unassign-selected" ${noSelection ? 'disabled' : ''}>
+                                <i class="fa-solid fa-user-slash"></i> Unassign selected
+                            </button>
+                            <button class="lead-actions-item" data-action="select-visible-leads" ${paginatedClients.length ? '' : 'disabled'}>
+                                <i class="fa-solid fa-layer-group"></i> Select visible
+                            </button>
+                            ${selectedCount ? '<button class="lead-actions-item" data-action="clear-lead-selection"><i class="fa-solid fa-xmark"></i> Clear selection</button>' : ''}
+                        </div>
+                    ` : ''}
+                    ${canExport ? `
+                        <div class="lead-actions-group">
+                            <button class="lead-actions-item" data-action="export-clients">
+                                <i class="fa-solid fa-file-export"></i> Export ${scopeWord} (CSV)
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function renderLeadColumnsMenu() {
+    const isOpen = state.columnsMenuOpen;
+    const visible = new Set(getVisibleLeadColumns());
+
+    return `
+        <div class="lead-columns-menu-shell ${isOpen ? 'open' : ''}">
+            <button
+                class="lead-toolbar-icon-btn ${isOpen ? 'active' : ''}"
+                data-action="toggle-columns-menu"
+                aria-haspopup="true"
+                aria-expanded="${isOpen ? 'true' : 'false'}"
+                aria-label="Choose columns"
+                title="Columns"
+            >
+                <i class="fa-solid fa-table-columns"></i>
+            </button>
+            ${isOpen ? `
+                <div class="lead-columns-menu" role="menu">
+                    <div class="lead-columns-menu-head">
+                        <span class="lead-columns-menu-title">Columns</span>
+                        <button class="lead-columns-reset" data-action="reset-columns">Reset</button>
+                    </div>
+                    <div class="lead-columns-menu-list">
+                        ${LEAD_COLUMNS.map((column) => `
+                            <label class="lead-columns-item">
+                                <input type="checkbox" class="crm-checkbox" data-column-toggle="${column.key}" ${visible.has(column.key) ? 'checked' : ''}>
+                                <span>${escapeHtml(column.label)}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function toggleLeadColumn(key) {
+    if (!LEAD_COLUMN_LOOKUP[key]) {
+        return;
+    }
+
+    const current = new Set(getVisibleLeadColumns());
+
+    if (current.has(key)) {
+        if (current.size <= 1) {
+            return;
+        }
+        current.delete(key);
+    } else {
+        current.add(key);
+    }
+
+    state.visibleColumns = LEAD_COLUMN_KEYS.filter((columnKey) => current.has(columnKey));
+    persistWorkspaceUiState();
+    renderPanels();
 }
 
 function getUnassignedLeadRows(clients = []) {
@@ -3585,12 +3945,21 @@ function renderLeadHistoryTableSection({
     `;
 }
 
+function getVisibleLeadColumns() {
+    const selected = new Set((state.visibleColumns || []).filter((key) => LEAD_COLUMN_LOOKUP[key]));
+    const ordered = LEAD_COLUMN_KEYS.filter((key) => selected.has(key));
+    return ordered.length ? ordered : [...DEFAULT_LEAD_COLUMNS];
+}
+
 function renderLeadHistoryTableRows({
     clients = [],
     singularLabel = 'lead',
     canBulkAssign = false,
     selectedLeadIds = new Set()
 }) {
+    const columns = getVisibleLeadColumns();
+    const primaryNameKey = columns.find((key) => NAME_COLUMN_KEYS.includes(key)) || null;
+
     return clients.map((client) => `
         <tr>
             ${canBulkAssign ? `
@@ -3604,23 +3973,46 @@ function renderLeadHistoryTableRows({
                     >
                 </td>
             ` : ''}
-            <td class="lead-history-name-cell">
-                <button class="lead-link-button" data-action="open-lead-page" data-client-id="${client.id}">
-                    ${escapeHtml(client.fullName || `Unnamed ${singularLabel}`)}
-                </button>
-                <span class="lead-history-submeta">${escapeHtml(buildClientMetaLine(client))}</span>
-            </td>
-            <td>${renderEmailLink(client.email, {
-                clientId: client.id,
-                recipientName: client.fullName || client.firstName || client.lastName || ''
-            })}</td>
-            <td>${renderPhoneLink(client.phone)}</td>
-            <td class="lead-history-tags-cell">${client.tags.length ? client.tags.slice(0, 3).map((tag) => `<span class="lead-history-tag"><strong>${escapeHtml(tag)}</strong></span>`).join(' ') : '<span class="lead-history-muted">—</span>'}</td>
-            <td class="lead-history-notes-cell"><div class="lead-history-notes-preview">${escapeHtml(truncate(client.notes || 'No notes yet.', 96))}</div></td>
-            <td><span class="status-pill ${escapeHtml(client.status)}">${escapeHtml(client.status)}</span></td>
-            <td>${escapeHtml(formatDateTime(client.updatedAt))}</td>
+            ${columns.map((key) => renderLeadCell(key, client, { singularLabel, showSubmeta: key === primaryNameKey })).join('')}
         </tr>
     `).join('');
+}
+
+function renderLeadNameCell(client, label, showSubmeta) {
+    return `
+        <td class="lead-history-name-cell">
+            <button class="lead-link-button" data-action="open-lead-page" data-client-id="${client.id}">${escapeHtml(label)}</button>
+            ${showSubmeta ? `<span class="lead-history-submeta">${escapeHtml(buildClientMetaLine(client))}</span>` : ''}
+        </td>
+    `;
+}
+
+function renderLeadCell(columnKey, client, { singularLabel = 'lead', showSubmeta = false } = {}) {
+    switch (columnKey) {
+        case 'fullName':
+            return renderLeadNameCell(client, client.fullName || `Unnamed ${singularLabel}`, showSubmeta);
+        case 'firstName':
+            return renderLeadNameCell(client, client.firstName || '—', showSubmeta);
+        case 'lastName':
+            return renderLeadNameCell(client, client.lastName || '—', showSubmeta);
+        case 'email':
+            return `<td>${renderEmailLink(client.email, {
+                clientId: client.id,
+                recipientName: client.fullName || client.firstName || client.lastName || ''
+            })}</td>`;
+        case 'phone':
+            return `<td>${renderPhoneLink(client.phone)}</td>`;
+        case 'tags':
+            return `<td class="lead-history-tags-cell">${client.tags.length ? `${client.tags.slice(0, 3).map((tag) => `<span class="lead-history-tag" style="--tag-h: ${getTagHue(tag)};">${escapeHtml(tag)}</span>`).join('')}${client.tags.length > 3 ? `<span class="lead-history-tag lead-history-tag-more">+${client.tags.length - 3}</span>` : ''}` : '<span class="lead-history-muted">—</span>'}</td>`;
+        case 'notes':
+            return `<td class="lead-history-notes-cell"><div class="lead-history-notes-preview">${escapeHtml(truncate(client.notes || 'No notes yet.', 96))}</div></td>`;
+        case 'status':
+            return `<td><span class="status-pill ${escapeHtml(client.status)}">${escapeHtml(client.status)}</span></td>`;
+        case 'updatedAt':
+            return `<td>${escapeHtml(formatDateTime(client.updatedAt))}</td>`;
+        default:
+            return '<td></td>';
+    }
 }
 
 function renderWorkspaceCreateAction(scope, variant = 'toolbar') {
@@ -3640,152 +4032,6 @@ function renderWorkspaceCreateAction(scope, variant = 'toolbar') {
         <button class="${buttonClass}" data-action="${action}">
             <i class="fa-solid fa-user-plus"></i> ${label}
         </button>
-    `;
-}
-
-function renderLeadHistoryAdvancedMenu(savedFilters, activeSavedFilter, scope = 'leads') {
-    const activeAdvancedGroupCount = Object.values(state.filters.multi).filter((values) => values.length).length;
-
-    return `
-        <div
-            class="lead-history-advanced-menu"
-            id="lead-history-advanced-menu"
-            role="dialog"
-            aria-modal="false"
-            aria-label="Advanced filters"
-        >
-            <div class="lead-history-advanced-menu-head">
-                <div>
-                    <span class="lead-history-section-title">Advanced filters</span>
-                    <p class="lead-history-section-copy">Stack names, area codes, subscription types, time zones, and saved views without taking over the page.</p>
-                </div>
-                <div class="row-actions">
-                    <span class="summary-chip">${activeAdvancedGroupCount} group${activeAdvancedGroupCount === 1 ? '' : 's'} active</span>
-                    <button class="lead-history-clear-btn" data-action="clear-client-filters">
-                        <i class="fa-solid fa-rotate-left"></i> Reset All
-                    </button>
-                </div>
-            </div>
-
-            <div class="lead-history-advanced-menu-scroll">
-                <div class="crm-filter-panel lead-history-filter-panel">
-                    ${MULTI_FILTER_CONFIG.map((config) => renderMultiValueFilterGroup(config)).join('')}
-                    ${renderSavedViewsAccordionSection(savedFilters, activeSavedFilter, scope)}
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function renderInlineFiltersPanel(workspaceLabel, savedFilters, activeSavedFilter) {
-    const availableTags = getAvailableTags();
-
-    return `
-        <aside class="crm-inline-filters">
-            <section class="crm-card crm-filter-rail">
-                <div class="panel-head">
-                    <div>
-                        <span class="crm-kicker"><i class="fa-solid fa-filter"></i> Filters</span>
-                        <h2 class="section-title">${workspaceLabel} filters</h2>
-                        <p class="panel-copy">Inline on the left, compact, and easy to hide without covering the table.</p>
-                    </div>
-                    <button class="crm-button-ghost" data-action="open-filters"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-
-                <div class="filter-row">
-                    <div class="filter-controls">
-                        <select id="status-filter" class="crm-select">
-                            <option value="all">All statuses</option>
-                            ${CRM_STATUS_OPTIONS.map((status) => `
-                                <option value="${status}" ${state.filters.status === status ? 'selected' : ''}>${titleCase(status)}</option>
-                            `).join('')}
-                        </select>
-
-                        <select id="tag-filter" class="crm-select">
-                            <option value="all">All tags</option>
-                            ${availableTags.map((tag) => `
-                                <option value="${escapeHtml(tag)}" ${state.filters.tag === tag ? 'selected' : ''}>${escapeHtml(tag)}</option>
-                            `).join('')}
-                        </select>
-                    </div>
-
-                    <div class="settings-actions">
-                        <button class="crm-button-ghost" data-action="clear-client-filters"><i class="fa-solid fa-rotate-left"></i> Clear all</button>
-                    </div>
-                </div>
-
-                <div class="crm-filter-panel">
-                    ${MULTI_FILTER_CONFIG.map((config) => renderMultiValueFilterGroup(config)).join('')}
-                </div>
-
-                <section class="crm-inline-section">
-                    <div class="panel-head">
-                        <div>
-                            <h3 class="section-title">Save filters</h3>
-                            <p class="panel-copy">Keep a private view or share it with the floor.</p>
-                        </div>
-                    </div>
-
-                    <form id="saved-filter-form" style="margin-top: 1rem;">
-                        <input type="hidden" name="id" value="${escapeHtml(state.activeSavedFilterId || '')}">
-                        <div class="form-grid single-column-grid">
-                            <label class="form-field">
-                                <span class="form-label">Filter name</span>
-                                <input class="crm-input" name="name" placeholder="Morning follow-up list" value="${escapeHtml(activeSavedFilter?.name || '')}">
-                            </label>
-                            <label class="form-field">
-                                <span class="form-label">Visibility</span>
-                                <select class="crm-select" name="visibility">
-                                    <option value="private">Private</option>
-                                    <option value="shared" ${activeSavedFilter?.visibility === 'shared' ? 'selected' : ''}>Shared</option>
-                                </select>
-                            </label>
-                        </div>
-                        <div class="modal-actions" style="margin-top: 1rem;">
-                            <button class="crm-button" type="submit"><i class="fa-solid fa-bookmark"></i> ${state.activeSavedFilterId ? 'Update' : 'Save'}</button>
-                            ${state.activeSavedFilterId ? '<button class="crm-button-ghost" type="button" data-action="clear-active-saved-filter">New</button>' : ''}
-                        </div>
-                    </form>
-                </section>
-
-                <section class="crm-inline-section">
-                    <div class="panel-head">
-                        <div>
-                            <h3 class="section-title">Saved filters</h3>
-                            <p class="panel-copy">${savedFilters.length ? `${savedFilters.length} available in this workspace.` : 'No saved filters yet.'}</p>
-                        </div>
-                    </div>
-
-                    <div class="history-list compact-history">
-                        ${savedFilters.length ? savedFilters.map((filter) => `
-                            <article class="history-card">
-                                <div class="history-head">
-                                    <div>
-                                        <div class="history-title">${escapeHtml(filter.name)}</div>
-                                        <div class="panel-subtitle">${escapeHtml(filter.visibility === 'shared'
-                                            ? `Shared by ${filter.createdByName || filter.createdByUserId || 'CRM user'}`
-                                            : `Private to ${filter.createdByName || filter.createdByUserId || 'CRM user'}`)}</div>
-                                    </div>
-                                </div>
-                                <div class="modal-actions" style="margin-top: 0.85rem;">
-                                    <button class="crm-button-secondary" data-action="load-saved-filter" data-filter-id="${filter.id}">
-                                        <i class="fa-solid fa-bolt"></i> Load
-                                    </button>
-                                    ${canManageSavedFilter(filter) ? `
-                                        <button class="crm-button-ghost" data-action="edit-saved-filter" data-filter-id="${filter.id}">
-                                            <i class="fa-solid fa-pen"></i> Edit
-                                        </button>
-                                        <button class="crm-button-danger" data-action="delete-saved-filter" data-filter-id="${filter.id}">
-                                            <i class="fa-solid fa-trash"></i> Delete
-                                        </button>
-                                    ` : ''}
-                                </div>
-                            </article>
-                        `).join('') : '<div class="panel-subtitle">Save the current filter set to reuse it later.</div>'}
-                    </div>
-                </section>
-            </section>
-        </aside>
     `;
 }
 
@@ -8915,16 +9161,7 @@ function renderImportModal() {
 }
 
 function renderTableHeaders({ canBulkAssign = false, allPageSelected = false } = {}) {
-    const usingServerPaging = supportsServerWorkspacePaging();
-    const headers = [
-        { key: 'name', label: 'Name' },
-        { key: 'email', label: 'Email' },
-        { key: 'phone', label: 'Phone' },
-        { key: 'tags', label: 'Tags' },
-        { key: 'notes', label: 'Notes preview' },
-        { key: 'status', label: 'Status' },
-        { key: 'updatedAt', label: 'Updated' }
-    ];
+    const columns = getVisibleLeadColumns();
 
     return `
         ${canBulkAssign ? `
@@ -8938,18 +9175,23 @@ function renderTableHeaders({ canBulkAssign = false, allPageSelected = false } =
                 >
             </th>
         ` : ''}
-        ${headers.map((header) => `
+        ${columns.map((key) => {
+            const column = LEAD_COLUMN_LOOKUP[key];
+            const sortField = column.sortField;
+
+            return `
         <th>
-            ${usingServerPaging && ['tags', 'notes'].includes(header.key) ? `
-                <span class="sort-button disabled" aria-disabled="true">${header.label}</span>
-            ` : `
-                <button class="sort-button ${state.sort.field === header.key ? 'active' : ''}" data-action="sort-table" data-field="${header.key}">
-                    ${header.label}
-                    <i class="fa-solid ${getSortIcon(header.key)}"></i>
+            ${sortField ? `
+                <button class="sort-button ${state.sort.field === sortField ? 'active' : ''}" data-action="sort-table" data-field="${sortField}">
+                    ${escapeHtml(column.label)}
+                    <i class="fa-solid ${getSortIcon(sortField)}"></i>
                 </button>
+            ` : `
+                <span class="sort-button disabled" aria-disabled="true">${escapeHtml(column.label)}</span>
             `}
         </th>
-    `).join('')}
+    `;
+        }).join('')}
     `;
 }
 
@@ -9365,6 +9607,38 @@ function getSortIcon(field) {
     return state.sort.direction === 'asc' ? 'fa-sort-up' : 'fa-sort-down';
 }
 
+const WORKSPACE_SORT_LABELS = {
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
+    tags: 'Tags',
+    notes: 'Notes',
+    status: 'Status',
+    updatedAt: 'Updated'
+};
+
+function getSortLabel() {
+    const field = WORKSPACE_SORT_LABELS[state.sort.field] || titleCase(state.sort.field || 'updatedAt');
+    return `${field} ${state.sort.direction === 'asc' ? '↑' : '↓'}`;
+}
+
+// Deterministic per-tag hue (0-359) so the same tag always renders the same color.
+// CSS turns this into a translucent dark-luxury chip via hsl/hsla(var(--tag-h) ...).
+function getTagHue(tag) {
+    const label = normalizeWhitespace(tag).toLowerCase();
+
+    if (!label) {
+        return 43;
+    }
+
+    let hash = 0;
+    for (let index = 0; index < label.length; index += 1) {
+        hash = (hash * 31 + label.charCodeAt(index)) >>> 0;
+    }
+
+    return hash % 360;
+}
+
 function isDrawerOpen() {
     return ['create', 'create-member', 'lookup-preview', 'calendar-event', 'email-compose'].includes(state.drawerMode);
 }
@@ -9508,6 +9782,8 @@ function clearFilterGroup(groupKey) {
 
 function clearClientFilters() {
     state.filters = normalizeFilterState(createDefaultFilters());
+    state.activeFilterFields = [];
+    state.fieldSearch = '';
     state.activeSavedFilterId = null;
     state.page = 1;
 }
@@ -10175,6 +10451,16 @@ document.addEventListener('click', async (event) => {
             return;
         }
 
+        if ((state.savedViewsMenuOpen && !event.target.closest('.lead-views-menu-shell'))
+            || (state.actionsMenuOpen && !event.target.closest('.lead-actions-menu-shell'))
+            || (state.columnsMenuOpen && !event.target.closest('.lead-columns-menu-shell'))) {
+            state.savedViewsMenuOpen = false;
+            state.actionsMenuOpen = false;
+            state.columnsMenuOpen = false;
+            renderPanels();
+            return;
+        }
+
         let shouldRefreshTopbar = false;
 
         if (state.desktopNavOpen && !clickedInsideDesktopNav) {
@@ -10206,6 +10492,18 @@ document.addEventListener('click', async (event) => {
 
     if (state.filtersPanelOpen && action !== 'open-filters' && !actionEl.closest('.lead-history-advanced-shell')) {
         state.filtersPanelOpen = false;
+    }
+
+    if (state.savedViewsMenuOpen && action !== 'toggle-saved-views-menu' && !actionEl.closest('.lead-views-menu-shell')) {
+        state.savedViewsMenuOpen = false;
+    }
+
+    if (state.actionsMenuOpen && action !== 'toggle-actions-menu' && !actionEl.closest('.lead-actions-menu-shell')) {
+        state.actionsMenuOpen = false;
+    }
+
+    if (state.columnsMenuOpen && action !== 'toggle-columns-menu' && action !== 'reset-columns' && !actionEl.closest('.lead-columns-menu-shell')) {
+        state.columnsMenuOpen = false;
     }
 
     if (action === 'quick-login') {
@@ -10578,6 +10876,72 @@ document.addEventListener('click', async (event) => {
         return;
     }
 
+    if (action === 'toggle-filter-rail') {
+        if (!isWorkspaceListView(state.currentView)) {
+            state.currentView = state.lastWorkspaceView || 'clients';
+        }
+        state.filterRailOpen = !state.filterRailOpen;
+        persistWorkspaceUiState();
+        renderPanels();
+        return;
+    }
+
+    if (action === 'toggle-fields-section') {
+        state.fieldsSectionOpen = !state.fieldsSectionOpen;
+        persistWorkspaceUiState();
+        renderPanels();
+        return;
+    }
+
+    if (action === 'toggle-saved-views-menu') {
+        state.savedViewsMenuOpen = !state.savedViewsMenuOpen;
+        state.actionsMenuOpen = false;
+        state.columnsMenuOpen = false;
+        renderPanels();
+        return;
+    }
+
+    if (action === 'toggle-actions-menu') {
+        state.actionsMenuOpen = !state.actionsMenuOpen;
+        state.savedViewsMenuOpen = false;
+        state.columnsMenuOpen = false;
+        renderPanels();
+        return;
+    }
+
+    if (action === 'toggle-columns-menu') {
+        state.columnsMenuOpen = !state.columnsMenuOpen;
+        state.savedViewsMenuOpen = false;
+        state.actionsMenuOpen = false;
+        renderPanels();
+        return;
+    }
+
+    if (action === 'reset-columns') {
+        state.visibleColumns = [...DEFAULT_LEAD_COLUMNS];
+        persistWorkspaceUiState();
+        renderPanels();
+        return;
+    }
+
+    if (action === 'new-custom-view') {
+        state.activeSavedFilterId = null;
+        state.savedViewsMenuOpen = false;
+        state.filterRailOpen = true;
+        state.filterAccordionOpen.savedViews = true;
+        state.filterAccordionInitialized = true;
+        persistWorkspaceUiState();
+        renderPanels();
+        requestAnimationFrame(() => {
+            const nameInput = document.querySelector('#saved-filter-form [name="name"]');
+            if (nameInput) {
+                nameInput.focus();
+                nameInput.scrollIntoView({ block: 'nearest' });
+            }
+        });
+        return;
+    }
+
     if (action === 'open-filters') {
         if (!isWorkspaceListView(state.currentView)) {
             state.currentView = state.lastWorkspaceView || 'clients';
@@ -10621,6 +10985,7 @@ document.addEventListener('click', async (event) => {
         }
 
         applySavedFilter(filter);
+        state.savedViewsMenuOpen = false;
         if (!isWorkspaceListView(state.currentView) && state.currentView !== 'lead-detail') {
             state.currentView = state.lastWorkspaceView || 'clients';
         }
@@ -10632,9 +10997,11 @@ document.addEventListener('click', async (event) => {
 
     if (action === 'edit-saved-filter') {
         state.activeSavedFilterId = actionEl.dataset.filterId;
-        state.filtersPanelOpen = true;
+        state.savedViewsMenuOpen = false;
+        state.filterRailOpen = true;
         state.filterAccordionOpen.savedViews = true;
         state.filterAccordionInitialized = true;
+        persistWorkspaceUiState();
         renderPanels();
         return;
     }
@@ -11198,6 +11565,7 @@ document.addEventListener('click', async (event) => {
     }
 
     if (action === 'clear-client-filters') {
+        state.savedViewsMenuOpen = false;
         clearClientFilters();
         refreshWorkspaceChrome();
         return;
@@ -12058,6 +12426,12 @@ document.addEventListener('input', (event) => {
         return;
     }
 
+    if (event.target.id === 'lead-field-search') {
+        state.fieldSearch = event.target.value;
+        renderPanels();
+        return;
+    }
+
     if (event.target.matches('.crm-search')) {
         const searchSurface = getSearchSurfaceFromElement(event.target);
         const caretPosition = event.target.selectionStart ?? event.target.value.length;
@@ -12253,6 +12627,16 @@ document.addEventListener('change', async (event) => {
     if (event.target.id === 'bulk-assignee') {
         state.bulkAssignRepId = event.target.value;
         renderPanels();
+        return;
+    }
+
+    if (event.target.matches('[data-field-toggle]')) {
+        toggleFilterField(event.target.dataset.fieldToggle);
+        return;
+    }
+
+    if (event.target.matches('[data-column-toggle]')) {
+        toggleLeadColumn(event.target.dataset.columnToggle);
         return;
     }
 
