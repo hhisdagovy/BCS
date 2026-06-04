@@ -47,6 +47,13 @@ async function assertActiveCrmAdmin(
   supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
   userId: string,
 ) {
+  const { data: staffRow, error: staffError } = await supabaseAdmin
+    .from("bcs_site_staff")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!staffError && staffRow?.user_id) return;
+
   const { data, error } = await supabaseAdmin
     .from("profiles")
     .select("role, active")
@@ -58,7 +65,7 @@ async function assertActiveCrmAdmin(
   }
 
   const role = String(data?.role || "").trim().toLowerCase();
-  if (role !== "admin" || data?.active !== true) {
+  if (!["admin", "staff", "owner", "super_admin", "superadmin"].includes(role) || data?.active !== true) {
     throw new Error("Forbidden: active CRM admin only.");
   }
 }
