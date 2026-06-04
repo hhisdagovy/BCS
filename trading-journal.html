@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <script src="https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
@@ -251,103 +252,153 @@
             gap: 0;
         }
 
-        .win-donut-wrap {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            height: 320px;
-            position: relative;
-        }
-
-        .win-stats-row {
+        /* ===== Win / Loss — radial gauge ===== */
+        .win-redux {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.5rem;
-            padding: 0.75rem 0 0.25rem;
-            border-top: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .win-stat-tile {
-            display: flex;
-            flex-direction: column;
-            gap: 0.15rem;
-            padding: 0.6rem 0.75rem;
-            background: rgba(255,255,255,0.02);
-            border-radius: 8px;
-        }
-
-        .win-stat-tile-label {
-            font-size: 0.62rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: rgba(255,255,255,0.3);
-        }
-
-        .win-stat-tile-value {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--light-text);
-        }
-
-        .win-stats-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 0.55rem;
-            justify-content: center;
-            padding-left: 0.5rem;
-        }
-
-        .win-count-row {
-            display: flex;
+            grid-template-columns: 196px 1fr;
+            gap: 1.5rem;
             align-items: center;
-            gap: 0.6rem;
+            align-content: center;
+            min-height: 264px;
         }
 
-        .win-count-dot {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-        .win-count-row.win .win-count-dot   { background: #c9b037; }
-        .win-count-row.loss .win-count-dot  { background: #ef4444; }
-        .win-count-row.be .win-count-dot    { background: rgba(255,255,255,0.25); }
+        .win-gauge { position: relative; width: 196px; height: 196px; justify-self: center; }
+        .win-gauge-svg { width: 196px; height: 196px; display: block; }
+        .win-gauge-track { stroke: rgba(255,255,255,0.06); }
+        .win-gauge-ticks { stroke: rgba(255,255,255,0.14); }
 
-        .win-count-label {
-            font-size: 0.78rem;
+        .win-arc {
+            transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 0 8px rgba(216,185,88,0.55));
+        }
+        .win-loss-arc { transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        .win-gauge-center {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            pointer-events: none;
+        }
+        .win-ring-pct {
+            font-size: 2.7rem; font-weight: 800; letter-spacing: -0.03em;
+            color: var(--light-text); line-height: 1; font-variant-numeric: tabular-nums;
+        }
+        .win-ring-sub {
+            font-size: 0.55rem; font-weight: 700; letter-spacing: 0.16em;
+            text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 0.35rem;
+        }
+
+        .win-side { display: flex; flex-direction: column; gap: 1.1rem; }
+        .win-legend { display: flex; flex-direction: column; gap: 0.7rem; }
+        .win-legend-row { display: flex; align-items: center; gap: 0.65rem; }
+        .win-legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+        .win-legend-name { font-size: 0.82rem; color: rgba(255,255,255,0.55); flex: 1; }
+        .win-legend-val { font-size: 1.1rem; font-weight: 800; color: var(--light-text); }
+        .win-legend-pct { font-size: 0.68rem; color: rgba(255,255,255,0.34); min-width: 36px; text-align: right; }
+
+        .win-ribbon-label {
+            font-size: 0.55rem; font-weight: 700; letter-spacing: 0.12em;
+            text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 0.45rem;
+        }
+        .win-ribbon { display: flex; gap: 5px; flex-wrap: wrap; }
+        .win-dot {
+            width: 15px; height: 15px; border-radius: 4px;
+            opacity: 0; transform: scale(0.5);
+            animation: winDotIn 0.3s ease forwards;
+        }
+        .win-dot.w { background: linear-gradient(160deg,#f3da86,#d8b958); box-shadow: 0 0 8px -2px rgba(216,185,88,0.7); }
+        .win-dot.l { background: linear-gradient(160deg,#f87171,#ef4444); }
+        @keyframes winDotIn { to { opacity: 1; transform: scale(1); } }
+
+        /* ===== Strategy — Edge Breakdown bars ===== */
+        .edge-wrap { display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; min-height: 264px; padding-top: 0.35rem; }
+        .edge-row { display: grid; grid-template-columns: 132px 1fr auto; align-items: center; gap: 0.85rem; }
+        .edge-name { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: rgba(255,255,255,0.72); min-width: 0; }
+        .edge-name .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .edge-rank {
+            width: 19px; height: 19px; border-radius: 5px; flex-shrink: 0;
+            display: grid; place-items: center; font-size: 0.6rem; font-weight: 800;
+            color: #0c0f17; background: rgba(255,255,255,0.18);
+        }
+        .edge-row.top .edge-rank { background: linear-gradient(160deg,#ddb673,#bd9151); box-shadow: 0 0 10px -2px rgba(189,145,81,0.85); }
+        .edge-track { height: 22px; background: rgba(255,255,255,0.04); border-radius: 7px; overflow: hidden; position: relative; }
+        .edge-fill {
+            height: 100%; border-radius: 7px; width: 0;
+            transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+            background: linear-gradient(90deg, rgba(189,145,81,0.35), #ddb673);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+        }
+        .edge-fill.neg { background: linear-gradient(90deg, rgba(239,68,68,0.35), #f87171); }
+        .edge-meta { text-align: right; flex-shrink: 0; min-width: 76px; }
+        .edge-val { font-size: 0.95rem; font-weight: 800; color: var(--light-text); line-height: 1; }
+        .edge-val.neg { color: #ef4444; }
+        .edge-sub { font-size: 0.6rem; color: rgba(255,255,255,0.42); margin-top: 0.25rem; }
+        .edge-tag {
+            font-size: 0.5rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+            color: #0c0f17; background: linear-gradient(160deg,#ddb673,#bd9151);
+            border-radius: 4px; padding: 0.1rem 0.32rem; margin-left: 0.4rem; vertical-align: middle;
+        }
+
+        /* Ticker leaderboard — value labels above bars */
+        .lwc-vlabels { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+        .lwc-vlabel {
+            position: absolute; transform: translate(-50%, -100%);
+            font-size: 0.66rem; font-weight: 700; white-space: nowrap;
+        }
+        .lwc-vlabel.pos { color: #86efac; }
+        .lwc-vlabel.neg { color: #fca5a5; }
+
+        /* Lightweight-charts host + tooltip */
+        .lwc-host { position: absolute; inset: 0; }
+
+        .lwc-xlabels {
+            position: absolute;
+            left: 0; right: 0; bottom: 8px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .lwc-xlabel {
+            position: absolute;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            font-weight: 600;
             color: rgba(255,255,255,0.45);
-            flex: 1;
+            white-space: nowrap;
         }
 
-        .win-count-val {
-            font-size: 1.05rem;
+        .lwc-tip {
+            position: absolute;
+            z-index: 30;
+            background: rgba(9, 12, 20, 0.97);
+            border: 1px solid rgba(201, 176, 55, 0.4);
+            border-radius: 10px;
+            padding: 0.6rem 0.75rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+            min-width: 130px;
+            font-size: 0.76rem;
+        }
+
+        .lwc-tip-h {
             font-weight: 700;
-            color: var(--light-text);
+            color: #fff;
+            margin-bottom: 0.45rem;
+            letter-spacing: 0.02em;
         }
 
-        .win-split-divider {
-            height: 1px;
-            background: rgba(255,255,255,0.05);
-            margin: 0.15rem 0;
-        }
-
-        .win-stat-row {
+        .lwc-tip-r {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            gap: 1.25rem;
+            padding: 0.1rem 0;
         }
 
-        .win-stat-row span:first-child {
-            font-size: 0.72rem;
-            color: rgba(255,255,255,0.35);
-        }
-
-        .win-stat-row span:last-child {
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
+        .lwc-tip-r span { color: rgba(255,255,255,0.42); }
+        .lwc-tip-r b { color: #fff; font-weight: 600; }
 
         .win-split-empty {
             display: flex;
@@ -601,37 +652,103 @@
             gap: 1.5rem;
         }
 
+        /* ===== Premium card shell — warm-metal accent system ===== */
         .chart-container {
-            background: rgba(10, 14, 22, 0.7);
-            border: 1px solid rgba(201, 176, 55, 0.18);
-            padding: 1.5rem;
-            border-radius: 16px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+            --metal: var(--primary-gold);
+            --metal-bright: var(--secondary-gold);
+            --metal-soft: rgba(201, 176, 55, 0.5);
+            --metal-glow: rgba(201, 176, 55, 0.16);
             position: relative;
+            padding: 1.4rem 1.5rem 1.5rem;
+            border-radius: 18px;
+            background:
+                radial-gradient(125% 85% at 100% 0%, var(--metal-glow) 0%, transparent 46%),
+                linear-gradient(180deg, rgba(20, 25, 35, 0.72) 0%, rgba(9, 12, 19, 0.82) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
             overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
-        .chart-container::before {
+        /* per-card metal variants (analytics) */
+        .card-champagne { --metal:#e7d4ab; --metal-bright:#f6ecd2; --metal-soft:rgba(231,212,171,0.55); --metal-glow:rgba(231,212,171,0.15); }
+        .card-gold      { --metal:#d8b958; --metal-bright:#f3da86; --metal-soft:rgba(216,185,88,0.55);  --metal-glow:rgba(216,185,88,0.17); }
+        .card-copper    { --metal:#d68348; --metal-bright:#f2a268; --metal-soft:rgba(214,131,72,0.55);  --metal-glow:rgba(214,131,72,0.16); }
+        .card-bronze    { --metal:#bd9151; --metal-bright:#ddb673; --metal-soft:rgba(189,145,81,0.55);  --metal-glow:rgba(189,145,81,0.15); }
+
+        .chart-container:hover {
+            transform: translateY(-3px);
+            border-color: var(--metal-soft);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px var(--metal-glow);
+        }
+
+        /* etched corner brackets */
+        .chart-container::before,
+        .chart-container::after {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold));
+            width: 24px; height: 24px;
+            border: 1.5px solid var(--metal-soft);
+            opacity: 0.5;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
         }
+        .chart-container::before { top: 11px; left: 11px; border-right: none; border-bottom: none; border-radius: 9px 0 0 0; }
+        .chart-container::after  { bottom: 11px; right: 11px; border-left: none; border-top: none; border-radius: 0 0 9px 0; }
+        .chart-container:hover::before, .chart-container:hover::after { opacity: 0.95; }
 
+        /* ===== Card header ===== */
+        .chart-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem;
+            margin-bottom: 1.1rem;
+            position: relative;
+            z-index: 2;
+        }
         .chart-title {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
             font-size: 1rem;
             font-weight: 700;
-            margin-bottom: 1rem;
+            letter-spacing: 0.01em;
+            color: var(--light-text);
+            margin: 0;
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        /* Analytics card titles — text-only premium treatment (matches dashboard.html) */
+        .chart-head .chart-title {
             position: relative;
-            z-index: 1;
+            display: inline-block;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            line-height: 1.1;
+            color: rgba(236, 228, 209, 0.95);
+            text-shadow: 0 1px 10px rgba(201, 176, 55, 0.12);
+            padding-bottom: 0.26rem;
+        }
+        .chart-head .chart-title::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 100%; height: 1px;
+            background: linear-gradient(90deg, var(--metal-soft), rgba(226, 207, 181, 0.1));
+        }
+
+        .chart-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--metal-bright);
+            background: var(--metal-glow);
+            border: 1px solid var(--metal-soft);
+            border-radius: 999px;
+            padding: 0.3rem 0.7rem;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .equity-card-header {
@@ -1355,8 +1472,9 @@
             .jn-add-btn { width: 100%; justify-content: center; }
 
             .analytics-kpi-row { grid-template-columns: repeat(3, 1fr); }
-            .win-donut-wrap { height: 260px; }
-            .win-stats-row { grid-template-columns: repeat(3, 1fr); }
+            .win-redux { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; min-height: 0; }
+            .win-side { width: 100%; max-width: 340px; }
+            .edge-row { grid-template-columns: 110px 1fr auto; }
 
             .overview-insight-row { grid-template-columns: 1fr; }
 
@@ -1652,18 +1770,24 @@
 
             <!-- Charts Grid -->
             <div class="charts-grid">
-                <div class="chart-container">
-                    <h3 class="chart-title"><i class="fas fa-chart-bar"></i> P&amp;L by Ticker</h3>
-                    <div style="position:relative;height:260px;">
-                        <canvas id="pnlByTickerChart"></canvas>
+                <div class="chart-container card-champagne">
+                    <div class="chart-head">
+                        <h3 class="chart-title">P&amp;L by Ticker</h3>
+                        <span class="chart-badge" id="badgeTicker">—</span>
+                    </div>
+                    <div style="position:relative;height:264px;">
+                        <div id="pnlByTickerChart" class="lwc-host"></div>
                         <div id="pnlByTickerEmpty" class="chart-empty-state" style="display:none;">
                             <i class="fas fa-chart-bar" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
                             <p>No closed trades yet</p>
                         </div>
                     </div>
                 </div>
-                <div class="chart-container">
-                    <h3 class="chart-title"><i class="fas fa-circle-half-stroke"></i> Win / Loss Breakdown</h3>
+                <div class="chart-container card-gold">
+                    <div class="chart-head">
+                        <h3 class="chart-title">Win / Loss Breakdown</h3>
+                        <span class="chart-badge" id="badgeWin">—</span>
+                    </div>
                     <div id="winSplitPanel" class="win-split-panel">
                         <!-- populated entirely by renderWinRate() -->
                     </div>
@@ -1672,21 +1796,27 @@
                         <span>No closed trades yet</span>
                     </div>
                 </div>
-                <div class="chart-container">
-                    <h3 class="chart-title"><i class="fas fa-calendar-alt"></i> Monthly Performance</h3>
-                    <div style="position:relative;height:260px;">
-                        <canvas id="monthlyPnLChart"></canvas>
+                <div class="chart-container card-copper">
+                    <div class="chart-head">
+                        <h3 class="chart-title">Monthly Performance</h3>
+                        <span class="chart-badge" id="badgeMonthly">—</span>
+                    </div>
+                    <div style="position:relative;height:264px;">
+                        <div id="monthlyPnLChart" class="lwc-host"></div>
                         <div id="monthlyPnLEmpty" class="chart-empty-state" style="display:none;">
                             <i class="fas fa-calendar-alt" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
                             <p>No closed trades yet</p>
                         </div>
                     </div>
                 </div>
-                <div class="chart-container">
-                    <h3 class="chart-title"><i class="fas fa-layer-group"></i> P&amp;L by Strategy</h3>
-                    <div style="position:relative;height:260px;">
-                        <canvas id="strategyPnLChart"></canvas>
-                        <div id="strategyPnLEmpty" class="chart-empty-state" style="display:none;">
+                <div class="chart-container card-bronze">
+                    <div class="chart-head">
+                        <h3 class="chart-title">P&amp;L by Strategy</h3>
+                        <span class="chart-badge" id="badgeStrategy">—</span>
+                    </div>
+                    <div style="position:relative;">
+                        <div id="strategyEdge" class="edge-wrap"></div>
+                        <div id="strategyPnLEmpty" class="chart-empty-state" style="display:none;position:static;padding:2rem 0;">
                             <i class="fas fa-layer-group" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
                             <p>No closed trades with strategies yet</p>
                         </div>
@@ -3100,115 +3230,223 @@
             })();
         }
 
-        // Bar gradient plugin — afterUpdate fires after bar positions are fully computed
-        const barGradPlugin = {
-            id: 'barGrad',
-            afterUpdate(chart) {
-                const { ctx: c, scales } = chart;
-                const isH = chart.options.indexAxis === 'y';
-                const baseScale = isH ? scales.x : scales.y;
-                if (!baseScale) return;
-                const zero = baseScale.getPixelForValue(0);
-                chart.data.datasets.forEach((dataset, di) => {
-                    const meta = chart.getDatasetMeta(di);
-                    if (meta.type !== 'bar') return;
-                    dataset.backgroundColor = meta.data.map((bar, i) => {
-                        const val = dataset.data[i];
-                        if (val == null) return 'transparent';
-                        let grad;
-                        if (isH) {
-                            const x1 = val >= 0 ? zero : bar.x, x2 = val >= 0 ? bar.x : zero;
-                            if (Math.abs(x1 - x2) < 1) return val >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)';
-                            grad = c.createLinearGradient(x1, 0, x2, 0);
-                        } else {
-                            const y1 = Math.min(bar.y, zero), y2 = Math.max(bar.y, zero);
-                            if (Math.abs(y1 - y2) < 1) return val >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)';
-                            grad = c.createLinearGradient(0, y1, 0, y2);
-                        }
-                        if (val >= 0) { grad.addColorStop(0, 'rgba(16,185,129,0.9)');  grad.addColorStop(1, 'rgba(16,185,129,0.1)'); }
-                        else          { grad.addColorStop(0, 'rgba(239,68,68,0.9)');    grad.addColorStop(1, 'rgba(239,68,68,0.1)'); }
-                        return grad;
-                    });
-                });
-            }
-        };
+        // ── Lightweight-charts helpers (analytics cards) ──
+        const LWC_GREEN = '#10b981', LWC_RED = '#ef4444', LWC_GOLD = '#d8b958';
 
-        // P&L by Ticker
-        function renderPnLByTicker() {
-            const ctx = document.getElementById('pnlByTickerChart');
-            const emptyState = document.getElementById('pnlByTickerEmpty');
-            if (charts.pnlByTicker) charts.pnlByTicker.destroy();
+        function lwcPriceFmt(v) {
+            return (v >= 0 ? '+$' : '-$') + Math.abs(Math.round(v)).toLocaleString();
+        }
 
-            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
-            if (closedTrades.length === 0) {
-                ctx.style.display = 'none';
-                emptyState.style.display = 'flex';
-                return;
-            }
+        function lwcCountUp(el, to, dur, suffix) {
+            if (!el) return;
+            suffix = suffix || '';
+            const start = performance.now();
+            (function step(t) {
+                const k = Math.min(1, (t - start) / dur);
+                el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suffix;
+                if (k < 1) requestAnimationFrame(step);
+            })(start);
+        }
 
-            ctx.style.display = 'block';
-            emptyState.style.display = 'none';
-
-            const pnlByTicker = {};
-            closedTrades.forEach(trade => {
-                if (!pnlByTicker[trade.ticker]) pnlByTicker[trade.ticker] = 0;
-                pnlByTicker[trade.ticker] += trade.pnl;
-            });
-
-            const sorted = Object.entries(pnlByTicker).sort((a, b) => b[1] - a[1]);
-            const labels = sorted.map(e => e[0]);
-            const data   = sorted.map(e => e[1]);
-
-            const flatTickerColors = data.map(v => v >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)');
-            charts.pnlByTicker = new Chart(ctx, {
-                type: 'bar',
-                plugins: [barGradPlugin],
-                data: {
-                    labels,
-                    datasets: [{ label: 'P&L', data, backgroundColor: flatTickerColors, borderWidth: 0, borderRadius: 8, borderSkipped: 'bottom' }]
+        function lwcBaseTheme() {
+            return {
+                layout: {
+                    background: { type: 'solid', color: 'rgba(0,0,0,0)' },
+                    textColor: 'rgba(255,255,255,0.4)',
+                    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    attributionLogo: false
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.97)',
-                            borderColor: 'rgba(201,176,55,0.4)',
-                            borderWidth: 1,
-                            padding: 10,
-                            titleColor: '#fff',
-                            bodyColor: 'rgba(255,255,255,0.5)',
-                            callbacks: {
-                                title: items => items[0].label,
-                                label: ctx => {
-                                    const v = ctx.raw;
-                                    return (v >= 0 ? '  +$' : '  -$') + Math.abs(v).toFixed(2);
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: { grid: { color: 'rgba(201,176,55,0.05)' }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.35)', font: { weight: '600' } } },
-                        y: {
-                            grid: {
-                                drawBorder: false,
-                                color(ctx) { return ctx.tick.value === 0 ? 'rgba(201,176,55,0.22)' : 'rgba(201,176,55,0.05)'; }
-                            },
-                            border: { display: false },
-                            ticks: { color: 'rgba(255,255,255,0.35)', callback: v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0) }
-                        }
-                    }
+                grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(201,176,55,0.06)' } },
+                rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.22, bottom: 0.16 } },
+                timeScale: { borderVisible: false, visible: false, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Magnet,
+                    vertLine: { color: 'rgba(201,176,55,0.25)', width: 1, style: 0, labelVisible: false },
+                    horzLine: { color: 'rgba(201,176,55,0.18)', style: 0, labelVisible: false }
+                },
+                handleScroll: false,
+                handleScale: false
+            };
+        }
+
+        // Map ordered [label, value] pairs onto a synthetic daily time axis so
+        // lightweight-charts (a time-series library) can render categorical bars.
+        function lwcCats(entries) {
+            const base = Math.floor(Date.UTC(2001, 0, 1) / 1000);
+            const map = {};
+            const data = entries.map(([label, value], i) => {
+                const time = base + i * 86400;
+                map[time] = { label, value };
+                return { time, value, label };
+            });
+            return { data, map };
+        }
+
+        function lwcMake(host, map, o) {
+            o = o || {};
+            host.innerHTML = '';
+            const theme = lwcBaseTheme();
+            if (o.gridColor) theme.grid.horzLines.color = o.gridColor;
+            if (o.crossColor) { theme.crosshair.vertLine.color = o.crossColor; theme.crosshair.horzLine.color = o.crossColor; }
+            if (o.priceScaleVisible === false) theme.rightPriceScale.visible = false;
+            const chart = LightweightCharts.createChart(host, Object.assign(
+                { width: host.clientWidth || 460, height: host.clientHeight || 264 },
+                theme,
+                { localization: { priceFormatter: lwcPriceFmt, timeFormatter: t => (map[t] ? map[t].label : '') } }
+            ));
+            chart.__relayouts = [];
+            const fire = () => { chart.__relayouts.forEach(fn => { try { fn(); } catch (_) {} }); };
+            const ro = new ResizeObserver(() => {
+                const w = host.clientWidth;
+                if (w > 0) {
+                    chart.applyOptions({ width: w, height: host.clientHeight || 264 });
+                    chart.timeScale().fitContent();
+                    requestAnimationFrame(fire);
+                }
+            });
+            ro.observe(host);
+            chart.__ro = ro;
+            chart.__host = host;
+            chart.__fire = fire;
+            return chart;
+        }
+
+        // Categorical x-axis labels drawn as HTML aligned to each bar
+        function lwcXLabels(chart, host, data) {
+            let layer = host.querySelector('.lwc-xlabels');
+            if (!layer) { layer = document.createElement('div'); layer.className = 'lwc-xlabels'; host.appendChild(layer); }
+            const place = () => {
+                const ts = chart.timeScale();
+                layer.innerHTML = '';
+                data.forEach(d => {
+                    const x = ts.timeToCoordinate(d.time);
+                    if (x == null) return;
+                    const el = document.createElement('div');
+                    el.className = 'lwc-xlabel';
+                    el.textContent = d.label;
+                    el.style.left = x + 'px';
+                    layer.appendChild(el);
+                });
+            };
+            chart.__relayouts.push(place);
+            requestAnimationFrame(place);
+        }
+
+        // Value labels above/below each bar (leaderboard)
+        function lwcVLabels(chart, host, series, data) {
+            let layer = host.querySelector('.lwc-vlabels');
+            if (!layer) { layer = document.createElement('div'); layer.className = 'lwc-vlabels'; host.appendChild(layer); }
+            const place = () => {
+                const ts = chart.timeScale();
+                layer.innerHTML = '';
+                data.forEach(d => {
+                    const x = ts.timeToCoordinate(d.time);
+                    const y = series.priceToCoordinate(d.value);
+                    if (x == null || y == null) return;
+                    const el = document.createElement('div');
+                    el.className = 'lwc-vlabel ' + (d.value >= 0 ? 'pos' : 'neg');
+                    el.textContent = lwcPriceFmt(d.value);
+                    el.style.left = x + 'px';
+                    if (d.value >= 0) { el.style.top = (y - 5) + 'px'; el.style.transform = 'translate(-50%,-100%)'; }
+                    else { el.style.top = (y + 5) + 'px'; el.style.transform = 'translate(-50%,0)'; }
+                    layer.appendChild(el);
+                });
+            };
+            chart.__relayouts.push(place);
+            requestAnimationFrame(place);
+        }
+
+        function lwcDestroy(key) {
+            const c = charts[key];
+            if (c && c.remove) {
+                try { if (c.__ro) c.__ro.disconnect(); c.remove(); } catch (_) {}
+            }
+            charts[key] = null;
+        }
+
+        // Floating crosshair tooltip; getRow(time) -> { html } or null
+        function lwcTooltip(chart, host, getRow) {
+            let tip = host.querySelector('.lwc-tip');
+            if (!tip) { tip = document.createElement('div'); tip.className = 'lwc-tip'; host.appendChild(tip); }
+            chart.subscribeCrosshairMove(param => {
+                if (!param.time || !param.point || param.point.x < 0 || param.point.y < 0) { tip.style.opacity = '0'; return; }
+                const row = getRow(param.time);
+                if (!row) { tip.style.opacity = '0'; return; }
+                tip.innerHTML = row.html;
+                tip.style.opacity = '1';
+                let x = param.point.x + 16, y = param.point.y - 10;
+                if (x + tip.offsetWidth > host.clientWidth) x = param.point.x - tip.offsetWidth - 16;
+                if (x < 0) x = 4;
+                if (y + tip.offsetHeight > host.clientHeight) y = host.clientHeight - tip.offsetHeight - 4;
+                if (y < 0) y = 4;
+                tip.style.left = x + 'px';
+                tip.style.top = y + 'px';
+            });
+        }
+
+        // Refit LWC charts after their tab becomes visible (created while display:none has width 0)
+        function resizeLwcCharts() {
+            ['pnlByTicker', 'monthlyPnL'].forEach(key => {
+                const c = charts[key];
+                if (!c || !c.applyOptions || !c.__host) return;
+                if (c.__host.clientWidth > 0) {
+                    c.applyOptions({ width: c.__host.clientWidth, height: c.__host.clientHeight || 264 });
+                    c.timeScale().fitContent();
+                    if (c.__fire) requestAnimationFrame(c.__fire);
                 }
             });
         }
 
-        // Win Rate — interactive donut chart
+        // ===== P&L by Ticker — Performance Leaderboard =====
+        function renderPnLByTicker() {
+            const host = document.getElementById('pnlByTickerChart');
+            const emptyState = document.getElementById('pnlByTickerEmpty');
+            const badge = document.getElementById('badgeTicker');
+            lwcDestroy('pnlByTicker');
+
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
+            if (closedTrades.length === 0) {
+                host.style.display = 'none';
+                emptyState.style.display = 'flex';
+                if (badge) badge.textContent = '—';
+                return;
+            }
+            host.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            const pnl = {}, count = {};
+            closedTrades.forEach(t => {
+                pnl[t.ticker] = (pnl[t.ticker] || 0) + t.pnl;
+                count[t.ticker] = (count[t.ticker] || 0) + 1;
+            });
+            const sorted = Object.entries(pnl).sort((a, b) => b[1] - a[1]);
+            const net = sorted.reduce((s, e) => s + e[1], 0);
+            if (badge) badge.textContent = lwcPriceFmt(net) + ' · ' + sorted.length + ' tickers';
+            const { data, map } = lwcCats(sorted);
+
+            const chart = lwcMake(host, map, { priceScaleVisible: false, gridColor: 'rgba(231,212,171,0.07)', crossColor: 'rgba(231,212,171,0.3)' });
+            const series = chart.addSeries(LightweightCharts.HistogramSeries, { base: 0, priceLineVisible: false, lastValueVisible: false });
+            series.setData(data.map(d => ({ time: d.time, value: d.value, color: d.value >= 0 ? LWC_GREEN : LWC_RED })));
+            chart.timeScale().fitContent();
+            lwcXLabels(chart, host, data);
+            lwcVLabels(chart, host, series, data);
+            lwcTooltip(chart, host, t => {
+                const r = map[t];
+                if (!r) return null;
+                const c = r.value >= 0 ? '#4ade80' : '#ef4444';
+                return { html: `<div class="lwc-tip-h">${r.label}</div>`
+                    + `<div class="lwc-tip-r"><span>P&amp;L</span><b style="color:${c}">${lwcPriceFmt(r.value)}</b></div>`
+                    + `<div class="lwc-tip-r"><span>Trades</span><b>${count[r.label] || 0}</b></div>` };
+            });
+            charts.pnlByTicker = chart;
+        }
+
+        // ===== Win / Loss — Win-Rate Gauge =====
         function renderWinRate() {
             const panel = document.getElementById('winSplitPanel');
             const emptyEl = document.getElementById('winRateEmpty');
+            const badge = document.getElementById('badgeWin');
             if (!panel) return;
-            if (charts.winDonut) { charts.winDonut.destroy(); charts.winDonut = null; }
 
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
             const wins      = closedTrades.filter(t => t.pnl > 0);
@@ -3219,193 +3457,100 @@
             if (total === 0) {
                 panel.style.display = 'none';
                 if (emptyEl) emptyEl.style.display = 'flex';
+                if (badge) badge.textContent = '—';
                 return;
             }
-            panel.style.display = 'flex';
+            panel.style.display = 'block';
             if (emptyEl) emptyEl.style.display = 'none';
 
             const winPct  = Math.round((wins.length / total) * 100);
             const lossPct = Math.round((losses.length / total) * 100);
-            const bePct   = 100 - winPct - lossPct;
-            const avgWin  = wins.length   > 0 ? wins.reduce((s, t) => s + t.pnl, 0)   / wins.length   : null;
-            const avgLoss = losses.length > 0 ? losses.reduce((s, t) => s + t.pnl, 0) / losses.length : null;
-            const bestTrade = closedTrades.reduce((b, t) => t.pnl > b.pnl ? t : b, closedTrades[0]);
+            const bePct   = Math.max(0, 100 - winPct - lossPct);
             const totalWinPnl  = wins.reduce((s, t) => s + t.pnl, 0);
             const totalLossPnl = losses.reduce((s, t) => s + t.pnl, 0);
-            const fmt = (v, plus) => (plus && v >= 0 ? '+' : '') + '$' + Math.abs(v).toFixed(0);
+            const profitFactor = totalLossPnl !== 0 ? totalWinPnl / Math.abs(totalLossPnl) : null;
+            if (badge) badge.textContent = (profitFactor === null ? '∞' : profitFactor.toFixed(2)) + ' PF';
+
+            const R = 82, C = 2 * Math.PI * R, CX = 100;
+            const seg = (cls, color, pct, startPct) => {
+                if (pct <= 0) return '';
+                const len = (pct / 100) * C;
+                return `<circle class="${cls}" cx="${CX}" cy="${CX}" r="${R}" fill="none" stroke="${color}" stroke-width="16" `
+                    + `stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-(startPct / 100) * C).toFixed(2)}"></circle>`;
+            };
+            // tick ring (24 dashes)
+            const tickLen = (C / 48).toFixed(2);
+            const ticks = `<circle class="win-gauge-ticks" cx="${CX}" cy="${CX}" r="${R + 14}" fill="none" stroke-width="2" stroke-dasharray="2 ${(C * (R + 14) / R / 24 - 2).toFixed(2)}"></circle>`;
+
+            // last 10 closed trades, oldest -> newest
+            const recent = closedTrades.slice()
+                .sort((a, b) => new Date(effectiveChartDate(a)) - new Date(effectiveChartDate(b)))
+                .slice(-10);
+            const ribbon = recent.map((t, i) =>
+                `<span class="win-dot ${t.pnl >= 0 ? 'w' : 'l'}" style="animation-delay:${0.4 + i * 0.05}s"></span>`).join('');
 
             panel.innerHTML = `
-                <div class="win-donut-wrap">
-                    <canvas id="winDonutChart"></canvas>
+                <div class="win-redux">
+                    <div class="win-gauge">
+                        <svg class="win-gauge-svg" viewBox="0 0 200 200">
+                            <defs>
+                                <linearGradient id="winArcGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#f3da86"></stop>
+                                    <stop offset="100%" stop-color="#d8b958"></stop>
+                                </linearGradient>
+                            </defs>
+                            ${ticks}
+                            <g transform="rotate(-90 100 100)">
+                                <circle class="win-gauge-track" cx="${CX}" cy="${CX}" r="${R}" fill="none" stroke-width="16"></circle>
+                                ${seg('win-loss-arc', '#ef4444', lossPct, winPct)}
+                                ${seg('win-loss-arc', 'rgba(255,255,255,0.22)', bePct, winPct + lossPct)}
+                                ${seg('win-arc', 'url(#winArcGrad)', winPct, 0)}
+                            </g>
+                        </svg>
+                        <div class="win-gauge-center">
+                            <div class="win-ring-pct" id="winPctNum">0%</div>
+                            <div class="win-ring-sub">Win Rate</div>
+                        </div>
+                    </div>
+                    <div class="win-side">
+                        <div class="win-legend">
+                            <div class="win-legend-row">
+                                <span class="win-legend-dot" style="background:linear-gradient(160deg,#f3da86,#d8b958)"></span>
+                                <span class="win-legend-name">Wins</span>
+                                <span class="win-legend-val">${wins.length}</span>
+                                <span class="win-legend-pct">${winPct}%</span>
+                            </div>
+                            <div class="win-legend-row">
+                                <span class="win-legend-dot" style="background:#ef4444"></span>
+                                <span class="win-legend-name">Losses</span>
+                                <span class="win-legend-val">${losses.length}</span>
+                                <span class="win-legend-pct">${lossPct}%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="win-ribbon-label">Last ${recent.length}</div>
+                            <div class="win-ribbon">${ribbon}</div>
+                        </div>
+                    </div>
                 </div>`;
-
-            const canvas = document.getElementById('winDonutChart');
-            canvas.width  = 460;
-            canvas.height = 300;
-            const segments = [
-                { label: 'Wins',      count: wins.length,      pct: winPct,  avg: avgWin,  total: totalWinPnl,  color: '#c9b037', hover: '#f0d878' },
-                { label: 'Losses',    count: losses.length,    pct: lossPct, avg: avgLoss, total: totalLossPnl, color: '#ef4444', hover: '#f87171' },
-                { label: 'Breakeven', count: breakeven.length, pct: bePct,   avg: null,    total: 0,            color: 'rgba(255,255,255,0.2)', hover: 'rgba(255,255,255,0.32)' }
-            ];
-
-            // Center text plugin
-            const centerTextPlugin = {
-                id: 'centerText',
-                afterDraw(chart) {
-                    const { ctx, chartArea } = chart;
-                    if (!chartArea) return;
-                    const cx = chartArea.left + chartArea.width / 2;
-                    const cy = chartArea.top  + chartArea.height / 2;
-                    ctx.save();
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.font = '800 1.65rem system-ui, sans-serif';
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillText(winPct + '%', cx, cy - 6);
-                    ctx.font = '600 0.6rem system-ui, sans-serif';
-                    ctx.fillStyle = 'rgba(255,255,255,0.38)';
-                    ctx.fillText('WIN RATE', cx, cy + 13);
-                    ctx.restore();
-                }
-            };
-
-            // Connector lines + external labels plugin
-            const connectorPlugin = {
-                id: 'connectorLabels',
-                afterDraw(chart) {
-                    const { ctx, chartArea } = chart;
-                    if (!chartArea) return;
-                    const meta = chart.getDatasetMeta(0);
-                    const cx = chartArea.left + chartArea.width / 2;
-                    const cy = chartArea.top  + chartArea.height / 2;
-
-                    meta.data.forEach((arc, i) => {
-                        const seg = segments[i];
-                        if (seg.count === 0) return;
-
-                        const startAngle = arc.startAngle;
-                        const endAngle   = arc.endAngle;
-                        const midAngle   = startAngle + (endAngle - startAngle) / 2;
-                        const outerR     = arc.outerRadius;
-                        const kneeR      = outerR + 20;
-                        const labelR     = outerR + 34;
-
-                        const kx = cx + kneeR * Math.cos(midAngle);
-                        const ky = cy + kneeR * Math.sin(midAngle);
-                        const lx = cx + labelR * Math.cos(midAngle);
-                        const ly = cy + labelR * Math.sin(midAngle);
-                        const isRight = Math.cos(midAngle) >= 0;
-                        const lineEnd = lx + (isRight ? 48 : -48);
-                        const textX = isRight ? lineEnd + 6 : lineEnd - 6;
-
-                        // Connector line
-                        ctx.save();
-                        ctx.strokeStyle = seg.color;
-                        ctx.lineWidth = 1.5;
-                        ctx.globalAlpha = 0.7;
-                        ctx.beginPath();
-                        ctx.moveTo(cx + outerR * Math.cos(midAngle), cy + outerR * Math.sin(midAngle));
-                        ctx.lineTo(kx, ky);
-                        ctx.lineTo(lx, ly);
-                        ctx.lineTo(lineEnd, ly);
-                        ctx.stroke();
-                        ctx.globalAlpha = 1;
-
-                        // Large % value on line 1
-                        ctx.fillStyle = '#ffffff';
-                        ctx.font = '800 1.05rem system-ui, sans-serif';
-                        ctx.textBaseline = 'bottom';
-                        ctx.textAlign = isRight ? 'left' : 'right';
-                        ctx.fillText(seg.pct + '%', textX, ly);
-
-                        // Smaller label name on line 2
-                        ctx.font = '500 0.62rem system-ui, sans-serif';
-                        ctx.fillStyle = 'rgba(255,255,255,0.42)';
-                        ctx.textBaseline = 'top';
-                        ctx.fillText(seg.label, textX, ly + 3);
-
-                        // Trade count below label
-                        ctx.font = '500 0.58rem system-ui, sans-serif';
-                        ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                        ctx.fillText(seg.count + ' trade' + (seg.count !== 1 ? 's' : ''), textX, ly + 18);
-                        ctx.restore();
-                    });
-                }
-            };
-
-            charts.winDonut = new Chart(canvas, {
-                type: 'doughnut',
-                plugins: [centerTextPlugin, connectorPlugin],
-                data: {
-                    labels: segments.map(s => s.label),
-                    datasets: [{
-                        data: segments.map(s => Math.max(s.count, s.count === 0 ? 0 : 0.001)),
-                        backgroundColor:      segments.map(s => s.color),
-                        hoverBackgroundColor: segments.map(s => s.hover),
-                        hoverOffset: 18,
-                        borderWidth: 3,
-                        borderColor: 'rgba(9,12,20,0.95)',
-                        spacing: 2
-                    }]
-                },
-                options: {
-                    responsive: false,
-                    cutout: '62%',
-                    animation: { animateRotate: true, duration: 750, easing: 'easeInOutQuart' },
-                    layout: { padding: { top: 30, bottom: 30, left: 130, right: 130 } },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            enabled: false,
-                            external(context) {
-                                let tip = document.getElementById('win-donut-tip');
-                                if (!tip) {
-                                    tip = document.createElement('div');
-                                    tip.id = 'win-donut-tip';
-                                    tip.style.cssText = 'position:fixed;z-index:9100;background:rgba(9,12,20,0.97);border:1px solid rgba(201,176,55,0.4);border-radius:12px;padding:0.75rem 1rem;pointer-events:none;font-size:0.78rem;box-shadow:0 16px 48px rgba(0,0,0,0.7);transition:opacity 0.12s;min-width:170px;';
-                                    document.body.appendChild(tip);
-                                }
-                                const { chart, tooltip } = context;
-                                if (tooltip.opacity === 0) { tip.style.opacity = '0'; return; }
-                                const i = tooltip.dataPoints?.[0]?.dataIndex;
-                                if (i == null) return;
-                                const seg = segments[i];
-                                const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${seg.color};margin-right:0.4rem;vertical-align:middle;"></span>`;
-                                let html = `<div style="font-weight:700;color:#fff;margin-bottom:0.5rem;">${dot}${seg.label}</div>`;
-                                html += `<div style="display:flex;justify-content:space-between;gap:1.5rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.4);">Count</span><span style="color:#fff;font-weight:600;">${seg.count}</span></div>`;
-                                html += `<div style="display:flex;justify-content:space-between;gap:1.5rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.4);">Share</span><span style="color:#fff;font-weight:600;">${seg.pct}%</span></div>`;
-                                if (seg.avg !== null) {
-                                    const avgColor = seg.avg >= 0 ? '#4ade80' : '#ef4444';
-                                    html += `<div style="display:flex;justify-content:space-between;gap:1.5rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.4);">Avg P&L</span><span style="color:${avgColor};font-weight:600;">${fmt(seg.avg, true)}</span></div>`;
-                                    const totColor = seg.total >= 0 ? '#4ade80' : '#ef4444';
-                                    html += `<div style="margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;gap:1.5rem;"><span style="color:rgba(255,255,255,0.4);">Total P&L</span><span style="color:${totColor};font-weight:700;">${fmt(seg.total, true)}</span></div>`;
-                                }
-                                tip.innerHTML = html;
-                                const { left, top } = chart.canvas.getBoundingClientRect();
-                                tip.style.left = (left + tooltip.caretX + 14) + 'px';
-                                tip.style.top  = (top  + tooltip.caretY - 20) + 'px';
-                                tip.style.opacity = '1';
-                            }
-                        }
-                    }
-                }
-            });
+            lwcCountUp(document.getElementById('winPctNum'), winPct, 950, '%');
         }
 
-        // Monthly P&L
+        // ===== Monthly Performance — Equity Momentum area =====
         function renderMonthlyPnL() {
-            const ctx = document.getElementById('monthlyPnLChart');
+            const host = document.getElementById('monthlyPnLChart');
             const emptyState = document.getElementById('monthlyPnLEmpty');
-            if (charts.monthlyPnL) charts.monthlyPnL.destroy();
+            const badge = document.getElementById('badgeMonthly');
+            lwcDestroy('monthlyPnL');
 
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
             if (closedTrades.length === 0) {
-                ctx.style.display = 'none';
+                host.style.display = 'none';
                 emptyState.style.display = 'flex';
+                if (badge) badge.textContent = '—';
                 return;
             }
-
-            ctx.style.display = 'block';
+            host.style.display = 'block';
             emptyState.style.display = 'none';
 
             const monthlyMap = {};
@@ -3416,162 +3561,99 @@
                 if (!monthlyMap[sortKey]) monthlyMap[sortKey] = { label, pnl: 0 };
                 monthlyMap[sortKey].pnl += trade.pnl;
             });
-
-            const sortedMonths = Object.keys(monthlyMap).sort((a, b) => Number(a) - Number(b))
-                .map(k => monthlyMap[k]);
-            const labels = sortedMonths.map(m => m.label);
-            const data   = sortedMonths.map(m => m.pnl);
-            const colors = data.map(val => val >= 0 ? 'rgba(16,185,129,0.7)' : 'rgba(239,68,68,0.7)');
-
-            // 3-month trailing average
-            const avgData = data.map((_, i) => {
-                const window = data.slice(Math.max(0, i - 2), i + 1);
-                return window.reduce((s, v) => s + v, 0) / window.length;
+            const months = Object.keys(monthlyMap).sort((a, b) => Number(a) - Number(b)).map(k => monthlyMap[k]);
+            const { data, map } = lwcCats(months.map(m => [m.label, m.pnl]));
+            const avg = months.map((_, i) => {
+                const w = months.slice(Math.max(0, i - 2), i + 1);
+                return w.reduce((s, m) => s + m.pnl, 0) / w.length;
             });
+            const bestMonth = months.reduce((b, m) => m.pnl > b.pnl ? m : b, months[0]);
+            if (badge) badge.textContent = '▲ ' + bestMonth.label.replace(/ \d+/, '') + ' ' + lwcPriceFmt(bestMonth.pnl);
 
-            const flatMonthlyColors = data.map(v => v >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)');
-            charts.monthlyPnL = new Chart(ctx, {
-                type: 'bar',
-                plugins: [barGradPlugin],
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: 'Monthly P&L',
-                            data,
-                            backgroundColor: flatMonthlyColors,
-                            borderWidth: 0,
-                            borderRadius: 8,
-                            borderSkipped: 'bottom',
-                            order: 2
-                        },
-                        {
-                            label: '3-mo Avg',
-                            data: avgData,
-                            type: 'line',
-                            borderColor: 'rgba(201,176,55,0.75)',
-                            backgroundColor: 'transparent',
-                            borderWidth: 2.5,
-                            borderDash: [4, 3],
-                            pointRadius: 0,
-                            pointHoverRadius: 5,
-                            pointHoverBackgroundColor: '#c9b037',
-                            tension: 0.4,
-                            cubicInterpolationMode: 'monotone',
-                            order: 1
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: {
-                            display: true,
-                            labels: { color: 'rgba(255,255,255,0.35)', boxWidth: 12, font: { size: 11 }, usePointStyle: true, pointStyleWidth: 16 }
-                        },
-                        tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.97)',
-                            borderColor: 'rgba(201,176,55,0.4)',
-                            borderWidth: 1,
-                            padding: 10,
-                            titleColor: '#fff',
-                            bodyColor: 'rgba(255,255,255,0.5)',
-                            callbacks: { label: ctx => (ctx.raw >= 0 ? '  +$' : '  -$') + Math.abs(ctx.raw).toFixed(0) }
-                        }
-                    },
-                    scales: {
-                        x: { grid: { color: 'rgba(201,176,55,0.05)' }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.35)' } },
-                        y: {
-                            grid: {
-                                drawBorder: false,
-                                color(ctx) { return ctx.tick.value === 0 ? 'rgba(201,176,55,0.22)' : 'rgba(201,176,55,0.05)'; }
-                            },
-                            border: { display: false },
-                            ticks: { color: 'rgba(255,255,255,0.35)', callback: v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0) }
-                        }
-                    }
-                }
+            const chart = lwcMake(host, map, { gridColor: 'rgba(214,131,72,0.08)', crossColor: 'rgba(242,162,104,0.35)' });
+            const area = chart.addSeries(LightweightCharts.BaselineSeries, {
+                baseValue: { type: 'price', price: 0 },
+                topLineColor: 'rgba(16,185,129,0.95)',
+                topFillColor1: 'rgba(16,185,129,0.4)',
+                topFillColor2: 'rgba(16,185,129,0.04)',
+                bottomLineColor: 'rgba(239,68,68,0.95)',
+                bottomFillColor1: 'rgba(239,68,68,0.05)',
+                bottomFillColor2: 'rgba(239,68,68,0.4)',
+                lineWidth: 2,
+                priceLineVisible: false,
+                lastValueVisible: false,
+                crosshairMarkerRadius: 5,
+                crosshairMarkerBorderColor: '#f2a268',
+                crosshairMarkerBackgroundColor: '#d68348'
             });
+            area.setData(data.map(d => ({ time: d.time, value: d.value })));
+            const line = chart.addSeries(LightweightCharts.LineSeries, {
+                color: 'rgba(242,162,104,0.85)', lineWidth: 2, lineStyle: 2,
+                priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false
+            });
+            line.setData(data.map((d, i) => ({ time: d.time, value: avg[i] })));
+            chart.timeScale().fitContent();
+            lwcXLabels(chart, host, data);
+            lwcTooltip(chart, host, t => {
+                const r = map[t];
+                if (!r) return null;
+                const idx = data.findIndex(d => d.time === t);
+                const c = r.value >= 0 ? '#4ade80' : '#ef4444';
+                return { html: `<div class="lwc-tip-h">${r.label}</div>`
+                    + `<div class="lwc-tip-r"><span>P&amp;L</span><b style="color:${c}">${lwcPriceFmt(r.value)}</b></div>`
+                    + `<div class="lwc-tip-r"><span>3-mo Avg</span><b style="color:#f2a268">${lwcPriceFmt(avg[idx] || 0)}</b></div>` };
+            });
+            charts.monthlyPnL = chart;
         }
 
-        // P&L by Strategy
+        // ===== P&L by Strategy — Edge Breakdown =====
         function renderPnLByStrategy() {
-            const ctx = document.getElementById('strategyPnLChart');
+            const wrap = document.getElementById('strategyEdge');
             const emptyState = document.getElementById('strategyPnLEmpty');
-            if (charts.strategyPnL) charts.strategyPnL.destroy();
+            const badge = document.getElementById('badgeStrategy');
+            if (!wrap) return;
 
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice && t.strategy);
             if (closedTrades.length === 0) {
-                ctx.style.display = 'none';
+                wrap.style.display = 'none';
                 emptyState.style.display = 'flex';
+                if (badge) badge.textContent = '—';
                 return;
             }
-
-            ctx.style.display = 'block';
+            wrap.style.display = 'flex';
             emptyState.style.display = 'none';
 
-            const pnlByStrategy = {};
-            closedTrades.forEach(trade => {
-                const strat = trade.strategy || 'Other';
-                if (!pnlByStrategy[strat]) pnlByStrategy[strat] = 0;
-                pnlByStrategy[strat] += trade.pnl;
+            const agg = {};
+            closedTrades.forEach(t => {
+                const s = t.strategy || 'Other';
+                if (!agg[s]) agg[s] = { pnl: 0, count: 0, wins: 0 };
+                agg[s].pnl += t.pnl;
+                agg[s].count += 1;
+                if (t.pnl > 0) agg[s].wins += 1;
             });
+            const sorted = Object.entries(agg).sort((a, b) => b[1].pnl - a[1].pnl);
+            const maxAbs = Math.max(...sorted.map(e => Math.abs(e[1].pnl)), 1);
+            if (badge) badge.textContent = 'Top: ' + sorted[0][0];
 
-            const sorted = Object.entries(pnlByStrategy).sort((a, b) => b[1] - a[1]);
-            const labels  = sorted.map(e => e[0]);
-            const data    = sorted.map(e => e[1]);
-            const colors  = data.map(val => val >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)');
-            const borders = data.map(val => val >= 0 ? '#10b981' : '#ef4444');
-
-            const flatStratColors = data.map(v => v >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.75)');
-            charts.strategyPnL = new Chart(ctx, {
-                type: 'bar',
-                plugins: [barGradPlugin],
-                data: {
-                    labels,
-                    datasets: [{
-                        label: 'P&L',
-                        data,
-                        backgroundColor: flatStratColors,
-                        borderWidth: 0,
-                        borderRadius: 6,
-                        borderSkipped: 'left',
-                        barThickness: 24
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    indexAxis: 'y',
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.97)',
-                            borderColor: 'rgba(201,176,55,0.4)',
-                            borderWidth: 1,
-                            padding: 10,
-                            titleColor: '#fff',
-                            bodyColor: 'rgba(255,255,255,0.5)',
-                            callbacks: { label: ctx => (ctx.raw >= 0 ? '  +$' : '  -$') + Math.abs(ctx.raw).toFixed(2) }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: {
-                                drawBorder: false,
-                                color(ctx) { return ctx.tick.value === 0 ? 'rgba(201,176,55,0.22)' : 'rgba(201,176,55,0.05)'; }
-                            },
-                            border: { display: false },
-                            ticks: { color: 'rgba(255,255,255,0.35)', callback: v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0) }
-                        },
-                        y: {
-                            grid: { display: false },
-                            border: { display: false },
-                            ticks: { color: 'rgba(255,255,255,0.45)', font: { size: 12, weight: '600' } }
-                        }
-                    }
-                }
+            wrap.innerHTML = sorted.map(([name, s], i) => {
+                const pct = Math.max(4, Math.round(Math.abs(s.pnl) / maxAbs * 100));
+                const wr = Math.round(s.wins / s.count * 100);
+                const neg = s.pnl < 0;
+                return `
+                    <div class="edge-row ${i === 0 ? 'top' : ''}">
+                        <div class="edge-name">
+                            <span class="edge-rank">${i + 1}</span>
+                            <span class="nm">${name}</span>
+                        </div>
+                        <div class="edge-track"><div class="edge-fill ${neg ? 'neg' : ''}" data-w="${pct}"></div></div>
+                        <div class="edge-meta">
+                            <div class="edge-val ${neg ? 'neg' : ''}">${lwcPriceFmt(s.pnl)}${i === 0 ? '<span class="edge-tag">Edge</span>' : ''}</div>
+                            <div class="edge-sub">${wr}% win · ${s.count} trade${s.count !== 1 ? 's' : ''}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+            requestAnimationFrame(() => {
+                wrap.querySelectorAll('.edge-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
             });
         }
 
@@ -3623,6 +3705,7 @@
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('tab-' + tabName).classList.add('active');
             if (btnEl) btnEl.classList.add('active');
+            if (tabName === 'analytics') requestAnimationFrame(resizeLwcCharts);
         };
 
         window.logout = async function() {
