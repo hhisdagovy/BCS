@@ -16,6 +16,7 @@ import {
   normalizeEmailAddress,
   normalizeWhitespace,
   parseRecipientEmails,
+  refreshEmailThreadSummary,
   requireAuthenticatedProfile,
   sanitizeCrmEmailHtmlBody,
   stripHtmlToText
@@ -416,94 +417,6 @@ async function insertEmailMessageRecord(
   }
 
   return data
-}
-
-async function refreshEmailThreadSummary(
-  supabase: SupabaseAdminClient,
-  threadId: string
-) {
-  const { data: messages, error } = await supabase
-    .from('email_messages')
-    .select('id, lead_id, subject, snippet, participants, folder, is_read, is_starred, direction, status, received_at, sent_at, created_at')
-    .eq('thread_id', threadId)
-
-  if (error) {
-    throw new Error(error.message || 'Unable to refresh the email conversation summary.')
-  }
-
-  const normalizedMessages = (messages ?? []).map((message) => ({
-    ...message,
-    messageAt: String(message.received_at ?? message.sent_at ?? message.created_at ?? '')
-  }))
-
-  if (!normalizedMessages.length) {
-    return
-  }
-
-  normalizedMessages.sort((left, right) => Date.parse(String(left.messageAt || '')) - Date.parse(String(right.messageAt || '')))
-  const latestMessage = normalizedMessages[normalizedMessages.length - 1]
-  const participantMap = new Map<string, { email: string; name: string; role: 'from' | 'to' }>()
-  const folderPresence = new Set<string>()
-  const leadIds = new Set<string>()
-  let unreadCount = 0
-  let isStarred = false
-
-  normalizedMessages.forEach((message) => {
-    ;(Array.isArray(message.participants) ? message.participants : []).forEach((participant) => {
-      const email = normalizeEmailAddress(participant?.email)
-
-      if (!email) {
-        return
-      }
-
-      const key = `${normalizeWhitespace(participant?.role) === 'from' ? 'from' : 'to'}:${email}`
-
-      participantMap.set(key, {
-        email,
-        name: normalizeWhitespace(participant?.name),
-        role: normalizeWhitespace(participant?.role) === 'from' ? 'from' : 'to'
-      })
-    })
-
-    const folder = normalizeWhitespace(message.folder).toUpperCase()
-    if (folder) {
-      folderPresence.add(folder)
-    }
-
-    if (message.direction === 'incoming' && message.is_read === false) {
-      unreadCount += 1
-    }
-
-    if (message.is_starred === true) {
-      isStarred = true
-    }
-
-    const leadId = normalizeWhitespace(message.lead_id)
-    if (leadId) {
-      leadIds.add(leadId)
-    }
-  })
-
-  const { error: updateError } = await supabase
-    .from('email_threads')
-    .update({
-      lead_id: leadIds.size === 1 ? Number([...leadIds][0]) : null,
-      subject: normalizeWhitespace(latestMessage.subject) || 'No subject',
-      snippet: normalizeWhitespace(latestMessage.snippet) || '',
-      participants: [...participantMap.values()],
-      folder_presence: [...folderPresence],
-      latest_message_id: latestMessage.id,
-      latest_message_at: latestMessage.messageAt,
-      unread_count: unreadCount,
-      is_starred: isStarred,
-      last_message_direction: normalizeWhitespace(latestMessage.direction) || 'outgoing',
-      last_message_status: normalizeWhitespace(latestMessage.status) || 'sent'
-    })
-    .eq('id', threadId)
-
-  if (updateError) {
-    throw new Error(updateError.message || 'Unable to update the email conversation summary.')
-  }
 }
 
 async function logLeadEmailActivity(
