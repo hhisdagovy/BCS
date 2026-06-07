@@ -905,82 +905,6 @@ def post_signal():
     
     return render_template_string(POST_SIGNAL_HTML)
 
-@app.route('/admin/edit-signal/<int:signal_id>', methods=['GET', 'POST'])
-@admin_required
-def edit_signal(signal_id):
-    conn = sqlite3.connect('signals.db')
-    c = conn.cursor()
-
-    if request.method == 'POST':
-        from datetime import datetime, timezone, timedelta
-        EST = timezone(timedelta(hours=-5))
-        ts_str = request.form.get('signal_timestamp', '')
-        try:
-            new_ts_utc = datetime.strptime(ts_str, '%Y-%m-%dT%H:%M') \
-                                 .replace(tzinfo=EST) \
-                                 .astimezone(timezone.utc) \
-                                 .strftime('%Y-%m-%d %H:%M:%S')
-        except ValueError:
-            new_ts_utc = None
-        c.execute('''
-            UPDATE signals
-            SET stock=?, price=?, vwap=?, mfi=?, contract_type=?,
-                strike_price=?, premium=?, expiration=?, volume=?, timestamp=?
-            WHERE id=?
-        ''', (
-            request.form['stock'].upper(),
-            float(request.form['price']),
-            float(request.form['vwap']),
-            float(request.form['mfi']),
-            request.form['contract_type'],
-            float(request.form['strike']),
-            float(request.form['premium']),
-            request.form['expiration'],
-            int(request.form.get('volume', 0)),
-            new_ts_utc,
-            signal_id
-        ))
-        conn.commit()
-        conn.close()
-        return redirect('/admin')
-
-    c.execute('''
-        SELECT id, stock, price, vwap, mfi, contract_type, strike_price,
-               premium, expiration, volume, timestamp
-        FROM signals WHERE id=?
-    ''', (signal_id,))
-    row = c.fetchone()
-    conn.close()
-
-    if not row:
-        return 'Signal not found', 404
-
-    from datetime import datetime, timezone, timedelta
-    EST = timezone(timedelta(hours=-5))
-    ts_raw = row[10] or ''
-    if ts_raw:
-        try:
-            ts_utc = datetime.strptime(ts_raw[:19], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)
-            ts_local = ts_utc.astimezone(EST).strftime('%Y-%m-%dT%H:%M')
-        except ValueError:
-            ts_local = ts_raw[:16].replace(' ', 'T')
-    else:
-        ts_local = ''
-
-    signal = {
-        'id':              row[0],
-        'stock':           row[1],
-        'price':           row[2],
-        'vwap':            row[3],
-        'mfi':             row[4],
-        'contract_type':   row[5],
-        'strike_price':    row[6],
-        'premium':         row[7],
-        'expiration':      row[8],
-        'volume':          row[9] or 0,
-        'timestamp_local': ts_local,
-    }
-    return render_template_string(EDIT_SIGNAL_HTML, signal=signal)
 
 
 @app.route('/admin/manage-signals')
@@ -1366,16 +1290,11 @@ ADMIN_DASHBOARD_HTML = '''
                     <td>${{ "%.2f"|format(signal.premium) }}</td>
                     <td>{{ signal.timestamp }}</td>
                     <td style="white-space:nowrap;">
-                        {% if signal.doc_id %}
                         <a href="/admin/manage-signals/{{ signal.doc_id }}/edit" class="edit-btn">Edit</a>
                         <form method="POST" action="/admin/manage-signals/{{ signal.doc_id }}/delete"
                               style="display:inline;" onsubmit="return confirm('Delete this signal?');">
                             <button type="submit" class="danger-btn">Delete</button>
                         </form>
-                        {% else %}
-                        <a href="/admin/edit-signal/{{ signal.sqlite_id }}" class="edit-btn">Edit</a>
-                        <button class="danger-btn" onclick="deleteSignal({{ signal.sqlite_id }})">Delete</button>
-                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
