@@ -21,18 +21,23 @@ export async function fetchMemberState(supabase) {
     return { session, state: unwrapMemberPayload(data), user: session.user };
 }
 
-/** Public-site staff (admin.html, RLS staff policies). Uses `bcs_site_staff`, not CRM `profiles`. */
+/** Public-site staff (admin.html, RLS staff policies). Dual check: bcs_site_staff OR profiles.role. */
 export async function isStaffUser(supabase) {
     const { data: u } = await supabase.auth.getUser();
     const uid = u?.user?.id;
     if (!uid) return false;
-    const { data, error } = await supabase
+    const { data: staffRow } = await supabase
         .from('bcs_site_staff')
         .select('user_id')
         .eq('user_id', uid)
         .maybeSingle();
-    if (error || !data?.user_id) return false;
-    return true;
+    if (staffRow?.user_id) return true;
+    const { data: profileRow } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', uid)
+        .maybeSingle();
+    return ['admin', 'staff', 'owner', 'super_admin'].includes(profileRow?.role);
 }
 
 /** Site admin — staff row with is_admin = true. */

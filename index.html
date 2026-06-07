@@ -17,7 +17,7 @@
             width: 100%;
             /* Fill the rest of the window below the tape on first load. */
             min-height: calc(100vh - 130px);
-            overflow: hidden;
+            overflow-x: clip;
             background: var(--darker-bg);
             user-select: none;
             touch-action: pan-y;
@@ -161,7 +161,7 @@
         .chaos-stage {
             position: absolute;
             inset: 0;
-            overflow: hidden;
+            overflow-x: clip;
         }
         .chaos-card {
             position: absolute;
@@ -233,7 +233,7 @@
             position: absolute;
             left: 0; right: 0;
             height: 22px;
-            overflow: hidden;
+            overflow-x: clip;
             font-family: 'Courier New', monospace;
             font-size: 0.7rem;
             font-weight: 700;
@@ -400,7 +400,7 @@
             border-radius: 6px;
             transform: rotate(4deg);
             opacity: 0.65;
-            overflow: hidden;
+            overflow-x: clip;
             box-shadow: 0 8px 18px rgba(0,0,0,0.5);
             animation: glitch-flicker 5s steps(2) infinite;
         }
@@ -576,7 +576,7 @@
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            overflow: hidden;
+            overflow-x: clip;
             -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
             mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
         }
@@ -1482,7 +1482,7 @@
             padding: 0.8rem 0;
             margin-top: 50px;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
         .closed-tape-head {
             display: flex;
@@ -1515,7 +1515,7 @@
 
         .closed-tape-wrap {
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
             -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
             mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
         }
@@ -1572,7 +1572,7 @@
             background: var(--darker-bg);
             padding: 5.5rem 2rem 5.5rem;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
         .numbers-section::before {
             content: '';
@@ -1715,7 +1715,7 @@
             padding: 5.5rem 2rem;
             background: var(--darker-bg);
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
         .anatomy::before {
             content: '';
@@ -2066,7 +2066,7 @@
             padding: 5.5rem 2rem;
             background: var(--darker-bg);
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
         .audit-section::before {
             content: '';
@@ -2152,7 +2152,7 @@
             background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
             border-radius: 16px;
             box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-            overflow: hidden;
+            overflow-x: clip;
         }
         .audit-card { padding: 1.4rem; }
         .audit-case-top {
@@ -2250,7 +2250,7 @@
             font-size: 0.9rem;
             font-weight: 760;
             white-space: nowrap;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
         }
         .audit-decision {
@@ -2537,7 +2537,7 @@
                 position: relative;
                 inset: auto;
                 width: 100%;
-                overflow: hidden;
+                overflow-x: clip;
             }
             .tape-track {
                 position: relative;

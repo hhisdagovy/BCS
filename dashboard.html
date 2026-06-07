@@ -440,7 +440,7 @@
             padding: 1.5rem;
             box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
             min-width: 0;       /* prevent grid item from expanding past column width */
-            overflow: hidden;   /* ensure nothing escapes the card boundary */
+            overflow-x: clip;   /* ensure nothing escapes the card boundary */
         }
 
         .bento-card-title {
@@ -456,7 +456,7 @@
         .bento-card-title i { font-size: 0.95rem; }
 
         /* ---- Stock table ---- */
-        .card-stocks { grid-column: 1 / -1; overflow: hidden; }
+        .card-stocks { grid-column: 1 / -1; overflow-x: clip; }
 
         /* Expandable channel row: column container = compact main + collapsible detail */
         .stock-row {
@@ -509,7 +509,7 @@
         /* Collapsible detail panel */
         .stock-row-detail {
             max-height: 0;
-            overflow: hidden;
+            overflow-x: clip;
             transition: max-height 0.3s ease;
         }
         .stock-row.expanded .stock-row-detail { max-height: 460px; }
@@ -687,7 +687,7 @@
             border-radius: 11px;
             padding: 0.75rem 0.85rem;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .stats-tile::before {
@@ -727,7 +727,7 @@
             font-size: 0.62rem;
             color: rgba(255,255,255,0.25);
             margin-top: 0.25rem;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -793,7 +793,7 @@
             font-size: 0.67rem;
             color: rgba(255,255,255,0.4);
             min-width: 0;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -865,7 +865,7 @@
 
         /* ---- Live ticker strip ---- */
         .ticker-strip {
-            overflow: hidden;
+            overflow-x: clip;
             margin-bottom: 1rem;
             -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
             mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
@@ -972,7 +972,7 @@
             border-radius: 12px;
             padding: 0.9rem 1rem;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
             animation: statFadeUp 0.45s ease both;
         }
 
@@ -1099,7 +1099,7 @@
             align-items: center;
             text-align: center;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .card-fg::before {
@@ -1214,7 +1214,7 @@
             max-width: 460px;
             box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
             animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         @keyframes modalIn {
@@ -1331,7 +1331,7 @@
             color: var(--gray-text);
             line-height: 1.4;
             white-space: nowrap;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
         }
 
@@ -1388,7 +1388,7 @@
             max-width: 920px;
             box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
             animation: modalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-            overflow: hidden;
+            overflow-x: clip;
             display: flex;
             flex-direction: column;
         }
@@ -1426,7 +1426,7 @@
             font-weight: 700;
             color: var(--light-text);
             white-space: nowrap;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
         }
         .sc-contract.call { color: #3fb950; }
@@ -1717,7 +1717,7 @@
             color: rgba(255,255,255,0.4);
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -1902,7 +1902,7 @@
             border: 1px solid rgba(255,255,255,0.08);
             background: rgba(255,255,255,0.025);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .sig-activity-header {
@@ -1975,7 +1975,7 @@
             font-size: 0.78rem;
             font-weight: 900;
             line-height: 1;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
         }
 
@@ -2008,7 +2008,7 @@
 
         .sig-activity-type {
             min-width: 0;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
             color: rgba(255,255,255,0.45);
@@ -2186,7 +2186,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         /* ── Sliding track ── */
@@ -2196,7 +2196,7 @@
             max-width: 760px;
             margin: 0 auto;
             min-height: 360px;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         /* ── Individual signal card (carousel mode) ── */
@@ -2210,7 +2210,7 @@
             box-sizing: border-box;
             top: 0;
             left: 0;
-            overflow: hidden;
+            overflow-x: clip;
             transform-origin: center;
             transform: translateY(30px) scale(0.97);
             opacity: 0;
@@ -2296,7 +2296,7 @@
             padding: 0.42rem 0.7rem;
             border-radius: 7px;
             max-width: 9ch;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
         }
 
@@ -2323,7 +2323,7 @@
             letter-spacing: 0;
             min-width: 0;
             max-width: 260px;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -2350,7 +2350,7 @@
             border: 1px solid rgba(245,158,11,0.3);
             white-space: nowrap;
             max-width: 100%;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
         }
 
@@ -2479,7 +2479,7 @@
         .sig-contract-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            overflow: hidden;
+            overflow-x: clip;
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 10px;
             background: rgba(255,255,255,0.025);
@@ -2678,7 +2678,7 @@
             font-size: 0.68rem;
             font-weight: 800;
             color: rgba(255,255,255,0.72);
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -2765,7 +2765,7 @@
 
         .sig-action-btn span {
             min-width: 0;
-            overflow: hidden;
+            overflow-x: clip;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -3114,7 +3114,7 @@
             height: 5px;
             background: rgba(255,255,255,0.07);
             border-radius: 10px;
-            overflow: hidden;
+            overflow-x: clip;
         }
         .pulse-bar-fill {
             height: 100%;
@@ -3272,7 +3272,7 @@
             transform: translate(-50%,-50%) scale(0.88);
             width: min(940px, 92vw);
             max-height: 82vh;
-            overflow: hidden;
+            overflow-x: clip;
             border-radius: 22px;
             background: rgba(10,14,22,0.96);
             backdrop-filter: blur(20px);

@@ -242,14 +242,15 @@ When adding a new section to an existing page: add styles to the existing `<styl
 Root HTML (public/marketing):
   index.html, about.html, pricing.html, faq.html, roadmap.html,
   contact.html, book-demo.html, disclaimer.html, legal.html,
-  terms.html, privacy.html, refund.html, cancellation.html
+  terms.html, privacy.html, refund.html, cancellation.html,
+  track-record.html
 
 Auth:
   login.html, reset-password.html
 
 Member (require auth + paid membership):
   dashboard.html, signal-history.html, account.html, upgrade.html,
-  trade-planner.html, trading-journal.html, track-record.html
+  trade-planner.html, trading-journal.html
 
 Admin (require staff/admin status — dual check):
   admin.html, check-admin.html
