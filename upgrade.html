@@ -302,6 +302,10 @@
 
     <div id="footer-placeholder"></div>
 
+    <script type="module">
+        import { requireAuth } from '/assets/js/supabase-auth-check.js';
+        requireAuth('/login.html');
+    </script>
     <script src="assets/js/nav-component.js"></script>
     <script src="assets/js/footer-component.js"></script>
 
