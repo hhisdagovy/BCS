@@ -484,6 +484,7 @@ def get_latest_signals():
     return jsonify({'signals': signals})
 
 @app.route('/api/signals/<signal_id>', methods=['DELETE'])
+@admin_required
 def delete_signal(signal_id):
     try:
         sid = str(signal_id)
@@ -510,6 +511,7 @@ def delete_signal(signal_id):
 
 
 @app.route('/api/signals/all', methods=['DELETE'])
+@admin_required
 def delete_all_signals():
     try:
         deleted = 0
