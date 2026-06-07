@@ -19,7 +19,7 @@ UUID_RE = re.compile(
 )
 
 app = Flask(__name__)
-app.secret_key = 'bluechip-signals-secret-key-change-in-production'
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', '')
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 # ── Supabase service role — public.bcs_signals ──
@@ -362,6 +362,9 @@ def fred_calendar():
 
 @app.route('/api/signals/new', methods=['POST'])
 def create_signal():
+    api_key = os.environ.get('SIGNAL_API_KEY', '')
+    if not api_key or request.headers.get('X-Api-Key') != api_key:
+        return jsonify({'error': 'Unauthorized'}), 401
     try:
         data = request.get_json()
         
@@ -703,7 +706,7 @@ def telegram_webhook():
 def admin_login():
     if request.method == 'POST':
         password = request.form.get('password')
-        if password == 'Pumrvb12!':
+        if password == os.environ.get('ADMIN_PASSWORD', ''):
             session['admin_logged_in'] = True
             return redirect('/admin')
         else:
@@ -1859,6 +1862,5 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5001))
     print("\n🚀 Blue Chip Signals Backend Starting...")
     print(f"📊 Admin Panel: http://0.0.0.0:{port}/admin")
-    print("🔑 Password: Pumrvb12!")
     print(f"📡 API: http://0.0.0.0:{port}/api/signals/new\n")
     app.run(debug=False, host='0.0.0.0', port=port)
