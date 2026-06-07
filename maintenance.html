@@ -29,7 +29,7 @@
             justify-content: center;
             padding: 2rem 1.25rem;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         /* ── Background layers ── */
@@ -242,24 +242,6 @@
             border-color: rgba(var(--gold-rgb), 0.5);
         }
 
-        /* ── Footer ── */
-        .footer {
-            font-size: 0.7rem;
-            color: rgba(var(--white-rgb), 0.2);
-            letter-spacing: 0.04em;
-            border-top: 1px solid rgba(var(--white-rgb), 0.07);
-            padding-top: 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        .footer-brand {
-            color: rgba(var(--gold-rgb), 0.55);
-            font-weight: 600;
-        }
-
         /* ── Responsive ── */
         @media (max-width: 480px) {
             .card { padding: 2.25rem 1.75rem 2rem; }
@@ -311,19 +293,10 @@
             <i class="fas fa-home"></i> Go to Dashboard
         </a>
 
-        <!-- Footer -->
-        <div class="footer">
-            <span>&copy; <span id="maintenanceYear">2026</span></span>
-            <span class="footer-brand">BlueChip Signals</span>
-            <span>&mdash; All rights reserved</span>
-        </div>
-
     </div>
 
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
-
-        document.getElementById('maintenanceYear').textContent = new Date().getFullYear();
 
         const pageParam = new URLSearchParams(window.location.search).get('page');
         let messageSet = false;
@@ -371,5 +344,6 @@
         await checkAndRedirect();
         setInterval(checkAndRedirect, 12000);
     </script>
+    <script src="assets/js/footer-component.js"></script>
 </body>
 </html>

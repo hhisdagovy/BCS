@@ -212,7 +212,7 @@ h1 em {
 /* ═══ CARDS ═══ */
 .card {
   background: var(--card-glass); border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
-  border-radius: 18px; padding: 1.75rem 1.5rem; position: relative; overflow: hidden;
+  border-radius: 18px; padding: 1.75rem 1.5rem; position: relative; overflow-x: clip;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
   transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
@@ -259,7 +259,7 @@ h1 em {
   box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 8px #0a0e1a, 0 0 0 10px rgba(201,176,55,0.25);
   z-index: 1;
 }
-.phone-screen { background: #0f1419; border-radius: 22px; overflow: hidden; }
+.phone-screen { background: #0f1419; border-radius: 22px; overflow-x: clip; }
 .phone-screen img { width: 100%; height: auto; display: block; }
 .alert-showcase-text { flex: 1; }
 @media (max-width: 768px) {
@@ -270,7 +270,7 @@ h1 em {
 
 /* ═══ FOUNDER (split card from about.html) ═══ */
 .founder-split {
-  display: grid; grid-template-columns: 300px 1fr; border-radius: 24px; overflow: hidden;
+  display: grid; grid-template-columns: 300px 1fr; border-radius: 24px; overflow-x: clip;
   border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
   box-shadow: 0 24px 64px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
   transition: border-color 0.3s, box-shadow 0.3s; position: relative;
@@ -283,7 +283,7 @@ h1 em {
 .founder-split:hover { border-color: var(--card-hover); box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18); }
 .founder-split:hover::after { opacity: 1; animation: shimmer 0.65s ease forwards; }
 .founder-photo {
-  position: relative; overflow: hidden;
+  position: relative; overflow-x: clip;
   background: radial-gradient(ellipse at 60% 40%, rgba(201,176,55,0.08), #050810 70%);
 }
 .founder-photo img {
@@ -323,7 +323,7 @@ h1 em {
 /* ═══ FAQ (from faq.html) ═══ */
 .faq-item {
   background: var(--card-glass); border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
-  border-radius: 14px; margin-bottom: 0.75rem; overflow: hidden;
+  border-radius: 14px; margin-bottom: 0.75rem; overflow-x: clip;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
   transition: border-color 0.3s, box-shadow 0.3s; position: relative;
@@ -362,7 +362,7 @@ h1 em {
 /* ═══ CTA CARD ═══ */
 .cta-card {
   background: var(--card-glass); border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
-  border-radius: 24px; padding: 4rem 3rem; text-align: center; position: relative; overflow: hidden;
+  border-radius: 24px; padding: 4rem 3rem; text-align: center; position: relative; overflow-x: clip;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
   transition: border-color 0.3s, box-shadow 0.3s;

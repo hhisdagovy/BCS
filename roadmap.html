@@ -126,7 +126,7 @@
             border-radius: 18px;
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .rm-hero-stat {
@@ -305,7 +305,7 @@
             height: 6px;
             background: rgba(255,255,255,0.07);
             border-radius: 10px;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .rm-progress-fill {
@@ -379,7 +379,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
-            overflow: hidden;
+            overflow-x: clip;
             border-top: 3px solid transparent;
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
@@ -597,7 +597,7 @@
             transform: translate(-50%, -50%) scale(0.88);
             width: min(900px, 92vw);
             max-height: 82vh;
-            overflow: hidden;
+            overflow-x: clip;
             border-radius: 22px;
             background: rgba(10, 14, 22, 0.92);
             backdrop-filter: blur(20px);
@@ -731,7 +731,7 @@
             user-select: none;
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            overflow: hidden;
+            overflow-x: clip;
             /* Fan entrance start state */
             opacity: 0;
             transform: translateY(28px) scale(0.93);
@@ -861,7 +861,7 @@
         /* Expandable detail panel */
         .rm-card-detail {
             max-height: 0;
-            overflow: hidden;
+            overflow-x: clip;
             transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
             opacity: 0;
             position: relative;
@@ -898,7 +898,7 @@
             border-radius: 20px;
             padding: 3rem 2rem;
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .rm-cta-box::before {
