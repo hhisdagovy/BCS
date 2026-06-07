@@ -509,7 +509,7 @@
         /* Collapsible detail panel */
         .stock-row-detail {
             max-height: 0;
-            overflow-x: clip;
+            overflow: hidden; /* required: clips collapsed accordion content (max-height:0) */
             transition: max-height 0.3s ease;
         }
         .stock-row.expanded .stock-row-detail { max-height: 460px; }
