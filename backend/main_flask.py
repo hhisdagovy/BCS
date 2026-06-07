@@ -31,14 +31,14 @@ try:
         from supabase import create_client
 
         _supabase = create_client(_sb_url, _sb_key)
-        print('[BCS] Supabase client initialised — signals sync to public.bcs_signals.')
+        app.logger.info('[BCS] Supabase client initialised — signals sync to public.bcs_signals.')
     else:
-        print(
+        app.logger.warning(
             '[BCS] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set — '
             'Telegram/API still write SQLite; set env vars so member history uses bcs_signals.'
         )
 except Exception as _e:
-    print(f'[BCS] Supabase init failed: {_e}')
+    app.logger.error(f'[BCS] Supabase init failed: {_e}')
 
 # Initialize database
 def init_db():
@@ -117,7 +117,7 @@ def _mirror_signal_to_supabase(signal_uuid, stock, price, vwap, mfi, contract_ty
         }
         _supabase.table('bcs_signals').upsert(payload, on_conflict='external_id').execute()
     except Exception as _e:
-        print(f'[BCS] Supabase mirror failed (non-fatal): {_e}')
+        app.logger.error(f'[BCS] Supabase mirror failed (non-fatal): {_e}')
 
 
 def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration,
@@ -228,11 +228,11 @@ def update_signal_status(stock, strike, contract_type, updates):
             if rows:
                 signal_id = rows[0]['id']
                 _supabase.table('bcs_signals').update(updates).eq('id', signal_id).execute()
-                print(f'[BCS] Updated signal {signal_id} → {updates}')
+                app.logger.info(f'[BCS] Updated signal {signal_id} → {updates}')
             else:
-                print(f'[BCS] update_signal_status: no match for {stock} ${strike} {contract_type}')
+                app.logger.warning(f'[BCS] update_signal_status: no match for {stock} ${strike} {contract_type}')
         except Exception as _e:
-            print(f'[BCS] Supabase update_signal_status failed (non-fatal): {_e}')
+            app.logger.error(f'[BCS] Supabase update_signal_status failed (non-fatal): {_e}')
 
     # ── SQLite (best-effort) ──────────────────────────────────────────────────
     try:
@@ -252,7 +252,7 @@ def update_signal_status(stock, strike, contract_type, updates):
             conn.commit()
         conn.close()
     except Exception as _e:
-        print(f'[BCS] SQLite update_signal_status failed (non-fatal): {_e}')
+        app.logger.error(f'[BCS] SQLite update_signal_status failed (non-fatal): {_e}')
 
 
 # Admin authentication decorator
@@ -443,7 +443,7 @@ def get_latest_signals():
             )
             return jsonify({'signals': _signals_json_from_supabase_rows(res.data)})
         except Exception as e:
-            print(f'[BCS] Supabase /api/signals/latest failed, falling back to SQLite: {e}')
+            app.logger.error(f'[BCS] Supabase /api/signals/latest failed, falling back to SQLite: {e}')
 
     conn = sqlite3.connect('signals.db')
     c = conn.cursor()
@@ -768,7 +768,7 @@ def admin_dashboard():
                     'timestamp': ts_str,
                 })
         except Exception as e:
-            print(f'[BCS] admin dashboard Supabase: {e}')
+            app.logger.error(f'[BCS] admin dashboard Supabase: {e}')
 
     # Fall back to SQLite if Supabase unavailable or empty
     if not recent_signals:
