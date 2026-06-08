@@ -544,55 +544,6 @@
         }, 8000);
     }
 
-    /* ── Carousel: inject cards + dots, start auto-rotate ── */
-    function _renderCarousel() {
-        var container = document.getElementById('latest-signals-list');
-        if (!container) return;
-
-        var n = _carouselSignals.length;
-
-        /* Inject all cards */
-        container.innerHTML = _carouselSignals.map(buildCard).join('');
-
-        /* Build dots */
-        var dotsEl = document.getElementById('sig-carousel-dots');
-        if (dotsEl) {
-            dotsEl.innerHTML = _carouselSignals.map(function (_, i) {
-                return '<button class="sig-carousel-dot" aria-label="Signal ' + (i + 1) + '" data-idx="' + i + '"></button>';
-            }).join('');
-
-            dotsEl.querySelectorAll('.sig-carousel-dot').forEach(function (dot) {
-                dot.addEventListener('click', function () {
-                    _updateCarousel(parseInt(this.dataset.idx, 10));
-                });
-            });
-        }
-
-        /* Hide footer when empty */
-        var footer = document.querySelector('.sig-carousel-footer');
-        if (footer) footer.style.display = n > 0 ? '' : 'none';
-
-        /* Initial positioning */
-        _updateCarousel(0);
-
-        /* Correct track height after paint */
-        requestAnimationFrame(function () {
-            var active = container.querySelector('.sig-card.active');
-            if (active) container.style.height = active.offsetHeight + 'px';
-        });
-
-        /* Auto-rotate every 8 seconds; pauses when detail panel is open or on hover */
-        _startAutoplay();
-
-        var outer = container.closest('.sig-carousel-outer') || container;
-        outer.addEventListener('mouseenter', function () {
-            if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
-        });
-        outer.addEventListener('mouseleave', function () {
-            var panel = document.getElementById('sig-detail-panel');
-            if (!panel || panel.hidden) _startAutoplay();
-        });
-    }
 
     /* ── Detail panel below the carousel ── */
     function _findSignalById(id) {
@@ -745,14 +696,6 @@
         });
     }
 
-    /* ── Carousel: store filtered set and re-render from index 0 ── */
-    function _buildCarousel(signals) {
-        _carouselSignals = signals;
-        _carouselIndex   = 0;
-        _renderCarousel();
-        _wireCarouselClick();
-        _wireDetailPanel();
-    }
 
     function _renderCommandCenter() {
         var container = document.getElementById('latest-signals-list');
