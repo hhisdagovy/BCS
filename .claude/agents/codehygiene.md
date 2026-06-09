@@ -221,6 +221,241 @@ grep -rn "eyJhbG\|supabase\.co.*anon\|\.service_role" \
 
 After batch greps, read only files flagged by the above.
 
+### Section: `auth-js` — assets/js/supabase-auth-check.js + assets/js/supabase-member-access.js
+
+These two files are the front door for all member and admin access. Read both in full.
+
+```bash
+# Find all exported functions
+grep -n "^export " /Users/hamza/BCS/assets/js/supabase-auth-check.js
+grep -n "^export " /Users/hamza/BCS/assets/js/supabase-member-access.js
+```
+
+For each exported function (`requireAuth`, `requireMember`, `requirePlan`, `redirectIfLoggedIn`, `updateAuthButton`):
+1. **Dead export check:** run the 4-grep dead code protocol
+2. **Supabase client:** confirm import is `from '/src/lib/supabase-browser.js'` — never a second instantiation
+3. **Credential check:** no hardcoded Supabase URLs or anon keys (only `%%PLACEHOLDER%%`)
+4. **Redirect logic:** `requireAuth` must redirect to login if no session. `requireMember` must redirect if not a paid member. Verify neither can be bypassed by a race condition (e.g. content rendering before the async check resolves)
+
+Flag if:
+- Any redirect guard is missing an `await` before rendering member content
+- The Supabase client is instantiated inline rather than imported
+- Any real credential is present
+
+### Section: `admin-pages` — admin.html + check-admin.html
+
+Read both files in full.
+
+```bash
+# CRITICAL: Dual auth check — BOTH paths must be present
+grep -n "bcs_site_staff\|profiles.*role\|role.*admin\|role.*staff\|role.*owner\|role.*super_admin" \
+  /Users/hamza/BCS/admin.html \
+  /Users/hamza/BCS/check-admin.html 2>/dev/null
+
+# HIGH: overflow:hidden
+grep -n "overflow: hidden\|overflow:hidden" \
+  /Users/hamza/BCS/admin.html \
+  /Users/hamza/BCS/check-admin.html 2>/dev/null
+
+# HIGH: nav-placeholder present
+grep -n "nav-placeholder" \
+  /Users/hamza/BCS/admin.html \
+  /Users/hamza/BCS/check-admin.html 2>/dev/null
+```
+
+Flag as CRITICAL if EITHER path of the dual check is missing (the check requires BOTH `bcs_site_staff` table lookup AND `profiles.role` check — removing one of these is a security hole).
+
+Flag as HIGH if nav/footer is hardcoded or overflow:hidden is present.
+
+### Section: `member-pages` — dashboard.html, trading-journal.html, signal-history.html, account.html, trade-planner.html, upgrade.html, track-record.html
+
+Use batch greps first:
+
+```bash
+# CRITICAL: requireAuth or requireMember must be present on every page
+grep -l "requireAuth\|requireMember" \
+  /Users/hamza/BCS/dashboard.html \
+  /Users/hamza/BCS/trading-journal.html \
+  /Users/hamza/BCS/signal-history.html \
+  /Users/hamza/BCS/account.html \
+  /Users/hamza/BCS/trade-planner.html \
+  /Users/hamza/BCS/upgrade.html \
+  /Users/hamza/BCS/track-record.html 2>/dev/null
+
+# HIGH: overflow:hidden
+grep -rn "overflow: hidden\|overflow:hidden" \
+  /Users/hamza/BCS/dashboard.html \
+  /Users/hamza/BCS/trading-journal.html \
+  /Users/hamza/BCS/signal-history.html \
+  /Users/hamza/BCS/account.html \
+  /Users/hamza/BCS/trade-planner.html \
+  /Users/hamza/BCS/upgrade.html \
+  /Users/hamza/BCS/track-record.html 2>/dev/null
+
+# HIGH: Real credentials in script blocks
+grep -rn "eyJhbG\|supabase\.co.*anon\|service_role" \
+  /Users/hamza/BCS/dashboard.html \
+  /Users/hamza/BCS/trading-journal.html \
+  /Users/hamza/BCS/signal-history.html \
+  /Users/hamza/BCS/account.html \
+  /Users/hamza/BCS/trade-planner.html \
+  /Users/hamza/BCS/upgrade.html \
+  /Users/hamza/BCS/track-record.html 2>/dev/null | grep -v "%%"
+```
+
+For any page missing `requireAuth`/`requireMember` in the grep above: read that page and confirm it is NOT a member-gated page before flagging. (Some pages like `upgrade.html` are semi-public.)
+
+For any page that has auth guards: read the first 100 lines to verify the auth script loads **before** any member content is rendered (auth scripts must be `type="module"` and appear before the main content scripts).
+
+### Section: `css` — assets/css/
+
+Read all 4 files: `global.css`, `signal-style.css`, `guide-style.css`, `news-style.css`.
+
+```bash
+# HIGH: overflow:hidden violations
+grep -rn "overflow: hidden\|overflow:hidden" /Users/hamza/BCS/assets/css/ | grep -v "worktrees\|\.git"
+
+# Check for hardcoded color values that should use CSS variables
+# (flag only if the same raw color appears 3+ times and a variable already exists for it)
+grep -n "#b3a17d\|#E2CFB5\|#080B0F\|#050810\|#A0A0A0\|#2a571f\|#FF3B3B" \
+  /Users/hamza/BCS/assets/css/global.css | head -20
+```
+
+For each CSS file:
+1. **overflow:hidden:** flag every instance — should be `overflow-x: clip`
+2. **CSS variable compliance:** if a hardcoded hex value is used 3+ times AND a variable for that color exists in `global.css`, flag it as MEDIUM
+3. **Dead selector check (targeted):** for selectors that look unusual or one-off, run:
+   ```bash
+   grep -rn "CLASS_NAME" /Users/hamza/BCS --include="*.html" --include="*.js" | grep -v "worktrees\|\.git\|\.css"
+   ```
+   Do NOT bulk-flag all selectors — only investigate suspicious ones.
+
+Do NOT flag:
+- Animation keyframe blocks
+- Media query overrides
+- Vendor prefixes
+- The monolith size of these files
+
+### Section: `src-lib` — src/lib/
+
+Read all 4 files: `supabase-browser.js`, `supabase.ts`, `member-state-unwrap.js`, `parse-functions-http-error.js`.
+
+```bash
+# CRITICAL: Multiple Supabase client instantiations
+grep -rn "createClient\|createBrowserClient" /Users/hamza/BCS/src/lib/ | grep -v "worktrees\|\.git"
+
+# CRITICAL: Hardcoded credentials (not %%PLACEHOLDER%%)
+grep -rn "eyJhbG\|supabase\.co\|service_role" /Users/hamza/BCS/src/lib/ | grep -v "%%\|worktrees\|\.git"
+
+# Verify supabase-browser.js is the single client (used everywhere)
+grep -rn "from.*src/lib/supabase-browser" /Users/hamza/BCS --include="*.js" --include="*.html" | grep -v "worktrees\|\.git" | wc -l
+```
+
+Flag as CRITICAL if:
+- More than one `createClient` call exists across `src/lib/` files
+- Any real Supabase URL or anon key is present (not `%%PLACEHOLDER%%`)
+
+Flag as HIGH if:
+- `member-state-unwrap.js` or `parse-functions-http-error.js` exports are confirmed dead (run 4-grep protocol)
+
+### Section: `signal-pages` — pages/signals/
+
+Files: `aapl-signal.html`, `amzn-signal.html`, `meta-signal.html`, `nvda-signal.html`, `spy-signal.html`, `tsla-signal.html`.
+
+Batch greps first:
+
+```bash
+# HIGH: nav-placeholder present on all signal pages
+grep -rL "nav-placeholder" /Users/hamza/BCS/pages/signals/ 2>/dev/null
+
+# HIGH: overflow:hidden violations
+grep -rn "overflow: hidden\|overflow:hidden" /Users/hamza/BCS/pages/signals/ | grep -v "worktrees\|\.git"
+
+# CRITICAL: Real credentials
+grep -rn "eyJhbG\|supabase\.co.*anon\|service_role\|POLYGON\|ALPHA_VANTAGE\|FINNHUB" \
+  /Users/hamza/BCS/pages/signals/ | grep -v "%%\|worktrees\|\.git"
+
+# Check for hardcoded footer/nav HTML
+grep -rn "^<nav \|^  <nav \|<footer " /Users/hamza/BCS/pages/signals/ | grep -v "worktrees\|\.git"
+```
+
+Signal pages are public (no auth required). Do NOT flag missing `requireAuth` on these pages.
+
+Read only files flagged by the above greps. If no greps flag anything, all 6 files are clean — log as clean and move on.
+
+### Section: `guide-pages` — pages/guides/
+
+Batch greps first (same pattern as signal-pages):
+
+```bash
+# HIGH: nav-placeholder
+grep -rL "nav-placeholder" /Users/hamza/BCS/pages/guides/ 2>/dev/null
+
+# HIGH: overflow:hidden
+grep -rn "overflow: hidden\|overflow:hidden" /Users/hamza/BCS/pages/guides/ | grep -v "worktrees\|\.git"
+
+# CRITICAL: Real credentials
+grep -rn "eyJhbG\|supabase\.co.*anon\|service_role\|POLYGON\|ALPHA_VANTAGE\|FINNHUB" \
+  /Users/hamza/BCS/pages/guides/ | grep -v "%%\|worktrees\|\.git"
+
+# HIGH: Hardcoded nav/footer
+grep -rn "^<nav \|^  <nav \|<footer " /Users/hamza/BCS/pages/guides/ | grep -v "worktrees\|\.git"
+
+# Check member-gated guide pages have auth guards
+grep -rn "requirePlan\|requireMember" /Users/hamza/BCS/pages/guides/ | grep -v "worktrees\|\.git"
+```
+
+Guide pages that call `requirePlan` are member-gated — verify those pages load the auth script before content.
+Guide pages without any auth guard are public — do NOT flag them as missing auth.
+
+Read only files flagged by the above.
+
+### Section: `root-html` — Root public HTML pages
+
+Files: `index.html`, `about.html`, `pricing.html`, `faq.html`, `roadmap.html`, `contact.html`, `book-demo.html`, `disclaimer.html`, `legal.html`, `terms.html`, `privacy.html`, `refund.html`, `cancellation.html`, `track-record.html`, `login.html`, `reset-password.html`.
+
+Batch greps first:
+
+```bash
+# HIGH: overflow:hidden
+grep -rn "overflow: hidden\|overflow:hidden" \
+  /Users/hamza/BCS/index.html \
+  /Users/hamza/BCS/about.html \
+  /Users/hamza/BCS/pricing.html \
+  /Users/hamza/BCS/faq.html \
+  /Users/hamza/BCS/roadmap.html \
+  /Users/hamza/BCS/contact.html \
+  /Users/hamza/BCS/book-demo.html \
+  /Users/hamza/BCS/login.html \
+  /Users/hamza/BCS/reset-password.html \
+  /Users/hamza/BCS/track-record.html 2>/dev/null
+
+# HIGH: Hardcoded nav/footer
+grep -rn "^<nav \|^  <nav " \
+  /Users/hamza/BCS/index.html /Users/hamza/BCS/about.html \
+  /Users/hamza/BCS/pricing.html /Users/hamza/BCS/faq.html 2>/dev/null
+
+# CRITICAL: Real credentials in public pages
+grep -rn "eyJhbG\|supabase\.co.*anon\|service_role" \
+  /Users/hamza/BCS/index.html \
+  /Users/hamza/BCS/about.html \
+  /Users/hamza/BCS/pricing.html \
+  /Users/hamza/BCS/faq.html \
+  /Users/hamza/BCS/login.html 2>/dev/null | grep -v "%%\|worktrees\|\.git"
+
+# Accidental auth guard on public pages (should NOT be present)
+grep -rn "requireAuth\|requireMember" \
+  /Users/hamza/BCS/index.html \
+  /Users/hamza/BCS/about.html \
+  /Users/hamza/BCS/pricing.html \
+  /Users/hamza/BCS/faq.html \
+  /Users/hamza/BCS/contact.html 2>/dev/null
+```
+
+Public pages should NOT have `requireAuth` or `requireMember`. If found, flag as HIGH (accidentally blocking public visitors).
+
+Read only files flagged by the above.
+
 ---
 
 ## Step 6 — Write the Report
@@ -297,22 +532,23 @@ Use today's actual date (run `date +%Y-%m-%d` to get it).
 
 ## Next Scan
 
-Next scheduled section: [section] on [weekday].
+Next section in checklist: [next unvisited section name].
 ```
 
-If zero issues found: write `## No Issues Found` and a one-line note on what was checked. Still write the report.
+If zero issues found: do NOT write a full report file. Log one line in the state file `clean_log` and move on.
 
 ---
 
-## Step 7 — Output Push Notification Summary
+## Step 7 — Output Summary
 
-After writing the report, output this summary in your final message:
+After scanning, output this in your final message:
 
 ```
 BCS Hygiene Report — [SECTION] — YYYY-MM-DD
 CRITICAL: N | HIGH: N | MEDIUM: N
-[If CRITICAL > 0]: ⚠️ CRITICAL issues require immediate attention.
-Report saved to: .claude/reports/hygiene-YYYY-MM-DD-[section].md
+[If CRITICAL > 0]: CRITICAL issues require immediate attention.
+[If findings]: Report saved to: .claude/reports/hygiene-YYYY-MM-DD-[section].md
+[If clean]: Section clean — logged to state file, advancing to next section.
 ```
 
 ---
