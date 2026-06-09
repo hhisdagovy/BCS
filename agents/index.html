@@ -12,28 +12,23 @@
     <style>
         :root {
             --glass-bg:        rgba(16, 21, 32, 0.55);
-            --glass-bg-strong: rgba(18, 24, 36, 0.72);
+            --glass-bg-strong: rgba(18, 24, 36, 0.82);
             --glass-border:    rgba(255, 255, 255, 0.08);
             --glass-hi:        rgba(255, 255, 255, 0.05);
             --gold-glow:       rgba(179, 161, 125, 0.35);
-            --card-bg:         rgba(10, 14, 22, 0.7);
             --sev-critical:    #ff5470;
             --sev-high:        #ff9f45;
             --sev-medium:      #ffd166;
             --sev-clean:       #4ade80;
+            --info-blue:       #6ea8fe;
         }
 
-        body {
-            position: relative;
-            min-height: 100vh;
-            background: var(--darker-bg);
-        }
+        body { position: relative; min-height: 100vh; background: var(--darker-bg); }
 
         /* ── Futuristic backdrop ── */
         .fx-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
         .fx-bg::before {
-            content: '';
-            position: absolute; inset: -20%;
+            content: ''; position: absolute; inset: -20%;
             background:
                 radial-gradient(ellipse 40% 38% at 18% 12%, rgba(179,161,125,0.10) 0%, transparent 60%),
                 radial-gradient(ellipse 36% 40% at 85% 8%,  rgba(226,207,181,0.07) 0%, transparent 60%),
@@ -41,8 +36,7 @@
             animation: fxdrift 22s ease-in-out infinite alternate;
         }
         .fx-bg::after {
-            content: '';
-            position: absolute; inset: 0;
+            content: ''; position: absolute; inset: 0;
             background-image:
                 linear-gradient(rgba(179,161,125,0.045) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(179,161,125,0.045) 1px, transparent 1px);
@@ -62,98 +56,75 @@
         }
         #auth-gate .gate-inner { max-width: 420px; }
         #auth-gate .gate-spinner {
-            width: 42px; height: 42px;
-            border: 3px solid rgba(179,161,125,0.2);
-            border-top-color: var(--primary-gold);
-            border-radius: 50%; margin: 0 auto 1.25rem;
+            width: 42px; height: 42px; border: 3px solid rgba(179,161,125,0.2);
+            border-top-color: var(--primary-gold); border-radius: 50%; margin: 0 auto 1.25rem;
             animation: spin 0.8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         #auth-gate h2 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--primary-gold); }
         #auth-gate p { color: var(--gray-text); font-size: 0.9rem; line-height: 1.6; }
         #auth-gate .gate-btn {
-            display: inline-block; margin-top: 1.25rem; padding: 0.6rem 1.4rem;
-            border-radius: 100px; background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            display: inline-block; margin-top: 1.25rem; padding: 0.6rem 1.4rem; border-radius: 100px;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             color: #1a1a1a; font-weight: 700; font-size: 0.85rem;
         }
         .hidden { display: none !important; }
 
         /* ── Shell ── */
-        .shell {
-            position: relative; z-index: 1;
-            max-width: 1180px; margin: 0 auto;
-            padding: 120px 1.5rem 2rem;
-        }
+        .shell { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 120px 1.5rem 2rem; }
 
         /* ── Page header ── */
-        .page-head {
-            display: flex; align-items: flex-end; justify-content: space-between;
-            gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem;
-        }
-        .page-head .ph-label {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em;
-            text-transform: uppercase; color: var(--primary-gold); margin-bottom: 0.5rem;
-        }
-        .live-dot {
-            width: 7px; height: 7px; border-radius: 50%; background: var(--sev-clean);
-            box-shadow: 0 0 0 0 rgba(74,222,128,0.6); animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); }
-            70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
-            100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
-        }
+        .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+        .page-head .ph-label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--primary-gold); margin-bottom: 0.5rem; }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sev-clean); box-shadow: 0 0 0 0 rgba(74,222,128,0.6); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); } 70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
         .page-head h1 {
-            font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em;
+            font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
             background: linear-gradient(135deg, #fff 0%, var(--secondary-gold) 60%, var(--primary-gold) 100%);
             -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-            line-height: 1.1;
         }
         .page-head .ph-sub { font-size: 0.84rem; color: var(--gray-text); margin-top: 0.35rem; }
         .ph-actions { display: flex; align-items: center; gap: 0.6rem; }
         .ghost-btn {
-            display: inline-flex; align-items: center; gap: 0.45rem;
-            font-size: 0.76rem; font-weight: 600; color: var(--gray-text);
-            padding: 0.5rem 1rem; border-radius: 100px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.76rem; font-weight: 600;
+            color: var(--gray-text); padding: 0.5rem 1rem; border-radius: 100px; cursor: pointer;
             border: 1px solid var(--glass-border); background: var(--glass-bg);
             backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            transition: color 0.2s, border-color 0.2s, transform 0.2s;
+            transition: color 0.2s, border-color 0.2s, transform 0.1s;
         }
         .ghost-btn:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.4); transform: translateY(-1px); }
+        .ghost-btn:active { transform: translateY(0) scale(0.97); }
 
         /* ── Glass primitives ── */
         .glass {
-            position: relative;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px) saturate(1.25);
-            -webkit-backdrop-filter: blur(20px) saturate(1.25);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            box-shadow: 0 12px 44px rgba(0,0,0,0.45), inset 0 1px 0 var(--glass-hi);
-            overflow: hidden;
+            position: relative; background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25);
+            border: 1px solid var(--glass-border); border-radius: 20px;
+            box-shadow: 0 12px 44px rgba(0,0,0,0.45), inset 0 1px 0 var(--glass-hi); overflow: hidden;
         }
-        .glass::before {
-            content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
-        }
+        .glass::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); }
 
-        .section-label {
-            display: flex; align-items: center; gap: 0.5rem;
-            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em;
-            text-transform: uppercase; color: var(--gray-text); margin: 2.25rem 0 1rem;
-        }
+        .section-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-text); margin: 2.25rem 0 1rem; }
         .section-label i { color: var(--primary-gold); }
         .section-label .sl-count { color: var(--gray-text); font-weight: 600; text-transform: none; letter-spacing: 0; }
+        .section-label .sl-action { margin-left: auto; }
+
+        /* ── Reveal animation ── */
+        .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.in { opacity: 1; transform: none; }
+
+        /* ── Skeleton ── */
+        .sk { position: relative; overflow: hidden; background: rgba(255,255,255,0.05); border-radius: 8px; color: transparent !important; }
+        .sk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); animation: shimmer 1.3s infinite; }
+        @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
         /* ── Health grid ── */
         .health-grid { display: grid; grid-template-columns: 330px 1fr; gap: 1.25rem; }
         @media (max-width: 860px) { .health-grid { grid-template-columns: 1fr; } }
-
         .score-card { padding: 1.9rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .score-ring { position: relative; width: 190px; height: 190px; }
         .score-ring svg { transform: rotate(-90deg); }
-        #score-arc { filter: drop-shadow(0 0 8px var(--gold-glow)); transition: stroke-dashoffset 1s ease; }
+        #score-arc { filter: drop-shadow(0 0 8px var(--gold-glow)); transition: stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); }
         .score-ring .score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .score-center .score-num {
             font-size: 3.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
@@ -164,8 +135,9 @@
         .score-center .score-grade { font-size: 0.82rem; font-weight: 700; color: var(--gray-text); margin-top: 0.3rem; letter-spacing: 0.08em; }
         .score-card .score-title { margin-top: 1.2rem; font-size: 0.95rem; font-weight: 700; }
         .score-card .score-meta { margin-top: 0.35rem; font-size: 0.74rem; color: var(--gray-text); line-height: 1.6; }
-        .score-trend { margin-top: 0.7rem; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; }
+        .score-trend { margin-top: 0.6rem; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; }
         .trend-up { color: var(--sev-clean); } .trend-down { color: var(--sev-high); } .trend-flat { color: var(--gray-text); }
+        .sparkline { margin-top: 1rem; width: 100%; height: 40px; }
 
         .health-right { display: flex; flex-direction: column; gap: 1.25rem; }
         .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
@@ -183,17 +155,13 @@
         .cycle-head span:first-child { font-size: 0.8rem; font-weight: 700; }
         .cycle-head span:last-child { font-size: 0.74rem; color: var(--gray-text); }
         .cycle-bar { height: 8px; border-radius: 100px; background: rgba(255,255,255,0.06); overflow: hidden; }
-        .cycle-bar > div { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold)); box-shadow: 0 0 12px var(--gold-glow); transition: width 0.8s ease; }
+        .cycle-bar > div { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold)); box-shadow: 0 0 12px var(--gold-glow); transition: width 0.9s ease; }
 
         /* ── Quick actions ── */
         .qa-panel { padding: 1.4rem 1.5rem; }
-        .qa-panel h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .qa-panel h3, .panel h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
         .qa-list { display: flex; flex-direction: column; gap: 0.7rem; }
-        .qa-item {
-            display: flex; align-items: center; gap: 0.85rem;
-            padding: 0.85rem 1rem; border-radius: 12px;
-            background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
-        }
+        .qa-item { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); }
         .qa-icon { flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
         .qa-icon.crit { background: rgba(255,84,112,0.12); color: var(--sev-critical); }
         .qa-icon.warn { background: rgba(255,209,102,0.12); color: var(--sev-medium); }
@@ -203,45 +171,54 @@
         .qa-text { font-size: 0.84rem; font-weight: 600; }
         .qa-cmd { font-size: 0.72rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 0.15rem; }
 
+        /* ── Active runs ── */
+        #active-runs-section { margin-top: 1.5rem; }
+        .runs-panel { padding: 1.3rem 1.5rem; }
+        .run-row { display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem 0; border-top: 1px solid rgba(255,255,255,0.05); }
+        .run-row:first-child { border-top: none; }
+        .run-icon { flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; background: rgba(179,161,125,0.1); color: var(--primary-gold); }
+        .run-body { flex-grow: 1; min-width: 0; }
+        .run-title { font-size: 0.82rem; font-weight: 600; }
+        .run-meta { font-size: 0.7rem; color: var(--gray-text); margin-top: 0.15rem; }
+        .status-chip { flex-shrink: 0; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.28rem 0.6rem; border-radius: 100px; display: inline-flex; align-items: center; gap: 0.35rem; }
+        .status-chip.queued  { background: rgba(160,160,160,0.15); color: #cbd5e1; }
+        .status-chip.running { background: rgba(110,168,254,0.15); color: var(--info-blue); }
+        .status-chip.done    { background: rgba(74,222,128,0.15); color: var(--sev-clean); }
+        .status-chip.failed  { background: rgba(255,84,112,0.15); color: var(--sev-critical); }
+        .status-chip.cancelled { background: rgba(160,160,160,0.12); color: var(--gray-text); }
+        .status-chip.running .mini-spin { width: 9px; height: 9px; border: 2px solid rgba(110,168,254,0.3); border-top-color: var(--info-blue); border-radius: 50%; animation: spin 0.7s linear infinite; }
+
         /* ── Findings ── */
         .findings-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.25rem; }
         @media (max-width: 860px) { .findings-grid { grid-template-columns: 1fr; } }
         .panel { padding: 1.5rem; }
-        .panel h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
-
-        .finding {
-            padding: 1rem; border-radius: 14px; margin-bottom: 0.8rem;
-            background: rgba(255,255,255,0.025); border: 1px solid var(--glass-border);
-            transition: border-color 0.2s, transform 0.2s;
-        }
+        .finding { padding: 1rem; border-radius: 14px; margin-bottom: 0.8rem; background: rgba(255,255,255,0.025); border: 1px solid var(--glass-border); transition: border-color 0.2s, transform 0.2s, opacity 0.3s; }
         .finding:last-child { margin-bottom: 0; }
         .finding:hover { border-color: rgba(201,176,55,0.3); transform: translateY(-1px); }
-        .finding-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+        .finding.is-resolved, .finding.is-wont_fix { opacity: 0.5; }
+        .finding.is-resolved .finding-id, .finding.is-wont_fix .finding-id { text-decoration: line-through; }
+        .finding-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
         .sev-chip { flex-shrink: 0; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.05em; padding: 0.22rem 0.55rem; border-radius: 6px; color: #0c0c0c; text-transform: uppercase; }
         .sev-chip.critical { background: var(--sev-critical); } .sev-chip.high { background: var(--sev-high); }
         .sev-chip.medium { background: var(--sev-medium); } .sev-chip.fixed { background: var(--sev-clean); }
         .finding-id { font-size: 0.8rem; font-weight: 700; }
-        .finding-file {
-            font-size: 0.7rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem;
-            max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
+        .state-badge { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.18rem 0.45rem; border-radius: 5px; border: 1px solid var(--glass-border); color: var(--gray-text); }
+        .state-badge.in_progress { color: var(--info-blue); border-color: rgba(110,168,254,0.4); }
+        .state-badge.resolved { color: var(--sev-clean); border-color: rgba(74,222,128,0.4); }
+        .state-badge.wont_fix { color: var(--gray-text); }
+        .state-badge.snoozed { color: var(--sev-medium); border-color: rgba(255,209,102,0.4); }
+        .finding-file { font-size: 0.7rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .finding-file:hover { text-decoration: underline; }
         .finding-sum { font-size: 0.8rem; color: var(--gray-text); line-height: 1.6; margin-bottom: 0.7rem; }
-        .finding-action {
-            display: flex; align-items: center; gap: 0.6rem;
-            padding: 0.6rem 0.75rem; border-radius: 10px;
-            background: rgba(179,161,125,0.07); border: 1px solid rgba(179,161,125,0.18);
-        }
+        .finding-action { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: rgba(179,161,125,0.07); border: 1px solid rgba(179,161,125,0.18); margin-bottom: 0.6rem; }
         .finding-action .fa-do { flex-grow: 1; font-size: 0.76rem; }
         .finding-action .fa-do b { color: var(--secondary-gold); font-weight: 700; }
-        .copy-btn {
-            flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.35rem;
-            font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-            padding: 0.35rem 0.7rem; border-radius: 8px; color: var(--primary-gold);
-            background: rgba(179,161,125,0.1); border: 1px solid rgba(179,161,125,0.3);
-            transition: background 0.2s;
-        }
+        .finding-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .fc-btn { font-size: 0.66rem; font-weight: 700; cursor: pointer; padding: 0.3rem 0.6rem; border-radius: 7px; color: var(--gray-text); background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); transition: all 0.15s; }
+        .fc-btn:hover { color: var(--light-text); border-color: rgba(255,255,255,0.2); }
+        .fc-btn:active { transform: scale(0.95); }
+        .fc-btn.active { color: #1a1a1a; background: var(--primary-gold); border-color: transparent; }
+        .copy-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap; padding: 0.35rem 0.7rem; border-radius: 8px; color: var(--primary-gold); background: rgba(179,161,125,0.1); border: 1px solid rgba(179,161,125,0.3); transition: background 0.2s; }
         .copy-btn:hover { background: rgba(179,161,125,0.2); }
         .copy-btn.copied { color: var(--sev-clean); border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.1); }
 
@@ -252,26 +229,22 @@
 
         /* ── Agents ── */
         .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-        .filter-pill {
-            font-size: 0.72rem; font-weight: 600; padding: 0.45rem 1rem; border-radius: 100px; cursor: pointer;
-            border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--gray-text);
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: all 0.2s;
-        }
+        .filter-pill { font-size: 0.72rem; font-weight: 600; padding: 0.45rem 1rem; border-radius: 100px; cursor: pointer; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--gray-text); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: all 0.2s; }
         .filter-pill:hover { color: var(--light-text); }
         .filter-pill.active { color: #1a1a1a; font-weight: 700; background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); border-color: transparent; box-shadow: 0 0 18px var(--gold-glow); }
-
         .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.1rem; }
-        .agent-card { padding: 1.4rem; display: flex; flex-direction: column; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+        .agent-card { padding: 1.4rem; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
         .agent-card:hover { transform: translateY(-4px); border-color: rgba(201,176,55,0.4); box-shadow: 0 16px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,176,55,0.15) inset; }
+        .agent-card:active { transform: translateY(-1px) scale(0.995); }
         .agent-head { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.9rem; }
         .agent-avatar { flex-shrink: 0; width: 54px; height: 54px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; position: relative; }
-        .agent-avatar::after { content: ''; position: absolute; inset: 0; border-radius: 15px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
         .agent-name { font-size: 1rem; font-weight: 700; line-height: 1.2; }
         .agent-role { font-size: 0.72rem; color: var(--gray-text); margin-top: 0.2rem; }
         .agent-cat { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.5rem; border-radius: 5px; margin-left: auto; align-self: flex-start; border: 1px solid var(--glass-border); color: var(--gray-text); }
         .agent-desc { font-size: 0.8rem; color: var(--gray-text); line-height: 1.6; flex-grow: 1; margin-bottom: 1rem; }
         .agent-tools { display: flex; flex-wrap: wrap; gap: 0.35rem; }
         .tool-chip { font-size: 0.62rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: var(--gray-text); }
+        .agent-cardfoot { margin-top: 0.9rem; font-size: 0.68rem; color: var(--primary-gold); font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; opacity: 0.8; }
 
         /* ── Activity ── */
         .activity-item { display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.9rem 0; border-top: 1px solid rgba(255,255,255,0.05); }
@@ -286,6 +259,53 @@
         .activity-time { font-size: 0.68rem; color: var(--gray-text); white-space: nowrap; }
 
         .data-source-note { margin: 2.5rem 0 1rem; text-align: center; font-size: 0.7rem; color: rgba(160,160,160,0.5); }
+
+        /* ── Drawer ── */
+        .overlay { position: fixed; inset: 0; z-index: 1500; background: rgba(3,5,10,0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .overlay.open { opacity: 1; pointer-events: auto; }
+        .drawer { position: fixed; top: 0; right: 0; z-index: 1600; width: min(440px, 92vw); height: 100%; background: var(--glass-bg-strong); backdrop-filter: blur(28px) saturate(1.3); -webkit-backdrop-filter: blur(28px) saturate(1.3); border-left: 1px solid var(--glass-border); box-shadow: -20px 0 60px rgba(0,0,0,0.5); transform: translateX(100%); transition: transform 0.34s cubic-bezier(.2,.8,.2,1); overflow-y: auto; padding: 1.75rem; }
+        .drawer.open { transform: translateX(0); }
+        .drawer-close { position: absolute; top: 1.25rem; right: 1.25rem; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); color: var(--gray-text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s; }
+        .drawer-close:hover { color: var(--light-text); }
+        .drawer-head { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0 1.25rem; }
+        .drawer-avatar { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .drawer h2 { font-size: 1.25rem; font-weight: 800; }
+        .drawer .d-role { font-size: 0.78rem; color: var(--gray-text); margin-top: 0.2rem; }
+        .drawer h4 { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-text); margin: 1.5rem 0 0.75rem; }
+        .drawer .d-desc { font-size: 0.85rem; color: #cfd3da; line-height: 1.65; }
+        .d-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+        .d-action-row { display: flex; gap: 0.5rem; align-items: center; }
+        .d-select, .d-input { flex-grow: 1; font-size: 0.78rem; padding: 0.55rem 0.7rem; border-radius: 9px; background: var(--field-bg); border: 1px solid var(--glass-border); color: var(--light-text); }
+        .run-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0.6rem 1.1rem; border-radius: 9px; color: #1a1a1a; background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); border: none; white-space: nowrap; transition: transform 0.1s, box-shadow 0.2s; }
+        .run-btn:hover { box-shadow: 0 0 18px var(--gold-glow); }
+        .run-btn:active { transform: scale(0.96); }
+        .run-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+        .d-info { font-size: 0.76rem; color: var(--gray-text); line-height: 1.6; padding: 0.75rem; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); }
+        .d-run { padding: 0.6rem 0; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.76rem; }
+        .d-run:first-child { border-top: none; }
+
+        /* ── Modal (report viewer) ── */
+        .modal { position: fixed; inset: 0; z-index: 1700; display: flex; align-items: center; justify-content: center; padding: 2rem; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+        .modal.open { opacity: 1; pointer-events: auto; }
+        .modal-card { width: min(820px, 100%); max-height: 84vh; overflow-y: auto; background: var(--glass-bg-strong); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.75rem; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transform: translateY(10px) scale(0.99); transition: transform 0.25s; }
+        .modal.open .modal-card { transform: none; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .modal-head h2 { font-size: 1.1rem; font-weight: 700; }
+        .modal pre { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; line-height: 1.7; color: #cfd3da; background: rgba(0,0,0,0.25); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--glass-border); }
+
+        /* ── Toasts ── */
+        #toasts { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1800; display: flex; flex-direction: column; gap: 0.6rem; }
+        .toast { display: flex; align-items: center; gap: 0.6rem; min-width: 240px; max-width: 360px; padding: 0.85rem 1.1rem; border-radius: 12px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--glass-bg-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); box-shadow: 0 12px 40px rgba(0,0,0,0.5); transform: translateX(120%); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+        .toast.show { transform: none; }
+        .toast i { font-size: 1rem; }
+        .toast.success i { color: var(--sev-clean); }
+        .toast.error i { color: var(--sev-critical); }
+        .toast.info i { color: var(--info-blue); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
     </style>
 </head>
 <body>
@@ -307,32 +327,27 @@
 
     <!-- Dashboard -->
     <main class="shell hidden" id="app-shell">
-
-        <div class="page-head">
+        <div class="page-head reveal">
             <div>
                 <div class="ph-label"><span class="live-dot"></span> Agents · Command Center</div>
                 <h1>Platform Operations</h1>
                 <div class="ph-sub" id="ph-sub">Live agent health, hygiene score, and recommended actions.</div>
             </div>
             <div class="ph-actions">
+                <button class="ghost-btn" id="report-btn"><i class="fas fa-file-lines"></i> Latest report</button>
                 <button class="ghost-btn" id="refresh-btn"><i class="fas fa-rotate"></i> Refresh</button>
             </div>
         </div>
 
         <!-- Platform health -->
-        <div class="section-label"><i class="fas fa-heart-pulse"></i> Platform Health</div>
+        <div class="section-label reveal"><i class="fas fa-heart-pulse"></i> Platform Health</div>
         <div class="health-grid">
-            <div class="glass score-card">
+            <div class="glass score-card reveal">
                 <div class="score-ring">
                     <svg width="190" height="190" viewBox="0 0 190 190">
                         <circle cx="95" cy="95" r="82" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
                         <circle id="score-arc" cx="95" cy="95" r="82" fill="none" stroke="url(#goldgrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="515"/>
-                        <defs>
-                            <linearGradient id="goldgrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#E2CFB5"/>
-                                <stop offset="100%" stop-color="#b3a17d"/>
-                            </linearGradient>
-                        </defs>
+                        <defs><linearGradient id="goldgrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E2CFB5"/><stop offset="100%" stop-color="#b3a17d"/></linearGradient></defs>
                     </svg>
                     <div class="score-center">
                         <div class="score-num" id="score-num">—</div>
@@ -342,50 +357,72 @@
                 <div class="score-title">Hygiene Score</div>
                 <div class="score-meta" id="score-meta">Awaiting first scan</div>
                 <div class="score-trend" id="score-trend"></div>
+                <svg class="sparkline" id="sparkline" viewBox="0 0 280 40" preserveAspectRatio="none"></svg>
             </div>
 
             <div class="health-right">
                 <div class="stat-row">
-                    <div class="glass stat-card crit"><div class="stat-num" id="stat-crit">0</div><div class="stat-lbl">Critical</div></div>
-                    <div class="glass stat-card high"><div class="stat-num" id="stat-high">0</div><div class="stat-lbl">High</div></div>
-                    <div class="glass stat-card med"><div class="stat-num" id="stat-med">0</div><div class="stat-lbl">Medium</div></div>
-                    <div class="glass stat-card fixed"><div class="stat-num" id="stat-fixed">0</div><div class="stat-lbl">Fixed</div></div>
+                    <div class="glass stat-card crit reveal"><div class="stat-num" id="stat-crit">0</div><div class="stat-lbl">Critical</div></div>
+                    <div class="glass stat-card high reveal"><div class="stat-num" id="stat-high">0</div><div class="stat-lbl">High</div></div>
+                    <div class="glass stat-card med reveal"><div class="stat-num" id="stat-med">0</div><div class="stat-lbl">Medium</div></div>
+                    <div class="glass stat-card fixed reveal"><div class="stat-num" id="stat-fixed">0</div><div class="stat-lbl">Fixed</div></div>
                 </div>
-                <div class="glass cycle-card">
+                <div class="glass cycle-card reveal">
                     <div class="cycle-head"><span>Monthly checklist progress</span><span id="cycle-text">0 / 12 sections</span></div>
                     <div class="cycle-bar"><div id="cycle-fill" style="width:0%"></div></div>
                 </div>
-                <div class="glass qa-panel">
+                <div class="glass qa-panel reveal">
                     <h3><i class="fas fa-bolt" style="color:var(--primary-gold)"></i> Suggested Quick Actions</h3>
                     <div class="qa-list" id="qa-list"></div>
                 </div>
             </div>
         </div>
 
+        <!-- Active runs (hidden until there are any) -->
+        <div id="active-runs-section" class="hidden">
+            <div class="section-label reveal"><i class="fas fa-satellite-dish"></i> Active Runs <span class="sl-count" id="runs-count"></span></div>
+            <div class="glass runs-panel reveal"><div id="runs-list"></div></div>
+        </div>
+
         <!-- Reports -->
-        <div class="section-label"><i class="fas fa-clipboard-list"></i> Reports</div>
+        <div class="section-label reveal"><i class="fas fa-clipboard-list"></i> Reports</div>
         <div class="findings-grid">
-            <div class="glass panel">
+            <div class="glass panel reveal">
                 <h3><i class="fas fa-triangle-exclamation" style="color:var(--sev-medium)"></i> Needs Fixing</h3>
                 <div id="open-findings"></div>
             </div>
-            <div class="glass panel">
+            <div class="glass panel reveal">
                 <h3><i class="fas fa-circle-check" style="color:var(--sev-clean)"></i> Recently Fixed</h3>
                 <div id="recent-fixed"></div>
             </div>
         </div>
 
         <!-- Agents -->
-        <div class="section-label"><i class="fas fa-robot"></i> Agents <span class="sl-count" id="agent-count"></span></div>
-        <div class="filter-bar" id="filter-bar"></div>
+        <div class="section-label reveal"><i class="fas fa-robot"></i> Agents <span class="sl-count" id="agent-count"></span></div>
+        <div class="filter-bar reveal" id="filter-bar"></div>
         <div class="agents-grid" id="agents-grid"></div>
 
         <!-- Activity -->
-        <div class="section-label"><i class="fas fa-clock-rotate-left"></i> Recent Activity</div>
-        <div class="glass panel"><div id="activity-list"></div></div>
+        <div class="section-label reveal"><i class="fas fa-clock-rotate-left"></i> Recent Activity</div>
+        <div class="glass panel reveal"><div id="activity-list"></div></div>
 
         <div class="data-source-note" id="data-source-note"></div>
     </main>
+
+    <!-- Drawer + overlay -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer" id="agent-drawer" aria-hidden="true"></aside>
+
+    <!-- Report modal -->
+    <div class="modal" id="report-modal">
+        <div class="modal-card">
+            <div class="modal-head"><h2 id="report-title">Latest Report</h2><button class="drawer-close" id="report-close"><i class="fas fa-xmark"></i></button></div>
+            <div id="report-body"></div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toasts"></div>
 
     <!-- Shared site footer -->
     <div id="footer-placeholder" data-base="/"></div>
@@ -396,8 +433,16 @@
         import { isStaffUser } from '/assets/js/supabase-auth-check.js';
 
         const REPO = 'hhisdagovy/BCS';
+        const SECTIONS = ['backend','edge','auth-js','admin-pages','member-pages','js','crm','css','src-lib','signal-pages','guide-pages','root-html'];
+        const ACTIONABLE = {
+            codehygiene:      { action: 'scan',   label: 'Request scan',   needsSection: true },
+            'fix-orchestrator': { action: 'fix',  label: 'Request fix',    needsSection: true },
+            reviewer:         { action: 'review', label: 'Request review', needsSection: false },
+            orchestrator:     { action: 'build',  label: 'Request build',  needsDesc: true }
+        };
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // ── Seed data (renders before live data exists) ──
+        // ── Seed data (fallback before live data exists) ──
         const SEED_AGENTS = [
             { slug:'orchestrator', name:'Orchestrator', role:'Ships features end-to-end', category:'Pipeline', icon:'fa-sitemap', accent:'#b3a17d', tools:['Task','Read','Write','Bash'], description:'Runs a full feature from idea to commit-ready. Delegates to researcher, spec-writer, builders, validator and reviewer in sequence.' },
             { slug:'researcher', name:'Researcher', role:'Maps context before any change', category:'Pipeline', icon:'fa-magnifying-glass', accent:'#6ea8fe', tools:['Read','Glob','Grep','LS','Bash'], description:'Reads MEMORY.md and the codebase, finds existing patterns, and produces a context report so the other agents never duplicate code or break conventions.' },
@@ -411,16 +456,13 @@
             { slug:'codehygiene', name:'Code Hygiene', role:'Scans for issues + rule breaks', category:'Quality', icon:'fa-broom', accent:'#b3a17d', tools:['Read','Write','Bash','Grep','Glob'], description:'Scans a section of the codebase for security holes, dead code, significant duplication and broken CLAUDE.md rules. Writes findings to a report. Never modifies files.' },
             { slug:'debug', name:'Debug', role:'Fast fix for broken things', category:'Builder', icon:'fa-bug', accent:'#ff6b6b', tools:['Read','Write','Edit','Bash','Grep','Glob'], description:'Goes straight to diagnosis and minimal fix when something is broken in prod or dev. Skips research and spec for speed.' }
         ];
-
         const SEED_SNAPSHOT = {
-            created_at: '2026-06-08T20:50:00Z',
-            critical_open: 0, high_open: 0, medium_open: 3, fixed_total: 0,
-            cycle_position: 0, cycle_total: 12,
-            sections_scanned: ['backend','edge','auth-js','admin-pages','member-pages','js','crm','css','src-lib','signal-pages','guide-pages','root-html'],
+            created_at: '2026-06-08T20:50:00Z', critical_open:0, high_open:0, medium_open:3, fixed_total:0, cycle_position:0, cycle_total:12,
+            sections_scanned: SECTIONS,
             open_findings: [
-                { id:'MEDIUM-001', severity:'medium', file:'assets/css/signal-style.css', summary:'15 overflow:hidden declarations vs CLAUDE.md rule 8. No live breakage today — none wrap a sticky element.', action:'Convert the 3 wrapper rules to overflow-x: clip; comment the leaf clips.', fix:'/hygiene css' },
-                { id:'MEDIUM-002', severity:'medium', file:'CLAUDE.md:166', summary:'requireMember is documented as the member-gating pattern but is not defined anywhere in the codebase.', action:'Update CLAUDE.md to document the real getSession + evaluateMemberStateAccess pattern.', fix:'/quick fix CLAUDE.md auth pattern' },
-                { id:'MEDIUM-003', severity:'medium', file:'backend/main_flask.py:624', summary:'Telegram webhook skips secret verification when TELEGRAM_WEBHOOK_SECRET is unset — fails open.', action:'Make it fail closed: return 401 when the secret is missing. Security-sensitive.', fix:'/fix-hygiene backend' }
+                { id:'MEDIUM-001', severity:'medium', file:'assets/css/signal-style.css', summary:'15 overflow:hidden declarations vs CLAUDE.md rule 8. No live breakage today.', action:'Convert the 3 wrapper rules to overflow-x: clip; comment the leaf clips.', fix:'/hygiene css' },
+                { id:'MEDIUM-002', severity:'medium', file:'CLAUDE.md:166', summary:'requireMember is documented but not defined anywhere in the codebase.', action:'Update CLAUDE.md to document the real getSession + evaluateMemberStateAccess pattern.', fix:'/quick fix CLAUDE.md auth pattern' },
+                { id:'MEDIUM-003', severity:'medium', file:'backend/main_flask.py:624', summary:'Telegram webhook skips secret verification when TELEGRAM_WEBHOOK_SECRET is unset.', action:'Make it fail closed: return 401 when the secret is missing. Security-sensitive.', fix:'/fix-hygiene backend' }
             ],
             recently_fixed: [
                 { id:'BACKEND', summary:'DELETE /api/signals routes now require @admin_required.', date:'2026-06-07' },
@@ -428,143 +470,156 @@
                 { id:'JS', summary:'_buildCarousel / _renderCarousel dead code removed.', date:'2026-06-08' }
             ]
         };
-
         const SEED_RUNS = [
             { agent_slug:'codehygiene', run_type:'scan', status:'flagged', summary:'Full baseline scan — 0C / 0H / 3M across all 12 sections.', created_at:'2026-06-08T20:50:00Z' },
-            { agent_slug:'fix-orchestrator', run_type:'fix', status:'success', summary:'Applied JS dead-code removal, committed to fix branch.', created_at:'2026-06-08T18:10:00Z' },
-            { agent_slug:'codehygiene', run_type:'scan', status:'success', summary:'JS section clean — no findings.', created_at:'2026-06-07T20:30:00Z' }
+            { agent_slug:'fix-orchestrator', run_type:'fix', status:'success', summary:'Applied JS dead-code removal, committed to fix branch.', created_at:'2026-06-08T18:10:00Z' }
         ];
 
+        // ── Helpers ──
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        const score = (c,h,m) => Math.max(0, Math.min(100, 100 - (c*15 + h*7 + m*2)));
+        const scoreOf = (c,h,m) => Math.max(0, Math.min(100, 100 - (c*15 + h*7 + m*2)));
         const gradeFor = (s) => s>=97?'A+':s>=93?'A':s>=90?'A-':s>=87?'B+':s>=83?'B':s>=80?'B-':s>=70?'C':s>=60?'D':'F';
-        const timeAgo = (iso) => { const d=new Date(iso); if(isNaN(d))return''; const m=Math.floor((Date.now()-d.getTime())/60000); if(m<60)return m+'m ago'; const h=Math.floor(m/60); if(h<24)return h+'h ago'; return Math.floor(h/24)+'d ago'; };
+        const timeAgo = (iso) => { const d=new Date(iso); if(isNaN(d))return''; const m=Math.floor((Date.now()-d.getTime())/60000); if(m<1)return'just now'; if(m<60)return m+'m ago'; const h=Math.floor(m/60); if(h<24)return h+'h ago'; return Math.floor(h/24)+'d ago'; };
         const fmtDate = (iso) => { const d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
+        const ghUrl = (file) => { if(!file) return ''; const m=String(file).match(/^([^:]+)(?::(\d+))?/); return m ? `https://github.com/${REPO}/blob/main/${m[1]}`+(m[2]?`#L${m[2]}`:'') : ''; };
+        const defaultAction = (f) => { const t=((f.file||'')+' '+(f.summary||'')).toLowerCase(); if(/secret|webhook|auth|token|401|credential/.test(t)) return 'Security review — patch before next deploy.'; const sev=(f.severity||'').toLowerCase(); if(sev==='critical') return 'Patch immediately — this blocks a clean score.'; if(sev==='high') return 'Fix soon — run the fix orchestrator.'; return 'Review and resolve when convenient.'; };
+        const defaultFix = (f) => { const file=(f.file||'').toLowerCase(); if(file.endsWith('.css')||file.startsWith('assets/css')) return '/hygiene css'; if(file.startsWith('backend/')) return '/fix-hygiene backend'; if(file.includes('claude.md')) return '/quick fix CLAUDE.md'; return '/fix-hygiene'; };
 
-        // file "path:line" → GitHub blob URL
-        function ghUrl(file) {
-            if (!file) return '';
-            const m = String(file).match(/^([^:]+)(?::(\d+))?/);
-            if (!m) return '';
-            return `https://github.com/${REPO}/blob/main/${m[1]}` + (m[2] ? `#L${m[2]}` : '');
-        }
-        function defaultAction(f) {
-            const sev = (f.severity||'').toLowerCase();
-            const t = ((f.file||'') + ' ' + (f.summary||'')).toLowerCase();
-            if (/secret|webhook|auth|token|401|credential/.test(t)) return 'Security review — patch before next deploy.';
-            if (sev === 'critical') return 'Patch immediately — this blocks a clean score.';
-            if (sev === 'high') return 'Fix soon — run the fix orchestrator.';
-            return 'Review and resolve when convenient.';
-        }
-        function defaultFix(f) {
-            const file = (f.file||'').toLowerCase();
-            if (file.startsWith('assets/css') || file.endsWith('.css')) return '/hygiene css';
-            if (file.startsWith('backend/')) return '/fix-hygiene backend';
-            if (file.startsWith('claude.md') || file.includes('claude.md')) return '/quick fix CLAUDE.md';
-            return '/fix-hygiene';
+        // ── State ──
+        let supabase = null, currentUserId = null, isLive = false;
+        let allAgents = SEED_AGENTS, latestSnapshot = SEED_SNAPSHOT, scoreHistory = [], agentRuns = SEED_RUNS;
+        let findingStateMap = {}, runRequests = [], latestReport = null, runsChannel = null;
+
+        // ── Toast ──
+        function toast(msg, type='info') {
+            const el = document.createElement('div');
+            const icon = type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info';
+            el.className = `toast ${type}`;
+            el.innerHTML = `<i class="fas ${icon}"></i> ${esc(msg)}`;
+            $('toasts').appendChild(el);
+            requestAnimationFrame(() => el.classList.add('show'));
+            setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3800);
         }
 
-        let supabase = null;
-
+        // ── Auth gate ──
         async function gate() {
             try {
                 supabase = await getSupabase();
                 const { data: { session } } = await supabase.auth.getSession();
-                if (!session) {
-                    $('gate-spinner').classList.add('hidden');
-                    $('gate-title').textContent = 'Sign in required';
-                    $('gate-msg').textContent = 'You need to be signed in as staff to view the command center.';
-                    $('gate-login').classList.remove('hidden');
-                    return;
-                }
+                if (!session) { return gateMsg('Sign in required', 'You need to be signed in as staff to view the command center.', true); }
                 const staff = await isStaffUser(supabase);
-                if (!staff) {
-                    $('gate-spinner').classList.add('hidden');
-                    $('gate-title').textContent = 'Access denied';
-                    $('gate-msg').textContent = 'Your account is not authorized for the agents command center.';
-                    return;
-                }
+                if (!staff) { return gateMsg('Access denied', 'Your account is not authorized for the agents command center.'); }
+                currentUserId = session.user.id;
                 $('auth-gate').classList.add('hidden');
                 $('app-shell').classList.remove('hidden');
+                setupReveal();
                 await loadAll();
+                subscribeRuns();
             } catch (err) {
                 console.error('[agents] gate error', err);
-                $('gate-spinner').classList.add('hidden');
-                $('gate-title').textContent = 'Something went wrong';
-                $('gate-msg').textContent = 'Could not verify access. Try refreshing the page.';
+                gateMsg('Something went wrong', 'Could not verify access. Try refreshing the page.');
             }
         }
-
-        async function loadAll() {
-            let agents = SEED_AGENTS, snapshot = SEED_SNAPSHOT, runs = SEED_RUNS, live = false;
-            try {
-                const [regRes, snapRes, runRes] = await Promise.all([
-                    supabase.from('agent_registry').select('*').eq('active', true).order('sort_order'),
-                    supabase.from('platform_snapshots').select('*').order('created_at',{ascending:false}).limit(2),
-                    supabase.from('agent_runs').select('*').order('created_at',{ascending:false}).limit(8)
-                ]);
-                if (!regRes.error && regRes.data && regRes.data.length) { agents = regRes.data; live = true; }
-                if (!snapRes.error && snapRes.data && snapRes.data.length) { snapshot = snapRes.data[0]; snapshot._prev = snapRes.data[1] || null; live = true; }
-                if (!runRes.error && runRes.data && runRes.data.length) { runs = runRes.data; }
-            } catch (err) { console.warn('[agents] live data unavailable, using seed', err); }
-
-            renderHealth(snapshot);
-            renderQuickActions(snapshot);
-            renderFindings(snapshot);
-            renderAgents(agents);
-            renderActivity(runs);
-            $('data-source-note').textContent = live
-                ? 'Live data from Supabase · updated ' + (fmtDate(snapshot.created_at) || 'recently')
-                : 'Preview / seed data — go live by running the agents migration + deploying platform-snapshot.';
+        function gateMsg(title, msg, showLogin=false) {
+            $('gate-spinner').classList.add('hidden');
+            $('gate-title').textContent = title; $('gate-msg').textContent = msg;
+            if (showLogin) $('gate-login').classList.remove('hidden');
         }
 
+        // ── Data load ──
+        async function loadAll() {
+            let agents=SEED_AGENTS, snap=SEED_SNAPSHOT, history=[], runs=SEED_RUNS, reqs=[], fstates=[], report=null;
+            isLive = false;
+            try {
+                const [regRes, snapRes, runRes, reqRes, fsRes, repRes] = await Promise.all([
+                    supabase.from('agent_registry').select('*').eq('active', true).order('sort_order'),
+                    supabase.from('platform_snapshots').select('*').order('created_at',{ascending:false}).limit(20),
+                    supabase.from('agent_runs').select('*').order('created_at',{ascending:false}).limit(8),
+                    supabase.from('agent_run_requests').select('*').order('created_at',{ascending:false}).limit(12),
+                    supabase.from('finding_states').select('*'),
+                    supabase.from('hygiene_reports').select('*').order('created_at',{ascending:false}).limit(1)
+                ]);
+                if (!regRes.error && regRes.data?.length) { agents = regRes.data; isLive = true; }
+                if (!snapRes.error && snapRes.data?.length) {
+                    history = snapRes.data.slice().reverse();
+                    snap = snapRes.data[0]; snap._prev = snapRes.data[1] || null; isLive = true;
+                }
+                if (!runRes.error && runRes.data?.length) runs = runRes.data;
+                if (!reqRes.error && reqRes.data) reqs = reqRes.data;
+                if (!fsRes.error && fsRes.data) fstates = fsRes.data;
+                if (!repRes.error && repRes.data?.length) report = repRes.data[0];
+            } catch (err) { console.warn('[agents] live data unavailable, using seed', err); }
+
+            allAgents = agents; latestSnapshot = snap; scoreHistory = history; agentRuns = runs;
+            runRequests = reqs; latestReport = report;
+            findingStateMap = {}; fstates.forEach(f => { findingStateMap[f.finding_key] = f; });
+
+            renderHealth(snap); renderSparkline(history); renderQuickActions(snap);
+            renderFindings(snap); renderAgents(agents); renderActivity(runs); renderActiveRuns();
+            $('data-source-note').textContent = isLive
+                ? 'Live data from Supabase · updated ' + (fmtDate(snap.created_at) || 'recently')
+                : 'Seed data — sign in as staff against the live project to load real data.';
+        }
+
+        // ── Render: health ──
         function renderHealth(s) {
             const c=+s.critical_open||0, h=+s.high_open||0, m=+s.medium_open||0;
-            const sc=(s.hygiene_score!=null)?+s.hygiene_score:score(c,h,m);
-            $('score-num').textContent = sc;
+            const sc=(s.hygiene_score!=null)?+s.hygiene_score:scoreOf(c,h,m);
+            countUp($('score-num'), sc);
             $('score-grade').textContent = 'Grade ' + (s.grade || gradeFor(sc));
             const circ = 2*Math.PI*82;
             $('score-arc').style.strokeDasharray = circ;
-            $('score-arc').style.strokeDashoffset = circ - (sc/100)*circ;
-            $('stat-crit').textContent=c; $('stat-high').textContent=h; $('stat-med').textContent=m; $('stat-fixed').textContent=+s.fixed_total||0;
-            $('score-meta').textContent = (s.sections_scanned&&s.sections_scanned.length) ? s.sections_scanned.length+' sections last scanned' : 'Awaiting first scan';
+            requestAnimationFrame(() => { $('score-arc').style.strokeDashoffset = circ - (sc/100)*circ; });
+            countUp($('stat-crit'), c); countUp($('stat-high'), h); countUp($('stat-med'), m); countUp($('stat-fixed'), +s.fixed_total||0);
+            $('score-meta').textContent = (s.sections_scanned?.length) ? s.sections_scanned.length+' sections last scanned' : 'Awaiting first scan';
             const prev=s._prev, tEl=$('score-trend');
             if (prev && prev.hygiene_score!=null) {
                 const d=sc-prev.hygiene_score;
                 if (d>0){tEl.className='score-trend trend-up';tEl.innerHTML='<i class="fas fa-arrow-up"></i> +'+d+' since last scan';}
                 else if (d<0){tEl.className='score-trend trend-down';tEl.innerHTML='<i class="fas fa-arrow-down"></i> '+d+' since last scan';}
                 else {tEl.className='score-trend trend-flat';tEl.innerHTML='<i class="fas fa-minus"></i> no change';}
-            } else { tEl.innerHTML=''; }
+            } else tEl.innerHTML='';
             const pos=+s.cycle_position||0, tot=+s.cycle_total||12;
             $('cycle-text').textContent = pos+' / '+tot+' sections';
-            $('cycle-fill').style.width = Math.round((pos/tot)*100)+'%';
+            requestAnimationFrame(() => { $('cycle-fill').style.width = Math.round((pos/tot)*100)+'%'; });
         }
 
+        // ── Render: sparkline (score history) ──
+        function renderSparkline(history) {
+            const el = $('sparkline');
+            const pts = (history||[]).map(s => +s.hygiene_score).filter(n => !isNaN(n));
+            if (pts.length < 2) { el.innerHTML = ''; return; }
+            const W=280, H=40, min=Math.min(...pts,80), max=Math.max(...pts,100), range=(max-min)||1;
+            const coords = pts.map((p,i) => [ (i/(pts.length-1))*W, H - ((p-min)/range)*(H-6) - 3 ]);
+            const line = coords.map((c,i) => (i?'L':'M')+c[0].toFixed(1)+' '+c[1].toFixed(1)).join(' ');
+            const area = line + ` L${W} ${H} L0 ${H} Z`;
+            el.innerHTML = `<defs><linearGradient id="spkfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(179,161,125,0.35)"/><stop offset="100%" stop-color="rgba(179,161,125,0)"/></linearGradient></defs>
+                <path d="${area}" fill="url(#spkfill)"/><path d="${line}" fill="none" stroke="#b3a17d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+
+        // ── Render: quick actions ──
         function renderQuickActions(s) {
-            const c=+s.critical_open||0, h=+s.high_open||0, m=+s.medium_open||0;
-            const findings=s.open_findings||[];
+            const c=+s.critical_open||0, h=+s.high_open||0, m=+s.medium_open||0, findings=s.open_findings||[];
             const items=[];
-            const sec = findings.find(f => /secret|webhook|auth|token|401|credential/.test(((f.file||'')+' '+(f.summary||'')).toLowerCase()));
+            const sec=findings.find(f=>/secret|webhook|auth|token|401|credential/.test(((f.file||'')+' '+(f.summary||'')).toLowerCase()));
             if (sec) items.push({tone:'crit',icon:'fa-shield-halved',text:`Security item open: ${sec.id} — review before next deploy`,cmd:defaultFix(sec)});
             if (c>0) items.push({tone:'crit',icon:'fa-triangle-exclamation',text:`${c} critical issue${c>1?'s':''} blocking a clean score — fix now`,cmd:'/fix-hygiene'});
             if (h>0) items.push({tone:'warn',icon:'fa-screwdriver-wrench',text:`${h} high item${h>1?'s':''} ready to auto-fix`,cmd:'/fix-hygiene'});
-            if (c===0 && h===0 && m>0) items.push({tone:'warn',icon:'fa-list-check',text:`${m} medium item${m>1?'s':''} to triage when you have a moment`,cmd:'/fix-hygiene'});
-            if (c===0 && h===0 && m===0) items.push({tone:'good',icon:'fa-circle-check',text:'All clear — the monthly checklist continues on the next scheduled run',cmd:''});
+            if (c===0&&h===0&&m>0) items.push({tone:'warn',icon:'fa-list-check',text:`${m} medium item${m>1?'s':''} to triage when you have a moment`,cmd:'/fix-hygiene'});
+            if (c===0&&h===0&&m===0) items.push({tone:'good',icon:'fa-circle-check',text:'All clear — the monthly checklist continues on the next scheduled run',cmd:''});
             const pos=+s.cycle_position||0, tot=+s.cycle_total||12;
             if (pos<tot) items.push({tone:'info',icon:'fa-forward',text:`${tot-pos} section${tot-pos>1?'s':''} left in this cycle`,cmd:''});
-
             $('qa-list').innerHTML = items.map(a => `
                 <div class="qa-item">
                     <div class="qa-icon ${a.tone}"><i class="fas ${a.icon}"></i></div>
-                    <div class="qa-body">
-                        <div class="qa-text">${esc(a.text)}</div>
-                        ${a.cmd ? `<div class="qa-cmd">${esc(a.cmd)}</div>` : ''}
-                    </div>
-                    ${a.cmd ? `<button class="copy-btn" data-copy="${esc(a.cmd)}"><i class="fas fa-copy"></i> Copy</button>` : ''}
+                    <div class="qa-body"><div class="qa-text">${esc(a.text)}</div>${a.cmd?`<div class="qa-cmd">${esc(a.cmd)}</div>`:''}</div>
+                    ${a.cmd?`<button class="copy-btn" data-copy="${esc(a.cmd)}"><i class="fas fa-copy"></i> Copy</button>`:''}
                 </div>`).join('');
         }
 
+        // ── Render: findings (with backlog state controls) ──
+        const STATES = [['in_progress','Start'],['resolved','Resolve'],['wont_fix',"Won't fix"],['snoozed','Snooze']];
         function renderFindings(s) {
             const open=s.open_findings||[], fixed=s.recently_fixed||[];
             const openEl=$('open-findings'), fixedEl=$('recent-fixed');
@@ -572,108 +627,264 @@
                 openEl.innerHTML='<div class="empty-state"><i class="fas fa-circle-check"></i>Nothing open. Codebase is clean.</div>';
             } else {
                 openEl.innerHTML = open.map(f => {
-                    const sev=(f.severity||'medium').toLowerCase();
-                    const action=f.action||defaultAction(f);
-                    const fix=f.fix||defaultFix(f);
-                    const url=ghUrl(f.file);
+                    const sev=(f.severity||'medium').toLowerCase(), key=f.id||'';
+                    const st=findingStateMap[key]?.status || 'open';
+                    const action=f.action||defaultAction(f), fix=f.fix||defaultFix(f);
+                    const badge = st!=='open' ? `<span class="state-badge ${st}">${esc(st.replace('_',' '))}</span>` : '';
+                    const controls = STATES.map(([val,lbl]) => `<button class="fc-btn ${st===val?'active':''}" data-finding="${esc(key)}" data-state="${val}">${esc(lbl)}</button>`).join('');
                     return `
-                    <div class="finding">
+                    <div class="finding is-${esc(st)}">
                         <div class="finding-top">
                             <span class="sev-chip ${esc(sev)}">${esc(f.severity||'med')}</span>
-                            <span class="finding-id">${esc(f.id||'')}</span>
-                            ${f.file ? `<a class="finding-file" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(f.file)}"><i class="fas fa-code"></i>${esc(f.file)}</a>` : ''}
+                            <span class="finding-id">${esc(key)}</span>${badge}
+                            ${f.file?`<a class="finding-file" href="${esc(ghUrl(f.file))}" target="_blank" rel="noopener" title="${esc(f.file)}"><i class="fas fa-code"></i>${esc(f.file)}</a>`:''}
                         </div>
                         <div class="finding-sum">${esc(f.summary||'')}</div>
-                        <div class="finding-action">
-                            <div class="fa-do"><b>Do:</b> ${esc(action)}</div>
-                            ${fix ? `<button class="copy-btn" data-copy="${esc(fix)}"><i class="fas fa-copy"></i> ${esc(fix)}</button>` : ''}
-                        </div>
+                        <div class="finding-action"><div class="fa-do"><b>Do:</b> ${esc(action)}</div>${fix?`<button class="copy-btn" data-copy="${esc(fix)}"><i class="fas fa-copy"></i> ${esc(fix)}</button>`:''}</div>
+                        <div class="finding-controls">${controls}</div>
                     </div>`;
                 }).join('');
             }
-            if (!fixed.length) {
-                fixedEl.innerHTML='<div class="empty-state" style="color:var(--gray-text)">No fixes logged yet.</div>';
-            } else {
-                fixedEl.innerHTML = fixed.map(f => `
-                    <div class="fixed-item">
-                        <span class="sev-chip fixed">fixed</span>
-                        <div>
-                            <div class="finding-id">${esc(f.id||'')} ${f.date?`<span style="color:var(--gray-text);font-weight:400;font-size:0.7rem">· ${esc(fmtDate(f.date))}</span>`:''}</div>
-                            <div class="finding-sum" style="margin:0.2rem 0 0">${esc(f.summary||'')}</div>
-                        </div>
-                    </div>`).join('');
-            }
+            fixedEl.innerHTML = !fixed.length
+                ? '<div class="empty-state" style="color:var(--gray-text)">No fixes logged yet.</div>'
+                : fixed.map(f => `<div class="fixed-item"><span class="sev-chip fixed">fixed</span><div><div class="finding-id">${esc(f.id||'')} ${f.date?`<span style="color:var(--gray-text);font-weight:400;font-size:0.7rem">· ${esc(fmtDate(f.date))}</span>`:''}</div><div class="finding-sum" style="margin:0.2rem 0 0">${esc(f.summary||'')}</div></div></div>`).join('');
         }
 
-        let allAgents=[];
+        // ── Render: agents ──
         function renderAgents(agents) {
-            allAgents=agents;
             $('agent-count').textContent='· '+agents.length;
             const cats=['All',...Array.from(new Set(agents.map(a=>a.category)))];
             $('filter-bar').innerHTML=cats.map((c,i)=>`<button class="filter-pill ${i===0?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-            $('filter-bar').querySelectorAll('.filter-pill').forEach(btn=>{
-                btn.addEventListener('click',()=>{
-                    $('filter-bar').querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
-                    btn.classList.add('active'); drawAgents(btn.dataset.cat);
-                });
-            });
+            $('filter-bar').querySelectorAll('.filter-pill').forEach(btn=>btn.addEventListener('click',()=>{
+                $('filter-bar').querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); drawAgents(btn.dataset.cat);
+            }));
             drawAgents('All');
         }
         function drawAgents(cat) {
             const list = cat==='All' ? allAgents : allAgents.filter(a=>a.category===cat);
             $('agents-grid').innerHTML = list.map(a => {
-                const accent=a.accent||'#b3a17d';
-                const tools=(a.tools||[]).map(t=>`<span class="tool-chip">${esc(t)}</span>`).join('');
+                const accent=a.accent||'#b3a17d', tools=(a.tools||[]).map(t=>`<span class="tool-chip">${esc(t)}</span>`).join('');
+                const can = ACTIONABLE[a.slug];
                 return `
-                <div class="glass agent-card">
+                <div class="glass agent-card" data-agent="${esc(a.slug)}">
                     <div class="agent-head">
-                        <div class="agent-avatar" style="background:linear-gradient(135deg, ${esc(accent)}3d, ${esc(accent)}14); border:1px solid ${esc(accent)}66; color:${esc(accent)}; box-shadow:0 0 18px ${esc(accent)}26;">
-                            <i class="fas ${esc(a.icon||'fa-robot')}"></i>
-                        </div>
-                        <div style="flex-grow:1">
-                            <div class="agent-name">${esc(a.name)}</div>
-                            <div class="agent-role">${esc(a.role||'')}</div>
-                        </div>
+                        <div class="agent-avatar" style="background:linear-gradient(135deg, ${esc(accent)}3d, ${esc(accent)}14); border:1px solid ${esc(accent)}66; color:${esc(accent)}; box-shadow:0 0 18px ${esc(accent)}26;"><i class="fas ${esc(a.icon||'fa-robot')}"></i></div>
+                        <div style="flex-grow:1"><div class="agent-name">${esc(a.name)}</div><div class="agent-role">${esc(a.role||'')}</div></div>
                         <span class="agent-cat">${esc(a.category||'')}</span>
                     </div>
                     <div class="agent-desc">${esc(a.description||'')}</div>
                     <div class="agent-tools">${tools}</div>
+                    <div class="agent-cardfoot">${can?`<i class="fas fa-bolt"></i> ${esc(can.label)}`:'<i class="fas fa-circle-info"></i> View details'}</div>
                 </div>`;
             }).join('');
+            // stagger reveal
+            const cards=[...$('agents-grid').children];
+            cards.forEach((c,i)=>{ c.classList.add('reveal'); setTimeout(()=>c.classList.add('in'), prefersReduced?0:60*i); });
         }
 
+        // ── Render: activity ──
         function renderActivity(runs) {
-            if (!runs.length) { $('activity-list').innerHTML='<div class="empty-state" style="color:var(--gray-text)">No runs logged yet.</div>'; return; }
-            $('activity-list').innerHTML = runs.map(r => {
-                const dot = r.status==='failed'?'dot-failed':r.status==='flagged'?'dot-flagged':'dot-success';
-                const verb = r.run_type==='fix'?'fixed':r.run_type==='build'?'built':r.run_type==='review'?'reviewed':'scanned';
-                return `
-                <div class="activity-item">
-                    <div class="activity-dot ${dot}"></div>
-                    <div class="activity-body">
-                        <div class="activity-title">${esc(r.agent_slug||'agent')} · ${esc(verb)}</div>
-                        <div class="activity-meta">${esc(r.summary||'')}</div>
-                    </div>
-                    <div class="activity-time">${esc(timeAgo(r.created_at))}</div>
-                </div>`;
+            $('activity-list').innerHTML = !runs.length
+                ? '<div class="empty-state" style="color:var(--gray-text)">No runs logged yet.</div>'
+                : runs.map(r => {
+                    const dot=r.status==='failed'?'dot-failed':r.status==='flagged'?'dot-flagged':'dot-success';
+                    const verb=r.run_type==='fix'?'fixed':r.run_type==='build'?'built':r.run_type==='review'?'reviewed':'scanned';
+                    return `<div class="activity-item"><div class="activity-dot ${dot}"></div><div class="activity-body"><div class="activity-title">${esc(r.agent_slug||'agent')} · ${esc(verb)}</div><div class="activity-meta">${esc(r.summary||'')}</div></div><div class="activity-time">${esc(timeAgo(r.created_at))}</div></div>`;
+                }).join('');
+        }
+
+        // ── Render: active runs ──
+        function renderActiveRuns() {
+            const active = runRequests.filter(r => r.status==='queued' || r.status==='running');
+            const recent = runRequests.filter(r => r.status!=='queued' && r.status!=='running').slice(0,3);
+            const show = [...active, ...recent];
+            if (!show.length) { $('active-runs-section').classList.add('hidden'); return; }
+            $('active-runs-section').classList.remove('hidden');
+            $('runs-count').textContent = active.length ? `· ${active.length} active` : '';
+            $('runs-list').innerHTML = show.map(r => {
+                const chip = r.status==='running'
+                    ? `<span class="status-chip running"><span class="mini-spin"></span> running</span>`
+                    : `<span class="status-chip ${esc(r.status)}">${esc(r.status)}</span>`;
+                const detail = r.result_summary || r.error || `${r.action}${r.target?' · '+r.target:''}`;
+                const link = r.pr_url ? ` · <a href="${esc(r.pr_url)}" target="_blank" rel="noopener" style="color:var(--primary-gold)">PR</a>` : '';
+                return `<div class="run-row"><div class="run-icon"><i class="fas fa-${r.action==='fix'?'screwdriver-wrench':r.action==='review'?'clipboard-check':r.action==='build'?'sitemap':'broom'}"></i></div>
+                    <div class="run-body"><div class="run-title">${esc(r.agent_slug)} · ${esc(r.action)}</div><div class="run-meta">${esc(detail)}${link} · ${esc(timeAgo(r.created_at))}</div></div>${chip}</div>`;
             }).join('');
         }
 
-        // Copy-to-clipboard (event delegation)
-        document.addEventListener('click', async (e) => {
-            const btn = e.target.closest('.copy-btn');
-            if (!btn) return;
-            const text = btn.getAttribute('data-copy') || '';
-            try {
-                await navigator.clipboard.writeText(text);
-                const orig = btn.innerHTML;
-                btn.classList.add('copied');
-                btn.innerHTML = '<i class="fas fa-check"></i> Copied';
-                setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1400);
-            } catch (err) { console.warn('clipboard failed', err); }
-        });
+        // ── Agent drawer ──
+        function openAgent(slug) {
+            const a = allAgents.find(x => x.slug===slug); if (!a) return;
+            const accent=a.accent||'#b3a17d', can=ACTIONABLE[slug];
+            const myRuns = agentRuns.filter(r => r.agent_slug===slug).slice(0,5);
+            let actionHtml='';
+            if (can) {
+                if (can.needsSection) {
+                    actionHtml = `<div class="d-action-row"><select class="d-select" id="d-target">${SECTIONS.map(s=>`<option value="${s}">${s}</option>`).join('')}${can.action==='fix'?'<option value="all">all sections</option>':''}</select><button class="run-btn" data-run="${esc(slug)}" data-action="${can.action}"><i class="fas fa-play"></i> Run</button></div>`;
+                } else if (can.needsDesc) {
+                    actionHtml = `<div class="d-action-row"><input class="d-input" id="d-desc" placeholder="What should it build?"/><button class="run-btn" data-run="${esc(slug)}" data-action="${can.action}"><i class="fas fa-play"></i> Run</button></div>`;
+                } else {
+                    actionHtml = `<button class="run-btn" data-run="${esc(slug)}" data-action="${can.action}"><i class="fas fa-play"></i> ${esc(can.label)}</button>`;
+                }
+            } else {
+                actionHtml = `<div class="d-info">This agent is invoked automatically as part of the pipeline. It doesn't take direct run requests.</div>`;
+            }
+            $('agent-drawer').innerHTML = `
+                <button class="drawer-close" id="drawer-close"><i class="fas fa-xmark"></i></button>
+                <div class="drawer-head">
+                    <div class="drawer-avatar" style="background:linear-gradient(135deg, ${esc(accent)}3d, ${esc(accent)}14); border:1px solid ${esc(accent)}66; color:${esc(accent)};"><i class="fas ${esc(a.icon||'fa-robot')}"></i></div>
+                    <div><h2>${esc(a.name)}</h2><div class="d-role">${esc(a.role||'')} · ${esc(a.category||'')}</div></div>
+                </div>
+                <div class="d-desc">${esc(a.description||'')}</div>
+                <h4>Tools</h4><div class="agent-tools">${(a.tools||[]).map(t=>`<span class="tool-chip">${esc(t)}</span>`).join('')||'<span class="d-role">—</span>'}</div>
+                <h4>Run a job</h4><div class="d-actions">${actionHtml}</div>
+                <h4>Recent runs</h4>${myRuns.length?myRuns.map(r=>`<div class="d-run"><b>${esc(r.run_type||'run')}</b> · ${esc(r.summary||'')} <span style="color:var(--gray-text)">· ${esc(timeAgo(r.created_at))}</span></div>`).join(''):'<div class="d-info">No runs recorded for this agent yet.</div>'}
+            `;
+            $('overlay').classList.add('open');
+            $('agent-drawer').classList.add('open');
+            $('agent-drawer').setAttribute('aria-hidden','false');
+            $('drawer-close').addEventListener('click', closeDrawer);
+        }
+        function closeDrawer() {
+            $('overlay').classList.remove('open');
+            $('agent-drawer').classList.remove('open');
+            $('agent-drawer').setAttribute('aria-hidden','true');
+        }
 
-        $('refresh-btn').addEventListener('click', () => { if (supabase) loadAll(); });
+        // ── Actions: enqueue a run request ──
+        async function requestRun(slug, action, target, params) {
+            if (!isLive || !currentUserId) { toast('Run requests need the live project (sign in as staff).', 'error'); return; }
+            try {
+                const row = { requested_by: currentUserId, agent_slug: slug, action, target: target||'', params: params||{} };
+                const { data, error } = await supabase.from('agent_run_requests').insert(row).select('*').single();
+                if (error) throw error;
+                toast(`Queued ${slug} · ${action}${target?' · '+target:''}`, 'success');
+                runRequests.unshift(data); renderActiveRuns();
+                closeDrawer();
+            } catch (err) {
+                console.error('[agents] requestRun failed', err);
+                toast('Could not queue the run: ' + (err.message||'error'), 'error');
+            }
+        }
+
+        // ── Actions: finding state ──
+        async function changeFindingState(key, status) {
+            const current = findingStateMap[key]?.status;
+            const next = current===status ? 'open' : status;   // toggle off
+            if (!isLive || !currentUserId) { toast('Backlog changes need the live project.', 'error'); return; }
+            // optimistic
+            findingStateMap[key] = { ...(findingStateMap[key]||{}), finding_key:key, status:next, updated_by:currentUserId };
+            renderFindings(latestSnapshot);
+            try {
+                const { error } = await supabase.from('finding_states')
+                    .upsert({ finding_key:key, status:next, updated_by:currentUserId }, { onConflict:'finding_key' });
+                if (error) throw error;
+                toast(`${key} → ${next.replace('_',' ')}`, 'success');
+            } catch (err) {
+                console.error('[agents] finding state failed', err);
+                toast('Could not update finding: ' + (err.message||'error'), 'error');
+                loadAll();
+            }
+        }
+
+        // ── Realtime ──
+        function subscribeRuns() {
+            if (!isLive) return;
+            try {
+                runsChannel = supabase.channel('agent_run_requests_rt')
+                    .on('postgres_changes', { event:'*', schema:'public', table:'agent_run_requests' }, (payload) => {
+                        const row = payload.new || payload.old; if (!row) return;
+                        const i = runRequests.findIndex(r => r.id===row.id);
+                        if (payload.eventType==='DELETE') { if (i>=0) runRequests.splice(i,1); }
+                        else if (i>=0) runRequests[i] = row; else runRequests.unshift(row);
+                        renderActiveRuns();
+                        if (payload.eventType==='UPDATE' && (row.status==='done' || row.status==='failed')) {
+                            toast(`${row.agent_slug} ${row.action} ${row.status}${row.result_summary?': '+row.result_summary:''}`, row.status==='done'?'success':'error');
+                            refreshSnapshot();
+                        }
+                    }).subscribe();
+            } catch (err) { console.warn('[agents] realtime subscribe failed', err); }
+        }
+        async function refreshSnapshot() {
+            try {
+                const { data } = await supabase.from('platform_snapshots').select('*').order('created_at',{ascending:false}).limit(20);
+                if (data?.length) {
+                    scoreHistory = data.slice().reverse();
+                    latestSnapshot = data[0]; latestSnapshot._prev = data[1]||null;
+                    renderHealth(latestSnapshot); renderSparkline(scoreHistory); renderQuickActions(latestSnapshot); renderFindings(latestSnapshot);
+                }
+            } catch (e) {}
+        }
+
+        // ── Report modal ──
+        function openReport() {
+            const body=$('report-body');
+            if (latestReport && latestReport.body_markdown) {
+                $('report-title').textContent = `Report · ${latestReport.section||'platform'} · ${fmtDate(latestReport.created_at)}`;
+                body.innerHTML = `<pre>${esc(latestReport.body_markdown)}</pre>`;
+            } else {
+                const s=latestSnapshot;
+                $('report-title').textContent = `Latest scan · ${fmtDate(s.created_at)||'baseline'}`;
+                const lines=(s.open_findings||[]).map(f=>`[${(f.severity||'').toUpperCase()}] ${f.id} — ${f.file||''}\n  ${f.summary||''}\n  Do: ${f.action||defaultAction(f)}`).join('\n\n');
+                body.innerHTML = `<pre>Hygiene score: ${s.hygiene_score!=null?s.hygiene_score:scoreOf(+s.critical_open||0,+s.high_open||0,+s.medium_open||0)} (${s.grade||''})
+Open: ${+s.critical_open||0} critical · ${+s.high_open||0} high · ${+s.medium_open||0} medium
+Sections scanned: ${(s.sections_scanned||[]).join(', ')||'—'}
+
+${lines||'No open findings. Codebase is clean.'}
+
+(Full report bodies appear here once the pipeline posts them to hygiene_reports.)</pre>`;
+            }
+            $('report-modal').classList.add('open');
+        }
+        function closeReport() { $('report-modal').classList.remove('open'); }
+
+        // ── Animations ──
+        function countUp(el, to) {
+            if (!el) return;
+            if (prefersReduced) { el.textContent = to; return; }
+            const from = parseInt(el.textContent) || 0;
+            if (from === to) { el.textContent = to; return; }
+            const dur = 700, t0 = performance.now();
+            const tick = (t) => {
+                const p = Math.min(1, (t-t0)/dur), eased = 1-Math.pow(1-p,3);
+                el.textContent = Math.round(from + (to-from)*eased);
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        }
+        function setupReveal() {
+            if (prefersReduced) { document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in')); return; }
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+            }, { threshold: 0.08 });
+            document.querySelectorAll('.reveal').forEach(e => io.observe(e));
+        }
+
+        // ── Global event delegation ──
+        document.addEventListener('click', async (e) => {
+            const copyBtn = e.target.closest('.copy-btn');
+            if (copyBtn) {
+                try { await navigator.clipboard.writeText(copyBtn.getAttribute('data-copy')||''); const o=copyBtn.innerHTML; copyBtn.classList.add('copied'); copyBtn.innerHTML='<i class="fas fa-check"></i> Copied'; setTimeout(()=>{copyBtn.classList.remove('copied');copyBtn.innerHTML=o;},1400); } catch(_){}
+                return;
+            }
+            const fcBtn = e.target.closest('.fc-btn');
+            if (fcBtn) { changeFindingState(fcBtn.getAttribute('data-finding'), fcBtn.getAttribute('data-state')); return; }
+            const runBtn = e.target.closest('[data-run]');
+            if (runBtn) {
+                const slug=runBtn.getAttribute('data-run'), action=runBtn.getAttribute('data-action');
+                let target='', params={};
+                const sel=$('d-target'); if (sel) target=sel.value;
+                const desc=$('d-desc'); if (desc) { if(!desc.value.trim()){toast('Add a short description first.','error');return;} params.description=desc.value.trim(); }
+                requestRun(slug, action, target, params); return;
+            }
+            const card = e.target.closest('.agent-card');
+            if (card) { openAgent(card.getAttribute('data-agent')); return; }
+            if (e.target.closest('#report-btn')) { openReport(); return; }
+            if (e.target.id==='overlay') { closeDrawer(); }
+            if (e.target.closest('#report-close') || e.target.id==='report-modal') { closeReport(); }
+        });
+        document.addEventListener('keydown', (e) => { if (e.key==='Escape') { closeDrawer(); closeReport(); } });
+        $('refresh-btn').addEventListener('click', () => { if (supabase && isLive) loadAll(); else toast('Refreshed (seed data).', 'info'); });
 
         gate();
     </script>
