@@ -3680,7 +3680,7 @@ button {
 }
 
 .lead-views-trigger-label {
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -3702,7 +3702,7 @@ button {
     border: 1px solid rgba(201, 176, 55, 0.22);
     background: #0b0f18;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    overflow: hidden;
+    overflow: clip;
 }
 
 .lead-views-menu-head {
@@ -3809,7 +3809,7 @@ button {
 .lead-views-item-name {
     font-size: 0.8rem;
     font-weight: 600;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
