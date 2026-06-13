@@ -49,7 +49,7 @@ function toEpoch(value) {
 }
 
 /** 'Call' (any casing) → Bullish, everything else → Bearish. */
-export function deriveDirection(contractType) {
+function deriveDirection(contractType) {
   return /call/i.test(String(contractType || '')) ? 'Bullish' : 'Bearish';
 }
 
@@ -58,13 +58,53 @@ export function deriveDirection(contractType) {
  * TP3/Final Target reason → TP3; else tp2_hit → TP2; else tp1_hit → TP1;
  * else Initial Stop / Continuation reason → Hard Loss; else → Forced Close.
  */
-export function deriveBucket(trade) {
+function deriveBucket(trade) {
   const reason = String(trade.exit_reason || '');
   if (reason.includes('TP3') || reason.includes('Final Target')) return 'TP3';
   if (trade.tp2_hit) return 'TP2';
   if (trade.tp1_hit) return 'TP1';
   if (reason.includes('Initial Stop') || reason.includes('Continuation')) return 'Hard Loss';
   return 'Forced Close';
+}
+
+/**
+ * Map raw bcs_signals rows into the replay data-contract shape and apply the
+ * quality filter. Keeps every formula and column-name quirk out of the UI:
+ * the page hands its already-fetched closed rows straight to this function.
+ *
+ *   stock        -> ticker
+ *   timestamp    -> entry_at
+ *   closed_at    -> closed_at (coalesce tp2_at, tp1_at, timestamp)
+ *   tp1_at != null -> tp1_hit ; tp2_at != null -> tp2_hit
+ *
+ * Rows without a usable premium (null or <= 0) or without a usable entry/close
+ * time are skipped — this is the same exclusion the workbook applied to the one
+ * signal with inconsistent premium data.
+ *
+ * @param {Array} rows  raw bcs_signals rows (already status='Closed').
+ * @returns {Array} trades in the runReplay data-contract shape.
+ */
+export function normalizeSignals(rows) {
+  if (!Array.isArray(rows)) return [];
+  const trades = [];
+  for (const r of rows) {
+    const premium = r.premium == null ? null : Number(r.premium);
+    if (premium == null || !(premium > 0)) continue;
+    const entryAt = r.timestamp || null;
+    const closedAt = r.closed_at || r.tp2_at || r.tp1_at || r.timestamp || null;
+    if (!entryAt || !closedAt) continue;
+    trades.push({
+      entry_at: entryAt,
+      closed_at: closedAt,
+      ticker: r.stock,
+      contract_type: r.contract_type || 'Call',
+      premium,
+      exit_reason: r.exit_reason || '',
+      tp1_hit: r.tp1_at != null,
+      tp2_hit: r.tp2_at != null,
+    });
+  }
+  return trades;
 }
 
 /**

@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { runReplay, DEFAULT_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
+import { runReplay, normalizeSignals, DEFAULT_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const trades = JSON.parse(readFileSync(join(here, 'replay-fixture-206.json'), 'utf8'));
@@ -115,6 +115,36 @@ const firstSpy = r1800.rows.find((row) => row.ticker === 'SPY');
 eq('first SPY blocked', firstSpy.accepted, false);
 eq('first SPY block reason', firstSpy.blockReason, 'Cannot Afford 1 Contract');
 near('first SPY contract cost = $400', firstSpy.contractCost, 400);
+
+// ---------------------------------------------------------------------------
+// normalizeSignals pipeline — the exact path track-record.html uses: raw
+// bcs_signals rows -> normalizeSignals -> runReplay must reproduce the workbook.
+// ---------------------------------------------------------------------------
+console.log('\nnormalizeSignals -> runReplay pipeline (live-data path)');
+const rawRows = trades.map((t) => ({
+  stock: t.ticker,
+  contract_type: t.contract_type,
+  status: 'Closed',
+  premium: t.premium,
+  exit_reason: t.exit_reason,
+  timestamp: t.entry_at,
+  closed_at: t.closed_at,
+  tp1_at: t.tp1_hit ? t.entry_at : null,
+  tp2_at: t.tp2_hit ? t.entry_at : null,
+}));
+// Two unusable-premium rows the quality filter must drop (workbook excluded one).
+rawRows.push({ stock: 'AAPL', contract_type: 'Call', status: 'Closed', premium: null, exit_reason: 'Initial Stop Hit', timestamp: '2026-04-01 14:00', closed_at: '2026-04-01 15:00', tp1_at: null, tp2_at: null });
+rawRows.push({ stock: 'AAPL', contract_type: 'Put', status: 'Closed', premium: 0, exit_reason: 'Initial Stop Hit', timestamp: '2026-04-01 14:00', closed_at: '2026-04-01 15:00', tp1_at: null, tp2_at: null });
+
+const normalized = normalizeSignals(rawRows);
+eq('normalizeSignals drops unusable-premium rows', normalized.length, 206);
+const rNorm = runReplay(normalized, DEFAULT_ASSUMPTIONS);
+eq('pipeline accepted trades', rNorm.summary.accepted, 197);
+eq('pipeline blocked trades', rNorm.summary.blocked, 9);
+near('pipeline ending equity', rNorm.summary.endingEquity, 30520.7, 1e-3);
+near('pipeline max drawdown', rNorm.summary.maxDrawdown, -0.178765958526866, 1e-9);
+near('pipeline stress ending equity', rNorm.summary.stressEndingEquity, 20100.125, 1e-3);
+near('pipeline one-contract total P&L', rNorm.oneContract.totalPnl, 12264.775, 1e-3);
 
 // ---------------------------------------------------------------------------
 console.log(`\n${passed} passed, ${failed} failed\n`);
