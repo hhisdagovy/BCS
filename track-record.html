@@ -969,6 +969,55 @@
         }
         .tr-sim-caption i { color: rgba(201,176,55,0.5); margin-right: 0.35rem; }
 
+        /* One Contract on Every Alert */
+        .tr-sim-onecontract {
+            background: linear-gradient(150deg, rgba(201,176,55,0.09), rgba(10,14,22,0.92) 65%);
+            border: 1px solid rgba(201,176,55,0.3);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+        }
+        .tr-oc-head { margin-bottom: 1.1rem; }
+        .tr-oc-title {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            color: var(--light-text);
+        }
+        .tr-oc-desc {
+            display: block;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.55);
+            line-height: 1.55;
+            margin-top: 0.35rem;
+        }
+        .tr-oc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .tr-oc-stat + .tr-oc-stat { border-left: 1px solid rgba(201,176,55,0.14); padding-left: 1rem; }
+        .tr-oc-stat-value {
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--light-text);
+            line-height: 1;
+        }
+        .tr-oc-stat.primary .tr-oc-stat-value { color: var(--primary-gold); }
+        .tr-oc-stat-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.42);
+            margin-top: 0.45rem;
+            line-height: 1.3;
+        }
+        .tr-oc-foot { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin: 1rem 0 0; }
+        .tr-oc-foot span { color: var(--primary-gold); font-weight: 700; }
+        @media (max-width: 520px) {
+            .tr-oc-stats { grid-template-columns: 1fr; gap: 0.75rem; }
+            .tr-oc-stat + .tr-oc-stat { border-left: none; padding-left: 0; border-top: 1px solid rgba(201,176,55,0.12); padding-top: 0.75rem; }
+        }
+
         @media (max-width: 880px) {
             .tr-sim-grid { grid-template-columns: 1fr; }
         }
@@ -1224,6 +1273,27 @@
                 <div class="tr-sim-explainer" id="simExplainer"></div>
                 <div class="tr-sim-chart-wrap">
                     <canvas id="simChart"></canvas>
+                </div>
+                <div class="tr-sim-onecontract" id="simOneContract">
+                    <div class="tr-oc-head">
+                        <span class="tr-oc-title">One Contract on Every Alert</span>
+                        <span class="tr-oc-desc">The simplest possible sizing: exactly one contract per alert, no compounding, no caps. The same dollars are aggressive on a small account and conservative on a large one.</span>
+                    </div>
+                    <div class="tr-oc-stats">
+                        <div class="tr-oc-stat primary">
+                            <div class="tr-oc-stat-value" id="ocTotal">+$12,265</div>
+                            <div class="tr-oc-stat-label">Modeled total P&amp;L</div>
+                        </div>
+                        <div class="tr-oc-stat">
+                            <div class="tr-oc-stat-value" id="oc10k">+122.6%</div>
+                            <div class="tr-oc-stat-label">return on a $10k account</div>
+                        </div>
+                        <div class="tr-oc-stat">
+                            <div class="tr-oc-stat-value" id="oc100k">+12.3%</div>
+                            <div class="tr-oc-stat-label">return on a $100k account</div>
+                        </div>
+                    </div>
+                    <p class="tr-oc-foot">Avg contract cost <span id="ocAvg">$589</span>, largest <span id="ocMax">$2,735</span>, across <span id="ocCount">206</span> modeled alerts.</p>
                 </div>
                 <p class="tr-sim-caption">
                     <i class="fas fa-circle-info"></i>
@@ -1549,6 +1619,7 @@
         }
         const simPctInput = id => simNum(id, 0) / 100;
         const simMoney0   = v => '$' + Math.round(v).toLocaleString();
+        const simMoneySigned = v => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
         const simPct1     = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
 
         function readAssumptions() {
@@ -1603,6 +1674,15 @@
                 +   '<div class="tr-sim-card-value">' + (summary.averageAcceptedRisk * 100).toFixed(1) + '%</div>'
                 +   '<div class="tr-sim-card-sub">of equity per accepted trade</div>'
                 + '</div>';
+        }
+
+        function renderOneContract(oc) {
+            simEl('ocTotal').textContent  = simMoneySigned(oc.totalPnl);
+            simEl('oc10k').textContent    = simPct1(oc.accounts[0].returnPct);
+            simEl('oc100k').textContent   = simPct1(oc.accounts[1].returnPct);
+            simEl('ocAvg').textContent    = '$' + Math.round(oc.averageContractCost).toLocaleString();
+            simEl('ocMax').textContent    = '$' + Math.round(oc.largestContractCost).toLocaleString();
+            simEl('ocCount').textContent  = oc.totalTrades;
         }
 
         function renderSimExplainer(summary, account) {
@@ -1727,6 +1807,7 @@
             renderSimCards(result.summary, stressMode);
             renderSimExplainer(result.summary, assumptions.startingAccount);
             renderSimChart(result.equitySeries, result.stressSeries, stressMode);
+            renderOneContract(result.oneContract);
         }
 
         let _simDebounce = null;
