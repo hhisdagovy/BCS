@@ -1,0 +1,284 @@
+// Blue Chip Signals — shared risk-replay engine.
+//
+// Pure functions only: no DOM, no fetch, no globals. Runs unchanged in the
+// browser (ES module) and in Node (`node scripts/test-replay.mjs`).
+//
+// This ports the chronological, contract-aware replay from the workbook
+// "BCS Track Record Master v3 - Risk Simulator.xlsx". The reference numbers
+// asserted in scripts/test-replay.mjs are the source of truth: change the
+// math here only if those numbers still reproduce exactly.
+//
+// IMPORTANT — two return models live on this site, do not merge them:
+//   1. track-record.html headline stats: a historical delta-estimate of
+//      contract P&L from underlying price moves (bcs_signals_marketing_stats).
+//   2. THIS engine: a modeled-outcome replay that buckets each trade and
+//      applies a stated return range. It is "modeled outcome", never a
+//      measured fill. Keep the two separate.
+
+export const DEFAULT_ASSUMPTIONS = Object.freeze({
+  startingAccount: 10000,
+  baseRisk: 0.10,
+  maxTotalExposure: 0.50,
+  maxDirectionalExposure: 0.40,
+  tp1: [0.18, 0.32],
+  tp2: [0.35, 0.60],
+  tp3: [0.45, 0.85],
+  hardLoss: [-0.40, -0.20],
+  forcedClose: [-0.10, 0.15],
+  stressHardLoss: [-0.50, -0.25],
+  oneContractAccounts: [10000, 100000],
+});
+
+const BUCKET_RANGE_KEY = {
+  TP1: 'tp1',
+  TP2: 'tp2',
+  TP3: 'tp3',
+  'Hard Loss': 'hardLoss',
+  'Forced Close': 'forcedClose',
+};
+
+const midpoint = ([low, high]) => (low + high) / 2;
+
+// Accepts Date, epoch ms, ISO strings, or "YYYY-MM-DD HH:MM:SS" (Supabase and
+// the workbook both appear). Only relative ordering matters to the replay.
+function toEpoch(value) {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'number') return value;
+  const parsed = Date.parse(String(value).trim().replace(' ', 'T'));
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+/** 'Call' (any casing) → Bullish, everything else → Bearish. */
+export function deriveDirection(contractType) {
+  return /call/i.test(String(contractType || '')) ? 'Bullish' : 'Bearish';
+}
+
+/**
+ * Outcome bucket by strict priority (matches the workbook):
+ * TP3/Final Target reason → TP3; else tp2_hit → TP2; else tp1_hit → TP1;
+ * else Initial Stop / Continuation reason → Hard Loss; else → Forced Close.
+ */
+export function deriveBucket(trade) {
+  const reason = String(trade.exit_reason || '');
+  if (reason.includes('TP3') || reason.includes('Final Target')) return 'TP3';
+  if (trade.tp2_hit) return 'TP2';
+  if (trade.tp1_hit) return 'TP1';
+  if (reason.includes('Initial Stop') || reason.includes('Continuation')) return 'Hard Loss';
+  return 'Forced Close';
+}
+
+/**
+ * Chronological, contract-aware portfolio replay.
+ *
+ * @param {Array} trades  rows in the data-contract shape: entry_at, closed_at,
+ *   ticker, contract_type ('Call'/'Put'), premium, exit_reason, tp1_hit, tp2_hit.
+ * @param {object} assumptions  see DEFAULT_ASSUMPTIONS.
+ * @returns {{rows, summary, equitySeries, stressSeries, oneContract}}
+ */
+export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
+  const a = { ...DEFAULT_ASSUMPTIONS, ...assumptions };
+
+  // Replay consumes rows sorted by entry_at ascending (stable tiebreak on close).
+  const ordered = [...trades].sort((x, y) => {
+    const byEntry = toEpoch(x.entry_at) - toEpoch(y.entry_at);
+    return byEntry !== 0 ? byEntry : toEpoch(x.closed_at) - toEpoch(y.closed_at);
+  });
+
+  const positions = []; // accepted: {entry, close, deployed, direction, pnl, stressPnl}
+  const rows = [];
+  const buckets = { TP3: 0, TP2: 0, TP1: 0, 'Hard Loss': 0, 'Forced Close': 0 };
+  const blockReasons = {};
+  let accepted = 0;
+  let blocked = 0;
+  let full = 0;
+  let partial = 0;
+  let riskTakenSum = 0;
+
+  for (const trade of ordered) {
+    const entry = toEpoch(trade.entry_at);
+    const close = toEpoch(trade.closed_at);
+    const direction = deriveDirection(trade.contract_type);
+    const bucket = deriveBucket(trade);
+    buckets[bucket] += 1;
+
+    const modeledReturn = midpoint(a[BUCKET_RANGE_KEY[bucket]]);
+    const stressReturn = bucket === 'Hard Loss' ? midpoint(a.stressHardLoss) : modeledReturn;
+    const contractCost = Number(trade.premium) * 100;
+
+    // Realized basis: closed positions count at P&L, open positions sit at cost.
+    let realizedPnl = 0;
+    let openDeployed = 0;
+    let sameDirDeployed = 0;
+    for (const p of positions) {
+      if (p.close <= entry) realizedPnl += p.pnl;
+      if (p.entry < entry && p.close > entry) {
+        openDeployed += p.deployed;
+        if (p.direction === direction) sameDirDeployed += p.deployed;
+      }
+    }
+    const equityBefore = a.startingAccount + realizedPnl;
+
+    const totalHeadroom = a.maxTotalExposure * equityBefore - openDeployed;
+    const dirHeadroom = a.maxDirectionalExposure * equityBefore - sameDirDeployed;
+    const freeCash = equityBefore - openDeployed;
+    const budget = Math.min(a.baseRisk * equityBefore, totalHeadroom, dirHeadroom, freeCash);
+    const contracts = contractCost > 0 ? Math.max(0, Math.floor(budget / contractCost)) : 0;
+
+    const row = {
+      entry_at: trade.entry_at,
+      closed_at: trade.closed_at,
+      ticker: trade.ticker,
+      contract_type: trade.contract_type,
+      direction,
+      bucket,
+      modeledReturn,
+      stressReturn,
+      contractCost,
+      equityBefore,
+      openDeployed,
+      sameDirDeployed,
+      budget,
+      contracts,
+      deployed: 0,
+      pnl: 0,
+      stressPnl: 0,
+      riskTaken: 0,
+      accepted: false,
+      decision: 'Blocked',
+      blockReason: null,
+    };
+
+    if (contracts === 0) {
+      blocked += 1;
+      let reason;
+      if (totalHeadroom < contractCost) reason = 'Total Exposure Cap Hit';
+      else if (dirHeadroom < contractCost) reason = `${direction} Exposure Cap Hit`;
+      else if (freeCash < contractCost) reason = 'Cash Tied Up In Open Trades';
+      else reason = 'Cannot Afford 1 Contract';
+      row.blockReason = reason;
+      blockReasons[reason] = (blockReasons[reason] || 0) + 1;
+      rows.push(row);
+      continue;
+    }
+
+    const deployed = contracts * contractCost;
+    const pnl = deployed * modeledReturn;
+    const stressPnl = deployed * stressReturn;
+    const decision = (a.baseRisk * equityBefore - deployed) < contractCost ? 'Full' : 'Partial';
+
+    accepted += 1;
+    if (decision === 'Full') full += 1; else partial += 1;
+    riskTakenSum += deployed / equityBefore;
+
+    Object.assign(row, {
+      deployed,
+      pnl,
+      stressPnl,
+      riskTaken: deployed / equityBefore,
+      accepted: true,
+      decision,
+    });
+    positions.push({ entry, close, deployed, direction, pnl, stressPnl });
+    rows.push(row);
+  }
+
+  // Simplified equity curves: cumulative P&L in entry order over accepted
+  // trades, seeded at the starting account. Labeled "simplified" wherever
+  // charted because it ignores intra-trade marking. The stress curve reuses the
+  // realistic run's contract counts and deployed dollars, with stress returns.
+  const equitySeries = [{ index: 0, entry_at: null, equity: a.startingAccount, peak: a.startingAccount, drawdown: 0 }];
+  const stressSeries = [{ index: 0, entry_at: null, equity: a.startingAccount, peak: a.startingAccount, drawdown: 0 }];
+
+  let equity = a.startingAccount;
+  let peak = a.startingAccount;
+  let lowest = a.startingAccount;
+  let maxDrawdown = 0;
+  let stressEquity = a.startingAccount;
+  let stressPeak = a.startingAccount;
+  let stressLowest = a.startingAccount;
+  let stressMaxDrawdown = 0;
+
+  let pointIndex = 0;
+  for (const row of rows) {
+    if (!row.accepted) continue;
+    pointIndex += 1;
+
+    equity += row.pnl;
+    peak = Math.max(peak, equity);
+    lowest = Math.min(lowest, equity);
+    maxDrawdown = Math.min(maxDrawdown, equity / peak - 1);
+    equitySeries.push({ index: pointIndex, entry_at: row.entry_at, equity, peak, drawdown: equity / peak - 1 });
+
+    stressEquity += row.stressPnl;
+    stressPeak = Math.max(stressPeak, stressEquity);
+    stressLowest = Math.min(stressLowest, stressEquity);
+    stressMaxDrawdown = Math.min(stressMaxDrawdown, stressEquity / stressPeak - 1);
+    stressSeries.push({ index: pointIndex, entry_at: row.entry_at, equity: stressEquity, peak: stressPeak, drawdown: stressEquity / stressPeak - 1 });
+  }
+
+  let blockedExposureCaps = 0;
+  let blockedAffordCash = 0;
+  for (const [reason, count] of Object.entries(blockReasons)) {
+    if (reason.includes('Exposure Cap')) blockedExposureCaps += count;
+    else blockedAffordCash += count;
+  }
+
+  const oneContract = runOneContract(ordered, a);
+
+  const summary = {
+    startingEquity: a.startingAccount,
+    endingEquity: equity,
+    totalReturn: equity / a.startingAccount - 1,
+    accepted,
+    blocked,
+    full,
+    partial,
+    blockReasons,
+    blockedExposureCaps,
+    blockedAffordCash,
+    buckets,
+    peakEquity: peak,
+    lowestEquity: lowest,
+    maxDrawdown,
+    averageAcceptedRisk: accepted ? riskTakenSum / accepted : 0,
+    stressEndingEquity: stressEquity,
+    stressTotalReturn: stressEquity / a.startingAccount - 1,
+    stressMaxDrawdown,
+    stressLowestEquity: stressLowest,
+  };
+
+  return { rows, summary, equitySeries, stressSeries, oneContract };
+}
+
+// One contract on every alert, regardless of caps or affordability.
+// P&L per trade = contractCost * modeledReturn (realistic model, never stress).
+function runOneContract(orderedTrades, a) {
+  const [account1, account2] = a.oneContractAccounts;
+  let totalPnl = 0;
+  let costSum = 0;
+  let largestContractCost = 0;
+  const series = [];
+
+  orderedTrades.forEach((trade, i) => {
+    const bucket = deriveBucket(trade);
+    const modeledReturn = midpoint(a[BUCKET_RANGE_KEY[bucket]]);
+    const contractCost = Number(trade.premium) * 100;
+    totalPnl += contractCost * modeledReturn;
+    costSum += contractCost;
+    largestContractCost = Math.max(largestContractCost, contractCost);
+    series.push({ index: i + 1, entry_at: trade.entry_at, runningPnl: totalPnl });
+  });
+
+  const totalTrades = orderedTrades.length;
+  return {
+    totalTrades,
+    totalPnl,
+    averageContractCost: totalTrades ? costSum / totalTrades : 0,
+    largestContractCost,
+    accounts: [
+      { starting: account1, ending: account1 + totalPnl, returnPct: account1 ? totalPnl / account1 : 0 },
+      { starting: account2, ending: account2 + totalPnl, returnPct: account2 ? totalPnl / account2 : 0 },
+    ],
+    series,
+  };
+}
