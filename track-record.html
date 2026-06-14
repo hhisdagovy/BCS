@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        body { overflow-x: hidden; }
+        body { overflow-x: clip; }
 
         body::before {
             content: '';
@@ -162,7 +162,7 @@
         }
         .tr-summary-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 0;
             padding: 1.5rem 0 0;
             border-top: 1px solid rgba(201,176,55,0.15);
@@ -598,7 +598,7 @@
            RESPONSIVE
         ================================================================ */
         @media (max-width: 900px) {
-            .tr-summary-row { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0; }
+            .tr-summary-row { grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.5rem; }
             .tr-stat + .tr-stat::before { display: none; }
             .tr-filters {
                 grid-template-columns: 1fr;
@@ -770,7 +770,7 @@
             </p>
             <div class="tr-hero-disclaimer">
                 <i class="fas fa-shield-halved"></i>
-                Currently-open positions are member-only and never appear on this page. Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Review the <a href="disclaimer" style="color:var(--primary-gold);text-decoration:underline;">Risk Disclaimer</a>.
+                Closed signals only. Open positions stay member-only.
             </div>
         </div>
 
@@ -793,10 +793,6 @@
                     <div class="tr-stat-value" id="trEdge">0</div>
                     <div class="tr-stat-label">Per-Signal Edge</div>
                 </div>
-                <div class="tr-stat">
-                    <div class="tr-stat-value" id="trBest">0</div>
-                    <div class="tr-stat-label">Best Single Trade</div>
-                </div>
             </div>
 
             <div class="tr-detail-strip">
@@ -807,8 +803,6 @@
                 <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
-                <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">0</span></div>
             </div>
 
             <!-- ========================================================
@@ -877,7 +871,7 @@
                 <button type="button" data-amt="50000">$50k</button>
                 <button type="button" data-amt="100000">$100k</button>
             </div>
-            <span class="tr-model-note">account · chronological replay, whole contracts, 10% base risk</span>
+            <span class="tr-model-note">sizes the Potential Return column only · chronological replay, whole contracts, 10% base risk</span>
         </div>
     </div>
 
@@ -1086,7 +1080,7 @@
         }
 
         function renderStats(stats) {
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trBest', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss', 'trStreak'];
+            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -1119,14 +1113,12 @@
             render('trPF',      'profit_factor',   v => v.toFixed(2));
             render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
             render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-            render('trBest',    'best_win',        v => (v > 0 ? '+' : '') + Math.round(v) + '%');
 
             /* Detail strip */
             render('trWin',     'win_rate',      v => Math.round(v) + '%');
             render('trTp1',     'tp1_hit_rate',  v => Math.round(v) + '%');
             render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
             render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
-            render('trStreak',  'best_streak',   v => Math.round(v) + ' in a row');
         }
 
         /* ---- filtering + table ---- */
