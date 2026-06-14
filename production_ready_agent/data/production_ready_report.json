@@ -1,0 +1,721 @@
+{
+  "repo_path": "/workspace/BCS",
+  "detected_stack": [
+    "FastAPI",
+    "Frontend",
+    "GitHub Actions",
+    "Next/routes",
+    "Python",
+    "Supabase"
+  ],
+  "files_scanned": 237,
+  "important_files": [
+    "supabase/config.toml",
+    "supabase/README.md",
+    "supabase/.gitignore",
+    ".github/workflows/deploy.yml",
+    "supabase/migrations/20260503_add_signal_title.sql",
+    "supabase/migrations/20260319000002_crm_lead_write_policies.sql",
+    "supabase/migrations/20260326000001_crm_email_delete.sql",
+    "supabase/migrations/20260503_add_signal_status.sql",
+    "supabase/migrations/20260318_crm_shared_follow_up_calendar.sql",
+    "supabase/migrations/20260324_bcs_public_site_tables.sql",
+    "supabase/migrations/20260321_crm_email_signatures.sql",
+    "supabase/migrations/20260327_bcs_is_staff_user_profiles_or_site_staff.sql",
+    "supabase/migrations/20260325_bcs_site_staff.sql",
+    "supabase/migrations/20260503_add_tp_prices.sql",
+    "supabase/migrations/20260514_bcs_signals_public_closed_policy.sql",
+    "supabase/migrations/20260327000001_crm_email_templates.sql",
+    "supabase/migrations/20260515_bcs_signals_marketing_stats.sql",
+    "supabase/migrations/20260326_bcs_roadmap_faq_updated_at.sql",
+    "supabase/migrations/20260328200000_crm_email_templates_body_html.sql",
+    "supabase/migrations/20260322_crm_rich_email_signatures.sql",
+    "supabase/migrations/20260609000001_agents_interactivity.sql",
+    "supabase/migrations/20260323_crm_call_preferences.sql",
+    "supabase/migrations/20260608000001_agents_dashboard.sql",
+    "supabase/migrations/20260320_crm_email_workspace.sql",
+    "supabase/migrations/20260319000001_crm_email_mailboxes.sql",
+    "supabase/functions/admin-create-employee/index.ts",
+    "supabase/functions/member-onboarding/index.ts",
+    "supabase/functions/crm-send-email/index.ts",
+    "supabase/functions/platform-snapshot/index.ts",
+    "supabase/functions/_shared/cors.ts",
+    "supabase/functions/_shared/stripe.ts",
+    "supabase/functions/_shared/crm-email.ts",
+    "supabase/functions/crm-save-profile-preferences/index.ts",
+    "supabase/functions/hygiene-notify/index.ts",
+    "supabase/functions/crm-save-mailbox/index.ts",
+    "supabase/functions/crm-sync-email/index.ts",
+    "supabase/functions/stripe-checkout-fulfillment/index.ts",
+    "supabase/functions/admin-create-member/index.ts",
+    "supabase/functions/admin-delete-member/index.ts"
+  ],
+  "missing_files": [
+    "README.md",
+    ".env.example",
+    "package.json",
+    "requirements.txt",
+    "Dockerfile"
+  ],
+  "checks_run": [
+    "code_quality",
+    "security",
+    "environment",
+    "testing",
+    "deployment",
+    "database",
+    "observability",
+    "ux",
+    "business_readiness"
+  ],
+  "blockers": [
+    {
+      "category": "security",
+      "severity": "critical",
+      "issue": "Possible hardcoded secret",
+      "evidence": "crm/scripts/services/supabase-crm-data-service.js",
+      "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+      "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "critical",
+      "issue": "Possible hardcoded secret",
+      "evidence": "production_ready_agent/checks/security.py",
+      "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+      "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "critical",
+      "issue": "Possible hardcoded secret",
+      "evidence": ".claude/reports/hygiene-2026-05-25-js.md",
+      "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+      "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "high",
+      "issue": "Unsafe CORS wildcard",
+      "evidence": "supabase/functions/platform-snapshot/index.ts",
+      "why_it_matters": "Wildcard CORS can expose private APIs.",
+      "recommended_fix": "Restrict CORS to trusted origins.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "high",
+      "issue": "Unsafe CORS wildcard",
+      "evidence": "supabase/functions/_shared/cors.ts",
+      "why_it_matters": "Wildcard CORS can expose private APIs.",
+      "recommended_fix": "Restrict CORS to trusted origins.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "high",
+      "issue": "Unsafe CORS wildcard",
+      "evidence": "supabase/functions/_shared/crm-email.ts",
+      "why_it_matters": "Wildcard CORS can expose private APIs.",
+      "recommended_fix": "Restrict CORS to trusted origins.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "high",
+      "issue": "Unsafe CORS wildcard",
+      "evidence": "supabase/functions/hygiene-notify/index.ts",
+      "why_it_matters": "Wildcard CORS can expose private APIs.",
+      "recommended_fix": "Restrict CORS to trusted origins.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "security",
+      "severity": "high",
+      "issue": "Unsafe CORS wildcard",
+      "evidence": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+      "why_it_matters": "Wildcard CORS can expose private APIs.",
+      "recommended_fix": "Restrict CORS to trusted origins.",
+      "suggested_owner_agent": "security_agent"
+    },
+    {
+      "category": "environment",
+      "severity": "high",
+      "issue": "Missing .env.example",
+      "evidence": "repo root",
+      "why_it_matters": "Operators need documented variables for safe deploys.",
+      "recommended_fix": "Add .env.example with required non-secret values.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "environment",
+      "severity": "high",
+      "issue": "README lacks config/environment guidance",
+      "evidence": "README.md",
+      "why_it_matters": "Misconfigured env values can break production.",
+      "recommended_fix": "Document required env vars and prod/test separation.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "testing",
+      "severity": "high",
+      "issue": "Missing webhook tests",
+      "evidence": "test inventory",
+      "why_it_matters": "webhook behavior is production critical.",
+      "recommended_fix": "Add focused automated coverage.",
+      "suggested_owner_agent": "qa_agent"
+    },
+    {
+      "category": "testing",
+      "severity": "high",
+      "issue": "Missing alert tests",
+      "evidence": "test inventory",
+      "why_it_matters": "alert behavior is production critical.",
+      "recommended_fix": "Add focused automated coverage.",
+      "suggested_owner_agent": "qa_agent"
+    }
+  ],
+  "warnings": [
+    {
+      "category": "code_quality",
+      "severity": "medium",
+      "issue": "Hardcoded localhost URL",
+      "evidence": "signal-history.html",
+      "why_it_matters": "Local endpoints break production deployments.",
+      "recommended_fix": "Move URLs into environment config.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "print debugging in Python",
+      "evidence": "backend/main_flask.py",
+      "why_it_matters": "Ad hoc prints make production logs noisy.",
+      "recommended_fix": "Use structured logging.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "print debugging in Python",
+      "evidence": "production_ready_agent/main.py",
+      "why_it_matters": "Ad hoc prints make production logs noisy.",
+      "recommended_fix": "Use structured logging.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "print debugging in Python",
+      "evidence": "crm/scripts/data/refresh-us-area-code-time-zones.py",
+      "why_it_matters": "Ad hoc prints make production logs noisy.",
+      "recommended_fix": "Use structured logging.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "TODO comments present",
+      "evidence": "production_ready_agent/checks/code_quality.py",
+      "why_it_matters": "Cleanup markers can hide unfinished work.",
+      "recommended_fix": "Review and resolve or track cleanup comments.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "medium",
+      "issue": "Hardcoded localhost URL",
+      "evidence": "production_ready_agent/checks/code_quality.py",
+      "why_it_matters": "Local endpoints break production deployments.",
+      "recommended_fix": "Move URLs into environment config.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "Debug statements in frontend",
+      "evidence": "assets/js/earnings-calendar.js",
+      "why_it_matters": "Debug output can leak details and reduce polish.",
+      "recommended_fix": "Remove or gate debug statements.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "TODO comments present",
+      "evidence": ".claude/agents/validator.md",
+      "why_it_matters": "Cleanup markers can hide unfinished work.",
+      "recommended_fix": "Review and resolve or track cleanup comments.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "TODO comments present",
+      "evidence": ".claude/agents/reviewer.md",
+      "why_it_matters": "Cleanup markers can hide unfinished work.",
+      "recommended_fix": "Review and resolve or track cleanup comments.",
+      "suggested_owner_agent": "code_agent"
+    },
+    {
+      "category": "code_quality",
+      "severity": "low",
+      "issue": "Debug statements in frontend",
+      "evidence": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+      "why_it_matters": "Debug output can leak details and reduce polish.",
+      "recommended_fix": "Remove or gate debug statements.",
+      "suggested_owner_agent": "code_agent"
+    }
+  ],
+  "ready_items": [
+    "Test files or folders detected.",
+    "Supabase migrations detected."
+  ],
+  "score": 0,
+  "overall_status": "blocked_from_production",
+  "recommended_fix_order": [
+    "critical security blockers",
+    "production config/env blockers",
+    "deployment/build blockers",
+    "database/RLS/data integrity blockers",
+    "payment/customer access issues",
+    "missing tests for critical flows",
+    "observability/logging gaps",
+    "UX readiness problems",
+    "business/legal copy/disclaimer issues",
+    "cleanup/nice-to-have items"
+  ],
+  "thinking_agent_payload": {
+    "overall_status": "blocked_from_production",
+    "score": 0,
+    "blockers": [
+      {
+        "category": "security",
+        "severity": "critical",
+        "issue": "Possible hardcoded secret",
+        "evidence": "crm/scripts/services/supabase-crm-data-service.js",
+        "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+        "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "critical",
+        "issue": "Possible hardcoded secret",
+        "evidence": "production_ready_agent/checks/security.py",
+        "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+        "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "critical",
+        "issue": "Possible hardcoded secret",
+        "evidence": ".claude/reports/hygiene-2026-05-25-js.md",
+        "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+        "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "high",
+        "issue": "Unsafe CORS wildcard",
+        "evidence": "supabase/functions/platform-snapshot/index.ts",
+        "why_it_matters": "Wildcard CORS can expose private APIs.",
+        "recommended_fix": "Restrict CORS to trusted origins.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "high",
+        "issue": "Unsafe CORS wildcard",
+        "evidence": "supabase/functions/_shared/cors.ts",
+        "why_it_matters": "Wildcard CORS can expose private APIs.",
+        "recommended_fix": "Restrict CORS to trusted origins.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "high",
+        "issue": "Unsafe CORS wildcard",
+        "evidence": "supabase/functions/_shared/crm-email.ts",
+        "why_it_matters": "Wildcard CORS can expose private APIs.",
+        "recommended_fix": "Restrict CORS to trusted origins.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "high",
+        "issue": "Unsafe CORS wildcard",
+        "evidence": "supabase/functions/hygiene-notify/index.ts",
+        "why_it_matters": "Wildcard CORS can expose private APIs.",
+        "recommended_fix": "Restrict CORS to trusted origins.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "security",
+        "severity": "high",
+        "issue": "Unsafe CORS wildcard",
+        "evidence": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+        "why_it_matters": "Wildcard CORS can expose private APIs.",
+        "recommended_fix": "Restrict CORS to trusted origins.",
+        "suggested_owner_agent": "security_agent"
+      },
+      {
+        "category": "environment",
+        "severity": "high",
+        "issue": "Missing .env.example",
+        "evidence": "repo root",
+        "why_it_matters": "Operators need documented variables for safe deploys.",
+        "recommended_fix": "Add .env.example with required non-secret values.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "environment",
+        "severity": "high",
+        "issue": "README lacks config/environment guidance",
+        "evidence": "README.md",
+        "why_it_matters": "Misconfigured env values can break production.",
+        "recommended_fix": "Document required env vars and prod/test separation.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "testing",
+        "severity": "high",
+        "issue": "Missing webhook tests",
+        "evidence": "test inventory",
+        "why_it_matters": "webhook behavior is production critical.",
+        "recommended_fix": "Add focused automated coverage.",
+        "suggested_owner_agent": "qa_agent"
+      },
+      {
+        "category": "testing",
+        "severity": "high",
+        "issue": "Missing alert tests",
+        "evidence": "test inventory",
+        "why_it_matters": "alert behavior is production critical.",
+        "recommended_fix": "Add focused automated coverage.",
+        "suggested_owner_agent": "qa_agent"
+      }
+    ],
+    "warnings": [
+      {
+        "category": "code_quality",
+        "severity": "medium",
+        "issue": "Hardcoded localhost URL",
+        "evidence": "signal-history.html",
+        "why_it_matters": "Local endpoints break production deployments.",
+        "recommended_fix": "Move URLs into environment config.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "print debugging in Python",
+        "evidence": "backend/main_flask.py",
+        "why_it_matters": "Ad hoc prints make production logs noisy.",
+        "recommended_fix": "Use structured logging.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "print debugging in Python",
+        "evidence": "production_ready_agent/main.py",
+        "why_it_matters": "Ad hoc prints make production logs noisy.",
+        "recommended_fix": "Use structured logging.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "print debugging in Python",
+        "evidence": "crm/scripts/data/refresh-us-area-code-time-zones.py",
+        "why_it_matters": "Ad hoc prints make production logs noisy.",
+        "recommended_fix": "Use structured logging.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "TODO comments present",
+        "evidence": "production_ready_agent/checks/code_quality.py",
+        "why_it_matters": "Cleanup markers can hide unfinished work.",
+        "recommended_fix": "Review and resolve or track cleanup comments.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "medium",
+        "issue": "Hardcoded localhost URL",
+        "evidence": "production_ready_agent/checks/code_quality.py",
+        "why_it_matters": "Local endpoints break production deployments.",
+        "recommended_fix": "Move URLs into environment config.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "Debug statements in frontend",
+        "evidence": "assets/js/earnings-calendar.js",
+        "why_it_matters": "Debug output can leak details and reduce polish.",
+        "recommended_fix": "Remove or gate debug statements.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "TODO comments present",
+        "evidence": ".claude/agents/validator.md",
+        "why_it_matters": "Cleanup markers can hide unfinished work.",
+        "recommended_fix": "Review and resolve or track cleanup comments.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "TODO comments present",
+        "evidence": ".claude/agents/reviewer.md",
+        "why_it_matters": "Cleanup markers can hide unfinished work.",
+        "recommended_fix": "Review and resolve or track cleanup comments.",
+        "suggested_owner_agent": "code_agent"
+      },
+      {
+        "category": "code_quality",
+        "severity": "low",
+        "issue": "Debug statements in frontend",
+        "evidence": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+        "why_it_matters": "Debug output can leak details and reduce polish.",
+        "recommended_fix": "Remove or gate debug statements.",
+        "suggested_owner_agent": "code_agent"
+      }
+    ],
+    "recommended_fix_order": [
+      "critical security blockers",
+      "production config/env blockers",
+      "deployment/build blockers",
+      "database/RLS/data integrity blockers",
+      "payment/customer access issues",
+      "missing tests for critical flows",
+      "observability/logging gaps",
+      "UX readiness problems",
+      "business/legal copy/disclaimer issues",
+      "cleanup/nice-to-have items"
+    ],
+    "suggested_agent_tasks": {
+      "security_agent": [
+        {
+          "category": "security",
+          "severity": "critical",
+          "issue": "Possible hardcoded secret",
+          "evidence": "crm/scripts/services/supabase-crm-data-service.js",
+          "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+          "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "critical",
+          "issue": "Possible hardcoded secret",
+          "evidence": "production_ready_agent/checks/security.py",
+          "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+          "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "critical",
+          "issue": "Possible hardcoded secret",
+          "evidence": ".claude/reports/hygiene-2026-05-25-js.md",
+          "why_it_matters": "Hardcoded credentials can compromise users and infrastructure.",
+          "recommended_fix": "Move secrets to secure environment variables and rotate exposed values.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "high",
+          "issue": "Unsafe CORS wildcard",
+          "evidence": "supabase/functions/platform-snapshot/index.ts",
+          "why_it_matters": "Wildcard CORS can expose private APIs.",
+          "recommended_fix": "Restrict CORS to trusted origins.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "high",
+          "issue": "Unsafe CORS wildcard",
+          "evidence": "supabase/functions/_shared/cors.ts",
+          "why_it_matters": "Wildcard CORS can expose private APIs.",
+          "recommended_fix": "Restrict CORS to trusted origins.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "high",
+          "issue": "Unsafe CORS wildcard",
+          "evidence": "supabase/functions/_shared/crm-email.ts",
+          "why_it_matters": "Wildcard CORS can expose private APIs.",
+          "recommended_fix": "Restrict CORS to trusted origins.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "high",
+          "issue": "Unsafe CORS wildcard",
+          "evidence": "supabase/functions/hygiene-notify/index.ts",
+          "why_it_matters": "Wildcard CORS can expose private APIs.",
+          "recommended_fix": "Restrict CORS to trusted origins.",
+          "suggested_owner_agent": "security_agent"
+        },
+        {
+          "category": "security",
+          "severity": "high",
+          "issue": "Unsafe CORS wildcard",
+          "evidence": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+          "why_it_matters": "Wildcard CORS can expose private APIs.",
+          "recommended_fix": "Restrict CORS to trusted origins.",
+          "suggested_owner_agent": "security_agent"
+        }
+      ],
+      "devops_agent": [
+        {
+          "category": "environment",
+          "severity": "high",
+          "issue": "Missing .env.example",
+          "evidence": "repo root",
+          "why_it_matters": "Operators need documented variables for safe deploys.",
+          "recommended_fix": "Add .env.example with required non-secret values.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "environment",
+          "severity": "high",
+          "issue": "README lacks config/environment guidance",
+          "evidence": "README.md",
+          "why_it_matters": "Misconfigured env values can break production.",
+          "recommended_fix": "Document required env vars and prod/test separation.",
+          "suggested_owner_agent": "devops_agent"
+        }
+      ],
+      "qa_agent": [
+        {
+          "category": "testing",
+          "severity": "high",
+          "issue": "Missing webhook tests",
+          "evidence": "test inventory",
+          "why_it_matters": "webhook behavior is production critical.",
+          "recommended_fix": "Add focused automated coverage.",
+          "suggested_owner_agent": "qa_agent"
+        },
+        {
+          "category": "testing",
+          "severity": "high",
+          "issue": "Missing alert tests",
+          "evidence": "test inventory",
+          "why_it_matters": "alert behavior is production critical.",
+          "recommended_fix": "Add focused automated coverage.",
+          "suggested_owner_agent": "qa_agent"
+        }
+      ],
+      "code_agent": [
+        {
+          "category": "code_quality",
+          "severity": "medium",
+          "issue": "Hardcoded localhost URL",
+          "evidence": "signal-history.html",
+          "why_it_matters": "Local endpoints break production deployments.",
+          "recommended_fix": "Move URLs into environment config.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "print debugging in Python",
+          "evidence": "backend/main_flask.py",
+          "why_it_matters": "Ad hoc prints make production logs noisy.",
+          "recommended_fix": "Use structured logging.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "print debugging in Python",
+          "evidence": "production_ready_agent/main.py",
+          "why_it_matters": "Ad hoc prints make production logs noisy.",
+          "recommended_fix": "Use structured logging.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "print debugging in Python",
+          "evidence": "crm/scripts/data/refresh-us-area-code-time-zones.py",
+          "why_it_matters": "Ad hoc prints make production logs noisy.",
+          "recommended_fix": "Use structured logging.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "TODO comments present",
+          "evidence": "production_ready_agent/checks/code_quality.py",
+          "why_it_matters": "Cleanup markers can hide unfinished work.",
+          "recommended_fix": "Review and resolve or track cleanup comments.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "medium",
+          "issue": "Hardcoded localhost URL",
+          "evidence": "production_ready_agent/checks/code_quality.py",
+          "why_it_matters": "Local endpoints break production deployments.",
+          "recommended_fix": "Move URLs into environment config.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "Debug statements in frontend",
+          "evidence": "assets/js/earnings-calendar.js",
+          "why_it_matters": "Debug output can leak details and reduce polish.",
+          "recommended_fix": "Remove or gate debug statements.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "TODO comments present",
+          "evidence": ".claude/agents/validator.md",
+          "why_it_matters": "Cleanup markers can hide unfinished work.",
+          "recommended_fix": "Review and resolve or track cleanup comments.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "TODO comments present",
+          "evidence": ".claude/agents/reviewer.md",
+          "why_it_matters": "Cleanup markers can hide unfinished work.",
+          "recommended_fix": "Review and resolve or track cleanup comments.",
+          "suggested_owner_agent": "code_agent"
+        },
+        {
+          "category": "code_quality",
+          "severity": "low",
+          "issue": "Debug statements in frontend",
+          "evidence": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+          "why_it_matters": "Debug output can leak details and reduce polish.",
+          "recommended_fix": "Remove or gate debug statements.",
+          "suggested_owner_agent": "code_agent"
+        }
+      ]
+    }
+  },
+  "trace_log": [],
+  "generated_at": "2026-06-14T17:26:44.691080+00:00",
+  "json_path": "production_ready_agent/data/production_ready_report.json",
+  "markdown_path": "production_ready_agent/data/production_ready_report.md"
+}
