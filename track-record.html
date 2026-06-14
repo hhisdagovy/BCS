@@ -1308,7 +1308,7 @@
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
-           fenced "modeled" column \u2014 account-scaled, driven by the model bar. */
+           fenced "modeled" column: account-scaled, driven by the model bar. */
         function potentialReturnCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
