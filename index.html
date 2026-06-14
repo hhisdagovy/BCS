@@ -16,9 +16,9 @@
             --split: 50%;
             position: relative;
             width: 100%;
-            margin-top: 50px;
-            /* Fill the rest of the window below the tape on first load. */
-            min-height: calc(100vh - 130px);
+            margin-top: 96px;
+            /* Fill the viewport below the fixed nav. */
+            min-height: calc(100vh - 96px);
             overflow-x: clip;
             background: var(--darker-bg);
             user-select: none;
@@ -3391,7 +3391,6 @@
 
                 <div class="anatomy-head">
                     <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                    <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead, every part spelled out, nothing left to guess.</p>
                 </div>
 
                 <div class="anatomy-diagram">
@@ -3400,21 +3399,18 @@
                         <div class="callout is-current" data-target="part-ticker">
                             <div class="callout-body">
                                 <h3>Blue-chip names only</h3>
-                                <p>SPY, TSLA, META, NVDA, AAPL, AMZN: the most liquid names on the market, nothing thinly traded.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-setup">
                             <div class="callout-body">
                                 <h3>Algo-based entry</h3>
-                                <p>Each entry is pinpointed by our algorithm, a tested multi-factor model, not a gut-feel call.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-stop">
                             <div class="callout-body">
                                 <h3>Built-in risk management</h3>
-                                <p>A defined stop on every alert. You know your max downside before you ever enter.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
@@ -3429,7 +3425,6 @@
                                     <span class="ac-ticker">NVDA</span>
                                     <span class="ac-dir call">CALL</span>
                                 </div>
-                                <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold: momentum confirmation, not a guess.</p>
                                 <div class="ac-grid">
                                     <div class="ac-cell" data-part="part-setup">
                                         <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
@@ -3458,21 +3453,18 @@
                         <div class="callout" data-target="part-card">
                             <div class="callout-body">
                                 <h3>Simple, clear, transparent</h3>
-                                <p>No charts to read, no black box. If you can read this card, you can take the trade.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-contract">
                             <div class="callout-body">
                                 <h3>The exact contract</h3>
-                                <p>Strike and expiry spelled out. Works for any account size that can afford a single contract.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-targets">
                             <div class="callout-body">
                                 <h3>Scaled take-profit</h3>
-                                <p>Three targets: TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
