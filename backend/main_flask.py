@@ -11,6 +11,10 @@ import json
 import re
 import os
 import uuid
+import subprocess
+import threading
+import time
+from pathlib import Path
 from functools import wraps
 
 UUID_RE = re.compile(
@@ -19,6 +23,13 @@ UUID_RE = re.compile(
 )
 
 app = Flask(__name__)
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PRODUCTION_READY_COMMAND = [
+    'python', 'production_ready_agent/main.py', '--repo-path', '.',
+    '--plan', '--scheduled', '--github-summary',
+]
+PRODUCTION_READY_TIMEOUT_SECONDS = int(os.environ.get('PRODUCTION_READY_TIMEOUT_SECONDS', '300'))
+_production_ready_lock = threading.Lock()
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', '')
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
@@ -275,6 +286,173 @@ def home():
         'service': 'Blue Chip Signals Backend',
         'version': '1.0.0'
     })
+
+
+
+def _json_error(message, status):
+    return jsonify({'ok': False, 'error': message}), status
+
+
+def _current_bearer_token():
+    auth = request.headers.get('Authorization', '')
+    if auth.lower().startswith('bearer '):
+        return auth[7:].strip()
+    return ''
+
+
+def _supabase_staff_from_token(token):
+    if not token or _supabase is None:
+        return False
+    try:
+        user_res = _supabase.auth.get_user(token)
+        user = getattr(user_res, 'user', None)
+        user_id = getattr(user, 'id', None)
+        if not user_id:
+            return False
+        staff = _supabase.table('bcs_site_staff').select('user_id').eq('user_id', user_id).limit(1).execute()
+        if getattr(staff, 'data', None):
+            return True
+        profile = _supabase.table('profiles').select('role').eq('id', user_id).limit(1).execute()
+        rows = getattr(profile, 'data', None) or []
+        role = rows[0].get('role') if rows else None
+        return role in ('admin', 'staff', 'owner', 'super_admin')
+    except Exception as exc:
+        app.logger.warning(f'[BCS] Production Ready staff check failed: {exc}')
+        return False
+
+
+def _require_agents_staff():
+    if session.get('admin_logged_in'):
+        return None
+    if _supabase_staff_from_token(_current_bearer_token()):
+        return None
+    return _json_error('Staff access required.', 403)
+
+
+def _production_ready_status(exit_code, overall_status):
+    status = str(overall_status or '').strip()
+    if exit_code != 0 or status == 'blocked_from_production':
+        return 'failed'
+    if status in ('production_ready_with_warnings', 'not_production_ready'):
+        return 'flagged'
+    if status == 'production_ready':
+        return 'success'
+    return 'success' if exit_code == 0 else 'failed'
+
+
+def _write_production_ready_supabase(snapshot, run_row):
+    if _supabase is None:
+        return {'snapshot_id': None, 'run_id': None, 'error': 'Supabase service client is not configured.'}
+    result = {'snapshot_id': None, 'run_id': None, 'error': None}
+    try:
+        snap = _supabase.table('platform_snapshots').insert(snapshot).execute()
+        snap_rows = getattr(snap, 'data', None) or []
+        if snap_rows:
+            result['snapshot_id'] = snap_rows[0].get('id')
+        run = _supabase.table('agent_runs').insert(run_row).execute()
+        run_rows = getattr(run, 'data', None) or []
+        if run_rows:
+            result['run_id'] = run_rows[0].get('id')
+    except Exception as exc:
+        result['error'] = str(exc)
+    return result
+
+
+@app.route('/api/agents/run-production-ready', methods=['POST'])
+def run_production_ready_agent():
+    auth_error = _require_agents_staff()
+    if auth_error:
+        return auth_error
+    if not _production_ready_lock.acquire(blocking=False):
+        return _json_error('Production Ready is already running.', 409)
+
+    started_at_dt = datetime.now(timezone.utc)
+    started_at = started_at_dt.isoformat()
+    stdout = ''
+    stderr = ''
+    exit_code = 1
+    timed_out = False
+    try:
+        proc = subprocess.run(
+            PRODUCTION_READY_COMMAND,
+            cwd=str(REPO_ROOT),
+            text=True,
+            capture_output=True,
+            timeout=PRODUCTION_READY_TIMEOUT_SECONDS,
+            check=False,
+        )
+        stdout = proc.stdout[-12000:]
+        stderr = proc.stderr[-12000:]
+        exit_code = int(proc.returncode)
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        stdout = (exc.stdout or '')[-12000:] if isinstance(exc.stdout, str) else ''
+        stderr = ((exc.stderr or '') if isinstance(exc.stderr, str) else '') + '\nProduction Ready scan timed out.'
+        exit_code = 124
+    except Exception as exc:
+        stderr = str(exc)
+        exit_code = 1
+    finally:
+        finished_at_dt = datetime.now(timezone.utc)
+        duration_ms = int((finished_at_dt - started_at_dt).total_seconds() * 1000)
+        finished_at = finished_at_dt.isoformat()
+        _production_ready_lock.release()
+
+    from production_ready_agent.dashboard_adapter import build_platform_snapshot
+
+    snapshot = build_platform_snapshot()
+    raw = dict(snapshot.get('raw') or {})
+    report = raw.get('production_ready_report') or {}
+    overall_status = raw.get('overall_status') or report.get('overall_status')
+    status = _production_ready_status(exit_code, overall_status)
+    critical = int(snapshot.get('critical_open') or 0)
+    high = int(snapshot.get('high_open') or 0)
+    medium = int(snapshot.get('medium_open') or 0)
+    fixed = int(snapshot.get('fixed_total') or 0)
+    score = int(snapshot.get('hygiene_score') or 0)
+    summary = f'Production Ready scan completed. Status: {overall_status or status}. Score: {score}. Critical: {critical}. High: {high}. Medium: {medium}.'
+    run_row = {
+        'agent_slug': 'production-ready',
+        'run_type': 'scan',
+        'status': status,
+        'summary': summary,
+        'report_path': 'production_ready_agent/data/latest/production_ready_report.md',
+        'critical': critical,
+        'high': high,
+        'medium': medium,
+        'fixed': fixed,
+    }
+
+    snapshot.setdefault('raw', {})
+    snapshot['raw']['run_result'] = {
+        'started_at': started_at,
+        'finished_at': finished_at,
+        'duration_ms': duration_ms,
+        'exit_code': exit_code,
+        'timed_out': timed_out,
+    }
+    write_result = _write_production_ready_supabase(snapshot, run_row)
+
+    response = {
+        'ok': exit_code == 0 and not timed_out,
+        'command': ' '.join(PRODUCTION_READY_COMMAND),
+        'stdout': stdout,
+        'stderr': stderr,
+        'exit_code': exit_code,
+        'started_at': started_at,
+        'finished_at': finished_at,
+        'duration_ms': duration_ms,
+        'timed_out': timed_out,
+        'status': status,
+        'summary': summary,
+        'snapshot': snapshot,
+        'run': run_row,
+        'supabase': write_result,
+    }
+    if write_result.get('error'):
+        log_path = REPO_ROOT / 'production_ready_agent' / 'data' / 'latest' / 'run_result.json'
+        log_path.write_text(json.dumps(response, indent=2), encoding='utf-8')
+    return jsonify(response), (200 if response['ok'] else 500)
 
 
 # ============================================
