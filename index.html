@@ -2775,24 +2775,28 @@
         /* Two-column layout: narrow controls | wide results */
         .idx-sim-grid {
             display: grid;
-            grid-template-columns: minmax(300px, 360px) 1fr;
-            gap: 2rem;
-            align-items: start;
-        }
-        @media (max-width: 900px) {
-            .idx-sim-grid { grid-template-columns: 1fr; }
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
         }
 
-        /* Controls panel */
+        /* Controls bar — full width, three groups in a row */
         .idx-sim-controls {
             background: rgba(10,14,22,0.7);
             border: 1px solid rgba(201,176,55,0.18);
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 1.15rem 1.4rem;
             display: flex;
-            flex-direction: column;
-            gap: 1.2rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 1.2rem 2.2rem;
         }
+        .idx-sim-cg { display: flex; flex-direction: column; gap: 0.55rem; }
+        .idx-sim-cg.account { flex: 1 1 340px; }
+        .idx-sim-cg.risk    { flex: 1 1 300px; }
+        .idx-sim-cg.stress  { flex: 0 0 auto; }
+        .idx-sim-account-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .idx-sim-account-row .tr-sim-account-input { flex: 0 0 132px; }
+        .idx-sim-account-row .tr-sim-presets { margin-top: 0; }
         .tr-sim-label {
             display: block;
             font-size: 0.64rem;
@@ -2912,7 +2916,17 @@
         /* Results column */
         .idx-sim-results { display: flex; flex-direction: column; gap: 1.25rem; }
 
-        /* Hero answer: the one number that matters */
+        /* Hero answer: the one number that matters, beside its sentence */
+        .idx-sim-hero-row {
+            display: grid;
+            grid-template-columns: minmax(220px, 0.85fr) 1.15fr;
+            gap: 1rem;
+            align-items: stretch;
+        }
+        @media (max-width: 880px) {
+            .idx-sim-hero-row { grid-template-columns: 1fr; }
+            .idx-sim-cg.account, .idx-sim-cg.risk, .idx-sim-cg.stress { flex: 1 1 100%; }
+        }
         .idx-sim-hero {
             background: linear-gradient(150deg, rgba(201,176,55,0.1), rgba(10,14,22,0.92) 70%);
             border: 1px solid rgba(201,176,55,0.4);
@@ -2920,6 +2934,7 @@
             padding: 1.5rem 1.6rem;
             display: flex;
             flex-direction: column;
+            justify-content: center;
             gap: 0.4rem;
         }
         .idx-sim-hero-label {
@@ -2981,13 +2996,16 @@
         .idx-sim-card-value .idx-sim-card-of { font-size: 0.85rem; color: rgba(255,255,255,0.4); font-weight: 700; }
 
         .idx-sim-explainer {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.7);
-            line-height: 1.55;
-            padding: 0.85rem 1.1rem;
-            border-radius: 10px;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.72);
+            line-height: 1.6;
+            padding: 1.1rem 1.3rem;
+            border-radius: 14px;
             background: rgba(201,176,55,0.05);
             border: 1px solid rgba(201,176,55,0.16);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .idx-sim-explainer strong { color: var(--primary-gold); font-weight: 800; }
         .idx-sim-explainer .win  { color: #7adf85; font-weight: 800; }
@@ -2998,9 +3016,22 @@
             background: rgba(10,14,22,0.65);
             border: 1px solid rgba(201,176,55,0.16);
             border-radius: 14px;
-            padding: 1.1rem;
-            height: 320px;
+            padding: 1.2rem 1.3rem 1rem;
+            height: 420px;
             position: relative;
+        }
+        @media (max-width: 640px) {
+            .idx-sim-chart-wrap { height: 320px; padding: 1rem; }
+        }
+
+        /* Let flex/grid children shrink so nothing overflows on narrow screens */
+        .idx-sim-controls, .idx-sim-results,
+        .idx-sim-cg, .idx-sim-hero, .idx-sim-explainer,
+        .idx-sim-chart-wrap, .idx-sim-card { min-width: 0; }
+        @media (max-width: 560px) {
+            .idx-sim-account-row { flex-direction: column; align-items: stretch; }
+            .idx-sim-account-row .tr-sim-account-input { flex: 1 1 auto; }
+            .idx-risk-opt { padding: 0.5rem 0.2rem; font-size: 0.64rem; }
         }
 
         /* One-contract card */
@@ -3577,24 +3608,26 @@
             </div>
 
             <div class="idx-sim-grid">
-                <!-- Controls -->
+                <!-- Controls bar -->
                 <div class="idx-sim-controls">
-                    <div>
+                    <div class="idx-sim-cg account">
                         <label class="tr-sim-label" for="simAccount">Your account size</label>
-                        <div class="tr-sim-account-input">
-                            <span class="tr-sim-dollar">$</span>
-                            <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Account size in dollars">
-                        </div>
-                        <div class="tr-sim-presets" id="simPresets">
-                            <button class="tr-sim-preset" type="button" data-amt="1800">$1.8k</button>
-                            <button class="tr-sim-preset" type="button" data-amt="5000">$5k</button>
-                            <button class="tr-sim-preset active" type="button" data-amt="10000">$10k</button>
-                            <button class="tr-sim-preset" type="button" data-amt="50000">$50k</button>
-                            <button class="tr-sim-preset" type="button" data-amt="100000">$100k</button>
+                        <div class="idx-sim-account-row">
+                            <div class="tr-sim-account-input">
+                                <span class="tr-sim-dollar">$</span>
+                                <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Account size in dollars">
+                            </div>
+                            <div class="tr-sim-presets" id="simPresets">
+                                <button class="tr-sim-preset" type="button" data-amt="1800">$1.8k</button>
+                                <button class="tr-sim-preset" type="button" data-amt="5000">$5k</button>
+                                <button class="tr-sim-preset active" type="button" data-amt="10000">$10k</button>
+                                <button class="tr-sim-preset" type="button" data-amt="50000">$50k</button>
+                                <button class="tr-sim-preset" type="button" data-amt="100000">$100k</button>
+                            </div>
                         </div>
                     </div>
 
-                    <div>
+                    <div class="idx-sim-cg risk">
                         <label class="tr-sim-label">Risk level</label>
                         <div class="idx-risk-seg" id="simRiskSeg">
                             <button type="button" class="idx-risk-opt" data-risk="conservative">Conservative</button>
@@ -3604,22 +3637,27 @@
                         <p class="idx-risk-note" id="simRiskNote">10% of equity per trade, capped at 50% total exposure.</p>
                     </div>
 
-                    <div class="tr-sim-toggle-row">
-                        <label class="tr-sim-switch">
-                            <input type="checkbox" id="simStress">
-                            <span class="tr-sim-slider-ui"></span>
-                        </label>
-                        <span class="tr-sim-toggle-label">Stress scenario<span class="tr-sim-toggle-sub">harsher loss assumptions</span></span>
+                    <div class="idx-sim-cg stress">
+                        <label class="tr-sim-label">Scenario</label>
+                        <div class="tr-sim-toggle-row">
+                            <label class="tr-sim-switch">
+                                <input type="checkbox" id="simStress">
+                                <span class="tr-sim-slider-ui"></span>
+                            </label>
+                            <span class="tr-sim-toggle-label">Stress test<span class="tr-sim-toggle-sub">harsher loss assumptions</span></span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Results -->
                 <div class="idx-sim-results">
-                    <div class="idx-sim-hero" id="simHero">
-                        <span class="idx-sim-hero-label" id="simHeroLabel">Ending equity</span>
-                        <span class="idx-sim-hero-value" id="simHeroValue">$—</span>
+                    <div class="idx-sim-hero-row">
+                        <div class="idx-sim-hero" id="simHero">
+                            <span class="idx-sim-hero-label" id="simHeroLabel">Ending equity</span>
+                            <span class="idx-sim-hero-value" id="simHeroValue">$—</span>
+                        </div>
+                        <div class="idx-sim-explainer" id="simExplainer"><span><i class="fas fa-circle-notch fa-spin"></i> Loading resolved signals to model…</span></div>
                     </div>
-                    <div class="idx-sim-explainer" id="simExplainer"><i class="fas fa-circle-notch fa-spin"></i> Loading resolved signals to model…</div>
                     <div class="idx-sim-cards" id="simCards"></div>
                     <div class="idx-sim-chart-wrap">
                         <canvas id="simChart"></canvas>
@@ -5021,7 +5059,7 @@
         function renderSimExplainer(summary, account, stressMode) {
             const el = simEl('simExplainer');
             const total = summary.accepted + summary.blocked;
-            if (!total) { el.innerHTML = 'No resolved signals are available to model right now.'; return; }
+            if (!total) { el.innerHTML = '<span>No resolved signals are available to model right now.</span>'; return; }
             const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
             const ret    = stressMode ? summary.stressTotalReturn  : summary.totalReturn;
             const dd     = stressMode ? summary.stressMaxDrawdown  : summary.maxDrawdown;
@@ -5036,53 +5074,55 @@
                 sentence += ' <strong>' + summary.accepted + '</strong> of <strong>' + total
                     + '</strong> alerts were affordable at this size, <strong>' + summary.blocked + '</strong> were skipped.';
             }
-            el.innerHTML = sentence;
+            el.innerHTML = '<span>' + sentence + '</span>';
         }
 
         function renderSimChart(equitySeries, stressSeries, stressMode) {
             const canvas = simEl('simChart');
             if (!canvas || typeof Chart === 'undefined') return;
 
-            const labels    = equitySeries.map(p => p.index);
-            const realistic = equitySeries.map(p => Math.round(p.equity));
-            const stress    = stressSeries.map(p => Math.round(p.equity));
-            const ddSource  = stressMode ? stressSeries : equitySeries;
-            const drawdown  = ddSource.map(p => +(p.drawdown * 100).toFixed(2));
+            // One active equity line. Default shows the modeled run; stress mode
+            // recolors the line to its stress values and adds a faint reference
+            // of the non-stress run so the gap is visible. No permanent clutter.
+            const active   = stressMode ? stressSeries : equitySeries;
+            const labels   = active.map(p => p.index);
+            const equity   = active.map(p => Math.round(p.equity));
+            const drawdown = active.map(p => +(p.drawdown * 100).toFixed(2));
+            const reference = stressMode ? equitySeries.map(p => Math.round(p.equity)) : null;
 
+            const lineColor = stressMode ? '#e0894a' : '#c9b037';
             const ctx  = canvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 0, 280);
-            grad.addColorStop(0, 'rgba(201,176,55,0.35)');
+            const grad = ctx.createLinearGradient(0, 0, 0, 420);
+            grad.addColorStop(0, stressMode ? 'rgba(224,137,74,0.30)' : 'rgba(201,176,55,0.34)');
             grad.addColorStop(1, 'rgba(201,176,55,0.0)');
 
-            const data = {
-                labels,
-                datasets: [
-                    {
-                        label: 'Modeled equity',
-                        data: realistic,
-                        borderColor: '#c9b037',
-                        backgroundColor: grad,
-                        borderWidth: stressMode ? 1.5 : 2.4,
-                        fill: true, tension: 0.18, pointRadius: 0, yAxisID: 'y', order: 2,
-                    },
-                    {
-                        label: 'Stress scenario',
-                        data: stress,
-                        borderColor: 'rgba(255,138,138,0.8)',
-                        borderWidth: stressMode ? 2.4 : 1.5,
-                        borderDash: [5, 4],
-                        fill: false, tension: 0.18, pointRadius: 0, yAxisID: 'y', order: 1,
-                    },
-                    {
-                        label: 'Drawdown',
-                        data: drawdown,
-                        borderColor: 'rgba(255,90,90,0.45)',
-                        backgroundColor: 'rgba(255,90,90,0.08)',
-                        borderWidth: 1,
-                        fill: true, tension: 0.18, pointRadius: 0, yAxisID: 'yDd', order: 3,
-                    },
-                ],
-            };
+            const datasets = [
+                {
+                    label: stressMode ? 'Stress equity' : 'Modeled equity',
+                    data: equity,
+                    borderColor: lineColor,
+                    backgroundColor: grad,
+                    borderWidth: 2.6,
+                    fill: true, tension: 0.2, pointRadius: 0, yAxisID: 'y', order: 2,
+                },
+                {
+                    label: 'Drawdown',
+                    data: drawdown,
+                    borderColor: 'rgba(255,90,90,0)',
+                    backgroundColor: 'rgba(255,90,90,0.07)',
+                    borderWidth: 0,
+                    fill: true, tension: 0.2, pointRadius: 0, yAxisID: 'yDd', order: 3,
+                },
+            ];
+            if (reference) {
+                datasets.push({
+                    label: 'Modeled (no stress)',
+                    data: reference,
+                    borderColor: 'rgba(201,176,55,0.5)',
+                    borderWidth: 1.4, borderDash: [5, 4],
+                    fill: false, tension: 0.2, pointRadius: 0, yAxisID: 'y', order: 1,
+                });
+            }
 
             const options = {
                 responsive: true,
@@ -5090,7 +5130,12 @@
                 animation: false,
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 }, usePointStyle: true, boxWidth: 8 } },
+                    legend: {
+                        labels: {
+                            color: 'rgba(255,255,255,0.6)', font: { size: 11 }, usePointStyle: true, boxWidth: 8,
+                            filter: item => item.text !== 'Drawdown',
+                        },
+                    },
                     tooltip: {
                         backgroundColor: 'rgba(8,11,15,0.95)',
                         borderColor: 'rgba(201,176,55,0.3)', borderWidth: 1,
@@ -5117,18 +5162,18 @@
                     yDd: {
                         position: 'right',
                         grid: { drawOnChartArea: false },
-                        ticks: { color: 'rgba(255,90,90,0.5)', font: { size: 10 }, callback: v => v + '%' },
+                        ticks: { color: 'rgba(255,90,90,0.4)', font: { size: 10 }, callback: v => v + '%', maxTicksLimit: 6 },
                         suggestedMax: 0,
                     },
                 },
             };
 
             if (_simChart) {
-                _simChart.data = data;
+                _simChart.data = { labels, datasets };
                 _simChart.options = options;
                 _simChart.update('none');
             } else {
-                _simChart = new Chart(canvas, { type: 'line', data, options });
+                _simChart = new Chart(canvas, { type: 'line', data: { labels, datasets }, options });
             }
         }
 
@@ -5145,7 +5190,7 @@
             if (!_simReady) return;
             if (!_simTrades.length) {
                 simEl('simHeroValue').textContent = '$—';
-                simEl('simExplainer').innerHTML = 'No resolved signals are available to model right now.';
+                simEl('simExplainer').innerHTML = '<span>No resolved signals are available to model right now.</span>';
                 simEl('simCards').innerHTML = '';
                 return;
             }
