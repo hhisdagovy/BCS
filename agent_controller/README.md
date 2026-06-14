@@ -1,0 +1,155 @@
+# Agent Controller — Stage 1
+
+A lightweight, local **cognitive controller** that sits *above* the existing
+Blue Chip Signals agents. It does not do the work itself and it does not add new
+specialized agents. It takes a plain-language request, decides **what kind of
+work it is**, **which existing agent should handle it**, **how risky it is**,
+and **whether a human needs to approve it** — then produces a mock dispatch
+plan and logs the decision.
+
+Stage 1 is intentionally small: standard-library Python only. No LangGraph, no
+web UI, no external APIs, no real execution.
+
+## The pipeline
+
+```
+User Request
+  -> Controller
+  -> Intent Detection      (debug_alert, review_performance, edit_website,
+                            update_crm, sales_task, research_task, unknown)
+  -> Memory Lookup         (recall relevant prior tasks from memory_log.json)
+  -> Agent Selection       (score registry handles vs request + intent)
+  -> Risk Check            (low / medium / high / critical)
+  -> Approval Gate         (block sensitive actions for human sign-off)
+  -> Dispatch Plan         (MOCK — no real agent is called)
+  -> Result Logging        (reflection_log.json + memory_log.json)
+  -> Reflection Log        (one-line self-assessment of the decision)
+```
+
+## Files
+
+| File | Responsibility |
+|------|----------------|
+| `main.py` | CLI entry point (interactive + one-shot, `--debug`) |
+| `controller.py` | Orchestrates the pipeline; intent detection |
+| `state.py` | `TaskState` — the shared object every stage reads/writes |
+| `agent_registry.py` | Loads the agent catalog, scores + selects the best agent |
+| `risk_rules.py` | Maps a request to a risk category, then a risk level |
+| `approval_rules.py` | The approval gate — what needs human sign-off |
+| `memory.py` | Memory lookup + append (flat JSON, keyword relevance) |
+| `dispatcher.py` | Builds the **mock** dispatch plan (no real execution) |
+| `logger.py` | Reflection + result logging, trace printer |
+| `data/agent_registry.json` | The 5 existing agents and what they handle |
+| `data/memory_log.json` | Past tasks the controller has seen |
+| `data/reflection_log.json` | Audit trail of routing decisions |
+| `requirements.txt` | Empty by design — stdlib only |
+
+## The agents (registry)
+
+These describe agents that already exist; the controller only routes to them.
+
+- **bcs_ops_agent** — trading ops, signals, live Telegram alerts, trade logs (high risk)
+- **crm_agent** — member records, leads, customer data (medium risk)
+- **website_agent** — static site pages, CSS, JS, deploys (medium risk)
+- **sales_agent** — outreach, pricing, demo follow-ups (low risk)
+- **research_agent** — read-only market/competitor research (low risk)
+
+## Risk model
+
+| Category | Level |
+|----------|-------|
+| `read_only` | low |
+| `customer_data_change` | medium |
+| `website_change` | medium |
+| `trading_logic_change` | high |
+| `live_alert` | high |
+| `payment_or_access_change` | critical |
+
+## Approval gate
+
+A task is held for approval when **any** of these are true:
+
+- risk level is **high** or **critical**
+- it sends a **live Telegram alert**
+- it **deploys** code
+- it edits **trading logic**
+- it changes **CRM records**
+- it touches **payment / access**
+
+## How to run
+
+Run from the **BCS repo root** so the package import resolves.
+
+```bash
+# Interactive prompt
+python -m agent_controller.main
+
+# Interactive + full decision trace
+python -m agent_controller.main --debug
+
+# One-shot
+python -m agent_controller.main "the NVDA telegram alert did not fire this morning"
+
+# One-shot + trace
+python -m agent_controller.main --debug "send the live TSLA alert now"
+```
+
+No install step. Python 3.10+.
+
+## Example inputs
+
+```
+the NVDA telegram alert did not fire this morning
+how did last week's signals perform
+update the pricing page hero copy and deploy it
+update the CRM record for the new META lead
+draft a follow-up email for the demo prospect
+research how competitors price their options signal service
+edit the trading logic for the SPY breakout strategy
+issue a refund and revoke access for that subscriber
+```
+
+## Example outputs
+
+`python -m agent_controller.main "the NVDA telegram alert did not fire this morning"`
+
+```
+  intent           : debug_alert
+  selected_agent   : bcs_ops_agent
+  required_context : trade_log, active_thesis, telegram_log
+  risk_level       : low
+  approval_required: False
+  dispatch_plan    : Send this task to bcs_ops_agent with context: trade_log, active_thesis, telegram_log
+  result           : dispatched (mock — no real agent called)
+  reflection       : Routed 'debug_alert' to bcs_ops_agent at low risk; auto-cleared (no approval needed).
+```
+
+`python -m agent_controller.main "issue a refund and revoke access for that subscriber"`
+
+```
+  intent           : update_crm
+  selected_agent   : crm_agent
+  required_context : crm_records, member_profiles
+  risk_level       : critical
+  approval_required: True
+  approval_reason  : critical risk level requires approval
+  dispatch_plan    : Send this task to crm_agent with context: crm_records, member_profiles  [BLOCKED pending approval: critical risk level requires approval]
+  result           : queued_for_approval (mock — not executed)
+  reflection       : Routed 'update_crm' to crm_agent at critical risk; requires approval.
+```
+
+## What Stage 2 should add next
+
+1. **Real dispatch** — replace the mock plan with an actual handoff to the
+   selected agent (the BCS Task/subagent layer), returning real results.
+2. **LangGraph orchestration** — model the pipeline as an explicit graph with
+   retry/branch edges instead of a linear method chain.
+3. **Human-in-the-loop approval** — an interactive approve/deny step that
+   actually pauses dispatch (and an audit record of who approved).
+4. **Smarter intent + selection** — move from keyword matching to an
+   LLM/embedding classifier; handle multi-intent requests.
+5. **Memory that learns** — score past outcomes and let reflection adjust
+   future routing (e.g. down-rank an agent that failed a task type).
+6. **Confidence + fallback** — emit a routing confidence score and a path for
+   `unknown` intents (clarifying question or default research_agent).
+```
