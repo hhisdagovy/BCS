@@ -2851,33 +2851,40 @@
             border-color: rgba(201,176,55,0.5);
             color: var(--primary-gold);
         }
-        .tr-sim-range {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.1);
-            outline: none;
-            cursor: pointer;
+        /* Risk-level segmented control */
+        .idx-risk-seg {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.3rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(201,176,55,0.16);
+            border-radius: 11px;
+            padding: 0.3rem;
         }
-        .tr-sim-range::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px; height: 18px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            cursor: pointer;
-            box-shadow: 0 0 0 4px rgba(201,176,55,0.16);
-        }
-        .tr-sim-range::-moz-range-thumb {
-            width: 18px; height: 18px;
+        .idx-risk-opt {
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            padding: 0.5rem 0.35rem;
             border: none;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            border-radius: 8px;
+            background: transparent;
+            color: rgba(255,255,255,0.6);
             cursor: pointer;
+            transition: color 0.15s, background 0.15s;
         }
-        .tr-sim-field-split { display: flex; flex-direction: column; gap: 0.9rem; }
+        .idx-risk-opt:hover { color: var(--light-text); }
+        .idx-risk-opt.active {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: #1a1205;
+        }
+        .idx-risk-note {
+            font-size: 0.68rem;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.4;
+            margin: 0.55rem 0 0;
+        }
         .tr-sim-toggle-row { display: flex; align-items: center; gap: 0.7rem; }
         .tr-sim-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
         .tr-sim-switch input { opacity: 0; width: 0; height: 0; }
@@ -2901,78 +2908,47 @@
         .tr-sim-switch input:checked + .tr-sim-slider-ui::before { transform: translateX(18px); }
         .tr-sim-toggle-label { font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.8); }
         .tr-sim-toggle-sub { display: block; font-size: 0.64rem; font-weight: 600; color: rgba(255,255,255,0.4); }
-        .tr-sim-advanced { border-top: 1px solid rgba(255,255,255,0.07); padding-top: 0.5rem; }
-        .tr-sim-advanced summary {
-            cursor: pointer;
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            list-style: none;
-            padding: 0.4rem 0;
-        }
-        .tr-sim-advanced summary::-webkit-details-marker { display: none; }
-        .tr-sim-advanced summary::before { content: '+ '; }
-        .tr-sim-advanced[open] summary::before { content: '\2013 '; }
-        .tr-sim-adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 0.9rem; margin-top: 0.6rem; }
-        .tr-sim-adv-field { display: flex; flex-direction: column; gap: 0.3rem; }
-        .tr-sim-adv-field label {
-            font-size: 0.56rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-        }
-        .tr-sim-adv-pair { display: flex; align-items: center; gap: 0.3rem; }
-        .tr-sim-adv-pair input {
-            width: 100%;
-            min-width: 0;
-            background: var(--field-bg);
-            border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 7px;
-            padding: 0.4rem 0.45rem;
-            color: var(--light-text);
-            font-family: inherit;
-            font-size: 0.78rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            outline: none;
-            text-align: center;
-        }
-        .tr-sim-adv-pair input::-webkit-outer-spin-button,
-        .tr-sim-adv-pair input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .tr-sim-adv-pair .tr-sim-adv-sep { color: rgba(255,255,255,0.3); font-size: 0.7rem; }
-        .tr-sim-adv-unit { font-size: 0.56rem; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; }
-        .tr-sim-reset {
-            margin-top: 0.9rem;
-            font-family: inherit;
-            font-size: 0.64rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            padding: 0.45rem 0.9rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.14);
-            background: transparent;
-            color: rgba(255,255,255,0.55);
-            cursor: pointer;
-        }
-        .tr-sim-reset:hover { color: var(--light-text); border-color: rgba(255,255,255,0.3); }
 
         /* Results column */
         .idx-sim-results { display: flex; flex-direction: column; gap: 1.25rem; }
 
-        /* 5 summary cards — always in a single tight row, break to 3 then 2 */
+        /* Hero answer: the one number that matters */
+        .idx-sim-hero {
+            background: linear-gradient(150deg, rgba(201,176,55,0.1), rgba(10,14,22,0.92) 70%);
+            border: 1px solid rgba(201,176,55,0.4);
+            border-radius: 16px;
+            padding: 1.5rem 1.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .idx-sim-hero-label {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+        }
+        .idx-sim-hero-value {
+            font-size: clamp(2.6rem, 6vw, 3.8rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 0.95;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(135deg, var(--primary-gold) 20%, var(--secondary-gold) 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Three reinforcing metric tiles */
         .idx-sim-cards {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 0.75rem;
         }
-        @media (max-width: 1180px) {
-            .idx-sim-cards { grid-template-columns: repeat(3, 1fr); }
-        }
-        @media (max-width: 640px) {
-            .idx-sim-cards { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 480px) {
+            .idx-sim-cards { grid-template-columns: 1fr; }
         }
         .idx-sim-card {
             background: rgba(10,14,22,0.65);
@@ -2983,10 +2959,6 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-        }
-        .idx-sim-card.primary {
-            border-color: rgba(201,176,55,0.4);
-            background: linear-gradient(150deg, rgba(201,176,55,0.09), rgba(10,14,22,0.9) 70%);
         }
         .idx-sim-card-label {
             font-size: 0.58rem;
@@ -3004,12 +2976,9 @@
             color: var(--light-text);
             line-height: 1;
         }
-        .idx-sim-card.primary .idx-sim-card-value { color: var(--primary-gold); }
+        .idx-sim-card-value.win  { color: #7adf85; }
+        .idx-sim-card-value.loss { color: #ff8a8a; }
         .idx-sim-card-value .idx-sim-card-of { font-size: 0.85rem; color: rgba(255,255,255,0.4); font-weight: 700; }
-        .idx-sim-card-sub { font-size: 0.68rem; color: rgba(255,255,255,0.5); margin-top: 0.4rem; font-weight: 600; }
-        .idx-sim-card-sub .win { color: #7adf85; }
-        .idx-sim-card-sub .loss { color: #ff8a8a; }
-        .idx-sim-card-sub .cap { color: #ff9a9a; }
 
         .idx-sim-explainer {
             font-size: 0.85rem;
@@ -3021,6 +2990,8 @@
             border: 1px solid rgba(201,176,55,0.16);
         }
         .idx-sim-explainer strong { color: var(--primary-gold); font-weight: 800; }
+        .idx-sim-explainer .win  { color: #7adf85; font-weight: 800; }
+        .idx-sim-explainer .loss { color: #ff8a8a; font-weight: 800; }
         .idx-sim-explainer:empty { display: none; }
 
         .idx-sim-chart-wrap {
@@ -3609,10 +3580,10 @@
                 <!-- Controls -->
                 <div class="idx-sim-controls">
                     <div>
-                        <label class="tr-sim-label" for="simAccount">Starting Account</label>
+                        <label class="tr-sim-label" for="simAccount">Your account size</label>
                         <div class="tr-sim-account-input">
                             <span class="tr-sim-dollar">$</span>
-                            <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Starting account size in dollars">
+                            <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Account size in dollars">
                         </div>
                         <div class="tr-sim-presets" id="simPresets">
                             <button class="tr-sim-preset" type="button" data-amt="1800">$1.8k</button>
@@ -3624,19 +3595,13 @@
                     </div>
 
                     <div>
-                        <label class="tr-sim-label" for="simRisk">Base Risk Per Trade · <span id="simRiskVal">10%</span></label>
-                        <input type="range" id="simRisk" class="tr-sim-range" min="5" max="25" step="1" value="10">
-                    </div>
-
-                    <div class="tr-sim-field-split">
-                        <div>
-                            <label class="tr-sim-label" for="simTotalCap">Max Total Exposure · <span id="simTotalCapVal">50%</span></label>
-                            <input type="range" id="simTotalCap" class="tr-sim-range" min="10" max="100" step="5" value="50">
+                        <label class="tr-sim-label">Risk level</label>
+                        <div class="idx-risk-seg" id="simRiskSeg">
+                            <button type="button" class="idx-risk-opt" data-risk="conservative">Conservative</button>
+                            <button type="button" class="idx-risk-opt active" data-risk="balanced">Balanced</button>
+                            <button type="button" class="idx-risk-opt" data-risk="aggressive">Aggressive</button>
                         </div>
-                        <div>
-                            <label class="tr-sim-label" for="simDirCap">Max Same-Direction · <span id="simDirCapVal">40%</span></label>
-                            <input type="range" id="simDirCap" class="tr-sim-range" min="10" max="100" step="5" value="40">
-                        </div>
+                        <p class="idx-risk-note" id="simRiskNote">10% of equity per trade, capped at 50% total exposure.</p>
                     </div>
 
                     <div class="tr-sim-toggle-row">
@@ -3646,47 +3611,16 @@
                         </label>
                         <span class="tr-sim-toggle-label">Stress scenario<span class="tr-sim-toggle-sub">harsher loss assumptions</span></span>
                     </div>
-
-                    <details class="tr-sim-advanced">
-                        <summary>Advanced: outcome model</summary>
-                        <div class="tr-sim-adv-grid">
-                            <div class="tr-sim-adv-field">
-                                <label>TP1 Return <span class="tr-sim-adv-unit">%</span></label>
-                                <div class="tr-sim-adv-pair"><input type="number" id="simTp1Lo" value="18" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simTp1Hi" value="32" step="1"></div>
-                            </div>
-                            <div class="tr-sim-adv-field">
-                                <label>TP2 Return <span class="tr-sim-adv-unit">%</span></label>
-                                <div class="tr-sim-adv-pair"><input type="number" id="simTp2Lo" value="35" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simTp2Hi" value="60" step="1"></div>
-                            </div>
-                            <div class="tr-sim-adv-field">
-                                <label>TP3 Return <span class="tr-sim-adv-unit">%</span></label>
-                                <div class="tr-sim-adv-pair"><input type="number" id="simTp3Lo" value="45" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simTp3Hi" value="85" step="1"></div>
-                            </div>
-                            <div class="tr-sim-adv-field">
-                                <label>Hard Loss <span class="tr-sim-adv-unit">%</span></label>
-                                <div class="tr-sim-adv-pair"><input type="number" id="simHlLo" value="-40" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simHlHi" value="-20" step="1"></div>
-                            </div>
-                            <div class="tr-sim-adv-field">
-                                <label>Forced Close <span class="tr-sim-adv-unit">%</span></label>
-                                <div class="tr-sim-adv-pair"><input type="number" id="simFcLo" value="-10" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simFcHi" value="15" step="1"></div>
-                            </div>
-                            <div class="tr-sim-adv-field">
-                                <label>Stress Hard Loss <span class="tr-sim-adv-unit">%</span></label>
-                                <div class="tr-sim-adv-pair"><input type="number" id="simShlLo" value="-50" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simShlHi" value="-25" step="1"></div>
-                            </div>
-                        </div>
-                        <button class="tr-sim-reset" id="simReset" type="button">Reset to defaults</button>
-                    </details>
                 </div>
 
                 <!-- Results -->
                 <div class="idx-sim-results">
-                    <div class="idx-sim-cards" id="simCards">
-                        <div class="idx-sim-card" style="grid-column:1/-1;">
-                            <div class="idx-sim-card-sub"><i class="fas fa-circle-notch fa-spin"></i> Loading resolved signals to model…</div>
-                        </div>
+                    <div class="idx-sim-hero" id="simHero">
+                        <span class="idx-sim-hero-label" id="simHeroLabel">Ending equity</span>
+                        <span class="idx-sim-hero-value" id="simHeroValue">$—</span>
                     </div>
-                    <div class="idx-sim-explainer" id="simExplainer"></div>
+                    <div class="idx-sim-explainer" id="simExplainer"><i class="fas fa-circle-notch fa-spin"></i> Loading resolved signals to model…</div>
+                    <div class="idx-sim-cards" id="simCards"></div>
                     <div class="idx-sim-chart-wrap">
                         <canvas id="simChart"></canvas>
                     </div>
@@ -5028,88 +4962,81 @@
         let _simChart  = null;
         let _simReady  = false;
 
-        const SIM_ADV_IDS = ['simTp1Lo','simTp1Hi','simTp2Lo','simTp2Hi','simTp3Lo','simTp3Hi','simHlLo','simHlHi','simFcLo','simFcHi','simShlLo','simShlHi'];
-        const SIM_ADV_DEFAULTS = { simTp1Lo:18, simTp1Hi:32, simTp2Lo:35, simTp2Hi:60, simTp3Lo:45, simTp3Hi:85, simHlLo:-40, simHlHi:-20, simFcLo:-10, simFcHi:15, simShlLo:-50, simShlHi:-25 };
-        const SIM_RANGE_LABELS = { simRisk:'simRiskVal', simTotalCap:'simTotalCapVal', simDirCap:'simDirCapVal' };
+        const RISK_LEVELS = {
+            conservative: { baseRisk: 0.05, maxTotalExposure: 0.30, maxDirectionalExposure: 0.25,
+                            note: '5% of equity per trade, capped at 30% total exposure.' },
+            balanced:     { baseRisk: 0.10, maxTotalExposure: 0.50, maxDirectionalExposure: 0.40,
+                            note: '10% of equity per trade, capped at 50% total exposure.' },
+            aggressive:   { baseRisk: 0.20, maxTotalExposure: 0.80, maxDirectionalExposure: 0.60,
+                            note: '20% of equity per trade, capped at 80% total exposure.' },
+        };
+        let _riskLevel = 'balanced';
 
         const simEl = id => document.getElementById(id);
         function simNum(id, fallback) {
             const v = Number(simEl(id).value);
             return Number.isFinite(v) ? v : fallback;
         }
-        const simPctInput    = id => simNum(id, 0) / 100;
         const simMoney0      = v  => '$' + Math.round(v).toLocaleString();
         const simMoneySigned = v  => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
         const simPct1        = v  => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
 
         function readAssumptions() {
+            const lvl = RISK_LEVELS[_riskLevel] || RISK_LEVELS.balanced;
             return {
                 startingAccount:        Math.max(1, simNum('simAccount', 10000)),
-                baseRisk:               simNum('simRisk', 10) / 100,
-                maxTotalExposure:       simNum('simTotalCap', 50) / 100,
-                maxDirectionalExposure: simNum('simDirCap', 40) / 100,
-                tp1:           [simPctInput('simTp1Lo'), simPctInput('simTp1Hi')],
-                tp2:           [simPctInput('simTp2Lo'), simPctInput('simTp2Hi')],
-                tp3:           [simPctInput('simTp3Lo'), simPctInput('simTp3Hi')],
-                hardLoss:      [simPctInput('simHlLo'),  simPctInput('simHlHi')],
-                forcedClose:   [simPctInput('simFcLo'),  simPctInput('simFcHi')],
-                stressHardLoss:[simPctInput('simShlLo'), simPctInput('simShlHi')],
+                baseRisk:               lvl.baseRisk,
+                maxTotalExposure:       lvl.maxTotalExposure,
+                maxDirectionalExposure: lvl.maxDirectionalExposure,
             };
+        }
+
+        function renderSimHero(summary, stressMode) {
+            const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
+            simEl('simHeroLabel').textContent = stressMode ? 'Ending equity · stress scenario' : 'Ending equity';
+            simEl('simHeroValue').textContent = simMoney0(ending);
         }
 
         function renderSimCards(summary, stressMode) {
             const total  = summary.accepted + summary.blocked;
+            const ret    = stressMode ? summary.stressTotalReturn : summary.totalReturn;
+            const dd     = stressMode ? summary.stressMaxDrawdown : summary.maxDrawdown;
+            const retCls = ret >= 0 ? 'win' : 'loss';
+
+            simEl('simCards').innerHTML =
+                '<div class="idx-sim-card">'
+                +   '<div class="idx-sim-card-label">Total Return</div>'
+                +   '<div class="idx-sim-card-value ' + retCls + '">' + simPct1(ret) + '</div>'
+                + '</div>'
+                + '<div class="idx-sim-card">'
+                +   '<div class="idx-sim-card-label">Worst Drawdown</div>'
+                +   '<div class="idx-sim-card-value loss">' + (dd * 100).toFixed(1) + '%</div>'
+                + '</div>'
+                + '<div class="idx-sim-card">'
+                +   '<div class="idx-sim-card-label">Alerts Sized In</div>'
+                +   '<div class="idx-sim-card-value">' + summary.accepted + '<span class="idx-sim-card-of"> / ' + total + '</span></div>'
+                + '</div>';
+        }
+
+        function renderSimExplainer(summary, account, stressMode) {
+            const el = simEl('simExplainer');
+            const total = summary.accepted + summary.blocked;
+            if (!total) { el.innerHTML = 'No resolved signals are available to model right now.'; return; }
             const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
             const ret    = stressMode ? summary.stressTotalReturn  : summary.totalReturn;
             const dd     = stressMode ? summary.stressMaxDrawdown  : summary.maxDrawdown;
             const retCls = ret >= 0 ? 'win' : 'loss';
-            const blockSub = summary.blocked === 0
-                ? 'none skipped'
-                : '<span class="cap">' + summary.blockedExposureCaps + ' cap</span> · '
-                    + summary.blockedAffordCash + ' afford/cash';
 
-            simEl('simCards').innerHTML =
-                '<div class="idx-sim-card primary">'
-                +   '<div class="idx-sim-card-label">' + (stressMode ? 'Stress Ending Equity' : 'Ending Equity') + '</div>'
-                +   '<div class="idx-sim-card-value">' + simMoney0(ending) + '</div>'
-                +   '<div class="idx-sim-card-sub"><span class="' + retCls + '">' + simPct1(ret) + '</span> total return</div>'
-                + '</div>'
-                + '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Accepted</div>'
-                +   '<div class="idx-sim-card-value">' + summary.accepted + '<span class="idx-sim-card-of"> / ' + total + '</span></div>'
-                +   '<div class="idx-sim-card-sub">alerts sized in</div>'
-                + '</div>'
-                + '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Blocked</div>'
-                +   '<div class="idx-sim-card-value">' + summary.blocked + '</div>'
-                +   '<div class="idx-sim-card-sub">' + blockSub + '</div>'
-                + '</div>'
-                + '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Max Drawdown</div>'
-                +   '<div class="idx-sim-card-value loss">' + (dd * 100).toFixed(1) + '%</div>'
-                +   '<div class="idx-sim-card-sub">simplified equity curve</div>'
-                + '</div>'
-                + '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Avg Risk Taken</div>'
-                +   '<div class="idx-sim-card-value">' + (summary.averageAcceptedRisk * 100).toFixed(1) + '%</div>'
-                +   '<div class="idx-sim-card-sub">of equity per accepted trade</div>'
-                + '</div>';
-        }
-
-        function renderSimExplainer(summary, account) {
-            const el = simEl('simExplainer');
-            const total = summary.accepted + summary.blocked;
-            if (!total) { el.innerHTML = ''; return; }
+            let sentence = 'A <strong>' + simMoney0(account) + '</strong> account that followed every resolved signal would have reached <strong>'
+                + simMoney0(ending) + '</strong>, a <span class="' + retCls + '">' + simPct1(ret)
+                + '</span> modeled return. Worst drawdown along the way was <span class="loss">' + (dd * 100).toFixed(1) + '%</span>.';
             if (summary.blocked === 0) {
-                el.innerHTML = 'At <strong>' + simMoney0(account) + '</strong>, all <strong>' + total
-                    + '</strong> modeled alerts were affordable at one or more contracts.';
-                return;
+                sentence += ' Every one of the <strong>' + total + '</strong> alerts was affordable at this size.';
+            } else {
+                sentence += ' <strong>' + summary.accepted + '</strong> of <strong>' + total
+                    + '</strong> alerts were affordable at this size, <strong>' + summary.blocked + '</strong> were skipped.';
             }
-            const parts = [];
-            if (summary.blockedAffordCash > 0) parts.push(summary.blockedAffordCash + ' were unaffordable at one contract');
-            if (summary.blockedExposureCaps > 0) parts.push(summary.blockedExposureCaps + ' were held back by exposure caps');
-            el.innerHTML = 'At <strong>' + simMoney0(account) + '</strong>, <strong>' + summary.blocked
-                + '</strong> of <strong>' + total + '</strong> modeled alerts were skipped: ' + parts.join(' and ') + '.';
+            el.innerHTML = sentence;
         }
 
         function renderSimChart(equitySeries, stressSeries, stressMode) {
@@ -5217,15 +5144,17 @@
         function recomputeSim() {
             if (!_simReady) return;
             if (!_simTrades.length) {
-                simEl('simCards').innerHTML = '<div class="idx-sim-card" style="grid-column:1/-1;"><div class="idx-sim-card-sub">No resolved signals available to model right now.</div></div>';
-                simEl('simExplainer').innerHTML = '';
+                simEl('simHeroValue').textContent = '$—';
+                simEl('simExplainer').innerHTML = 'No resolved signals are available to model right now.';
+                simEl('simCards').innerHTML = '';
                 return;
             }
             const stressMode  = simEl('simStress').checked;
             const assumptions = readAssumptions();
             const result      = runReplay(_simTrades, assumptions);
+            renderSimHero(result.summary, stressMode);
+            renderSimExplainer(result.summary, assumptions.startingAccount, stressMode);
             renderSimCards(result.summary, stressMode);
-            renderSimExplainer(result.summary, assumptions.startingAccount);
             renderSimChart(result.equitySeries, result.stressSeries, stressMode);
             renderOneContract(result.oneContract);
         }
@@ -5236,15 +5165,20 @@
             _simDebounce = setTimeout(recomputeSim, 120);
         }
 
-        function updateRangeLabel(id) {
-            const lbl = simEl(SIM_RANGE_LABELS[id]);
-            if (lbl) lbl.textContent = simEl(id).value + '%';
-        }
         function syncPresetActive() {
             const val = String(Math.round(simNum('simAccount', NaN)));
             simEl('simPresets').querySelectorAll('.tr-sim-preset').forEach(b => {
                 b.classList.toggle('active', b.dataset.amt === val);
             });
+        }
+
+        function setRiskLevel(level) {
+            if (!RISK_LEVELS[level]) return;
+            _riskLevel = level;
+            simEl('simRiskSeg').querySelectorAll('.idx-risk-opt').forEach(b => {
+                b.classList.toggle('active', b.dataset.risk === level);
+            });
+            simEl('simRiskNote').textContent = RISK_LEVELS[level].note;
         }
 
         function setupSimulator() {
@@ -5257,20 +5191,11 @@
                 });
             });
             simEl('simAccount').addEventListener('input', () => { syncPresetActive(); recomputeSimDebounced(); });
-            Object.keys(SIM_RANGE_LABELS).forEach(id => {
-                updateRangeLabel(id);
-                simEl(id).addEventListener('input', () => { updateRangeLabel(id); recomputeSimDebounced(); });
+            simEl('simRiskSeg').querySelectorAll('.idx-risk-opt').forEach(btn => {
+                btn.addEventListener('click', () => { setRiskLevel(btn.dataset.risk); recomputeSim(); });
             });
             simEl('simStress').addEventListener('change', recomputeSim);
-            SIM_ADV_IDS.forEach(id => simEl(id).addEventListener('input', recomputeSimDebounced));
-            simEl('simReset').addEventListener('click', () => {
-                simEl('simRisk').value    = 10;
-                simEl('simTotalCap').value = 50;
-                simEl('simDirCap').value  = 40;
-                Object.entries(SIM_ADV_DEFAULTS).forEach(([id, v]) => { simEl(id).value = v; });
-                Object.keys(SIM_RANGE_LABELS).forEach(updateRangeLabel);
-                recomputeSim();
-            });
+            setRiskLevel(_riskLevel);
             syncPresetActive();
         }
 
