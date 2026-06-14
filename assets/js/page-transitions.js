@@ -6,8 +6,9 @@
     var ENTER_MS = 380;
     var EASE     = 'cubic-bezier(0.22,1,0.36,1)';
 
-    /* ── Enter: fade the curtain out after the page is painted ─────── */
+    /* ── Enter: fade the curtain out + trigger gold scan line ──────── */
     function revealPage() {
+        overlay.classList.add('bcs-pt-revealing');
         overlay.style.transition = 'opacity ' + ENTER_MS + 'ms ' + EASE;
         overlay.style.opacity = '0';
         overlay.style.pointerEvents = 'none';
@@ -58,6 +59,7 @@
             if (!navigated) { navigated = true; window.location.href = href; }
         }
 
+        overlay.classList.remove('bcs-pt-revealing');
         overlay.style.transition = 'opacity ' + EXIT_MS + 'ms ' + EASE;
         overlay.style.opacity = '1';
         overlay.style.pointerEvents = 'all';
