@@ -1,0 +1,136 @@
+{
+  "agents": [
+    {
+      "name": "bcs_ops_agent",
+      "canonical_slug": "bcs_ops_agent",
+      "description": "Owns trading operations: signal generation, the live Telegram alert pipeline, trade logs, and active thesis tracking.",
+      "handles": [
+        "debug_alert",
+        "review_performance",
+        "signal",
+        "telegram",
+        "alert",
+        "trade log",
+        "thesis",
+        "trading logic",
+        "strategy",
+        "backtest",
+        "performance"
+      ],
+      "available_actions": [
+        "read_trade_log",
+        "review_performance",
+        "diagnose_alert_pipeline",
+        "edit_trading_logic",
+        "send_live_alert"
+      ],
+      "risk_level": "high",
+      "requires_approval_for": [
+        "edit_trading_logic",
+        "send_live_alert"
+      ]
+    },
+    {
+      "name": "crm_agent",
+      "canonical_slug": "crm_agent",
+      "description": "Manages the Supabase-backed CRM: member records, leads, contacts, and customer data.",
+      "handles": [
+        "update_crm",
+        "crm",
+        "customer",
+        "member",
+        "lead",
+        "contact",
+        "record",
+        "subscriber"
+      ],
+      "available_actions": [
+        "read_crm_record",
+        "search_contacts",
+        "update_crm_record",
+        "create_crm_record",
+        "delete_crm_record"
+      ],
+      "risk_level": "medium",
+      "requires_approval_for": [
+        "update_crm_record",
+        "create_crm_record",
+        "delete_crm_record"
+      ]
+    },
+    {
+      "name": "website_agent",
+      "canonical_slug": "ux_agent",
+      "description": "Builds and edits the static marketing/member site: HTML pages, CSS, vanilla JS, and deploys.",
+      "handles": [
+        "edit_website",
+        "website",
+        "page",
+        "html",
+        "css",
+        "landing",
+        "copy",
+        "deploy",
+        "frontend",
+        "ui"
+      ],
+      "available_actions": [
+        "read_page",
+        "edit_page",
+        "edit_styles",
+        "deploy_site"
+      ],
+      "risk_level": "medium",
+      "requires_approval_for": [
+        "deploy_site"
+      ]
+    },
+    {
+      "name": "sales_agent",
+      "canonical_slug": "sales_agent",
+      "description": "Handles sales workflows: outreach drafts, pricing questions, demo follow-ups, and conversion tasks.",
+      "handles": [
+        "sales_task",
+        "sales",
+        "outreach",
+        "pricing",
+        "demo",
+        "follow up",
+        "upsell",
+        "conversion",
+        "prospect"
+      ],
+      "available_actions": [
+        "draft_outreach",
+        "summarize_pipeline",
+        "answer_pricing_question",
+        "schedule_follow_up"
+      ],
+      "risk_level": "low",
+      "requires_approval_for": []
+    },
+    {
+      "name": "research_agent",
+      "canonical_slug": "research_agent",
+      "description": "Read-only research: market context, competitor scans, ticker background, and general information gathering.",
+      "handles": [
+        "research_task",
+        "research",
+        "market",
+        "competitor",
+        "analyze",
+        "investigate",
+        "summarize",
+        "background",
+        "news"
+      ],
+      "available_actions": [
+        "gather_context",
+        "summarize_findings",
+        "compare_options"
+      ],
+      "risk_level": "low",
+      "requires_approval_for": []
+    }
+  ]
+}

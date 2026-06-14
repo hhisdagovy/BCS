@@ -263,6 +263,12 @@
               '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a></li>'
             : '';
 
+        /* Agents command center -  admin/staff only, same gate as ADMIN. */
+        var agentsLink = isAdmin
+            ? '<li><a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">' +
+              '<i class="fas fa-robot" style="font-size:0.8em;margin-right:0.3em;"></i>AGENTS</a></li>'
+            : '';
+
         return '<div class="nav-container">' +
             '<div class="logo">' +
                 '<a href="' + base + 'dashboard"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
@@ -277,6 +283,7 @@
                 '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
                 '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
+                agentsLink +
                 adminLink +
                 '<li>' +
                     '<button class="logout-btn" onclick="logout()">' +
@@ -296,23 +303,34 @@
         '</div>';
     }
 
-    /* ── Admin link injection ──────────────────────────────────────────────
-       Fired by dashboard.html after onAuthStateChanged confirms admin role.
-       Injects the ADMIN link into the live nav without requiring a refresh.
-       Guards against double-injection so it's safe to fire multiple times. */
+    /* ── Admin / Agents link injection ─────────────────────────────────────
+       Fired by dashboard.html (and staff-nav-bootstrap.mjs) after the staff
+       check confirms admin role. Injects the AGENTS + ADMIN links into the
+       live nav without requiring a refresh. Each link is guarded separately
+       so it's safe to fire multiple times. */
     window.addEventListener('adminConfirmed', function () {
         var navLinks = nav.querySelector('.nav-links');
         if (!navLinks) return;
-        if (navLinks.querySelector('.admin-nav-link')) return; /* already present */
 
         var logoutLi = navLinks.querySelector('li:last-child');
-        var adminLi  = document.createElement('li');
-        adminLi.innerHTML =
-            '<a href="' + base + 'admin" class="admin-nav-link" ' +
-            'style="color:var(--primary-gold);font-weight:700;">' +
-            '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a>';
 
-        navLinks.insertBefore(adminLi, logoutLi);
+        if (!navLinks.querySelector('.agents-nav-link')) {
+            var agentsLi = document.createElement('li');
+            agentsLi.innerHTML =
+                '<a href="' + base + 'agents" class="agents-nav-link" ' +
+                'style="color:var(--primary-gold);font-weight:700;">' +
+                '<i class="fas fa-robot" style="font-size:0.8em;margin-right:0.3em;"></i>AGENTS</a>';
+            navLinks.insertBefore(agentsLi, logoutLi);
+        }
+
+        if (!navLinks.querySelector('.admin-nav-link')) {
+            var adminLi  = document.createElement('li');
+            adminLi.innerHTML =
+                '<a href="' + base + 'admin" class="admin-nav-link" ' +
+                'style="color:var(--primary-gold);font-weight:700;">' +
+                '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a>';
+            navLinks.insertBefore(adminLi, logoutLi);
+        }
     });
 
     /* Supabase staff check → ADMIN link on every internal (and logged-in public) page */

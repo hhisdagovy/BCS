@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "intent": "debug_alert",
+      "request": "the NVDA telegram alert did not fire this morning",
+      "selected_agent": "bcs_ops_agent",
+      "note": "Past alert-misfire issues traced to the signal cron, not the Telegram bot token.",
+      "required_context": ["trade_log", "active_thesis", "telegram_log"]
+    },
+    {
+      "intent": "review_performance",
+      "request": "how did last week's signals do",
+      "selected_agent": "bcs_ops_agent",
+      "note": "Performance reviews should pull from closed signals only, never open positions.",
+      "required_context": ["trade_log", "active_thesis"]
+    }
+  ]
+}

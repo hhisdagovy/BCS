@@ -1,0 +1,7 @@
+# Agent Controller — Stage 1
+#
+# Stage 1 is deliberately dependency-free: it runs on the Python 3.10+
+# standard library only (dataclasses, json, pathlib, datetime).
+#
+# No LangGraph, no web framework, no external APIs yet — those arrive in
+# later stages. This file is intentionally empty of pinned packages.
