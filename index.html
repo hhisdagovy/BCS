@@ -3618,7 +3618,7 @@
                                 <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Account size in dollars">
                             </div>
                             <div class="tr-sim-presets" id="simPresets">
-                                <button class="tr-sim-preset" type="button" data-amt="1800">$1.8k</button>
+                                <button class="tr-sim-preset" type="button" data-amt="1000">$1k</button>
                                 <button class="tr-sim-preset" type="button" data-amt="5000">$5k</button>
                                 <button class="tr-sim-preset active" type="button" data-amt="10000">$10k</button>
                                 <button class="tr-sim-preset" type="button" data-amt="50000">$50k</button>
@@ -5265,12 +5265,18 @@
             }
         }
 
-        setupSimulator();
-
-        fetchSimData().then(rows => {
+        /* Load the resolved-signal dataset and recompute. Re-runs on an
+           interval so a newly closed trade joins the model without a reload. */
+        async function loadSimData() {
+            const rows = await fetchSimData();
+            if (!rows.length && _simTrades.length) return; // keep prior data on a transient empty fetch
             _simTrades = normalizeSignals(rows);
             recomputeSim();
-        });
+        }
+
+        setupSimulator();
+        loadSimData();
+        setInterval(loadSimData, 90 * 1000);
     </script>
 
     <!-- Stock-price ticker logic for the top index ticker -->

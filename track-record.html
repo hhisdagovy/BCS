@@ -871,7 +871,7 @@
             <span class="tr-model-label"><i class="fas fa-sliders"></i> Potential Return modeled on a</span>
             <div class="tr-model-input"><span>$</span><input type="number" id="trModelAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Model account size in dollars"></div>
             <div class="tr-model-presets" id="trModelPresets">
-                <button type="button" data-amt="1800">$1.8k</button>
+                <button type="button" data-amt="1000">$1k</button>
                 <button type="button" data-amt="5000">$5k</button>
                 <button type="button" class="active" data-amt="10000">$10k</button>
                 <button type="button" data-amt="50000">$50k</button>
@@ -893,8 +893,10 @@
                         <th>Direction</th>
                         <th class="hide-mobile">Strike</th>
                         <th class="hide-mobile">Expiry</th>
-                        <th class="col-right">Entry</th>
-                        <th class="col-right">Exit</th>
+                        <th class="col-right">Contract Open</th>
+                        <th class="col-right">Modeled Close</th>
+                        <th class="col-right hide-mobile">Entry</th>
+                        <th class="col-right hide-mobile">Exit</th>
                         <th class="col-right">P&amp;L (Stock)</th>
                         <th class="col-right">Potential Return</th>
                         <th class="hide-mobile">Exit Reason</th>
@@ -903,7 +905,7 @@
                 </thead>
                 <tbody id="trBody">
                     <tr>
-                        <td colspan="10" class="tr-state">
+                        <td colspan="12" class="tr-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading closed signals…
                         </td>
                     </tr>
@@ -1148,7 +1150,7 @@
                 + (rows.length !== _allRows.length ? ' · filtered from ' + _allRows.length : '');
 
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="10" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="12" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
                 loadMoreBtn.style.display = 'none';
                 return;
             }
@@ -1169,8 +1171,10 @@
                     + '<td><span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span></td>'
                     + '<td class="hide-mobile">' + strike + '</td>'
                     + '<td class="hide-mobile">' + (r.expiration || '—') + '</td>'
-                    + '<td class="col-right">' + fmtMoney(entry) + '</td>'
-                    + '<td class="col-right">' + fmtMoney(exit) + '</td>'
+                    + contractOpenCell(r)
+                    + contractCloseCell(r)
+                    + '<td class="col-right hide-mobile">' + fmtMoney(entry) + '</td>'
+                    + '<td class="col-right hide-mobile">' + fmtMoney(exit) + '</td>'
                     + '<td class="col-right tr-pnl ' + winLoss + '">' + fmtPnl(pnl) + '</td>'
                     + potentialReturnCell(r)
                     + '<td class="hide-mobile tr-exit-reason">' + (r.exit_reason || '—') + '</td>'
@@ -1247,9 +1251,38 @@
             for (const row of result.rows) {
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
-                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
+                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason, modeledReturn: row.modeledReturn }
                 );
             }
+        }
+
+        /* Cost to open one contract: the entry premium times 100. */
+        function contractOpenCell(r) {
+            const premium = r.premium == null ? null : Number(r.premium);
+            if (premium == null || !(premium > 0)) {
+                return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
+            }
+            return '<td class="col-right tr-pr">$' + Math.round(premium * 100).toLocaleString()
+                + '<span class="tr-pr-sub">$' + premium.toFixed(2) + ' premium</span></td>';
+        }
+
+        /* Presumed value of that one contract at close: entry premium times 100,
+           adjusted by the modeled outcome for the trade's bucket. Modeled, never
+           a measured fill. Same model as the simulator and Potential Return. */
+        function contractCloseCell(r) {
+            const premium = r.premium == null ? null : Number(r.premium);
+            if (premium == null || !(premium > 0)) {
+                return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
+            }
+            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
+            if (!rep || rep.modeledReturn == null) {
+                return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
+            }
+            const closeValue = premium * 100 * (1 + rep.modeledReturn);
+            const cls = rep.modeledReturn >= 0 ? 'win' : 'loss';
+            const pct = (rep.modeledReturn >= 0 ? '+' : '') + (rep.modeledReturn * 100).toFixed(0) + '%';
+            return '<td class="col-right tr-pr ' + cls + '">$' + Math.round(closeValue).toLocaleString()
+                + '<span class="tr-pr-sub">' + pct + ' modeled</span></td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. */
@@ -1326,7 +1359,7 @@
 
             if (rows == null) {
                 document.getElementById('trBody').innerHTML =
-                    '<tr><td colspan="10" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
+                    '<tr><td colspan="12" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
                 document.getElementById('trCounter').textContent = '';
                 return;
             }
@@ -1334,6 +1367,17 @@
             _allRows = rows;
             buildReplayMap();
             renderTable();
+
+            /* Keep the dataset live: re-fetch closed signals on an interval so a
+               newly closed trade joins the table and the model without a reload.
+               Current filters, sort, and model account are preserved. */
+            setInterval(async () => {
+                const fresh = await loadClosedSignals();
+                if (fresh == null) return; // keep showing existing data on a transient failure
+                _allRows = fresh;
+                buildReplayMap();
+                renderTable();
+            }, 90 * 1000);
         })();
     </script>
 </body>
