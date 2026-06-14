@@ -36,9 +36,31 @@ def run_once(controller: Controller, request: str) -> None:
     _render(state)
 
 
+def run_fixplan(path: str | None) -> None:
+    """Route a Codex Production Ready fix-plan through the controller."""
+    from . import fixplan_adapter
+    from pathlib import Path
+
+    result = fixplan_adapter.route_fix_plan(Path(path) if path else None)
+    print(f"\nRouting Codex fix-plan: {result['source']}")
+    print(f"  status {result['overall_status']} | score {result['score']} | "
+          f"{result['total_tasks']} tasks | {result['needs_approval']} need approval")
+    print(f"  by canonical agent: {result['by_canonical_agent']}")
+    print()
+    for st in result["routed"]:
+        gate = f"APPROVAL ({st.approval_reason})" if st.approval_required else "auto"
+        print(f"  [{st.risk_level:>8}] {st.selected_agent:<18} {gate}")
+        print(f"             {st.dispatch_plan}")
+
+
 def main(argv: list[str]) -> int:
     debug = "--debug" in argv
     args = [a for a in argv if a != "--debug"]
+
+    # Fix-plan mode: route Codex's production_ready_agent output.
+    if args and args[0] == "--from-fixplan":
+        run_fixplan(args[1] if len(args) > 1 else None)
+        return 0
 
     controller = Controller(debug=debug)
 

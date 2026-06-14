@@ -70,8 +70,8 @@ def select_agent(request: str, intent: str, agents: list[dict[str, Any]]
 
 def get_agent(agent_name: str, agents: list[dict[str, Any]]
               ) -> dict[str, Any] | None:
-    """Look up a single agent record by name."""
+    """Look up a single agent record by registry name or canonical slug."""
     for agent in agents:
-        if agent["name"] == agent_name:
+        if agent["name"] == agent_name or agent.get("canonical_slug") == agent_name:
             return agent
     return None

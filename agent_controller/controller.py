@@ -108,12 +108,17 @@ class Controller:
         agent = agent_registry.select_agent(
             state.request, state.intent, self.agents)
         if agent:
-            state.selected_agent = agent["name"]
+            # Emit the canonical slug so the controller, Codex's fix-plan, and
+            # the DB agent_registry all refer to the agent the same way.
+            canonical = agent.get("canonical_slug", agent["name"])
+            state.selected_agent = canonical
             for ctx in agent_registry.context_for(agent["name"]):
                 if ctx not in state.required_context:
                     state.required_context.append(ctx)
+            label = canonical if canonical == agent["name"] \
+                else f"{agent['name']} -> {canonical}"
             state.trace(
-                "select", f"chose {agent['name']} "
+                "select", f"chose {label} "
                 f"(context: {', '.join(state.required_context) or 'none'})")
         else:
             state.trace("select", "no agent matched the request")

@@ -39,6 +39,8 @@ User Request
 | `memory.py` | Memory lookup + append (flat JSON, keyword relevance) |
 | `dispatcher.py` | Builds the **mock** dispatch plan (no real execution) |
 | `logger.py` | Reflection + result logging, trace printer |
+| `agent_map.py` | **Canonical agent identity** — resolves controller / Codex / DB names to one slug |
+| `fixplan_adapter.py` | Consumes Codex's Production Ready **fix-plan** and routes it through the gate |
 | `data/agent_registry.json` | The 5 existing agents and what they handle |
 | `data/memory_log.json` | Past tasks the controller has seen |
 | `data/reflection_log.json` | Audit trail of routing decisions |
@@ -53,6 +55,48 @@ These describe agents that already exist; the controller only routes to them.
 - **website_agent** — static site pages, CSS, JS, deploys (medium risk)
 - **sales_agent** — outreach, pricing, demo follow-ups (low risk)
 - **research_agent** — read-only market/competitor research (low risk)
+
+## Relationship to `production_ready_agent` (Codex)
+
+These are two halves of one system, not duplicates:
+
+- **`production_ready_agent`** (Codex) is a **producer**. It scans the repo and
+  emits `production_fix_plan.json`, where each task carries an `owner_agent`,
+  `severity`, and `approval_required`.
+- **`agent_controller`** (this) is the **router**. It takes work -  a typed
+  request *or* a Codex fix-plan task -  resolves the owner to a canonical agent,
+  derives risk, and applies one consistent approval gate.
+
+```
+production_ready_agent (scan) -> production_fix_plan.json -> agent_controller (route) -> dispatch
+```
+
+### One identity, three vocabularies
+
+The DB `agent_registry`, this controller, and Codex each named agents
+differently. `agent_map.py` is the single source of truth that collapses them
+onto **canonical slugs**, and the migration
+`supabase/migrations/20260614010000_unified_agent_roster.sql` registers those
+same slugs on the dashboard (a new `Owner` category). Keep the two in sync.
+
+| Source | Example name | Canonical slug |
+|--------|--------------|----------------|
+| this controller | `website_agent` | `ux_agent` |
+| this controller | `research_agent` | `research_agent` |
+| Codex fix-plan | `compliance_agent` | `compliance_agent` |
+| DB pipeline | `frontend-builder` | `ux_agent` |
+| DB pipeline | `database-agent` | `database_agent` |
+| DB pipeline | `production-ready` | `qa_agent` |
+
+Route Codex's latest fix-plan through the controller:
+
+```bash
+python -m agent_controller.main --from-fixplan
+python -m agent_controller.main --from-fixplan /path/to/production_fix_plan.json
+```
+
+> The migration is **manual-review, never auto-run** (CLAUDE.md rule 7). The
+> `Owner` agents only appear on the dashboard after `supabase db push`.
 
 ## Risk model
 

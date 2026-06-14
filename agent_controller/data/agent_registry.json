@@ -2,6 +2,7 @@
   "agents": [
     {
       "name": "bcs_ops_agent",
+      "canonical_slug": "bcs_ops_agent",
       "description": "Owns trading operations: signal generation, the live Telegram alert pipeline, trade logs, and active thesis tracking.",
       "handles": [
         "debug_alert",
@@ -31,6 +32,7 @@
     },
     {
       "name": "crm_agent",
+      "canonical_slug": "crm_agent",
       "description": "Manages the Supabase-backed CRM: member records, leads, contacts, and customer data.",
       "handles": [
         "update_crm",
@@ -58,6 +60,7 @@
     },
     {
       "name": "website_agent",
+      "canonical_slug": "ux_agent",
       "description": "Builds and edits the static marketing/member site: HTML pages, CSS, vanilla JS, and deploys.",
       "handles": [
         "edit_website",
@@ -84,6 +87,7 @@
     },
     {
       "name": "sales_agent",
+      "canonical_slug": "sales_agent",
       "description": "Handles sales workflows: outreach drafts, pricing questions, demo follow-ups, and conversion tasks.",
       "handles": [
         "sales_task",
@@ -107,6 +111,7 @@
     },
     {
       "name": "research_agent",
+      "canonical_slug": "research_agent",
       "description": "Read-only research: market context, competitor scans, ticker background, and general information gathering.",
       "handles": [
         "research_task",
