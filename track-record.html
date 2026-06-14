@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        body { overflow-x: hidden; }
+        body { overflow-x: clip; }
 
         body::before {
             content: '';
@@ -162,7 +162,7 @@
         }
         .tr-summary-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 0;
             padding: 1.5rem 0 0;
             border-top: 1px solid rgba(201,176,55,0.15);
@@ -424,7 +424,7 @@
         }
         .tr-table {
             width: 100%;
-            min-width: 760px;
+            min-width: 680px;
             border-collapse: collapse;
             font-size: 0.85rem;
         }
@@ -479,6 +479,39 @@
         .tr-closed-time {
             font-size: 0.74rem;
             color: rgba(255,255,255,0.42);
+        }
+
+        /* Merged Trade identity cell — ticker + direction on top, strike/expiry below */
+        .tr-trade-top { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .tr-trade-sub {
+            font-size: 0.68rem;
+            color: rgba(255,255,255,0.42);
+            margin-top: 0.25rem;
+            font-variant-numeric: tabular-nums;
+        }
+        /* Stock-move entry → exit subtext under the measured P/L */
+        .tr-pnl-sub {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.15rem;
+            font-variant-numeric: tabular-nums;
+        }
+        /* Fence the modeled column off from the measured ones */
+        .tr-table thead th.tr-modeled-col { border-left: 1px solid rgba(201,176,55,0.22); }
+        .tr-table tbody td.tr-modeled {
+            border-left: 1px solid rgba(201,176,55,0.22);
+            background: rgba(201,176,55,0.035);
+        }
+        .tr-modeled-tag {
+            display: block;
+            font-size: 0.5rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(201,176,55,0.6);
+            margin-top: 0.25rem;
         }
 
         .tr-state {
@@ -598,7 +631,7 @@
            RESPONSIVE
         ================================================================ */
         @media (max-width: 900px) {
-            .tr-summary-row { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0; }
+            .tr-summary-row { grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.5rem; }
             .tr-stat + .tr-stat::before { display: none; }
             .tr-filters {
                 grid-template-columns: 1fr;
@@ -656,6 +689,7 @@
                 font-size: 0.72rem;
             }
             .tr-table .col-right { white-space: nowrap; }
+            .tr-pnl-sub { display: none; }
             .tr-dir-pill {
                 padding: 0.14rem 0.36rem;
                 font-size: 0.58rem;
@@ -770,7 +804,7 @@
             </p>
             <div class="tr-hero-disclaimer">
                 <i class="fas fa-shield-halved"></i>
-                Currently-open positions are member-only and never appear on this page. Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Review the <a href="disclaimer" style="color:var(--primary-gold);text-decoration:underline;">Risk Disclaimer</a>.
+                Closed signals only. Open positions stay member-only.
             </div>
         </div>
 
@@ -793,10 +827,6 @@
                     <div class="tr-stat-value" id="trEdge">0</div>
                     <div class="tr-stat-label">Per-Signal Edge</div>
                 </div>
-                <div class="tr-stat">
-                    <div class="tr-stat-value" id="trBest">0</div>
-                    <div class="tr-stat-label">Best Single Trade</div>
-                </div>
             </div>
 
             <div class="tr-detail-strip">
@@ -807,8 +837,6 @@
                 <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
                 <span class="ds-sep">·</span>
                 <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
-                <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Best Streak</span><span class="ds-value gold" id="trStreak">0</span></div>
             </div>
 
             <!-- ========================================================
@@ -877,7 +905,7 @@
                 <button type="button" data-amt="50000">$50k</button>
                 <button type="button" data-amt="100000">$100k</button>
             </div>
-            <span class="tr-model-note">account · chronological replay, whole contracts, 10% base risk</span>
+            <span class="tr-model-note">sizes the Potential Return column only · chronological replay, whole contracts, 10% base risk</span>
         </div>
     </div>
 
@@ -889,23 +917,17 @@
             <table class="tr-table">
                 <thead>
                     <tr>
-                        <th>Ticker</th>
-                        <th>Direction</th>
-                        <th class="hide-mobile">Strike</th>
-                        <th class="hide-mobile">Expiry</th>
+                        <th>Trade</th>
                         <th class="col-right">Contract Open</th>
-                        <th class="col-right">Modeled Close</th>
-                        <th class="col-right hide-mobile">Entry</th>
-                        <th class="col-right hide-mobile">Exit</th>
-                        <th class="col-right">P&amp;L (Stock)</th>
-                        <th class="col-right">Potential Return</th>
+                        <th class="col-right">Stock Move</th>
+                        <th class="col-right tr-modeled-col">Potential Return<span class="tr-modeled-tag">Modeled</span></th>
                         <th class="hide-mobile">Exit Reason</th>
                         <th class="hide-mobile">Closed</th>
                     </tr>
                 </thead>
                 <tbody id="trBody">
                     <tr>
-                        <td colspan="12" class="tr-state">
+                        <td colspan="6" class="tr-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading closed signals…
                         </td>
                     </tr>
@@ -1086,7 +1108,7 @@
         }
 
         function renderStats(stats) {
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trBest', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss', 'trStreak'];
+            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -1119,14 +1141,12 @@
             render('trPF',      'profit_factor',   v => v.toFixed(2));
             render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
             render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-            render('trBest',    'best_win',        v => (v > 0 ? '+' : '') + Math.round(v) + '%');
 
             /* Detail strip */
             render('trWin',     'win_rate',      v => Math.round(v) + '%');
             render('trTp1',     'tp1_hit_rate',  v => Math.round(v) + '%');
             render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
             render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
-            render('trStreak',  'best_streak',   v => Math.round(v) + ' in a row');
         }
 
         /* ---- filtering + table ---- */
@@ -1150,15 +1170,15 @@
                 + (rows.length !== _allRows.length ? ' · filtered from ' + _allRows.length : '');
 
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="12" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
                 loadMoreBtn.style.display = 'none';
                 return;
             }
 
             const showing = rows.slice(0, _displayN);
             tbody.innerHTML = showing.map(r => {
-                /* Entry / Exit columns show the underlying stock prices that
-                   the stock-movement P/L is computed from. */
+                /* Entry / Exit feed the Stock Move cell's underlying-price subtext;
+                   stockPnl is the measured direction-aware move. */
                 const entry  = r.price != null ? Number(r.price) : null;
                 const exit   = chooseExit(r);
                 const pnl    = stockPnl(r);
@@ -1167,15 +1187,9 @@
                 const closedRel = relTime(chooseClosedAt(r));
                 const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
                 return '<tr>'
-                    + '<td class="tr-ticker">' + (r.stock || '—') + '</td>'
-                    + '<td><span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span></td>'
-                    + '<td class="hide-mobile">' + strike + '</td>'
-                    + '<td class="hide-mobile">' + (r.expiration || '—') + '</td>'
+                    + tradeCell(r, dir, strike)
                     + contractOpenCell(r)
-                    + contractCloseCell(r)
-                    + '<td class="col-right hide-mobile">' + fmtMoney(entry) + '</td>'
-                    + '<td class="col-right hide-mobile">' + fmtMoney(exit) + '</td>'
-                    + '<td class="col-right tr-pnl ' + winLoss + '">' + fmtPnl(pnl) + '</td>'
+                    + stockMoveCell(entry, exit, pnl, winLoss)
                     + potentialReturnCell(r)
                     + '<td class="hide-mobile tr-exit-reason">' + (r.exit_reason || '—') + '</td>'
                     + '<td class="hide-mobile tr-closed-time">' + closedRel + '</td>'
@@ -1251,7 +1265,7 @@
             for (const row of result.rows) {
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
-                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason, modeledReturn: row.modeledReturn }
+                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
                 );
             }
         }
@@ -1266,42 +1280,51 @@
                 + '<span class="tr-pr-sub">$' + premium.toFixed(2) + ' premium</span></td>';
         }
 
-        /* Presumed value of that one contract at close: entry premium times 100,
-           adjusted by the modeled outcome for the trade's bucket. Modeled, never
-           a measured fill. Same model as the simulator and Potential Return. */
-        function contractCloseCell(r) {
-            const premium = r.premium == null ? null : Number(r.premium);
-            if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
-            }
-            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
-            if (!rep || rep.modeledReturn == null) {
-                return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
-            }
-            const closeValue = premium * 100 * (1 + rep.modeledReturn);
-            const cls = rep.modeledReturn >= 0 ? 'win' : 'loss';
-            const pct = (rep.modeledReturn >= 0 ? '+' : '') + (rep.modeledReturn * 100).toFixed(0) + '%';
-            return '<td class="col-right tr-pr ' + cls + '">$' + Math.round(closeValue).toLocaleString()
-                + '<span class="tr-pr-sub">' + pct + ' modeled</span></td>';
+        /* Merged trade-identity cell: ticker + direction pill on top, strike and
+           expiry as the subtext beneath. Replaces four separate columns. */
+        function tradeCell(r, dir, strike) {
+            const sub = [];
+            if (strike && strike !== '—') sub.push(strike + ' strike');
+            if (r.expiration) sub.push(r.expiration);
+            return '<td class="tr-trade">'
+                + '<div class="tr-trade-top">'
+                + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
+                + '<span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span>'
+                + '</div>'
+                + (sub.length ? '<div class="tr-trade-sub">' + sub.join(' · ') + '</div>' : '')
+                + '</td>';
         }
 
-        /* Render the Potential Return <td> for one raw signal row. */
+        /* Measured stock-movement outcome: direction-aware P/L percent with the
+           underlying entry → exit prices folded in as subtext. */
+        function stockMoveCell(entry, exit, pnl, winLoss) {
+            if (pnl == null) {
+                return '<td class="col-right tr-pnl"><span class="tr-pr-na">—</span></td>';
+            }
+            const flow = (entry != null && exit != null)
+                ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
+                : '';
+            return '<td class="col-right tr-pnl ' + winLoss + '">' + fmtPnl(pnl) + flow + '</td>';
+        }
+
+        /* Render the Potential Return <td> for one raw signal row. This is the
+           fenced "modeled" column: account-scaled, driven by the model bar. */
         function potentialReturnCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled"><span class="tr-pr-na">\u2014</span></td>';
             }
             const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
             if (!rep) {
-                return '<td class="col-right tr-pr"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled"><span class="tr-pr-na">\u2014</span></td>';
             }
             if (!rep.accepted) {
-                return '<td class="col-right tr-pr"><span class="tr-pr-skip">Skipped</span>'
+                return '<td class="col-right tr-pr tr-modeled"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + (rep.blockReason || 'not sized in') + '</span></td>';
             }
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
-            return '<td class="col-right tr-pr ' + cls + '">' + fmtSignedMoney0(rep.pnl)
+            return '<td class="col-right tr-pr tr-modeled ' + cls + '">' + fmtSignedMoney0(rep.pnl)
                 + '<span class="tr-pr-sub">' + sub + '</span></td>';
         }
 
@@ -1359,7 +1382,7 @@
 
             if (rows == null) {
                 document.getElementById('trBody').innerHTML =
-                    '<tr><td colspan="12" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
+                    '<tr><td colspan="6" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
                 document.getElementById('trCounter').textContent = '';
                 return;
             }
