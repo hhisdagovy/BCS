@@ -894,7 +894,7 @@
                         <th class="hide-mobile">Strike</th>
                         <th class="hide-mobile">Expiry</th>
                         <th class="col-right">Contract Open</th>
-                        <th class="col-right">Modeled Close</th>
+                        <th class="col-right">Contract Close</th>
                         <th class="col-right hide-mobile">Entry</th>
                         <th class="col-right hide-mobile">Exit</th>
                         <th class="col-right">P&amp;L (Stock)</th>
@@ -1279,10 +1279,10 @@
                 return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
             }
             const closeValue = premium * 100 * (1 + rep.modeledReturn);
+            const closePremium = closeValue / 100;
             const cls = rep.modeledReturn >= 0 ? 'win' : 'loss';
-            const pct = (rep.modeledReturn >= 0 ? '+' : '') + (rep.modeledReturn * 100).toFixed(0) + '%';
             return '<td class="col-right tr-pr ' + cls + '">$' + Math.round(closeValue).toLocaleString()
-                + '<span class="tr-pr-sub">' + pct + ' modeled</span></td>';
+                + '<span class="tr-pr-sub">$' + closePremium.toFixed(2) + ' premium</span></td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. */
