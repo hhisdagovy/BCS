@@ -438,7 +438,8 @@
             codehygiene:      { action: 'scan',   label: 'Request scan',   needsSection: true },
             'fix-orchestrator': { action: 'fix',  label: 'Request fix',    needsSection: true },
             reviewer:         { action: 'review', label: 'Request review', needsSection: false },
-            orchestrator:     { action: 'build',  label: 'Request build',  needsDesc: true }
+            orchestrator:     { action: 'build',  label: 'Request build',  needsDesc: true },
+            'production-ready': { action: 'production-ready', label: 'Run Production Ready Check', directEndpoint: true }
         };
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -454,6 +455,7 @@
             { slug:'reviewer', name:'Reviewer', role:'Final go/no-go before commit', category:'Quality', icon:'fa-clipboard-check', accent:'#e06c9f', tools:['Read','Bash','Glob','Grep'], description:'Reviews all changes holistically, checks for regressions and security issues, prepares the PR description and issues a go/no-go.' },
             { slug:'fix-orchestrator', name:'Fix Orchestrator', role:'Executes hygiene fixes', category:'Pipeline', icon:'fa-screwdriver-wrench', accent:'#d19a66', tools:['Task','Read','Write','Edit','Bash','Grep','Glob'], description:'Reads a hygiene report and executes fixes for CRITICAL and HIGH issues, routing each to the right builder, validating, committing and opening a PR.' },
             { slug:'codehygiene', name:'Code Hygiene', role:'Scans for issues + rule breaks', category:'Quality', icon:'fa-broom', accent:'#b3a17d', tools:['Read','Write','Bash','Grep','Glob'], description:'Scans a section of the codebase for security holes, dead code, significant duplication and broken CLAUDE.md rules. Writes findings to a report. Never modifies files.' },
+            { slug:'production-ready', name:'Production Ready', role:'Production readiness inspector', category:'Quality', icon:'fa-shield-halved', accent:'#b3a17d', tools:['Read','Bash','Report'], description:'Scans the codebase for production readiness, generates blocker/warning reports, and feeds the Thinking Agent fix plan. Read-only. Does not modify files.' },
             { slug:'debug', name:'Debug', role:'Fast fix for broken things', category:'Builder', icon:'fa-bug', accent:'#ff6b6b', tools:['Read','Write','Edit','Bash','Grep','Glob'], description:'Goes straight to diagnosis and minimal fix when something is broken in prod or dev. Skips research and spec for speed.' }
         ];
         const SEED_SNAPSHOT = {
@@ -485,6 +487,11 @@
         const ghUrl = (file) => { if(!file) return ''; const m=String(file).match(/^([^:]+)(?::(\d+))?/); return m ? `https://github.com/${REPO}/blob/main/${m[1]}`+(m[2]?`#L${m[2]}`:'') : ''; };
         const defaultAction = (f) => { const t=((f.file||'')+' '+(f.summary||'')).toLowerCase(); if(/secret|webhook|auth|token|401|credential/.test(t)) return 'Security review — patch before next deploy.'; const sev=(f.severity||'').toLowerCase(); if(sev==='critical') return 'Patch immediately — this blocks a clean score.'; if(sev==='high') return 'Fix soon — run the fix orchestrator.'; return 'Review and resolve when convenient.'; };
         const defaultFix = (f) => { const file=(f.file||'').toLowerCase(); if(file.endsWith('.css')||file.startsWith('assets/css')) return '/hygiene css'; if(file.startsWith('backend/')) return '/fix-hygiene backend'; if(file.includes('claude.md')) return '/quick fix CLAUDE.md'; return '/fix-hygiene'; };
+        const mergeAgents = (liveAgents=[]) => {
+            const bySlug = new Map(SEED_AGENTS.map(a => [a.slug, a]));
+            liveAgents.forEach(a => { if (a?.slug) bySlug.set(a.slug, { ...(bySlug.get(a.slug)||{}), ...a }); });
+            return [...bySlug.values()].sort((a,b) => (+a.sort_order||100) - (+b.sort_order||100) || String(a.name||'').localeCompare(String(b.name||'')));
+        };
 
         // ── State ──
         let supabase = null, currentUserId = null, isLive = false;
@@ -540,7 +547,7 @@
                     supabase.from('finding_states').select('*'),
                     supabase.from('hygiene_reports').select('*').order('created_at',{ascending:false}).limit(1)
                 ]);
-                if (!regRes.error && regRes.data?.length) { agents = regRes.data; isLive = true; }
+                if (!regRes.error && regRes.data) { agents = mergeAgents(regRes.data); isLive = true; }
                 if (!snapRes.error && snapRes.data?.length) {
                     history = snapRes.data.slice().reverse();
                     snap = snapRes.data[0]; snap._prev = snapRes.data[1] || null; isLive = true;
@@ -558,7 +565,7 @@
             renderHealth(snap); renderSparkline(history); renderQuickActions(snap);
             renderFindings(snap); renderAgents(agents); renderActivity(runs); renderActiveRuns();
             $('data-source-note').textContent = isLive
-                ? 'Live data from Supabase · updated ' + (fmtDate(snap.created_at) || 'recently')
+                ? `${snap.source==='production-ready'?'Production Ready':'Code Hygiene'} data from Supabase · updated ${fmtDate(snap.created_at) || 'recently'}`
                 : 'Seed data — sign in as staff against the live project to load real data.';
         }
 
@@ -602,11 +609,13 @@
         function renderQuickActions(s) {
             const c=+s.critical_open||0, h=+s.high_open||0, m=+s.medium_open||0, findings=s.open_findings||[];
             const items=[];
+            items.push({tone:'info',icon:'fa-shield-halved',text:'Run Production Ready Check',cmd:'',runProductionReady:true});
+            if (s.raw?.next_agent || s.raw?.next_task) items.push({tone:'info',icon:'fa-brain',text:`Thinking Agent next: ${s.raw?.next_agent||'agent TBD'} — ${s.raw?.next_task||'task TBD'}`,cmd:s.raw?.next_agent?`/production-ready ${s.raw.next_agent}`:''});
             const sec=findings.find(f=>/secret|webhook|auth|token|401|credential/.test(((f.file||'')+' '+(f.summary||'')).toLowerCase()));
             if (sec) items.push({tone:'crit',icon:'fa-shield-halved',text:`Security item open: ${sec.id} — review before next deploy`,cmd:defaultFix(sec)});
-            if (c>0) items.push({tone:'crit',icon:'fa-triangle-exclamation',text:`${c} critical issue${c>1?'s':''} blocking a clean score — fix now`,cmd:'/fix-hygiene'});
-            if (h>0) items.push({tone:'warn',icon:'fa-screwdriver-wrench',text:`${h} high item${h>1?'s':''} ready to auto-fix`,cmd:'/fix-hygiene'});
-            if (c===0&&h===0&&m>0) items.push({tone:'warn',icon:'fa-list-check',text:`${m} medium item${m>1?'s':''} to triage when you have a moment`,cmd:'/fix-hygiene'});
+            if (c>0) items.push({tone:'crit',icon:'fa-triangle-exclamation',text:`${c} critical issue${c>1?'s':''} blocking a clean score — fix now`,cmd:s.source==='production-ready'?(findings[0]?.fix||'/production-ready'): '/fix-hygiene'});
+            if (h>0) items.push({tone:'warn',icon:'fa-screwdriver-wrench',text:`${h} high item${h>1?'s':''} ready to fix`,cmd:s.source==='production-ready'?(findings.find(f=>(f.severity||'').toLowerCase()==='high')?.fix||'/production-ready'): '/fix-hygiene'});
+            if (c===0&&h===0&&m>0) items.push({tone:'warn',icon:'fa-list-check',text:`${m} medium item${m>1?'s':''} to triage when you have a moment`,cmd:s.source==='production-ready'?(findings.find(f=>(f.severity||'').toLowerCase()==='medium')?.fix||'/production-ready'): '/fix-hygiene'});
             if (c===0&&h===0&&m===0) items.push({tone:'good',icon:'fa-circle-check',text:'All clear — the monthly checklist continues on the next scheduled run',cmd:''});
             const pos=+s.cycle_position||0, tot=+s.cycle_total||12;
             if (pos<tot) items.push({tone:'info',icon:'fa-forward',text:`${tot-pos} section${tot-pos>1?'s':''} left in this cycle`,cmd:''});
@@ -614,7 +623,7 @@
                 <div class="qa-item">
                     <div class="qa-icon ${a.tone}"><i class="fas ${a.icon}"></i></div>
                     <div class="qa-body"><div class="qa-text">${esc(a.text)}</div>${a.cmd?`<div class="qa-cmd">${esc(a.cmd)}</div>`:''}</div>
-                    ${a.cmd?`<button class="copy-btn" data-copy="${esc(a.cmd)}"><i class="fas fa-copy"></i> Copy</button>`:''}
+                    ${a.runProductionReady?`<button class="run-btn" data-run-production-ready="1"><i class="fas fa-play"></i> Run</button>`:(a.cmd?`<button class="copy-btn" data-copy="${esc(a.cmd)}"><i class="fas fa-copy"></i> Copy</button>`:'')}
                 </div>`).join('');
         }
 
@@ -767,6 +776,38 @@
             }
         }
 
+
+        async function requestProductionReady() {
+            if (!currentUserId) { toast('Production Ready requires staff sign-in.', 'error'); return; }
+            const started = new Date().toISOString();
+            const optimistic = { id:'production-ready-local-'+Date.now(), agent_slug:'production-ready', action:'scan', status:'running', result_summary:'Running fixed Production Ready scan…', created_at:started };
+            runRequests.unshift(optimistic); renderActiveRuns(); closeDrawer();
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                const res = await fetch('/api/agents/run-production-ready', {
+                    method:'POST',
+                    headers:{ 'Content-Type':'application/json', ...(session?.access_token ? { Authorization:`Bearer ${session.access_token}` } : {}) },
+                    body: JSON.stringify({})
+                });
+                const data = await res.json().catch(() => ({}));
+                optimistic.status = res.ok ? 'done' : 'failed';
+                optimistic.result_summary = data.summary || data.error || 'Production Ready scan finished.';
+                renderActiveRuns();
+                if (!res.ok) throw new Error(data.error || data.stderr || 'Production Ready scan failed.');
+                toast(data.summary || 'Production Ready scan completed.', data.status==='success'?'success':'info');
+                if (data.snapshot) {
+                    latestSnapshot = data.snapshot;
+                    renderHealth(latestSnapshot); renderQuickActions(latestSnapshot); renderFindings(latestSnapshot);
+                }
+                await loadAll();
+            } catch (err) {
+                optimistic.status = 'failed';
+                optimistic.error = err.message || 'Production Ready scan failed.';
+                renderActiveRuns();
+                toast('Production Ready failed: ' + optimistic.error, 'error');
+            }
+        }
+
         // ── Actions: finding state ──
         async function changeFindingState(key, status) {
             const current = findingStateMap[key]?.status;
@@ -819,17 +860,17 @@
         // ── Report modal ──
         function openReport() {
             const body=$('report-body');
-            if (latestReport && latestReport.body_markdown) {
+            if (latestSnapshot.source!=='production-ready' && latestReport && latestReport.body_markdown) {
                 $('report-title').textContent = `Report · ${latestReport.section||'platform'} · ${fmtDate(latestReport.created_at)}`;
                 body.innerHTML = `<pre>${esc(latestReport.body_markdown)}</pre>`;
             } else {
                 const s=latestSnapshot;
                 $('report-title').textContent = `Latest scan · ${fmtDate(s.created_at)||'baseline'}`;
                 const lines=(s.open_findings||[]).map(f=>`[${(f.severity||'').toUpperCase()}] ${f.id} — ${f.file||''}\n  ${f.summary||''}\n  Do: ${f.action||defaultAction(f)}`).join('\n\n');
-                body.innerHTML = `<pre>Hygiene score: ${s.hygiene_score!=null?s.hygiene_score:scoreOf(+s.critical_open||0,+s.high_open||0,+s.medium_open||0)} (${s.grade||''})
+                const prRaw = s.source==='production-ready' ? `\nOverall status: ${s.raw?.overall_status||'—'}\nNext agent: ${s.raw?.next_agent||'—'}\nNext task: ${s.raw?.next_task||'—'}\n` : '';
+                body.innerHTML = `<pre>${s.source==='production-ready'?'Production Ready':'Hygiene'} score: ${s.hygiene_score!=null?s.hygiene_score:scoreOf(+s.critical_open||0,+s.high_open||0,+s.medium_open||0)} (${s.grade||''})
 Open: ${+s.critical_open||0} critical · ${+s.high_open||0} high · ${+s.medium_open||0} medium
-Sections scanned: ${(s.sections_scanned||[]).join(', ')||'—'}
-
+Sections scanned: ${(s.sections_scanned||[]).join(', ')||'—'}${prRaw}
 ${lines||'No open findings. Codebase is clean.'}
 
 (Full report bodies appear here once the pipeline posts them to hygiene_reports.)</pre>`;
@@ -862,6 +903,8 @@ ${lines||'No open findings. Codebase is clean.'}
 
         // ── Global event delegation ──
         document.addEventListener('click', async (e) => {
+            const prQuick = e.target.closest('[data-run-production-ready]');
+            if (prQuick) { requestProductionReady(); return; }
             const copyBtn = e.target.closest('.copy-btn');
             if (copyBtn) {
                 try { await navigator.clipboard.writeText(copyBtn.getAttribute('data-copy')||''); const o=copyBtn.innerHTML; copyBtn.classList.add('copied'); copyBtn.innerHTML='<i class="fas fa-check"></i> Copied'; setTimeout(()=>{copyBtn.classList.remove('copied');copyBtn.innerHTML=o;},1400); } catch(_){}
@@ -875,6 +918,7 @@ ${lines||'No open findings. Codebase is clean.'}
                 let target='', params={};
                 const sel=$('d-target'); if (sel) target=sel.value;
                 const desc=$('d-desc'); if (desc) { if(!desc.value.trim()){toast('Add a short description first.','error');return;} params.description=desc.value.trim(); }
+                if (slug==='production-ready') { requestProductionReady(); return; }
                 requestRun(slug, action, target, params); return;
             }
             const card = e.target.closest('.agent-card');

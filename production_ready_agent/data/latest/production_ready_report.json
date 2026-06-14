@@ -1,0 +1,759 @@
+{
+  "repo_path": "/tmp/tmpk8e_273x",
+  "detected_stack": [],
+  "files_scanned": 1,
+  "important_files": [
+    "README.md"
+  ],
+  "missing_files": [
+    ".env.example",
+    "package.json",
+    "requirements.txt",
+    "Dockerfile"
+  ],
+  "checks_run": [
+    "code_quality",
+    "security",
+    "environment",
+    "testing",
+    "deployment",
+    "database",
+    "observability",
+    "ux",
+    "business_readiness"
+  ],
+  "blockers": [
+    {
+      "category": "environment",
+      "severity": "high",
+      "issue": "Missing .env.example",
+      "evidence": "repo root",
+      "why_it_matters": "Operators need documented variables for safe deploys.",
+      "recommended_fix": "Add .env.example with required non-secret values.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "testing",
+      "severity": "high",
+      "issue": "No test folder or test files detected",
+      "evidence": "repo",
+      "why_it_matters": "No tests increases regression risk.",
+      "recommended_fix": "Add tests for critical production flows.",
+      "suggested_owner_agent": "qa_agent"
+    },
+    {
+      "category": "testing",
+      "severity": "high",
+      "issue": "Missing payment tests",
+      "evidence": "test inventory",
+      "why_it_matters": "payment behavior is production critical.",
+      "recommended_fix": "Add focused automated coverage.",
+      "suggested_owner_agent": "qa_agent"
+    },
+    {
+      "category": "testing",
+      "severity": "high",
+      "issue": "Missing webhook tests",
+      "evidence": "test inventory",
+      "why_it_matters": "webhook behavior is production critical.",
+      "recommended_fix": "Add focused automated coverage.",
+      "suggested_owner_agent": "qa_agent"
+    },
+    {
+      "category": "testing",
+      "severity": "high",
+      "issue": "Missing alert tests",
+      "evidence": "test inventory",
+      "why_it_matters": "alert behavior is production critical.",
+      "recommended_fix": "Add focused automated coverage.",
+      "suggested_owner_agent": "qa_agent"
+    },
+    {
+      "category": "deployment",
+      "severity": "high",
+      "issue": "No rollback instructions detected",
+      "evidence": "docs",
+      "why_it_matters": "Rollback plans reduce incident duration.",
+      "recommended_fix": "Document rollback steps.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "high",
+      "issue": "Missing checkout flow hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "checkout flow is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "business_ops_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "critical",
+      "issue": "Missing trading/financial disclaimers hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "trading/financial disclaimers is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "compliance_agent"
+    }
+  ],
+  "warnings": [
+    {
+      "category": "testing",
+      "severity": "medium",
+      "issue": "Missing auth tests",
+      "evidence": "test inventory",
+      "why_it_matters": "auth behavior is production critical.",
+      "recommended_fix": "Add focused automated coverage.",
+      "suggested_owner_agent": "qa_agent"
+    },
+    {
+      "category": "deployment",
+      "severity": "medium",
+      "issue": "No deployment descriptor detected",
+      "evidence": "repo",
+      "why_it_matters": "Deployments are less repeatable without platform config.",
+      "recommended_fix": "Document or add deployment descriptor.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "database",
+      "severity": "medium",
+      "issue": "No backup/restore notes detected",
+      "evidence": "docs",
+      "why_it_matters": "Recovery requires documented backups.",
+      "recommended_fix": "Document database backup and restore procedures.",
+      "suggested_owner_agent": "database_agent"
+    },
+    {
+      "category": "observability",
+      "severity": "medium",
+      "issue": "Missing structured logging hint",
+      "evidence": "repo scan",
+      "why_it_matters": "Production incidents need observability.",
+      "recommended_fix": "Add or document observability coverage.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "observability",
+      "severity": "medium",
+      "issue": "Missing health check hint",
+      "evidence": "repo scan",
+      "why_it_matters": "Production incidents need observability.",
+      "recommended_fix": "Add or document observability coverage.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "observability",
+      "severity": "medium",
+      "issue": "Missing monitoring hooks hint",
+      "evidence": "repo scan",
+      "why_it_matters": "Production incidents need observability.",
+      "recommended_fix": "Add or document observability coverage.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "observability",
+      "severity": "medium",
+      "issue": "Missing trace IDs hint",
+      "evidence": "repo scan",
+      "why_it_matters": "Production incidents need observability.",
+      "recommended_fix": "Add or document observability coverage.",
+      "suggested_owner_agent": "devops_agent"
+    },
+    {
+      "category": "ux",
+      "severity": "medium",
+      "issue": "Missing loading states hints",
+      "evidence": "frontend scan",
+      "why_it_matters": "User-facing flows need resilient UI states.",
+      "recommended_fix": "Add or verify UX states.",
+      "suggested_owner_agent": "ux_agent"
+    },
+    {
+      "category": "ux",
+      "severity": "medium",
+      "issue": "Missing empty states hints",
+      "evidence": "frontend scan",
+      "why_it_matters": "User-facing flows need resilient UI states.",
+      "recommended_fix": "Add or verify UX states.",
+      "suggested_owner_agent": "ux_agent"
+    },
+    {
+      "category": "ux",
+      "severity": "medium",
+      "issue": "Missing error states hints",
+      "evidence": "frontend scan",
+      "why_it_matters": "User-facing flows need resilient UI states.",
+      "recommended_fix": "Add or verify UX states.",
+      "suggested_owner_agent": "ux_agent"
+    },
+    {
+      "category": "ux",
+      "severity": "medium",
+      "issue": "Missing form validation hints",
+      "evidence": "frontend scan",
+      "why_it_matters": "User-facing flows need resilient UI states.",
+      "recommended_fix": "Add or verify UX states.",
+      "suggested_owner_agent": "ux_agent"
+    },
+    {
+      "category": "ux",
+      "severity": "medium",
+      "issue": "Missing mobile responsiveness hints",
+      "evidence": "frontend scan",
+      "why_it_matters": "User-facing flows need resilient UI states.",
+      "recommended_fix": "Add or verify UX states.",
+      "suggested_owner_agent": "ux_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "medium",
+      "issue": "Missing pricing config hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "pricing config is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "business_ops_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "medium",
+      "issue": "Missing onboarding flow hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "onboarding flow is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "business_ops_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "medium",
+      "issue": "Missing cancellation/refund flow hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "cancellation/refund flow is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "business_ops_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "medium",
+      "issue": "Missing customer support path hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "customer support path is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "business_ops_agent"
+    },
+    {
+      "category": "business_readiness",
+      "severity": "medium",
+      "issue": "Missing terms/privacy pages hint",
+      "evidence": "business readiness scan",
+      "why_it_matters": "terms/privacy pages is required for production trust/compliance.",
+      "recommended_fix": "Add or document this production readiness item.",
+      "suggested_owner_agent": "compliance_agent"
+    }
+  ],
+  "ready_items": [
+    "No obvious committed secrets or critical auth patterns detected."
+  ],
+  "score": 0,
+  "overall_status": "blocked_from_production",
+  "recommended_fix_order": [
+    "critical security blockers",
+    "production config/env blockers",
+    "deployment/build blockers",
+    "database/RLS/data integrity blockers",
+    "payment/customer access issues",
+    "missing tests for critical flows",
+    "observability/logging gaps",
+    "UX readiness problems",
+    "business/legal copy/disclaimer issues",
+    "cleanup/nice-to-have items"
+  ],
+  "thinking_agent_payload": {
+    "overall_status": "blocked_from_production",
+    "score": 0,
+    "blockers": [
+      {
+        "category": "environment",
+        "severity": "high",
+        "issue": "Missing .env.example",
+        "evidence": "repo root",
+        "why_it_matters": "Operators need documented variables for safe deploys.",
+        "recommended_fix": "Add .env.example with required non-secret values.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "testing",
+        "severity": "high",
+        "issue": "No test folder or test files detected",
+        "evidence": "repo",
+        "why_it_matters": "No tests increases regression risk.",
+        "recommended_fix": "Add tests for critical production flows.",
+        "suggested_owner_agent": "qa_agent"
+      },
+      {
+        "category": "testing",
+        "severity": "high",
+        "issue": "Missing payment tests",
+        "evidence": "test inventory",
+        "why_it_matters": "payment behavior is production critical.",
+        "recommended_fix": "Add focused automated coverage.",
+        "suggested_owner_agent": "qa_agent"
+      },
+      {
+        "category": "testing",
+        "severity": "high",
+        "issue": "Missing webhook tests",
+        "evidence": "test inventory",
+        "why_it_matters": "webhook behavior is production critical.",
+        "recommended_fix": "Add focused automated coverage.",
+        "suggested_owner_agent": "qa_agent"
+      },
+      {
+        "category": "testing",
+        "severity": "high",
+        "issue": "Missing alert tests",
+        "evidence": "test inventory",
+        "why_it_matters": "alert behavior is production critical.",
+        "recommended_fix": "Add focused automated coverage.",
+        "suggested_owner_agent": "qa_agent"
+      },
+      {
+        "category": "deployment",
+        "severity": "high",
+        "issue": "No rollback instructions detected",
+        "evidence": "docs",
+        "why_it_matters": "Rollback plans reduce incident duration.",
+        "recommended_fix": "Document rollback steps.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "high",
+        "issue": "Missing checkout flow hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "checkout flow is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "business_ops_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "critical",
+        "issue": "Missing trading/financial disclaimers hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "trading/financial disclaimers is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "compliance_agent"
+      }
+    ],
+    "warnings": [
+      {
+        "category": "testing",
+        "severity": "medium",
+        "issue": "Missing auth tests",
+        "evidence": "test inventory",
+        "why_it_matters": "auth behavior is production critical.",
+        "recommended_fix": "Add focused automated coverage.",
+        "suggested_owner_agent": "qa_agent"
+      },
+      {
+        "category": "deployment",
+        "severity": "medium",
+        "issue": "No deployment descriptor detected",
+        "evidence": "repo",
+        "why_it_matters": "Deployments are less repeatable without platform config.",
+        "recommended_fix": "Document or add deployment descriptor.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "database",
+        "severity": "medium",
+        "issue": "No backup/restore notes detected",
+        "evidence": "docs",
+        "why_it_matters": "Recovery requires documented backups.",
+        "recommended_fix": "Document database backup and restore procedures.",
+        "suggested_owner_agent": "database_agent"
+      },
+      {
+        "category": "observability",
+        "severity": "medium",
+        "issue": "Missing structured logging hint",
+        "evidence": "repo scan",
+        "why_it_matters": "Production incidents need observability.",
+        "recommended_fix": "Add or document observability coverage.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "observability",
+        "severity": "medium",
+        "issue": "Missing health check hint",
+        "evidence": "repo scan",
+        "why_it_matters": "Production incidents need observability.",
+        "recommended_fix": "Add or document observability coverage.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "observability",
+        "severity": "medium",
+        "issue": "Missing monitoring hooks hint",
+        "evidence": "repo scan",
+        "why_it_matters": "Production incidents need observability.",
+        "recommended_fix": "Add or document observability coverage.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "observability",
+        "severity": "medium",
+        "issue": "Missing trace IDs hint",
+        "evidence": "repo scan",
+        "why_it_matters": "Production incidents need observability.",
+        "recommended_fix": "Add or document observability coverage.",
+        "suggested_owner_agent": "devops_agent"
+      },
+      {
+        "category": "ux",
+        "severity": "medium",
+        "issue": "Missing loading states hints",
+        "evidence": "frontend scan",
+        "why_it_matters": "User-facing flows need resilient UI states.",
+        "recommended_fix": "Add or verify UX states.",
+        "suggested_owner_agent": "ux_agent"
+      },
+      {
+        "category": "ux",
+        "severity": "medium",
+        "issue": "Missing empty states hints",
+        "evidence": "frontend scan",
+        "why_it_matters": "User-facing flows need resilient UI states.",
+        "recommended_fix": "Add or verify UX states.",
+        "suggested_owner_agent": "ux_agent"
+      },
+      {
+        "category": "ux",
+        "severity": "medium",
+        "issue": "Missing error states hints",
+        "evidence": "frontend scan",
+        "why_it_matters": "User-facing flows need resilient UI states.",
+        "recommended_fix": "Add or verify UX states.",
+        "suggested_owner_agent": "ux_agent"
+      },
+      {
+        "category": "ux",
+        "severity": "medium",
+        "issue": "Missing form validation hints",
+        "evidence": "frontend scan",
+        "why_it_matters": "User-facing flows need resilient UI states.",
+        "recommended_fix": "Add or verify UX states.",
+        "suggested_owner_agent": "ux_agent"
+      },
+      {
+        "category": "ux",
+        "severity": "medium",
+        "issue": "Missing mobile responsiveness hints",
+        "evidence": "frontend scan",
+        "why_it_matters": "User-facing flows need resilient UI states.",
+        "recommended_fix": "Add or verify UX states.",
+        "suggested_owner_agent": "ux_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "medium",
+        "issue": "Missing pricing config hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "pricing config is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "business_ops_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "medium",
+        "issue": "Missing onboarding flow hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "onboarding flow is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "business_ops_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "medium",
+        "issue": "Missing cancellation/refund flow hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "cancellation/refund flow is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "business_ops_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "medium",
+        "issue": "Missing customer support path hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "customer support path is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "business_ops_agent"
+      },
+      {
+        "category": "business_readiness",
+        "severity": "medium",
+        "issue": "Missing terms/privacy pages hint",
+        "evidence": "business readiness scan",
+        "why_it_matters": "terms/privacy pages is required for production trust/compliance.",
+        "recommended_fix": "Add or document this production readiness item.",
+        "suggested_owner_agent": "compliance_agent"
+      }
+    ],
+    "recommended_fix_order": [
+      "critical security blockers",
+      "production config/env blockers",
+      "deployment/build blockers",
+      "database/RLS/data integrity blockers",
+      "payment/customer access issues",
+      "missing tests for critical flows",
+      "observability/logging gaps",
+      "UX readiness problems",
+      "business/legal copy/disclaimer issues",
+      "cleanup/nice-to-have items"
+    ],
+    "suggested_agent_tasks": {
+      "devops_agent": [
+        {
+          "category": "environment",
+          "severity": "high",
+          "issue": "Missing .env.example",
+          "evidence": "repo root",
+          "why_it_matters": "Operators need documented variables for safe deploys.",
+          "recommended_fix": "Add .env.example with required non-secret values.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "deployment",
+          "severity": "high",
+          "issue": "No rollback instructions detected",
+          "evidence": "docs",
+          "why_it_matters": "Rollback plans reduce incident duration.",
+          "recommended_fix": "Document rollback steps.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "deployment",
+          "severity": "medium",
+          "issue": "No deployment descriptor detected",
+          "evidence": "repo",
+          "why_it_matters": "Deployments are less repeatable without platform config.",
+          "recommended_fix": "Document or add deployment descriptor.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "observability",
+          "severity": "medium",
+          "issue": "Missing structured logging hint",
+          "evidence": "repo scan",
+          "why_it_matters": "Production incidents need observability.",
+          "recommended_fix": "Add or document observability coverage.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "observability",
+          "severity": "medium",
+          "issue": "Missing health check hint",
+          "evidence": "repo scan",
+          "why_it_matters": "Production incidents need observability.",
+          "recommended_fix": "Add or document observability coverage.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "observability",
+          "severity": "medium",
+          "issue": "Missing monitoring hooks hint",
+          "evidence": "repo scan",
+          "why_it_matters": "Production incidents need observability.",
+          "recommended_fix": "Add or document observability coverage.",
+          "suggested_owner_agent": "devops_agent"
+        },
+        {
+          "category": "observability",
+          "severity": "medium",
+          "issue": "Missing trace IDs hint",
+          "evidence": "repo scan",
+          "why_it_matters": "Production incidents need observability.",
+          "recommended_fix": "Add or document observability coverage.",
+          "suggested_owner_agent": "devops_agent"
+        }
+      ],
+      "qa_agent": [
+        {
+          "category": "testing",
+          "severity": "high",
+          "issue": "No test folder or test files detected",
+          "evidence": "repo",
+          "why_it_matters": "No tests increases regression risk.",
+          "recommended_fix": "Add tests for critical production flows.",
+          "suggested_owner_agent": "qa_agent"
+        },
+        {
+          "category": "testing",
+          "severity": "high",
+          "issue": "Missing payment tests",
+          "evidence": "test inventory",
+          "why_it_matters": "payment behavior is production critical.",
+          "recommended_fix": "Add focused automated coverage.",
+          "suggested_owner_agent": "qa_agent"
+        },
+        {
+          "category": "testing",
+          "severity": "high",
+          "issue": "Missing webhook tests",
+          "evidence": "test inventory",
+          "why_it_matters": "webhook behavior is production critical.",
+          "recommended_fix": "Add focused automated coverage.",
+          "suggested_owner_agent": "qa_agent"
+        },
+        {
+          "category": "testing",
+          "severity": "high",
+          "issue": "Missing alert tests",
+          "evidence": "test inventory",
+          "why_it_matters": "alert behavior is production critical.",
+          "recommended_fix": "Add focused automated coverage.",
+          "suggested_owner_agent": "qa_agent"
+        },
+        {
+          "category": "testing",
+          "severity": "medium",
+          "issue": "Missing auth tests",
+          "evidence": "test inventory",
+          "why_it_matters": "auth behavior is production critical.",
+          "recommended_fix": "Add focused automated coverage.",
+          "suggested_owner_agent": "qa_agent"
+        }
+      ],
+      "business_ops_agent": [
+        {
+          "category": "business_readiness",
+          "severity": "high",
+          "issue": "Missing checkout flow hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "checkout flow is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "business_ops_agent"
+        },
+        {
+          "category": "business_readiness",
+          "severity": "medium",
+          "issue": "Missing pricing config hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "pricing config is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "business_ops_agent"
+        },
+        {
+          "category": "business_readiness",
+          "severity": "medium",
+          "issue": "Missing onboarding flow hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "onboarding flow is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "business_ops_agent"
+        },
+        {
+          "category": "business_readiness",
+          "severity": "medium",
+          "issue": "Missing cancellation/refund flow hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "cancellation/refund flow is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "business_ops_agent"
+        },
+        {
+          "category": "business_readiness",
+          "severity": "medium",
+          "issue": "Missing customer support path hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "customer support path is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "business_ops_agent"
+        }
+      ],
+      "compliance_agent": [
+        {
+          "category": "business_readiness",
+          "severity": "critical",
+          "issue": "Missing trading/financial disclaimers hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "trading/financial disclaimers is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "compliance_agent"
+        },
+        {
+          "category": "business_readiness",
+          "severity": "medium",
+          "issue": "Missing terms/privacy pages hint",
+          "evidence": "business readiness scan",
+          "why_it_matters": "terms/privacy pages is required for production trust/compliance.",
+          "recommended_fix": "Add or document this production readiness item.",
+          "suggested_owner_agent": "compliance_agent"
+        }
+      ],
+      "database_agent": [
+        {
+          "category": "database",
+          "severity": "medium",
+          "issue": "No backup/restore notes detected",
+          "evidence": "docs",
+          "why_it_matters": "Recovery requires documented backups.",
+          "recommended_fix": "Document database backup and restore procedures.",
+          "suggested_owner_agent": "database_agent"
+        }
+      ],
+      "ux_agent": [
+        {
+          "category": "ux",
+          "severity": "medium",
+          "issue": "Missing loading states hints",
+          "evidence": "frontend scan",
+          "why_it_matters": "User-facing flows need resilient UI states.",
+          "recommended_fix": "Add or verify UX states.",
+          "suggested_owner_agent": "ux_agent"
+        },
+        {
+          "category": "ux",
+          "severity": "medium",
+          "issue": "Missing empty states hints",
+          "evidence": "frontend scan",
+          "why_it_matters": "User-facing flows need resilient UI states.",
+          "recommended_fix": "Add or verify UX states.",
+          "suggested_owner_agent": "ux_agent"
+        },
+        {
+          "category": "ux",
+          "severity": "medium",
+          "issue": "Missing error states hints",
+          "evidence": "frontend scan",
+          "why_it_matters": "User-facing flows need resilient UI states.",
+          "recommended_fix": "Add or verify UX states.",
+          "suggested_owner_agent": "ux_agent"
+        },
+        {
+          "category": "ux",
+          "severity": "medium",
+          "issue": "Missing form validation hints",
+          "evidence": "frontend scan",
+          "why_it_matters": "User-facing flows need resilient UI states.",
+          "recommended_fix": "Add or verify UX states.",
+          "suggested_owner_agent": "ux_agent"
+        },
+        {
+          "category": "ux",
+          "severity": "medium",
+          "issue": "Missing mobile responsiveness hints",
+          "evidence": "frontend scan",
+          "why_it_matters": "User-facing flows need resilient UI states.",
+          "recommended_fix": "Add or verify UX states.",
+          "suggested_owner_agent": "ux_agent"
+        }
+      ]
+    }
+  },
+  "trace_log": [],
+  "generated_at": "2026-06-14T17:26:32.790548+00:00",
+  "json_path": "/workspace/BCS/production_ready_agent/data/latest/production_ready_report.json",
+  "markdown_path": "/workspace/BCS/production_ready_agent/data/latest/production_ready_report.md"
+}
