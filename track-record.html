@@ -7,8 +7,6 @@
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <!-- Chart.js (already sanctioned in this repo; used here for the Risk Simulator) -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <style>
         body { overflow-x: hidden; }
 
@@ -684,347 +682,71 @@
         }
 
         /* ================================================================
-           RISK SIMULATOR — modeled, contract-aware historical replay
+           POTENTIAL RETURN — account-size model bar + table cell
         ================================================================ */
-        .tr-sim {
+        .tr-model-bar {
             max-width: 1200px;
-            margin: 4.5rem auto 0;
-            padding: 0 2rem;
-            scroll-margin-top: 90px;
-        }
-        .tr-sim-head {
-            text-align: center;
-            max-width: 760px;
-            margin: 0 auto 2.5rem;
-        }
-        .tr-sim-head h2 {
-            font-size: clamp(1.6rem, 3.4vw, 2.4rem);
-            font-weight: 900;
-            letter-spacing: -0.025em;
-            color: var(--light-text);
-            margin: 1rem 0 0.85rem;
-        }
-        .tr-sim-head h2 em {
-            font-style: italic;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .tr-sim-intro {
-            font-size: 0.92rem;
-            color: var(--gray-text);
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        .tr-sim-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-            gap: 1.5rem;
-            align-items: start;
-        }
-
-        /* Controls */
-        .tr-sim-controls {
-            background: rgba(10,14,22,0.65);
-            border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 16px;
-            padding: 1.5rem;
+            margin: 1.5rem auto 0;
+            padding: 0.85rem 1.1rem;
             display: flex;
-            flex-direction: column;
-            gap: 1.35rem;
-        }
-        .tr-sim-field { display: flex; flex-direction: column; gap: 0.6rem; }
-        .tr-sim-label {
-            font-size: 0.6rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-        }
-        .tr-sim-label span { color: var(--primary-gold); }
-        .tr-sim-account-input {
-            display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.7rem 1rem;
+            background: rgba(10,14,22,0.6);
+            border: 1px solid rgba(201,176,55,0.18);
+            border-radius: 14px;
+        }
+        .tr-model-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.72);
+        }
+        .tr-model-label i { color: var(--primary-gold); margin-right: 0.4rem; }
+        .tr-model-input {
+            display: flex; align-items: center; gap: 0.35rem;
             background: var(--field-bg);
             border: 1px solid rgba(201,176,55,0.22);
-            border-radius: 10px;
-            padding: 0.65rem 0.85rem;
+            border-radius: 9px;
+            padding: 0.38rem 0.6rem;
         }
-        .tr-sim-account-input .tr-sim-dollar { color: var(--primary-gold); font-weight: 800; font-size: 1.05rem; }
-        .tr-sim-account-input input {
-            flex: 1;
-            min-width: 0;
-            background: transparent;
-            border: none;
-            outline: none;
+        .tr-model-input span { color: var(--primary-gold); font-weight: 800; }
+        .tr-model-input input {
+            width: 84px; min-width: 0;
+            background: transparent; border: none; outline: none;
             color: var(--light-text);
-            font-family: inherit;
-            font-size: 1.1rem;
-            font-weight: 800;
+            font-family: inherit; font-size: 0.95rem; font-weight: 800;
             font-variant-numeric: tabular-nums;
         }
-        .tr-sim-account-input input::-webkit-outer-spin-button,
-        .tr-sim-account-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-
-        .tr-sim-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-        .tr-sim-preset {
-            font-family: inherit;
-            font-size: 0.68rem;
-            font-weight: 700;
-            padding: 0.34rem 0.7rem;
-            border-radius: 999px;
-            border: 1px solid transparent;
-            background: rgba(255,255,255,0.04);
-            color: rgba(255,255,255,0.5);
-            cursor: pointer;
-            transition: all 0.18s ease;
+        .tr-model-input input::-webkit-outer-spin-button,
+        .tr-model-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .tr-model-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+        .tr-model-presets button {
+            font-family: inherit; font-size: 0.68rem; font-weight: 700;
+            padding: 0.3rem 0.65rem; border-radius: 999px;
+            border: 1px solid rgba(201,176,55,0.22);
+            background: transparent; color: rgba(255,255,255,0.6); cursor: pointer;
+            transition: color 0.15s, border-color 0.15s, background 0.15s;
         }
-        .tr-sim-preset:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.07); }
-        .tr-sim-preset.active {
-            background: rgba(201,176,55,0.16);
-            border-color: rgba(201,176,55,0.45);
-            color: var(--primary-gold);
+        .tr-model-presets button:hover { color: var(--light-text); border-color: rgba(201,176,55,0.5); }
+        .tr-model-presets button.active {
+            background: rgba(201,176,55,0.14); border-color: rgba(201,176,55,0.5); color: var(--primary-gold);
         }
-
-        .tr-sim-range {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.12);
-            outline: none;
+        .tr-model-note {
+            font-size: 0.68rem; color: rgba(255,255,255,0.4);
+            margin-left: auto; font-style: italic;
         }
-        .tr-sim-range::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px; height: 18px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            cursor: pointer;
-            box-shadow: 0 0 0 4px rgba(201,176,55,0.16);
+        /* Potential Return cell */
+        .tr-pr { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+        .tr-pr.win  { color: #7adf85; }
+        .tr-pr.loss { color: #ff8a8a; }
+        .tr-pr-sub {
+            display: block; font-size: 0.62rem; font-weight: 600;
+            color: rgba(255,255,255,0.4); margin-top: 0.15rem;
         }
-        .tr-sim-range::-moz-range-thumb {
-            width: 18px; height: 18px;
-            border: none;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            cursor: pointer;
-            box-shadow: 0 0 0 4px rgba(201,176,55,0.16);
-        }
-
-        .tr-sim-field-split { flex-direction: row; gap: 1rem; }
-        .tr-sim-field-split > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-
-        .tr-sim-toggle-row { display: flex; align-items: center; gap: 0.7rem; }
-        .tr-sim-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
-        .tr-sim-switch input { opacity: 0; width: 0; height: 0; }
-        .tr-sim-slider-ui {
-            position: absolute; inset: 0;
-            cursor: pointer;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.14);
-            transition: 0.2s;
-        }
-        .tr-sim-slider-ui::before {
-            content: '';
-            position: absolute;
-            height: 18px; width: 18px;
-            left: 3px; top: 3px;
-            background: #fff;
-            border-radius: 50%;
-            transition: 0.2s;
-        }
-        .tr-sim-switch input:checked + .tr-sim-slider-ui { background: rgba(255,138,138,0.55); }
-        .tr-sim-switch input:checked + .tr-sim-slider-ui::before { transform: translateX(18px); }
-        .tr-sim-toggle-label { font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.8); }
-        .tr-sim-toggle-sub { display: block; font-size: 0.64rem; font-weight: 600; color: rgba(255,255,255,0.4); }
-
-        .tr-sim-advanced { border-top: 1px solid rgba(255,255,255,0.07); padding-top: 0.5rem; }
-        .tr-sim-advanced summary {
-            cursor: pointer;
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            list-style: none;
-            padding: 0.4rem 0;
-        }
-        .tr-sim-advanced summary::-webkit-details-marker { display: none; }
-        .tr-sim-advanced summary::before { content: '+ '; }
-        .tr-sim-advanced[open] summary::before { content: '\2013 '; }
-        .tr-sim-adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 0.9rem; margin-top: 0.6rem; }
-        .tr-sim-adv-field { display: flex; flex-direction: column; gap: 0.3rem; }
-        .tr-sim-adv-field label {
-            font-size: 0.56rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-        }
-        .tr-sim-adv-pair { display: flex; align-items: center; gap: 0.3rem; }
-        .tr-sim-adv-pair input {
-            width: 100%;
-            min-width: 0;
-            background: var(--field-bg);
-            border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 7px;
-            padding: 0.4rem 0.45rem;
-            color: var(--light-text);
-            font-family: inherit;
-            font-size: 0.78rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            outline: none;
-            text-align: center;
-        }
-        .tr-sim-adv-pair input::-webkit-outer-spin-button,
-        .tr-sim-adv-pair input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .tr-sim-adv-pair .tr-sim-adv-sep { color: rgba(255,255,255,0.3); font-size: 0.7rem; }
-        .tr-sim-adv-unit { font-size: 0.56rem; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; }
-        .tr-sim-reset {
-            margin-top: 0.9rem;
-            font-family: inherit;
-            font-size: 0.64rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            padding: 0.45rem 0.9rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.14);
-            background: transparent;
-            color: rgba(255,255,255,0.55);
-            cursor: pointer;
-        }
-        .tr-sim-reset:hover { color: var(--light-text); border-color: rgba(255,255,255,0.3); }
-
-        /* Results */
-        .tr-sim-results { display: flex; flex-direction: column; gap: 1.25rem; }
-        .tr-sim-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; }
-        .tr-sim-card {
-            background: rgba(10,14,22,0.65);
-            border: 1px solid rgba(201,176,55,0.16);
-            border-radius: 14px;
-            padding: 1.1rem 1.15rem;
-            position: relative;
-            overflow-x: clip;
-        }
-        .tr-sim-card.primary {
-            border-color: rgba(201,176,55,0.4);
-            background: linear-gradient(150deg, rgba(201,176,55,0.08), rgba(10,14,22,0.9) 70%);
-        }
-        .tr-sim-card-label {
-            font-size: 0.58rem;
-            font-weight: 800;
-            letter-spacing: 0.13em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-            margin-bottom: 0.5rem;
-        }
-        .tr-sim-card-value {
-            font-size: 1.5rem;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-            color: var(--light-text);
-            line-height: 1;
-        }
-        .tr-sim-card.primary .tr-sim-card-value { color: var(--primary-gold); }
-        .tr-sim-card-value .tr-sim-card-of { font-size: 0.9rem; color: rgba(255,255,255,0.4); font-weight: 700; }
-        .tr-sim-card-sub { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-top: 0.45rem; font-weight: 600; }
-        .tr-sim-card-sub .win { color: #7adf85; }
-        .tr-sim-card-sub .loss { color: #ff8a8a; }
-        .tr-sim-card-sub .cap { color: #ff9a9a; }
-
-        .tr-sim-explainer {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.7);
-            line-height: 1.55;
-            padding: 0.85rem 1.1rem;
-            border-radius: 10px;
-            background: rgba(201,176,55,0.05);
-            border: 1px solid rgba(201,176,55,0.16);
-        }
-        .tr-sim-explainer strong { color: var(--primary-gold); font-weight: 800; }
-        .tr-sim-explainer:empty { display: none; }
-
-        .tr-sim-chart-wrap {
-            background: rgba(10,14,22,0.65);
-            border: 1px solid rgba(201,176,55,0.16);
-            border-radius: 14px;
-            padding: 1.1rem;
-            position: relative;
-            height: 340px;
-        }
-        .tr-sim-caption {
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.4);
-            font-style: italic;
-            line-height: 1.5;
-            margin: 0;
-            text-align: center;
-        }
-        .tr-sim-caption i { color: rgba(201,176,55,0.5); margin-right: 0.35rem; }
-
-        /* One Contract on Every Alert */
-        .tr-sim-onecontract {
-            background: linear-gradient(150deg, rgba(201,176,55,0.09), rgba(10,14,22,0.92) 65%);
-            border: 1px solid rgba(201,176,55,0.3);
-            border-radius: 14px;
-            padding: 1.4rem 1.5rem;
-        }
-        .tr-oc-head { margin-bottom: 1.1rem; }
-        .tr-oc-title {
-            display: block;
-            font-size: 0.95rem;
-            font-weight: 900;
-            letter-spacing: -0.01em;
-            color: var(--light-text);
-        }
-        .tr-oc-desc {
-            display: block;
-            font-size: 0.78rem;
-            color: rgba(255,255,255,0.55);
-            line-height: 1.55;
-            margin-top: 0.35rem;
-        }
-        .tr-oc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-        .tr-oc-stat + .tr-oc-stat { border-left: 1px solid rgba(201,176,55,0.14); padding-left: 1rem; }
-        .tr-oc-stat-value {
-            font-size: 1.45rem;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-            color: var(--light-text);
-            line-height: 1;
-        }
-        .tr-oc-stat.primary .tr-oc-stat-value { color: var(--primary-gold); }
-        .tr-oc-stat-label {
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-            margin-top: 0.45rem;
-            line-height: 1.3;
-        }
-        .tr-oc-foot { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin: 1rem 0 0; }
-        .tr-oc-foot span { color: var(--primary-gold); font-weight: 700; }
-        @media (max-width: 520px) {
-            .tr-oc-stats { grid-template-columns: 1fr; gap: 0.75rem; }
-            .tr-oc-stat + .tr-oc-stat { border-left: none; padding-left: 0; border-top: 1px solid rgba(201,176,55,0.12); padding-top: 0.75rem; }
-        }
-
-        @media (max-width: 880px) {
-            .tr-sim-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 640px) {
-            .tr-sim { padding: 0 1.25rem; }
-            .tr-sim-field-split { flex-direction: column; }
-            .tr-sim-chart-wrap { height: 300px; }
+        .tr-pr-na   { color: rgba(255,255,255,0.3); font-weight: 700; }
+        .tr-pr-skip { color: rgba(255,255,255,0.55); font-weight: 700; font-size: 0.82rem; }
+        @media (max-width: 760px) {
+            .tr-model-note { margin-left: 0; flex-basis: 100%; }
         }
     </style>
 </head>
@@ -1143,6 +865,22 @@
         <div class="tr-counter" id="trCounter">Loading…</div>
     </section>
 
+    <!-- Potential Return: model the account-size column -->
+    <div style="padding:0 1.5rem;">
+        <div class="tr-model-bar">
+            <span class="tr-model-label"><i class="fas fa-sliders"></i> Potential Return modeled on a</span>
+            <div class="tr-model-input"><span>$</span><input type="number" id="trModelAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Model account size in dollars"></div>
+            <div class="tr-model-presets" id="trModelPresets">
+                <button type="button" data-amt="1800">$1.8k</button>
+                <button type="button" data-amt="5000">$5k</button>
+                <button type="button" class="active" data-amt="10000">$10k</button>
+                <button type="button" data-amt="50000">$50k</button>
+                <button type="button" data-amt="100000">$100k</button>
+            </div>
+            <span class="tr-model-note">account · chronological replay, whole contracts, 10% base risk</span>
+        </div>
+    </div>
+
     <!-- ================================================================
          TABLE
          ================================================================ -->
@@ -1158,13 +896,14 @@
                         <th class="col-right">Entry</th>
                         <th class="col-right">Exit</th>
                         <th class="col-right">P&amp;L (Stock)</th>
+                        <th class="col-right">Potential Return</th>
                         <th class="hide-mobile">Exit Reason</th>
                         <th class="hide-mobile">Closed</th>
                     </tr>
                 </thead>
                 <tbody id="trBody">
                     <tr>
-                        <td colspan="9" class="tr-state">
+                        <td colspan="10" class="tr-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading closed signals…
                         </td>
                     </tr>
@@ -1172,135 +911,6 @@
             </table>
         </div>
         <button class="tr-load-more" id="trLoadMore" style="display:none;">Show all closed trades</button>
-    </section>
-
-    <!-- ================================================================
-         RISK SIMULATOR
-         ================================================================ -->
-    <section id="risk-simulator" class="tr-sim">
-        <div class="tr-sim-head">
-            <div class="tr-eyebrow"><span class="tre-dot"></span> Risk Simulator · Modeled Replay</div>
-            <h2>Model these closed signals against <em>your account</em>.</h2>
-            <p class="tr-sim-intro">
-                A chronological, contract-aware historical replay. Whole contracts only, with total
-                and same-direction exposure caps plus free-cash limits applied at every alert in
-                entry order. Smaller accounts skip the alerts they cannot afford. Adjust the
-                assumptions and the replay recomputes instantly.
-            </p>
-        </div>
-
-        <div class="tr-sim-grid">
-            <!-- Controls -->
-            <div class="tr-sim-controls">
-                <div class="tr-sim-field">
-                    <label class="tr-sim-label" for="simAccount">Starting Account</label>
-                    <div class="tr-sim-account-input">
-                        <span class="tr-sim-dollar">$</span>
-                        <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Starting account size in dollars">
-                    </div>
-                    <div class="tr-sim-presets" id="simPresets">
-                        <button class="tr-sim-preset" type="button" data-amt="1800">$1.8k</button>
-                        <button class="tr-sim-preset" type="button" data-amt="5000">$5k</button>
-                        <button class="tr-sim-preset active" type="button" data-amt="10000">$10k</button>
-                        <button class="tr-sim-preset" type="button" data-amt="50000">$50k</button>
-                        <button class="tr-sim-preset" type="button" data-amt="100000">$100k</button>
-                    </div>
-                </div>
-
-                <div class="tr-sim-field">
-                    <label class="tr-sim-label" for="simRisk">Base Risk Per Trade · <span id="simRiskVal">10%</span></label>
-                    <input type="range" id="simRisk" class="tr-sim-range" min="5" max="25" step="1" value="10">
-                </div>
-
-                <div class="tr-sim-field tr-sim-field-split">
-                    <div>
-                        <label class="tr-sim-label" for="simTotalCap">Max Total Exposure · <span id="simTotalCapVal">50%</span></label>
-                        <input type="range" id="simTotalCap" class="tr-sim-range" min="10" max="100" step="5" value="50">
-                    </div>
-                    <div>
-                        <label class="tr-sim-label" for="simDirCap">Max Same-Direction · <span id="simDirCapVal">40%</span></label>
-                        <input type="range" id="simDirCap" class="tr-sim-range" min="10" max="100" step="5" value="40">
-                    </div>
-                </div>
-
-                <div class="tr-sim-toggle-row">
-                    <label class="tr-sim-switch">
-                        <input type="checkbox" id="simStress">
-                        <span class="tr-sim-slider-ui"></span>
-                    </label>
-                    <span class="tr-sim-toggle-label">Stress scenario<span class="tr-sim-toggle-sub">harsher loss assumptions</span></span>
-                </div>
-
-                <details class="tr-sim-advanced">
-                    <summary>Advanced: outcome model</summary>
-                    <div class="tr-sim-adv-grid">
-                        <div class="tr-sim-adv-field">
-                            <label>TP1 Return <span class="tr-sim-adv-unit">%</span></label>
-                            <div class="tr-sim-adv-pair"><input type="number" id="simTp1Lo" value="18" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simTp1Hi" value="32" step="1"></div>
-                        </div>
-                        <div class="tr-sim-adv-field">
-                            <label>TP2 Return <span class="tr-sim-adv-unit">%</span></label>
-                            <div class="tr-sim-adv-pair"><input type="number" id="simTp2Lo" value="35" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simTp2Hi" value="60" step="1"></div>
-                        </div>
-                        <div class="tr-sim-adv-field">
-                            <label>TP3 Return <span class="tr-sim-adv-unit">%</span></label>
-                            <div class="tr-sim-adv-pair"><input type="number" id="simTp3Lo" value="45" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simTp3Hi" value="85" step="1"></div>
-                        </div>
-                        <div class="tr-sim-adv-field">
-                            <label>Hard Loss <span class="tr-sim-adv-unit">%</span></label>
-                            <div class="tr-sim-adv-pair"><input type="number" id="simHlLo" value="-40" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simHlHi" value="-20" step="1"></div>
-                        </div>
-                        <div class="tr-sim-adv-field">
-                            <label>Forced Close <span class="tr-sim-adv-unit">%</span></label>
-                            <div class="tr-sim-adv-pair"><input type="number" id="simFcLo" value="-10" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simFcHi" value="15" step="1"></div>
-                        </div>
-                        <div class="tr-sim-adv-field">
-                            <label>Stress Hard Loss <span class="tr-sim-adv-unit">%</span></label>
-                            <div class="tr-sim-adv-pair"><input type="number" id="simShlLo" value="-50" step="1"><span class="tr-sim-adv-sep">to</span><input type="number" id="simShlHi" value="-25" step="1"></div>
-                        </div>
-                    </div>
-                    <button class="tr-sim-reset" id="simReset" type="button">Reset to defaults</button>
-                </details>
-            </div>
-
-            <!-- Results -->
-            <div class="tr-sim-results">
-                <div class="tr-sim-cards" id="simCards">
-                    <div class="tr-sim-card" style="grid-column:1/-1;">
-                        <div class="tr-sim-card-sub"><i class="fas fa-circle-notch fa-spin"></i> Loading closed signals to model…</div>
-                    </div>
-                </div>
-                <div class="tr-sim-explainer" id="simExplainer"></div>
-                <div class="tr-sim-chart-wrap">
-                    <canvas id="simChart"></canvas>
-                </div>
-                <div class="tr-sim-onecontract" id="simOneContract">
-                    <div class="tr-oc-head">
-                        <span class="tr-oc-title">One Contract on Every Alert</span>
-                        <span class="tr-oc-desc">The simplest possible sizing: exactly one contract per alert, no compounding, no caps. The same dollars are aggressive on a small account and conservative on a large one.</span>
-                    </div>
-                    <div class="tr-oc-stats">
-                        <div class="tr-oc-stat primary">
-                            <div class="tr-oc-stat-value" id="ocTotal">+$12,265</div>
-                            <div class="tr-oc-stat-label">Modeled total P&amp;L</div>
-                        </div>
-                        <div class="tr-oc-stat">
-                            <div class="tr-oc-stat-value" id="oc10k">+122.6%</div>
-                            <div class="tr-oc-stat-label">return on a $10k account</div>
-                        </div>
-                        <div class="tr-oc-stat">
-                            <div class="tr-oc-stat-value" id="oc100k">+12.3%</div>
-                            <div class="tr-oc-stat-label">return on a $100k account</div>
-                        </div>
-                    </div>
-                    <p class="tr-oc-foot">Avg contract cost <span id="ocAvg">$589</span>, largest <span id="ocMax">$2,735</span>, across <span id="ocCount">206</span> modeled alerts.</p>
-                </div>
-                <p class="tr-sim-caption">
-                    <i class="fas fa-circle-info"></i>
-                    Modeled outcome from historical replay and stated risk assumptions. Not a guarantee of future performance.
-                </p>
-            </div>
-        </div>
     </section>
 
     <!-- ================================================================
@@ -1538,7 +1148,7 @@
                 + (rows.length !== _allRows.length ? ' · filtered from ' + _allRows.length : '');
 
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="9" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
                 loadMoreBtn.style.display = 'none';
                 return;
             }
@@ -1562,6 +1172,7 @@
                     + '<td class="col-right">' + fmtMoney(entry) + '</td>'
                     + '<td class="col-right">' + fmtMoney(exit) + '</td>'
                     + '<td class="col-right tr-pnl ' + winLoss + '">' + fmtPnl(pnl) + '</td>'
+                    + potentialReturnCell(r)
                     + '<td class="hide-mobile tr-exit-reason">' + (r.exit_reason || '—') + '</td>'
                     + '<td class="hide-mobile tr-closed-time">' + closedRel + '</td>'
                     + '</tr>';
@@ -1600,275 +1211,98 @@
         }
 
         /* ================================================================
-           RISK SIMULATOR
-           Reads inputs, calls the shared engine (/assets/js/bcs-replay.mjs),
-           and paints the cards + chart. Zero financial math lives here.
+           POTENTIAL RETURN MODEL
+           Runs the shared replay engine (/assets/js/bcs-replay.mjs) over the
+           resolved-signal history and maps each trade's modeled dollar P&L
+           onto its table row. Account size is the only variable; all
+           other assumptions stay at the engine defaults. Zero math lives here.
            ================================================================ */
-        let _simTrades = [];
-        let _simChart  = null;
-        let _simReady  = false;
+        let _modelAccount = 10000;
+        let _replayMap    = new Map();
+        let _modelDebounce = null;
 
-        const SIM_ADV_IDS = ['simTp1Lo','simTp1Hi','simTp2Lo','simTp2Hi','simTp3Lo','simTp3Hi','simHlLo','simHlHi','simFcLo','simFcHi','simShlLo','simShlHi'];
-        const SIM_ADV_DEFAULTS = { simTp1Lo:18, simTp1Hi:32, simTp2Lo:35, simTp2Hi:60, simTp3Lo:45, simTp3Hi:85, simHlLo:-40, simHlHi:-20, simFcLo:-10, simFcHi:15, simShlLo:-50, simShlHi:-25 };
-        const SIM_RANGE_LABELS = { simRisk:'simRiskVal', simTotalCap:'simTotalCapVal', simDirCap:'simDirCapVal' };
-
-        const simEl = id => document.getElementById(id);
-        function simNum(id, fallback) {
-            const v = Number(simEl(id).value);
-            return Number.isFinite(v) ? v : fallback;
+        const mdlEl = id => document.getElementById(id);
+        function mdlNum(id, fb) {
+            const v = Number(mdlEl(id).value);
+            return Number.isFinite(v) ? v : fb;
         }
-        const simPctInput = id => simNum(id, 0) / 100;
-        const simMoney0   = v => '$' + Math.round(v).toLocaleString();
-        const simMoneySigned = v => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
-        const simPct1     = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
-
-        function readAssumptions() {
-            return {
-                startingAccount: Math.max(1, simNum('simAccount', 10000)),
-                baseRisk: simNum('simRisk', 10) / 100,
-                maxTotalExposure: simNum('simTotalCap', 50) / 100,
-                maxDirectionalExposure: simNum('simDirCap', 40) / 100,
-                tp1: [simPctInput('simTp1Lo'), simPctInput('simTp1Hi')],
-                tp2: [simPctInput('simTp2Lo'), simPctInput('simTp2Hi')],
-                tp3: [simPctInput('simTp3Lo'), simPctInput('simTp3Hi')],
-                hardLoss: [simPctInput('simHlLo'), simPctInput('simHlHi')],
-                forcedClose: [simPctInput('simFcLo'), simPctInput('simFcHi')],
-                stressHardLoss: [simPctInput('simShlLo'), simPctInput('simShlHi')],
-            };
+        function fmtSignedMoney0(v) {
+            if (v == null || !Number.isFinite(v)) return '\u2014';
+            return (v < 0 ? '\u2212$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
+        }
+        function replayKey(entryAt, ticker, contractType, contractCost) {
+            return [entryAt, String(ticker || '').toUpperCase(),
+                    String(contractType || '').toLowerCase(),
+                    Math.round(Number(contractCost) || 0)].join('|');
         }
 
-        function renderSimCards(summary, stressMode) {
-            const total  = summary.accepted + summary.blocked;
-            const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
-            const ret    = stressMode ? summary.stressTotalReturn  : summary.totalReturn;
-            const dd     = stressMode ? summary.stressMaxDrawdown   : summary.maxDrawdown;
-            const retCls = ret >= 0 ? 'win' : 'loss';
-            const blockSub = summary.blocked === 0
-                ? 'none skipped'
-                : '<span class="cap">' + summary.blockedExposureCaps + ' cap</span> · '
-                    + summary.blockedAffordCash + ' afford/cash';
-
-            simEl('simCards').innerHTML =
-                '<div class="tr-sim-card primary">'
-                +   '<div class="tr-sim-card-label">' + (stressMode ? 'Stress Ending Equity' : 'Ending Equity') + '</div>'
-                +   '<div class="tr-sim-card-value">' + simMoney0(ending) + '</div>'
-                +   '<div class="tr-sim-card-sub"><span class="' + retCls + '">' + simPct1(ret) + '</span> total return</div>'
-                + '</div>'
-                + '<div class="tr-sim-card">'
-                +   '<div class="tr-sim-card-label">Accepted</div>'
-                +   '<div class="tr-sim-card-value">' + summary.accepted + '<span class="tr-sim-card-of"> / ' + total + '</span></div>'
-                +   '<div class="tr-sim-card-sub">alerts sized in</div>'
-                + '</div>'
-                + '<div class="tr-sim-card">'
-                +   '<div class="tr-sim-card-label">Blocked</div>'
-                +   '<div class="tr-sim-card-value">' + summary.blocked + '</div>'
-                +   '<div class="tr-sim-card-sub">' + blockSub + '</div>'
-                + '</div>'
-                + '<div class="tr-sim-card">'
-                +   '<div class="tr-sim-card-label">Max Drawdown</div>'
-                +   '<div class="tr-sim-card-value loss">' + (dd * 100).toFixed(1) + '%</div>'
-                +   '<div class="tr-sim-card-sub">simplified equity curve</div>'
-                + '</div>'
-                + '<div class="tr-sim-card">'
-                +   '<div class="tr-sim-card-label">Avg Risk Taken</div>'
-                +   '<div class="tr-sim-card-value">' + (summary.averageAcceptedRisk * 100).toFixed(1) + '%</div>'
-                +   '<div class="tr-sim-card-sub">of equity per accepted trade</div>'
-                + '</div>';
-        }
-
-        function renderOneContract(oc) {
-            simEl('ocTotal').textContent  = simMoneySigned(oc.totalPnl);
-            simEl('oc10k').textContent    = simPct1(oc.accounts[0].returnPct);
-            simEl('oc100k').textContent   = simPct1(oc.accounts[1].returnPct);
-            simEl('ocAvg').textContent    = '$' + Math.round(oc.averageContractCost).toLocaleString();
-            simEl('ocMax').textContent    = '$' + Math.round(oc.largestContractCost).toLocaleString();
-            simEl('ocCount').textContent  = oc.totalTrades;
-        }
-
-        function renderSimExplainer(summary, account) {
-            const el = simEl('simExplainer');
-            const total = summary.accepted + summary.blocked;
-            if (!total) { el.innerHTML = ''; return; }
-            if (summary.blocked === 0) {
-                el.innerHTML = 'At <strong>' + simMoney0(account) + '</strong>, all <strong>' + total
-                    + '</strong> modeled alerts were affordable at one or more contracts.';
-                return;
-            }
-            const parts = [];
-            if (summary.blockedAffordCash > 0) parts.push(summary.blockedAffordCash + ' were unaffordable at one contract');
-            if (summary.blockedExposureCaps > 0) parts.push(summary.blockedExposureCaps + ' were held back by exposure caps');
-            el.innerHTML = 'At <strong>' + simMoney0(account) + '</strong>, <strong>' + summary.blocked
-                + '</strong> of <strong>' + total + '</strong> modeled alerts were skipped: ' + parts.join(' and ') + '.';
-        }
-
-        function renderSimChart(equitySeries, stressSeries, stressMode) {
-            const canvas = simEl('simChart');
-            if (!canvas || typeof Chart === 'undefined') return;
-
-            const labels    = equitySeries.map(p => p.index);
-            const realistic = equitySeries.map(p => Math.round(p.equity));
-            const stress    = stressSeries.map(p => Math.round(p.equity));
-            const ddSource  = stressMode ? stressSeries : equitySeries;
-            const drawdown  = ddSource.map(p => +(p.drawdown * 100).toFixed(2));
-
-            const ctx  = canvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 0, 300);
-            grad.addColorStop(0, 'rgba(201,176,55,0.35)');
-            grad.addColorStop(1, 'rgba(201,176,55,0.0)');
-
-            const data = {
-                labels,
-                datasets: [
-                    {
-                        label: 'Modeled equity',
-                        data: realistic,
-                        borderColor: '#c9b037',
-                        backgroundColor: grad,
-                        borderWidth: stressMode ? 1.5 : 2.4,
-                        fill: true, tension: 0.18, pointRadius: 0, yAxisID: 'y', order: 2,
-                    },
-                    {
-                        label: 'Stress scenario',
-                        data: stress,
-                        borderColor: 'rgba(255,138,138,0.8)',
-                        borderWidth: stressMode ? 2.4 : 1.5,
-                        borderDash: [5, 4],
-                        fill: false, tension: 0.18, pointRadius: 0, yAxisID: 'y', order: 1,
-                    },
-                    {
-                        label: 'Drawdown',
-                        data: drawdown,
-                        borderColor: 'rgba(255,90,90,0.45)',
-                        backgroundColor: 'rgba(255,90,90,0.08)',
-                        borderWidth: 1,
-                        fill: true, tension: 0.18, pointRadius: 0, yAxisID: 'yDd', order: 3,
-                    },
-                ],
-            };
-
-            const options = {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: {
-                    legend: { labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 }, usePointStyle: true, boxWidth: 8 } },
-                    tooltip: {
-                        backgroundColor: 'rgba(8,11,15,0.95)',
-                        borderColor: 'rgba(201,176,55,0.3)', borderWidth: 1,
-                        titleColor: 'rgba(255,255,255,0.6)', bodyColor: '#fff',
-                        callbacks: {
-                            title: items => 'Trade ' + items[0].label,
-                            label: item => item.dataset.yAxisID === 'yDd'
-                                ? ' Drawdown: ' + item.parsed.y.toFixed(1) + '%'
-                                : ' ' + item.dataset.label + ': $' + Math.round(item.parsed.y).toLocaleString(),
-                        },
-                    },
-                },
-                scales: {
-                    x: {
-                        grid: { color: 'rgba(255,255,255,0.04)' },
-                        ticks: { color: 'rgba(255,255,255,0.35)', maxTicksLimit: 8, font: { size: 10 } },
-                        title: { display: true, text: 'Accepted trade #', color: 'rgba(255,255,255,0.35)', font: { size: 10 } },
-                    },
-                    y: {
-                        position: 'left',
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 10 }, callback: v => '$' + Math.round(v).toLocaleString() },
-                    },
-                    yDd: {
-                        position: 'right',
-                        grid: { drawOnChartArea: false },
-                        ticks: { color: 'rgba(255,90,90,0.5)', font: { size: 10 }, callback: v => v + '%' },
-                        suggestedMax: 0,
-                    },
-                },
-            };
-
-            if (_simChart) {
-                _simChart.data = data;
-                _simChart.options = options;
-                _simChart.update('none');
-            } else {
-                _simChart = new Chart(canvas, { type: 'line', data, options });
+        /* Build the per-trade replay once for the current account size. Only
+           resolved signals (those with a confirmed exit_reason) are modeled. */
+        function buildReplayMap() {
+            _replayMap = new Map();
+            const resolved = _allRows.filter(r => r.exit_reason != null && String(r.exit_reason).trim() !== '');
+            const trades = normalizeSignals(resolved);
+            if (!trades.length) return;
+            const result = runReplay(trades, { startingAccount: Math.max(1, _modelAccount) });
+            for (const row of result.rows) {
+                _replayMap.set(
+                    replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
+                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
+                );
             }
         }
 
-        function recomputeSim() {
-            if (!_simReady) return;
-            if (!_simTrades.length) {
-                simEl('simCards').innerHTML = '<div class="tr-sim-card" style="grid-column:1/-1;"><div class="tr-sim-card-sub">No closed signals are available to model right now.</div></div>';
-                simEl('simExplainer').innerHTML = '';
-                return;
+        /* Render the Potential Return <td> for one raw signal row. */
+        function potentialReturnCell(r) {
+            const premium = r.premium == null ? null : Number(r.premium);
+            if (premium == null || !(premium > 0)) {
+                return '<td class="col-right tr-pr"><span class="tr-pr-na">\u2014</span></td>';
             }
-            const stressMode = simEl('simStress').checked;
-            const assumptions = readAssumptions();
-            const result = runReplay(_simTrades, assumptions);
-            renderSimCards(result.summary, stressMode);
-            renderSimExplainer(result.summary, assumptions.startingAccount);
-            renderSimChart(result.equitySeries, result.stressSeries, stressMode);
-            renderOneContract(result.oneContract);
+            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
+            if (!rep) {
+                return '<td class="col-right tr-pr"><span class="tr-pr-na">\u2014</span></td>';
+            }
+            if (!rep.accepted) {
+                return '<td class="col-right tr-pr"><span class="tr-pr-skip">Skipped</span>'
+                    + '<span class="tr-pr-sub">' + (rep.blockReason || 'not sized in') + '</span></td>';
+            }
+            const cls = rep.pnl >= 0 ? 'win' : 'loss';
+            const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
+            return '<td class="col-right tr-pr ' + cls + '">' + fmtSignedMoney0(rep.pnl)
+                + '<span class="tr-pr-sub">' + sub + '</span></td>';
         }
 
-        let _simDebounce = null;
-        function recomputeSimDebounced() {
-            clearTimeout(_simDebounce);
-            _simDebounce = setTimeout(recomputeSim, 120);
+        function refreshModel() {
+            buildReplayMap();
+            renderTable();
         }
-
-        function updateRangeLabel(id) {
-            const lbl = simEl(SIM_RANGE_LABELS[id]);
-            if (lbl) lbl.textContent = simEl(id).value + '%';
+        function refreshModelDebounced() {
+            clearTimeout(_modelDebounce);
+            _modelDebounce = setTimeout(refreshModel, 140);
         }
-        function syncPresetActive() {
-            const val = String(Math.round(simNum('simAccount', NaN)));
-            simEl('simPresets').querySelectorAll('.tr-sim-preset').forEach(b => {
+        function syncModelPreset() {
+            const val = String(Math.round(_modelAccount));
+            mdlEl('trModelPresets').querySelectorAll('button').forEach(b => {
                 b.classList.toggle('active', b.dataset.amt === val);
             });
         }
-
-        function setupSimulator() {
-            if (!simEl('simAccount')) return; // section not on page
-            _simReady = true;
-
-            simEl('simPresets').querySelectorAll('.tr-sim-preset').forEach(btn => {
+        function setupModelControl() {
+            const input = mdlEl('trModelAccount');
+            if (!input) return;
+            input.addEventListener('input', () => {
+                _modelAccount = Math.max(1, mdlNum('trModelAccount', 10000));
+                syncModelPreset();
+                refreshModelDebounced();
+            });
+            mdlEl('trModelPresets').querySelectorAll('button').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    simEl('simAccount').value = btn.dataset.amt;
-                    syncPresetActive();
-                    recomputeSim();
+                    _modelAccount = Number(btn.dataset.amt);
+                    input.value = _modelAccount;
+                    syncModelPreset();
+                    refreshModel();
                 });
             });
-            simEl('simAccount').addEventListener('input', () => { syncPresetActive(); recomputeSimDebounced(); });
-
-            Object.keys(SIM_RANGE_LABELS).forEach(id => {
-                updateRangeLabel(id);
-                simEl(id).addEventListener('input', () => { updateRangeLabel(id); recomputeSimDebounced(); });
-            });
-
-            simEl('simStress').addEventListener('change', recomputeSim);
-            SIM_ADV_IDS.forEach(id => simEl(id).addEventListener('input', recomputeSimDebounced));
-
-            simEl('simReset').addEventListener('click', () => {
-                simEl('simRisk').value = 10;
-                simEl('simTotalCap').value = 50;
-                simEl('simDirCap').value = 40;
-                Object.entries(SIM_ADV_DEFAULTS).forEach(([id, v]) => { simEl(id).value = v; });
-                Object.keys(SIM_RANGE_LABELS).forEach(updateRangeLabel);
-                recomputeSim();
-            });
-
-            syncPresetActive();
-        }
-
-        function setSimulatorData(rows) {
-            _simTrades = normalizeSignals(rows || []);
-            recomputeSim();
-        }
-
-        function simError() {
-            if (!_simReady) return;
-            simEl('simCards').innerHTML = '<div class="tr-sim-card" style="grid-column:1/-1;"><div class="tr-sim-card-sub">Couldn\'t load signals to model. Please try refreshing.</div></div>';
-            simEl('simExplainer').innerHTML = '';
+            syncModelPreset();
         }
 
         /* ---- boot ---- */
@@ -1877,7 +1311,7 @@
             wirePills('trDirPills',     'dir',     v => _filterDir     = v);
             wirePills('trOutcomePills', 'outcome', v => _filterOutcome = v);
             wireLoadMore();
-            setupSimulator();
+            setupModelControl();
 
             const [rows, stats] = await Promise.all([
                 loadClosedSignals(),
@@ -1892,18 +1326,14 @@
 
             if (rows == null) {
                 document.getElementById('trBody').innerHTML =
-                    '<tr><td colspan="9" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
+                    '<tr><td colspan="10" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
                 document.getElementById('trCounter').textContent = '';
-                simError();
                 return;
             }
 
             _allRows = rows;
+            buildReplayMap();
             renderTable();
-
-            /* The simulator replays the same closed-signal rows this page already
-               fetched — one fetch, shared. New closed signals flow in automatically. */
-            setSimulatorData(rows);
         })();
     </script>
 </body>
