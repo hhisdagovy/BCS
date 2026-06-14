@@ -2792,7 +2792,8 @@
         }
         .idx-sim-cg { display: flex; flex-direction: column; gap: 0.55rem; }
         .idx-sim-cg.account { flex: 1 1 340px; }
-        .idx-sim-cg.risk    { flex: 1 1 300px; }
+        .idx-sim-cg.risk    { flex: 1 1 280px; }
+        .idx-sim-cg.exit    { flex: 1 1 260px; }
         .idx-sim-cg.stress  { flex: 0 0 auto; }
         .idx-sim-account-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
         .idx-sim-account-row .tr-sim-account-input { flex: 0 0 132px; }
@@ -3635,6 +3636,16 @@
                             <button type="button" class="idx-risk-opt" data-risk="aggressive">Aggressive</button>
                         </div>
                         <p class="idx-risk-note" id="simRiskNote">10% of equity per trade, capped at 50% total exposure.</p>
+                    </div>
+
+                    <div class="idx-sim-cg exit">
+                        <label class="tr-sim-label">Exit strategy</label>
+                        <div class="idx-risk-seg" id="simExitSeg">
+                            <button type="button" class="idx-risk-opt active" data-exit="actual">Actual</button>
+                            <button type="button" class="idx-risk-opt" data-exit="tp1">TP1 only</button>
+                            <button type="button" class="idx-risk-opt" data-exit="tp2">TP2 only</button>
+                        </div>
+                        <p class="idx-risk-note" id="simExitNote">Actual outcomes, what the bot confirmed.</p>
                     </div>
 
                     <div class="idx-sim-cg stress">
@@ -5010,6 +5021,14 @@
         };
         let _riskLevel = 'balanced';
 
+        const EXIT_STRATEGY_NOTES = {
+            actual: 'Actual outcomes, what the bot confirmed.',
+            tp1:    'Every winner capped at TP1. Shows the cost of always taking early profit.',
+            tp2:    'TP3 wins capped at TP2. TP1-only trades unchanged.',
+        };
+        const EXIT_STRATEGY_LABELS = { actual: 'Modeled equity', tp1: 'TP1 exits', tp2: 'TP2 exits' };
+        let _exitStrategy = 'actual';
+
         const simEl = id => document.getElementById(id);
         function simNum(id, fallback) {
             const v = Number(simEl(id).value);
@@ -5029,9 +5048,40 @@
             };
         }
 
+        /* Pre-process normalized trades to model a different exit strategy.
+           Actual = real outcomes. TP1 = cap all winners at TP1 return (any trade
+           that hit at least TP1). TP2 = cap TP3 wins at TP2; TP1-only unchanged.
+           Losses stay losses in all modes. Engine math is not touched — only the
+           tp flags fed to deriveBucket inside the engine are overridden. */
+        function remapForStrategy(trades, strategy) {
+            if (strategy === 'actual') return trades;
+            return trades.map(t => {
+                const r = { ...t };
+                const reason = String(r.exit_reason || '');
+                const isTP3 = reason.includes('TP3') || reason.includes('Final Target');
+                if (strategy === 'tp1') {
+                    const hitAtLeastTP1 = r.tp1_hit || r.tp2_hit || isTP3;
+                    if (hitAtLeastTP1) {
+                        r.tp1_hit = true;
+                        r.tp2_hit = false;
+                        if (isTP3) r.exit_reason = reason.replace(/TP3/g, 'TP1').replace(/Final\s*Target/gi, 'TP1');
+                    }
+                } else if (strategy === 'tp2') {
+                    if (isTP3) {
+                        r.exit_reason = reason.replace(/TP3/g, 'TP2').replace(/Final\s*Target/gi, 'TP2');
+                        r.tp2_hit = true;
+                    }
+                }
+                return r;
+            });
+        }
+
         function renderSimHero(summary, stressMode) {
             const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
-            simEl('simHeroLabel').textContent = stressMode ? 'Ending equity · stress scenario' : 'Ending equity';
+            const parts = [];
+            if (_exitStrategy !== 'actual') parts.push(EXIT_STRATEGY_LABELS[_exitStrategy]);
+            if (stressMode) parts.push('stress scenario');
+            simEl('simHeroLabel').textContent = 'Ending equity' + (parts.length ? ' · ' + parts.join(' · ') : '');
             simEl('simHeroValue').textContent = simMoney0(ending);
         }
 
@@ -5065,7 +5115,12 @@
             const dd     = stressMode ? summary.stressMaxDrawdown  : summary.maxDrawdown;
             const retCls = ret >= 0 ? 'win' : 'loss';
 
-            let sentence = 'A <strong>' + simMoney0(account) + '</strong> account that followed every resolved signal would have reached <strong>'
+            const modeClause = {
+                actual: 'that followed every resolved signal',
+                tp1:    'taking profits at TP1 on every resolved signal',
+                tp2:    'holding for TP2 on every resolved signal',
+            }[_exitStrategy] || 'that followed every resolved signal';
+            let sentence = 'A <strong>' + simMoney0(account) + '</strong> account ' + modeClause + ' would have reached <strong>'
                 + simMoney0(ending) + '</strong>, a <span class="' + retCls + '">' + simPct1(ret)
                 + '</span> modeled return. Worst drawdown along the way was <span class="loss">' + (dd * 100).toFixed(1) + '%</span>.';
             if (summary.blocked === 0) {
@@ -5098,7 +5153,7 @@
 
             const datasets = [
                 {
-                    label: stressMode ? 'Stress equity' : 'Modeled equity',
+                    label: stressMode ? 'Stress scenario' : (EXIT_STRATEGY_LABELS[_exitStrategy] || 'Modeled equity'),
                     data: equity,
                     borderColor: lineColor,
                     backgroundColor: grad,
@@ -5196,7 +5251,8 @@
             }
             const stressMode  = simEl('simStress').checked;
             const assumptions = readAssumptions();
-            const result      = runReplay(_simTrades, assumptions);
+            const trades      = remapForStrategy(_simTrades, _exitStrategy);
+            const result      = runReplay(trades, assumptions);
             renderSimHero(result.summary, stressMode);
             renderSimExplainer(result.summary, assumptions.startingAccount, stressMode);
             renderSimCards(result.summary, stressMode);
@@ -5226,6 +5282,15 @@
             simEl('simRiskNote').textContent = RISK_LEVELS[level].note;
         }
 
+        function setExitStrategy(strategy) {
+            if (!EXIT_STRATEGY_NOTES[strategy]) return;
+            _exitStrategy = strategy;
+            simEl('simExitSeg').querySelectorAll('.idx-risk-opt').forEach(b => {
+                b.classList.toggle('active', b.dataset.exit === strategy);
+            });
+            simEl('simExitNote').textContent = EXIT_STRATEGY_NOTES[strategy];
+        }
+
         function setupSimulator() {
             _simReady = true;
             simEl('simPresets').querySelectorAll('.tr-sim-preset').forEach(btn => {
@@ -5240,7 +5305,11 @@
                 btn.addEventListener('click', () => { setRiskLevel(btn.dataset.risk); recomputeSim(); });
             });
             simEl('simStress').addEventListener('change', recomputeSim);
+            simEl('simExitSeg').querySelectorAll('.idx-risk-opt').forEach(btn => {
+                btn.addEventListener('click', () => { setExitStrategy(btn.dataset.exit); recomputeSim(); });
+            });
             setRiskLevel(_riskLevel);
+            setExitStrategy(_exitStrategy);
             syncPresetActive();
         }
 
