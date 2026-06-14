@@ -5,6 +5,20 @@
     var type = placeholder.getAttribute('data-nav-type') || 'public';
     var base = placeholder.getAttribute('data-base') || '';
 
+    /* ── Page transition overlay ─────────────────────────────────────
+       Creates the full-viewport dark curtain synchronously so it covers
+       the page during the initial HTML parse, then page-transitions.js
+       fades it out once the DOM is ready.                             */
+    if (!document.getElementById('bcs-pt-overlay')) {
+        var _ptDiv = document.createElement('div');
+        _ptDiv.id = 'bcs-pt-overlay';
+        document.body.insertBefore(_ptDiv, document.body.firstChild);
+        var _ptScript = document.createElement('script');
+        _ptScript.src = base + 'assets/js/page-transitions.js';
+        document.head.appendChild(_ptScript);
+    }
+    /* ── End page transition overlay ────────────────────────────────── */
+
     var nav = document.createElement('nav');
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);

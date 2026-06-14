@@ -824,3 +824,24 @@ footer {
     color: var(--gray-text);
     font-size: 0.85rem;
 }
+
+/* ============================================================
+   Page Transition Overlay
+   Injected by nav-component.js on every page.
+   Starts at opacity:1 (covers the page during initial parse),
+   then JS in page-transitions.js fades it out on DOMContentLoaded.
+   Exit clicks fade it back in before navigating.
+   ============================================================ */
+#bcs-pt-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: var(--darker-bg, #050810);
+    opacity: 1;
+    pointer-events: all;
+    will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #bcs-pt-overlay { display: none !important; }
+}
