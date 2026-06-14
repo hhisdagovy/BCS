@@ -487,6 +487,11 @@
         const ghUrl = (file) => { if(!file) return ''; const m=String(file).match(/^([^:]+)(?::(\d+))?/); return m ? `https://github.com/${REPO}/blob/main/${m[1]}`+(m[2]?`#L${m[2]}`:'') : ''; };
         const defaultAction = (f) => { const t=((f.file||'')+' '+(f.summary||'')).toLowerCase(); if(/secret|webhook|auth|token|401|credential/.test(t)) return 'Security review — patch before next deploy.'; const sev=(f.severity||'').toLowerCase(); if(sev==='critical') return 'Patch immediately — this blocks a clean score.'; if(sev==='high') return 'Fix soon — run the fix orchestrator.'; return 'Review and resolve when convenient.'; };
         const defaultFix = (f) => { const file=(f.file||'').toLowerCase(); if(file.endsWith('.css')||file.startsWith('assets/css')) return '/hygiene css'; if(file.startsWith('backend/')) return '/fix-hygiene backend'; if(file.includes('claude.md')) return '/quick fix CLAUDE.md'; return '/fix-hygiene'; };
+        const mergeAgents = (liveAgents=[]) => {
+            const bySlug = new Map(SEED_AGENTS.map(a => [a.slug, a]));
+            liveAgents.forEach(a => { if (a?.slug) bySlug.set(a.slug, { ...(bySlug.get(a.slug)||{}), ...a }); });
+            return [...bySlug.values()].sort((a,b) => (+a.sort_order||100) - (+b.sort_order||100) || String(a.name||'').localeCompare(String(b.name||'')));
+        };
 
         // ── State ──
         let supabase = null, currentUserId = null, isLive = false;
@@ -542,7 +547,7 @@
                     supabase.from('finding_states').select('*'),
                     supabase.from('hygiene_reports').select('*').order('created_at',{ascending:false}).limit(1)
                 ]);
-                if (!regRes.error && regRes.data?.length) { agents = regRes.data; isLive = true; }
+                if (!regRes.error && regRes.data) { agents = mergeAgents(regRes.data); isLive = true; }
                 if (!snapRes.error && snapRes.data?.length) {
                     history = snapRes.data.slice().reverse();
                     snap = snapRes.data[0]; snap._prev = snapRes.data[1] || null; isLive = true;
