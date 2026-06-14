@@ -16,6 +16,7 @@
             --split: 50%;
             position: relative;
             width: 100%;
+            margin-top: 50px;
             /* Fill the rest of the window below the tape on first load. */
             min-height: calc(100vh - 130px);
             overflow-x: clip;
@@ -1295,13 +1296,7 @@
         .anatomy-inner.proof-audit-inner {
             max-width: 1360px;
         }
-        .proof-audit-grid {
-            display: grid;
-            grid-template-columns: minmax(320px, 0.52fr) minmax(0, 1.48fr);
-            gap: clamp(1.5rem, 2.5vw, 2.5rem);
-            align-items: start;
-        }
-        .proof-audit-column {
+        #signal-audit {
             min-width: 0;
         }
         .proof-audit-section .audit-head {
@@ -1317,19 +1312,6 @@
             max-width: 620px;
             margin-left: auto;
             margin-right: auto;
-        }
-        .proof-carousel-wrap {
-            position: relative;
-            display: flex;
-            justify-content: flex-start;
-        }
-        .proof-audit-section .clarity-stage {
-            width: 100%;
-            max-width: 460px;
-            padding: 0;
-        }
-        .proof-audit-section .clarity-card {
-            min-height: 320px;
         }
         .proof-audit-section .audit-shell {
             grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
@@ -1481,7 +1463,7 @@
             border-top: 1px solid rgba(201,176,55,0.12);
             border-bottom: 1px solid rgba(201,176,55,0.08);
             padding: 0.8rem 0;
-            margin-top: 50px;
+            margin-top: 0;
             position: relative;
             overflow-x: clip;
         }
@@ -1659,7 +1641,7 @@
         }
         .numbers-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 0;
             margin-bottom: 2.4rem;
         }
@@ -2505,9 +2487,6 @@
             .hero-anatomy-stage .anatomy-delivery {
                 justify-content: center;
             }
-            .proof-audit-grid {
-                grid-template-columns: 1fr;
-            }
             .proof-audit-section .audit-head {
                 text-align: center;
             }
@@ -2515,15 +2494,12 @@
                 margin-left: auto;
                 margin-right: auto;
             }
-            .proof-carousel-wrap {
-                justify-content: center;
-            }
         }
 
         @media (max-width: 768px) {
-            /* Mobile nav is near full-width, so keep the tape fully below it. */
-            .closed-tape-section { margin-top: 86px; }
+            /* Mobile nav is near full-width, so keep the hero fully below it. */
             .tape-hero {
+                margin-top: 86px;
                 min-height: 0;
                 height: auto;
                 cursor: default;
@@ -3102,21 +3078,6 @@
     <script src="assets/js/nav-component.js"></script>
 
     <!-- ================================================================
-         LIVE CLOSED-SIGNAL TAPE STRIP
-         ================================================================ -->
-    <section class="closed-tape-section">
-        <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · From Signal History</span>
-            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
-        </div>
-        <div class="closed-tape-wrap">
-            <div class="closed-tape-track" id="closedTapeTrack">
-                <div class="ct-tape-empty">Loading recent closes…</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
          TAPE HERO — chaos vs clarity scrubber
          ================================================================ -->
     <section class="tape-hero" id="tapeHero">
@@ -3430,7 +3391,7 @@
 
                 <div class="anatomy-head">
                     <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                    <p class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead &mdash; every part spelled out, nothing left to guess.</p>
+                    <h1 class="anatomy-lead">Out there you get "TSLA looking spicy." Here is exactly what lands in your feed instead, every part spelled out, nothing left to guess.</h1>
                 </div>
 
                 <div class="anatomy-diagram">
@@ -3439,14 +3400,14 @@
                         <div class="callout is-current" data-target="part-ticker">
                             <div class="callout-body">
                                 <h3>Blue-chip names only</h3>
-                                <p>SPY, TSLA, META, NVDA, AAPL, AMZN &mdash; the most liquid names on the market, nothing thinly traded.</p>
+                                <p>SPY, TSLA, META, NVDA, AAPL, AMZN: the most liquid names on the market, nothing thinly traded.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-setup">
                             <div class="callout-body">
                                 <h3>Algo-based entry</h3>
-                                <p>Each entry is pinpointed by our algorithm &mdash; a tested, multi-factor model, not a gut-feel call.</p>
+                                <p>Each entry is pinpointed by our algorithm, a tested multi-factor model, not a gut-feel call.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
@@ -3468,7 +3429,7 @@
                                     <span class="ac-ticker">NVDA</span>
                                     <span class="ac-dir call">CALL</span>
                                 </div>
-                                <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold &mdash; momentum confirmation, not a guess.</p>
+                                <p class="ac-setup" data-part="part-setup">Reclaimed VWAP on the 5-minute with MFI crossing up out of oversold: momentum confirmation, not a guess.</p>
                                 <div class="ac-grid">
                                     <div class="ac-cell" data-part="part-setup">
                                         <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
@@ -3511,7 +3472,7 @@
                         <div class="callout" data-target="part-targets">
                             <div class="callout-body">
                                 <h3>Scaled take-profit</h3>
-                                <p>Three targets &mdash; TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
+                                <p>Three targets: TP1, TP2, TP3. On weekly alerts the system re-tunes them daily for theta decay and price movement.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
@@ -3581,17 +3542,27 @@
                     <div class="nr-value" id="numEdge">0</div>
                     <div class="nr-label">Per-Signal Edge</div>
                 </div>
-                <div class="nr-stat">
-                    <div class="nr-value" id="numBest">0</div>
-                    <div class="nr-label">Best Single Trade</div>
-                </div>
             </div>
 
             <div class="numbers-trust">
-                Longest winning streak: <strong id="numStreak" style="color:var(--primary-gold);font-style:normal;">0</strong> in a row.
                 Every number above is computed live from
                 <a href="track-record">our public track record</a>.
                 No screenshots, no edits.
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         LIVE CLOSED-SIGNAL TAPE STRIP
+         ================================================================ -->
+    <section class="closed-tape-section">
+        <div class="closed-tape-head">
+            <span class="cts-label">Recent Closed · From Signal History</span>
+            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
+        </div>
+        <div class="closed-tape-wrap">
+            <div class="closed-tape-track" id="closedTapeTrack">
+                <div class="ct-tape-empty">Loading recent closes…</div>
             </div>
         </div>
     </section>
@@ -3714,82 +3685,7 @@
                 <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
 
-            <div class="proof-audit-grid">
-                <div class="proof-audit-column proof-column">
-                    <div class="proof-carousel-wrap">
-                        <div class="clarity-stage">
-                            <div class="clarity-eyebrow">
-                                <span class="ce-dot"></span>
-                                Closed Signal · Live from Signal History
-                            </div>
-
-                            <div class="clarity-frame">
-                                <article class="clarity-card" id="clarityCard">
-                                    <div class="clarity-verified">
-                                        <i class="fas fa-circle-check"></i> Verified · Blue Chip Signals
-                                    </div>
-
-                                    <div class="cc-row-head">
-                                        <span class="cc-ticker" id="ccTicker">AAPL</span>
-                                        <span class="cc-dir call" id="ccDir">CALL</span>
-                                    </div>
-
-                                    <div class="cc-grid">
-                                        <div class="cc-cell"><span class="k">Strike</span><span class="v" id="ccStrike">$197.50</span></div>
-                                        <div class="cc-cell"><span class="k">Expiry</span><span class="v" id="ccExpiry">2025-05-23</span></div>
-                                        <div class="cc-cell"><span class="k">Entry</span><span class="v" id="ccEntry">$2.85</span></div>
-                                        <div class="cc-cell"><span class="k">Exit</span><span class="v" id="ccExit">$5.21</span></div>
-                                    </div>
-
-                                    <div class="cc-pnl-row">
-                                        <span class="cc-pnl win" id="ccPnl">+82.8%</span>
-                                        <span class="cc-pnl-meta">stock movement</span>
-                                    </div>
-
-                                    <div class="cc-sparkline" id="ccSparkline">
-                                        <div class="cc-sparkline-svg-wrap">
-                                            <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-                                                <defs>
-                                                    <linearGradient id="sparkGradientWin" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="0%"   stop-color="rgba(122,223,133,0.35)"/>
-                                                        <stop offset="100%" stop-color="rgba(122,223,133,0)"/>
-                                                    </linearGradient>
-                                                    <linearGradient id="sparkGradientLoss" x1="0" y1="0" x2="0" y2="1">
-                                                        <stop offset="0%"   stop-color="rgba(255,138,138,0.30)"/>
-                                                        <stop offset="100%" stop-color="rgba(255,138,138,0)"/>
-                                                    </linearGradient>
-                                                </defs>
-                                                <!-- Midline reference -->
-                                                <line class="spark-grid" x1="0" y1="30" x2="200" y2="30"/>
-                                                <!-- Filled area + line -->
-                                                <path class="spark-area" d=""></path>
-                                                <path class="spark-line" d=""></path>
-                                            </svg>
-                                            <!-- HTML dots stay circular regardless of SVG stretch. -->
-                                            <div class="spark-dot entry" id="ccSparkDotEntry"></div>
-                                            <div class="spark-dot exit"  id="ccSparkDotExit"></div>
-                                        </div>
-                                        <div class="cc-sparkline-axis">
-                                            <span>Entry</span>
-                                            <span class="axis-mid"></span>
-                                            <span>Exit</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="cc-reason" id="ccReason">Exit: TP2 hit</div>
-                                    <div class="cc-closed-at" id="ccClosedAt">Closed · loading…</div>
-                                </article>
-                            </div>
-
-                            <div class="clarity-auto-indicator">
-                                <span class="cai-dot"></span> Auto-rotating · See more on
-                                <a href="track-record">&nbsp;track record</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="proof-audit-column audit-column" id="signal-audit">
+            <div id="signal-audit">
                     <div class="audit-empty" id="auditEmpty">
                         Closed signal cases are loading. <a href="track-record">View the public track record</a>.
                     </div>
@@ -3899,7 +3795,6 @@
                         </aside>
                     </div>
                 </div>
-            </div>
         </div>
     </section>
 
@@ -4428,157 +4323,6 @@
            - The line carries realistic price-action chop (multi-frequency
              sine + deterministic noise), damped near the endpoints so the
              entry and exit dots sit cleanly on the line. */
-        function renderSparkline(pnl) {
-            const wrap = document.getElementById('ccSparkline');
-            if (!wrap) return;
-            const svg = wrap.querySelector('svg');
-            if (!svg) return;
-            const line     = svg.querySelector('.spark-line');
-            const area     = svg.querySelector('.spark-area');
-            const entryDot = document.getElementById('ccSparkDotEntry');
-            const exitDot  = document.getElementById('ccSparkDotExit');
-            if (!line || !area || !entryDot || !exitDot) return;
-
-            const W     = 200;
-            const H     = 60;
-            const PAD_X = 4;
-            const PAD_Y = 7;
-            const midY  = H / 2;
-            const startX = PAD_X;
-            const endX   = W - PAD_X;
-
-            if (pnl == null) {
-                line.setAttribute('d', '');
-                area.setAttribute('d', '');
-                entryDot.style.left = (startX / W * 100) + '%';
-                entryDot.style.top  = '50%';
-                exitDot.style.left  = (endX / W * 100) + '%';
-                exitDot.style.top   = '50%';
-                return;
-            }
-
-            const isWin = pnl >= 0;
-
-            /* Magnitude scales |P/L| into the vertical range.
-               Floor at 0.55 so even a +2% win reads as a clear trend
-               (otherwise the line looks suspiciously flat). */
-            const magnitude     = Math.min(1, Math.max(0.55, Math.abs(pnl) / 10));
-            const verticalRange = midY - PAD_Y;
-            const endY = isWin
-                ? midY - magnitude * verticalRange
-                : midY + magnitude * verticalRange;
-
-            /* Build the price path. Three layered components:
-                 1. Smooth s-curve trajectory (cosine-based, biased slightly
-                    early so the chart looks like a breakout, not a coast).
-                    Derivative is 0 at both endpoints → no kink at the exit.
-                 2. Early pullback against the trade direction (gaussian bump
-                    around t≈0.18). Mirrors how real trades rarely go straight.
-                 3. Multi-frequency chop with sin(t·π) envelope → noisy in the
-                    middle, settles at endpoints so the dots sit cleanly on
-                    the line without any forced snap. */
-            const N   = 64;
-            const pts = [];
-
-            const pullbackAmp = verticalRange * 0.22;
-            const pullbackDir = isWin ? +1 : -1;   /* opposite of final direction */
-
-            for (let i = 0; i <= N; i++) {
-                const t = i / N;
-                const x = startX + (endX - startX) * t;
-
-                /* s-curve trajectory with a mild early-bias */
-                const sCurve = 0.5 - 0.5 * Math.cos(Math.pow(t, 0.92) * Math.PI);
-                const trend  = midY + (endY - midY) * sCurve;
-
-                /* Initial pullback against the trade (gaussian bump near t≈0.18) */
-                const pullback = pullbackDir * pullbackAmp
-                                * Math.exp(-Math.pow((t - 0.18) / 0.10, 2));
-
-                /* Realistic, deterministic chop */
-                const chopA = Math.sin(t * Math.PI *  5.3 + 0.4) * 1.9;
-                const chopB = Math.sin(t * Math.PI * 11.7 + 1.1) * 1.2;
-                const chopC = Math.sin(t * Math.PI * 21.1 + 0.5) * 0.7;
-                const envelope = Math.sin(t * Math.PI);   /* 0 at both ends */
-                const chop = (chopA + chopB + chopC) * envelope;
-
-                pts.push([x, trend + pullback + chop]);
-            }
-
-            /* Endpoints already land at (startX, midY) and (endX, endY)
-               by construction — envelope and pullback are both 0 there.
-               Anchor exactly to avoid floating-point drift. */
-            pts[0] = [startX, midY];
-            pts[N] = [endX,   endY];
-
-            const linePath = pts
-                .map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(2) + ',' + p[1].toFixed(2))
-                .join(' ');
-            const areaPath = linePath + ' L' + endX + ',' + H + ' L' + startX + ',' + H + ' Z';
-
-            line.setAttribute('d', linePath);
-            area.setAttribute('d', areaPath);
-
-            /* Position HTML dots via % so they stay perfectly circular even
-               with the SVG stretched by preserveAspectRatio="none" */
-            entryDot.style.left = (startX / W * 100) + '%';
-            entryDot.style.top  = (midY   / H * 100) + '%';
-            exitDot.style.left  = (endX   / W * 100) + '%';
-            exitDot.style.top   = (endY   / H * 100) + '%';
-
-            /* Direction-coloured line + glow + exit dot */
-            const color = isWin ? '#7adf85' : '#ff8a8a';
-            const glow  = isWin ? 'rgba(122,223,133,0.45)' : 'rgba(255,138,138,0.45)';
-            line.style.stroke = color;
-            line.style.filter = 'drop-shadow(0 0 4px ' + glow + ')';
-            area.setAttribute('fill', isWin ? 'url(#sparkGradientWin)' : 'url(#sparkGradientLoss)');
-            exitDot.style.background = color;
-            exitDot.style.boxShadow  = '0 0 8px ' + glow;
-        }
-
-        /* ---- Render: clarity-pane rotator ---- */
-        function renderClarityCard(row) {
-            const card = document.getElementById('clarityCard');
-            if (!card) return;
-
-            card.classList.add('fading');
-            setTimeout(() => {
-                const dir   = (row.contract_type || 'Call');
-                const isCall = dir.toLowerCase() === 'call';
-                const entry = row.price != null ? Number(row.price) : null;
-                const exit  = chooseExit(row);
-                const pnl   = stockPnl(row);
-                const closedAt = chooseClosedAt(row);
-                const rel = relTime(closedAt);
-
-                const $ = id => document.getElementById(id);
-                $('ccTicker').textContent = row.stock || '—';
-                const dirEl = $('ccDir');
-                dirEl.textContent = isCall ? 'CALL' : 'PUT';
-                dirEl.classList.toggle('call', isCall);
-                dirEl.classList.toggle('put',  !isCall);
-                $('ccStrike').textContent = row.strike != null ? '$' + Number(row.strike).toFixed(2) : '—';
-                $('ccExpiry').textContent = row.expiration || '—';
-                $('ccEntry').textContent  = fmtMoney(entry);
-                $('ccExit').textContent   = fmtMoney(exit);
-
-                const pnlEl = $('ccPnl');
-                pnlEl.textContent = fmtPnl(pnl);
-                pnlEl.classList.toggle('win',  pnl != null && pnl >= 0);
-                pnlEl.classList.toggle('loss', pnl != null && pnl <  0);
-
-                $('ccReason').textContent = row.exit_reason
-                    ? 'Exit: ' + row.exit_reason
-                    : 'Trade closed.';
-                $('ccClosedAt').textContent = rel
-                    ? 'Closed · ' + rel
-                    : 'Recently closed';
-
-                renderSparkline(pnl);
-
-                card.classList.remove('fading');
-            }, 280);
-        }
 
         /* ---- Render: bottom live tape strip.
                renderTapeStrip ONLY swaps DOM + re-measures. The scroll loop
@@ -4681,7 +4425,7 @@
                every supporting tile shows '—' so we never publish unbacked
                numbers. ---- */
         function renderStats(stats) {
-            const statIds = ['numHero', 'numPF', 'numWlRatio', 'numEdge', 'numBest', 'numStreak'];
+            const statIds = ['numHero', 'numPF', 'numWlRatio', 'numEdge'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -4715,8 +4459,6 @@
             render('numPF',      'profit_factor',   v => v.toFixed(2));
             render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
             render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-            render('numBest',    'best_win',        v => (v > 0 ? '+' : '') + Math.round(v) + '%');
-            render('numStreak',  'best_streak',     v => String(Math.round(v)));
         }
 
         /* ---- Render: "What Would You Do?" closed-signal audit.
@@ -4950,29 +4692,6 @@
         }
         setupAuditEvents();
 
-        /* ---- Rotator: cycle the clarity card through fetched rows.
-               Dataset can be refreshed in place via refreshClarityRotatorData
-               so newly-closed signals appear without restarting the rotation. ---- */
-        let _rotatorRows = [];
-        let _rotatorIdx = 0;
-        let _rotatorTimer = null;
-        function startClarityRotator(rows) {
-            _rotatorRows = rows.slice();
-            if (!_rotatorRows.length) return;
-            _rotatorIdx = 0;
-            renderClarityCard(_rotatorRows[0]);
-            if (_rotatorTimer) clearInterval(_rotatorTimer);
-            _rotatorTimer = setInterval(() => {
-                if (!_rotatorRows.length) return;
-                _rotatorIdx = (_rotatorIdx + 1) % _rotatorRows.length;
-                renderClarityCard(_rotatorRows[_rotatorIdx]);
-            }, 6000);
-        }
-        function refreshClarityRotatorData(rows) {
-            _rotatorRows = rows.slice();
-            if (_rotatorIdx >= _rotatorRows.length) _rotatorIdx = 0;
-        }
-
         /* ---- Boot.
                Renders once on load, then re-fetches every 90s so the page stays
                dynamic — as new signals close, the stats / tape / rotator update
@@ -4983,20 +4702,11 @@
                 fetchMarketingStats()
             ]);
             const { rows } = result;
-            const proofRows = rows.slice(0, 12);
             renderTapeStrip(rows.slice(0, 24));
             renderStats(stats);
             renderAuditCases(result.isLive ? rows : [], {
                 preserveActive: !firstRun,
-                excludeRows: proofRows
             });
-            if (firstRun) {
-                startClarityRotator(proofRows);
-            } else {
-                /* On subsequent reloads, keep the rotator running but feed it the
-                   freshest closed set without resetting the timer. */
-                refreshClarityRotatorData(proofRows);
-            }
         }
         loadAndRender(true);
         setInterval(() => loadAndRender(false), 90 * 1000);

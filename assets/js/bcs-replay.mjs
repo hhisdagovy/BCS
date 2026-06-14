@@ -20,6 +20,7 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   baseRisk: 0.10,
   maxTotalExposure: 0.50,
   maxDirectionalExposure: 0.40,
+  maxContractsPerTrade: 50,
   tp1: [0.18, 0.32],
   tp2: [0.35, 0.60],
   tp3: [0.45, 0.85],
@@ -162,7 +163,8 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const dirHeadroom = a.maxDirectionalExposure * equityBefore - sameDirDeployed;
     const freeCash = equityBefore - openDeployed;
     const budget = Math.min(a.baseRisk * equityBefore, totalHeadroom, dirHeadroom, freeCash);
-    const contracts = contractCost > 0 ? Math.max(0, Math.floor(budget / contractCost)) : 0;
+    const contractCap = (a.maxContractsPerTrade ?? Infinity);
+    const contracts = contractCost > 0 ? Math.min(contractCap, Math.max(0, Math.floor(budget / contractCost))) : 0;
 
     const row = {
       entry_at: trade.entry_at,
