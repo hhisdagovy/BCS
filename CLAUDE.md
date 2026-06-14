@@ -282,6 +282,11 @@ Key JS:
   assets/js/supabase-auth-check.js
   assets/js/supabase-member-access.js
   src/lib/supabase-browser.js   — Supabase browser client (single instance)
+  assets/js/bcs-replay.mjs      — shared risk-replay engine (see below)
+
+Risk Replay Engine:
+  scripts/replay-fixture-206.json — 206-trade workbook fixture (source of truth)
+  scripts/test-replay.mjs         — 54 assertions against workbook reference numbers
 ```
 
 ---
@@ -330,6 +335,30 @@ Two layers — read both at session start:
 2. **Auto-memory** (`~/.claude/projects/<this-project>/memory/`) — enabled via `autoMemoryEnabled: true` in `.claude/settings.local.json`. Captures session context automatically. No manual maintenance.
 
 When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only.
+
+---
+
+## Risk Replay Engine
+
+`assets/js/bcs-replay.mjs` is a pure ES module (no DOM, no fetch). It runs unchanged in the browser and in Node. Do not add side effects.
+
+**Exports:**
+- `DEFAULT_ASSUMPTIONS` — frozen config object (account size, risk %, exposure caps, outcome ranges)
+- `normalizeSignals(rows)` — maps raw `bcs_signals` rows to the replay data contract, drops rows with null/zero premium or missing timestamps
+- `runReplay(trades, assumptions)` — chronological, contract-aware portfolio replay; returns `{rows, summary, equitySeries, stressSeries, oneContract}`
+
+**Data contract shape** (input to `runReplay`):
+```
+{ entry_at, closed_at, ticker, contract_type, premium, exit_reason, tp1_hit, tp2_hit }
+```
+
+**Two return models on this site — never merge them:**
+1. `track-record.html` headline stats: historical delta-estimate of contract P&L from underlying price moves (`bcs_signals_marketing_stats`). Measured from market data.
+2. Risk Simulator (`#risk-simulator` section on `track-record.html`): modeled-outcome replay that buckets each trade and applies stated return ranges. It is "modeled outcome", not a measured fill.
+
+**Self-update rule:** if you change the engine math, run `node scripts/test-replay.mjs` and confirm 54/54 pass before committing. Never edit the reference targets in the test file to match the code — if the test fails, the engine is wrong.
+
+**Page wiring:** `track-record.html` has a single Supabase fetch for closed signals. The result is passed to both `renderTable()` and `setSimulatorData()` in the same `init()` block. The simulator never issues a second query.
 
 ---
 
