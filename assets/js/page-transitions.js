@@ -2,15 +2,16 @@
     var overlay = document.getElementById('bcs-pt-overlay');
     if (!overlay) return;
 
-    var EXIT_MS  = 240;
-    var ENTER_MS = 380;
-    var EASE     = 'cubic-bezier(0.22,1,0.36,1)';
+    var EXIT_MS  = 380;
+    var ENTER_MS = 540;
+    var EASE_IN  = 'cubic-bezier(0.55, 0, 0.9, 0.4)';  /* exit: accelerates, feels decisive */
+    var EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';    /* enter: decelerates, feels like a reveal */
 
-    /* ── Enter: fade the curtain out + trigger gold scan line ──────── */
+    /* ── Enter: iris contracts from full-screen to nothing ─────────── */
     function revealPage() {
-        overlay.classList.add('bcs-pt-revealing');
-        overlay.style.transition = 'opacity ' + ENTER_MS + 'ms ' + EASE;
-        overlay.style.opacity = '0';
+        overlay.style.background = 'radial-gradient(circle at 50% 50%, rgba(179,161,125,0.12) 0%, #050810 45%)';
+        overlay.style.transition = 'clip-path ' + ENTER_MS + 'ms ' + EASE_OUT;
+        overlay.style.clipPath   = 'circle(0px at 50% 50%)';
         overlay.style.pointerEvents = 'none';
     }
 
@@ -22,16 +23,16 @@
         requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
     }
 
-    /* Bfcache restore (browser back / forward button) */
+    /* Bfcache restore (browser back / forward) */
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) {
-            overlay.style.transition = 'none';
-            overlay.style.opacity = '0';
+            overlay.style.transition  = 'none';
+            overlay.style.clipPath    = 'circle(0px at 50% 50%)';
             overlay.style.pointerEvents = 'none';
         }
     });
 
-    /* ── Exit: fade the curtain in, then navigate ───────────────────── */
+    /* ── Exit: iris expands from the cursor position ────────────────── */
     document.addEventListener('click', function (e) {
         var anchor = e.target.closest('a[href]');
         if (!anchor) return;
@@ -39,32 +40,38 @@
         var href = anchor.getAttribute('href');
         if (!href) return;
 
-        /* Skip: hash-only, javascript:, modifier-key combos, new-tab */
         if (href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
         if (anchor.target === '_blank') return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
-        /* Skip external links and same-page URL changes */
         try {
             var url = new URL(href, window.location.href);
             if (url.origin !== window.location.origin) return;
             if (url.pathname === window.location.pathname &&
-                url.search  === window.location.search) return;
+                url.search   === window.location.search) return;
         } catch (_) { return; }
 
         e.preventDefault();
+
+        var cx = e.clientX + 'px';
+        var cy = e.clientY + 'px';
+
+        /* Snap origin to cursor (invisible), then expand in next frame */
+        overlay.style.transition  = 'none';
+        overlay.style.clipPath    = 'circle(0px at ' + cx + ' ' + cy + ')';
+        overlay.style.background  = 'radial-gradient(circle at ' + cx + ' ' + cy +
+                                     ', rgba(179,161,125,0.12) 0%, #050810 40%)';
+
+        requestAnimationFrame(function () {
+            overlay.style.transition  = 'clip-path ' + EXIT_MS + 'ms ' + EASE_IN;
+            overlay.style.clipPath    = 'circle(150vmax at ' + cx + ' ' + cy + ')';
+            overlay.style.pointerEvents = 'all';
+        });
 
         var navigated = false;
         function navigate() {
             if (!navigated) { navigated = true; window.location.href = href; }
         }
-
-        overlay.classList.remove('bcs-pt-revealing');
-        overlay.style.transition = 'opacity ' + EXIT_MS + 'ms ' + EASE;
-        overlay.style.opacity = '1';
-        overlay.style.pointerEvents = 'all';
-
-        /* Navigate after the exit curtain is fully opaque */
         setTimeout(navigate, EXIT_MS + 30);
     }, false);
 
