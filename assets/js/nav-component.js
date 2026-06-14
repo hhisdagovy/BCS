@@ -5,19 +5,21 @@
     var type = placeholder.getAttribute('data-nav-type') || 'public';
     var base = placeholder.getAttribute('data-base') || '';
 
-    /* ── Page transition overlay ─────────────────────────────────────
-       Creates the full-viewport dark curtain synchronously so it covers
-       the page during the initial HTML parse, then page-transitions.js
-       fades it out once the DOM is ready.                             */
-    if (!document.getElementById('bcs-pt-overlay')) {
+    /* ── Page transition iris ────────────────────────────────────────
+       A small div that scales up (exit) or down (enter) like a camera
+       shutter. Transform-based: GPU-composited, zero paint cost.
+       Starts full-scale so it covers the page during HTML parse;
+       page-transitions.js scales it to 0 on DOMContentLoaded.        */
+    if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');
-        _ptDiv.id = 'bcs-pt-overlay';
+        _ptDiv.id = 'bcs-pt-iris';
+        _ptDiv.style.cssText = 'transform:translate(-50%,-50%) scale(50);pointer-events:all;';
         document.body.insertBefore(_ptDiv, document.body.firstChild);
         var _ptScript = document.createElement('script');
         _ptScript.src = base + 'assets/js/page-transitions.js';
         document.head.appendChild(_ptScript);
     }
-    /* ── End page transition overlay ────────────────────────────────── */
+    /* ── End page transition iris ────────────────────────────────────── */
 
     var nav = document.createElement('nav');
     nav.innerHTML = buildNav(type);

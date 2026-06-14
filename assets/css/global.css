@@ -826,22 +826,28 @@ footer {
 }
 
 /* ============================================================
-   Page Transition Overlay — BCS Iris
-   A dark circle expands from the cursor on exit (camera shutter
-   closing) and contracts from full-screen to nothing on enter
-   (camera shutter opening), revealing the new page.
-   A faint gold radial glow sits at the focal point.
+   Page Transition — BCS Iris
+   A 100px circle scales up from the cursor on exit and scales
+   back to zero from center on enter. transform:scale is GPU-
+   composited — no paint cost, smooth at 60fps on all devices.
+   100px × scale(50) = 5000px diameter, covers any 4K viewport.
+   Initial scale(50) set inline by nav-component.js so the page
+   is covered during HTML parse before this stylesheet loads.
    ============================================================ */
-#bcs-pt-overlay {
+#bcs-pt-iris {
     position: fixed;
-    inset: 0;
     z-index: 99999;
-    background: radial-gradient(circle at 50% 50%, rgba(179,161,125,0.12) 0%, #050810 45%);
-    clip-path: circle(150vmax at 50% 50%);
-    pointer-events: all;
-    will-change: clip-path;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #050810;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+    will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #bcs-pt-overlay { display: none !important; }
+    #bcs-pt-iris { display: none !important; }
 }

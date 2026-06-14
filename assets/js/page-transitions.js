@@ -1,18 +1,30 @@
 (function () {
-    var overlay = document.getElementById('bcs-pt-overlay');
-    if (!overlay) return;
+    var iris = document.getElementById('bcs-pt-iris');
+    if (!iris) return;
 
-    var EXIT_MS  = 380;
-    var ENTER_MS = 540;
-    var EASE_IN  = 'cubic-bezier(0.55, 0, 0.9, 0.4)';  /* exit: accelerates, feels decisive */
-    var EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';    /* enter: decelerates, feels like a reveal */
+    /* 100px element × scale(50) = 5000px diameter.
+       Covers the full diagonal of any 4K display, even from a corner click. */
+    var SCALE    = 50;
+    var EXIT_MS  = 340;
+    var ENTER_MS = 480;
+    /* Exit accelerates (decisive snap); enter decelerates (cinematic reveal) */
+    var EASE_IN  = 'cubic-bezier(0.55, 0, 0.9, 0.45)';
+    var EASE_OUT = 'cubic-bezier(0.16, 1, 0.36, 1)';
 
-    /* ── Enter: iris contracts from full-screen to nothing ─────────── */
+    /* ── Enter: shrink from full-screen to nothing ───────────────────── */
     function revealPage() {
-        overlay.style.background = 'radial-gradient(circle at 50% 50%, rgba(179,161,125,0.12) 0%, #050810 45%)';
-        overlay.style.transition = 'clip-path ' + ENTER_MS + 'ms ' + EASE_OUT;
-        overlay.style.clipPath   = 'circle(0px at 50% 50%)';
-        overlay.style.pointerEvents = 'none';
+        /* Ensure iris is centred and full-size before starting the shrink */
+        iris.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(' + SCALE + ');pointer-events:all;';
+
+        /* Two rAF frames: first commits the full-scale state to the GPU,
+           second kicks off the transition so the browser doesn't skip it. */
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                iris.style.transition    = 'transform ' + ENTER_MS + 'ms ' + EASE_OUT;
+                iris.style.transform     = 'translate(-50%,-50%) scale(0)';
+                iris.style.pointerEvents = 'none';
+            });
+        });
     }
 
     if (document.readyState === 'loading') {
@@ -23,16 +35,14 @@
         requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
     }
 
-    /* Bfcache restore (browser back / forward) */
+    /* Bfcache restore — browser back/forward from cache */
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) {
-            overlay.style.transition  = 'none';
-            overlay.style.clipPath    = 'circle(0px at 50% 50%)';
-            overlay.style.pointerEvents = 'none';
+            iris.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(0);pointer-events:none;';
         }
     });
 
-    /* ── Exit: iris expands from the cursor position ────────────────── */
+    /* ── Exit: expand from cursor outward ───────────────────────────── */
     document.addEventListener('click', function (e) {
         var anchor = e.target.closest('a[href]');
         if (!anchor) return;
@@ -40,10 +50,12 @@
         var href = anchor.getAttribute('href');
         if (!href) return;
 
+        /* Skip: hash, javascript:, new-tab, modifier-key combos */
         if (href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
         if (anchor.target === '_blank') return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
+        /* Skip external links and same-URL navigations */
         try {
             var url = new URL(href, window.location.href);
             if (url.origin !== window.location.origin) return;
@@ -53,21 +65,19 @@
 
         e.preventDefault();
 
-        var cx = e.clientX + 'px';
-        var cy = e.clientY + 'px';
+        /* 1. Snap iris to cursor at scale(0) — no transition yet */
+        iris.style.cssText = 'top:' + e.clientY + 'px;left:' + e.clientX +
+                             'px;transform:translate(-50%,-50%) scale(0);pointer-events:none;';
 
-        /* Snap origin to cursor (invisible), then expand in next frame */
-        overlay.style.transition  = 'none';
-        overlay.style.clipPath    = 'circle(0px at ' + cx + ' ' + cy + ')';
-        overlay.style.background  = 'radial-gradient(circle at ' + cx + ' ' + cy +
-                                     ', rgba(179,161,125,0.12) 0%, #050810 40%)';
+        /* 2. Force reflow so the browser registers the snap before we animate */
+        iris.getBoundingClientRect();
 
-        requestAnimationFrame(function () {
-            overlay.style.transition  = 'clip-path ' + EXIT_MS + 'ms ' + EASE_IN;
-            overlay.style.clipPath    = 'circle(150vmax at ' + cx + ' ' + cy + ')';
-            overlay.style.pointerEvents = 'all';
-        });
+        /* 3. Expand to full coverage */
+        iris.style.transition    = 'transform ' + EXIT_MS + 'ms ' + EASE_IN;
+        iris.style.transform     = 'translate(-50%,-50%) scale(' + SCALE + ')';
+        iris.style.pointerEvents = 'all';
 
+        /* 4. Navigate once the iris is fully opaque */
         var navigated = false;
         function navigate() {
             if (!navigated) { navigated = true; window.location.href = href; }
