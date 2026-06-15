@@ -182,18 +182,49 @@ issue a refund and revoke access for that subscriber
   reflection       : Routed 'update_crm' to crm_agent at critical risk; requires approval.
 ```
 
-## What Stage 2 should add next
+## Stage 2a — live queue routing (built)
 
-1. **Real dispatch** — replace the mock plan with an actual handoff to the
-   selected agent (the BCS Task/subagent layer), returning real results.
+The controller now consumes the dashboard's work queue. The Agents Command
+Center inserts rows into `agent_run_requests`; the scheduled runner skill
+(`.claude/commands/agent-runner.md`) drains it:
+
+```
+dashboard (/agents)  ->  agent_run_requests (queued)
+        ->  runner skill pulls the row
+        ->  python -m agent_controller.main --route-row '<row-json>'
+        ->  decision: canonical agent, risk, approval, recommended status
+        ->  read-only + cleared  -> Task spawn (researcher / codehygiene / reviewer)
+            everything else       -> status 'awaiting_approval' on the dashboard
+```
+
+- `queue_router.py` — pure decision brain for one queue row.
+- `main.py --route-row '<json>'` — what the runner calls per row; prints a JSON
+  decision.
+- `.claude/commands/agent-runner.md` — the schedulable runner (`/loop 5m
+  /agent-runner`).
+- migration `20260615000001_agent_run_requests_approval.sql` — adds the
+  `awaiting_approval` status (manual-review).
+
+**Safety posture:** only read-only actions (`scan`, `review`) by read-only
+agents (`research_agent`, `qa_agent`) auto-execute. Every mutating action and
+every sensitive agent is parked for human approval. The runner never deploys,
+migrates, or edits trading logic on its own.
+
+```bash
+PYTHONPATH=. python -m agent_controller.tests.test_queue_router   # 8/8
+```
+
+## What Stage 2b should add next
+
+1. **Cleared mutating dispatch** — let the runner execute `build`/`fix` tasks
+   once a staff member approves them on the dashboard (an `approve` action that
+   flips `awaiting_approval` -> `queued`, with an audit record of who approved).
 2. **LangGraph orchestration** — model the pipeline as an explicit graph with
    retry/branch edges instead of a linear method chain.
-3. **Human-in-the-loop approval** — an interactive approve/deny step that
-   actually pauses dispatch (and an audit record of who approved).
-4. **Smarter intent + selection** — move from keyword matching to an
+3. **Smarter intent + selection** — move from keyword matching to an
    LLM/embedding classifier; handle multi-intent requests.
-5. **Memory that learns** — score past outcomes and let reflection adjust
+4. **Memory that learns** — score past outcomes and let reflection adjust
    future routing (e.g. down-rank an agent that failed a task type).
-6. **Confidence + fallback** — emit a routing confidence score and a path for
+5. **Confidence + fallback** — emit a routing confidence score and a path for
    `unknown` intents (clarifying question or default research_agent).
 ```
