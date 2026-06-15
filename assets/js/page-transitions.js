@@ -5,11 +5,13 @@
     /* 100px element × scale(50) = 5000px diameter.
        Covers the full diagonal of any 4K display, even from a corner click. */
     var SCALE    = 50;
-    var EXIT_MS  = 340;
-    var ENTER_MS = 480;
-    /* Exit accelerates (decisive snap); enter decelerates (cinematic reveal) */
-    var EASE_IN  = 'cubic-bezier(0.55, 0, 0.9, 0.45)';
-    var EASE_OUT = 'cubic-bezier(0.16, 1, 0.36, 1)';
+    /* Exit: decisive — user tapped, page should respond immediately.
+       Enter: cinematic — gold ring sweeps inward, page breathes into view. */
+    var EXIT_MS  = 260;
+    var ENTER_MS = 560;
+    /* Exit accelerates hard (shutter snap); enter decelerates gradually (lens opening) */
+    var EASE_IN  = 'cubic-bezier(0.7, 0, 1, 0.4)';
+    var EASE_OUT = 'cubic-bezier(0.12, 1, 0.28, 1)';
 
     /* ── Enter: shrink from full-screen to nothing ───────────────────── */
     function revealPage() {
@@ -82,7 +84,7 @@
         function navigate() {
             if (!navigated) { navigated = true; window.location.href = href; }
         }
-        setTimeout(navigate, EXIT_MS + 30);
+        setTimeout(navigate, EXIT_MS + 20);
     }, false);
 
 })();

@@ -13,11 +13,15 @@
     if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');
         _ptDiv.id = 'bcs-pt-iris';
-        _ptDiv.style.cssText = 'transform:translate(-50%,-50%) scale(50);pointer-events:all;';
+        _ptDiv.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(50);pointer-events:all;';
         document.body.insertBefore(_ptDiv, document.body.firstChild);
         var _ptScript = document.createElement('script');
         _ptScript.src = base + 'assets/js/page-transitions.js';
         document.head.appendChild(_ptScript);
+        /* Micro-animation utility (stagger, slideIn, countUp + data-bcs-animate auto-init) */
+        var _animScript = document.createElement('script');
+        _animScript.src = base + 'assets/js/bcs-animations.js';
+        document.head.appendChild(_animScript);
     }
     /* ── End page transition iris ────────────────────────────────────── */
 

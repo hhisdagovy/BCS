@@ -833,6 +833,10 @@ footer {
    100px × scale(50) = 5000px diameter, covers any 4K viewport.
    Initial scale(50) set inline by nav-component.js so the page
    is covered during HTML parse before this stylesheet loads.
+
+   Gold ring: visible only as the iris contracts during enter —
+   a brief gold shimmer sweeps inward just before the page appears,
+   like a camera shutter clicking open.
    ============================================================ */
 #bcs-pt-iris {
     position: fixed;
@@ -840,7 +844,14 @@ footer {
     width: 100px;
     height: 100px;
     border-radius: 50%;
-    background: #050810;
+    background: radial-gradient(
+        circle at center,
+        #050810 0%,
+        #050810 70%,
+        rgba(179, 161, 125, 0.32) 82%,
+        rgba(179, 161, 125, 0.07) 92%,
+        #050810 100%
+    );
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0);
