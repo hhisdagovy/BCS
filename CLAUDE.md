@@ -324,6 +324,7 @@ Multiple same-day: `YYYYMMDDHHMMSS_description.sql` (e.g. `20260319000001_*`)
 - Signal logs always include some losing trades — authenticity is non-negotiable
 - Numbers beat adjectives: "6 tickers" not "multiple tickers"
 - Narrative arcs that circle back to their opening for long-form copy
+- Never call the signal channels "bots". They are referred to as the "Algo" (the algorithm that generates and confirms signals). This applies to user-facing copy and code comments alike.
 
 ---
 
@@ -375,3 +376,4 @@ When ending a session involving a decision, goal change, or notable milestone: u
 9. Never gate admin logic on one auth path alone — always enforce the dual check
 10. Never write copy that makes guarantees about trading returns
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
+12. Never refer to the signal channels as "bots" — always "Algo"

@@ -3608,7 +3608,7 @@
                             <button type="button" class="idx-risk-opt" data-exit="tp1">TP1 only</button>
                             <button type="button" class="idx-risk-opt" data-exit="tp2">TP2 only</button>
                         </div>
-                        <p class="idx-risk-note" id="simExitNote">Actual outcomes, what the bot confirmed.</p>
+                        <p class="idx-risk-note" id="simExitNote">Actual outcomes, what the Algo confirmed.</p>
                     </div>
 
                     <div class="idx-sim-cg stress">
@@ -4724,7 +4724,7 @@
         let _riskLevel = 'balanced';
 
         const EXIT_STRATEGY_NOTES = {
-            actual: 'Actual outcomes, what the bot confirmed.',
+            actual: 'Actual outcomes, what the Algo confirmed.',
             tp1:    'Every winner capped at TP1. Shows the cost of always taking early profit.',
             tp2:    'TP3 wins capped at TP2. TP1-only trades unchanged.',
         };
@@ -5016,7 +5016,7 @@
         }
 
         /* Fetch ONLY resolved signals: status=Closed AND exit_reason is not null/empty.
-           These are the ~208 trades where the bot confirmed an exit. No limit — the
+           These are the ~208 trades where the Algo confirmed an exit. No limit — the
            replay needs the full history in chronological order. */
         async function fetchSimData() {
             try {
