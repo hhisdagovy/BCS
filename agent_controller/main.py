@@ -53,9 +53,31 @@ def run_fixplan(path: str | None) -> None:
         print(f"             {st.dispatch_plan}")
 
 
+def run_route_row(raw_json: str) -> None:
+    """Route one agent_run_requests row (JSON) and print the decision (JSON).
+
+    This is the entrypoint the scheduled runner skill calls per queued row.
+    """
+    import json
+    from . import queue_router
+
+    try:
+        row = json.loads(raw_json)
+    except json.JSONDecodeError as exc:
+        print(json.dumps({"error": f"invalid JSON: {exc}"}))
+        return
+    decision = queue_router.route_queue_row(row)
+    print(json.dumps(decision))
+
+
 def main(argv: list[str]) -> int:
     debug = "--debug" in argv
     args = [a for a in argv if a != "--debug"]
+
+    # Queue-row mode: route one live dashboard request, emit JSON decision.
+    if args and args[0] == "--route-row":
+        run_route_row(args[1] if len(args) > 1 else "{}")
+        return 0
 
     # Fix-plan mode: route Codex's production_ready_agent output.
     if args and args[0] == "--from-fixplan":
