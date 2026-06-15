@@ -747,12 +747,15 @@
                 overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
             }
             .tr-table, .tr-table tbody { display: block; width: 100%; }
+            /* Card as a trade statement: identity reads down the left edge,
+               the money reads down the right edge. Two clean alignment columns,
+               no empty space. Outcome is the top-right hero. */
             .tr-table tbody tr {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 0.6rem 1rem;
-                align-items: start;
-                padding: 0.95rem 1.05rem;
+                grid-template-columns: 1fr auto;
+                column-gap: 1.25rem;
+                row-gap: 0.95rem;
+                padding: 1.1rem 1.2rem;
                 margin-bottom: 0.7rem;
                 background: rgba(10,14,22,0.6);
                 border: 1px solid rgba(201,176,55,0.18);
@@ -765,51 +768,55 @@
                 padding: 0 !important;
                 border: none !important;
                 background: none !important;
-                text-align: left !important;
                 white-space: normal;
+                min-width: 0;
             }
             .tr-table tbody td[data-label]::before {
                 content: attr(data-label);
                 display: block;
-                font-size: 0.54rem;
+                font-size: 0.5rem;
                 font-weight: 800;
                 letter-spacing: 0.16em;
                 text-transform: uppercase;
-                color: rgba(255,255,255,0.38);
-                margin-bottom: 0.28rem;
+                color: rgba(255,255,255,0.36);
+                margin-bottom: 0.32rem;
             }
-            /* Header: ticker + direction, strike/expiry sub. Same as the table reads. */
-            .tr-table td.tr-trade {
-                grid-column: 1 / -1;
-                order: 0;
-                padding-bottom: 0.7rem !important;
-                border-bottom: 1px solid rgba(255,255,255,0.05) !important;
-            }
-            .tr-table td.tr-trade .tr-ticker { font-size: 0.98rem; }
-            .tr-table td.tr-trade .tr-trade-sub { font-size: 0.7rem; margin-top: 0.3rem; }
-            /* Outcome: the green/red number is the only signal needed. No glow. */
+            /* Left column reads down: identity, contract, exit */
+            .tr-table td.tr-trade       { order: 0; grid-column: 1; text-align: left !important; }
+            .tr-table td.tr-pr:not(.tr-modeled) { order: 2; grid-column: 1; text-align: left !important; }
+            .tr-table td.tr-exit-reason { order: 4; grid-column: 1; text-align: left !important; }
+            /* Right column reads down, edge-aligned: outcome, modeled, closed */
+            .tr-table td.tr-pnl         { order: 1; grid-column: 2; text-align: right !important; }
+            .tr-table td.tr-modeled     { order: 3; grid-column: 2; text-align: right !important; }
+            .tr-table td.tr-closed-time { order: 5; grid-column: 2; text-align: right !important; }
+            /* Row 1 — identity + outcome headline. No labels here; the ticker
+               and the colored % speak for themselves. Three type treatments do
+               the zoning, so no divider lines are needed. */
+            .tr-table tbody td.tr-pnl::before { content: none; }
+            .tr-table td.tr-trade .tr-ticker { font-size: 1.02rem; }
+            .tr-table td.tr-trade .tr-trade-sub { font-size: 0.7rem; margin-top: 0.4rem; color: rgba(255,255,255,0.45); }
             .tr-table td.tr-pnl {
-                grid-column: 1 / -1;
-                order: 1;
-                font-size: 1.2rem;
+                font-size: 1.45rem;
                 font-weight: 800;
+                line-height: 1.05;
+                white-space: nowrap;
             }
             .tr-table td.tr-pnl .tr-pnl-sub {
                 display: block;
                 font-size: 0.62rem;
                 font-weight: 600;
-                margin-top: 0.2rem;
+                margin-top: 0.42rem;
                 color: rgba(255,255,255,0.4);
             }
-            /* Contract + modeled: plain label-over-value pairs. The Modeled
-               label carries a gold tint, the one cue that fences it. */
-            .tr-table td.tr-pr:not(.tr-modeled) { order: 2; font-size: 0.95rem; font-weight: 800; }
-            .tr-table td.tr-modeled { order: 3; font-size: 0.95rem; font-weight: 800; }
-            .tr-table td.tr-modeled[data-label]::before { color: rgba(201,176,55,0.6); }
-            .tr-table td .tr-pr-sub { font-size: 0.58rem; margin-top: 0.15rem; color: rgba(255,255,255,0.4); }
-            /* Exit + closed: quiet meta pair on the last row */
-            .tr-table td.tr-exit-reason { order: 4; font-size: 0.74rem; color: rgba(255,255,255,0.55); }
-            .tr-table td.tr-closed-time { order: 5; font-size: 0.74rem; color: rgba(255,255,255,0.45); }
+            /* Row 2: contract + modeled values. Modeled label is gold-tinted,
+               the single cue that fences it. */
+            .tr-table td.tr-pr:not(.tr-modeled),
+            .tr-table td.tr-modeled { font-size: 1rem; font-weight: 800; white-space: nowrap; }
+            .tr-table td.tr-modeled[data-label]::before { color: rgba(201,176,55,0.62); }
+            .tr-table td .tr-pr-sub { font-size: 0.58rem; margin-top: 0.2rem; color: rgba(255,255,255,0.4); font-weight: 600; }
+            /* Row 3: quiet meta */
+            .tr-table td.tr-exit-reason { font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+            .tr-table td.tr-closed-time { font-size: 0.72rem; color: rgba(255,255,255,0.42); white-space: nowrap; }
             /* Loading / empty / error rows stay full-width, not cards */
             .tr-table tbody tr:has(td.tr-state) {
                 display: block;
@@ -824,8 +831,10 @@
             .tr-summary-hero-value { font-size: clamp(3.2rem, 14vw, 5rem); }
         }
         @media (max-width: 360px) {
-            .tr-table tbody tr { padding: 0.85rem 0.9rem; gap: 0.5rem 0.8rem; }
-            .tr-table td.tr-pnl { font-size: 1.1rem; }
+            .tr-table tbody tr { padding: 0.95rem 1rem; column-gap: 0.9rem; row-gap: 0.85rem; }
+            .tr-table td.tr-pnl { font-size: 1.2rem; }
+            .tr-table td.tr-pr:not(.tr-modeled),
+            .tr-table td.tr-modeled { font-size: 0.92rem; }
             .tr-dir-pill {
                 padding: 0.12rem 0.32rem;
                 font-size: 0.55rem;

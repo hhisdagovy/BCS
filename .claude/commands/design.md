@@ -88,6 +88,16 @@ Gold accents/borders/glows across the site use the warmer **`rgba(201,176,55,a)`
 
 ---
 
+## Layout & spacing (where most cards actually fail)
+
+Premium is felt in the layout before any color is applied. Get these right with zero effects:
+
+- **Use the whole width.** A full-width row whose content only fills the left half leaves a dead right column and reads cheap. If a block has two kinds of data (identity + money, label + value), make it a real two-column layout: identity reads down the **left** edge, numbers read down the **right** edge, both edge-aligned. Think bank statement or trade receipt, not a stack of left-aligned lines.
+- **Lead the eye to the result.** On a trade/proof card the outcome is the hero. Place it top-right of the headline row, larger and colored, so identity-left / result-right is the first read.
+- **Zone with type, not lines.** Three distinct type treatments (headline / data / muted meta) separate zones more cleanly than divider rules. Reach for spacing and hierarchy first.
+- **Dividers do not cross grid gaps.** A `border-bottom` on two side-by-side grid cells breaks at the `column-gap` and looks unfinished. If you truly need a full-bleed divider, set `column-gap: 0` and use internal padding, or skip the line and use spacing (the better default).
+- **Density is a feature here.** Tight, balanced, information-rich beats tall and sparse. Collapse wasted vertical space; a card that is mostly padding reads unfinished, not luxurious.
+
 ## Fit-first process (and porting across areas)
 
 1. **Anchor.** One sentence: "This exists so a visitor can ____." Everything serves it.
