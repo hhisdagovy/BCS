@@ -303,10 +303,21 @@ h1 em {
   padding: 2.5rem; display: flex; flex-direction: column; justify-content: flex-start;
   position: relative; z-index: 1;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  max-height: 700px; overflow-y: auto;
-  scrollbar-width: thin; scrollbar-color: rgba(179,161,125,0.3) transparent;
 }
 .founder-info > * { position: relative; z-index: 1; }
+.founder-more { max-height: 0; overflow: hidden; transition: max-height 0.55s cubic-bezier(0.22,1,0.36,1); }
+.founder-more.open { max-height: 3000px; }
+.founder-readmore {
+  align-self: flex-start; margin: 0.4rem 0 1rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: transparent; color: var(--primary-gold);
+  border: 1px solid rgba(201,176,55,0.35); border-radius: 50px;
+  padding: 0.5rem 1.2rem; font-family: inherit; font-size: 0.85rem; font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.founder-readmore:hover { background: rgba(201,176,55,0.1); border-color: var(--primary-gold); transform: translateY(-1px); }
+.founder-readmore i { font-size: 0.7rem; transition: transform 0.3s; }
+.founder-readmore.open i { transform: rotate(180deg); }
 .founder-name { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.3rem; }
 .founder-role { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-gold); margin-bottom: 1.2rem; }
 .founder-bio { font-size: 0.92rem; color: var(--gray-text); line-height: 1.75; max-width: 640px; margin-bottom: 0.6rem; }
@@ -464,7 +475,6 @@ h1 em {
       <li><a href="#dd-trust" class="dd-link" data-section="dd-trust">Trust</a></li>
       <li><a href="#dd-faq" class="dd-link" data-section="dd-faq">FAQ</a></li>
       <li><a href="#dd-refund" class="dd-link" data-section="dd-refund">Refund Policy</a></li>
-      <li><a href="#dd-risk-review" class="dd-link" data-section="dd-risk-review">Risk Review</a></li>
       <li><a href="#dd-risk" class="dd-link" data-section="dd-risk">Risk</a></li>
     </ul>
   </aside>
@@ -536,6 +546,7 @@ h1 em {
           <p class="founder-bio">Hamza doesn't lose well. Never has. Ask anyone who's ever lined up across from him in anything.</p>
           <p class="founder-bio">He was seventeen when a high school history teacher decided to run a week-long paper trading competition. Most of the class treated it like a free period. Hamza treated it like a championship game. He studied tickers between classes, checked prices at lunch, made trades with the kind of focus his teachers probably wished he'd give to homework.</p>
           <p class="founder-bio">He placed sixth.</p>
+          <div class="founder-more" id="founderMore">
           <p class="founder-bio">By the weekend, every other student had moved on. Hamza went home, opened a real brokerage account, and started reading everything he could find about how markets actually move. Not because he loved finance. Because sixth place felt like a splinter he couldn't pull out.</p>
           <p class="founder-bio">That's the thing about a competitive mind. It never asks should I keep going? It only asks what did I get wrong?</p>
           <p class="founder-bio">Within a year, he'd discovered options trading. Within two, he'd lost over $20,000. Not in some spectacular blowup. Slowly. The kind of bleeding that doesn't announce itself until you finally sit down, pull up the numbers, and feel your stomach drop. His long-term portfolio was underperforming. His short-term plays were reckless. And the hardest truth was the simplest one: the problem was never the market. The problem was trying to trade like someone with eight free hours a day while splitting every waking minute between college and a job. He had the eye. He had the stomach for risk. What he didn't have was time.</p>
@@ -545,6 +556,8 @@ h1 em {
           <p class="founder-bio">Then he made the mistake of showing it to friends and family. They saw the signals firing. They saw the logic holding up in live markets. And they wouldn't let him keep it in his own hands. So he spent the next several years doing something harder than building the first version. He tore it apart and rebuilt it for someone who isn't him. Not for a self-taught coder who understood every variable under the hood, but for real traders with real capital and real lives pulling them in ten directions before the opening bell. Traders who needed the system to think so they could breathe.</p>
           <p class="founder-bio">That's when the real Blue Chip Signals was born.</p>
           <p class="founder-bio">Every signal. Every feature. Every line of code. All of it traces back to one person. A student athlete who couldn't stomach sixth place in a game nobody else remembers, and never stopped building until the answer was right.</p>
+          </div>
+          <button type="button" class="founder-readmore" id="founderReadmore" aria-expanded="false" aria-controls="founderMore"><span>Read the full story</span> <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
           <div class="founder-social">
             <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
             <a href="https://t.me/hhisdagovy" target="_blank"><i class="fab fa-telegram-plane"></i> Telegram</a>
@@ -554,7 +567,6 @@ h1 em {
       </div>
     </div>
 
-    <!-- TRUST -->
     <!-- METHODOLOGY -->
     <div class="dd-section" id="dd-methodology">
       <div class="reveal dd-overview-label-row">
@@ -567,6 +579,7 @@ h1 em {
           <p style="color: var(--light-text);">Transparency about how we evaluate our own alerts is just as important as the alerts themselves. This section explains the framework we use to track outcomes, so you know what we measure and what we do not claim.</p>
           <p>Every alert is logged at the time of publication with a timestamp, entry price, and contract details. We track whether the suggested contract reached a predefined profit target or hit a loss threshold within the relevant timeframe.</p>
           <p>We do not retroactively edit alerts or selectively report winners. The log is cumulative. We track all published alerts, not a curated subset.</p>
+          <p>Before we share any performance context, we review the full signal history with the same tools applied consistently: chronological replay of when trades opened and closed, total and same-direction exposure limits, and conservative stress assumptions. These are analytical tools, not guarantees of future results.</p>
         </div>
         <div class="dd-overview-cards">
           <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>What We Track</h3><p>Entry time, alert price, contract details, whether the position reached its target or stop level, and the timeframe in which the outcome occurred. All data is based on the published alert, not on hypothetical optimizations.</p></div>
@@ -602,13 +615,8 @@ h1 em {
     <div class="dd-section" id="dd-faq">
       <div class="reveal"><span class="section-label">Questions</span><h2>Due Diligence FAQ</h2><div class="gold-rule"></div></div>
       <div class="faq-item reveal"><div class="faq-question">How does Blue Chip Signals justify its price point?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>The subscription reflects the cost of proprietary algorithmic infrastructure, exclusive focus on large-cap liquidity, structured alert formatting, and a premium service experience. We recommend a demo call where you can see the alert format, ask questions, and decide whether the service aligns with your trading approach before committing.</p></div></div>
-      <div class="faq-item reveal"><div class="faq-question">Where can I find independent due diligence on this service?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>This page is our primary due diligence resource. We also invite every prospective member to book a demo call where you can speak directly with the founder, see the alert format in detail, and ask anything not addressed here.</p></div></div>
-      <div class="faq-item reveal"><div class="faq-question">Why is there limited public information about Blue Chip Signals?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>We are a focused, founder-led service that has prioritized building a quality product over building a media presence. We address the resulting trust gap by making the founder directly accessible via demo call and by being straightforward about where we are in our growth.</p></div></div>
-      <div class="faq-item reveal"><div class="faq-question">Are there verified member reviews available?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>Review infrastructure is being established. We are building social proof authentically rather than purchasing or fabricating it. As member feedback becomes available with proper attribution, it will be published through appropriate channels.</p></div></div>
       <div class="faq-item reveal"><div class="faq-question">Is this level of investment appropriate for an algorithmic alert service?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>That depends entirely on your trading volume, your approach, and your expectations. A premium subscription should feel justified by the value it provides, not by pressure. We do not use urgency tactics, artificial scarcity, or countdown timers.</p></div></div>
       <div class="faq-item reveal"><div class="faq-question">What happens if I experience losses trading on these alerts?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>Options trading involves real financial risk, including the possibility of total loss on any individual position. Blue Chip Signals does not guarantee profitability. Every trade you place is your own decision, executed with your own capital. No signal service can eliminate the risk of loss. Please review the Risk Disclosure section and only trade with capital you are prepared to lose.</p></div></div>
-      <div class="faq-item reveal"><div class="faq-question">Which tickers does the service cover?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>Core coverage includes SPY, TSLA, META, NVDA, AAPL, and AMZN. Additional tickers may be included selectively when they meet our liquidity and volume thresholds. We do not cover penny stocks, micro-caps, or thinly traded options.</p></div></div>
-      <div class="faq-item reveal"><div class="faq-question">How are alerts generated and delivered?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>Alerts are generated by a rules-based algorithmic strategy developed by the founder. When a qualifying setup is identified, an alert is published to the private Telegram channel in real time with standardized formatting: ticker, price/VWAP context, momentum data, suggested contract, and a supporting chart.</p></div></div>
       <div class="faq-item reveal"><div class="faq-question">Does this service constitute financial advice?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>No. Blue Chip Signals provides algorithmic trade alert ideas for informational purposes. It is not financial advice, investment advice, or a recommendation to buy or sell any security. All trading decisions are yours.</p></div></div>
       <div class="faq-item reveal"><div class="faq-question">Can I evaluate the service before subscribing?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>Yes. We offer a demo call where the founder walks you through the platform, the alert format, and the strategy framework. This allows you to evaluate the service firsthand before making a financial commitment.</p></div></div>
       <div class="faq-item reveal"><div class="faq-question">Does Blue Chip Signals manage funds or execute trades?<span class="faq-chevron"><i class="fas fa-chevron-down"></i></span></div><div class="faq-answer"><p>No. This is strictly an alert service. We do not manage capital, access your brokerage account, or place trades on your behalf. You maintain full control of your execution and risk management at all times.</p></div></div>
@@ -632,24 +640,6 @@ h1 em {
           <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>Does Not Qualify</h3><p>Dissatisfaction with alert frequency, disagreement with trade direction, losses on positions you chose to enter, or a change of mind about the subscription after receiving access.</p></div>
           <div class="card reveal"><h3>Full Policy</h3><p>For the complete refund and cancellation policies, including dispute procedures and annual renewal terms, please review our <a href="https://bluechipsignals.online/refund" style="color: var(--primary-gold);">Refund Policy</a> and <a href="https://bluechipsignals.online/cancellation" style="color: var(--primary-gold);">Cancellation &amp; Renewal Policy</a>.</p></div>
         </div>
-      </div>
-    </div>
-
-    <!-- RISK REVIEW: How We Review Signal Risk (Client Explanation, verbatim) -->
-    <div class="dd-section" id="dd-risk-review">
-      <div class="reveal dd-overview-label-row">
-        <span class="section-label">Risk Review</span>
-      </div>
-      <div class="reveal" style="margin-top: 1rem;">
-        <h2>How We Review Signal Risk</h2>
-        <div class="gold-rule"></div>
-        <p style="color: var(--light-text); max-width: 620px;">Before we share any performance context, we review each signal's risk with the same tools across the whole history. Here is what that review involves.</p>
-      </div>
-      <div class="grid-2" style="margin-top: 1.5rem;">
-        <div class="card reveal"><h3>Historical Replay</h3><p>Historical replay reviews past signal timing in chronological order. It accounts for when trades opened, when they closed, and whether multiple trades were active at the same time.</p></div>
-        <div class="card reveal reveal-delay-1"><h3>Exposure Controls</h3><p>Blue Chip Signals reviews total exposure and same-direction exposure because multiple bullish or bearish signals can cluster during the same market regime.</p></div>
-        <div class="card reveal reveal-delay-2"><h3>Stress Testing</h3><p>Stress testing intentionally uses more conservative loss assumptions to evaluate how the strategy behaves under less favorable conditions.</p></div>
-        <div class="card reveal reveal-delay-3"><h3>Important Disclaimer</h3><p>Historical replay and stress testing are analytical tools. They are not guarantees of future performance. Options trading involves substantial risk and may not be suitable for every trader.</p></div>
       </div>
     </div>
 
@@ -790,6 +780,18 @@ ddLinks.forEach(function(link) {
     setTimeout(updateActiveLink, 900);
   });
 });
+
+/* Founder bio: read full story toggle */
+var founderBtn = document.getElementById('founderReadmore');
+var founderMore = document.getElementById('founderMore');
+if (founderBtn && founderMore) {
+  founderBtn.addEventListener('click', function() {
+    var open = founderMore.classList.toggle('open');
+    founderBtn.classList.toggle('open', open);
+    founderBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    founderBtn.querySelector('span').textContent = open ? 'Show less' : 'Read the full story';
+  });
+}
 
 /* Floating CTA visibility */
 var floatCta = document.getElementById('floatingCta');
