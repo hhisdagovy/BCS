@@ -25,7 +25,7 @@ UUID_RE = re.compile(
 app = Flask(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION_READY_COMMAND = [
-    'python', 'production_ready_agent/main.py', '--repo-path', '.',
+    'python', 'agent_system/scanner/main.py', '--repo-path', '.',
     '--plan', '--scheduled', '--github-summary',
 ]
 PRODUCTION_READY_TIMEOUT_SECONDS = int(os.environ.get('PRODUCTION_READY_TIMEOUT_SECONDS', '300'))
@@ -364,7 +364,7 @@ def _write_production_ready_supabase(snapshot, run_row):
 
 
 @app.route('/api/agents/run-production-ready', methods=['POST'])
-def run_production_ready_agent():
+def run_production_ready():
     auth_error = _require_agents_staff()
     if auth_error:
         return auth_error
@@ -403,7 +403,7 @@ def run_production_ready_agent():
         finished_at = finished_at_dt.isoformat()
         _production_ready_lock.release()
 
-    from production_ready_agent.dashboard_adapter import build_platform_snapshot
+    from agent_system.scanner.dashboard_adapter import build_platform_snapshot
 
     snapshot = build_platform_snapshot()
     raw = dict(snapshot.get('raw') or {})
@@ -421,7 +421,7 @@ def run_production_ready_agent():
         'run_type': 'scan',
         'status': status,
         'summary': summary,
-        'report_path': 'production_ready_agent/data/latest/production_ready_report.md',
+        'report_path': 'agent_system/scanner/data/latest/production_ready_report.md',
         'critical': critical,
         'high': high,
         'medium': medium,
@@ -455,7 +455,7 @@ def run_production_ready_agent():
         'supabase': write_result,
     }
     if write_result.get('error'):
-        log_path = REPO_ROOT / 'production_ready_agent' / 'data' / 'latest' / 'run_result.json'
+        log_path = REPO_ROOT / 'agent_system' / 'scanner' / 'data' / 'latest' / 'run_result.json'
         log_path.write_text(json.dumps(response, indent=2), encoding='utf-8')
     return jsonify(response), (200 if response['ok'] else 500)
 

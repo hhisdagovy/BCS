@@ -38,7 +38,7 @@ logic, or sends alerts on its own.
 3. **Triage each row.** For every row, get the routing decision:
 
    ```bash
-   python -m agent_controller.main --route-row '<row-as-json>'
+   python -m agent_system.controller.main --route-row '<row-as-json>'
    ```
 
    The JSON it returns has: `canonical_agent`, `risk_level`,

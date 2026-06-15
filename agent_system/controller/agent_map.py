@@ -4,7 +4,7 @@ Three systems name agents differently:
   * the DB `agent_registry` (dashboard roster): dev-pipeline subagents
     (orchestrator, researcher, frontend-builder, ...)
   * this controller: routing domains (bcs_ops, crm, website, sales, research)
-  * Codex's production_ready_agent: owner agents emitted on fix-plan tasks
+  * Codex's agent_system.scanner: owner agents emitted on fix-plan tasks
     (security_agent, devops_agent, qa_agent, code_agent, business_ops_agent,
      compliance_agent, database_agent, ux_agent)
 

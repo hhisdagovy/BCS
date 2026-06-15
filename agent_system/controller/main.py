@@ -1,10 +1,10 @@
 """CLI entry point for the Agent Controller (Stage 1).
 
 Usage:
-    python -m agent_controller.main                 # interactive prompt
-    python -m agent_controller.main --debug         # interactive + full trace
-    python -m agent_controller.main "your task"     # one-shot
-    python -m agent_controller.main --debug "task"  # one-shot + trace
+    python -m agent_system.controller.main                 # interactive prompt
+    python -m agent_system.controller.main --debug         # interactive + full trace
+    python -m agent_system.controller.main "your task"     # one-shot
+    python -m agent_system.controller.main --debug "task"  # one-shot + trace
 
 Run from the BCS repo root so the package import resolves.
 """
@@ -79,7 +79,7 @@ def main(argv: list[str]) -> int:
         run_route_row(args[1] if len(args) > 1 else "{}")
         return 0
 
-    # Fix-plan mode: route Codex's production_ready_agent output.
+    # Fix-plan mode: route Codex's agent_system.scanner output.
     if args and args[0] == "--from-fixplan":
         run_fixplan(args[1] if len(args) > 1 else None)
         return 0
