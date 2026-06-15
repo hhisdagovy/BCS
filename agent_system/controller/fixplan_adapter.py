@@ -1,6 +1,6 @@
 """Consume Codex's Production Ready fix-plan and route it through the controller.
 
-Codex's `production_ready_agent` is a *producer*: it scans the repo and emits
+Codex's `agent_system.scanner` is a *producer*: it scans the repo and emits
 `production_fix_plan.json`, where every task already carries an `owner_agent`,
 `severity`, and `approval_required`. This controller is the *router*: it takes
 those tasks, resolves each owner to a canonical agent, re-derives risk from
@@ -8,7 +8,7 @@ severity, and applies ONE consistent approval gate -  so a Codex task and a
 typed request are gated by the same rules.
 
 This is the seam where the two systems compose:
-    production_ready_agent (scan)  ->  fix_plan.json  ->  this adapter (route)
+    agent_system.scanner (scan)  ->  fix_plan.json  ->  this adapter (route)
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ _SENSITIVE_AGENTS = {
 }
 
 _DEFAULT_PLAN = Path(__file__).parent.parent / \
-    "production_ready_agent" / "data" / "latest" / "production_fix_plan.json"
+    "scanner" / "data" / "latest" / "production_fix_plan.json"
 
 
 def load_fix_plan(path: Path | None = None) -> dict[str, Any]:

@@ -56,19 +56,19 @@ These describe agents that already exist; the controller only routes to them.
 - **sales_agent** — outreach, pricing, demo follow-ups (low risk)
 - **research_agent** — read-only market/competitor research (low risk)
 
-## Relationship to `production_ready_agent` (Codex)
+## Relationship to `agent_system.scanner` (Codex)
 
 These are two halves of one system, not duplicates:
 
-- **`production_ready_agent`** (Codex) is a **producer**. It scans the repo and
+- **`agent_system.scanner`** (Codex) is a **producer**. It scans the repo and
   emits `production_fix_plan.json`, where each task carries an `owner_agent`,
   `severity`, and `approval_required`.
-- **`agent_controller`** (this) is the **router**. It takes work -  a typed
+- **`agent_system.controller`** (this) is the **router**. It takes work -  a typed
   request *or* a Codex fix-plan task -  resolves the owner to a canonical agent,
   derives risk, and applies one consistent approval gate.
 
 ```
-production_ready_agent (scan) -> production_fix_plan.json -> agent_controller (route) -> dispatch
+agent_system.scanner (scan) -> production_fix_plan.json -> agent_system.controller (route) -> dispatch
 ```
 
 ### One identity, three vocabularies
@@ -91,8 +91,8 @@ same slugs on the dashboard (a new `Owner` category). Keep the two in sync.
 Route Codex's latest fix-plan through the controller:
 
 ```bash
-python -m agent_controller.main --from-fixplan
-python -m agent_controller.main --from-fixplan /path/to/production_fix_plan.json
+python -m agent_system.controller.main --from-fixplan
+python -m agent_system.controller.main --from-fixplan /path/to/production_fix_plan.json
 ```
 
 > The migration is **manual-review, never auto-run** (CLAUDE.md rule 7). The
@@ -126,16 +126,16 @@ Run from the **BCS repo root** so the package import resolves.
 
 ```bash
 # Interactive prompt
-python -m agent_controller.main
+python -m agent_system.controller.main
 
 # Interactive + full decision trace
-python -m agent_controller.main --debug
+python -m agent_system.controller.main --debug
 
 # One-shot
-python -m agent_controller.main "the NVDA telegram alert did not fire this morning"
+python -m agent_system.controller.main "the NVDA telegram alert did not fire this morning"
 
 # One-shot + trace
-python -m agent_controller.main --debug "send the live TSLA alert now"
+python -m agent_system.controller.main --debug "send the live TSLA alert now"
 ```
 
 No install step. Python 3.10+.
@@ -155,7 +155,7 @@ issue a refund and revoke access for that subscriber
 
 ## Example outputs
 
-`python -m agent_controller.main "the NVDA telegram alert did not fire this morning"`
+`python -m agent_system.controller.main "the NVDA telegram alert did not fire this morning"`
 
 ```
   intent           : debug_alert
@@ -168,7 +168,7 @@ issue a refund and revoke access for that subscriber
   reflection       : Routed 'debug_alert' to bcs_ops_agent at low risk; auto-cleared (no approval needed).
 ```
 
-`python -m agent_controller.main "issue a refund and revoke access for that subscriber"`
+`python -m agent_system.controller.main "issue a refund and revoke access for that subscriber"`
 
 ```
   intent           : update_crm
@@ -191,7 +191,7 @@ Center inserts rows into `agent_run_requests`; the scheduled runner skill
 ```
 dashboard (/agents)  ->  agent_run_requests (queued)
         ->  runner skill pulls the row
-        ->  python -m agent_controller.main --route-row '<row-json>'
+        ->  python -m agent_system.controller.main --route-row '<row-json>'
         ->  decision: canonical agent, risk, approval, recommended status
         ->  read-only + cleared  -> Task spawn (researcher / codehygiene / reviewer)
             everything else       -> status 'awaiting_approval' on the dashboard
@@ -211,7 +211,7 @@ every sensitive agent is parked for human approval. The runner never deploys,
 migrates, or edits trading logic on its own.
 
 ```bash
-PYTHONPATH=. python -m agent_controller.tests.test_queue_router   # 8/8
+PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 8/8
 ```
 
 ## What Stage 2b should add next

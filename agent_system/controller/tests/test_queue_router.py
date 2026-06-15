@@ -1,6 +1,6 @@
-"""Assertions for queue_router. Run: PYTHONPATH=<repo> python -m agent_controller.tests.test_queue_router"""
+"""Assertions for queue_router. Run: PYTHONPATH=<repo> python -m agent_system.controller.tests.test_queue_router"""
 
-from agent_controller import queue_router as qr
+from agent_system.controller import queue_router as qr
 
 
 def check(row, *, agent, risk, approval, auto):

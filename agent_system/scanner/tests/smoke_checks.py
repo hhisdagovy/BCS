@@ -1,6 +1,6 @@
 import json, tempfile
 from pathlib import Path
-from production_ready_agent import run_production_scan, run_thinking_plan, run_full_readiness_check
+from agent_system.scanner import run_production_scan, run_thinking_plan, run_full_readiness_check
 
 def make_repo():
  d=Path(tempfile.mkdtemp()); (d/'README.md').write_text('demo config env',encoding='utf-8'); return d

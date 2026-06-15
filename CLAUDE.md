@@ -270,6 +270,13 @@ CRM (internal staff tool — Supabase-backed):
 Backend:
   backend/main_flask.py, backend/requirements.txt, backend/Procfile
 
+Agent system (Python — internal ops tooling, not user-facing):
+  agent_system/scanner/    — Production Ready Agent: scans the repo, emits fix plans (producer)
+  agent_system/controller/ — Agent Controller: routes work to the right agent + approval gate (router)
+
+Agents Command Center (frontend — staff-gated dashboard at /agents):
+  agents/index.html        — UI over the agent_run_requests queue
+
 Supabase:
   supabase/migrations/ — schema history (never delete files)
   supabase/functions/  — Edge Functions (Deno/TypeScript)
@@ -288,6 +295,21 @@ Risk Replay Engine:
   scripts/replay-fixture-206.json — 206-trade workbook fixture (source of truth)
   scripts/test-replay.mjs         — 54 assertions against workbook reference numbers
 ```
+
+### Agent folders — what owns what
+
+There are agent-named folders on **three different tiers**. They are not duplicates, do not merge them:
+
+| Folder | Tier | Job |
+|--------|------|-----|
+| `.claude/agents/` | Harness | Claude Code subagent definitions (researcher, reviewer, builders). The CLI only finds them here — never move. |
+| `agents/` | Frontend | Deployed staff-gated "Agents Command Center" page (URL `/agents`). Frontend, like `crm/`. |
+| `agent_system/scanner/` | Backend | **Producer** — scans the repo, emits `production_fix_plan.json`. |
+| `agent_system/controller/` | Backend | **Router** — consumes the fix plan + dashboard queue, decides agent/risk/approval. |
+
+The two Python halves live under one `agent_system/` parent because they are one pipeline:
+`scanner (scan) -> production_fix_plan.json -> controller (route) -> dispatch`.
+Run from repo root: `python -m agent_system.controller.main`, `python -m agent_system.scanner.main`.
 
 ---
 

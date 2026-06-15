@@ -4,13 +4,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 if __package__ in (None,''):
  sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from production_ready_agent.config import DEFAULT_OUTPUT_DIR,FIX_ORDER
-from production_ready_agent.scanner import scan_repo
-from production_ready_agent.checks import CHECKS
-from production_ready_agent.state import ProductionReadinessState
-from production_ready_agent.report.json_report import write_json
-from production_ready_agent.report.markdown_report import write_markdown
-from production_ready_agent.thinking.thinking_agent import run_thinking_plan
+from agent_system.scanner.config import DEFAULT_OUTPUT_DIR,FIX_ORDER
+from agent_system.scanner.scanner import scan_repo
+from agent_system.scanner.checks import CHECKS
+from agent_system.scanner.state import ProductionReadinessState
+from agent_system.scanner.report.json_report import write_json
+from agent_system.scanner.report.markdown_report import write_markdown
+from agent_system.scanner.thinking.thinking_agent import run_thinking_plan
 
 def _score_status(blockers,warnings):
  score=100
@@ -60,7 +60,7 @@ def write_github_summary(result:dict,path:str):
 def exit_code(status): return {'production_ready':0,'production_ready_with_warnings':1,'not_production_ready':2,'blocked_from_production':3}.get(status,4)
 
 def main(argv=None):
- ap=argparse.ArgumentParser(); ap.add_argument('--repo-path',required=True); ap.add_argument('--output-dir',default=str(DEFAULT_OUTPUT_DIR)); ap.add_argument('--debug',action='store_true'); ap.add_argument('--plan',action='store_true'); ap.add_argument('--report-path'); ap.add_argument('--scheduled',action='store_true'); ap.add_argument('--github-summary',action='store_true'); ap.add_argument('--github-output',default='production_ready_agent/data/latest/github_summary.md')
+ ap=argparse.ArgumentParser(); ap.add_argument('--repo-path',required=True); ap.add_argument('--output-dir',default=str(DEFAULT_OUTPUT_DIR)); ap.add_argument('--debug',action='store_true'); ap.add_argument('--plan',action='store_true'); ap.add_argument('--report-path'); ap.add_argument('--scheduled',action='store_true'); ap.add_argument('--github-summary',action='store_true'); ap.add_argument('--github-output',default='agent_system/scanner/data/latest/github_summary.md')
  a=ap.parse_args(argv)
  try:
   if a.plan:

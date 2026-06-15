@@ -10,7 +10,7 @@ Stage 2, **Thinking Agent**, reads the JSON report and turns findings into prior
 ## Install
 
 ```bash
-cd production_ready_agent
+cd agent_system.scanner
 python -m pip install -r requirements.txt
 ```
 
@@ -25,7 +25,7 @@ python main.py --repo-path /path/to/repo --report-path ./data/production_ready_r
 python main.py --repo-path . --plan --scheduled --github-summary
 ```
 
-Scheduled runs write latest reports to `production_ready_agent/data/latest/` and timestamped copies to `production_ready_agent/data/archive/YYYY-MM-DD_HH-MM-SS/`.
+Scheduled runs write latest reports to `agent_system/scanner/data/latest/` and timestamped copies to `agent_system/scanner/data/archive/YYYY-MM-DD_HH-MM-SS/`.
 
 ## Callable functions for Codex skills
 
