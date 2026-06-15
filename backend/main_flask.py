@@ -29,6 +29,11 @@ PRODUCTION_READY_COMMAND = [
     '--plan', '--scheduled', '--github-summary',
 ]
 PRODUCTION_READY_TIMEOUT_SECONDS = int(os.environ.get('PRODUCTION_READY_TIMEOUT_SECONDS', '300'))
+# The scan CLI returns its readiness GRADE as the process exit code, not a
+# pass/fail: 0=ready, 1=warnings, 2=not-ready, 3=blocked. All four mean the scan
+# ran to completion. Anything else (4=internal error, 124=timeout, 125=could not
+# launch) is an actual execution failure.
+_SCAN_GRADE_EXITS = (0, 1, 2, 3)
 _production_ready_lock = threading.Lock()
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', '')
 CORS(app, resources={r"/api/*": {"origins": "*"}})
@@ -331,13 +336,13 @@ def _require_agents_staff():
 
 def _production_ready_status(exit_code, overall_status):
     status = str(overall_status or '').strip()
-    if exit_code != 0 or status == 'blocked_from_production':
+    # 'failed' only when the scan did not complete. A completed scan that grades
+    # the repo as blocked/not-ready/warnings is 'flagged', not failed.
+    if exit_code not in _SCAN_GRADE_EXITS:
         return 'failed'
-    if status in ('production_ready_with_warnings', 'not_production_ready'):
-        return 'flagged'
     if status == 'production_ready':
         return 'success'
-    return 'success' if exit_code == 0 else 'failed'
+    return 'flagged'
 
 
 def _write_production_ready_supabase(snapshot, run_row):
@@ -370,7 +375,7 @@ def run_production_ready_agent():
     started_at = started_at_dt.isoformat()
     stdout = ''
     stderr = ''
-    exit_code = 1
+    exit_code = 125  # assume "did not run" until the subprocess sets a real code
     timed_out = False
     try:
         proc = subprocess.run(
@@ -391,7 +396,7 @@ def run_production_ready_agent():
         exit_code = 124
     except Exception as exc:
         stderr = str(exc)
-        exit_code = 1
+        exit_code = 125  # could-not-launch sentinel, kept out of the grade range
     finally:
         finished_at_dt = datetime.now(timezone.utc)
         duration_ms = int((finished_at_dt - started_at_dt).total_seconds() * 1000)
@@ -434,7 +439,7 @@ def run_production_ready_agent():
     write_result = _write_production_ready_supabase(snapshot, run_row)
 
     response = {
-        'ok': exit_code == 0 and not timed_out,
+        'ok': (not timed_out) and exit_code in _SCAN_GRADE_EXITS,
         'command': ' '.join(PRODUCTION_READY_COMMAND),
         'stdout': stdout,
         'stderr': stderr,
