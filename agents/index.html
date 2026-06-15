@@ -433,6 +433,9 @@
         import { isStaffUser } from '/assets/js/supabase-auth-check.js';
 
         const REPO = 'hhisdagovy/BCS';
+        // Flask backend (Railway). The site is on GitHub Pages, so /api calls
+        // must be absolute, matching backend-signals.js / econ-engine.js.
+        const BACKEND_URL = 'https://bluechipsignals-production.up.railway.app';
         const SECTIONS = ['backend','edge','auth-js','admin-pages','member-pages','js','crm','css','src-lib','signal-pages','guide-pages','root-html'];
         const ACTIONABLE = {
             codehygiene:      { action: 'scan',   label: 'Request scan',   needsSection: true },
@@ -784,7 +787,7 @@
             runRequests.unshift(optimistic); renderActiveRuns(); closeDrawer();
             try {
                 const { data: { session } } = await supabase.auth.getSession();
-                const res = await fetch('/api/agents/run-production-ready', {
+                const res = await fetch(BACKEND_URL + '/api/agents/run-production-ready', {
                     method:'POST',
                     headers:{ 'Content-Type':'application/json', ...(session?.access_token ? { Authorization:`Bearer ${session.access_token}` } : {}) },
                     body: JSON.stringify({})
