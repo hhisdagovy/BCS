@@ -36,12 +36,8 @@
 
     /* ── Carousel state ── */
     var _carouselIndex        = 0;
-    var _carouselSignals      = [];     // current filtered set rendered in carousel
-    var _autoplayTimer        = null;   // auto-rotate interval
+    var _carouselSignals      = [];     // current filtered set rendered in command center
     var _carouselClickWired   = false;  // ensure click handler is attached only once
-
-    /* ── View mode: Stage 4 command center (legacy carousel/grid helpers retained below) ── */
-    var _viewMode = 'command';
 
     /* ── Refresh label state ── */
     var _lastFetchTs       = null;
@@ -498,10 +494,6 @@
             });
         }
 
-        /* Sync track height to active card */
-        var active = container.querySelector('.sig-card.active');
-        if (active && _viewMode !== 'command') container.style.height = active.offsetHeight + 'px';
-
         var activityList = document.getElementById('sig-activity-list');
         if (activityList) {
             activityList.querySelectorAll('.sig-activity-row').forEach(function (row) {
@@ -513,7 +505,6 @@
     }
 
     function _syncCommandFeaturedHeight() {
-        if (_viewMode !== 'command') return;
         var container = document.getElementById('latest-signals-list');
         if (!container) return;
 
@@ -532,18 +523,6 @@
             container.style.height = naturalHeight + 'px';
         });
     }
-
-    /* ── Autoplay ── */
-    function _startAutoplay() {
-        if (_autoplayTimer) clearInterval(_autoplayTimer);
-        _autoplayTimer = setInterval(function () {
-            if (!_carouselSignals.length) return;
-            var panel = document.getElementById('sig-detail-panel');
-            if (panel && !panel.hidden) return;
-            _updateCarousel((_carouselIndex + 1) % _carouselSignals.length);
-        }, 8000);
-    }
-
 
     /* ── Detail panel below the carousel ── */
     function _findSignalById(id) {
@@ -564,8 +543,6 @@
         document.querySelectorAll('.sig-card.detail-open').forEach(function (c) {
             c.classList.remove('detail-open');
         });
-        /* Resume autoplay only for the retained legacy carousel path. */
-        if (_viewMode === 'carousel') _startAutoplay();
     }
 
     function _toggleDetailPanel(card) {
@@ -606,26 +583,12 @@
         container.addEventListener('click', function (e) {
             var card = e.target.closest('.sig-card');
             if (!card) return;
-            var total = _carouselSignals.length;
-            if (!total) return;
+            if (!_carouselSignals.length) return;
             var detailsBtn = e.target.closest('[data-sig-action="details"]');
             if (detailsBtn) {
                 e.preventDefault();
                 e.stopPropagation();
                 if (card.classList.contains('active')) _toggleDetailPanel(card);
-                return;
-            }
-            if (_viewMode === 'command') return;
-            if (card.classList.contains('next')) {
-                _updateCarousel((_carouselIndex + 1) % total);
-                return;
-            }
-            if (card.classList.contains('prev')) {
-                _updateCarousel((_carouselIndex - 1 + total) % total);
-                return;
-            }
-            if (card.classList.contains('active')) {
-                _toggleDetailPanel(card);
             }
         });
     }
@@ -703,7 +666,6 @@
         var footer = document.querySelector('.sig-carousel-footer');
         if (!container) return;
 
-        if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
         if (footer) footer.style.display = 'none';
         if (outer) outer.classList.remove('deck-mode', 'grid-mode');
 
@@ -719,194 +681,6 @@
         _wireCarouselClick();
         _wireActivityList();
         _wireDetailPanel();
-    }
-
-    /* ── Fan popout state ── */
-    var _fanPanel    = null;
-    var _fanBackdrop = null;
-    var _fanClosing  = null;
-
-    /* Creates the popout DOM once and appends to body */
-    function _ensureFanPanel() {
-        if (_fanPanel) return;
-        var bd = document.createElement('div');
-        bd.className = 'sig-fan-backdrop';
-        bd.id = 'sig-fan-backdrop';
-
-        var panel = document.createElement('div');
-        panel.className = 'sig-fan-panel';
-        panel.id = 'sig-fan-panel';
-        panel.innerHTML =
-            '<div class="sig-fan-topbar">' +
-              '<div><span class="sig-fan-title" id="sig-fan-title"></span><span class="sig-fan-count" id="sig-fan-count"></span></div>' +
-              '<button class="sig-fan-close" id="sig-fan-close" aria-label="Close"><i class="fas fa-xmark"></i></button>' +
-            '</div>' +
-            '<div class="sig-fan-body"><div class="sig-fan-grid" id="sig-fan-grid"></div></div>';
-
-        document.body.appendChild(bd);
-        document.body.appendChild(panel);
-        _fanBackdrop = bd;
-        _fanPanel    = panel;
-
-        document.getElementById('sig-fan-close').addEventListener('click', _closeFan);
-        bd.addEventListener('click', _closeFan);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') _closeFan(); });
-    }
-
-    function _closeFan() {
-        if (!_fanPanel || !_fanPanel.classList.contains('is-open')) return;
-        _fanPanel.classList.remove('is-open');
-        _fanPanel.classList.add('is-closing');
-        _fanBackdrop.classList.remove('is-open');
-        clearTimeout(_fanClosing);
-        _fanClosing = setTimeout(function () {
-            _fanPanel.classList.remove('is-closing');
-            var body = _fanPanel.querySelector('.sig-fan-body');
-            if (body) body.innerHTML = '<div class="sig-fan-grid" id="sig-fan-grid"></div>';
-        }, 200);
-    }
-
-    function _showFanGrid(ticker, signals) {
-        var style   = STOCK_STYLES[ticker] || { color: '#c9b037' };
-        var titleEl = document.getElementById('sig-fan-title');
-        var countEl = document.getElementById('sig-fan-count');
-        var body    = _fanPanel.querySelector('.sig-fan-body');
-
-        titleEl.textContent = ticker;
-        titleEl.style.color = style.color;
-        countEl.textContent = signals.length + ' signal' + (signals.length !== 1 ? 's' : '');
-
-        body.innerHTML = '<div class="sig-fan-grid" id="sig-fan-grid"></div>';
-        var grid = document.getElementById('sig-fan-grid');
-
-        signals.forEach(function (sig, i) {
-            var wrapper = document.createElement('div');
-            wrapper.innerHTML = buildCard(sig);
-            var card = wrapper.firstElementChild;
-            grid.appendChild(card);
-            setTimeout(function () { card.classList.add('fan-visible'); }, i * 70);
-            card.addEventListener('click', function () {
-                _showFanDetail(card.dataset.signalId, ticker, signals);
-            });
-        });
-    }
-
-    function _showFanDetail(signalId, ticker, signals) {
-        if (typeof window.buildSignalDetailHtml !== 'function') return;
-        var signal = _findSignalById(signalId);
-        if (!signal) return;
-
-        var style   = STOCK_STYLES[ticker] || { color: '#c9b037' };
-        var titleEl = document.getElementById('sig-fan-title');
-        var countEl = document.getElementById('sig-fan-count');
-        var body    = _fanPanel.querySelector('.sig-fan-body');
-
-        titleEl.textContent = ticker + ' · ' + (signal.direction || '');
-        titleEl.style.color = style.color;
-        countEl.textContent = '';
-
-        body.innerHTML =
-            '<button class="sig-fan-back-btn" id="sig-fan-back-btn">' +
-                '<i class="fas fa-arrow-left"></i> Back to ' + ticker +
-            '</button>' +
-            '<div class="sig-fan-detail-wrap">' + window.buildSignalDetailHtml(signal, body) + '</div>';
-
-        document.getElementById('sig-fan-back-btn').addEventListener('click', function () {
-            _showFanGrid(ticker, signals);
-        });
-
-        /* Wire the close button that buildSignalDetailHtml may inject */
-        var closeBtn = body.querySelector('[data-action="close-detail"]');
-        if (closeBtn) closeBtn.addEventListener('click', _closeFan);
-    }
-
-    function _openSignalFan(ticker, signals) {
-        _ensureFanPanel();
-        clearTimeout(_fanClosing);
-        _fanPanel.classList.remove('is-closing');
-
-        _showFanGrid(ticker, signals);
-
-        _fanBackdrop.classList.add('is-open');
-        _fanPanel.classList.add('is-open');
-    }
-
-    /* ── Grid mode: ticker deck cards ── */
-    function _renderTickerDeck(signals) {
-        var container = document.getElementById('latest-signals-list');
-        var footer    = document.querySelector('.sig-carousel-footer');
-        if (!container) return;
-
-        if (_autoplayTimer) { clearInterval(_autoplayTimer); _autoplayTimer = null; }
-        if (footer) footer.style.display = 'none';
-        var outer = document.querySelector('.sig-carousel-outer');
-        if (outer) outer.classList.add('deck-mode');
-
-        /* Group signals by stock (field name is s.stock, not s.ticker) */
-        var groups = {};
-        TICKERS.forEach(function (t) { groups[t] = []; });
-        signals.forEach(function (s) {
-            var t = (s.stock || '').toUpperCase();
-            if (groups[t]) groups[t].push(s);
-        });
-
-        var row = document.createElement('div');
-        row.className = 'sig-deck-row';
-
-        TICKERS.forEach(function (ticker, idx) {
-            var sigs  = groups[ticker] || [];
-            if (sigs.length === 0) return;
-            var style = STOCK_STYLES[ticker] || { color: '#c9b037' };
-            var open  = sigs.filter(function (s) { return s.status === 'Open'; }).length;
-
-            var card = document.createElement('div');
-            card.className = 'sig-deck-card';
-            card.style.animationDelay = (idx * 0.06) + 's';
-            card.style.borderLeftColor = style.color;
-            card.innerHTML =
-                '<div class="sig-deck-ticker" style="color:' + style.color + '">' + ticker + '</div>' +
-                '<div class="sig-deck-meta">' + sigs.length + ' signal' + (sigs.length !== 1 ? 's' : '') + '</div>' +
-                (open > 0
-                    ? '<span class="sig-deck-open-badge">' + open + ' Open</span>'
-                    : '<span class="sig-deck-open-badge none">No open</span>');
-            card.addEventListener('click', function () { _openSignalFan(ticker, sigs); });
-            row.appendChild(card);
-        });
-
-        container.innerHTML = '';
-        container.appendChild(row);
-    }
-
-    /* ── Switch between carousel and grid ── */
-    function _applyViewMode(signals) {
-        _carouselSignals = signals;
-        var container = document.getElementById('latest-signals-list');
-        var outer     = document.querySelector('.sig-carousel-outer');
-        var footer    = document.querySelector('.sig-carousel-footer');
-        var icon      = document.getElementById('sig-view-icon');
-        var btn       = document.getElementById('sig-view-toggle');
-
-        _viewMode = 'command';
-        if (container) container.classList.remove('grid-mode');
-        if (outer)     { outer.classList.remove('grid-mode'); outer.classList.remove('deck-mode'); }
-        if (footer)    footer.style.display = 'none';
-        if (icon) { icon.className = 'fas fa-list'; }
-        if (btn)  btn.classList.remove('active');
-        _buildCommandCenter(signals);
-    }
-
-    /* ── Wire the toggle button (called once on first render) ── */
-    var _toggleBtnWired = false;
-    function _wireViewToggle(signals) {
-        if (_toggleBtnWired) return;
-        var btn = document.getElementById('sig-view-toggle');
-        if (!btn) return;
-        _toggleBtnWired = true;
-        btn.addEventListener('click', function () {
-            _viewMode = _viewMode === 'grid' ? 'carousel' : 'grid';
-            try { localStorage.setItem('bcs_signal_view', _viewMode); } catch (_) {}
-            _applyViewMode(_carouselSignals);
-        });
     }
 
     var _filtersWired = false;
@@ -1027,8 +801,7 @@
         }
 
         _wireSignalFilters();
-        _wireViewToggle(signals);
-        _applyViewMode(signals);
+        _buildCommandCenter(signals);
     }
 
     /* ── Update live signal quick stats used by the mission panels ── */
