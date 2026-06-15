@@ -43,6 +43,14 @@ This is Musk's five-step design process, adapted for BCS pages. The order is the
 
 Before any of the above, write one sentence: **"A visitor uses this to learn ____."** Everything that does not serve that sentence is mass. For the Risk Simulator the sentence was "what my account would have done following these signals," so account size became the hero input and ending equity the hero number, and the 12 outcome inputs, three expert sliders, and three inside-baseball tiles were all junk.
 
+## The order to think in (run before the tiers, every time)
+
+Reason in this fixed order. It keeps deletion in service of comprehension, not novelty.
+
+1. **Usability and ease of understanding first.** What is the one thing a visitor must grasp here, and what is currently making that harder? Judge the section at a phone width (375px) before you judge it on desktop — clutter and bad sizing hurt most on mobile, and a section that reads well on a narrow screen almost always reads well on a wide one. The complaint "there is a lot of information" is a comprehension problem, not a styling one: fix the hierarchy and the order things are read in, not just the spacing.
+2. **Then fit — how this sits with what we already have.** Before inventing anything, check what the page and the site already do. Reuse the existing design tokens, components, and layout patterns (cards, pills, stat grids) rather than spinning up a parallel style. The best version of a section usually already has its building blocks elsewhere on the site.
+3. **Then adjustments — what makes it better.** Only after the first two, list the concrete changes, smallest-risk and highest-impact first. A responsive reflow that reuses existing markup beats a from-scratch rebuild.
+
 ## The overlap test — for navigation and multi-page information architecture
 
 /refine is not only for a single on-page section. It applies to the nav and to any set of pages or links that seem to do overlapping jobs. The anchor sentence still holds, just retargeted: **"A visitor uses the nav to find ____."** When two items look redundant, do not eyeball it and do not trust the gut claim that one "covers" the other. Run the test:
