@@ -323,6 +323,46 @@
             .tr-fn-method { gap: 0.4rem; }
         }
 
+        /* Methodology disclosure — collapses the stock→contract map + ratchet
+           note behind a tap target so the proof reaches the visitor sooner. */
+        .tr-method {
+            max-width: 560px;
+            margin: 0 auto 1rem;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.015);
+        }
+        .tr-method[open] { background: rgba(255,255,255,0.025); }
+        .tr-method-summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.6rem 0.9rem;
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+        }
+        .tr-method-summary::-webkit-details-marker { display: none; }
+        .tr-method-summary i { color: var(--primary-gold); }
+        .tr-method-summary::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            margin-left: auto;
+            font-size: 0.58rem;
+            color: rgba(255,255,255,0.35);
+            transition: transform 0.2s ease;
+        }
+        .tr-method[open] .tr-method-summary::after { transform: rotate(180deg); }
+        .tr-method-body { padding: 0 0.9rem 0.85rem; }
+        .tr-method .tr-fn-method { justify-content: flex-start; margin-bottom: 0.6rem; }
+        .tr-method .tr-fn-ratchet { margin: 0; text-align: left; }
+
         /* ================================================================
            FILTERS
         ================================================================ */
@@ -677,41 +717,124 @@
                 font-size: 0.7rem;
                 padding-left: 4.9rem;
             }
-            .tr-table-wrap { padding: 0 0.5rem; }
-            .tr-table { min-width: 100%; }
-            .tr-table thead th {
-                padding: 0.72rem 0.42rem;
-                font-size: 0.58rem;
-                letter-spacing: 0.11em;
+            .tr-table-wrap { padding: 0 0.85rem; }
+            .tr-dir-pill {
+                padding: 0.14rem 0.4rem;
+                font-size: 0.6rem;
+                letter-spacing: 0.08em;
             }
+            .tr-cta-section { margin: 2.5rem 1rem 4rem; padding: 2rem 1.4rem; }
+
+            /* ----------------------------------------------------------------
+               TABLE → STACKED CARDS (mobile)
+               Each closed trade becomes a self-contained card. The measured
+               Stock Move is the hero line; the modeled Potential Return is
+               demoted to a paired supporting figure. No horizontal squeeze.
+               ---------------------------------------------------------------- */
+            .tr-table-shell {
+                overflow: visible;
+                background: none;
+                border: none;
+                border-radius: 0;
+            }
+            .tr-table-shell::before { display: none; }
+            .tr-table { min-width: 0; width: 100%; font-size: 0.85rem; }
+            /* Visually hide the header row; labels move onto each cell */
+            .tr-table thead {
+                position: absolute;
+                width: 1px; height: 1px;
+                margin: -1px; padding: 0; border: 0;
+                overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+            }
+            .tr-table, .tr-table tbody { display: block; width: 100%; }
+            .tr-table tbody tr {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.55rem 0.9rem;
+                align-items: start;
+                padding: 0.9rem 1rem;
+                margin-bottom: 0.75rem;
+                border: 1px solid rgba(201,176,55,0.16);
+                border-radius: 14px;
+                background: rgba(10,14,22,0.55);
+            }
+            .tr-table tbody tr:hover { background: rgba(10,14,22,0.55); }
             .tr-table tbody td {
-                padding: 0.7rem 0.42rem;
+                display: block;
+                padding: 0 !important;
+                border: none !important;
+                background: none !important;
+                text-align: left !important;
+                white-space: normal;
+            }
+            .tr-table tbody td[data-label]::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 0.52rem;
+                font-weight: 800;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: rgba(255,255,255,0.4);
+                margin-bottom: 0.25rem;
+            }
+            /* Card header: ticker + direction + strike/expiry */
+            .tr-table td.tr-trade { grid-column: 1 / -1; order: 0; }
+            /* Outcome = hero line */
+            .tr-table td.tr-pnl {
+                grid-column: 1 / -1;
+                order: 1;
+                font-size: 1.5rem;
+                font-weight: 800;
+                line-height: 1.1;
+                padding-top: 0.65rem !important;
+                border-top: 1px solid rgba(255,255,255,0.07) !important;
+            }
+            .tr-table td.tr-pnl .tr-pnl-sub {
+                display: block;
+                font-size: 0.64rem;
+                font-weight: 600;
+                margin-top: 0.15rem;
+            }
+            /* Contract cost + modeled return = paired row */
+            .tr-table td.tr-pr:not(.tr-modeled) { order: 2; font-size: 0.98rem; font-weight: 800; }
+            .tr-table td.tr-modeled { order: 3; font-size: 0.98rem; font-weight: 800; }
+            .tr-table td .tr-pr-sub { font-size: 0.6rem; }
+            /* Exit + closed = footer meta */
+            .tr-table td.tr-exit-reason,
+            .tr-table td.tr-closed-time {
+                grid-column: 1 / -1;
+                display: flex !important;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 1rem;
                 font-size: 0.72rem;
             }
-            .tr-table .col-right { white-space: nowrap; }
-            .tr-pnl-sub { display: none; }
-            .tr-dir-pill {
-                padding: 0.14rem 0.36rem;
-                font-size: 0.58rem;
-                letter-spacing: 0.08em;
+            .tr-table td.tr-exit-reason {
+                order: 4;
+                padding-top: 0.55rem !important;
+                border-top: 1px solid rgba(255,255,255,0.07) !important;
             }
-            .tr-table thead th.hide-mobile,
-            .tr-table tbody td.hide-mobile { display: none; }
-            .tr-cta-section { margin: 2.5rem 1rem 4rem; padding: 2rem 1.4rem; }
+            .tr-table td.tr-closed-time { order: 5; }
+            .tr-table td.tr-exit-reason[data-label]::before,
+            .tr-table td.tr-closed-time[data-label]::before { margin-bottom: 0; }
+            /* Loading / empty / error rows stay full-width, not cards */
+            .tr-table tbody tr:has(td.tr-state) {
+                display: block;
+                border: none;
+                background: none;
+                padding: 0;
+                margin: 0;
+            }
+            .tr-table td.tr-state { grid-column: 1 / -1; text-align: center !important; }
+            /* Hero count: a touch tighter so a trade is reachable sooner */
+            .tr-summary-hero-value { font-size: clamp(3.2rem, 14vw, 5rem); }
         }
         @media (max-width: 360px) {
-            .tr-table thead th {
-                padding: 0.64rem 0.26rem;
-                font-size: 0.52rem;
-                letter-spacing: 0.08em;
-            }
-            .tr-table tbody td {
-                padding: 0.64rem 0.26rem;
-                font-size: 0.66rem;
-            }
+            .tr-table tbody tr { padding: 0.8rem 0.85rem; gap: 0.5rem 0.7rem; }
+            .tr-table td.tr-pnl { font-size: 1.35rem; }
             .tr-dir-pill {
-                padding: 0.12rem 0.24rem;
-                font-size: 0.52rem;
+                padding: 0.12rem 0.32rem;
+                font-size: 0.55rem;
             }
         }
 
@@ -843,14 +966,19 @@
                  FOOTNOTE — methodology reference + disclaimer
                  ======================================================== -->
             <div class="tr-footnote">
-                <div class="tr-fn-method">
-                    <span class="tr-fn-label">Stock → contract (approx.)</span>
-                    <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+30–40%</span></span>
-                    <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+60–70%</span></span>
-                    <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+80%+</span></span>
-                    <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−25 to −30%</span></span>
-                </div>
-                <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.</p>
+                <details class="tr-method">
+                    <summary class="tr-method-summary"><i class="fas fa-circle-info"></i> How outcomes are measured</summary>
+                    <div class="tr-method-body">
+                        <div class="tr-fn-method">
+                            <span class="tr-fn-label">Stock → contract (approx.)</span>
+                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+30–40%</span></span>
+                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+60–70%</span></span>
+                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+80%+</span></span>
+                            <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−25 to −30%</span></span>
+                        </div>
+                        <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
+                    </div>
+                </details>
                 <p class="tr-fn-disclaimer">
                     <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
                 </p>
@@ -905,7 +1033,7 @@
                 <button type="button" data-amt="50000">$50k</button>
                 <button type="button" data-amt="100000">$100k</button>
             </div>
-            <span class="tr-model-note">sizes the Potential Return column only · chronological replay, whole contracts, 10% base risk</span>
+            <span class="tr-model-note">Sizes the Potential Return column · 10% base risk per trade</span>
         </div>
     </div>
 
@@ -921,8 +1049,8 @@
                         <th class="col-right">Contract Open</th>
                         <th class="col-right">Stock Move</th>
                         <th class="col-right tr-modeled-col">Potential Return<span class="tr-modeled-tag">Modeled</span></th>
-                        <th class="hide-mobile">Exit Reason</th>
-                        <th class="hide-mobile">Closed</th>
+                        <th>Exit Reason</th>
+                        <th>Closed</th>
                     </tr>
                 </thead>
                 <tbody id="trBody">
@@ -1191,8 +1319,8 @@
                     + contractOpenCell(r)
                     + stockMoveCell(entry, exit, pnl, winLoss)
                     + potentialReturnCell(r)
-                    + '<td class="hide-mobile tr-exit-reason">' + (r.exit_reason || '—') + '</td>'
-                    + '<td class="hide-mobile tr-closed-time">' + closedRel + '</td>'
+                    + '<td class="tr-exit-reason" data-label="Exit">' + (r.exit_reason || '—') + '</td>'
+                    + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
                     + '</tr>';
             }).join('');
 
@@ -1274,9 +1402,9 @@
         function contractOpenCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr"><span class="tr-pr-na">—</span></td>';
+                return '<td class="col-right tr-pr" data-label="Contract"><span class="tr-pr-na">—</span></td>';
             }
-            return '<td class="col-right tr-pr">$' + Math.round(premium * 100).toLocaleString()
+            return '<td class="col-right tr-pr" data-label="Contract">$' + Math.round(premium * 100).toLocaleString()
                 + '<span class="tr-pr-sub">$' + premium.toFixed(2) + ' premium</span></td>';
         }
 
@@ -1299,12 +1427,12 @@
            underlying entry → exit prices folded in as subtext. */
         function stockMoveCell(entry, exit, pnl, winLoss) {
             if (pnl == null) {
-                return '<td class="col-right tr-pnl"><span class="tr-pr-na">—</span></td>';
+                return '<td class="col-right tr-pnl" data-label="Outcome"><span class="tr-pr-na">—</span></td>';
             }
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
                 : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '">' + fmtPnl(pnl) + flow + '</td>';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
@@ -1312,19 +1440,19 @@
         function potentialReturnCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr tr-modeled"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-na">\u2014</span></td>';
             }
             const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
             if (!rep) {
-                return '<td class="col-right tr-pr tr-modeled"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-na">\u2014</span></td>';
             }
             if (!rep.accepted) {
-                return '<td class="col-right tr-pr tr-modeled"><span class="tr-pr-skip">Skipped</span>'
+                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + (rep.blockReason || 'not sized in') + '</span></td>';
             }
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
-            return '<td class="col-right tr-pr tr-modeled ' + cls + '">' + fmtSignedMoney0(rep.pnl)
+            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Modeled">' + fmtSignedMoney0(rep.pnl)
                 + '<span class="tr-pr-sub">' + sub + '</span></td>';
         }
 
