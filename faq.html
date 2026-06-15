@@ -399,6 +399,7 @@
                 <li><a href="#cat-signals"   class="cat-link" data-cat="signals">Signals</a></li>
                 <li><a href="#cat-subscription" class="cat-link" data-cat="subscription">Subscription</a></li>
                 <li><a href="#cat-technical" class="cat-link" data-cat="technical">Getting Started</a></li>
+                <li><a href="#cat-duediligence" class="cat-link" data-cat="duediligence">Due Diligence</a></li>
             </ul>
         </aside>
 
@@ -546,6 +547,61 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Due Diligence -->
+            <div class="faq-group reveal" id="cat-duediligence" data-cat="duediligence">
+                <h2 class="faq-group-title">Due Diligence</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        How does Blue Chip Signals justify its price point?
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>The subscription reflects the cost of proprietary algorithmic infrastructure, exclusive focus on large-cap liquidity, structured alert formatting, and a premium service experience. We recommend a demo call where you can see the alert format, ask questions, and decide whether the service aligns with your trading approach before committing.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Is this level of investment appropriate for an algorithmic alert service?
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>That depends entirely on your trading volume, your approach, and your expectations. A premium subscription should feel justified by the value it provides, not by pressure. We do not use urgency tactics, artificial scarcity, or countdown timers.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        What happens if I experience losses trading on these alerts?
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Options trading involves real financial risk, including the possibility of total loss on any individual position. Blue Chip Signals does not guarantee profitability. Every trade you place is your own decision, executed with your own capital. No signal service can eliminate the risk of loss. Please review our <a href="about/due-diligence#dd-risk" style="color:var(--primary-gold)">full risk disclosure</a> and only trade with capital you are prepared to lose.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Does this service constitute financial advice?
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>No. Blue Chip Signals provides algorithmic trade alert ideas for informational purposes. It is not financial advice, investment advice, or a recommendation to buy or sell any security. All trading decisions are yours.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Does Blue Chip Signals manage funds or execute trades?
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>No. This is strictly an alert service. We do not manage capital, access your brokerage account, or place trades on your behalf. You maintain full control of your execution and risk management at all times.</p>
+                    </div>
+                </div>
+            </div>
             </div><!-- end #faq-hardcoded -->
 
             <!-- Supabase-rendered content (shown when admin has seeded FAQ) -->
@@ -650,7 +706,7 @@
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
 
-        const CATEGORY_TITLES = { general: 'General', signals: 'Signals', subscription: 'Subscription', technical: 'Getting Started' };
+        const CATEGORY_TITLES = { general: 'General', signals: 'Signals', subscription: 'Subscription', technical: 'Getting Started', duediligence: 'Due Diligence' };
 
         function esc(s) {
             if (!s) return '';
@@ -697,7 +753,7 @@
                     byCat[c].push(row);
                 });
 
-                const catOrder = ['general', 'signals', 'subscription', 'technical'];
+                const catOrder = ['general', 'signals', 'subscription', 'technical', 'duediligence'];
                 let html = '';
                 catOrder.forEach(cat => {
                     const items = byCat[cat] || [];
