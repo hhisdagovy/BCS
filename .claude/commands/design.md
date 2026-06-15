@@ -1,226 +1,177 @@
 # /design — Premium component & layout design for Blue Chip Signals
 
-Design anything new on the BCS platform so it lands **premium, on-brand, and distinctive** on the first pass. This skill is the single source of truth for how a BCS surface should look and feel. Invoke it whenever you are building or restyling a section, card, hero, control, or page and want it to match the house aesthetic without guessing.
+Design anything new on the BCS platform so it lands **premium, on-brand, and indistinguishable from what is already there**. This skill carries a working model of the site's current design so a pattern built in one area drops cleanly into another. Invoke it whenever you build or restyle a section, card, hero, control, or page.
 
-It is opinionated on purpose. The point is that you do not re-derive the look every time — you compose from a known vocabulary and finish with one signature detail.
+## The doctrine: premium is execution, not flash
+
+The most common failure, and the one to actively resist, is reaching for **flash** to signal premium: glows, gradient spines, gradient-filled text on data, neon badges, layered radial backgrounds. That is what generic AI produces, and it looks it. Real premium on this site comes from **restraint, spacing, hierarchy, and fitting the environment so well the thing looks like it was always there.** A merged-PR panel on GitHub looks expensive because of execution and cohesion, not because it is flashy. It is barely styled at all.
+
+**Before adding any visual treatment, ask the question:**
+
+> *Does the premium feeling come from spacing, type hierarchy, and matching the component next to it — or from an effect I bolted on? Would this look at home dropped beside the existing UI, or does it announce itself as new and AI-made?*
+
+If the answer is "it needs the glow/gradient/badge to look good," the layout and hierarchy are not done yet. Fix those first. Decoration is the last 5%, used once, only when it carries meaning.
+
+### What separates premium from flashy here
+
+| Flashy (reject) | Premium (ship) |
+|-----------------|----------------|
+| Gold glow on a resting card | House shadow `0 10px 28px rgba(0,0,0,.3)` + faint inner highlight |
+| Gradient-filled text on data/numbers | Plain weight + color; gradient text reserved for hero display type |
+| Colored accent spine + badge to label a state | The value's own color carries the state (win green, loss red) |
+| Layered radial gradient background | One flat glass tint that matches neighboring panels |
+| Three accents competing | One quiet point of interest, often none |
+| A new component vocabulary | The exact surface, border, radius, and labels already used nearby |
+
+The track-record cards are the worked example: v1 added a gradient spine, glowing number, gradient ticker, and Win/Loss badge — rejected as generic. v2 reuses the table's own glass surface and house shadow, lets the green/red number be the only outcome signal, and reads as part of the table it replaced. Same job, far more premium, less code.
 
 ## When to use /design vs the others
 
 | Use /design | Use something else |
 |-------------|--------------------|
-| "Build/restyle this so it looks premium" | Small copy/value tweak → **/quick** |
-| Net-new visual component or section | Whole new feature across many files → **/ship** |
-| "These cards look generic, make them ours" | "This section is cluttered, what should it become?" → **/refine** (plan first, then come back here to build) |
-
-/refine decides *what survives*. /design decides *how the survivors look*. Run /refine first when the problem is clutter; run /design when the problem is that something works but looks flat or off-brand.
+| "Build/restyle this so it fits and looks premium" | Small copy/value tweak → **/quick** |
+| Net-new visual component or section | Whole feature across many files → **/ship** |
+| "Port this pattern to another page" | "This is cluttered, what should it become?" → **/refine** (plan), then /design (build) |
 
 ## Usage
 
 ```
 /design the closed-trade cards on track-record
-/design a comparison block for the pricing tiers
 /design an empty state for the trading journal
 /design the member dashboard stat header
+/design: port the track-record card style to signal-history
 ```
 
-## The aesthetic in one line
+---
 
-> **Dark luxury: a near-black field, restrained gold, real depth, and a single point of light per component.** Premium comes from restraint and craft, not from adding more.
+## The environment map (the site's current design)
 
-### The five principles
+This is the actual, observed language of the codebase. **Fit into it; do not invent beside it.** Values are the recurring ones across `global.css`, `signal-style.css`, and the page inline styles. When restyling, match the *nearest existing component's* exact values over these defaults.
 
-1. **Depth over flat.** A premium surface is layered — a gradient base, a faint inner top-highlight, and a soft drop shadow. A flat fill reads cheap. Never ship `background: #111`.
-2. **Gold is an accent, not a coat.** Gold is the most expensive ink on the page. Use it for one thing per component: a wordmark, a hairline, a spine, a CTA. Gold everywhere reads gaudy, the opposite of luxury.
-3. **One point of light.** Each component earns exactly one glow, gradient-text, or accent line — the thing the eye lands on. Two competing highlights cancel out.
-4. **Tabular, confident numbers.** This is a trading product; numbers are the content. `font-variant-numeric: tabular-nums`, heavy weight, tight tracking, and let them be large.
-5. **Quiet motion.** Subtle, slow, optional. Pulse dots, shimmer sweeps, scroll reveals. Always gate behind `prefers-reduced-motion`. Nothing bounces.
-
-## Design tokens (canonical — defined in `assets/css/global.css`)
-
-Use these variables, never raw hex that duplicates them.
-
+### Tokens (defined in `assets/css/global.css`)
 ```css
---primary-gold:   #b3a17d   /* primary accent, borders, wordmarks */
---secondary-gold: #E2CFB5   /* lighter end of every gold gradient */
---dark-bg:        #080B0F   /* page field */
---darker-bg:      #050810   /* deepest panels, CTA text on gold */
---light-text:     #FFFFFF
---gray-text:      #A0A0A0
---field-bg:       rgba(26,31,46,0.7)   /* inputs */
---success-green:  #2a571f
---danger-red:     #FF3B3B
+--primary-gold:#b3a17d;  --secondary-gold:#E2CFB5;
+--dark-bg:#080B0F;       --darker-bg:#050810;
+--light-text:#FFFFFF;    --gray-text:#A0A0A0;
+--field-bg:rgba(26,31,46,0.7);  --success-green:#2a571f;  --danger-red:#FF3B3B;
+```
+Gold accents/borders/glows across the site use the warmer **`rgba(201,176,55,a)`** family. Use it for hairlines and tints; use the solid token for fills.
+
+### Surfaces (what a panel is made of)
+- **Dark glass panel:** `background: rgba(10,14,22,0.6–0.65)` — the default card/table surface.
+- **Faint tint inset:** `rgba(255,255,255,0.025–0.05)` (neutral) or `rgba(201,176,55,0.04–0.08)` (gold-tinted, for fenced/highlighted data).
+- **Page field:** `--dark-bg`, usually with a fixed `body::before` radial gold wash + `body::after` scanline (`repeating-linear-gradient` at ~0.025 opacity). Reuse, do not re-create per page.
+
+### Borders & radius
+- **Prominent hairline:** `1px solid rgba(201,176,55,0.18–0.28)`.
+- **Quiet divider:** `1px solid rgba(255,255,255,0.05–0.08)`.
+- **Radius:** cards 12–16px · small chips 6–10px · pills/round buttons 999px · nav 50–60px.
+
+### Shadows (this is where flash sneaks in — be strict)
+- **Resting card (default):** `0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03)`.
+- **Elevated panel:** `0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04)`.
+- **Gold glow — RESERVED for CTAs and focus only:** `0 10px 26px rgba(201,176,55,0.32)`; focus ring `0 0 0 3px rgba(201,176,55,0.15)`. Never on a resting card.
+
+### Type & numbers
+- Font: system stack site-wide (`-apple-system…`); guide pages use Inter.
+- **Micro-label:** uppercase · `0.5–0.62rem` · weight `700–800` · `letter-spacing:0.14–0.18em` · color `rgba(255,255,255,0.38–0.45)`. Gold-tint the label (`rgba(201,176,55,0.6)`) only to fence a special value (e.g. "Modeled").
+- **Numbers:** `font-variant-numeric:tabular-nums`, weight `800–900`, tight tracking, sized up as the focal element.
+- **Outcome color is meaning:** win `#7adf85`, loss `#ff8a8a`. Let color signal state instead of badges.
+
+### Components already built (reuse, don't rebuild)
+- **Pills:** rest `background:rgba(255,255,255,0.035)`, muted text, transparent border; active `rgba(201,176,55,0.16)` bg + `rgba(201,176,55,0.45)` border + gold text. (filters, badges, directions)
+- **Buttons:** primary = gold-gradient fill + `--darker-bg` text + reserved gold glow; ghost = transparent + `1.5px` gold border + gold text.
+- **Section header:** eyebrow pill (pulse dot + uppercase micro) → `h2` with one `<em>` gradient word → muted subtitle. Used on every marketing section.
+- **Data grid:** `.sp-data-cell` / `.sp-contract-row` — label-over-value, faint surface. The unit for any stat group.
+- **Gradient text:** `linear-gradient(135deg, var(--primary-gold), var(--secondary-gold))` clipped to text — **reserved for hero display headings and large ticker symbols, never data rows or body.**
+- **Nav & footer:** JS components (`nav-component.js`, `footer-component.js`). Never hardcode.
+
+---
+
+## Fit-first process (and porting across areas)
+
+1. **Anchor.** One sentence: "This exists so a visitor can ____." Everything serves it.
+2. **Find the neighbor.** Open the closest existing component on the same page (or the page you are porting from). Read its real surface, border, radius, shadow, label, and number styles. That is your spec.
+3. **Reuse the shell.** Build the new thing on the neighbor's exact values and classes. If you are reflowing a table to cards, the card should wear the table's own surface and shadow so it reads as the table, restacked.
+4. **Hierarchy before decoration.** Get spacing, alignment, and the focal element right with zero effects. View it plain. If it already looks premium plain, you are done.
+5. **At most one earned detail.** Add a single accent only if it carries meaning and matches the environment (a gold-tinted label to fence a modeled value; a hairline divider for rhythm). Resist the second.
+6. **Mobile pass.** Verify at 375px and 360px. Dense tables → stacked cards (hide `<thead>`, `data-label` + `::before`, grid + `order`). `overflow-x:clip`, never `hidden`.
+7. **Token & rule check.** Variables not raw hex, reserved glows kept reserved, no em dashes, no new framework, no broken auth/secret placeholders.
+
+### Porting a pattern from one page to another
+When a pattern is refined in one area and you want it elsewhere (e.g. "carry the track-record card to signal-history):
+- Lift the **values and structure**, not a screenshot of the vibe. Copy the surface/border/shadow/label rules and the `data-label` reflow approach.
+- Re-anchor to the **new page's data**: relabel cells, drop columns that page does not have, keep the same hierarchy (focal value large, meta quiet).
+- Keep it CSS-light: prefer reusing shared classes and the documented values over a fresh block. Less new CSS is the sustainable, plug-and-play win.
+- Verify the ported component sits flush with that page's existing neighbors, not just that it works in isolation.
+
+---
+
+## Recipes (restrained defaults, real BCS values)
+
+**Default card surface (dissolve a table into cards, or any panel)**
+```css
+background: rgba(10,14,22,0.6);
+border: 1px solid rgba(201,176,55,0.18);
+border-radius: 14px;
+box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
 ```
 
-Outcome semantics (not tokens, but house-standard — keep consistent):
-- Win text `#7adf85`, win glow `rgba(122,223,133,…)`
-- Loss text `#ff8a8a`, loss glow `rgba(255,138,138,…)`
-- Surface tint `rgba(201,176,55,0.04–0.07)`, gold hairline `rgba(201,176,55,0.12–0.3)`
-
-> Note: gold accent rgbas across the site use `201,176,55` (a warmer gold) for glows/borders while the solid token is `#b3a17d`. Match the surrounding file — most premium surfaces use the `201,176,55` rgba family for borders and glows.
-
-## The premium vocabulary (compose from these)
-
-Every BCS component is built from this kit. Reach for these before inventing anything.
-
-- **Layered surface** — gradient base + inner highlight + drop shadow. The default panel.
-- **Gold-gradient wordmark** — `linear-gradient(135deg, gold, secondary-gold)` clipped to text. For tickers, headline `<em>`, section titles.
-- **Top hairline accent** — a 2px gold gradient line across the top edge of a panel (`transparent → gold → transparent`).
-- **Accent / verdict spine** — a 3px vertical gradient bar on the left edge, colored to mean something (win/loss, category).
-- **Inset data tile** — a small rounded cell, faint gold or white fill, label over value. The unit of any data grid.
-- **Icon / monogram tile** — a 40px rounded square with a glow fill holding an icon or initials.
-- **Pill** — outline or filled rounded chip for badges, filters, directions.
-- **Glow CTA** — gold-gradient fill, dark text, gold drop shadow that lifts on hover.
-- **Scanline / dot texture** — a fixed, very low-opacity repeating pattern behind the field for richness.
-- **Scroll reveal** — fade-up on enter, `.sp-reveal` → `.sp-visible`.
-
-These already exist in `assets/css/signal-style.css` (`.sp-signal-card`, `.sp-data-cell`, `.sp-cta-btn`, `.sp-phone`, the marquee) and `global.css`. **Read the closest existing component first and reuse its classes when the new thing is a variant.**
-
-## The premium test (this is the whole skill)
-
-Before shipping any component, check it against the line that separates generic from BCS. The track-record card redesign is the worked example:
-
-| Generic (reject) | Premium (ship) |
-|------------------|----------------|
-| Flat single-color fill | Layered gradient + inner highlight + shadow |
-| 1px grey border all around | Gold hairline + a meaningful accent edge |
-| Plain bold ticker text | Gold-gradient wordmark |
-| Numbers same size as labels | Hero number, glow, tabular, labels demoted |
-| Generic "label: value" rows | Inset data tiles with their own surface |
-| Nothing tells you the outcome at a glance | A verdict spine + badge keyed to win/loss |
-| Looks like every dashboard | One signature detail that is unmistakably ours |
-
-If a component would look at home in a default Bootstrap admin theme, it is not done.
-
-## The signature-detail rule
-
-Every component gets **exactly one** detail that no generic version would have — and only one. Examples that shipped:
-- Track-record card: the **win/loss verdict spine + badge**.
-- Signal pages: the **Telegram phone mockup** with a live-looking signal card.
-- Hero numbers: the **giant gold-gradient value** with a soft text-shadow.
-
-Pick the one detail that serves the component's job (a proof card proves → show the verdict). Do not stack three flourishes; that is back to noise.
-
-## Mobile-first and responsive
-
-Judge every design at **375px first**, then scale up. Most BCS clutter and sizing failures are mobile failures.
-
-- **Dense tables become stacked cards on mobile**, never a horizontal squeeze. Visually hide `<thead>`, move column names onto each cell via `data-label` + `::before`, reflow the row into a card with CSS grid and `order`. (See the track-record card block for the reference implementation.)
-- **`overflow-x: clip`, never `overflow: hidden`** — hidden breaks `position: sticky` (CLAUDE.md rule 8).
-- Touch targets ≥ 40px. Let pill rows scroll horizontally rather than wrap into chaos.
-- Lead with the answer. On a phone the hero number/verdict must be reachable without scrolling past a wall of secondary stats.
-
-## Copy & trust rules (these constrain design)
-
-- Numbers beat adjectives. Short declarative sentences. **No em dashes** (—) anywhere, including code comments — use a comma, period, or semicolon.
-- No fabricated proof, fake testimonials, or guaranteed-return language (CLAUDE.md rules 2, 10).
-- On proof surfaces (track-record, homepage stats), **never add a control that lets the visitor invent the outcome.** Modeled figures must be clearly fenced and labeled "Modeled". Measured leads, modeled supports.
-- Never call the channels "bots" — always the **Algo**.
-
-## The process (run in this order)
-
-1. **Anchor.** One sentence: "This component exists so a visitor can ____." Everything serves that.
-2. **Reuse.** Open the nearest existing component and reuse its classes/structure if the new thing is a variant. Do not spin up a parallel style.
-3. **Compose.** Build from the vocabulary above — layered surface, then hierarchy (hero vs supporting), then tiles/pills for data.
-4. **One signature detail.** Add the single flourish that serves the anchor.
-5. **Mobile pass.** Verify at 375px and 360px. Reflow tables to cards. Confirm the answer is reachable first.
-6. **Token & rule check.** Variables not raw hex, `overflow-x: clip`, no em dashes, no new framework/library, no broken auth/secret placeholders.
-
-## Recipes (copy-paste primitives, real BCS values)
-
-**Layered surface (the default premium panel)**
+**Micro-label over value**
 ```css
-background:
-  radial-gradient(130% 80% at 100% 0%, rgba(201,176,55,0.07), transparent 55%),
-  linear-gradient(158deg, rgba(21,25,38,0.92) 0%, rgba(10,13,20,0.95) 72%);
-border: 1px solid rgba(201,176,55,0.16);
-border-radius: 16px;
-box-shadow: 0 12px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.045);
+.cell::before { content:attr(data-label); display:block;
+  font-size:.54rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:rgba(255,255,255,.38); margin-bottom:.28rem; }
+.cell strong { font-weight:800; font-variant-numeric:tabular-nums; }
+.cell.fenced::before { color:rgba(201,176,55,.6); }   /* the one cue for a special value */
 ```
 
-**Gold-gradient wordmark**
+**Outcome value (color is the signal — no glow, no badge)**
 ```css
-background: linear-gradient(135deg, var(--primary-gold) 18%, var(--secondary-gold) 82%);
--webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-```
-
-**Top hairline accent**
-```css
-.panel::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:2px;
-  background: linear-gradient(90deg, transparent, var(--primary-gold), var(--secondary-gold), var(--primary-gold), transparent);
-}
-```
-
-**Accent / verdict spine + badge** (state class on the element: `.win` / `.loss`)
-```css
-.card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
-  background: linear-gradient(180deg, rgba(201,176,55,0.7), rgba(201,176,55,0.12)); }
-.card.win::before  { background: linear-gradient(180deg, #7adf85, rgba(122,223,133,0.12)); }
-.card.loss::before { background: linear-gradient(180deg, #ff8a8a, rgba(255,138,138,0.12)); }
-.card.win::after   { content:'Win'; position:absolute; top:.95rem; right:1.1rem;
-  font-size:.52rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
-  padding:.22rem .55rem; border-radius:999px;
-  color:#7adf85; background:rgba(122,223,133,.1); border:1px solid rgba(122,223,133,.3); }
-```
-
-**Inset data tile**
-```css
-.tile { padding:.6rem .7rem; border-radius:11px;
-  background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.05); }
-.tile.gold { background:rgba(201,176,55,.05); border-color:rgba(201,176,55,.16); } /* for modeled/fenced data */
-.tile label { display:block; font-size:.5rem; font-weight:800; letter-spacing:.16em;
-  text-transform:uppercase; color:rgba(201,176,55,.55); margin-bottom:.3rem; }
-.tile strong { font-size:1rem; font-weight:800; font-variant-numeric:tabular-nums; }
-```
-
-**Glow CTA button**
-```css
-background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-color: var(--darker-bg); border-radius:999px; padding:.85rem 1.85rem; font-weight:700;
-box-shadow: 0 10px 26px rgba(201,176,55,0.32);
-transition: transform .25s, box-shadow .25s;
-/* :hover → translateY(-2px); box-shadow: 0 14px 34px rgba(201,176,55,0.45); */
+.pnl.win  { color:#7adf85; }
+.pnl.loss { color:#ff8a8a; }
+.pnl { font-weight:800; font-variant-numeric:tabular-nums; }
 ```
 
 **Table → card reflow (mobile)**
 ```css
 @media (max-width:640px){
   table thead { position:absolute; width:1px; height:1px; margin:-1px;
-    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }      /* visually hide header */
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   table, tbody, tr, td { display:block; width:100%; }
-  tr { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }    /* card */
-  td[data-label]::before { content:attr(data-label); display:block; } /* label from data */
-  /* use `order` + `grid-column:1/-1` to promote the hero cell and pair the rest */
+  tr { display:grid; grid-template-columns:1fr 1fr; gap:.6rem 1rem; }
+  td[data-label]::before { content:attr(data-label); display:block; }
+  /* `order` + `grid-column:1/-1` promote the focal cell, pair the rest */
 }
 ```
-Add the matching `data-label="…"` to each `<td>` in the JS that renders rows.
 
-**Scroll reveal** (JS toggles `.sp-visible` via IntersectionObserver; gate on reduced motion)
-```css
-.reveal { opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
-.reveal.visible { opacity:1; transform:none; }
-```
+**Pill (rest / active)** and **CTA button** — reuse `.tr-pill`, `.sp-cta-btn`, `.tr-btn` rather than re-declaring. Gold glow lives on the CTA, nowhere else.
+
+---
+
+## Reserved effects (use rarely, and only as documented)
+- **Gold glow / gradient-fill background:** CTAs and focus states only.
+- **Gradient-clipped text:** hero display headings and large ticker symbols only.
+- **Accent spine / colored badge:** only when a state genuinely needs a non-color signal that color cannot carry, and it matches a sibling that already does this. Default to letting value-color do the work.
+- **Motion (pulse, shimmer, reveal):** subtle, slow, and always gated behind `prefers-reduced-motion`.
 
 ## Hard rules (never break)
-
-1. Design tokens / the `201,176,55` rgba family — never random new hex.
-2. No new CSS framework or JS library (CLAUDE.md rule 5).
+1. Design tokens / the `rgba(201,176,55,a)` family — never random new hex.
+2. No new CSS framework or JS library.
 3. `overflow-x: clip`, never `overflow: hidden`.
-4. No em dashes, anywhere, including comments.
+4. No em dashes anywhere, including comments — use a comma, period, or semicolon.
 5. Never hardcode nav or footer — they are JS components.
 6. Never weaken an auth guard or replace a `%%PLACEHOLDER%%` secret while restyling.
-7. On proof surfaces: measured leads, modeled is fenced and labeled, visitor can never fabricate the result.
-8. One signature detail per component. Restraint is the brand.
+7. Proof surfaces: measured leads, modeled is fenced and labeled, the visitor can never fabricate the result.
+8. Reserved effects stay reserved. Restraint is the brand.
 
-## Anti-patterns (reject on sight)
-
-- Flat fills, pure-grey borders, default shadows.
-- Gold on every element; multiple competing glows.
-- Labels and values at the same weight/size (no hierarchy).
-- A squeezed multi-column table on a phone.
-- A generic component that could belong to any SaaS dashboard.
-- Decorative motion with no off-switch for reduced-motion users.
+## Anti-patterns (the AI-premium tells — reject on sight)
+- Gold glow or layered radial gradient on a normal card.
+- Gradient text or text-shadow on numbers/data.
+- A colored spine + badge to say what a color already says.
+- A component that looks new next to its neighbors instead of matching them.
+- Decorative motion with no reduced-motion off-switch.
+- New CSS where an existing class or documented value would do.
 
 ## Definition of done
-
-The component uses a layered surface, a clear hero/supporting hierarchy, design tokens only, exactly one signature detail, reads cleanly at 375px, breaks no hard rule, and would be recognizably Blue Chip Signals with the logo cropped out.
+The component reuses the nearest neighbor's surface and values, has a clear focal element achieved through hierarchy and spacing (not effects), uses tokens only, keeps every reserved effect reserved, reads cleanly at 375px, breaks no hard rule, and would be mistaken for part of the existing page with the logo cropped out.
