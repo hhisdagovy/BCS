@@ -19,7 +19,7 @@
             --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
-        body { overflow-x: hidden; }
+        body { overflow-x: clip; }
 
         body::before {
             content: '';
@@ -43,134 +43,21 @@
         }
 
         /* ================================================================
-           SIGNAL HISTORY HERO
+           SLIM PAGE HEADER
         ================================================================ */
-        .sh-hero {
-            padding: 8rem 2rem 3.5rem;
-            max-width: none;
-            margin: 0;
-            position: relative;
-            text-align: center;
+        .sh-page-header {
+            padding: 5.5rem 2rem 1.5rem;
         }
-
-        .sh-hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 50%; transform: translateX(-50%);
-            width: 800px; height: 520px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.09) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .sh-hero-inner {
-            position: relative;
-            z-index: 1;
-            opacity: 0;
-            transform: translateY(18px);
-            animation: shFadeUp 0.65s ease 0.1s forwards;
-        }
-
-        @keyframes shFadeUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .sh-hero-label {
-            display: inline-block;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            border: 1px solid rgba(201, 176, 55, 0.3);
-            border-radius: 20px;
-            padding: 0.3rem 0.95rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .sh-hero h1 {
-            font-size: clamp(2.2rem, 5vw, 3.8rem);
+        .sh-page-title {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
             font-weight: 900;
-            line-height: 1.08;
-            letter-spacing: -0.03em;
+            letter-spacing: -0.02em;
             color: var(--light-text);
-            margin: 0 0 1rem;
+            margin: 0 0 0.3rem;
         }
-
-        .sh-hero h1 em {
-            font-style: italic;
-            display: inline-block;
-            padding-bottom: 0.12em;
-            padding-right: 0.12em;
-            margin-right: -0.12em;
-            background: linear-gradient(135deg, var(--primary-gold) 20%, var(--secondary-gold) 80%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .sh-hero-desc {
-            font-size: 1rem;
+        .sh-page-sub {
+            font-size: 0.85rem;
             color: var(--gray-text);
-            max-width: 520px;
-            margin: 0 auto 2rem;
-            line-height: 1.6;
-        }
-
-        .sh-signals-feature {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.25rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .sh-signals-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.35);
-        }
-
-        .sh-signals-number {
-            font-size: clamp(2.4rem, 5vw, 3.6rem);
-            font-weight: 900;
-            letter-spacing: -0.04em;
-            line-height: 1;
-            color: var(--primary-gold);
-        }
-
-        .sh-signals-sub {
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.25);
-            letter-spacing: 0.04em;
-        }
-
-        .sh-plan-badge {
-            display: block;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            padding: 0.3rem 0.75rem;
-            border-radius: 50px;
-            background: rgba(201,176,55,0.1);
-            border: 1px solid rgba(201,176,55,0.3);
-            color: var(--primary-gold);
-            white-space: nowrap;
-            width: fit-content;
-            margin: 1rem auto 0;
-        }
-
-        .sh-plan-badge.single {
-            background: rgba(91,158,255,0.1);
-            border-color: rgba(91,158,255,0.3);
-            color: #5b9eff;
-        }
-
-        .sh-divider {
-            border: none;
-            border-top: 1px solid rgba(201, 176, 55, 0.12);
             margin: 0;
         }
 
@@ -1324,9 +1211,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
             flex-wrap: wrap;
             gap: 0.65rem;
+            position: relative;
         }
 
         .hist-stats-title {
@@ -1338,6 +1226,86 @@
             display: flex;
             align-items: center;
             gap: 0.4rem;
+        }
+
+        /* Headline KPIs */
+        .hsh-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: rgba(201,176,55,0.08);
+            border: 1px solid rgba(201,176,55,0.08);
+            border-radius: 12px;
+            overflow-x: clip;
+            margin-bottom: 1.25rem;
+        }
+
+        .hsh-kpi {
+            padding: 1.1rem 1.25rem;
+            background: rgba(10,14,22,0.5);
+            text-align: center;
+        }
+
+        .hsh-kpi:first-child { border-radius: 12px 0 0 12px; }
+        .hsh-kpi:last-child  { border-radius: 0 12px 12px 0; }
+
+        .hsh-kpi-val {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--light-text);
+            line-height: 1;
+            margin-bottom: 0.3rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hsh-kpi-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* Methodology tooltip */
+        .hsp-method-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.85rem;
+            padding: 0;
+            margin-left: 0.4rem;
+            line-height: 1;
+            transition: color 0.15s;
+        }
+        .hsp-method-btn:hover { color: var(--primary-gold); }
+
+        .hsp-method-tooltip {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            z-index: 20;
+            width: min(420px, 90vw);
+            background: #0d1117;
+            border: 1px solid rgba(201,176,55,0.3);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            font-size: 0.72rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.55);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .hsp-method-tooltip strong { color: rgba(255,255,255,0.8); }
+        .hsp-method-tooltip.visible { display: block; }
+
+        @media (max-width: 640px) {
+            .hsh-kpis { grid-template-columns: repeat(2, 1fr); }
+            .hsh-kpi:first-child { border-radius: 12px 0 0 0; }
+            .hsh-kpi:nth-child(2) { border-radius: 0 12px 0 0; }
+            .hsh-kpi:nth-child(3) { border-radius: 0 0 0 12px; }
+            .hsh-kpi:last-child  { border-radius: 0 0 12px 0; }
         }
 
         /* Period filter bar — mirrors equity-period-btn from trading-journal */
@@ -1364,21 +1332,6 @@
         .hsp-period-btn.active {
             background: rgba(201,176,55,0.15);
             color: var(--primary-gold);
-        }
-
-        .hist-stats-summary {
-            width: 100%;
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.3);
-            letter-spacing: 0.02em;
-            border-top: 1px solid rgba(255,255,255,0.05);
-            padding-top: 0.65rem;
-            margin-top: 0.1rem;
-        }
-
-        .hist-stats-summary strong {
-            color: rgba(255,255,255,0.6);
-            font-weight: 700;
         }
 
         /* Compact ticker cards — single scrollable row */
@@ -1511,12 +1464,24 @@
         }
         .hsp-popup-panel.open {
             display: block;
-            animation: hspPopupIn 0.2s ease-out;
+            animation: hspPopupIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hsp-popup-panel.bcs-closing {
+            animation: hspPopupOut 0.18s ease-in both !important;
         }
         @keyframes hspPopupIn {
-            from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); }
-            to   { opacity: 1; transform: translate(-50%, -50%); }
+            from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.95); }
+            to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
+        @keyframes hspPopupOut {
+            from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            to   { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(0.96); }
+        }
+        @keyframes histTableIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: none; }
+        }
+        .hist-table-in { animation: histTableIn 0.22s ease-out both; }
 
         .hsp-popup-header {
             display: flex;
@@ -1643,66 +1608,51 @@
             .hist-stats-header { flex-direction: column; align-items: flex-start; }
         }
 
-        /* ================================================================
-           METHODOLOGY — how stock moves translate to contract P&L
-        ================================================================ */
-        .hist-method-card {
-            padding: 0;
-            margin: 0 0 1.25rem;
-            max-width: 720px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .hist-method-desc {
-            font-size: 0.76rem;
-            line-height: 1.55;
-            color: rgba(255,255,255,0.42);
-            margin: 0 0 0.8rem;
-            text-align: center;
-        }
-        .hist-method-desc strong { color: rgba(255,255,255,0.7); font-weight: 600; }
-        .hist-method-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.5rem;
-            margin-bottom: 0.8rem;
-        }
-        .hist-method-pill {
-            text-align: center;
-            padding: 0.6rem 0.4rem;
+        /* CSV export button */
+        .hist-export-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            font-family: inherit;
+            padding: 0.32rem 0.75rem;
             border-radius: 8px;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(255,255,255,0.05);
+            border: 1px solid rgba(201,176,55,0.25);
+            background: rgba(201,176,55,0.07);
+            color: rgba(255,255,255,0.45);
+            cursor: pointer;
+            transition: all 0.18s;
         }
-        .hist-method-pill.win  { border-color: rgba(122,223,133,0.14); }
-        .hist-method-pill.loss { border-color: rgba(255,138,138,0.14); }
-        .hist-method-pill-label {
-            font-size: 0.5rem;
-            font-weight: 700;
-            letter-spacing: 0.13em;
+        .hist-export-btn:hover {
+            border-color: rgba(201,176,55,0.5);
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.13);
+        }
+
+        /* Row accent border */
+        table.hist-table tbody tr.hist-data-row td:first-child {
+            box-shadow: inset 3px 0 0 var(--row-accent, transparent);
+        }
+
+        .hist-ticker-cell {
+            white-space: nowrap;
+        }
+
+        .hist-signal-type {
+            font-size: 0.58rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 0.3rem;
+            margin-top: 0.18rem;
         }
-        .hist-method-pill-val {
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: -0.005em;
-            line-height: 1;
-        }
-        .hist-method-pill.win  .hist-method-pill-val { color: rgba(122,223,133,0.85); }
-        .hist-method-pill.loss .hist-method-pill-val { color: rgba(255,138,138,0.85); }
-        .hist-method-note {
-            font-size: 0.7rem;
-            line-height: 1.5;
-            color: rgba(255,255,255,0.38);
-            text-align: center;
-            font-style: italic;
-        }
-        @media (max-width: 720px) {
-            .hist-method-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; }
-            .hist-method-desc { font-size: 0.72rem; }
-            .hist-method-note { font-size: 0.66rem; }
+
+        .hist-num-cell {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.6);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -1711,24 +1661,61 @@
     <div id="nav-placeholder" data-nav-type="internal"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Signal History Hero -->
-    <section class="sh-hero">
-        <div class="sh-hero-inner">
-            <span class="sh-hero-label">Signal Archive</span>
-            <h1>Signal <em>History</em></h1>
-            <p class="sh-hero-desc">Complete archive of every signal sent across all your channels.</p>
-            <div class="sh-signals-feature">
-                <span class="sh-signals-label">Signals Tracked Since Launch</span>
-                <div class="sh-signals-number" id="sh-total-count">—</div>
-                <span class="sh-signals-sub">Nov 2025 → present &middot; across all 6 tickers</span>
-            </div>
-            <span id="hist-plan-badge" class="sh-plan-badge">Loading…</span>
-        </div>
-    </section>
-    <hr class="sh-divider">
+    <!-- Slim Page Header -->
+    <div class="sh-page-header">
+        <h1 class="sh-page-title">Signal History</h1>
+        <p class="sh-page-sub">Complete archive of every signal sent to your channels.</p>
+    </div>
 
     <!-- Main Content -->
     <div class="main-content">
+
+        <!-- Signal Performance Stats -->
+        <div class="hist-stats-card" id="hist-stats-card">
+            <div class="hist-stats-header">
+                <div class="hist-stats-title">
+                    <i class="fas fa-chart-bar"></i> Signal Performance
+                    <button class="hsp-method-btn" id="hsp-method-btn" aria-label="How stats are calculated" title="">
+                        <i class="fas fa-circle-question"></i>
+                    </button>
+                    <div class="hsp-method-tooltip" id="hsp-method-tooltip">
+                        <strong>Stats track the underlying stock, not premium.</strong>
+                        TP1 = +30–40% contract · TP2 = +60–70% · TP3 = +80%+ · Stop = −25 to −30%.
+                        After TP1, stop ratchets to the TP1 stock price.
+                    </div>
+                </div>
+                <div class="hsp-period-bar" id="hsp-period-bar">
+                    <button class="hsp-period-btn" data-period="1D">1D</button>
+                    <button class="hsp-period-btn" data-period="1W">1W</button>
+                    <button class="hsp-period-btn" data-period="1M">1M</button>
+                    <button class="hsp-period-btn" data-period="YTD">YTD</button>
+                    <button class="hsp-period-btn" data-period="1Y">1Y</button>
+                    <button class="hsp-period-btn active" data-period="ALL">ALL</button>
+                </div>
+            </div>
+            <!-- Headline KPIs -->
+            <div class="hsh-kpis" id="hsh-kpis" data-bcs-animate="stagger">
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-total-signals">—</div>
+                    <div class="hsh-kpi-label">Signals</div>
+                </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-tp1-rate">—</div>
+                    <div class="hsh-kpi-label">TP1 Hit Rate</div>
+                </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-win-rate">—</div>
+                    <div class="hsh-kpi-label">Win Rate</div>
+                </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-avg-move">—</div>
+                    <div class="hsh-kpi-label">Avg Move to TP1</div>
+                </div>
+            </div>
+            <div class="hist-stats-body" id="hist-stats-body">
+                <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
+            </div>
+        </div>
 
         <!-- Signal Activity Polar Year Clock -->
         <div class="pa-panel">
@@ -1766,57 +1753,10 @@
                 </span>
                 <span class="pa-legend-rule"></span>
                 <span class="pa-legend-label">Outer ring · Monday</span>
+                <span class="pa-legend-rule"></span>
+                <span class="pa-legend-label" style="color:rgba(179,161,125,0.5);">Click a week to filter</span>
             </div>
 
-        </div>
-
-        <!-- Signal Performance Stats -->
-        <div class="hist-stats-card" id="hist-stats-card">
-            <div class="hist-stats-header">
-                <div class="hist-stats-title">
-                    <i class="fas fa-chart-bar"></i> Signal Performance
-                </div>
-                <div class="hsp-period-bar" id="hsp-period-bar">
-                    <button class="hsp-period-btn" data-period="1D">1D</button>
-                    <button class="hsp-period-btn" data-period="1W">1W</button>
-                    <button class="hsp-period-btn" data-period="1M">1M</button>
-                    <button class="hsp-period-btn" data-period="YTD">YTD</button>
-                    <button class="hsp-period-btn" data-period="1Y">1Y</button>
-                    <button class="hsp-period-btn active" data-period="ALL">ALL</button>
-                </div>
-                <div class="hist-stats-summary" id="hist-stats-summary"></div>
-            </div>
-            <div class="hist-stats-body" id="hist-stats-body">
-                <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
-            </div>
-        </div>
-
-        <!-- Methodology — how stock moves translate to contract P&L -->
-        <div class="hist-method-card">
-            <p class="hist-method-desc">
-                Stats above track the <strong>underlying stock</strong>, not contract premium. Rough conversion:
-            </p>
-            <div class="hist-method-grid">
-                <div class="hist-method-pill win">
-                    <div class="hist-method-pill-label">TP1</div>
-                    <div class="hist-method-pill-val">+30–40%</div>
-                </div>
-                <div class="hist-method-pill win">
-                    <div class="hist-method-pill-label">TP2</div>
-                    <div class="hist-method-pill-val">+60–70%</div>
-                </div>
-                <div class="hist-method-pill win">
-                    <div class="hist-method-pill-label">TP3</div>
-                    <div class="hist-method-pill-val">+80%+</div>
-                </div>
-                <div class="hist-method-pill loss">
-                    <div class="hist-method-pill-label">Initial Stop</div>
-                    <div class="hist-method-pill-val">−25 to −30%</div>
-                </div>
-            </div>
-            <div class="hist-method-note">
-                After TP1, the stop ratchets to the TP1 stock price — a reversal then closes at locked-in profit.
-            </div>
         </div>
 
         <!-- Filters -->
@@ -1895,6 +1835,9 @@
                     <span class="hist-table-title">All Signals</span>
                     <span class="hist-count-badge" id="hist-row-count">—</span>
                 </div>
+                <button class="hist-export-btn" id="hist-export-btn" title="Export visible signals to CSV">
+                    <i class="fas fa-download"></i> CSV
+                </button>
             </div>
 
             <div class="hist-table-scroll">
@@ -1902,14 +1845,16 @@
                     <thead>
                         <tr>
                             <th data-col="timestamp">Date <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="stock">Signal <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="stock">Ticker <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="contractType">Direction <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="status">Status <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="status">Outcome <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="price">Entry <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="premium">Premium <i class="fas fa-sort sort-icon"></i></th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody id="hist-tbody">
-                        <tr><td colspan="5" class="hist-state">
+                        <tr><td colspan="7" class="hist-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading signals…
                         </td></tr>
                     </tbody>
@@ -1951,7 +1896,7 @@
             AMZN: { bg: 'rgba(255,153,0,0.14)',    color: '#ff9900' },
         };
 
-        const PAGE_SIZE   = 50;
+        const PAGE_SIZE   = 200;
         let _lastTsIso    = null;
         let _hasMore      = false;
         let _userPlan     = 'bundle';
@@ -2080,6 +2025,20 @@
             return TERMINAL_EXIT_REASONS.has(getExitReason(r));        // closed with known reason
         }
 
+        function countUp(el, target, prefix, suffix, duration) {
+            if (!el || target == null || isNaN(target)) return;
+            duration = duration || 700;
+            const startTime = performance.now();
+            const easeOut = t => 1 - Math.pow(1 - t, 3);
+            function frame(now) {
+                const t = Math.min((now - startTime) / duration, 1);
+                const val = Math.round(easeOut(t) * target);
+                el.textContent = (prefix || '') + val.toLocaleString() + (suffix || '');
+                if (t < 1) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+
         function renderStatsLoading() {
             const el = document.getElementById('hist-stats-body');
             if (el) el.innerHTML = '<div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>';
@@ -2129,23 +2088,26 @@
         }
 
         function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallWinRate }) {
-            const body    = document.getElementById('hist-stats-body');
-            const summary = document.getElementById('hist-stats-summary');
+            const body = document.getElementById('hist-stats-body');
             if (!body) return;
 
-            if (summary) {
-                if (totalResolved > 0) {
-                    summary.innerHTML =
-                        `<strong>${totalSignals.toLocaleString()}</strong> signals &nbsp;&middot;&nbsp; `
-                        + `<strong>${totalResolved.toLocaleString()}</strong> resolved &nbsp;&middot;&nbsp; `
-                        + `<strong>${overallTp1Rate}%</strong> TP1 rate &nbsp;&middot;&nbsp; `
-                        + `<strong>${overallWinRate}%</strong> win rate`;
-                } else {
-                    summary.innerHTML = totalSignals > 0
-                        ? `<strong>${totalSignals.toLocaleString()}</strong> signals &nbsp;&middot;&nbsp; No resolved signals in this period`
-                        : 'No signals in this period';
-                }
-            }
+            // Populate headline KPIs
+            const allAvgMoves = cards
+                .map(c => c.combinedStats.avgMoveToTp1)
+                .filter(v => v != null);
+            const overallAvgMove = allAvgMoves.length > 0
+                ? Math.round((allAvgMoves.reduce((a, b) => a + b, 0) / allAvgMoves.length) * 10) / 10
+                : null;
+
+            const kpiTotal = document.getElementById('hsh-total-signals');
+            const kpiTp1   = document.getElementById('hsh-tp1-rate');
+            const kpiWin   = document.getElementById('hsh-win-rate');
+            const kpiMove  = document.getElementById('hsh-avg-move');
+
+            if (kpiTotal) countUp(kpiTotal, totalSignals, '', '', 800);
+            if (kpiTp1)   countUp(kpiTp1, overallTp1Rate || 0, '', '%', 700);
+            if (kpiWin)   countUp(kpiWin, overallWinRate || 0, '', '%', 700);
+            if (kpiMove)  kpiMove.textContent = overallAvgMove != null ? '+' + overallAvgMove + '%' : '—';
 
             if (cards.length === 0 || totalSignals === 0) {
                 body.innerHTML = '<div class="hsp-loading"><i class="fas fa-satellite-dish"></i> No data for this filter.</div>';
@@ -2181,6 +2143,9 @@
             }).join('');
 
             body.innerHTML = `<div class="hsp-cards-row">${cardsHtml}</div>`;
+
+            /* Stagger ticker cards into view */
+            if (window.bcsAnimate) window.bcsAnimate.stagger(body.querySelector('.hsp-cards-row'), { step: 45, dur: 340, dy: 12 });
 
             /* Wire click → popup */
             body.querySelectorAll('.hsp-ticker-card').forEach(el => {
@@ -2257,9 +2222,25 @@
         function closeStatsPopup() {
             const backdrop = document.getElementById('hsp-popup-backdrop');
             const panel    = document.getElementById('hsp-popup-panel');
-            if (backdrop) backdrop.classList.remove('open');
-            if (panel)    panel.classList.remove('open');
-            document.body.style.overflow = '';
+            if (!panel || !panel.classList.contains('open')) return;
+
+            panel.classList.add('bcs-closing');
+            if (backdrop) {
+                backdrop.style.transition = 'opacity 0.18s ease';
+                backdrop.style.opacity    = '0';
+            }
+            setTimeout(function () {
+                if (backdrop) {
+                    backdrop.classList.remove('open');
+                    backdrop.style.opacity    = '';
+                    backdrop.style.transition = '';
+                }
+                if (panel) {
+                    panel.classList.remove('open');
+                    panel.classList.remove('bcs-closing');
+                }
+                document.body.style.overflow = '';
+            }, 190);
         }
 
         function computeAndRenderStats() {
@@ -2347,6 +2328,17 @@
                 });
             });
 
+            /* Methodology tooltip */
+            const methodBtn = document.getElementById('hsp-method-btn');
+            const methodTip = document.getElementById('hsp-method-tooltip');
+            if (methodBtn && methodTip) {
+                methodBtn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    methodTip.classList.toggle('visible');
+                });
+                document.addEventListener('click', () => methodTip.classList.remove('visible'));
+            }
+
             /* Popup close wiring */
             const backdrop = document.getElementById('hsp-popup-backdrop');
             const closeBtn = document.getElementById('hsp-popup-close');
@@ -2388,7 +2380,7 @@
             if (reset) {
                 _lastTsIso = null;
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+                    '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
             }
 
             const btn = document.getElementById('hist-load-btn');
@@ -2445,7 +2437,7 @@
             } catch (err) {
                 console.error('[BCS History]', err);
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
+                    '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
             }
         }
 
@@ -2455,7 +2447,7 @@
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 return;
             }
@@ -2477,23 +2469,6 @@
                     } catch (_) {}
                 }
 
-                let expStr = '—';
-                if (s.expiration) {
-                    try {
-                        const d = new Date(s.expiration + 'T12:00:00');
-                        expStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
-                    } catch (_) { expStr = s.expiration; }
-                }
-
-                /* Compact stats chips shown beneath the ticker badge */
-                const statChips = [
-                    s.price  != null ? 'Entry $' + parseFloat(s.price).toFixed(2)   : null,
-                    s.strike != null ? 'Strike $' + parseFloat(s.strike).toFixed(2) : null,
-                    s.expiration     ? 'Exp ' + expStr                               : null,
-                    s.vwap   != null ? 'VWAP $' + parseFloat(s.vwap).toFixed(2)    : null,
-                    s.mfi    != null ? 'MFI ' + parseFloat(s.mfi).toFixed(1)        : null,
-                ].filter(Boolean).join(' · ');
-
                 /* Status badge HTML */
                 const statusHtml = (function() {
                     const st = s.status || 'Open';
@@ -2511,6 +2486,9 @@
                     return '<span class="hist-status-badge open">' + st + '</span>';
                 })();
 
+                const priceStr   = s.price   != null ? '$' + parseFloat(s.price).toFixed(2)   : '—';
+                const premiumStr = s.premium != null ? '$' + parseFloat(s.premium).toFixed(2) : '—';
+
                 const signalData = JSON.stringify({
                     stock:        s.stock,
                     contractType: s.contractType,
@@ -2521,32 +2499,35 @@
                     timestamp:    s.timestamp ? (s.timestamp.seconds ? { seconds: s.timestamp.seconds } : s.timestamp) : null
                 }).replace(/'/g, '&#39;');
 
-                /* Full signal payload (used by inline expansion). */
+                /* Full signal payload (used by inline expansion and CSV export). */
                 const fullSignalData = JSON.stringify(s).replace(/'/g, '&#39;');
 
-                return `<tr class="hist-data-row" data-full-signal='${fullSignalData}'>
+                return `<tr class="hist-data-row" data-full-signal='${fullSignalData}' style="--row-accent: ${style.color};">
                     <td class="hist-date-cell">
                         <span class="hist-date">${dateStr}</span>
                         ${timeStr ? '<span class="hist-time">' + timeStr + '</span>' : ''}
                     </td>
-                    <td class="hist-signal-cell">
-                        <div class="hist-signal-top">
-                            <span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span>
-                            ${s.signalTitle ? '<span class="hist-signal-type">' + s.signalTitle + '</span>' : ''}
-                        </div>
-                        ${statChips ? '<div class="hist-stat-chips">' + statChips + '</div>' : ''}
+                    <td class="hist-ticker-cell">
+                        <span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span>
+                        ${s.signalTitle ? '<div class="hist-signal-type">' + s.signalTitle + '</div>' : ''}
                     </td>
                     <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
                     <td>${statusHtml}</td>
+                    <td class="hist-num-cell">${priceStr}</td>
+                    <td class="hist-num-cell">${premiumStr}</td>
                     <td class="hist-action-cell">
-                        <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log Trade</button>
-                        ${_isAdmin ? `<button class="hist-edit-btn" onclick="event.stopPropagation();openEditSignal(this)" title="Edit signal"><i class="fas fa-pen"></i></button>` : ''}
+                        <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log</button>
+                        ${_isAdmin ? `<button class="hist-edit-btn" onclick="event.stopPropagation();openEditSignal(this)" title="Edit"><i class="fas fa-pen"></i></button>` : ''}
                     </td>
                 </tr>`;
             }).join('');
 
             if (replace) {
                 tbody.innerHTML = fragment;
+                /* Fade-in new content */
+                tbody.classList.remove('hist-table-in');
+                void tbody.offsetWidth;
+                tbody.classList.add('hist-table-in');
             } else {
                 tbody.insertAdjacentHTML('beforeend', fragment);
             }
@@ -2733,7 +2714,7 @@
                 const expRow = document.createElement('tr');
                 expRow.className = 'hist-expansion-row';
                 const expCell = document.createElement('td');
-                expCell.colSpan = 5;
+                expCell.colSpan = 7;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell)
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
@@ -2858,6 +2839,38 @@
             /* Load more */
             document.getElementById('hist-load-btn').addEventListener('click', () => fetchPage(false));
 
+            /* CSV Export */
+            document.getElementById('hist-export-btn')?.addEventListener('click', () => {
+                const rows = Array.from(document.querySelectorAll('#hist-tbody tr.hist-data-row'));
+                if (!rows.length) return;
+                const cols = ['Date', 'Ticker', 'Direction', 'Outcome', 'Entry', 'Premium', 'Signal Type'];
+                const lines = [cols.join(',')];
+                rows.forEach(tr => {
+                    let sig = {};
+                    try { sig = JSON.parse(tr.dataset.fullSignal || '{}'); } catch(_) {}
+                    const d = sig.timestamp ? new Date(sig.timestamp) : null;
+                    const date = d && !isNaN(d) ? d.toLocaleDateString('en-US') : '';
+                    const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+                    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+                    lines.push([
+                        esc(date + (time ? ' ' + time : '')),
+                        esc(sig.stock || ''),
+                        esc(sig.contractType || ''),
+                        esc(sig.status || 'Open'),
+                        esc(sig.price != null ? sig.price : ''),
+                        esc(sig.premium != null ? sig.premium : ''),
+                        esc(sig.signalTitle || ''),
+                    ].join(','));
+                });
+                const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+                const url  = URL.createObjectURL(blob);
+                const a    = document.createElement('a');
+                a.href     = url;
+                a.download = 'bcs-signals-' + new Date().toISOString().slice(0,10) + '.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
             /* Column sort */
             document.querySelectorAll('.hist-table thead th[data-col]').forEach(th => {
                 th.addEventListener('click', () => {
@@ -2942,6 +2955,16 @@
             const dow = dateObj.getDay();   // 0=Sun
             const day = dow === 0 ? -1 : 5 - dow;  // Mon=4(outer)…Fri=0(inner); Sat=-1
             return { week, day };
+        }
+
+        function paWeekToDateRange(w, year) {
+            const jan1 = new Date(year, 0, 1);
+            const jan1Dow = jan1.getDay() || 7; // 1=Mon ... 7=Sun
+            const offset = jan1Dow - 1; // days since start of ISO week
+            const startMs = jan1.getTime() + (w * 7 - offset) * 86400000;
+            const start = new Date(startMs);
+            const end   = new Date(startMs + 6 * 86400000);
+            return { start, end };
         }
 
         function paBuildGrid(signals) {
@@ -3155,6 +3178,28 @@
                     todayGEl.style.opacity = '1';
                 }, 750);
             }
+
+            /* ── Wire clock segments to date filter ── */
+            const allCellPaths = Array.from(svg.querySelectorAll('.pa-cell'));
+            allCellPaths.forEach((cell, idx) => {
+                const w = Math.floor(idx / 5);
+                cell.style.cursor = 'pointer';
+                cell.addEventListener('click', () => {
+                    const { start, end } = paWeekToDateRange(w, _hmYear);
+                    const fmt = d => d.toISOString().slice(0, 10);
+                    const fromInput = document.getElementById('hist-date-from');
+                    const toInput   = document.getElementById('hist-date-to');
+                    if (fromInput) fromInput.value = fmt(start);
+                    if (toInput)   toInput.value   = fmt(end);
+                    _filterFrom = new Date(fmt(start) + 'T00:00:00');
+                    _filterTo   = new Date(fmt(end)   + 'T23:59:59');
+                    updateActiveCount();
+                    fetchPage(true);
+                    // Scroll to table
+                    const tableCard = document.querySelector('.hist-table-card');
+                    if (tableCard) tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
         }
 
         async function fetchSignalHeatmap() {
@@ -3189,10 +3234,8 @@
                 const { count } = await _supabase
                     .from('bcs_signals')
                     .select('*', { count: 'exact', head: true });
-                const el = document.getElementById('sh-total-count');
                 if (count != null) {
                     _totalSignalCount = count;
-                    if (el) el.textContent = count.toLocaleString();
                     if (_activityRows) renderSignalHeatmap(_activityRows);
                 }
             } catch (_) {}
@@ -3206,8 +3249,6 @@
                 window.location.href = 'login.html';
                 return;
             }
-
-            fetchTotalSignalCount();
 
             try {
                 let staff = false;
@@ -3326,16 +3367,12 @@
 
                 var activityBody = document.getElementById('hist-hm-body');
                 var statsBody = document.getElementById('hist-stats-body');
-                var statsSummary = document.getElementById('hist-stats-summary');
                 var tableBody = document.getElementById('hist-tbody');
-                var totalCount = document.getElementById('sh-total-count');
                 var planBadge = document.getElementById('hist-plan-badge');
 
                 if (activityBody) activityBody.innerHTML = warning;
                 if (statsBody) statsBody.innerHTML = warning;
-                if (statsSummary) statsSummary.textContent = 'Waiting for localhost server context.';
-                if (tableBody) tableBody.innerHTML = '<tr><td colspan="5" class="hist-state"><i class="fas fa-circle-exclamation"></i>Open via localhost to load signal history.</td></tr>';
-                if (totalCount && totalCount.textContent.trim() === '—') totalCount.textContent = '—';
+                if (tableBody) tableBody.innerHTML = '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-exclamation"></i>Open via localhost to load signal history.</td></tr>';
                 if (planBadge && /Loading/i.test(planBadge.textContent || '')) planBadge.textContent = 'Local file mode';
             });
         })();
