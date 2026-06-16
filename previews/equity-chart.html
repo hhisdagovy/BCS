@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equity replay — chart v3</title>
+<style>
+    :root{--primary-gold:#b3a17d;--secondary-gold:#E2CFB5;--dark-bg:#080B0F;--darker-bg:#050810;--light-text:#fff;--gray-text:#A0A0A0;--field-bg:rgba(26,31,46,0.7)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--darker-bg);color:#fff;line-height:1.6;padding:2rem 1rem 6rem;-webkit-font-smoothing:antialiased;position:relative}
+    body::before{content:'';position:fixed;inset:0;z-index:-1;background-image:radial-gradient(circle,rgba(201,176,55,0.06) 1px,transparent 1px);background-size:34px 34px;opacity:0.5}
+    .wrap{max-width:840px;margin:0 auto}
+    h1{font-size:1.5rem;font-weight:900;letter-spacing:-0.02em;margin-bottom:0.4rem}
+    h1 em{font-style:italic;color:var(--primary-gold)}
+    .lede{color:var(--gray-text);font-size:0.88rem;margin-bottom:0.3rem;max-width:700px}
+    .hint{color:rgba(255,255,255,0.4);font-size:0.74rem;margin-bottom:1.6rem}
+
+    .sim-slider-wrap{background:rgba(10,14,22,0.6);border:1px solid rgba(201,176,55,0.18);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.03);padding:1.05rem 1.4rem;display:flex;align-items:center;gap:1.6rem;max-width:560px;margin:0 auto 1.6rem}
+    .sim-slider-lead{display:flex;flex-direction:column;gap:0.14rem;flex-shrink:0}
+    .sim-slider-lead .l1{font-size:0.5rem;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:rgba(201,176,55,0.62)}
+    .sim-slider-lead .l2{font-size:0.78rem;color:rgba(255,255,255,0.58);font-weight:600}
+    .slider{position:relative;flex:1;min-width:160px;padding-top:1.8rem}
+    .slider .track{position:relative;height:4px;border-radius:999px;background:rgba(255,255,255,0.09)}
+    .slider .fill{position:absolute;top:0;left:0;width:0;height:100%;border-radius:999px;background:var(--primary-gold);transition:width 0.36s cubic-bezier(0.12,1,0.28,1)}
+    .slider .handle{position:absolute;top:50%;left:0;width:15px;height:15px;border-radius:50%;background:var(--primary-gold);border:2px solid #0c0f16;box-shadow:0 1px 3px rgba(0,0,0,0.55);transform:translate(-50%,-50%);transition:left 0.36s cubic-bezier(0.12,1,0.28,1)}
+    .slider .val{position:absolute;top:0;left:0;transform:translateX(-50%);font-size:0.8rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap;transition:left 0.36s cubic-bezier(0.12,1,0.28,1)}
+    .slider .ends{display:flex;justify-content:space-between;margin-top:0.7rem;font-size:0.54rem;color:rgba(255,255,255,0.26);font-variant-numeric:tabular-nums}
+    .slider input{position:absolute;top:1.5rem;left:-8px;width:calc(100% + 16px);margin:0;height:18px;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent}
+    .slider input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;opacity:0;cursor:grab}
+
+    /* chart panel */
+    .chart-panel{background:rgba(10,14,22,0.62);border:1px solid rgba(201,176,55,0.2);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.04);padding:1.4rem 1.5rem 1.1rem}
+    .chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:0.5rem}
+    .chart-eyebrow{font-size:0.54rem;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.42)}
+    .chart-eyebrow .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary-gold);margin-right:0.45rem;vertical-align:middle}
+    .chart-title{font-size:0.95rem;font-weight:800;color:rgba(255,255,255,0.92);margin-top:0.25rem}
+    .chart-title span{color:var(--secondary-gold)}
+    .chart-end{text-align:right;flex-shrink:0}
+    .chart-end .v{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;color:var(--secondary-gold);line-height:1}
+    .chart-end .l{font-size:0.52rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-top:0.22rem}
+    .chart-end .l.live{color:rgba(201,176,55,0.85)}
+
+    /* GUARANTEED height: aspect-ratio box, svg fills it absolutely */
+    .chart-svg-wrap{position:relative;width:100%;aspect-ratio:640/300;min-height:230px;margin-top:0.3rem}
+    .chart-svg-wrap svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+
+    .grid-line{stroke:rgba(255,255,255,0.045);stroke-width:1}
+    .y-label{fill:rgba(255,255,255,0.28);font-size:9px;font-family:inherit;font-variant-numeric:tabular-nums}
+    .baseline{stroke:rgba(255,255,255,0.26);stroke-width:1;stroke-dasharray:3 4}
+    .base-tag{fill:rgba(255,255,255,0.4);font-size:9px;font-weight:700;font-family:inherit}
+    .eq-line{fill:none;stroke:url(#lineGrad);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+    .uw-band{fill:url(#uwGrad);stroke:none;opacity:0;transition:opacity 0.6s ease}
+    .eq-dot{fill:var(--secondary-gold);stroke:#0c0f16;stroke-width:2;opacity:0;transition:opacity 0.3s ease}
+    .pulse{fill:none;stroke:var(--primary-gold);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+    .pulsing{animation:endPulse 2s ease-out infinite}
+    @keyframes endPulse{0%{opacity:0.5;transform:scale(1)}100%{opacity:0;transform:scale(2.8)}}
+    .head-glow{fill:rgba(226,207,181,0.35)}
+    .head-core{fill:#fff}
+    .head{opacity:0}
+    .tr-dot{fill:#ff7a7a;stroke:#0c0f16;stroke-width:1.5}
+    .tr-pill{fill:rgba(8,11,15,0.85);stroke:rgba(255,122,122,0.5);stroke-width:1}
+    .tr-text{fill:#ff9a9a;font-family:inherit;font-size:10px;font-weight:800}
+    .tr-group{opacity:0;transition:opacity 0.5s ease 0.1s}
+    .cross{stroke:rgba(255,255,255,0.2);stroke-width:1;opacity:0}
+    .hover-dot{fill:var(--secondary-gold);stroke:#0c0f16;stroke-width:2;opacity:0}
+
+    .axis-row{display:flex;justify-content:space-between;align-items:center;font-size:0.56rem;color:rgba(255,255,255,0.34);font-variant-numeric:tabular-nums;margin-top:0.45rem;padding:0 0.1rem}
+    .replay-btn{display:inline-flex;align-items:center;gap:0.4rem;font:inherit;font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.04);border:1px solid rgba(201,176,55,0.25);border-radius:999px;padding:0.34rem 0.74rem;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+    .replay-btn:hover{color:var(--primary-gold);border-color:rgba(201,176,55,0.55);background:rgba(201,176,55,0.08)}
+    .replay-btn .ic{font-size:0.85rem;line-height:1}
+
+    .tip{position:absolute;top:0;left:0;transform:translate(-50%,-135%);background:rgba(8,11,15,0.96);border:1px solid rgba(201,176,55,0.32);border-radius:9px;padding:0.4rem 0.6rem;font-size:0.66rem;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.12s ease;box-shadow:0 8px 20px rgba(0,0,0,0.55)}
+    .tip .t-eq{font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+    .tip .t-i{color:rgba(255,255,255,0.5);font-size:0.58rem}
+    @media (prefers-reduced-motion:reduce){.pulsing{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Equity curve, <em>Modeled Replay</em></h1>
+    <p class="lede">Live preview of the redesigned Risk Simulator chart: a trade-by-trade replay with a comet head and a synced equity readout, a gradient stroke, soft gold area, faint equity gridlines, and the worst drawdown marked. Temporary preview page, not a final site page.</p>
+    <p class="hint">Watch it play on load, drag the slider to re-run on a new account, hit Replay, hover for any point.</p>
+
+    <div class="sim-slider-wrap">
+        <div class="sim-slider-lead"><span class="l1">Your account</span><span class="l2">Account size</span></div>
+        <div class="slider">
+            <div class="val" id="sval">$10,000</div>
+            <div class="track"><div class="fill" id="sfill"></div><div class="handle" id="shandle"></div></div>
+            <div class="ends"><span>$1k</span><span>$100k</span></div>
+            <input type="range" min="0" max="4" step="1" value="2" id="srange" aria-label="Account size">
+        </div>
+    </div>
+
+    <div class="chart-panel">
+        <div class="chart-head">
+            <div>
+                <div class="chart-eyebrow"><span class="dot"></span>Equity Curve · Modeled Replay</div>
+                <div class="chart-title">A <span id="acctTitle">$10,000</span> account, every resolved signal</div>
+            </div>
+            <div class="chart-end"><div class="v" id="endEq">$34,780</div><div class="l" id="endLabel">Ending Equity</div></div>
+        </div>
+        <div class="chart-svg-wrap" id="chartWrap">
+            <svg id="chart" viewBox="0 0 640 300" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#b3a17d" stop-opacity="0.32"/>
+                        <stop offset="100%" stop-color="#b3a17d" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#b3a17d"/>
+                        <stop offset="100%" stop-color="#E2CFB5"/>
+                    </linearGradient>
+                    <linearGradient id="uwGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ff5656" stop-opacity="0.20"/>
+                        <stop offset="100%" stop-color="#ff5656" stop-opacity="0.04"/>
+                    </linearGradient>
+                </defs>
+                <g id="grid"></g>
+                <line class="baseline" id="baseline" x1="0" x2="640"/>
+                <text class="base-tag" id="baseTag" x="4" y="0">Start</text>
+                <path id="area" fill="url(#areaGrad)" stroke="none"></path>
+                <path id="uwBand" class="uw-band"></path>
+                <path id="line" class="eq-line"></path>
+                <g class="tr-group" id="trGroup">
+                    <circle class="tr-dot" id="trDot" r="4"></circle>
+                    <rect class="tr-pill" id="trPill" rx="4" width="50" height="16"></rect>
+                    <text class="tr-text" id="trText" text-anchor="middle">-18.4%</text>
+                </g>
+                <line class="cross" id="cross" y1="6" y2="278"></line>
+                <circle class="hover-dot" id="hoverDot" r="4.5"></circle>
+                <circle class="pulse pulsing" id="endPulse" r="5"></circle>
+                <circle class="eq-dot" id="endDot" r="5"></circle>
+                <g class="head" id="head"><circle class="head-glow" r="9"></circle><circle class="head-core" r="3.4"></circle></g>
+            </svg>
+            <div class="tip" id="tip"><div class="t-eq" id="tipEq">$0</div><div class="t-i" id="tipI">Signal 0</div></div>
+        </div>
+        <div class="axis-row"><span id="axStart">Start $10,000 · Nov 2025</span><button class="replay-btn" id="replayBtn"><span class="ic">&#8635;</span> Replay</button><span id="axCount">91 signals</span></div>
+    </div>
+</div>
+
+<script>
+    const STOPS=[{amt:1000,ret:1.80},{amt:5000,ret:2.28},{amt:10000,ret:2.478},{amt:50000,ret:2.66},{amt:100000,ret:2.70}];
+    const money=n=>'$'+Math.round(n).toLocaleString();
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const TRADES=91;
+    const SHAPE=(()=>{
+        let s=1337; const rnd=()=>{s=(s*48271)%2147483647;return s/2147483647;};
+        const cum=[0]; let v=0;
+        for(let i=0;i<TRADES;i++){
+            const win=rnd()<0.71; let step;
+            if(win){ step=0.4+rnd()*1.5; if(rnd()<0.10) step+=2.6+rnd()*3.2; }
+            else   { step=-(0.5+rnd()*1.5); }
+            v+=step; cum.push(v);
+        }
+        const last=cum[cum.length-1]||1; return cum.map(x=>x/last);
+    })();
+    const N=SHAPE.length;
+    const W=640,H=300,padT=18,padB=24;
+    const xAt=i=>(i/(N-1))*W;
+    const series=(amt,ret)=>SHAPE.map(f=>amt*(1+ret*f));
+
+    function smooth(pts){
+        let d='M '+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
+        for(let i=0;i<pts.length-1;i++){
+            const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,t=0.16;
+            d+=' C '+(p1.x+(p2.x-p0.x)*t).toFixed(1)+' '+(p1.y+(p2.y-p0.y)*t).toFixed(1)+' '
+                 +(p2.x-(p3.x-p1.x)*t).toFixed(1)+' '+(p2.y-(p3.y-p1.y)*t).toFixed(1)+' '
+                 +p2.x.toFixed(1)+' '+p2.y.toFixed(1);
+        }
+        return d;
+    }
+
+    const $=id=>document.getElementById(id);
+    const lineEl=$('line'),areaEl=$('area'),gridEl=$('grid'),baseEl=$('baseline'),baseTag=$('baseTag'),uwEl=$('uwBand');
+    const head=$('head'),endDot=$('endDot'),endPulse=$('endPulse');
+    const trGroup=$('trGroup'),trDot=$('trDot'),trPill=$('trPill'),trText=$('trText');
+    const crossEl=$('cross'),hoverDot=$('hoverDot'),tip=$('tip'),tipEq=$('tipEq'),tipI=$('tipI'),wrap=$('chartWrap');
+    const range=$('srange'),sfill=$('sfill'),shandle=$('shandle'),sval=$('sval');
+
+    let EQ=[],PTS=[],yAt=v=>v,DUR=2100,raf=null;
+
+    function geometry(amt,ret){
+        EQ=series(amt,ret);
+        let mn=Math.min(...EQ),mx=Math.max(...EQ);
+        const pad=(mx-mn)*0.12||1; mn-=pad; mx+=pad*0.5;
+        yAt=v=>padT+(1-(v-mn)/(mx-mn))*(H-padT-padB);
+        PTS=EQ.map((v,i)=>({x:xAt(i),y:yAt(v)}));
+        const d=smooth(PTS);
+        lineEl.setAttribute('d',d);
+        areaEl.setAttribute('d',d+' L '+W+' '+(H-padB)+' L 0 '+(H-padB)+' Z');
+        // running-peak underwater band + worst drawdown
+        let peak=EQ[0],top='M 0 '+yAt(EQ[0]).toFixed(1),worstI=0,worstDD=0;
+        for(let i=0;i<N;i++){ if(EQ[i]>peak)peak=EQ[i]; top+=' L '+xAt(i).toFixed(1)+' '+yAt(peak).toFixed(1);
+            const dd=EQ[i]/peak-1; if(dd<worstDD){worstDD=dd;worstI=i;} }
+        let bot=''; for(let i=N-1;i>=0;i--){ bot+=' L '+xAt(i).toFixed(1)+' '+yAt(EQ[i]).toFixed(1); }
+        uwEl.setAttribute('d',top+bot+' Z');
+        // trough marker (dot + pill label, kept on-screen)
+        const tx=xAt(worstI),ty=yAt(EQ[worstI]);
+        trDot.setAttribute('cx',tx); trDot.setAttribute('cy',ty);
+        const px=Math.min(Math.max(tx-25,2),W-52), py=Math.min(ty+10,H-20);
+        trPill.setAttribute('x',px); trPill.setAttribute('y',py);
+        trText.setAttribute('x',px+25); trText.setAttribute('y',py+11.5);
+        trText.textContent=(worstDD*100).toFixed(1)+'%';
+        // baseline + grid + y labels
+        const by=yAt(amt); baseEl.setAttribute('y1',by); baseEl.setAttribute('y2',by);
+        baseTag.setAttribute('y',by-4);
+        gridEl.innerHTML='';
+        for(let g=1;g<=3;g++){ const gy=padT+(g/4)*(H-padT-padB);
+            const val=mn+(1-(gy-padT)/(H-padT-padB))*(mx-mn);
+            gridEl.innerHTML+='<line class="grid-line" x1="0" y1="'+gy.toFixed(1)+'" x2="'+W+'" y2="'+gy.toFixed(1)+'"/>'
+                +'<text class="y-label" x="'+(W-3)+'" y="'+(gy-3).toFixed(1)+'" text-anchor="end">'+money(val)+'</text>'; }
+        // header/axes
+        $('acctTitle').textContent=money(amt); $('axStart').textContent='Start '+money(amt)+' · Nov 2025';
+        const last=PTS[N-1]; [endDot,endPulse].forEach(c=>{c.setAttribute('cx',last.x);c.setAttribute('cy',last.y);});
+    }
+
+    function finalState(){
+        if(raf){cancelAnimationFrame(raf);raf=null;}
+        lineEl.style.transition='none'; lineEl.style.strokeDasharray='none'; lineEl.style.strokeDashoffset='0';
+        areaEl.style.opacity=1; head.style.opacity=0; endDot.style.opacity=1;
+        uwEl.style.opacity=1; trGroup.style.opacity=1;
+        $('endEq').textContent=money(EQ[N-1]); $('endLabel').textContent='Ending Equity'; $('endLabel').classList.remove('live');
+    }
+
+    function replay(){
+        if(raf){cancelAnimationFrame(raf);raf=null;}
+        if(reduce){ finalState(); return; }
+        let len=0; try{ len=lineEl.getTotalLength(); }catch(e){}
+        if(!len){ finalState(); return; }                 // fail-safe: show the line
+        // start hidden via dash, but everything else is robust
+        lineEl.style.transition='none';
+        lineEl.style.strokeDasharray=len; lineEl.style.strokeDashoffset=len;
+        areaEl.style.opacity=0; uwEl.style.opacity=0; trGroup.style.opacity=0; endDot.style.opacity=0; head.style.opacity=1;
+        $('endLabel').textContent='Replaying'; $('endLabel').classList.add('live');
+        const t0=performance.now();
+        (function step(now){
+            try{
+                let p=Math.min(1,(now-t0)/DUR); const e=1-Math.pow(1-p,3);
+                lineEl.style.strokeDashoffset=len*(1-e);
+                areaEl.style.opacity=Math.min(1,e*1.4);
+                const tip2=lineEl.getPointAtLength(len*e);
+                head.setAttribute('transform','translate('+tip2.x.toFixed(1)+','+tip2.y.toFixed(1)+')'); head.style.opacity=1;
+                const k=e*(N-1),i0=Math.floor(k),fr=k-i0,eqP=EQ[i0]+((EQ[Math.min(i0+1,N-1)]-EQ[i0])*fr);
+                $('endEq').textContent=money(eqP);
+                if(p<1){ raf=requestAnimationFrame(step); } else { finalState(); }
+            }catch(err){ finalState(); }
+        })(t0);
+    }
+
+    function render(){ const s=STOPS[+range.value]; geometry(s.amt,s.ret); replay(); }
+
+    wrap.addEventListener('pointermove',e=>{
+        if(!PTS.length)return; const r=wrap.getBoundingClientRect();
+        let i=Math.round((e.clientX-r.left)/r.width*(N-1)); i=Math.max(0,Math.min(N-1,i));
+        const p=PTS[i];
+        crossEl.setAttribute('x1',p.x);crossEl.setAttribute('x2',p.x);crossEl.style.opacity=1;
+        hoverDot.setAttribute('cx',p.x);hoverDot.setAttribute('cy',p.y);hoverDot.style.opacity=1;
+        tip.style.opacity=1; tip.style.left=(p.x/W*r.width)+'px'; tip.style.top=(p.y/H*r.height)+'px';
+        tipEq.textContent=money(EQ[i]);
+        tipI.textContent=i===0?'Starting balance':'After signal '+i+' of '+(N-1);
+    });
+    wrap.addEventListener('pointerleave',()=>{crossEl.style.opacity=0;hoverDot.style.opacity=0;tip.style.opacity=0;});
+
+    $('axCount').textContent=(N-1)+' signals';
+    function paintSlider(){const i=+range.value,pct=i/4*100;sfill.style.width=pct+'%';shandle.style.left=pct+'%';sval.style.left=pct+'%';sval.textContent=money(STOPS[i].amt);}
+    range.addEventListener('input',()=>{paintSlider();render();});
+    $('replayBtn').addEventListener('click',replay);
+    paintSlider();
+    // first paint after layout settles so getTotalLength is valid
+    requestAnimationFrame(()=>requestAnimationFrame(render));
+</script>
+</body>
+</html>
