@@ -362,12 +362,13 @@ When ending a session involving a decision, goal change, or notable milestone: u
 
 ### Self-Grading Protocol (every response, every agent)
 
-After every response, grade your own work before moving on. The target is **10/10 (A+)**; anything less means name the gap out loud.
+After every response, grade your own work before moving on. The target is **10/10 (A+)**; anything less means name the gap out loud. The goal is compounding: each run is more critical and more efficient than the last because it stands on what was already learned.
 
-- Internally score the response 1–10 against four axes: did it fully solve the ask, fit BCS conventions, avoid the AI-premium tells (glow/gradient-on-data/flash), and need zero rework?
-- If below 10, write one line on what cost the points and the concrete fix that would have earned them.
-- Persist durable lessons to memory: agents append a `Self-grade:` line to their `.claude/agents/memory/<agent-name>.md` entry; the main assistant logs to `.claude/self-grades.md`.
-- Learn from it: skim your recent grades at the start of related work so the same points are never lost twice.
+- **Read first.** At the start of related work, read your memory's `Operating Lessons` (curated heuristics) and skim recent grades, so the same points are never lost twice. Agents read `.claude/agents/memory/<agent-name>.md`; the main assistant reads `.claude/self-grades.md`.
+- **Read-receipt.** State in one line which prior lessons you are applying this run. If you can cite none, that is itself a signal you have not learned yet.
+- **Score 1–10 across four axes:** did it fully solve the ask, fit BCS conventions, avoid the AI-premium tells (glow/gradient-on-data/flash), and was it **efficient** (best work in the fewest moves, no wasted calls or rework). Be genuinely critical of your own decisions; this is the job, not a formality.
+- **If below 10,** write one line on what cost the points and the concrete fix that would have earned them.
+- **Persist and distill.** Agents append a `Log` entry (with `Self-grade:`) to their memory file; the main assistant logs to `.claude/self-grades.md`. If the run produced a durable, reusable insight, promote it into `Operating Lessons` so memory compounds instead of piling up. See `.claude/agents/memory/README.md` for the two-part model and the closed loop.
 
 ---
 
@@ -409,3 +410,14 @@ After every response, grade your own work before moving on. The target is **10/1
 10. Never write copy that makes guarantees about trading returns
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
 12. Never refer to the signal channels as "bots" — always "Algo"
+13. Never open a pull request without running the `legal-reviewer` agent over the diff first — it gates every PR
+
+---
+
+## PR Gate — Legal Review
+
+Every pull request passes through the `legal-reviewer` agent before it is created. No exceptions.
+
+- When a PR is requested, run `legal-reviewer` (or `/legal-review`) over the diff first. It reviews the change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues on the spot, and writes a report to `.claude/reports/legal-YYYY-MM-DD-[branch].md`.
+- Verdicts: **PASS** or **PASS WITH FIXES** → proceed with the PR (include the report path in the PR body). **BLOCK** → do not open the PR until the owner resolves the blocking items.
+- The agent self-grades and keeps a running memory (`.claude/agents/memory/legal-reviewer.md`) so it sharpens each run. It reduces risk; it does not replace a licensed attorney.
