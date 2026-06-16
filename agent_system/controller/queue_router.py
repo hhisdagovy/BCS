@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from . import agent_map
+from . import outcomes as outcomes_mod
 
 # Actions the dashboard can request (see agent_run_requests_action_ck).
 _READ_ONLY_ACTIONS = {"scan", "review"}
@@ -93,8 +94,14 @@ def _needs_human(action: str, canonical: str, risk: str) -> tuple[bool, str | No
     return False, None
 
 
-def route_queue_row(row: dict[str, Any]) -> dict[str, Any]:
-    """Return a routing decision for one agent_run_requests row."""
+def route_queue_row(row: dict[str, Any], outcomes: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Return a routing decision for one agent_run_requests row.
+
+    `outcomes` is the post-dispatch track-record store (see outcomes.py). When an
+    agent+action has started reverting/failing, a normally-auto task is braked
+    back to human approval. Default None = no learning (pure, for tests).
+    """
+    store = outcomes or {}
     agent_slug = str(row.get("agent_slug", "")).strip()
     action = str(row.get("action", "custom")).strip().lower()
     target = str(row.get("target", "")).strip()
@@ -134,6 +141,19 @@ def route_queue_row(row: dict[str, Any]) -> dict[str, Any]:
         recommended_status = STATUS_AWAITING
         approval_required, reason = True, f"'{action}' by {canonical} not on the auto-run allowlist"
 
+    # Outcome learning (safety brake): an auto-run-on-branch task is pulled back
+    # to human approval once this agent+action has a real failure track record.
+    track = outcomes_mod.trust(store, canonical, action)
+    if branch and not approval_required:
+        braked, brake_reason = outcomes_mod.should_brake(store, canonical, action)
+        if braked:
+            auto = False
+            approval_required = True
+            reason = brake_reason
+            recommended_status = STATUS_AWAITING
+            branch = base_branch = None
+            open_pr = False
+
     descriptor = f"{action} {target}".strip() or action
     if approval_required:
         plan = f"Route '{descriptor}' to {canonical}  [BLOCKED pending approval: {reason}]"
@@ -157,6 +177,7 @@ def route_queue_row(row: dict[str, Any]) -> dict[str, Any]:
         "base_branch": base_branch,
         "open_pr": open_pr,
         "auto_merge": auto_merge,
+        "trust": track,
         "recommended_status": recommended_status,
         "dispatch_plan": plan,
     }

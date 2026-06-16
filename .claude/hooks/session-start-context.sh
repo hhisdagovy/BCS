@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# SessionStart hook — front-door reminder + a digest of distilled memory.
+#
+# Two jobs, one injection:
+#   1. The front-door routing convention (classify every request via /route).
+#   2. A digest of the curated "Operating Lessons" each agent has learned, so a
+#      new session starts already standing on prior runs instead of re-deriving.
+# This is the load-bearing half of the memory flywheel: lessons distilled at the
+# end of one session are front-loaded into the next.
+#
+# Output is JSON; additionalContext is added to the model's context.
+set -euo pipefail
+cd "${CLAUDE_PROJECT_DIR:-.}"
+
+reminder='FRONT DOOR (CLAUDE.md): before acting on any request, classify it via the /route skill (.claude/commands/route.md) and state the decision in one line first: route: "<request>" -> <skill/agent> (<why>). A mutating route never works on main: it runs on an isolated branch <agent>/<date>/<topic> cut from main and stops at a legal-gated PR (Rule 13), never auto-merged. What still parks for human approval even on a branch: security/auth, compliance/legal, trading-engine or live-alert (Algo) behavior, running a migration, deploying an edge function, secrets/config.js, and anything that would push to or merge into main.'
+
+# Pull each agent's curated Operating Lessons (skip the empty "(none yet)" stubs).
+lessons="$(
+  for f in .claude/agents/memory/*.md; do
+    base="$(basename "$f" .md)"
+    [ "$base" = "README" ] && continue
+    block="$(awk '/^## Operating Lessons/{f=1;next} /^## /{f=0} f' "$f" \
+      | grep -E '^[[:space:]]*-[[:space:]]' | grep -vi 'none yet' || true)"
+    if [ -n "$block" ]; then
+      printf '[%s]\n%s\n' "$base" "$block"
+    fi
+  done || true
+)"
+
+digest="$reminder"
+if [ -n "$lessons" ]; then
+  digest="$digest
+
+MEMORY DIGEST — distilled Operating Lessons from prior runs. Apply these instead of re-deriving them; when you use one, say so: 'Applied from memory: <lesson>'. The main assistant's grades live in .claude/self-grades.md.
+$lessons"
+fi
+
+# Keep session context lean — cap the injected digest.
+digest="$(printf '%s' "$digest" | head -c 6000)"
+
+jq -n --arg ctx "$digest" \
+  '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$ctx}}'

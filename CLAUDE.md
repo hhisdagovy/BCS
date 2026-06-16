@@ -384,6 +384,16 @@ Three layers — read the relevant ones at session start:
 
 When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only. Each agent logs its own invocation to its agent-memory file.
 
+### The Memory Flywheel (enforced, not just documented)
+
+The point of memory is compounding: each run needs less context and makes better calls than the last because it stands on distilled prior runs. Three mechanisms close that loop, wired in `.claude/settings.json`:
+
+1. **Digest in (SessionStart).** `.claude/hooks/session-start-context.sh` injects the front-door rule plus a digest of every agent's curated `## Operating Lessons` at session start. The session boots already knowing what was learned, so it does not re-derive it.
+2. **Distillation enforced (SubagentStop).** `.claude/hooks/subagent-memory-check.sh` blocks a role-agent from resting until it has touched its memory file (Log entry + self-grade + any durable lesson promoted to Operating Lessons). Agents with no memory file (read-only search/utility agents) are never gated.
+3. **Outcome learning (controller).** `agent_system/controller/outcomes.py` records what happened after a routed branch shipped (PR merged clean vs reverted / CI red / rejected). `queue_router` brakes a normally-auto agent+action back to human approval once it shows a real failure pattern, and surfaces a `trust` score. This bends the autonomy curve with evidence. Hard carve-outs stay policy: trust only brakes, it never bypasses a gate.
+
+The compounding target: as Operating Lessons sharpen and trust accrues, more work resolves correctly on the isolated-branch lane without human intervention, while the genuinely sensitive surface stays gated by design.
+
 ### Self-Grading Protocol (every response, every agent)
 
 After every response, grade your own work before moving on. The target is **10/10 (A+)**; anything less means name the gap out loud. The goal is compounding: each run is more critical and more efficient than the last because it stands on what was already learned.

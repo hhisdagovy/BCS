@@ -59,15 +59,36 @@ def run_route_row(raw_json: str) -> None:
     This is the entrypoint the scheduled runner skill calls per queued row.
     """
     import json
-    from . import queue_router
+    from . import queue_router, outcomes
 
     try:
         row = json.loads(raw_json)
     except json.JSONDecodeError as exc:
         print(json.dumps({"error": f"invalid JSON: {exc}"}))
         return
-    decision = queue_router.route_queue_row(row)
+    decision = queue_router.route_queue_row(row, outcomes=outcomes.load_outcomes())
     print(json.dumps(decision))
+
+
+def run_record_outcome(raw_json: str) -> None:
+    """Fold one post-dispatch result into the outcome store (the learning loop).
+
+    Input JSON: {"agent": "<canonical>", "action": "<action>", "result": "merged"
+    | "clean" | "reverted" | "rejected" | "ci_failed"}. Called by the PR-activity
+    loop when a routed branch's PR merges clean, gets reverted, or fails CI.
+    """
+    import json
+    from . import outcomes
+
+    try:
+        rec = json.loads(raw_json)
+        store = outcomes.load_outcomes()
+        outcomes.record_outcome(store, rec["agent"], rec["action"], rec["result"])
+        outcomes.save_outcomes(store)
+    except (json.JSONDecodeError, KeyError, ValueError) as exc:
+        print(json.dumps({"error": str(exc)}))
+        return
+    print(json.dumps({"recorded": rec, "trust": outcomes.trust(store, rec["agent"], rec["action"])}))
 
 
 def main(argv: list[str]) -> int:
@@ -77,6 +98,11 @@ def main(argv: list[str]) -> int:
     # Queue-row mode: route one live dashboard request, emit JSON decision.
     if args and args[0] == "--route-row":
         run_route_row(args[1] if len(args) > 1 else "{}")
+        return 0
+
+    # Outcome mode: record a post-dispatch result so routing learns.
+    if args and args[0] == "--record-outcome":
+        run_record_outcome(args[1] if len(args) > 1 else "{}")
         return 0
 
     # Fix-plan mode: route Codex's agent_system.scanner output.
