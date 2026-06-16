@@ -1,9 +1,15 @@
 # Memory — frontend-builder
 
-Persistent log for the `frontend-builder` agent. Append-only. Newest entries at the bottom.
+Persistent memory for the `frontend-builder` agent. Read Operating Lessons first.
 See `.claude/agents/memory/README.md` for the protocol.
 
-<!-- entries below -->
+## Operating Lessons (read first)
+<!-- curated, durable heuristics; max ~12 bullets; sharpen, do not accumulate -->
+- (none yet)
+
+## Log
+<!-- append-only; newest at the bottom -->
+
 
 ### 2026-06-16 · index.html risk-simulator port
 - Request: Rebuild #risk-simulator on index.html to the approved receipt + SVG equity-chart design (single account slider), wired to the real bcs-replay engine via the existing single fetch.

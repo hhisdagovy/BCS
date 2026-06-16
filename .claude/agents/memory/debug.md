@@ -1,6 +1,12 @@
 # Memory — debug
 
-Persistent log for the `debug` agent. Append-only. Newest entries at the bottom.
+Persistent memory for the `debug` agent. Read Operating Lessons first.
 See `.claude/agents/memory/README.md` for the protocol.
 
-<!-- entries below -->
+## Operating Lessons (read first)
+<!-- curated, durable heuristics; max ~12 bullets; sharpen, do not accumulate -->
+- (none yet)
+
+## Log
+<!-- append-only; newest at the bottom -->
+
