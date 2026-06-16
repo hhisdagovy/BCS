@@ -47,3 +47,6 @@ scripts/node_modules/
 .claude/settings.local.json
 .claude/MEMORY.md
 .claude/settings.local.json
+
+# Throwaway design previews (delivered via chat, never deployed)
+preview-*.html

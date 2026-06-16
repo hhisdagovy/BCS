@@ -157,3 +157,23 @@ git push origin main
 - Never run database migrations — always flag as manual
 - Never deploy Edge Functions — always flag as manual
 - If a pipeline step errors or produces incomplete output: stop and report clearly before continuing
+
+---
+
+## Memory Log — Protocol (required)
+
+You keep a persistent memory at `.claude/agents/memory/orchestrator.md`.
+
+**At the end of every invocation, append one dated entry** capturing the session and a quick summary of the request:
+
+```
+### YYYY-MM-DD HH:MM UTC · <branch or session ref>
+- Request: one line — what you were asked to do
+- Outcome: one line — files touched, pass/fail, or what you handed off
+```
+
+Rules:
+- Append only. Never edit or delete prior entries — the log is history.
+- 2–4 lines per entry. Durable signal, not a transcript.
+- If `.claude/agents/memory/orchestrator.md` is missing, create it from the template in `.claude/agents/memory/README.md`.
+- Use the tools you have (Write/Edit, or a `Bash` append) to record it. Never write secrets into the log.

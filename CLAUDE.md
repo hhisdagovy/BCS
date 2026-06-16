@@ -352,12 +352,13 @@ Multiple same-day: `YYYYMMDDHHMMSS_description.sql` (e.g. `20260319000001_*`)
 
 ## Memory System
 
-Two layers — read both at session start:
+Three layers — read the relevant ones at session start:
 
 1. **`.claude/MEMORY.md`** (manual, gitignored) — north star, current focus, goals, key decisions, open questions. Update when priorities shift, a meaningful decision is made, or a milestone lands. Durable signal only.
 2. **Auto-memory** (`~/.claude/projects/<this-project>/memory/`) — enabled via `autoMemoryEnabled: true` in `.claude/settings.local.json`. Captures session context automatically. No manual maintenance.
+3. **Agent memory** (`.claude/agents/memory/<agent-name>.md`) — protocol for **every** agent. Each subagent keeps an append-only log of the session and a quick summary of the request it handled. One file per agent, committed to the repo. Spec and template live in `.claude/agents/memory/README.md`. Every agent definition in `.claude/agents/` carries a `## Memory Log — Protocol` section enforcing this.
 
-When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only.
+When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only. Each agent logs its own invocation to its agent-memory file.
 
 ---
 
