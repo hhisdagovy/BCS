@@ -409,3 +409,14 @@ After every response, grade your own work before moving on. The target is **10/1
 10. Never write copy that makes guarantees about trading returns
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
 12. Never refer to the signal channels as "bots" — always "Algo"
+13. Never open a pull request without running the `legal-reviewer` agent over the diff first — it gates every PR
+
+---
+
+## PR Gate — Legal Review
+
+Every pull request passes through the `legal-reviewer` agent before it is created. No exceptions.
+
+- When a PR is requested, run `legal-reviewer` (or `/legal-review`) over the diff first. It reviews the change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues on the spot, and writes a report to `.claude/reports/legal-YYYY-MM-DD-[branch].md`.
+- Verdicts: **PASS** or **PASS WITH FIXES** → proceed with the PR (include the report path in the PR body). **BLOCK** → do not open the PR until the owner resolves the blocking items.
+- The agent self-grades and keeps a running memory (`.claude/agents/memory/legal-reviewer.md`) so it sharpens each run. It reduces risk; it does not replace a licensed attorney.
