@@ -7,7 +7,6 @@
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <style>
         /* ================================================================
            TAPE HERO — split-pane scrubber experience
@@ -2748,328 +2747,192 @@
             margin: 0;
         }
 
-        /* Two-column layout: narrow controls | wide results */
-        .idx-sim-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
+        /* thermal receipt palette (local to the simulator) */
+        .idx-sim-section {
+            --paper:#f4f1e8;--ink:#2b2926;--ink-soft:#6b675d;--ink-line:#bdb7a8;--ink-green:#2f6b41;--ink-red:#b23a2f;
         }
 
-        /* Controls bar — full width, three groups in a row */
-        .idx-sim-controls {
-            background: rgba(10,14,22,0.7);
+        /* dark control (slider) — the receipt is the printout */
+        .sim-slider-wrap {
+            background: rgba(10,14,22,0.6);
             border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 16px;
-            padding: 1.15rem 1.4rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 1.2rem 2.2rem;
-        }
-        .idx-sim-cg { display: flex; flex-direction: column; gap: 0.55rem; }
-        .idx-sim-cg.account { flex: 1 1 340px; }
-        .idx-sim-cg.risk    { flex: 1 1 280px; }
-        .idx-sim-cg.exit    { flex: 1 1 260px; }
-        .idx-sim-cg.stress  { flex: 0 0 auto; }
-        .idx-sim-account-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-        .idx-sim-account-row .tr-sim-account-input { flex: 0 0 132px; }
-        .idx-sim-account-row .tr-sim-presets { margin-top: 0; }
-        .tr-sim-label {
-            display: block;
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            margin-bottom: 0.55rem;
-        }
-        .tr-sim-account-input {
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03);
+            padding: 1.05rem 1.4rem;
             display: flex;
             align-items: center;
-            gap: 0.4rem;
-            background: var(--field-bg);
-            border: 1px solid rgba(201,176,55,0.22);
-            border-radius: 10px;
-            padding: 0.55rem 0.75rem;
+            gap: 1.6rem;
+            max-width: 560px;
+            margin: 0 auto 2.6rem;
         }
-        .tr-sim-dollar { color: var(--primary-gold); font-weight: 800; font-size: 1rem; }
-        .tr-sim-account-input input {
-            background: transparent;
-            border: none;
-            color: var(--light-text);
-            font-family: inherit;
-            font-size: 1.05rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            outline: none;
-            width: 100%;
+        .sim-slider-lead { display: flex; flex-direction: column; gap: 0.14rem; flex-shrink: 0; }
+        .sim-slider-lead .l1 { font-size: 0.5rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(201,176,55,0.62); }
+        .sim-slider-lead .l2 { font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600; }
+        .sim-slider { position: relative; flex: 1; min-width: 160px; padding-top: 1.8rem; }
+        .sim-slider .track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
+        .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: var(--primary-gold); transition: width 0.36s cubic-bezier(0.12,1,0.28,1); }
+        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16; box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%); transition: left 0.36s cubic-bezier(0.12,1,0.28,1); }
+        .sim-slider .val { position: absolute; top: 0; left: 0; transform: translateX(-50%); font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; transition: left 0.36s cubic-bezier(0.12,1,0.28,1); }
+        .sim-slider .ends { display: flex; justify-content: space-between; margin-top: 0.7rem; font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums; }
+        .sim-slider input { position: absolute; top: 1.5rem; left: -8px; width: calc(100% + 16px); margin: 0; height: 18px; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
+        .sim-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; opacity: 0; cursor: grab; }
+
+        /* Two-column results: receipt left, chart right */
+        .idx-sim-results {
+            display: grid;
+            grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+            gap: 2rem;
+            align-items: start;
+            overflow-x: clip;
+        }
+        @media (max-width: 820px) {
+            .idx-sim-results { grid-template-columns: 1fr; gap: 2.6rem; }
+        }
+
+        /* ===== receipt column ===== */
+        .idx-sim-receipt-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+        .printer {
+            width: 392px; max-width: 94%; height: 15px; margin: 0 auto;
+            border-radius: 9px 9px 3px 3px;
+            background: linear-gradient(#161a21,#0b0e13);
+            border: 1px solid rgba(201,176,55,0.14);
+            box-shadow: inset 0 -3px 7px rgba(0,0,0,0.65), 0 2px 6px rgba(0,0,0,0.4);
+            position: relative; z-index: 3;
+        }
+        .printer::after { content: ''; position: absolute; left: 8%; right: 8%; top: 6px; height: 3px; border-radius: 3px; background: #04060a; box-shadow: inset 0 1px 2px #000; }
+        .receipt-stage { display: flex; justify-content: center; margin-top: -1px; width: 100%; }
+        .receipt {
+            position: relative; width: 380px; max-width: 94%;
+            background: var(--paper); color: var(--ink);
+            font-family: 'SF Mono', ui-monospace, 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+            padding: 2rem 1.7rem 2.2rem;
+            --tooth: 13px;
+            -webkit-mask:
+                linear-gradient(#000 0 0) center/100% calc(100% - 2*var(--tooth)) no-repeat,
+                conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--tooth) var(--tooth) repeat-x,
+                conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--tooth) var(--tooth) repeat-x;
+                    mask:
+                linear-gradient(#000 0 0) center/100% calc(100% - 2*var(--tooth)) no-repeat,
+                conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--tooth) var(--tooth) repeat-x,
+                conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--tooth) var(--tooth) repeat-x;
+            filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55));
+            animation: sim-print 1.05s cubic-bezier(0.12,1,0.28,1) both;
+        }
+        .receipt::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: repeating-linear-gradient(0deg,rgba(0,0,0,0.012) 0 1px,transparent 1px 3px),
+                        linear-gradient(180deg,rgba(0,0,0,0.03),transparent 12%,transparent 88%,rgba(0,0,0,0.03));
+        }
+        @keyframes sim-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+        @media (prefers-reduced-motion:reduce) { .receipt { animation: none; } }
+
+        .receipt .r-center { text-align: center; }
+        .receipt .r-brand { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
+        .receipt .r-sub { font-size: 0.6rem; letter-spacing: 0.42em; color: var(--ink-soft); margin-top: 0.3rem; padding-left: 0.42em; }
+        .receipt .r-url { font-size: 0.62rem; color: var(--ink-soft); margin-top: 0.45rem; letter-spacing: 0.06em; }
+        .receipt .r-rule { border: none; border-top: 1.5px dashed var(--ink-line); margin: 0.95rem 0; }
+        .receipt .r-rule.double { border-top: 1.5px solid var(--ink); position: relative; margin: 0.9rem 0; }
+        .receipt .r-rule.double::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; border-top: 1.5px solid var(--ink); }
+        .receipt .r-meta { display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--ink-soft); letter-spacing: 0.04em; }
+        .receipt .r-line { display: flex; align-items: flex-end; gap: 0.4rem; font-size: 0.78rem; margin: 0.42rem 0; line-height: 1.3; }
+        .receipt .r-line .l { white-space: nowrap; color: var(--ink); }
+        .receipt .r-line .d { flex: 1; border-bottom: 1.5px dotted var(--ink-line); transform: translateY(-0.26em); }
+        .receipt .r-line .v { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .receipt .r-line .v.pos { color: var(--ink-green); }
+        .receipt .r-line .v.neg { color: var(--ink-red); }
+        .receipt .r-bar { text-align: center; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--ink); margin: 0.15rem 0 0.5rem; }
+        .receipt .r-bar .pct { color: var(--ink-soft); font-size: 0.64rem; }
+        .receipt .r-total .l { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; }
+        .receipt .r-total .v { font-size: 0.96rem; font-weight: 800; }
+        .receipt .r-barcode {
+            height: 46px; margin: 1.1rem 0 0.4rem;
+            background: repeating-linear-gradient(90deg,
+                var(--ink) 0 2px,transparent 2px 4px,
+                var(--ink) 4px 5px,transparent 5px 9px,
+                var(--ink) 9px 12px,transparent 12px 13px,
+                var(--ink) 13px 14px,transparent 14px 17px);
+        }
+        .receipt .r-code { text-align: center; font-size: 0.62rem; letter-spacing: 0.34em; color: var(--ink); padding-left: 0.34em; }
+        .receipt .r-fine { text-align: center; font-size: 0.58rem; color: var(--ink-soft); line-height: 1.7; margin-top: 0.8rem; letter-spacing: 0.03em; }
+        .receipt .r-thanks { text-align: center; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; margin-top: 0.7rem; color: var(--ink); }
+
+        /* crest rubber stamp — fences the modeled nature */
+        .receipt .r-stamp {
+            position: absolute; right: 0; top: 45%; width: 112px; height: 112px;
+            pointer-events: none; opacity: 0; mix-blend-mode: multiply;
+            transform: rotate(-12deg);
+            animation: sim-stampSlam 0.5s cubic-bezier(0.2,0.85,0.25,1) 1.05s both;
+        }
+        .receipt .r-stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+        .receipt .r-stamp-crest {
+            position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; transform: translate(-50%,-50%);
+            background: #b23a2f;
+            -webkit-mask: url("assets/images/Crest logo.png") center/contain no-repeat;
+                    mask: url("assets/images/Crest logo.png") center/contain no-repeat;
+        }
+        .receipt .stamp-ring { fill: none; stroke: #b23a2f; }
+        .receipt .stamp-text { fill: #b23a2f; font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 8.6px; font-weight: 700; letter-spacing: 1.4px; }
+        .receipt .stamp-star { fill: #b23a2f; }
+        @keyframes sim-stampSlam {
+            0% { opacity: 0; transform: rotate(-12deg) scale(1.9); }
+            55% { opacity: 0.9; transform: rotate(-12deg) scale(0.93); }
+            78% { opacity: 0.86; transform: rotate(-12deg) scale(1.05); }
+            100% { opacity: 0.78; transform: rotate(-12deg) scale(1); }
+        }
+        @media (prefers-reduced-motion:reduce) { .receipt .r-stamp { animation: none; opacity: 0.78; } }
+
+        /* ===== chart column ===== */
+        .chart-panel {
+            background: rgba(10,14,22,0.62);
+            border: 1px solid rgba(201,176,55,0.2);
+            border-radius: 18px;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+            padding: 1.4rem 1.5rem 1.1rem;
             min-width: 0;
         }
-        .tr-sim-account-input input::-webkit-outer-spin-button,
-        .tr-sim-account-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .tr-sim-presets {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-            margin-top: 0.6rem;
-        }
-        .tr-sim-preset {
-            font-family: inherit;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            padding: 0.32rem 0.7rem;
-            border-radius: 999px;
-            border: 1px solid rgba(201,176,55,0.22);
-            background: transparent;
-            color: rgba(255,255,255,0.6);
-            cursor: pointer;
-            transition: color 0.15s, border-color 0.15s, background 0.15s;
-        }
-        .tr-sim-preset:hover { color: var(--light-text); border-color: rgba(201,176,55,0.5); }
-        .tr-sim-preset.active {
-            background: rgba(201,176,55,0.14);
-            border-color: rgba(201,176,55,0.5);
-            color: var(--primary-gold);
-        }
-        /* Risk-level segmented control */
-        .idx-risk-seg {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.3rem;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(201,176,55,0.16);
-            border-radius: 11px;
-            padding: 0.3rem;
-        }
-        .idx-risk-opt {
-            font-family: inherit;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            padding: 0.5rem 0.35rem;
-            border: none;
-            border-radius: 8px;
-            background: transparent;
-            color: rgba(255,255,255,0.6);
-            cursor: pointer;
-            transition: color 0.15s, background 0.15s;
-        }
-        .idx-risk-opt:hover { color: var(--light-text); }
-        .idx-risk-opt.active {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: #1a1205;
-        }
-        .idx-risk-note {
-            font-size: 0.68rem;
-            color: rgba(255,255,255,0.45);
-            line-height: 1.4;
-            margin: 0.55rem 0 0;
-        }
-        .tr-sim-toggle-row { display: flex; align-items: center; gap: 0.7rem; }
-        .tr-sim-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
-        .tr-sim-switch input { opacity: 0; width: 0; height: 0; }
-        .tr-sim-slider-ui {
-            position: absolute; inset: 0;
-            cursor: pointer;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.14);
-            transition: 0.2s;
-        }
-        .tr-sim-slider-ui::before {
-            content: '';
-            position: absolute;
-            height: 18px; width: 18px;
-            left: 3px; top: 3px;
-            background: #fff;
-            border-radius: 50%;
-            transition: 0.2s;
-        }
-        .tr-sim-switch input:checked + .tr-sim-slider-ui { background: rgba(255,138,138,0.55); }
-        .tr-sim-switch input:checked + .tr-sim-slider-ui::before { transform: translateX(18px); }
-        .tr-sim-toggle-label { font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.8); }
-        .tr-sim-toggle-sub { display: block; font-size: 0.64rem; font-weight: 600; color: rgba(255,255,255,0.4); }
+        .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.5rem; }
+        .chart-eyebrow { font-size: 0.54rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.42); }
+        .chart-eyebrow .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary-gold); margin-right: 0.45rem; vertical-align: middle; }
+        .chart-title { font-size: 0.95rem; font-weight: 800; color: rgba(255,255,255,0.92); margin-top: 0.25rem; }
+        .chart-title span { color: var(--secondary-gold); }
+        .chart-end { text-align: right; flex-shrink: 0; }
+        .chart-end .v { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--secondary-gold); line-height: 1; }
+        .chart-end .l { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 0.22rem; }
+        .chart-end .l.live { color: rgba(201,176,55,0.85); }
 
-        /* Results column */
-        .idx-sim-results { display: flex; flex-direction: column; gap: 1.25rem; }
+        /* GUARANTEED height: aspect-ratio box, svg fills it absolutely */
+        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.3rem; }
+        .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 
-        /* Hero answer: the one number that matters, beside its sentence */
-        .idx-sim-hero-row {
-            display: grid;
-            grid-template-columns: minmax(220px, 0.85fr) 1.15fr;
-            gap: 1rem;
-            align-items: stretch;
-        }
-        @media (max-width: 880px) {
-            .idx-sim-hero-row { grid-template-columns: 1fr; }
-            .idx-sim-cg.account, .idx-sim-cg.risk, .idx-sim-cg.stress { flex: 1 1 100%; }
-        }
-        .idx-sim-hero {
-            background: linear-gradient(150deg, rgba(201,176,55,0.1), rgba(10,14,22,0.92) 70%);
-            border: 1px solid rgba(201,176,55,0.4);
-            border-radius: 16px;
-            padding: 1.5rem 1.6rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-        .idx-sim-hero-label {
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-        }
-        .idx-sim-hero-value {
-            font-size: clamp(2.6rem, 6vw, 3.8rem);
-            font-weight: 900;
-            letter-spacing: -0.03em;
-            line-height: 0.95;
-            font-variant-numeric: tabular-nums;
-            background: linear-gradient(135deg, var(--primary-gold) 20%, var(--secondary-gold) 80%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
+        .chart-panel .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
+        .chart-panel .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
+        .chart-panel .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
+        .chart-panel .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-panel .uw-band { fill: url(#simUwGrad); stroke: none; opacity: 0; transition: opacity 0.6s ease; }
+        .chart-panel .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
+        .chart-panel .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+        .chart-panel .pulsing { animation: sim-endPulse 2s ease-out infinite; }
+        @keyframes sim-endPulse { 0% { opacity: 0.5; transform: scale(1); } 100% { opacity: 0; transform: scale(2.8); } }
+        .chart-panel .head-glow { fill: rgba(226,207,181,0.35); }
+        .chart-panel .head-core { fill: #fff; }
+        .chart-panel .head { opacity: 0; }
+        .chart-panel .tr-dot { fill: #ff7a7a; stroke: #0c0f16; stroke-width: 1.5; }
+        .chart-panel .tr-pill { fill: rgba(8,11,15,0.85); stroke: rgba(255,122,122,0.5); stroke-width: 1; }
+        .chart-panel .tr-text { fill: #ff9a9a; font-family: inherit; font-size: 10px; font-weight: 800; }
+        .chart-panel .tr-group { opacity: 0; transition: opacity 0.5s ease 0.1s; }
+        .chart-panel .cross { stroke: rgba(255,255,255,0.2); stroke-width: 1; opacity: 0; }
+        .chart-panel .hover-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; }
 
-        /* Three reinforcing metric tiles */
-        .idx-sim-cards {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.75rem;
-        }
-        @media (max-width: 480px) {
-            .idx-sim-cards { grid-template-columns: 1fr; }
-        }
-        .idx-sim-card {
-            background: rgba(10,14,22,0.65);
-            border: 1px solid rgba(201,176,55,0.16);
-            border-radius: 14px;
-            padding: 1rem 1.1rem;
-            min-height: 100px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .idx-sim-card-label {
-            font-size: 0.58rem;
-            font-weight: 800;
-            letter-spacing: 0.13em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-            margin-bottom: 0.45rem;
-        }
-        .idx-sim-card-value {
-            font-size: 1.4rem;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-            color: var(--light-text);
-            line-height: 1;
-        }
-        .idx-sim-card-value.win  { color: #7adf85; }
-        .idx-sim-card-value.loss { color: #ff8a8a; }
-        .idx-sim-card-value .idx-sim-card-of { font-size: 0.85rem; color: rgba(255,255,255,0.4); font-weight: 700; }
+        .axis-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.56rem; color: rgba(255,255,255,0.34); font-variant-numeric: tabular-nums; margin-top: 0.45rem; padding: 0 0.1rem; }
+        .replay-btn { display: inline-flex; align-items: center; gap: 0.4rem; font: inherit; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.04); border: 1px solid rgba(201,176,55,0.25); border-radius: 999px; padding: 0.34rem 0.74rem; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+        .replay-btn:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.55); background: rgba(201,176,55,0.08); }
+        .replay-btn .ic { font-size: 0.85rem; line-height: 1; }
 
-        .idx-sim-explainer {
-            font-size: 0.9rem;
-            color: rgba(255,255,255,0.72);
-            line-height: 1.6;
-            padding: 1.1rem 1.3rem;
-            border-radius: 14px;
-            background: rgba(201,176,55,0.05);
-            border: 1px solid rgba(201,176,55,0.16);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .idx-sim-explainer strong { color: var(--primary-gold); font-weight: 800; }
-        .idx-sim-explainer .win  { color: #7adf85; font-weight: 800; }
-        .idx-sim-explainer .loss { color: #ff8a8a; font-weight: 800; }
-        .idx-sim-explainer:empty { display: none; }
-
-        .idx-sim-chart-wrap {
-            background: rgba(10,14,22,0.65);
-            border: 1px solid rgba(201,176,55,0.16);
-            border-radius: 14px;
-            padding: 1.2rem 1.3rem 1rem;
-            height: 420px;
-            position: relative;
-        }
-        @media (max-width: 640px) {
-            .idx-sim-chart-wrap { height: 320px; padding: 1rem; }
-        }
-
-        /* Let flex/grid children shrink so nothing overflows on narrow screens */
-        .idx-sim-controls, .idx-sim-results,
-        .idx-sim-cg, .idx-sim-hero, .idx-sim-explainer,
-        .idx-sim-chart-wrap, .idx-sim-card { min-width: 0; }
-        @media (max-width: 560px) {
-            .idx-sim-account-row { flex-direction: column; align-items: stretch; }
-            .idx-sim-account-row .tr-sim-account-input { flex: 1 1 auto; }
-            .idx-risk-opt { padding: 0.5rem 0.2rem; font-size: 0.64rem; }
-        }
-
-        /* One-contract card */
-        .idx-sim-onecontract {
-            background: linear-gradient(150deg, rgba(201,176,55,0.09), rgba(10,14,22,0.92) 65%);
-            border: 1px solid rgba(201,176,55,0.3);
-            border-radius: 14px;
-            padding: 1.4rem 1.5rem;
-        }
-        .idx-oc-head { margin-bottom: 1.1rem; }
-        .idx-oc-title {
-            display: block;
-            font-size: 0.95rem;
-            font-weight: 900;
-            letter-spacing: -0.01em;
-            color: var(--light-text);
-        }
-        .idx-oc-desc {
-            display: block;
-            font-size: 0.78rem;
-            color: rgba(255,255,255,0.55);
-            line-height: 1.55;
-            margin-top: 0.35rem;
-        }
-        .idx-oc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-        .idx-oc-stat + .idx-oc-stat { border-left: 1px solid rgba(201,176,55,0.14); padding-left: 1rem; }
-        .idx-oc-stat-value {
-            font-size: 1.4rem;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-            color: var(--light-text);
-            line-height: 1;
-        }
-        .idx-oc-stat.primary .idx-oc-stat-value { color: var(--primary-gold); }
-        .idx-oc-stat-label {
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-            margin-top: 0.45rem;
-            line-height: 1.3;
-        }
-        .idx-oc-foot { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin: 1rem 0 0; }
-        .idx-oc-foot span { color: var(--primary-gold); font-weight: 700; }
-
-        .idx-sim-caption {
-            font-size: 0.7rem;
-            color: rgba(255,255,255,0.38);
-            font-style: italic;
-            line-height: 1.5;
-            margin: 0;
-            text-align: center;
-        }
-        .idx-sim-caption i { color: rgba(201,176,55,0.5); margin-right: 0.35rem; }
-
-        @media (max-width: 520px) {
-            .idx-oc-stats { grid-template-columns: 1fr; gap: 0.75rem; }
-            .idx-oc-stat + .idx-oc-stat { border-left: none; padding-left: 0; border-top: 1px solid rgba(201,176,55,0.12); padding-top: 0.75rem; }
-        }
+        .chart-tip { position: absolute; top: 0; left: 0; transform: translate(-50%,-135%); background: rgba(8,11,15,0.96); border: 1px solid rgba(201,176,55,0.32); border-radius: 9px; padding: 0.4rem 0.6rem; font-size: 0.66rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.55); }
+        .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+        .chart-tip .t-i { color: rgba(255,255,255,0.5); font-size: 0.58rem; }
+        @media (prefers-reduced-motion:reduce) { .chart-panel .pulsing { animation: none; } }
     </style>
 </head>
 <body>
@@ -3571,96 +3434,115 @@
                 </div>
             </div>
 
-            <div class="idx-sim-grid">
-                <!-- Controls bar -->
-                <div class="idx-sim-controls">
-                    <div class="idx-sim-cg account">
-                        <label class="tr-sim-label" for="simAccount">Your account size</label>
-                        <div class="idx-sim-account-row">
-                            <div class="tr-sim-account-input">
-                                <span class="tr-sim-dollar">$</span>
-                                <input type="number" id="simAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Account size in dollars">
+            <!-- Account slider -->
+            <div class="sim-slider-wrap">
+                <div class="sim-slider-lead"><span class="l1">Your account</span><span class="l2">Account size</span></div>
+                <div class="sim-slider">
+                    <div class="val" id="simSliderVal">$10,000</div>
+                    <div class="track"><div class="fill" id="simSliderFill"></div><div class="handle" id="simSliderHandle"></div></div>
+                    <div class="ends"><span>$1k</span><span>$100k</span></div>
+                    <input type="range" min="0" max="4" step="1" value="2" id="simRange" aria-label="Account size">
+                </div>
+            </div>
+
+            <!-- Results: receipt + chart -->
+            <div class="idx-sim-results">
+                <!-- Receipt -->
+                <div class="idx-sim-receipt-col">
+                    <div class="printer"></div>
+                    <div class="receipt-stage">
+                        <div class="receipt" id="simReceipt">
+                            <div class="r-center">
+                                <div class="r-brand">BLUE CHIP SIGNALS</div>
+                                <div class="r-sub">MODELED REPLAY</div>
+                                <div class="r-url">bluechipsignals.online</div>
                             </div>
-                            <div class="tr-sim-presets" id="simPresets">
-                                <button class="tr-sim-preset" type="button" data-amt="1000">$1k</button>
-                                <button class="tr-sim-preset" type="button" data-amt="5000">$5k</button>
-                                <button class="tr-sim-preset active" type="button" data-amt="10000">$10k</button>
-                                <button class="tr-sim-preset" type="button" data-amt="50000">$50k</button>
-                                <button class="tr-sim-preset" type="button" data-amt="100000">$100k</button>
+                            <hr class="r-rule">
+                            <div class="r-meta"><span>REF# BCS-0241</span><span>NOV 25 &ndash; JUN 26</span></div>
+                            <hr class="r-rule">
+
+                            <div class="r-line"><span class="l">ACCOUNT SIZE</span><span class="d"></span><span class="v" data-acct>$10,000</span></div>
+                            <div class="r-line"><span class="l">SIGNALS FOLLOWED</span><span class="d"></span><span class="v" data-followed>&mdash;</span></div>
+                            <div class="r-line"><span class="l">ALERTS SIZED IN</span><span class="d"></span><span class="v" data-acc>&mdash;</span></div>
+                            <div class="r-bar"><span data-bar>░░░░░░░░░░░░░░░░░░</span> <span class="pct" data-pct>&mdash;</span></div>
+
+                            <hr class="r-rule">
+                            <div class="r-line"><span class="l">TOTAL RETURN</span><span class="d"></span><span class="v pos" data-ret>&mdash;</span></div>
+                            <div class="r-line"><span class="l">MODELED GAIN</span><span class="d"></span><span class="v pos" data-gain>&mdash;</span></div>
+                            <div class="r-line"><span class="l">WORST DRAWDOWN</span><span class="d"></span><span class="v neg" data-dd>&mdash;</span></div>
+                            <hr class="r-rule double">
+                            <div class="r-line r-total"><span class="l">ENDING EQUITY</span><span class="d"></span><span class="v" data-hero>&mdash;</span></div>
+                            <hr class="r-rule double">
+
+                            <div class="r-barcode"></div>
+                            <div class="r-code">BCS 0000 2478 3478</div>
+                            <div class="r-fine">MODELED OUTCOME FROM HISTORICAL REPLAY.<br>BALANCED RISK, ACTUAL EXITS. NOT A GUARANTEE<br>OF FUTURE PERFORMANCE.</div>
+                            <div class="r-thanks">*** TRADE SMART ***</div>
+
+                            <div class="r-stamp" aria-hidden="true">
+                                <svg viewBox="0 0 120 120">
+                                    <defs>
+                                        <path id="rArcTop" d="M 18 60 A 42 42 0 0 1 102 60"/>
+                                        <path id="rArcBot" d="M 102 60 A 42 42 0 0 1 18 60"/>
+                                    </defs>
+                                    <circle class="stamp-ring" cx="60" cy="60" r="56" stroke-width="1.8"/>
+                                    <circle class="stamp-ring" cx="60" cy="60" r="50" stroke-width="3.2"/>
+                                    <text class="stamp-text"><textPath href="#rArcTop" startOffset="50%" text-anchor="middle">BLUE CHIP SIGNALS</textPath></text>
+                                    <text class="stamp-text"><textPath href="#rArcBot" startOffset="50%" text-anchor="middle">MODELED REPLAY</textPath></text>
+                                    <text class="stamp-star" x="13" y="63.5" text-anchor="middle" font-size="11">&#9733;</text>
+                                    <text class="stamp-star" x="107" y="63.5" text-anchor="middle" font-size="11">&#9733;</text>
+                                </svg>
+                                <span class="r-stamp-crest"></span>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="idx-sim-cg risk">
-                        <label class="tr-sim-label">Risk level</label>
-                        <div class="idx-risk-seg" id="simRiskSeg">
-                            <button type="button" class="idx-risk-opt" data-risk="conservative">Conservative</button>
-                            <button type="button" class="idx-risk-opt active" data-risk="balanced">Balanced</button>
-                            <button type="button" class="idx-risk-opt" data-risk="aggressive">Aggressive</button>
-                        </div>
-                        <p class="idx-risk-note" id="simRiskNote">10% of equity per trade, capped at 50% total exposure.</p>
-                    </div>
-
-                    <div class="idx-sim-cg exit">
-                        <label class="tr-sim-label">Exit strategy</label>
-                        <div class="idx-risk-seg" id="simExitSeg">
-                            <button type="button" class="idx-risk-opt active" data-exit="actual">Actual</button>
-                            <button type="button" class="idx-risk-opt" data-exit="tp1">TP1 only</button>
-                            <button type="button" class="idx-risk-opt" data-exit="tp2">TP2 only</button>
-                        </div>
-                        <p class="idx-risk-note" id="simExitNote">Actual outcomes, what the Algo confirmed.</p>
-                    </div>
-
-                    <div class="idx-sim-cg stress">
-                        <label class="tr-sim-label">Scenario</label>
-                        <div class="tr-sim-toggle-row">
-                            <label class="tr-sim-switch">
-                                <input type="checkbox" id="simStress">
-                                <span class="tr-sim-slider-ui"></span>
-                            </label>
-                            <span class="tr-sim-toggle-label">Stress test<span class="tr-sim-toggle-sub">harsher loss assumptions</span></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Results -->
-                <div class="idx-sim-results">
-                    <div class="idx-sim-hero-row">
-                        <div class="idx-sim-hero" id="simHero">
-                            <span class="idx-sim-hero-label" id="simHeroLabel">Ending equity</span>
-                            <span class="idx-sim-hero-value" id="simHeroValue">$—</span>
+                <!-- Chart -->
+                <div class="chart-panel">
+                    <div class="chart-head">
+                        <div>
+                            <div class="chart-eyebrow"><span class="dot"></span>Equity Curve · Modeled Replay</div>
+                            <div class="chart-title">A <span id="simAcctTitle">$10,000</span> account, every resolved signal</div>
                         </div>
-                        <div class="idx-sim-explainer" id="simExplainer"><span><i class="fas fa-circle-notch fa-spin"></i> Loading resolved signals to model…</span></div>
+                        <div class="chart-end"><div class="v" id="simEndEq">$&mdash;</div><div class="l" id="simEndLabel">Ending Equity</div></div>
                     </div>
-                    <div class="idx-sim-cards" id="simCards"></div>
-                    <div class="idx-sim-chart-wrap">
-                        <canvas id="simChart"></canvas>
+                    <div class="chart-svg-wrap" id="simChartWrap">
+                        <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="simAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#b3a17d" stop-opacity="0.32"/>
+                                    <stop offset="100%" stop-color="#b3a17d" stop-opacity="0"/>
+                                </linearGradient>
+                                <linearGradient id="simLineGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#b3a17d"/>
+                                    <stop offset="100%" stop-color="#E2CFB5"/>
+                                </linearGradient>
+                                <linearGradient id="simUwGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ff5656" stop-opacity="0.20"/>
+                                    <stop offset="100%" stop-color="#ff5656" stop-opacity="0.04"/>
+                                </linearGradient>
+                            </defs>
+                            <g id="simGrid"></g>
+                            <line class="baseline" id="simBaseline" x1="0" x2="640"/>
+                            <text class="base-tag" id="simBaseTag" x="4" y="0">Start</text>
+                            <path id="simArea" fill="url(#simAreaGrad)" stroke="none"></path>
+                            <path id="simUwBand" class="uw-band"></path>
+                            <path id="simLine" class="eq-line"></path>
+                            <g class="tr-group" id="simTrGroup">
+                                <circle class="tr-dot" id="simTrDot" r="4"></circle>
+                                <rect class="tr-pill" id="simTrPill" rx="4" width="50" height="16"></rect>
+                                <text class="tr-text" id="simTrText" text-anchor="middle">0.0%</text>
+                            </g>
+                            <line class="cross" id="simCross" y1="6" y2="278"></line>
+                            <circle class="hover-dot" id="simHoverDot" r="4.5"></circle>
+                            <circle class="pulse pulsing" id="simEndPulse" r="5"></circle>
+                            <circle class="eq-dot" id="simEndDot" r="5"></circle>
+                            <g class="head" id="simHead"><circle class="head-glow" r="9"></circle><circle class="head-core" r="3.4"></circle></g>
+                        </svg>
+                        <div class="chart-tip" id="simTip"><div class="t-eq" id="simTipEq">$0</div><div class="t-i" id="simTipI">Signal 0</div></div>
                     </div>
-                    <div class="idx-sim-onecontract" id="simOneContract">
-                        <div class="idx-oc-head">
-                            <span class="idx-oc-title">One Contract on Every Alert</span>
-                            <span class="idx-oc-desc">Exactly one contract per alert, no compounding, no caps. The same dollars are aggressive on a small account and conservative on a large one.</span>
-                        </div>
-                        <div class="idx-oc-stats">
-                            <div class="idx-oc-stat primary">
-                                <div class="idx-oc-stat-value" id="ocTotal">—</div>
-                                <div class="idx-oc-stat-label">Modeled total P&amp;L</div>
-                            </div>
-                            <div class="idx-oc-stat">
-                                <div class="idx-oc-stat-value" id="oc10k">—</div>
-                                <div class="idx-oc-stat-label">return on a $10k account</div>
-                            </div>
-                            <div class="idx-oc-stat">
-                                <div class="idx-oc-stat-value" id="oc100k">—</div>
-                                <div class="idx-oc-stat-label">return on a $100k account</div>
-                            </div>
-                        </div>
-                        <p class="idx-oc-foot">Avg contract cost <span id="ocAvg">—</span>, largest <span id="ocMax">—</span>, across <span id="ocCount">—</span> modeled alerts.</p>
-                    </div>
-                    <p class="idx-sim-caption">
-                        <i class="fas fa-circle-info"></i>
-                        Modeled outcome from historical replay and stated risk assumptions. Not a guarantee of future performance.
-                    </p>
+                    <div class="axis-row"><span id="simAxStart">Start $10,000 · Nov 2025</span><button class="replay-btn" id="simReplayBtn"><span class="ic">&#8635;</span> Replay</button><span id="simAxCount">&mdash; signals</span></div>
                 </div>
             </div>
         </div>
@@ -4704,320 +4586,221 @@
         setInterval(() => loadAndRender(false), 90 * 1000);
     </script>
 
-    <!-- Risk Simulator — modeled replay of resolved signals only -->
+    <!-- Risk Simulator — receipt + equity-chart modeled replay of resolved signals -->
     <script type="module">
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { runReplay, normalizeSignals } from '/assets/js/bcs-replay.mjs';
 
+        const ACCOUNTS = [1000, 5000, 10000, 50000, 100000];
         let _simTrades = [];
-        let _simChart  = null;
         let _simReady  = false;
 
-        const RISK_LEVELS = {
-            conservative: { baseRisk: 0.05, maxTotalExposure: 0.30, maxDirectionalExposure: 0.25,
-                            note: '5% of equity per trade, capped at 30% total exposure.' },
-            balanced:     { baseRisk: 0.10, maxTotalExposure: 0.50, maxDirectionalExposure: 0.40,
-                            note: '10% of equity per trade, capped at 50% total exposure.' },
-            aggressive:   { baseRisk: 0.20, maxTotalExposure: 0.80, maxDirectionalExposure: 0.60,
-                            note: '20% of equity per trade, capped at 80% total exposure.' },
-        };
-        let _riskLevel = 'balanced';
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const simEl  = id => document.getElementById(id);
+        const money  = n => '$' + Math.round(n).toLocaleString();
+        const setText = (sel, t) => simReceipt.querySelectorAll(sel).forEach(e => e.textContent = t);
 
-        const EXIT_STRATEGY_NOTES = {
-            actual: 'Actual outcomes, what the Algo confirmed.',
-            tp1:    'Every winner capped at TP1. Shows the cost of always taking early profit.',
-            tp2:    'TP3 wins capped at TP2. TP1-only trades unchanged.',
-        };
-        const EXIT_STRATEGY_LABELS = { actual: 'Modeled equity', tp1: 'TP1 exits', tp2: 'TP2 exits' };
-        let _exitStrategy = 'actual';
-
-        const simEl = id => document.getElementById(id);
-        function simNum(id, fallback) {
-            const v = Number(simEl(id).value);
-            return Number.isFinite(v) ? v : fallback;
+        /* ---------------- receipt ---------------- */
+        const simReceipt = simEl('simReceipt');
+        const BARN = 18;
+        const asciiBar = r => { const f = Math.max(0, Math.min(BARN, Math.round(r * BARN))); return '█'.repeat(f) + '░'.repeat(BARN - f); };
+        function tween(dur, f) {
+            if (reduce) { f(1); return; }
+            const t0 = performance.now();
+            (function s(n) { let p = Math.min(1, (n - t0) / dur); p = 1 - Math.pow(1 - p, 5); f(p); if (p < 1) requestAnimationFrame(s); })(t0);
         }
-        const simMoney0      = v  => '$' + Math.round(v).toLocaleString();
-        const simMoneySigned = v  => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
-        const simPct1        = v  => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+        let _recCur = { end: 0, ret: 0, gain: 0, ddv: 0 };
 
-        function readAssumptions() {
-            const lvl = RISK_LEVELS[_riskLevel] || RISK_LEVELS.balanced;
-            return {
-                startingAccount:        Math.max(1, simNum('simAccount', 10000)),
-                baseRisk:               lvl.baseRisk,
-                maxTotalExposure:       lvl.maxTotalExposure,
-                maxDirectionalExposure: lvl.maxDirectionalExposure,
+        function renderReceipt(account, summary) {
+            const total   = summary.accepted + summary.blocked;
+            const ratio   = total ? summary.accepted / total : 0;
+            const target  = {
+                end:  summary.endingEquity,
+                ret:  summary.totalReturn * 100,
+                gain: summary.endingEquity - summary.startingEquity,
+                ddv:  Math.abs(summary.maxDrawdown) * 100,
             };
-        }
-
-        /* Pre-process normalized trades to model a different exit strategy.
-           Actual = real outcomes. TP1 = cap all winners at TP1 return (any trade
-           that hit at least TP1). TP2 = cap TP3 wins at TP2; TP1-only unchanged.
-           Losses stay losses in all modes. Engine math is not touched — only the
-           tp flags fed to deriveBucket inside the engine are overridden. */
-        function remapForStrategy(trades, strategy) {
-            if (strategy === 'actual') return trades;
-            return trades.map(t => {
-                const r = { ...t };
-                const reason = String(r.exit_reason || '');
-                const isTP3 = reason.includes('TP3') || reason.includes('Final Target');
-                if (strategy === 'tp1') {
-                    const hitAtLeastTP1 = r.tp1_hit || r.tp2_hit || isTP3;
-                    if (hitAtLeastTP1) {
-                        r.tp1_hit = true;
-                        r.tp2_hit = false;
-                        if (isTP3) r.exit_reason = reason.replace(/TP3/g, 'TP1').replace(/Final\s*Target/gi, 'TP1');
-                    }
-                } else if (strategy === 'tp2') {
-                    if (isTP3) {
-                        r.exit_reason = reason.replace(/TP3/g, 'TP2').replace(/Final\s*Target/gi, 'TP2');
-                        r.tp2_hit = true;
-                    }
-                }
-                return r;
+            const from = { ..._recCur };
+            setText('[data-acct]', money(account));
+            setText('[data-followed]', String(total));
+            setText('[data-acc]', summary.accepted + ' / ' + total);
+            setText('[data-bar]', asciiBar(ratio));
+            setText('[data-pct]', Math.round(ratio * 100) + '%');
+            tween(560, p => {
+                const L = (a, b) => a + (b - a) * p;
+                const gain = L(from.gain, target.gain);
+                const ret  = L(from.ret,  target.ret);
+                setText('[data-hero]', money(L(from.end, target.end)));
+                setText('[data-ret]',  (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%');
+                setText('[data-gain]', (gain >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(gain)).toLocaleString());
+                setText('[data-dd]',   '-' + L(from.ddv, target.ddv).toFixed(1) + '%');
             });
+            _recCur = target;
         }
 
-        function renderSimHero(summary, stressMode) {
-            const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
-            const parts = [];
-            if (_exitStrategy !== 'actual') parts.push(EXIT_STRATEGY_LABELS[_exitStrategy]);
-            if (stressMode) parts.push('stress scenario');
-            simEl('simHeroLabel').textContent = 'Ending equity' + (parts.length ? ' · ' + parts.join(' · ') : '');
-            simEl('simHeroValue').textContent = simMoney0(ending);
+        /* ---------------- chart ---------------- */
+        const W = 640, H = 300, padT = 18, padB = 24;
+        const chartWrap = simEl('simChartWrap');
+        const lineEl = simEl('simLine'), areaEl = simEl('simArea'), gridEl = simEl('simGrid'),
+              baseEl = simEl('simBaseline'), baseTag = simEl('simBaseTag'), uwEl = simEl('simUwBand');
+        const head = simEl('simHead'), endDot = simEl('simEndDot'), endPulse = simEl('simEndPulse');
+        const trGroup = simEl('simTrGroup'), trDot = simEl('simTrDot'), trPill = simEl('simTrPill'), trText = simEl('simTrText');
+        const crossEl = simEl('simCross'), hoverDot = simEl('simHoverDot'), tip = simEl('simTip'),
+              tipEq = simEl('simTipEq'), tipI = simEl('simTipI');
+
+        let EQ = [], PTS = [], N = 0, yAt = v => v, DUR = 2100, raf = null;
+
+        function buildEquity(account, result) {
+            // REAL per-signal equity from the replay. Prepend the starting account
+            // so the curve begins on the baseline if the series omits index 0.
+            const pts = result.equitySeries.map(p => p.equity);
+            if (!pts.length || Math.abs(pts[0] - account) > 0.5) pts.unshift(account);
+            return pts;
         }
 
-        function renderSimCards(summary, stressMode) {
-            const total  = summary.accepted + summary.blocked;
-            const ret    = stressMode ? summary.stressTotalReturn : summary.totalReturn;
-            const dd     = stressMode ? summary.stressMaxDrawdown : summary.maxDrawdown;
-            const retCls = ret >= 0 ? 'win' : 'loss';
+        function xAt(i) { return N > 1 ? (i / (N - 1)) * W : 0; }
 
-            simEl('simCards').innerHTML =
-                '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Total Return</div>'
-                +   '<div class="idx-sim-card-value ' + retCls + '">' + simPct1(ret) + '</div>'
-                + '</div>'
-                + '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Worst Drawdown</div>'
-                +   '<div class="idx-sim-card-value loss">' + (dd * 100).toFixed(1) + '%</div>'
-                + '</div>'
-                + '<div class="idx-sim-card">'
-                +   '<div class="idx-sim-card-label">Alerts Sized In</div>'
-                +   '<div class="idx-sim-card-value">' + summary.accepted + '<span class="idx-sim-card-of"> / ' + total + '</span></div>'
-                + '</div>';
-        }
-
-        function renderSimExplainer(summary, account, stressMode) {
-            const el = simEl('simExplainer');
-            const total = summary.accepted + summary.blocked;
-            if (!total) { el.innerHTML = '<span>No resolved signals are available to model right now.</span>'; return; }
-            const ending = stressMode ? summary.stressEndingEquity : summary.endingEquity;
-            const ret    = stressMode ? summary.stressTotalReturn  : summary.totalReturn;
-            const dd     = stressMode ? summary.stressMaxDrawdown  : summary.maxDrawdown;
-            const retCls = ret >= 0 ? 'win' : 'loss';
-
-            const modeClause = {
-                actual: 'that followed every resolved signal',
-                tp1:    'taking profits at TP1 on every resolved signal',
-                tp2:    'holding for TP2 on every resolved signal',
-            }[_exitStrategy] || 'that followed every resolved signal';
-            let sentence = 'A <strong>' + simMoney0(account) + '</strong> account ' + modeClause + ' would have reached <strong>'
-                + simMoney0(ending) + '</strong>, a <span class="' + retCls + '">' + simPct1(ret)
-                + '</span> modeled return. Worst drawdown along the way was <span class="loss">' + (dd * 100).toFixed(1) + '%</span>.';
-            if (summary.blocked === 0) {
-                sentence += ' Every one of the <strong>' + total + '</strong> alerts was affordable at this size.';
-            } else {
-                sentence += ' <strong>' + summary.accepted + '</strong> of <strong>' + total
-                    + '</strong> alerts were affordable at this size, <strong>' + summary.blocked + '</strong> were skipped.';
+        function geometry(account) {
+            N = EQ.length;
+            let mn = Math.min(...EQ), mx = Math.max(...EQ);
+            const pad = (mx - mn) * 0.12 || 1; mn -= pad; mx += pad * 0.5;
+            yAt = v => padT + (1 - (v - mn) / (mx - mn)) * (H - padT - padB);
+            PTS = EQ.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
+            const d = smooth(PTS);
+            lineEl.setAttribute('d', d);
+            areaEl.setAttribute('d', d + ' L ' + W + ' ' + (H - padB) + ' L 0 ' + (H - padB) + ' Z');
+            // running-peak underwater band + worst drawdown
+            let peak = EQ[0], top = 'M 0 ' + yAt(EQ[0]).toFixed(1), worstI = 0, worstDD = 0;
+            for (let i = 0; i < N; i++) {
+                if (EQ[i] > peak) peak = EQ[i];
+                top += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(peak).toFixed(1);
+                const dd = EQ[i] / peak - 1; if (dd < worstDD) { worstDD = dd; worstI = i; }
             }
-            el.innerHTML = '<span>' + sentence + '</span>';
-        }
-
-        function renderSimChart(equitySeries, stressSeries, stressMode) {
-            const canvas = simEl('simChart');
-            if (!canvas || typeof Chart === 'undefined') return;
-
-            // One active equity line. Default shows the modeled run; stress mode
-            // recolors the line to its stress values and adds a faint reference
-            // of the non-stress run so the gap is visible. No permanent clutter.
-            const active   = stressMode ? stressSeries : equitySeries;
-            const labels   = active.map(p => p.index);
-            const equity   = active.map(p => Math.round(p.equity));
-            const drawdown = active.map(p => +(p.drawdown * 100).toFixed(2));
-            const reference = stressMode ? equitySeries.map(p => Math.round(p.equity)) : null;
-
-            const lineColor = stressMode ? '#e0894a' : '#c9b037';
-            const ctx  = canvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 0, 420);
-            grad.addColorStop(0, stressMode ? 'rgba(224,137,74,0.30)' : 'rgba(201,176,55,0.34)');
-            grad.addColorStop(1, 'rgba(201,176,55,0.0)');
-
-            const datasets = [
-                {
-                    label: stressMode ? 'Stress scenario' : (EXIT_STRATEGY_LABELS[_exitStrategy] || 'Modeled equity'),
-                    data: equity,
-                    borderColor: lineColor,
-                    backgroundColor: grad,
-                    borderWidth: 2.6,
-                    fill: true, tension: 0.2, pointRadius: 0, yAxisID: 'y', order: 2,
-                },
-                {
-                    label: 'Drawdown',
-                    data: drawdown,
-                    borderColor: 'rgba(255,90,90,0)',
-                    backgroundColor: 'rgba(255,90,90,0.07)',
-                    borderWidth: 0,
-                    fill: true, tension: 0.2, pointRadius: 0, yAxisID: 'yDd', order: 3,
-                },
-            ];
-            if (reference) {
-                datasets.push({
-                    label: 'Modeled (no stress)',
-                    data: reference,
-                    borderColor: 'rgba(201,176,55,0.5)',
-                    borderWidth: 1.4, borderDash: [5, 4],
-                    fill: false, tension: 0.2, pointRadius: 0, yAxisID: 'y', order: 1,
-                });
+            let bot = ''; for (let i = N - 1; i >= 0; i--) { bot += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(EQ[i]).toFixed(1); }
+            uwEl.setAttribute('d', top + bot + ' Z');
+            // trough marker (dot + pill label)
+            const tx = xAt(worstI), ty = yAt(EQ[worstI]);
+            trDot.setAttribute('cx', tx); trDot.setAttribute('cy', ty);
+            const px = Math.min(Math.max(tx - 25, 2), W - 52), py = Math.min(ty + 10, H - 20);
+            trPill.setAttribute('x', px); trPill.setAttribute('y', py);
+            trText.setAttribute('x', px + 25); trText.setAttribute('y', py + 11.5);
+            trText.textContent = (worstDD * 100).toFixed(1) + '%';
+            // baseline + grid + y labels
+            const by = yAt(account); baseEl.setAttribute('y1', by); baseEl.setAttribute('y2', by);
+            baseTag.setAttribute('y', by - 4);
+            gridEl.innerHTML = '';
+            for (let g = 1; g <= 3; g++) {
+                const gy = padT + (g / 4) * (H - padT - padB);
+                const val = mn + (1 - (gy - padT) / (H - padT - padB)) * (mx - mn);
+                gridEl.innerHTML += '<line class="grid-line" x1="0" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) + '"/>'
+                    + '<text class="y-label" x="' + (W - 3) + '" y="' + (gy - 3).toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
             }
+            simEl('simAcctTitle').textContent = money(account);
+            simEl('simAxStart').textContent = 'Start ' + money(account) + ' · Nov 2025';
+            simEl('simAxCount').textContent = (N - 1) + ' signals';
+            const last = PTS[N - 1]; [endDot, endPulse].forEach(c => { c.setAttribute('cx', last.x); c.setAttribute('cy', last.y); });
+        }
 
-            const options = {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: 'rgba(255,255,255,0.6)', font: { size: 11 }, usePointStyle: true, boxWidth: 8,
-                            filter: item => item.text !== 'Drawdown',
-                        },
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(8,11,15,0.95)',
-                        borderColor: 'rgba(201,176,55,0.3)', borderWidth: 1,
-                        titleColor: 'rgba(255,255,255,0.6)', bodyColor: '#fff',
-                        callbacks: {
-                            title: items => 'Trade ' + items[0].label,
-                            label: item => item.dataset.yAxisID === 'yDd'
-                                ? ' Drawdown: ' + item.parsed.y.toFixed(1) + '%'
-                                : ' ' + item.dataset.label + ': $' + Math.round(item.parsed.y).toLocaleString(),
-                        },
-                    },
-                },
-                scales: {
-                    x: {
-                        grid: { color: 'rgba(255,255,255,0.04)' },
-                        ticks: { color: 'rgba(255,255,255,0.35)', maxTicksLimit: 8, font: { size: 10 } },
-                        title: { display: true, text: 'Accepted trade #', color: 'rgba(255,255,255,0.35)', font: { size: 10 } },
-                    },
-                    y: {
-                        position: 'left',
-                        grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 10 }, callback: v => '$' + Math.round(v).toLocaleString() },
-                    },
-                    yDd: {
-                        position: 'right',
-                        grid: { drawOnChartArea: false },
-                        ticks: { color: 'rgba(255,90,90,0.4)', font: { size: 10 }, callback: v => v + '%', maxTicksLimit: 6 },
-                        suggestedMax: 0,
-                    },
-                },
-            };
-
-            if (_simChart) {
-                _simChart.data = { labels, datasets };
-                _simChart.options = options;
-                _simChart.update('none');
-            } else {
-                _simChart = new Chart(canvas, { type: 'line', data: { labels, datasets }, options });
+        function smooth(pts) {
+            let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.16;
+                d += ' C ' + (p1.x + (p2.x - p0.x) * t).toFixed(1) + ' ' + (p1.y + (p2.y - p0.y) * t).toFixed(1) + ' '
+                    + (p2.x - (p3.x - p1.x) * t).toFixed(1) + ' ' + (p2.y - (p3.y - p1.y) * t).toFixed(1) + ' '
+                    + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
             }
+            return d;
         }
 
-        function renderOneContract(oc) {
-            simEl('ocTotal').textContent  = simMoneySigned(oc.totalPnl);
-            simEl('oc10k').textContent    = simPct1(oc.accounts[0].returnPct);
-            simEl('oc100k').textContent   = simPct1(oc.accounts[1].returnPct);
-            simEl('ocAvg').textContent    = '$' + Math.round(oc.averageContractCost).toLocaleString();
-            simEl('ocMax').textContent    = '$' + Math.round(oc.largestContractCost).toLocaleString();
-            simEl('ocCount').textContent  = oc.totalTrades;
+        function finalState() {
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+            lineEl.style.transition = 'none'; lineEl.style.strokeDasharray = 'none'; lineEl.style.strokeDashoffset = '0';
+            areaEl.style.opacity = 1; head.style.opacity = 0; endDot.style.opacity = 1;
+            uwEl.style.opacity = 1; trGroup.style.opacity = 1;
+            simEl('simEndEq').textContent = money(EQ[N - 1]); simEl('simEndLabel').textContent = 'Ending Equity'; simEl('simEndLabel').classList.remove('live');
         }
 
-        function recomputeSim() {
+        function replay() {
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+            if (reduce) { finalState(); return; }
+            let len = 0; try { len = lineEl.getTotalLength(); } catch (e) {}
+            if (!len) { finalState(); return; }
+            lineEl.style.transition = 'none';
+            lineEl.style.strokeDasharray = len; lineEl.style.strokeDashoffset = len;
+            areaEl.style.opacity = 0; uwEl.style.opacity = 0; trGroup.style.opacity = 0; endDot.style.opacity = 0; head.style.opacity = 1;
+            simEl('simEndLabel').textContent = 'Replaying'; simEl('simEndLabel').classList.add('live');
+            const t0 = performance.now();
+            (function step(now) {
+                try {
+                    let p = Math.min(1, (now - t0) / DUR); const e = 1 - Math.pow(1 - p, 3);
+                    lineEl.style.strokeDashoffset = len * (1 - e);
+                    areaEl.style.opacity = Math.min(1, e * 1.4);
+                    const tip2 = lineEl.getPointAtLength(len * e);
+                    head.setAttribute('transform', 'translate(' + tip2.x.toFixed(1) + ',' + tip2.y.toFixed(1) + ')'); head.style.opacity = 1;
+                    const k = e * (N - 1), i0 = Math.floor(k), fr = k - i0, eqP = EQ[i0] + ((EQ[Math.min(i0 + 1, N - 1)] - EQ[i0]) * fr);
+                    simEl('simEndEq').textContent = money(eqP);
+                    if (p < 1) { raf = requestAnimationFrame(step); } else { finalState(); }
+                } catch (err) { finalState(); }
+            })(t0);
+        }
+
+        chartWrap.addEventListener('pointermove', e => {
+            if (!PTS.length) return; const r = chartWrap.getBoundingClientRect();
+            let i = Math.round((e.clientX - r.left) / r.width * (N - 1)); i = Math.max(0, Math.min(N - 1, i));
+            const p = PTS[i];
+            crossEl.setAttribute('x1', p.x); crossEl.setAttribute('x2', p.x); crossEl.style.opacity = 1;
+            hoverDot.setAttribute('cx', p.x); hoverDot.setAttribute('cy', p.y); hoverDot.style.opacity = 1;
+            tip.style.opacity = 1; tip.style.left = (p.x / W * r.width) + 'px'; tip.style.top = (p.y / H * r.height) + 'px';
+            tipEq.textContent = money(EQ[i]);
+            tipI.textContent = i === 0 ? 'Starting balance' : 'After signal ' + i + ' of ' + (N - 1);
+        });
+        chartWrap.addEventListener('pointerleave', () => { crossEl.style.opacity = 0; hoverDot.style.opacity = 0; tip.style.opacity = 0; });
+        simEl('simReplayBtn').addEventListener('click', replay);
+
+        /* ---------------- slider ---------------- */
+        const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle'), sval = simEl('simSliderVal');
+        function paintSlider() {
+            const i = +range.value, pct = i / 4 * 100;
+            sfill.style.width = pct + '%'; shandle.style.left = pct + '%'; sval.style.left = pct + '%';
+            sval.textContent = money(ACCOUNTS[i]);
+        }
+
+        /* ---------------- recompute ---------------- */
+        function selectedAccount() { return ACCOUNTS[+range.value] || 10000; }
+
+        function recomputeSim(animate) {
             if (!_simReady) return;
+            const account = selectedAccount();
             if (!_simTrades.length) {
-                simEl('simHeroValue').textContent = '$—';
-                simEl('simExplainer').innerHTML = '<span>No resolved signals are available to model right now.</span>';
-                simEl('simCards').innerHTML = '';
+                setText('[data-hero]', '$—');
                 return;
             }
-            const stressMode  = simEl('simStress').checked;
-            const assumptions = readAssumptions();
-            const trades      = remapForStrategy(_simTrades, _exitStrategy);
-            const result      = runReplay(trades, assumptions);
-            renderSimHero(result.summary, stressMode);
-            renderSimExplainer(result.summary, assumptions.startingAccount, stressMode);
-            renderSimCards(result.summary, stressMode);
-            renderSimChart(result.equitySeries, result.stressSeries, stressMode);
-            renderOneContract(result.oneContract);
+            // Engine defaults = the locked "Balanced risk, actual exits" the receipt prints.
+            const result = runReplay(_simTrades, { startingAccount: account });
+            renderReceipt(account, result.summary);
+            EQ = buildEquity(account, result);
+            geometry(account);
+            if (animate) {
+                requestAnimationFrame(() => requestAnimationFrame(replay));
+            } else {
+                finalState();
+            }
         }
 
         let _simDebounce = null;
         function recomputeSimDebounced() {
             clearTimeout(_simDebounce);
-            _simDebounce = setTimeout(recomputeSim, 120);
-        }
-
-        function syncPresetActive() {
-            const val = String(Math.round(simNum('simAccount', NaN)));
-            simEl('simPresets').querySelectorAll('.tr-sim-preset').forEach(b => {
-                b.classList.toggle('active', b.dataset.amt === val);
-            });
-        }
-
-        function setRiskLevel(level) {
-            if (!RISK_LEVELS[level]) return;
-            _riskLevel = level;
-            simEl('simRiskSeg').querySelectorAll('.idx-risk-opt').forEach(b => {
-                b.classList.toggle('active', b.dataset.risk === level);
-            });
-            simEl('simRiskNote').textContent = RISK_LEVELS[level].note;
-        }
-
-        function setExitStrategy(strategy) {
-            if (!EXIT_STRATEGY_NOTES[strategy]) return;
-            _exitStrategy = strategy;
-            simEl('simExitSeg').querySelectorAll('.idx-risk-opt').forEach(b => {
-                b.classList.toggle('active', b.dataset.exit === strategy);
-            });
-            simEl('simExitNote').textContent = EXIT_STRATEGY_NOTES[strategy];
+            _simDebounce = setTimeout(() => recomputeSim(true), 140);
         }
 
         function setupSimulator() {
             _simReady = true;
-            simEl('simPresets').querySelectorAll('.tr-sim-preset').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    simEl('simAccount').value = btn.dataset.amt;
-                    syncPresetActive();
-                    recomputeSim();
-                });
-            });
-            simEl('simAccount').addEventListener('input', () => { syncPresetActive(); recomputeSimDebounced(); });
-            simEl('simRiskSeg').querySelectorAll('.idx-risk-opt').forEach(btn => {
-                btn.addEventListener('click', () => { setRiskLevel(btn.dataset.risk); recomputeSim(); });
-            });
-            simEl('simStress').addEventListener('change', recomputeSim);
-            simEl('simExitSeg').querySelectorAll('.idx-risk-opt').forEach(btn => {
-                btn.addEventListener('click', () => { setExitStrategy(btn.dataset.exit); recomputeSim(); });
-            });
-            setRiskLevel(_riskLevel);
-            setExitStrategy(_exitStrategy);
-            syncPresetActive();
+            paintSlider();
+            range.addEventListener('input', () => { paintSlider(); recomputeSimDebounced(); });
         }
 
         /* Fetch ONLY resolved signals: status=Closed AND exit_reason is not null/empty.
-           These are the ~208 trades where the Algo confirmed an exit. No limit — the
-           replay needs the full history in chronological order. */
+           No limit — the replay needs the full history in chronological order. */
         async function fetchSimData() {
             try {
                 const sb = await getSupabase();
@@ -5031,23 +4814,23 @@
                 if (error) throw error;
                 return data || [];
             } catch (err) {
-                console.warn('[BCS Sim] resolved signal fetch failed', err);
+                console.error('[BCS Sim] resolved signal fetch failed', err);
                 return [];
             }
         }
 
         /* Load the resolved-signal dataset and recompute. Re-runs on an
            interval so a newly closed trade joins the model without a reload. */
-        async function loadSimData() {
+        async function loadSimData(firstRun) {
             const rows = await fetchSimData();
             if (!rows.length && _simTrades.length) return; // keep prior data on a transient empty fetch
             _simTrades = normalizeSignals(rows);
-            recomputeSim();
+            recomputeSim(firstRun);
         }
 
         setupSimulator();
-        loadSimData();
-        setInterval(loadSimData, 90 * 1000);
+        loadSimData(true);
+        setInterval(() => loadSimData(false), 90 * 1000);
     </script>
 
     <!-- Stock-price ticker logic for the top index ticker -->
