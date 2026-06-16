@@ -57,7 +57,26 @@ def main() -> int:
     check({"agent_slug": "production-ready", "action": "scan", "target": ""},
           agent="qa_agent", risk="low", approval=False, auto=True)
 
-    print("queue_router: 10/10 assertions passed")
+    # Outcome learning — a normally-auto ux fix with a bad track record brakes
+    # back to human approval (and off its branch).
+    row = {"agent_slug": "frontend-builder", "action": "fix", "target": "pricing"}
+    braked = qr.route_queue_row(row, outcomes={"ux_agent:fix": {"clean": 0, "bad": 2}})
+    assert braked["approval_required"] is True and braked["auto_executable"] is False, braked
+    assert braked["branch"] is None, braked
+    assert "reverted" in braked["approval_reason"] or "failed" in braked["approval_reason"], braked
+
+    # A strong clean track record keeps the same task on the auto branch.
+    trusted = qr.route_queue_row(row, outcomes={"ux_agent:fix": {"clean": 5, "bad": 0}})
+    assert trusted["auto_executable"] is True and trusted["branch"], trusted
+    assert trusted["trust"]["score"] == 1.0, trusted
+
+    # Learning never overrides a hard carve-out: a clean record does NOT auto-run
+    # a sensitive agent.
+    crm = qr.route_queue_row({"agent_slug": "crm_agent", "action": "custom", "target": "x"},
+                             outcomes={"crm_agent:custom": {"clean": 99, "bad": 0}})
+    assert crm["approval_required"] is True and crm["branch"] is None, crm
+
+    print("queue_router: 13/13 assertions passed")
     return 0
 
 

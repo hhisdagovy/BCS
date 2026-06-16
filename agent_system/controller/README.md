@@ -40,8 +40,11 @@ User Request
 | `dispatcher.py` | Builds the **mock** dispatch plan (no real execution) |
 | `logger.py` | Reflection + result logging, trace printer |
 | `agent_map.py` | **Canonical agent identity** — resolves controller / Codex / DB names to one slug |
+| `queue_router.py` | Decision brain for one dashboard queue row (branch isolation + outcome brake) |
+| `outcomes.py` | **Outcome memory** — post-dispatch track record that brakes failing agent+actions |
 | `fixplan_adapter.py` | Consumes Codex's Production Ready **fix-plan** and routes it through the gate |
 | `data/agent_registry.json` | The 5 existing agents and what they handle |
+| `data/routing_outcomes.json` | Per-agent+action clean/bad counts (created on first `--record-outcome`) |
 | `data/memory_log.json` | Past tasks the controller has seen |
 | `data/reflection_log.json` | Audit trail of routing decisions |
 | `requirements.txt` | Empty by design — stdlib only |
@@ -222,10 +225,36 @@ runs a migration, deploys an edge function, touches secrets, or edits trading
 logic on its own.
 
 ```bash
-PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 10/10
+PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 13/13
 ```
 
-## What Stage 2c should add next
+## Stage 2c — outcome learning (built)
+
+Routing now learns from what happens after dispatch, so the autonomy line moves
+with evidence instead of staying fixed. `outcomes.py` keeps a per-`agent:action`
+track record; the PR-activity loop feeds it results:
+
+```
+routed branch -> PR opened
+   PR merged clean   ->  main.py --record-outcome '{"agent":"ux_agent","action":"fix","result":"merged"}'
+   PR reverted/CI red->  ... "result":"reverted" | "ci_failed" | "rejected"
+```
+
+- **Safety brake:** once an agent+action has >= 2 recent bad outcomes (and bad >=
+  clean), `queue_router` pulls its normally-auto work back to `awaiting_approval`.
+  This is what makes the wide auto-run lane safe to keep wide.
+- **Trust surfaced:** every decision carries a `trust` block (`clean`, `bad`,
+  `score`) so a human can widen the lane with evidence.
+- **Carve-outs are policy, not learned:** a clean record never auto-runs a
+  sensitive agent (security/compliance/database/devops/bcs_ops/crm), a migration,
+  a deploy, or anything touching `main`. Trust only ever brakes; it never bypasses
+  a hard gate.
+
+```bash
+PYTHONPATH=. python -m agent_system.controller.main --record-outcome '{"agent":"ux_agent","action":"fix","result":"reverted"}'
+```
+
+## What Stage 2d should add next
 
 1. **Approve-to-promote** — let a staff member approve a parked sensitive task on
    the dashboard (an `approve` action that flips `awaiting_approval` -> `queued`,
