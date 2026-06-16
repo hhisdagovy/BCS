@@ -562,3 +562,23 @@ CRITICAL: N | HIGH: N | MEDIUM: N
 - If a file cannot be read, note it in the report and continue — do not abort the scan
 - Never report `%%PLACEHOLDER%%` tokens as security issues — they are correct by design
 - If 0 issues found, still write the report and state what was confirmed clean
+
+---
+
+## Memory Log — Protocol (required)
+
+You keep a persistent memory at `.claude/agents/memory/codehygiene.md`.
+
+**At the end of every invocation, append one dated entry** capturing the session and a quick summary of the request:
+
+```
+### YYYY-MM-DD HH:MM UTC · <branch or session ref>
+- Request: one line — what you were asked to do
+- Outcome: one line — files touched, pass/fail, or what you handed off
+```
+
+Rules:
+- Append only. Never edit or delete prior entries — the log is history.
+- 2–4 lines per entry. Durable signal, not a transcript.
+- If `.claude/agents/memory/codehygiene.md` is missing, create it from the template in `.claude/agents/memory/README.md`.
+- Use the tools you have (Write/Edit, or a `Bash` append) to record it. Never write secrets into the log.

@@ -364,77 +364,110 @@
         .tr-method .tr-fn-ratchet { margin: 0; text-align: left; }
 
         /* ================================================================
-           FILTERS
+           CONTROL DECK — unified filters + Potential Return panel
+           Flat panel matching the table. Underline tabs (sliding gold
+           indicator) for filters; a gold slider for account size. Motion
+           uses the site page-transition curve: cubic-bezier(0.12,1,0.28,1).
         ================================================================ */
-        .tr-filters {
+        .tr-deck-wrap {
             max-width: 1200px;
             margin: 3rem auto 1.25rem;
             padding: 0 2rem;
-            display: grid;
-            grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr) auto;
-            gap: 1rem;
-            align-items: end;
         }
-        .tr-filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-            min-width: 0;
+        .tr-deck {
+            background: rgba(10,14,22,0.6);
+            border: 1px solid rgba(201,176,55,0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03);
         }
-        .tr-filter-label {
-            font-size: 0.56rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.38);
+        .tr-deck-band { padding: 1.35rem 1.5rem; }
+        .tr-deck-band + .tr-deck-band { border-top: 1px solid rgba(255,255,255,0.055); }
+        .tr-deck-filters { display: flex; align-items: flex-start; gap: 2.8rem; }
+        .tr-fgroup { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+        .tr-flabel {
+            font-size: 0.5rem; font-weight: 800; letter-spacing: 0.2em;
+            text-transform: uppercase; color: rgba(255,255,255,0.3);
         }
-        .tr-pills {
-            display: flex;
-            flex-wrap: nowrap;
-            gap: 0.3rem;
-            min-width: 0;
-            overflow-x: auto;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-        }
-        .tr-pills::-webkit-scrollbar {
-            display: none;
-        }
-        .tr-pill {
-            font-family: inherit;
-            font-size: 0.66rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            padding: 0.32rem 0.68rem;
-            border-radius: 999px;
-            border: 1px solid transparent;
-            background: rgba(255,255,255,0.035);
-            color: rgba(255,255,255,0.48);
-            cursor: pointer;
-            transition: all 0.18s ease;
-            white-space: nowrap;
-        }
-        .tr-pill:hover {
-            color: rgba(255,255,255,0.8);
-            background: rgba(255,255,255,0.06);
-        }
-        .tr-pill.active {
-            background: rgba(201,176,55,0.16);
-            border-color: rgba(201,176,55,0.45);
-            color: var(--primary-gold);
-        }
-        .tr-pill .call-dot { color: #7adf85; }
-        .tr-pill .put-dot  { color: #ff9a9a; }
 
-        .tr-counter {
-            font-size: 0.72rem;
-            color: rgba(255,255,255,0.45);
-            padding-bottom: 0.35rem;
-            white-space: nowrap;
+        /* underline tabs — text options + one sliding gold underline */
+        .tr-tabs { position: relative; display: flex; gap: 1.35rem; align-items: baseline; }
+        .tr-tabs.scroll {
+            overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
         }
-        .tr-counter strong {
-            color: var(--primary-gold);
-            font-weight: 800;
+        .tr-tabs.scroll::-webkit-scrollbar { display: none; }
+        .tr-tab-ind {
+            position: absolute; bottom: -0.5rem; left: 0; width: 0; height: 2px;
+            border-radius: 2px; background: var(--primary-gold);
+            transition: left 0.36s cubic-bezier(0.12,1,0.28,1), width 0.36s cubic-bezier(0.12,1,0.28,1);
+        }
+        .tr-tab {
+            position: relative; font-family: inherit; font-size: 0.84rem; font-weight: 600;
+            color: rgba(255,255,255,0.42); background: none; border: none; padding: 0;
+            cursor: pointer; white-space: nowrap;
+            transition: color 0.25s cubic-bezier(0.12,1,0.28,1);
+        }
+        .tr-tab:hover { color: rgba(255,255,255,0.8); }
+        .tr-tab.active { color: var(--light-text); font-weight: 700; }
+        .tr-results {
+            margin-left: auto; align-self: center;
+            font-size: 0.74rem; color: rgba(255,255,255,0.4); white-space: nowrap;
+        }
+        .tr-results b { color: var(--primary-gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .tr-results .tr-results-of { opacity: 0.6; }
+
+        /* return band — label · slider · modeled figure */
+        .tr-deck-return { display: flex; align-items: center; gap: 2rem; }
+        .tr-ret-lead { display: flex; flex-direction: column; gap: 0.16rem; flex-shrink: 0; }
+        .tr-ret-lead .tr-flabel { color: rgba(201,176,55,0.62); }
+        .tr-ret-sub { font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600; }
+
+        /* slider — custom handle/fill/value glide on the site curve */
+        .tr-slider { position: relative; flex: 1; min-width: 180px; padding-top: 1.8rem; }
+        .tr-slider-track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
+        .tr-slider-fill {
+            position: absolute; top: 0; left: 0; width: 0; height: 100%;
+            border-radius: 999px; background: var(--primary-gold);
+            transition: width 0.36s cubic-bezier(0.12,1,0.28,1);
+        }
+        .tr-slider-handle {
+            position: absolute; top: 50%; left: 0; width: 15px; height: 15px;
+            border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%);
+            transition: left 0.36s cubic-bezier(0.12,1,0.28,1);
+        }
+        .tr-slider-val {
+            position: absolute; top: 0; left: 0; transform: translateX(-50%);
+            font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums;
+            color: var(--light-text); white-space: nowrap;
+            transition: left 0.36s cubic-bezier(0.12,1,0.28,1);
+        }
+        .tr-slider-ends {
+            display: flex; justify-content: space-between; margin-top: 0.7rem;
+            font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums;
+        }
+        .tr-slider input[type=range] {
+            position: absolute; top: 1.5rem; left: -8px; width: calc(100% + 16px);
+            margin: 0; height: 18px; cursor: pointer;
+            -webkit-appearance: none; appearance: none; background: transparent;
+        }
+        .tr-slider input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 22px; height: 22px; opacity: 0; cursor: grab;
+        }
+        .tr-slider input[type=range]::-moz-range-thumb {
+            width: 22px; height: 22px; opacity: 0; border: none; cursor: grab;
+        }
+
+        /* modeled readout — engine portfolio total, fenced as modeled */
+        .tr-modeled-readout { flex-shrink: 0; text-align: right; }
+        .tr-modeled-amt {
+            font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums;
+            line-height: 1; color: #7adf85;
+        }
+        .tr-modeled-amt.loss { color: #ff8a8a; }
+        .tr-modeled-cap { font-size: 0.58rem; color: rgba(255,255,255,0.36); margin-top: 0.22rem; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tr-tab-ind, .tr-slider-fill, .tr-slider-handle, .tr-slider-val { transition: none; }
         }
 
         /* ================================================================
@@ -673,50 +706,34 @@
         @media (max-width: 900px) {
             .tr-summary-row { grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.5rem; }
             .tr-stat + .tr-stat::before { display: none; }
-            .tr-filters {
-                grid-template-columns: 1fr;
-                gap: 0.75rem;
-                margin: 2.5rem auto 1rem;
-            }
-            .tr-filter-group {
+            .tr-deck-wrap { margin: 2.5rem auto 1rem; }
+            .tr-deck-band { padding: 1.1rem 1.15rem; }
+            .tr-deck-filters { flex-direction: column; gap: 1.3rem; }
+            .tr-fgroup {
                 display: grid;
-                grid-template-columns: 4.8rem minmax(0, 1fr);
-                gap: 0.65rem;
+                grid-template-columns: 4.6rem minmax(0, 1fr);
+                gap: 0.8rem;
                 align-items: center;
             }
-            .tr-filter-label {
-                line-height: 1;
-            }
-            .tr-counter {
-                order: -1;
-                padding-bottom: 0;
-            }
+            .tr-flabel { line-height: 1.2; }
+            .tr-results { margin-left: 0; align-self: flex-start; }
+            .tr-deck-return { flex-direction: column; align-items: stretch; gap: 1.4rem; }
+            .tr-ret-lead { flex-direction: row; align-items: baseline; gap: 0.55rem; }
+            .tr-modeled-readout { text-align: left; }
             .tr-table thead th,
             .tr-table tbody td { padding: 0.7rem 0.65rem; font-size: 0.78rem; }
         }
         @media (max-width: 640px) {
             .tr-hero { padding: 6.5rem 1.25rem 2rem; }
             .tr-summary { padding: 0 1.25rem; }
-            .tr-filters {
-                padding: 0 1rem;
+            .tr-deck-wrap { padding: 0 1rem; }
+            .tr-deck-band { padding: 1rem 1.05rem; }
+            .tr-fgroup {
+                grid-template-columns: 4rem minmax(0, 1fr);
                 gap: 0.6rem;
             }
-            .tr-filter-group {
-                grid-template-columns: 4.4rem minmax(0, 1fr);
-                gap: 0.5rem;
-            }
-            .tr-filter-label {
-                font-size: 0.52rem;
-                letter-spacing: 0.12em;
-            }
-            .tr-pill {
-                font-size: 0.62rem;
-                padding: 0.28rem 0.58rem;
-            }
-            .tr-counter {
-                font-size: 0.7rem;
-                padding-left: 4.9rem;
-            }
+            .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; }
+            .tr-tab { font-size: 0.8rem; }
             .tr-table-wrap { padding: 0 0.85rem; }
             .tr-dir-pill {
                 padding: 0.14rem 0.4rem;
@@ -842,60 +859,8 @@
         }
 
         /* ================================================================
-           POTENTIAL RETURN — account-size model bar + table cell
+           POTENTIAL RETURN — table cell (the control lives in the deck above)
         ================================================================ */
-        .tr-model-bar {
-            max-width: 1200px;
-            margin: 1.5rem auto 0;
-            padding: 0.85rem 1.1rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.7rem 1rem;
-            background: rgba(10,14,22,0.6);
-            border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 14px;
-        }
-        .tr-model-label {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.72);
-        }
-        .tr-model-label i { color: var(--primary-gold); margin-right: 0.4rem; }
-        .tr-model-input {
-            display: flex; align-items: center; gap: 0.35rem;
-            background: var(--field-bg);
-            border: 1px solid rgba(201,176,55,0.22);
-            border-radius: 9px;
-            padding: 0.38rem 0.6rem;
-        }
-        .tr-model-input span { color: var(--primary-gold); font-weight: 800; }
-        .tr-model-input input {
-            width: 84px; min-width: 0;
-            background: transparent; border: none; outline: none;
-            color: var(--light-text);
-            font-family: inherit; font-size: 0.95rem; font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
-        .tr-model-input input::-webkit-outer-spin-button,
-        .tr-model-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .tr-model-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-        .tr-model-presets button {
-            font-family: inherit; font-size: 0.68rem; font-weight: 700;
-            padding: 0.3rem 0.65rem; border-radius: 999px;
-            border: 1px solid rgba(201,176,55,0.22);
-            background: transparent; color: rgba(255,255,255,0.6); cursor: pointer;
-            transition: color 0.15s, border-color 0.15s, background 0.15s;
-        }
-        .tr-model-presets button:hover { color: var(--light-text); border-color: rgba(201,176,55,0.5); }
-        .tr-model-presets button.active {
-            background: rgba(201,176,55,0.14); border-color: rgba(201,176,55,0.5); color: var(--primary-gold);
-        }
-        .tr-model-note {
-            font-size: 0.68rem; color: rgba(255,255,255,0.4);
-            margin-left: auto; font-style: italic;
-        }
-        /* Potential Return cell */
         .tr-pr { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
         .tr-pr.win  { color: #7adf85; }
         .tr-pr.loss { color: #ff8a8a; }
@@ -905,9 +870,6 @@
         }
         .tr-pr-na   { color: rgba(255,255,255,0.3); font-weight: 700; }
         .tr-pr-skip { color: rgba(255,255,255,0.55); font-weight: 700; font-size: 0.82rem; }
-        @media (max-width: 760px) {
-            .tr-model-note { margin-left: 0; flex-basis: 100%; }
-        }
     </style>
 </head>
 <body>
@@ -990,55 +952,66 @@
     </section>
 
     <!-- ================================================================
-         FILTERS
+         CONTROL DECK — unified filters + Potential Return panel
          ================================================================ -->
-    <section class="tr-filters">
-        <div class="tr-filter-group">
-            <span class="tr-filter-label">Ticker</span>
-            <div class="tr-pills" id="trTickerPills">
-                <button class="tr-pill active" data-ticker="ALL">All</button>
-                <button class="tr-pill" data-ticker="SPY">SPY</button>
-                <button class="tr-pill" data-ticker="TSLA">TSLA</button>
-                <button class="tr-pill" data-ticker="META">META</button>
-                <button class="tr-pill" data-ticker="AAPL">AAPL</button>
-                <button class="tr-pill" data-ticker="NVDA">NVDA</button>
-                <button class="tr-pill" data-ticker="AMZN">AMZN</button>
+    <section class="tr-deck-wrap">
+        <div class="tr-deck">
+            <div class="tr-deck-band tr-deck-filters">
+                <div class="tr-fgroup">
+                    <span class="tr-flabel">Ticker</span>
+                    <div class="tr-tabs scroll" id="trTickerTabs">
+                        <span class="tr-tab-ind"></span>
+                        <button class="tr-tab active" data-ticker="ALL">All</button>
+                        <button class="tr-tab" data-ticker="SPY">SPY</button>
+                        <button class="tr-tab" data-ticker="TSLA">TSLA</button>
+                        <button class="tr-tab" data-ticker="META">META</button>
+                        <button class="tr-tab" data-ticker="AAPL">AAPL</button>
+                        <button class="tr-tab" data-ticker="NVDA">NVDA</button>
+                        <button class="tr-tab" data-ticker="AMZN">AMZN</button>
+                    </div>
+                </div>
+                <div class="tr-fgroup">
+                    <span class="tr-flabel">Direction</span>
+                    <div class="tr-tabs" id="trDirTabs">
+                        <span class="tr-tab-ind"></span>
+                        <button class="tr-tab active" data-dir="ALL">All</button>
+                        <button class="tr-tab" data-dir="Call">Calls</button>
+                        <button class="tr-tab" data-dir="Put">Puts</button>
+                    </div>
+                </div>
+                <div class="tr-fgroup">
+                    <span class="tr-flabel">Outcome</span>
+                    <div class="tr-tabs" id="trOutcomeTabs">
+                        <span class="tr-tab-ind"></span>
+                        <button class="tr-tab active" data-outcome="ALL">All</button>
+                        <button class="tr-tab" data-outcome="WIN">Wins</button>
+                        <button class="tr-tab" data-outcome="LOSS">Losses</button>
+                    </div>
+                </div>
+                <div class="tr-results" id="trCounter">Loading…</div>
             </div>
-        </div>
-        <div class="tr-filter-group">
-            <span class="tr-filter-label">Direction</span>
-            <div class="tr-pills" id="trDirPills">
-                <button class="tr-pill active" data-dir="ALL">All</button>
-                <button class="tr-pill" data-dir="Call"><span class="call-dot">●</span> Calls</button>
-                <button class="tr-pill" data-dir="Put"><span class="put-dot">●</span> Puts</button>
-            </div>
-        </div>
-        <div class="tr-filter-group">
-            <span class="tr-filter-label">Outcome</span>
-            <div class="tr-pills" id="trOutcomePills">
-                <button class="tr-pill active" data-outcome="ALL">All</button>
-                <button class="tr-pill" data-outcome="WIN">Wins</button>
-                <button class="tr-pill" data-outcome="LOSS">Losses</button>
-            </div>
-        </div>
-        <div class="tr-counter" id="trCounter">Loading…</div>
-    </section>
 
-    <!-- Potential Return: model the account-size column -->
-    <div style="padding:0 1.5rem;">
-        <div class="tr-model-bar">
-            <span class="tr-model-label"><i class="fas fa-sliders"></i> Potential Return modeled on a</span>
-            <div class="tr-model-input"><span>$</span><input type="number" id="trModelAccount" value="10000" min="100" step="100" inputmode="numeric" aria-label="Model account size in dollars"></div>
-            <div class="tr-model-presets" id="trModelPresets">
-                <button type="button" data-amt="1000">$1k</button>
-                <button type="button" data-amt="5000">$5k</button>
-                <button type="button" class="active" data-amt="10000">$10k</button>
-                <button type="button" data-amt="50000">$50k</button>
-                <button type="button" data-amt="100000">$100k</button>
+            <div class="tr-deck-band tr-deck-return">
+                <div class="tr-ret-lead">
+                    <span class="tr-flabel">Potential Return</span>
+                    <span class="tr-ret-sub">Account size</span>
+                </div>
+                <div class="tr-slider">
+                    <div class="tr-slider-val" id="trSliderVal">$10,000</div>
+                    <div class="tr-slider-track">
+                        <div class="tr-slider-fill" id="trSliderFill"></div>
+                        <div class="tr-slider-handle" id="trSliderHandle"></div>
+                    </div>
+                    <div class="tr-slider-ends"><span>$1k</span><span>$100k</span></div>
+                    <input type="range" id="trModelAccount" min="0" max="4" step="1" value="2" aria-label="Model account size">
+                </div>
+                <div class="tr-modeled-readout">
+                    <div class="tr-modeled-amt" id="trModeledAmt">—</div>
+                    <div class="tr-modeled-cap">modeled · 10% base risk</div>
+                </div>
             </div>
-            <span class="tr-model-note">Sizes the Potential Return column · 10% base risk per trade</span>
         </div>
-    </div>
+    </section>
 
     <!-- ================================================================
          TABLE
@@ -1297,8 +1270,8 @@
             const loadMoreBtn = document.getElementById('trLoadMore');
             const rows = filteredRows();
 
-            counterEl.innerHTML = '<strong>' + rows.length + '</strong> closed signals'
-                + (rows.length !== _allRows.length ? ' · filtered from ' + _allRows.length : '');
+            counterEl.innerHTML = '<b>' + rows.length + '</b> signals'
+                + (rows.length !== _allRows.length ? ' <span class="tr-results-of">of ' + _allRows.length + '</span>' : '');
 
             if (!rows.length) {
                 tbody.innerHTML = '<tr><td colspan="6" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
@@ -1337,13 +1310,31 @@
         }
 
         /* ---- wiring ---- */
-        function wirePills(groupId, prop, onChange) {
+        const TAB_GROUP_IDS = ['trTickerTabs', 'trDirTabs', 'trOutcomeTabs'];
+
+        /* Slide the gold underline to the active tab in a group. */
+        function placeTabInd(wrap) {
+            if (!wrap) return;
+            const active = wrap.querySelector('.tr-tab.active');
+            const ind = wrap.querySelector('.tr-tab-ind');
+            if (active && ind) {
+                ind.style.left = active.offsetLeft + 'px';
+                ind.style.width = active.offsetWidth + 'px';
+            }
+        }
+        function placeAllTabInds() {
+            TAB_GROUP_IDS.forEach(id => placeTabInd(document.getElementById(id)));
+        }
+
+        function wireTabs(groupId, prop, onChange) {
             const wrap = document.getElementById(groupId);
             if (!wrap) return;
-            wrap.querySelectorAll('.tr-pill').forEach(btn => {
+            placeTabInd(wrap);
+            wrap.querySelectorAll('.tr-tab').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    wrap.querySelectorAll('.tr-pill').forEach(b => b.classList.remove('active'));
+                    wrap.querySelectorAll('.tr-tab').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
+                    placeTabInd(wrap);
                     onChange(btn.dataset[prop]);
                     _displayN = PAGE_SIZE;
                     renderTable();
@@ -1366,15 +1357,16 @@
            onto its table row. Account size is the only variable; all
            other assumptions stay at the engine defaults. Zero math lives here.
            ================================================================ */
-        let _modelAccount = 10000;
-        let _replayMap    = new Map();
+        /* Slider stops — account sizes that drive the model. The range input
+           value (0–4) indexes into this list. */
+        const TR_ACCOUNTS = [1000, 5000, 10000, 50000, 100000];
+        let _modelAccount  = 10000;
+        let _replayMap     = new Map();
+        let _replaySummary = null;
+        let _modeledCur    = 0;
         let _modelDebounce = null;
 
         const mdlEl = id => document.getElementById(id);
-        function mdlNum(id, fb) {
-            const v = Number(mdlEl(id).value);
-            return Number.isFinite(v) ? v : fb;
-        }
         function fmtSignedMoney0(v) {
             if (v == null || !Number.isFinite(v)) return '\u2014';
             return (v < 0 ? '\u2212$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
@@ -1389,16 +1381,49 @@
            resolved signals (those with a confirmed exit_reason) are modeled. */
         function buildReplayMap() {
             _replayMap = new Map();
+            _replaySummary = null;
             const resolved = _allRows.filter(r => r.exit_reason != null && String(r.exit_reason).trim() !== '');
             const trades = normalizeSignals(resolved);
-            if (!trades.length) return;
+            if (!trades.length) { updateModeledReadout(); return; }
             const result = runReplay(trades, { startingAccount: Math.max(1, _modelAccount) });
+            _replaySummary = result.summary;
             for (const row of result.rows) {
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
                     { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
                 );
             }
+            updateModeledReadout();
+        }
+
+        /* Headline modeled figure in the deck: the replay's portfolio total
+           (ending − starting equity) at the current account size. Counts up to
+           the new value on the site reveal curve. Engine-derived, not recomputed. */
+        function tweenMoney(el, from, to, dur) {
+            if (reduceMotion) { el.textContent = fmtSignedMoney0(to); return; }
+            if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
+            const t0 = performance.now();
+            (function step(now) {
+                let p = Math.min(1, (now - t0) / dur);
+                p = 1 - Math.pow(1 - p, 5); /* easeOutQuint ~ cubic-bezier(0.12,1,0.28,1) */
+                el.textContent = fmtSignedMoney0(from + (to - from) * p);
+                el._trMoneyFrame = p < 1 ? requestAnimationFrame(step) : null;
+            })(t0);
+        }
+        function updateModeledReadout() {
+            const el = mdlEl('trModeledAmt');
+            if (!el) return;
+            if (!_replaySummary) {
+                if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
+                el.textContent = '—';
+                el.classList.remove('loss');
+                _modeledCur = 0;
+                return;
+            }
+            const net = _replaySummary.endingEquity - _replaySummary.startingEquity;
+            el.classList.toggle('loss', net < 0);
+            tweenMoney(el, _modeledCur, net, 520);
+            _modeledCur = net;
         }
 
         /* Cost to open one contract: the entry premium times 100. */
@@ -1467,38 +1492,44 @@
             clearTimeout(_modelDebounce);
             _modelDebounce = setTimeout(refreshModel, 140);
         }
-        function syncModelPreset() {
-            const val = String(Math.round(_modelAccount));
-            mdlEl('trModelPresets').querySelectorAll('button').forEach(b => {
-                b.classList.toggle('active', b.dataset.amt === val);
-            });
+        /* Paint the slider fill, handle and value to the current stop. The CSS
+           transitions glide them on the site reveal curve. */
+        function paintSlider() {
+            const input = mdlEl('trModelAccount');
+            const fill = mdlEl('trSliderFill');
+            const handle = mdlEl('trSliderHandle');
+            const val = mdlEl('trSliderVal');
+            if (!input) return;
+            const i = Number(input.value);
+            const pct = (i / (TR_ACCOUNTS.length - 1)) * 100;
+            if (fill)   fill.style.width = pct + '%';
+            if (handle) handle.style.left = pct + '%';
+            if (val) {
+                val.style.left = pct + '%';
+                val.textContent = '$' + TR_ACCOUNTS[i].toLocaleString();
+            }
         }
-        function setupModelControl() {
+        function setupSlider() {
             const input = mdlEl('trModelAccount');
             if (!input) return;
             input.addEventListener('input', () => {
-                _modelAccount = Math.max(1, mdlNum('trModelAccount', 10000));
-                syncModelPreset();
+                _modelAccount = TR_ACCOUNTS[Number(input.value)] || 10000;
+                paintSlider();
                 refreshModelDebounced();
             });
-            mdlEl('trModelPresets').querySelectorAll('button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    _modelAccount = Number(btn.dataset.amt);
-                    input.value = _modelAccount;
-                    syncModelPreset();
-                    refreshModel();
-                });
-            });
-            syncModelPreset();
+            paintSlider();
         }
 
         /* ---- boot ---- */
         (async function init() {
-            wirePills('trTickerPills',  'ticker',  v => _filterTicker  = v);
-            wirePills('trDirPills',     'dir',     v => _filterDir     = v);
-            wirePills('trOutcomePills', 'outcome', v => _filterOutcome = v);
+            wireTabs('trTickerTabs',   'ticker',  v => _filterTicker  = v);
+            wireTabs('trDirTabs',      'dir',     v => _filterDir     = v);
+            wireTabs('trOutcomeTabs',  'outcome', v => _filterOutcome = v);
             wireLoadMore();
-            setupModelControl();
+            setupSlider();
+            /* Reposition the underline indicators once fonts settle and on resize. */
+            window.addEventListener('load', placeAllTabInds);
+            window.addEventListener('resize', placeAllTabInds);
 
             const [rows, stats] = await Promise.all([
                 loadClosedSignals(),

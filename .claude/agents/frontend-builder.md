@@ -158,3 +158,23 @@ Every new HTML page uses this exact structure:
 [Edge cases, auth behavior, mobile breakpoints, anything unusual]
 
 ---
+
+---
+
+## Memory Log — Protocol (required)
+
+You keep a persistent memory at `.claude/agents/memory/frontend-builder.md`.
+
+**At the end of every invocation, append one dated entry** capturing the session and a quick summary of the request:
+
+```
+### YYYY-MM-DD HH:MM UTC · <branch or session ref>
+- Request: one line — what you were asked to do
+- Outcome: one line — files touched, pass/fail, or what you handed off
+```
+
+Rules:
+- Append only. Never edit or delete prior entries — the log is history.
+- 2–4 lines per entry. Durable signal, not a transcript.
+- If `.claude/agents/memory/frontend-builder.md` is missing, create it from the template in `.claude/agents/memory/README.md`.
+- Use the tools you have (Write/Edit, or a `Bash` append) to record it. Never write secrets into the log.
