@@ -360,6 +360,15 @@ Three layers — read the relevant ones at session start:
 
 When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only. Each agent logs its own invocation to its agent-memory file.
 
+### Self-Grading Protocol (every response, every agent)
+
+After every response, grade your own work before moving on. The target is **10/10 (A+)**; anything less means name the gap out loud.
+
+- Internally score the response 1–10 against four axes: did it fully solve the ask, fit BCS conventions, avoid the AI-premium tells (glow/gradient-on-data/flash), and need zero rework?
+- If below 10, write one line on what cost the points and the concrete fix that would have earned them.
+- Persist durable lessons to memory: agents append a `Self-grade:` line to their `.claude/agents/memory/<agent-name>.md` entry; the main assistant logs to `.claude/self-grades.md`.
+- Learn from it: skim your recent grades at the start of related work so the same points are never lost twice.
+
 ---
 
 ## Risk Replay Engine
