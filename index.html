@@ -2776,6 +2776,36 @@
         .sim-slider .ends { display: flex; justify-content: space-between; margin-top: 0.7rem; font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums; }
         .sim-slider input { position: absolute; top: 1.5rem; left: -8px; width: calc(100% + 16px); margin: 0; height: 18px; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
         .sim-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; opacity: 0; cursor: grab; }
+        .sim-slider input::-moz-range-thumb { width: 22px; height: 22px; opacity: 0; border: none; cursor: grab; }
+        /* tactile drag: drop the easing while dragging so the handle tracks the cursor, and grow the grip */
+        .sim-slider.is-dragging .fill, .sim-slider.is-dragging .handle, .sim-slider.is-dragging .val { transition: none; }
+        .sim-slider.is-dragging .handle { width: 19px; height: 19px; box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
+
+        /* custom escape hatch — blooms at the $100k ceiling, opens an inline input for any larger amount */
+        .sim-custom { display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 0.6rem; min-height: 1.7rem; opacity: 0; transform: translateY(-5px); pointer-events: none; transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2,0.85,0.25,1); }
+        .sim-slider.is-max .sim-custom, .sim-slider.is-custom .sim-custom { opacity: 1; transform: none; pointer-events: auto; }
+        .sim-custom-chip { display: none; align-items: center; gap: 0.4rem; font-family: inherit; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-gold); background: rgba(201,176,55,0.08); border: 1px solid rgba(201,176,55,0.42); border-radius: 999px; padding: 0.36rem 0.74rem; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+        .sim-custom-chip:hover { background: rgba(201,176,55,0.16); border-color: rgba(201,176,55,0.7); transform: translateY(-1px); }
+        .sim-custom-chip i { font-size: 0.62em; opacity: 0.85; }
+        .sim-slider.is-max .sim-custom-chip { display: inline-flex; }
+        .sim-slider.is-editing .sim-custom-chip, .sim-slider.is-custom .sim-custom-chip { display: none; }
+        .sim-custom-edit { display: none; align-items: center; gap: 0.3rem; font-family: inherit; background: rgba(8,11,18,0.92); border: 1px solid rgba(201,176,55,0.45); border-radius: 999px; padding: 0.18rem 0.22rem 0.18rem 0.6rem; }
+        .sim-slider.is-editing .sim-custom-edit { display: inline-flex; }
+        .sim-custom-edit .cc-cur { color: var(--primary-gold); font-weight: 800; font-size: 0.74rem; }
+        .sim-custom-edit input { all: unset; width: 5.6em; color: #fff; font-weight: 700; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+        .sim-custom-edit input::placeholder { color: rgba(255,255,255,0.3); font-weight: 600; }
+        .cc-go { font-family: inherit; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #0c0f16; background: var(--primary-gold); border: none; border-radius: 999px; padding: 0.34rem 0.66rem; cursor: pointer; }
+        .cc-go:hover { filter: brightness(1.08); }
+        .cc-x { font-family: inherit; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0 0.3rem; }
+        .cc-x:hover { color: #fff; }
+        .sim-custom-pill { display: none; align-items: center; gap: 0.45rem; font-family: inherit; font-size: 0.66rem; font-weight: 800; color: #0c0f16; background: var(--primary-gold); border: none; border-radius: 999px; padding: 0.3rem 0.3rem 0.3rem 0.72rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .sim-slider.is-custom .sim-custom-pill { display: inline-flex; }
+        .sim-slider.is-editing .sim-custom-pill { display: none; }
+        .sim-custom-pill .ccp-x { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; border-radius: 50%; background: rgba(12,15,22,0.18); font-size: 0.82rem; line-height: 1; }
+        .sim-custom-pill .ccp-x:hover { background: rgba(12,15,22,0.36); }
+        @media (prefers-reduced-motion: reduce) {
+            .sim-custom, .sim-custom-chip, .sim-slider .fill, .sim-slider .handle, .sim-slider .val { transition: none; }
+        }
 
         /* Section-level modeled fence: visible, outside the receipt skin */
         .idx-sim-disclaimer {
@@ -3484,8 +3514,18 @@
                 <div class="sim-slider">
                     <div class="val" id="simSliderVal">$10,000</div>
                     <div class="track"><div class="fill" id="simSliderFill"></div><div class="handle" id="simSliderHandle"></div></div>
-                    <div class="ends"><span>$1k</span><span>$100k</span></div>
-                    <input type="range" min="0" max="4" step="1" value="2" id="simRange" aria-label="Account size">
+                    <div class="ends"><span>$1</span><span>$100k</span></div>
+                    <input type="range" min="0" max="1000" step="1" value="100" id="simRange" aria-label="Account size">
+                    <div class="sim-custom" id="simCustom">
+                        <button type="button" class="sim-custom-chip" id="simCustomChip">Custom? <i class="fas fa-plus"></i></button>
+                        <div class="sim-custom-edit" id="simCustomEdit">
+                            <span class="cc-cur">$</span>
+                            <input type="text" inputmode="numeric" id="simCustomInput" placeholder="250,000" aria-label="Custom account size">
+                            <button type="button" class="cc-go" id="simCustomGo">Set</button>
+                            <button type="button" class="cc-x" id="simCustomCancel" title="Cancel" aria-label="Cancel">&times;</button>
+                        </div>
+                        <button type="button" class="sim-custom-pill" id="simCustomPill"><span id="simCustomPillVal">$250,000</span><span class="ccp-x" id="simCustomReset" role="button" aria-label="Back to slider">&times;</span></button>
+                    </div>
                 </div>
             </div>
 
@@ -4662,7 +4702,7 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { runReplay, normalizeSignals } from '/assets/js/bcs-replay.mjs';
 
-        const ACCOUNTS = [1000, 5000, 10000, 50000, 100000];
+        const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
         let _simReady  = false;
         let _exitMode  = 'actual';
@@ -4894,14 +4934,55 @@
 
         /* ---------------- slider ---------------- */
         const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle'), sval = simEl('simSliderVal');
+        const sliderEl = range.closest('.sim-slider');
+        const cChip = simEl('simCustomChip'), cInput = simEl('simCustomInput'),
+              cGo = simEl('simCustomGo'), cCancel = simEl('simCustomCancel'),
+              cPill = simEl('simCustomPill'), cPillVal = simEl('simCustomPillVal'), cReset = simEl('simCustomReset');
+        let _customAccount = null;
+
+        // Linear $1..$100k across RSTEPS handle positions, snapped to a clean
+        // increment so the readout always reads like money (never $43,217).
+        // Account size is a pure multiplier on the modeled replay — the engine
+        // math is untouched, so any value (slider or custom) stays modeled.
+        function niceRound(d) { const s = d < 500 ? 10 : d < 5000 ? 100 : d < 25000 ? 250 : 1000; return Math.max(RMIN, Math.round(d / s) * s); }
+        function posToDollars(pos) { return niceRound(RMIN + (pos / RSTEPS) * (RMAX - RMIN)); }
+
         function paintSlider() {
-            const i = +range.value, pct = i / 4 * 100;
+            const pos = +range.value, pct = pos / RSTEPS * 100;
             sfill.style.width = pct + '%'; shandle.style.left = pct + '%'; sval.style.left = pct + '%';
-            sval.textContent = money(ACCOUNTS[i]);
+            // nudge the readout inward at the extremes so a long value never clips the card edge
+            sval.style.transform = pct > 88 ? 'translateX(-90%)' : pct < 12 ? 'translateX(-10%)' : 'translateX(-50%)';
+            sliderEl.classList.toggle('is-max', pos >= RSTEPS && _customAccount == null);
+            const acct = _customAccount != null ? _customAccount : posToDollars(pos);
+            sval.textContent = money(acct);
+            range.setAttribute('aria-valuetext', money(acct));
+        }
+
+        /* custom escape hatch: type any amount above the $100k ceiling */
+        function openCustom() {
+            sliderEl.classList.add('is-editing');
+            cInput.value = _customAccount != null ? _customAccount.toLocaleString() : '';
+            requestAnimationFrame(() => cInput.focus());
+        }
+        function closeCustom() { sliderEl.classList.remove('is-editing'); }
+        function commitCustom() {
+            const n = parseInt(String(cInput.value).replace(/[^0-9]/g, ''), 10);
+            if (!n || n < RMIN) { closeCustom(); return; }
+            _customAccount = Math.min(CUSTOM_CAP, n);
+            range.value = RSTEPS;
+            cPillVal.textContent = money(_customAccount);
+            sliderEl.classList.remove('is-editing', 'is-max');
+            sliderEl.classList.add('is-custom');
+            paintSlider(); recomputeSim(true);
+        }
+        function resetCustom() {
+            _customAccount = null;
+            sliderEl.classList.remove('is-custom', 'is-editing');
+            paintSlider(); recomputeSim(true);
         }
 
         /* ---------------- recompute ---------------- */
-        function selectedAccount() { return ACCOUNTS[+range.value] || 10000; }
+        function selectedAccount() { return _customAccount != null ? _customAccount : posToDollars(+range.value); }
 
         function recomputeSim(animate) {
             if (!_simReady) return;
@@ -4964,7 +5045,21 @@
         function setupSimulator() {
             _simReady = true;
             paintSlider();
-            range.addEventListener('input', () => { paintSlider(); recomputeSimDebounced(); });
+            range.addEventListener('input', () => {
+                if (_customAccount != null) { _customAccount = null; sliderEl.classList.remove('is-custom'); }
+                paintSlider(); recomputeSimDebounced();
+            });
+            range.addEventListener('pointerdown', () => sliderEl.classList.add('is-dragging'));
+            range.addEventListener('keydown', () => sliderEl.classList.add('is-dragging'));
+            window.addEventListener('pointerup', () => sliderEl.classList.remove('is-dragging'));
+            range.addEventListener('blur', () => sliderEl.classList.remove('is-dragging'));
+            cChip.addEventListener('click', openCustom);
+            cPill.addEventListener('click', openCustom);
+            cReset.addEventListener('click', e => { e.stopPropagation(); resetCustom(); });
+            cGo.addEventListener('click', commitCustom);
+            cCancel.addEventListener('click', closeCustom);
+            cInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitCustom(); } else if (e.key === 'Escape') { closeCustom(); } });
+            cInput.addEventListener('input', () => { const d = cInput.value.replace(/[^0-9]/g, ''); cInput.value = d ? (+d).toLocaleString() : ''; });
             bindSeg('simTfSeg', 'tf', v => { _timeframe = v; });
             bindSeg('simExitSeg', 'exit', v => { _exitMode = v; });
 
