@@ -24,3 +24,10 @@ already live.
 - Outcome: PASS WITH FIXES. Added a section-level plain-language modeled disclaimer (`.idx-sim-disclaimer`) outside the receipt skin, with past-performance language and a Risk Disclaimer link. Report at `.claude/reports/legal-2026-06-16-claude-risk-sim-receipt-chart.md`. No BLOCK items.
 - Self-grade: 8/10 — correct CRITICAL fix and a clean fence, but the agent stalled before writing the report/memory and the main assistant had to complete the gate, which costs the efficiency axis. Next time, write the report and this entry in the same run before coming to rest.
 - Clue: a decorative/skinned disclaimer is not an adequate sole fence; always add a plain-language one outside the skin and link the Risk Disclaimer.
+
+### 2026-06-16 12:30 UTC · claude/2026-06-16-agent-frontdoor
+- Request: Legal gate on the agent front-door PR (new `/route` skill, `queue_router.py` branch-isolation logic, tests, CLAUDE.md + controller README docs). Internal ops tooling, no marketing surface.
+- Applied lessons: finish the gate in one run (report + memory together); confirm fences/guardrails not math; checked extensionless-link posture was N/A here.
+- Outcome: PASS. No CRITICAL/HIGH, no fixes needed. Verified no return/advice/proof copy, no perf numbers, no PII, no real secrets (only "secrets/token/config.js" in guardrail prose), no auth-gating logic touched, tests 10/10. Report at `.claude/reports/legal-2026-06-16-claude-agent-frontdoor.md`.
+- Self-grade: 10/10 — scoped fast, grepped the trigger+secret+auth lenses in one pass, ran the tests to substantiate the README's "10/10" claim, wrote report and memory in the same invocation.
+- Clue: for internal-tooling diffs, the highest-value checks are secret/PII exposure and whether auth/dual-check logic is touched; the marketing lenses (returns, modeled-vs-measured, proof) are usually N/A but still worth a one-line grep to prove it. A posture change that ADDS approval gates and protects `main` is risk-reducing, not a finding.

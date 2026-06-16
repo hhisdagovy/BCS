@@ -313,6 +313,30 @@ Run from repo root: `python -m agent_system.controller.main`, `python -m agent_s
 
 ---
 
+## The Front Door — Request Routing
+
+Every request is classified before it is acted on. Read the ask, decide what kind
+of work it is, hand it to the skill or agent that makes the job easiest, and say
+the decision in one line first: `route: "<request>" → <skill/agent> (<why>)`.
+
+- Free-text requests route via the **`/route` skill** (`.claude/commands/route.md`) — the intent→skill/agent table.
+- Structured dashboard rows route via **`agent_system/controller/queue_router.py`** — the same decision, in code.
+
+Both end in the same place, and both obey the **branch-isolation posture**:
+
+> A route that edits files never works on `main`. It auto-runs on an isolated
+> branch `<agent>/<date>/<topic>` (e.g. `ux_agent/2026-06-16/pricing-mobile`),
+> cut from `main`, and stops at an open PR. `legal-reviewer` gates the PR (Rule
+> 13). The agent never pushes to or merges into `main` — a human performs the merge.
+
+The branch is the blast radius: a bad auto-fix sits on a throwaway branch you can
+delete. What still parks for a human even on a branch (touches live systems):
+security/auth, compliance/legal posture, trading-engine or live-alert behavior,
+**running** a migration, **deploying** an edge function, secrets/`config.js`, and
+anything that would push to `main` or auto-merge.
+
+---
+
 ## Deployment
 
 | Layer | How |

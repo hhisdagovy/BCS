@@ -192,9 +192,10 @@ Center inserts rows into `agent_run_requests`; the scheduled runner skill
 dashboard (/agents)  ->  agent_run_requests (queued)
         ->  runner skill pulls the row
         ->  python -m agent_system.controller.main --route-row '<row-json>'
-        ->  decision: canonical agent, risk, approval, recommended status
-        ->  read-only + cleared  -> Task spawn (researcher / codehygiene / reviewer)
-            everything else       -> status 'awaiting_approval' on the dashboard
+        ->  decision: canonical agent, risk, approval, branch, recommended status
+        ->  read-only + cleared      -> Task spawn in place (researcher / codehygiene / reviewer)
+            mutating + cleared       -> Task spawn on branch <agent>/<date>/<topic> -> open PR
+            sensitive / high-risk    -> status 'awaiting_approval' on the dashboard
 ```
 
 - `queue_router.py` — pure decision brain for one queue row.
@@ -202,23 +203,33 @@ dashboard (/agents)  ->  agent_run_requests (queued)
   decision.
 - `.claude/commands/agent-runner.md` — the schedulable runner (`/loop 5m
   /agent-runner`).
+- `.claude/commands/route.md` — the free-text twin of this router (the front door).
 - migration `20260615000001_agent_run_requests_approval.sql` — adds the
   `awaiting_approval` status (manual-review).
 
-**Safety posture:** only read-only actions (`scan`, `review`) by read-only
-agents (`research_agent`, `qa_agent`) auto-execute. Every mutating action and
-every sensitive agent is parked for human approval. The runner never deploys,
-migrates, or edits trading logic on its own.
+**Safety posture (Stage 2b — branch isolation):** mutating work by an
+ordinary-domain agent (`ux_agent`, `code_agent`, `business_ops_agent`,
+`research_agent`) is cleared to auto-run, but only on an isolated branch named
+`<agent>/<date>/<topic>` cut from `main`, ending at an open PR. The decision sets
+`branch`, `base_branch: main`, `open_pr: true`, and `auto_merge: false` — it is
+NEVER allowed to push to or auto-merge into `main`. Read-only actions (`scan`,
+`review`) by read-only agents still run in place with no branch.
+
+What still parks for human approval (no auto-run, even on a branch): high/critical
+risk, and the sensitive-domain agents (`security_agent`, `compliance_agent`,
+`database_agent`, `devops_agent`, `bcs_ops_agent`, `crm_agent`). The runner never
+runs a migration, deploys an edge function, touches secrets, or edits trading
+logic on its own.
 
 ```bash
-PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 8/8
+PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 10/10
 ```
 
-## What Stage 2b should add next
+## What Stage 2c should add next
 
-1. **Cleared mutating dispatch** — let the runner execute `build`/`fix` tasks
-   once a staff member approves them on the dashboard (an `approve` action that
-   flips `awaiting_approval` -> `queued`, with an audit record of who approved).
+1. **Approve-to-promote** — let a staff member approve a parked sensitive task on
+   the dashboard (an `approve` action that flips `awaiting_approval` -> `queued`,
+   with an audit record of who approved), routing it onto a branch like the rest.
 2. **LangGraph orchestration** — model the pipeline as an explicit graph with
    retry/branch edges instead of a linear method chain.
 3. **Smarter intent + selection** — move from keyword matching to an

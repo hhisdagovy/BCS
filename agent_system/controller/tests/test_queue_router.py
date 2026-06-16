@@ -13,40 +13,57 @@ def check(row, *, agent, risk, approval, auto):
 
 
 def main() -> int:
-    # Read-only research scan -> auto-runs.
-    check({"agent_slug": "research_agent", "action": "scan", "target": "competitors"},
-          agent="research_agent", risk="low", approval=False, auto=True)
+    # Read-only research scan -> auto-runs in place, no branch.
+    d = check({"agent_slug": "research_agent", "action": "scan", "target": "competitors"},
+              agent="research_agent", risk="low", approval=False, auto=True)
+    assert d["branch"] is None and d["open_pr"] is False, d
 
-    # QA review -> auto-runs.
-    check({"agent_slug": "qa_agent", "action": "review", "target": "css"},
-          agent="qa_agent", risk="low", approval=False, auto=True)
+    # QA review -> auto-runs in place, no branch.
+    d = check({"agent_slug": "qa_agent", "action": "review", "target": "css"},
+              agent="qa_agent", risk="low", approval=False, auto=True)
+    assert d["branch"] is None, d
 
-    # Website build (ux) mutates -> approval, no auto-run.
-    check({"agent_slug": "frontend-builder", "action": "build", "target": "pricing"},
-          agent="ux_agent", risk="medium", approval=True, auto=False)
+    # Website build (ux) mutates -> auto-runs on an ISOLATED branch -> open PR.
+    d = check({"agent_slug": "frontend-builder", "action": "build", "target": "pricing"},
+              agent="ux_agent", risk="medium", approval=False, auto=True)
+    assert d["branch"] == f"ux_agent/{_today()}/pricing", d
+    assert d["base_branch"] == "main" and d["open_pr"] is True, d
+    assert d["auto_merge"] is False, d            # never auto-merge
+    assert d["branch"].split("/")[0] not in qr.PROTECTED_BRANCHES, d  # never main
 
-    # Trading ops fix -> critical, approval.
-    check({"agent_slug": "bcs_ops_agent", "action": "fix", "target": "signal-cron"},
-          agent="bcs_ops_agent", risk="critical", approval=True, auto=False)
+    # Trading ops fix -> critical, sensitive -> still parked for approval.
+    d = check({"agent_slug": "bcs_ops_agent", "action": "fix", "target": "signal-cron"},
+              agent="bcs_ops_agent", risk="critical", approval=True, auto=False)
+    assert d["branch"] is None, d
 
-    # Security build -> high, approval.
+    # Security build -> high, sensitive -> parked for approval.
     check({"agent_slug": "security_agent", "action": "build", "target": "rls"},
           agent="security_agent", risk="high", approval=True, auto=False)
 
-    # CRM custom -> medium, sensitive agent -> approval.
+    # Database build -> high, sensitive -> parked (migrations never auto-run).
+    check({"agent_slug": "database-agent", "action": "build", "target": "rls-policy"},
+          agent="database_agent", risk="high", approval=True, auto=False)
+
+    # CRM custom -> medium, sensitive agent -> parked (customer data).
     check({"agent_slug": "crm_agent", "action": "custom", "target": "merge-dupes"},
           agent="crm_agent", risk="medium", approval=True, auto=False)
 
-    # Even a research *build* (mutating) does not auto-run.
-    check({"agent_slug": "research_agent", "action": "build", "target": "doc"},
-          agent="research_agent", risk="medium", approval=True, auto=False)
+    # A research *build* (mutating, ordinary-domain) -> branch-isolated auto-run.
+    d = check({"agent_slug": "research_agent", "action": "build", "target": "doc"},
+              agent="research_agent", risk="medium", approval=False, auto=True)
+    assert d["branch"] == f"research_agent/{_today()}/doc", d
 
-    # Production-ready scan resolves to qa_agent, read-only -> auto.
+    # Production-ready scan resolves to qa_agent, read-only -> auto in place.
     check({"agent_slug": "production-ready", "action": "scan", "target": ""},
           agent="qa_agent", risk="low", approval=False, auto=True)
 
-    print("queue_router: 8/8 assertions passed")
+    print("queue_router: 10/10 assertions passed")
     return 0
+
+
+def _today() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 if __name__ == "__main__":
