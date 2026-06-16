@@ -420,6 +420,19 @@ After every response, grade your own work before moving on. The target is **10/1
 { entry_at, closed_at, ticker, contract_type, premium, exit_reason, tp1_hit, tp2_hit }
 ```
 
+**Exit models (`assumptions.exitMode`):** `'actual'` (default, the locked workbook
+behavior — never change its math), `'tp1'` (full exit at TP1), `'tp2'` (hold full for
+TP2, strict), `'scaled'` (50% TP1 / 25% TP2 / 25% TP3, strict on the runner). Every
+non-`actual` mode is a **hypothetical illustration**, not a measured fill — keep it
+fenced wherever it is shown. Losers (no target reached) always keep their actual loss
+bucket; the engine never invents losing trades.
+
+**Resolved-data window — do NOT hardcode dates.** Closed-signal data only exists from
+**~March 2026** onward (the closing logic did not exist before then); earlier `bcs_signals`
+rows are on record but lack closing data and are filtered out by `normalizeSignals`. Any
+date label on the simulator (axis "Start" label, receipt range) must be **derived from the
+actual resolved data** at runtime, never written as a literal like "Nov 2025".
+
 **Two return models on this site — never merge them:**
 1. `track-record.html` headline stats: historical delta-estimate of contract P&L from underlying price moves (`bcs_signals_marketing_stats`). Measured from market data.
 2. Risk Simulator (`#risk-simulator` section on `track-record.html`): modeled-outcome replay that buckets each trade and applies stated return ranges. It is "modeled outcome", not a measured fill.

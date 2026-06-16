@@ -28,6 +28,21 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   forcedClose: [-0.10, 0.15],
   stressHardLoss: [-0.50, -0.25],
   oneContractAccounts: [10000, 100000],
+  // Exit model — which profit-taking rule each accepted trade is replayed under.
+  //   'actual' (default): bucket the trade by what the Algo actually did. This is
+  //            the locked, workbook-reference behavior — never change its math.
+  //   'tp1'  : exit the full position at the first target. Every trade that
+  //            reached TP1+ returns the TP1 range; trades that never reached TP1
+  //            keep their actual loss bucket.
+  //   'tp2'  : hold the full position for the second target (strict). Trades that
+  //            reached TP2+ return the TP2 range; trades that only reached TP1
+  //            then reversed give the gain back (forced-close range); losers keep
+  //            their actual loss bucket.
+  //   'scaled': sell 50% at TP1, 25% at TP2, 25% at TP3 (strict on the runner).
+  //            Portions held for a target the trade never reached revert to the
+  //            forced-close range; losers keep their actual loss bucket.
+  // Every non-'actual' mode is a hypothetical illustration, not a measured fill.
+  exitMode: 'actual',
 });
 
 const BUCKET_RANGE_KEY = {
@@ -66,6 +81,48 @@ function deriveBucket(trade) {
   if (trade.tp1_hit) return 'TP1';
   if (reason.includes('Initial Stop') || reason.includes('Continuation')) return 'Hard Loss';
   return 'Forced Close';
+}
+
+/**
+ * Highest take-profit target a trade actually reached: 3 = TP3, 2 = TP2,
+ * 1 = TP1, 0 = never reached a target (a loser). deriveBucket already routes
+ * every tp1_hit/tp2_hit trade into a TP bucket, so level 0 is exactly the
+ * Hard Loss / Forced Close set.
+ */
+function reachedLevel(trade, bucket) {
+  if (bucket === 'TP3') return 3;
+  if (bucket === 'TP2' || trade.tp2_hit) return 2;
+  if (bucket === 'TP1' || trade.tp1_hit) return 1;
+  return 0;
+}
+
+/**
+ * Modeled return for one trade under the active exit model. 'actual' returns the
+ * bucket midpoint exactly as the workbook does (the locked reference path).
+ * Every other mode re-prices winners against the chosen profit-taking rule and
+ * is a hypothetical illustration, not a measured fill. Losers (level 0) always
+ * keep their actual loss bucket — the engine never invents losing trades.
+ */
+function modeledReturnFor(trade, bucket, a) {
+  const mode = a.exitMode || 'actual';
+  if (mode === 'actual') return midpoint(a[BUCKET_RANGE_KEY[bucket]]);
+
+  const level = reachedLevel(trade, bucket);
+  if (level === 0) return midpoint(a[BUCKET_RANGE_KEY[bucket]]);
+
+  const tp1 = midpoint(a.tp1);
+  const tp2 = midpoint(a.tp2);
+  const tp3 = midpoint(a.tp3);
+  const fc = midpoint(a.forcedClose); // gain given back when a held runner reverses
+
+  if (mode === 'tp1') return tp1; // full exit at the first target, every winner
+  if (mode === 'tp2') return level >= 2 ? tp2 : fc; // hold for TP2 or give it back
+  if (mode === 'scaled') {
+    if (level >= 3) return 0.50 * tp1 + 0.25 * tp2 + 0.25 * tp3;
+    if (level === 2) return 0.50 * tp1 + 0.25 * tp2 + 0.25 * fc; // last 25% never ran
+    return 0.50 * tp1 + 0.50 * fc; // only TP1 hit; the held 50% reversed
+  }
+  return midpoint(a[BUCKET_RANGE_KEY[bucket]]);
 }
 
 /**
@@ -142,7 +199,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const bucket = deriveBucket(trade);
     buckets[bucket] += 1;
 
-    const modeledReturn = midpoint(a[BUCKET_RANGE_KEY[bucket]]);
+    const modeledReturn = modeledReturnFor(trade, bucket, a);
     const stressReturn = bucket === 'Hard Loss' ? midpoint(a.stressHardLoss) : modeledReturn;
     const contractCost = Number(trade.premium) * 100;
 
@@ -303,7 +360,7 @@ function runOneContract(orderedTrades, a) {
 
   orderedTrades.forEach((trade, i) => {
     const bucket = deriveBucket(trade);
-    const modeledReturn = midpoint(a[BUCKET_RANGE_KEY[bucket]]);
+    const modeledReturn = modeledReturnFor(trade, bucket, a);
     const contractCost = Number(trade.premium) * 100;
     totalPnl += contractCost * modeledReturn;
     costSum += contractCost;
