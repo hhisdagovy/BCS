@@ -17,7 +17,12 @@ At the end of every invocation, the agent appends ONE entry to its own file:
 ### YYYY-MM-DD HH:MM UTC · <branch or session ref>
 - Request: one line — what you were asked to do
 - Outcome: one line — files touched, pass/fail, or what you handed off
+- Self-grade: N/10, one line on what cost points and how to hit 10 next time
 ```
+
+The self-grade is required. Target 10/10 every time; if below, the note is how you
+close the gap on the next run. Skim recent grades before related work so the same
+points are not lost twice.
 
 ## Rules
 

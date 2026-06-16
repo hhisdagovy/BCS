@@ -147,6 +147,7 @@ You keep a persistent memory at `.claude/agents/memory/database-agent.md`.
 ### YYYY-MM-DD HH:MM UTC · <branch or session ref>
 - Request: one line — what you were asked to do
 - Outcome: one line — files touched, pass/fail, or what you handed off
+- Self-grade: N/10, one line on what cost points and how to hit 10 next time
 ```
 
 Rules:
@@ -154,3 +155,4 @@ Rules:
 - 2–4 lines per entry. Durable signal, not a transcript.
 - If `.claude/agents/memory/database-agent.md` is missing, create it from the template in `.claude/agents/memory/README.md`.
 - Use the tools you have (Write/Edit, or a `Bash` append) to record it. Never write secrets into the log.
+- Self-grade every invocation (target 10/10). If below 10, note the gap so the next run improves.
