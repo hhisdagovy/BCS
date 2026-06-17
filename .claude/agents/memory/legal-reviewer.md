@@ -14,6 +14,7 @@ already live.
 - BCS uses extensionless internal links (`href="disclaimer"`, `href="track-record"`). The legal pages exist: disclaimer, legal, terms, privacy, refund, cancellation.
 - Modeled figures driven by the bcs-replay engine over resolved signals are substantiated; the account-size input cannot fabricate a measured result. Confirm the fence, not the math.
 - Finish the run: write the report AND the memory entry in the same invocation. A fix without the report is an incomplete gate.
+- Before running the lenses, confirm the actual diff matches the invoker's description. A mismatch is worth one explicit reconciliation step; document it in the report summary so the owner knows exactly what was reviewed.
 
 ## Log
 <!-- append-only; newest at the bottom -->
@@ -52,3 +53,10 @@ already live.
 - Outcome: PASS. No CRITICAL/HIGH, no fixes. Diff of new lines had zero guarantee/advice copy (grep hits were function names). All three fences byte-identical to origin (unchanged). New visible strings are only "Custom?"/"Set"/numeric pill — no real-account/guarantee assertion. Report at `.claude/reports/legal-2026-06-16-claude-crest-stamp-bottom-left-nrey02.md`.
 - Self-grade: 10/10 — scoped to named change set, diffed the named-but-suspect stamp move and proved it was already on main (no phantom finding), grepped triggers on ADDED lines only, ran the engine test to substantiate the multiplier claim, confirmed fences unchanged via origin-vs-HEAD compare, wrote report and memory same run.
 - Clue: when a PR title names a change (here "crest-stamp-bottom-left") that is NOT in the diff, prove it by comparing the rule between origin and HEAD before reporting it as a fix or a finding — phantom changes from a misleading title waste a finding slot and erode the report's credibility. A pure-multiplier presentation control over a fenced modeled replay cannot fabricate a measured result regardless of range; the value of the check is confirming the fence renders independent of the control.
+
+### 2026-06-17 UTC · claude/loving-carson-46f003
+- Request: Legal gate on branch described as "deploy.yml rsync exclude .claude/" fix; actual diff was +26 lines to .claude/commands/legal-review.md adding git-step docs for report routing to chore/legal.
+- Applied lessons: internal-tooling diffs => secret/PII + auth-dual-check lenses first, grep marketing triggers to prove N/A, note if invoker description diverges from actual diff.
+- Outcome: PASS. Zero findings across all 11 lenses. Internal markdown only, no user-facing copy, no secrets, no PII, no auth logic. Report at .claude/reports/legal-2026-06-17-claude-loving-carson-46f003.md.
+- Self-grade: 9/10 — solved ask fully, fit BCS conventions, no AI-premium tells; one efficiency point lost reconciling invoker description vs actual diff; next run surface mismatch as step one before any lens scan.
+- Clue: always verify the actual diff content matches the invoker's description before starting the lens scan — description/diff mismatches are worth one explicit reconciliation step documented in the report so the owner knows exactly what was reviewed.
