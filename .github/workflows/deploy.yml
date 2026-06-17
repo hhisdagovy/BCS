@@ -67,6 +67,7 @@ jobs:
           rsync -av ./ _site/ \
             --exclude '.git/' \
             --exclude '.github/' \
+            --exclude '.claude/' \
             --exclude '.env' \
             --exclude '.env.local' \
             --exclude '.env.*.local' \
