@@ -216,7 +216,7 @@ a {
     background-color: var(--dark-bg);
     border: 1px solid rgba(201, 176, 55, 0.15);
     border-radius: 15px;
-    overflow: hidden;
+    overflow: clip;
     display: flex;
     flex-direction: column;
     transition: transform 0.3s, border-color 0.3s;
@@ -1013,7 +1013,7 @@ footer {
     padding: 4rem 0 2rem;
     margin-top: 4rem;
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 .main-footer::before {
@@ -1149,7 +1149,7 @@ footer {
     border-radius: 50%;
     transition: all 0.3s ease;
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     text-decoration: none;
 }
 
@@ -1819,7 +1819,7 @@ stripe-buy-button {
 .sp-phone-screen {
     background: #0f1419;
     border-radius: 26px;
-    overflow: hidden;
+    overflow: clip;
 }
 
 .sp-tg-header {
@@ -1905,7 +1905,7 @@ stripe-buy-button {
     margin: 0 0 0.45rem;
     font-weight: 600;
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
 }
 
@@ -2048,7 +2048,7 @@ stripe-buy-button {
 
 /* Marquee wrapper */
 .sp-why-marquee-wrap {
-    overflow: hidden;
+    overflow-x: clip;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
     padding: 1.25rem 0;
@@ -2082,7 +2082,7 @@ stripe-buy-button {
     border-radius: 18px;
     padding: 1.75rem 1.5rem;
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     cursor: default;
     user-select: none;
     backdrop-filter: blur(14px);
@@ -2257,7 +2257,7 @@ stripe-buy-button {
     border-radius: 18px;
     padding: 2rem;
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
@@ -2358,7 +2358,7 @@ stripe-buy-button {
     border-radius: 18px;
     padding: 1.75rem;
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
@@ -2462,7 +2462,7 @@ stripe-buy-button {
     padding: 4rem 3rem;
     text-align: center;
     position: relative;
-    overflow: hidden;
+    overflow: clip;
 }
 
 .sp-cta-card::before {

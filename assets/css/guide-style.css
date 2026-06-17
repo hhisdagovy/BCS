@@ -19,7 +19,7 @@ body {
     padding: 10rem 2rem 5rem;
     text-align: center;
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
 /* Animated dot grid (bottom layer) */
