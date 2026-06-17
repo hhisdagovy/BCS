@@ -21,7 +21,8 @@
     "admin-pages",
     "member-pages",
     "js",
-    "crm"
+    "crm",
+    "css"
   ],
   "cycle_start": "2026-06-08",
   "clean_log": [
