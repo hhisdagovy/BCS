@@ -14,6 +14,7 @@ already live.
 - BCS uses extensionless internal links (`href="disclaimer"`, `href="track-record"`). The legal pages exist: disclaimer, legal, terms, privacy, refund, cancellation.
 - Modeled figures driven by the bcs-replay engine over resolved signals are substantiated; the account-size input cannot fabricate a measured result. Confirm the fence, not the math.
 - Finish the run: write the report AND the memory entry in the same invocation. A fix without the report is an incomplete gate.
+- Before running the lenses, confirm the actual diff matches the invoker's description. A mismatch is worth one explicit reconciliation step; document it in the report summary so the owner knows exactly what was reviewed.
 
 ## Log
 <!-- append-only; newest at the bottom -->
