@@ -1,0 +1,1335 @@
+{
+"_README": "Real captured SPY 0DTE closest-ITM entries from the owner's hand-verified workbook (SPY_TRADE_RESULTS_15TP). real_premium is the true option price at the alert timestamp; alerted_premium is what the Algo broadcast/stored. Used to validate the premium calculator. Close at 16:00 ET.",
+"rows": [
+{
+"entry_ts": "2025-11-18T18:23:13.781244+00:00",
+"expiry": "2025-11-18",
+"strike": 664.0,
+"underlying_at_entry": 664.09998,
+"real_premium": 1.7,
+"alerted_premium": 1.4,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-18T18:51:53.498182+00:00",
+"expiry": "2025-11-18",
+"strike": 664.0,
+"underlying_at_entry": 664.65503,
+"real_premium": 1.8,
+"alerted_premium": 1.38,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-19T16:25:40.554395+00:00",
+"expiry": "2025-11-19",
+"strike": 661.0,
+"underlying_at_entry": 661.45001,
+"real_premium": 2.62,
+"alerted_premium": 3.96,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-19T18:22:55.835915+00:00",
+"expiry": "2025-11-19",
+"strike": 662.0,
+"underlying_at_entry": 662.35999,
+"real_premium": 2.17,
+"alerted_premium": 1.84,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-20T16:25:27.642728+00:00",
+"expiry": "2025-11-20",
+"strike": 665.0,
+"underlying_at_entry": 667.61823,
+"real_premium": 4.53,
+"alerted_premium": 8.77,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-20T16:50:19.274232+00:00",
+"expiry": "2025-11-20",
+"strike": 664.0,
+"underlying_at_entry": 664.58002,
+"real_premium": 3.35,
+"alerted_premium": 5.64,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-20T17:21:57.618571+00:00",
+"expiry": "2025-11-20",
+"strike": 658.0,
+"underlying_at_entry": 658.65997,
+"real_premium": 3.9,
+"alerted_premium": 7.76,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-21T16:23:59.886741+00:00",
+"expiry": "2025-11-21",
+"strike": 654.0,
+"underlying_at_entry": 654.28149,
+"real_premium": 3.29,
+"alerted_premium": 2.55,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-21T16:45:33.857855+00:00",
+"expiry": "2025-11-21",
+"strike": 656.0,
+"underlying_at_entry": 656.78003,
+"real_premium": 3.23,
+"alerted_premium": 1.64,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-21T17:24:33.676078+00:00",
+"expiry": "2025-11-21",
+"strike": 660.0,
+"underlying_at_entry": 660.92999,
+"real_premium": 2.58,
+"alerted_premium": 1.68,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-21T17:42:48.678211+00:00",
+"expiry": "2025-11-21",
+"strike": 660.0,
+"underlying_at_entry": 660.83002,
+"real_premium": 2.42,
+"alerted_premium": 2.42,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-24T16:21:47.775964+00:00",
+"expiry": "2025-11-24",
+"strike": 668.0,
+"underlying_at_entry": 668.15002,
+"real_premium": 1.4,
+"alerted_premium": 0.95,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-24T16:44:50.999622+00:00",
+"expiry": "2025-11-24",
+"strike": 668.0,
+"underlying_at_entry": 668.23999,
+"real_premium": 1.34,
+"alerted_premium": 1.29,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-24T17:44:36.615532+00:00",
+"expiry": "2025-11-24",
+"strike": 668.0,
+"underlying_at_entry": 668.88501,
+"real_premium": 1.55,
+"alerted_premium": 0.79,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-24T18:23:50.626361+00:00",
+"expiry": "2025-11-24",
+"strike": 669.0,
+"underlying_at_entry": 669.60272,
+"real_premium": 1.08,
+"alerted_premium": 1.08,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-24T18:51:48.613456+00:00",
+"expiry": "2025-11-24",
+"strike": 669.0,
+"underlying_at_entry": 669.33002,
+"real_premium": 0.9,
+"alerted_premium": 1.13,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-25T16:26:43.097233+00:00",
+"expiry": "2025-11-25",
+"strike": 670.0,
+"underlying_at_entry": 670.09998,
+"real_premium": 1.52,
+"alerted_premium": 1.06,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-25T16:52:15.718116+00:00",
+"expiry": "2025-11-25",
+"strike": 671.0,
+"underlying_at_entry": 671.57001,
+"real_premium": 1.45,
+"alerted_premium": 1.26,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-25T17:27:02.358854+00:00",
+"expiry": "2025-11-25",
+"strike": 673.0,
+"underlying_at_entry": 673.60999,
+"real_premium": 1.29,
+"alerted_premium": 0.47,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-25T17:45:07.449454+00:00",
+"expiry": "2025-11-25",
+"strike": 673.0,
+"underlying_at_entry": 673.89008,
+"real_premium": 1.64,
+"alerted_premium": 0.74,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-26T16:25:24.323135+00:00",
+"expiry": "2025-11-26",
+"strike": 680.0,
+"underlying_at_entry": 680.81,
+"real_premium": 1.43,
+"alerted_premium": 0.69,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-26T16:50:05.365653+00:00",
+"expiry": "2025-11-26",
+"strike": 681.0,
+"underlying_at_entry": 681.19,
+"real_premium": 0.97,
+"alerted_premium": 0.62,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-26T17:43:43.436529+00:00",
+"expiry": "2025-11-26",
+"strike": 681.0,
+"underlying_at_entry": 681.28003,
+"real_premium": 0.95,
+"alerted_premium": 0.78,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-11-28T16:46:44.451286+00:00",
+"expiry": "2025-11-28",
+"strike": 682.0,
+"underlying_at_entry": 682.5,
+"real_premium": 1.05,
+"alerted_premium": 1.33,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-01T16:52:41.078922+00:00",
+"expiry": "2025-12-01",
+"strike": 682.0,
+"underlying_at_entry": 682.11932,
+"real_premium": 1.09,
+"alerted_premium": 0.69,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-01T17:29:04.361941+00:00",
+"expiry": "2025-12-01",
+"strike": 682.0,
+"underlying_at_entry": 682.05737,
+"real_premium": 0.84,
+"alerted_premium": 0.84,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-01T17:50:10.176447+00:00",
+"expiry": "2025-12-01",
+"strike": 682.0,
+"underlying_at_entry": 682.48999,
+"real_premium": 1.04,
+"alerted_premium": 0.68,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-01T18:26:13.939598+00:00",
+"expiry": "2025-12-01",
+"strike": 682.0,
+"underlying_at_entry": 682.66248,
+"real_premium": 1.04,
+"alerted_premium": 0.82,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-01T18:56:27.585081+00:00",
+"expiry": "2025-12-01",
+"strike": 682.0,
+"underlying_at_entry": 682.89001,
+"real_premium": 1.14,
+"alerted_premium": 1.01,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-02T18:25:36.836255+00:00",
+"expiry": "2025-12-02",
+"strike": 680.0,
+"underlying_at_entry": 680.90997,
+"real_premium": 1.8,
+"alerted_premium": 1.8,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-03T18:53:39.137185+00:00",
+"expiry": "2025-12-03",
+"strike": 684.0,
+"underlying_at_entry": 684.32013,
+"real_premium": 0.77,
+"alerted_premium": 0.5,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-04T17:47:43.262308+00:00",
+"expiry": "2025-12-04",
+"strike": 684.0,
+"underlying_at_entry": 684.33002,
+"real_premium": 0.92,
+"alerted_premium": 0.92,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-04T18:25:55.264986+00:00",
+"expiry": "2025-12-04",
+"strike": 684.0,
+"underlying_at_entry": 684.41998,
+"real_premium": 0.97,
+"alerted_premium": 0.97,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-05T18:49:42.990876+00:00",
+"expiry": "2025-12-05",
+"strike": 686.0,
+"underlying_at_entry": 686.5,
+"real_premium": 0.96,
+"alerted_premium": 0.79,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-09T16:26:51.125351+00:00",
+"expiry": "2025-12-09",
+"strike": 684.0,
+"underlying_at_entry": 684.96149,
+"real_premium": 1.48,
+"alerted_premium": 1.1,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-09T16:52:02.680476+00:00",
+"expiry": "2025-12-09",
+"strike": 685.0,
+"underlying_at_entry": 685.19,
+"real_premium": 1.52,
+"alerted_premium": 0.87,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-10T16:52:33.557180+00:00",
+"expiry": "2025-12-10",
+"strike": 683.0,
+"underlying_at_entry": 683.65503,
+"real_premium": 2.33,
+"alerted_premium": 2.33,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-10T18:52:36.744155+00:00",
+"expiry": "2025-12-10",
+"strike": 682.0,
+"underlying_at_entry": 682.98999,
+"real_premium": 2.12,
+"alerted_premium": 2.92,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-11T17:34:21.689510+00:00",
+"expiry": "2025-12-11",
+"strike": 687.0,
+"underlying_at_entry": 687.64001,
+"real_premium": 1.5,
+"alerted_premium": 0.66,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-11T18:23:49.130571+00:00",
+"expiry": "2025-12-11",
+"strike": 687.0,
+"underlying_at_entry": 687.71002,
+"real_premium": 1.5,
+"alerted_premium": 1.26,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-12T16:24:32.028430+00:00",
+"expiry": "2025-12-12",
+"strike": 680.0,
+"underlying_at_entry": 680.06,
+"real_premium": 2.18,
+"alerted_premium": 4.48,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-12T17:27:27.348509+00:00",
+"expiry": "2025-12-12",
+"strike": 681.0,
+"underlying_at_entry": 681.78003,
+"real_premium": 1.9,
+"alerted_premium": 1.29,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-12T17:45:42.287338+00:00",
+"expiry": "2025-12-12",
+"strike": 682.0,
+"underlying_at_entry": 682.67499,
+"real_premium": 1.49,
+"alerted_premium": 1.49,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-12T18:25:24.019012+00:00",
+"expiry": "2025-12-12",
+"strike": 683.0,
+"underlying_at_entry": 683.52002,
+"real_premium": 1.3,
+"alerted_premium": 1.05,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-12T18:53:42.246289+00:00",
+"expiry": "2025-12-12",
+"strike": 683.0,
+"underlying_at_entry": 683.37,
+"real_premium": 1.14,
+"alerted_premium": 1.21,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-15T16:29:48.399040+00:00",
+"expiry": "2025-12-15",
+"strike": 682.0,
+"underlying_at_entry": 682.85999,
+"real_premium": 1.7,
+"alerted_premium": 0.95,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-15T18:55:15.898825+00:00",
+"expiry": "2025-12-15",
+"strike": 681.0,
+"underlying_at_entry": 681.02002,
+"real_premium": 0.75,
+"alerted_premium": 0.39,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-16T18:54:47.526162+00:00",
+"expiry": "2025-12-16",
+"strike": 677.0,
+"underlying_at_entry": 677.78998,
+"real_premium": 1.6,
+"alerted_premium": 0.58,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-18T17:30:23.115324+00:00",
+"expiry": "2025-12-18",
+"strike": 675.0,
+"underlying_at_entry": 675.76001,
+"real_premium": 2.03,
+"alerted_premium": 4.61,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-18T18:24:56.137412+00:00",
+"expiry": "2025-12-18",
+"strike": 678.0,
+"underlying_at_entry": 678.91998,
+"real_premium": 1.45,
+"alerted_premium": 0.99,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-19T16:25:10.201928+00:00",
+"expiry": "2025-12-19",
+"strike": 679.0,
+"underlying_at_entry": 679.92999,
+"real_premium": 1.7,
+"alerted_premium": 1.39,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-19T17:25:40.990638+00:00",
+"expiry": "2025-12-19",
+"strike": 680.0,
+"underlying_at_entry": 680.73999,
+"real_premium": 1.3,
+"alerted_premium": 0.88,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-19T17:41:04.028410+00:00",
+"expiry": "2025-12-19",
+"strike": 680.0,
+"underlying_at_entry": 680.71503,
+"real_premium": 1.22,
+"alerted_premium": 0.94,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-22T16:25:16.046483+00:00",
+"expiry": "2025-12-22",
+"strike": 684.0,
+"underlying_at_entry": 684.71002,
+"real_premium": 1.13,
+"alerted_premium": 0.59,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-22T17:44:34.530935+00:00",
+"expiry": "2025-12-22",
+"strike": 684.0,
+"underlying_at_entry": 684.78998,
+"real_premium": 1.05,
+"alerted_premium": 1.05,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-23T16:26:27.972976+00:00",
+"expiry": "2025-12-23",
+"strike": 686.0,
+"underlying_at_entry": 686.53003,
+"real_premium": 0.92,
+"alerted_premium": 0.8,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-23T16:51:43.803190+00:00",
+"expiry": "2025-12-23",
+"strike": 686.0,
+"underlying_at_entry": 686.92999,
+"real_premium": 1.15,
+"alerted_premium": 0.89,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-23T17:28:17.588071+00:00",
+"expiry": "2025-12-23",
+"strike": 687.0,
+"underlying_at_entry": 687.04248,
+"real_premium": 0.51,
+"alerted_premium": 0.39,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-24T16:24:44.132687+00:00",
+"expiry": "2025-12-24",
+"strike": 689.0,
+"underlying_at_entry": 689.92999,
+"real_premium": 1.03,
+"alerted_premium": 0.55,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-24T16:48:21.016120+00:00",
+"expiry": "2025-12-24",
+"strike": 690.0,
+"underlying_at_entry": 690.40503,
+"real_premium": 0.61,
+"alerted_premium": 0.22,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-26T18:51:35.756169+00:00",
+"expiry": "2025-12-26",
+"strike": 690.0,
+"underlying_at_entry": 690.14001,
+"real_premium": 0.5,
+"alerted_premium": 0.23,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2025-12-29T18:24:31.672746+00:00",
+"expiry": "2025-12-29",
+"strike": 687.0,
+"underlying_at_entry": 687.46997,
+"real_premium": 0.75,
+"alerted_premium": 0.48,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-05T16:27:11.556237+00:00",
+"expiry": "2026-01-05",
+"strike": 688.0,
+"underlying_at_entry": 688.67999,
+"real_premium": 1.06,
+"alerted_premium": 1.06,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-05T16:52:08.455340+00:00",
+"expiry": "2026-01-05",
+"strike": 689.0,
+"underlying_at_entry": 689.26001,
+"real_premium": 0.78,
+"alerted_premium": 0.45,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-06T17:30:46.014986+00:00",
+"expiry": "2026-01-06",
+"strike": 690.0,
+"underlying_at_entry": 690.46722,
+"real_premium": 0.85,
+"alerted_premium": 0.28,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-06T18:24:34.457371+00:00",
+"expiry": "2026-01-06",
+"strike": 691.0,
+"underlying_at_entry": 691.05499,
+"real_premium": 0.5,
+"alerted_premium": 0.11,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-07T16:56:17.547585+00:00",
+"expiry": "2026-01-07",
+"strike": 693.0,
+"underlying_at_entry": 693.42999,
+"real_premium": 0.91,
+"alerted_premium": 0.5,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-07T18:25:57.261905+00:00",
+"expiry": "2026-01-07",
+"strike": 692.0,
+"underlying_at_entry": 692.27002,
+"real_premium": 0.81,
+"alerted_premium": 1.27,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-08T17:52:40.297460+00:00",
+"expiry": "2026-01-08",
+"strike": 690.0,
+"underlying_at_entry": 690.53998,
+"real_premium": 1.1,
+"alerted_premium": 0.75,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-09T16:26:56.558044+00:00",
+"expiry": "2026-01-09",
+"strike": 693.0,
+"underlying_at_entry": 693.10999,
+"real_premium": 1.01,
+"alerted_premium": 0.46,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-09T17:30:46.848338+00:00",
+"expiry": "2026-01-09",
+"strike": 694.0,
+"underlying_at_entry": 694.19,
+"real_premium": 0.83,
+"alerted_premium": 0.6,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-12T16:26:05.629336+00:00",
+"expiry": "2026-01-12",
+"strike": 694.0,
+"underlying_at_entry": 694.38,
+"real_premium": 0.85,
+"alerted_premium": 1.29,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-12T18:26:01.636749+00:00",
+"expiry": "2026-01-12",
+"strike": 695.0,
+"underlying_at_entry": 695.07019,
+"real_premium": 0.47,
+"alerted_premium": 0.8,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-13T16:57:49.323499+00:00",
+"expiry": "2026-01-13",
+"strike": 695.0,
+"underlying_at_entry": 695.07001,
+"real_premium": 0.83,
+"alerted_premium": 0.25,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-14T18:26:56.059529+00:00",
+"expiry": "2026-01-14",
+"strike": 687.0,
+"underlying_at_entry": 687.27002,
+"real_premium": 0.98,
+"alerted_premium": 0.69,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-15T16:34:03.442985+00:00",
+"expiry": "2026-01-15",
+"strike": 694.0,
+"underlying_at_entry": 694.84802,
+"real_premium": 1.4,
+"alerted_premium": 1.4,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-15T17:02:49.904204+00:00",
+"expiry": "2026-01-15",
+"strike": 695.0,
+"underlying_at_entry": 695.28003,
+"real_premium": 1.64,
+"alerted_premium": 0.76,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-16T16:27:51.021835+00:00",
+"expiry": "2026-01-16",
+"strike": 692.0,
+"underlying_at_entry": 692.46002,
+"real_premium": 1.27,
+"alerted_premium": 0.79,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-16T16:53:56.948738+00:00",
+"expiry": "2026-01-16",
+"strike": 693.0,
+"underlying_at_entry": 693.03497,
+"real_premium": 0.83,
+"alerted_premium": 0.73,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-20T16:35:04.110592+00:00",
+"expiry": "2026-01-20",
+"strike": 683.0,
+"underlying_at_entry": 683.98999,
+"real_premium": 1.92,
+"alerted_premium": 1.92,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-20T17:38:06.801236+00:00",
+"expiry": "2026-01-20",
+"strike": 681.0,
+"underlying_at_entry": 681.62,
+"real_premium": 1.84,
+"alerted_premium": 2.98,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-20T18:28:54.321698+00:00",
+"expiry": "2026-01-20",
+"strike": 680.0,
+"underlying_at_entry": 680.34003,
+"real_premium": 1.44,
+"alerted_premium": 1.84,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-21T18:36:24.675847+00:00",
+"expiry": "2026-01-21",
+"strike": 680.0,
+"underlying_at_entry": 680.5,
+"real_premium": 1.36,
+"alerted_premium": 0.88,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-22T16:35:15.737622+00:00",
+"expiry": "2026-01-22",
+"strike": 689.0,
+"underlying_at_entry": 689.71002,
+"real_premium": 1.5,
+"alerted_premium": 1.19,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-22T17:37:42.278286+00:00",
+"expiry": "2026-01-22",
+"strike": 690.0,
+"underlying_at_entry": 690.68732,
+"real_premium": 1.27,
+"alerted_premium": 0.93,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-23T17:31:55.262166+00:00",
+"expiry": "2026-01-23",
+"strike": 690.0,
+"underlying_at_entry": 690.12,
+"real_premium": 0.87,
+"alerted_premium": 0.69,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-23T18:57:56.845099+00:00",
+"expiry": "2026-01-23",
+"strike": 688.0,
+"underlying_at_entry": 688.995,
+"real_premium": 1.37,
+"alerted_premium": 1.41,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-26T18:28:16.460765+00:00",
+"expiry": "2026-01-26",
+"strike": 693.0,
+"underlying_at_entry": 693.60999,
+"real_premium": 1.05,
+"alerted_premium": 0.8,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-27T16:29:11.938330+00:00",
+"expiry": "2026-01-27",
+"strike": 696.0,
+"underlying_at_entry": 696.22998,
+"real_premium": 0.8,
+"alerted_premium": 0.66,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-28T17:57:48.589453+00:00",
+"expiry": "2026-01-28",
+"strike": 695.0,
+"underlying_at_entry": 695.20721,
+"real_premium": 1.76,
+"alerted_premium": 1.6,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-29T17:05:17.826937+00:00",
+"expiry": "2026-01-29",
+"strike": 689.0,
+"underlying_at_entry": 689.63501,
+"real_premium": 1.9,
+"alerted_premium": 1.3,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-29T19:08:49.582380+00:00",
+"expiry": "2026-01-29",
+"strike": 691.0,
+"underlying_at_entry": 691.45001,
+"real_premium": 1.52,
+"alerted_premium": 1.24,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-01-30T19:07:33.143039+00:00",
+"expiry": "2026-01-30",
+"strike": 692.0,
+"underlying_at_entry": 692.19,
+"real_premium": 1.48,
+"alerted_premium": 0.21,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-02T16:38:53.038013+00:00",
+"expiry": "2026-02-02",
+"strike": 695.0,
+"underlying_at_entry": 695.34003,
+"real_premium": 1.13,
+"alerted_premium": 0.76,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-02T17:09:17.897248+00:00",
+"expiry": "2026-02-02",
+"strike": 696.0,
+"underlying_at_entry": 696.21002,
+"real_premium": 0.96,
+"alerted_premium": 0.48,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-05T16:46:03.951770+00:00",
+"expiry": "2026-02-05",
+"strike": 678.0,
+"underlying_at_entry": 679.43652,
+"real_premium": 3.02,
+"alerted_premium": 2.06,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-06T16:42:38.293272+00:00",
+"expiry": "2026-02-06",
+"strike": 687.0,
+"underlying_at_entry": 687.79999,
+"real_premium": 2.0,
+"alerted_premium": 1.57,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-06T17:10:57.689195+00:00",
+"expiry": "2026-02-06",
+"strike": 688.0,
+"underlying_at_entry": 688.34998,
+"real_premium": 1.3,
+"alerted_premium": 1.13,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-06T18:07:45.397749+00:00",
+"expiry": "2026-02-06",
+"strike": 689.0,
+"underlying_at_entry": 689.27002,
+"real_premium": 1.1,
+"alerted_premium": 0.62,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-09T16:30:53.093713+00:00",
+"expiry": "2026-02-09",
+"strike": 694.0,
+"underlying_at_entry": 694.67499,
+"real_premium": 1.31,
+"alerted_premium": 1.21,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-09T19:45:11.384374+00:00",
+"expiry": "2026-02-09",
+"strike": 695.0,
+"underlying_at_entry": 695.63501,
+"real_premium": 0.85,
+"alerted_premium": 0.67,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-10T17:33:48.377552+00:00",
+"expiry": "2026-02-10",
+"strike": 695.0,
+"underlying_at_entry": 695.21002,
+"real_premium": 0.99,
+"alerted_premium": 0.68,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-10T19:37:45.697663+00:00",
+"expiry": "2026-02-10",
+"strike": 693.0,
+"underlying_at_entry": 693.82001,
+"real_premium": 1.21,
+"alerted_premium": 0.91,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-11T17:03:31.954083+00:00",
+"expiry": "2026-02-11",
+"strike": 692.0,
+"underlying_at_entry": 693.0,
+"real_premium": 1.2,
+"alerted_premium": 1.42,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-11T18:03:30.468110+00:00",
+"expiry": "2026-02-11",
+"strike": 693.0,
+"underlying_at_entry": 693.69501,
+"real_premium": 0.89,
+"alerted_premium": 1.12,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-12T16:33:12.295058+00:00",
+"expiry": "2026-02-12",
+"strike": 684.0,
+"underlying_at_entry": 684.59998,
+"real_premium": 2.61,
+"alerted_premium": 4.8,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-13T16:06:22.237152+00:00",
+"expiry": "2026-02-13",
+"strike": 683.0,
+"underlying_at_entry": 683.84003,
+"real_premium": 2.72,
+"alerted_premium": 3.13,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-13T16:44:10.517333+00:00",
+"expiry": "2026-02-13",
+"strike": 684.0,
+"underlying_at_entry": 684.42999,
+"real_premium": 2.12,
+"alerted_premium": 1.68,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-13T17:14:16.867146+00:00",
+"expiry": "2026-02-13",
+"strike": 685.0,
+"underlying_at_entry": 685.71997,
+"real_premium": 2.03,
+"alerted_premium": 1.52,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-17T16:28:18.737268+00:00",
+"expiry": "2026-02-17",
+"strike": 682.0,
+"underlying_at_entry": 682.44,
+"real_premium": 2.05,
+"alerted_premium": 0.45,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-17T18:51:02.074412+00:00",
+"expiry": "2026-02-17",
+"strike": 683.0,
+"underlying_at_entry": 683.99011,
+"real_premium": 1.71,
+"alerted_premium": 0.38,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-17T19:27:48.306709+00:00",
+"expiry": "2026-02-17",
+"strike": 684.0,
+"underlying_at_entry": 684.29999,
+"real_premium": 1.11,
+"alerted_premium": 1.19,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-18T17:55:15.983166+00:00",
+"expiry": "2026-02-18",
+"strike": 688.0,
+"underlying_at_entry": 688.65503,
+"real_premium": 1.21,
+"alerted_premium": 1.09,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-19T19:23:05.694758+00:00",
+"expiry": "2026-02-19",
+"strike": 683.0,
+"underlying_at_entry": 683.96997,
+"real_premium": 1.47,
+"alerted_premium": 1.2,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-20T17:45:56.115531+00:00",
+"expiry": "2026-02-20",
+"strike": 686.0,
+"underlying_at_entry": 686.65997,
+"real_premium": 1.89,
+"alerted_premium": 1.51,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-20T18:39:17.340947+00:00",
+"expiry": "2026-02-20",
+"strike": 688.0,
+"underlying_at_entry": 688.27002,
+"real_premium": 1.27,
+"alerted_premium": 0.88,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-23T16:12:18.110089+00:00",
+"expiry": "2026-02-23",
+"strike": 680.0,
+"underlying_at_entry": 680.71002,
+"real_premium": 2.38,
+"alerted_premium": 4.54,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-23T18:04:17.956389+00:00",
+"expiry": "2026-02-23",
+"strike": 682.0,
+"underlying_at_entry": 682.40503,
+"real_premium": 1.37,
+"alerted_premium": 1.01,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-23T18:35:31.884440+00:00",
+"expiry": "2026-02-23",
+"strike": 683.0,
+"underlying_at_entry": 683.67999,
+"real_premium": 1.38,
+"alerted_premium": 0.83,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-23T19:38:02.277360+00:00",
+"expiry": "2026-02-23",
+"strike": 681.0,
+"underlying_at_entry": 681.14001,
+"real_premium": 0.88,
+"alerted_premium": 1.56,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-24T17:05:41.882082+00:00",
+"expiry": "2026-02-24",
+"strike": 686.0,
+"underlying_at_entry": 686.755,
+"real_premium": 1.36,
+"alerted_premium": 0.87,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-24T17:33:57.736669+00:00",
+"expiry": "2026-02-24",
+"strike": 687.0,
+"underlying_at_entry": 687.51501,
+"real_premium": 1.12,
+"alerted_premium": 0.75,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-25T16:40:52.733429+00:00",
+"expiry": "2026-02-25",
+"strike": 691.0,
+"underlying_at_entry": 691.72498,
+"real_premium": 1.83,
+"alerted_premium": 1.65,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-25T17:06:29.283399+00:00",
+"expiry": "2026-02-25",
+"strike": 692.0,
+"underlying_at_entry": 692.22998,
+"real_premium": 1.49,
+"alerted_premium": 1.11,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-26T18:44:39.058411+00:00",
+"expiry": "2026-02-26",
+"strike": 687.0,
+"underlying_at_entry": 687.59003,
+"real_premium": 1.33,
+"alerted_premium": 0.42,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-26T19:14:18.211324+00:00",
+"expiry": "2026-02-26",
+"strike": 688.0,
+"underlying_at_entry": 688.50061,
+"real_premium": 1.17,
+"alerted_premium": 0.71,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-02-27T16:39:20.910131+00:00",
+"expiry": "2026-02-27",
+"strike": 685.0,
+"underlying_at_entry": 685.60999,
+"real_premium": 1.76,
+"alerted_premium": 1.48,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-03-02T16:43:48.377577+00:00",
+"expiry": "2026-03-02",
+"strike": 685.0,
+"underlying_at_entry": 686.14001,
+"real_premium": 1.63,
+"alerted_premium": 1.63,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-03-02T17:52:10.468693+00:00",
+"expiry": "2026-03-02",
+"strike": 687.0,
+"underlying_at_entry": 687.14001,
+"real_premium": 1.03,
+"alerted_premium": 1.03,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-03-03T16:45:26.505597+00:00",
+"expiry": "2026-03-03",
+"strike": 675.0,
+"underlying_at_entry": 676.71997,
+"real_premium": 2.1,
+"alerted_premium": 2.1,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-03-03T17:50:59.449766+00:00",
+"expiry": "2026-03-03",
+"strike": 678.0,
+"underlying_at_entry": 678.09998,
+"real_premium": 1.21,
+"alerted_premium": 1.21,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-03-03T18:40:41.227124+00:00",
+"expiry": "2026-03-03",
+"strike": 680.0,
+"underlying_at_entry": 681.42999,
+"real_premium": 0.75,
+"alerted_premium": 0.75,
+"type": "Call",
+"zero_dte": true
+},
+{
+"entry_ts": "2026-03-04T17:48:16.354568+00:00",
+"expiry": "2026-03-04",
+"strike": 686.0,
+"underlying_at_entry": 686.06,
+"real_premium": 1.12,
+"alerted_premium": 1.12,
+"type": "Call",
+"zero_dte": true
+}
+]
+}
