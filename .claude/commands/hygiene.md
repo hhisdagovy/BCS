@@ -53,7 +53,7 @@ The `codehygiene` scan agent itself is read-only — it never modifies files, ru
 
 Every hygiene run — scheduled or manual — chains straight into the fixer. After the report is written, `/fix-hygiene` (the `fix-orchestrator` agent) runs on it automatically:
 
-1. Fixes every code-level CRITICAL and HIGH issue (CSS, JS, dead code, page logic), and writes migration files / edits edge functions where a fix needs them.
+1. Fixes every code-level CRITICAL, HIGH, and MEDIUM issue (CSS, JS, dead code, page logic, refactors), and writes migration files / edits edge functions where a fix needs them.
 2. Validates each fix; reverts cleanly if validation fails.
 3. Pushes a `fix/hygiene-YYYY-MM-DD` branch and opens a PR.
 4. Lists the four actions that can't be auto-applied — RUNNING a migration, DEPLOYING an edge function, writing real secrets, weakening auth — in the PR body under "Requires Manual Action" for you to apply. Nothing is silently skipped.
@@ -64,4 +64,4 @@ To run a scan **without** auto-fixing, invoke the `codehygiene` agent directly o
 
 ## Scheduled Scans
 
-The `codehygiene` agent runs every weekday morning at 8am via a scheduled task, rotating sections Mon–Fri, and each scan auto-chains into the fix + PR loop above. `/hygiene` is for manual on-demand runs and chains the same way. (Wiring the 8am scheduled task to auto-chain is a web-environment trigger change, not an in-repo cron.)
+The 8am weekday scan is a **Claude Code scheduled session** that invokes `/hygiene`, rotating sections Mon–Fri. Because `/hygiene` now chains the full loop, the scheduled run scans, fixes (CRITICAL/HIGH/MEDIUM), and opens the PR end-to-end with no extra wiring. `/hygiene` is also for manual on-demand runs and chains the same way. The schedule lives in Claude Code's scheduled sessions, not an in-repo cron.
