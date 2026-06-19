@@ -14,7 +14,9 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [],
+  "visited": [
+    "backend"
+  ],
   "cycle_start": "2026-06-19",
   "clean_log": [],
   "_notes": {
