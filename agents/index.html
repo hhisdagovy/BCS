@@ -388,7 +388,10 @@
         <div class="section-label reveal"><i class="fas fa-clipboard-list"></i> Reports</div>
         <div class="findings-grid">
             <div class="glass panel reveal">
-                <h3><i class="fas fa-triangle-exclamation" style="color:var(--sev-medium)"></i> Needs Fixing</h3>
+                <h3 style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+                    <span><i class="fas fa-triangle-exclamation" style="color:var(--sev-medium)"></i> Needs Fixing</span>
+                    <button class="copy-btn" id="fix-all-btn" style="display:none;"><i class="fas fa-wand-magic-sparkles"></i> Fix All</button>
+                </h3>
                 <div id="open-findings"></div>
             </div>
             <div class="glass panel reveal">
@@ -660,6 +663,7 @@
             fixedEl.innerHTML = !fixed.length
                 ? '<div class="empty-state" style="color:var(--gray-text)">No fixes logged yet.</div>'
                 : fixed.map(f => `<div class="fixed-item"><span class="sev-chip fixed">fixed</span><div><div class="finding-id">${esc(f.id||'')} ${f.date?`<span style="color:var(--gray-text);font-weight:400;font-size:0.7rem">· ${esc(fmtDate(f.date))}</span>`:''}</div><div class="finding-sum" style="margin:0.2rem 0 0">${esc(f.summary||'')}</div></div></div>`).join('');
+            const fixAllBtn=$('fix-all-btn'); if (fixAllBtn) fixAllBtn.style.display = (open.length && isLive) ? 'inline-flex' : 'none';
         }
 
         // ── Render: agents ──
@@ -779,6 +783,21 @@
             }
         }
 
+
+        // ── Action: queue one fix-all run covering every open finding ──
+        async function fixAll() {
+            if (!isLive || !currentUserId) { toast('Fix All needs the live project (sign in as staff).', 'error'); return; }
+            const open = (latestSnapshot?.open_findings) || [];
+            const actionable = open.filter(f => (findingStateMap[f.id]?.status || 'open') === 'open');
+            if (!actionable.length) { toast('Nothing open to fix.', 'info'); return; }
+            // Mutating run: the agent-runner parks it for approval before the
+            // fix-orchestrator executes /fix-hygiene over these findings.
+            await requestRun('fix-orchestrator', 'fix', 'all-open-findings', {
+                command: '/fix-hygiene',
+                finding_ids: actionable.map(f => f.id),
+                count: actionable.length
+            });
+        }
 
         async function requestProductionReady() {
             if (!currentUserId) { toast('Production Ready requires staff sign-in.', 'error'); return; }
@@ -908,6 +927,7 @@ ${lines||'No open findings. Codebase is clean.'}
         document.addEventListener('click', async (e) => {
             const prQuick = e.target.closest('[data-run-production-ready]');
             if (prQuick) { requestProductionReady(); return; }
+            if (e.target.closest('#fix-all-btn')) { fixAll(); return; }
             const copyBtn = e.target.closest('.copy-btn');
             if (copyBtn) {
                 try { await navigator.clipboard.writeText(copyBtn.getAttribute('data-copy')||''); const o=copyBtn.innerHTML; copyBtn.classList.add('copied'); copyBtn.innerHTML='<i class="fas fa-check"></i> Copied'; setTimeout(()=>{copyBtn.classList.remove('copied');copyBtn.innerHTML=o;},1400); } catch(_){}
