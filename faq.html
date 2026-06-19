@@ -240,7 +240,7 @@
         }
         .faq-answer {
             max-height: 0;
-            overflow: hidden; /* required: clips collapsed accordion content (max-height:0) */
+            overflow: clip; /* required: clips collapsed accordion content (max-height:0); clip avoids the BFC side effect of hidden (CLAUDE.md rule 8) */
             transition: max-height 0.45s ease-out, padding 0.35s ease-out;
             padding: 0 1.5rem;
         }
