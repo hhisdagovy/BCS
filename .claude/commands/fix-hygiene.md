@@ -64,8 +64,13 @@ These will be listed in the PR body under "Requires Manual Action."
 4. For any edge function files: run `supabase functions deploy [name]`
 5. Merge when satisfied
 
-## The full automated loop (future)
+## The full automated loop (active)
 
-Once you're comfortable with the output quality:
-- Update the scheduled `bcs-code-hygiene` task to call `/fix-hygiene` automatically after each scan
-- The loop becomes: scan at 8am → report → fix → PR → you review and merge
+Hygiene runs auto-chain into this fixer. Every `/hygiene` run — the 8am scheduled scan and any manual run — invokes `/fix-hygiene` on the fresh report automatically:
+
+`scan → report → fix → PR → you review and merge`
+
+- The fixer auto-fixes every code-level CRITICAL/HIGH and opens the PR without waiting for you to invoke it.
+- The four live/irreversible actions (RUNNING a migration, DEPLOYING an edge function, writing real secrets, weakening auth) are never auto-applied. The file change is written/edited where possible, and the action is listed in the PR body under "Requires Manual Action."
+- Legal review is not a pre-merge gate (weekly batch, Rule 13), so the loop opens the PR without a legal step.
+- Wiring the 8am scheduled scan to chain automatically is a web-environment trigger change (same place the scan itself is scheduled), not an in-repo cron.

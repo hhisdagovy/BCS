@@ -45,19 +45,23 @@ It does NOT report: naming style, whitespace, missing comments, changes under 5 
 - Report written to `.claude/reports/hygiene-YYYY-MM-DD-[section].md`
 - Summary printed at the end with counts by priority
 
-## What It Won't Do
+## What the Scan Agent Won't Do
 
-- Modify any file
-- Run migrations
-- Commit anything
-- Auto-fix issues
+The `codehygiene` scan agent itself is read-only — it never modifies files, runs migrations, or commits. All fixing happens in the auto-fix loop below, handled by a separate agent (`fix-orchestrator`).
 
-## Acting on a Report
+## Auto-fix Loop (automatic after every scan)
 
-- **CRITICAL issues:** address immediately. Use `/quick` for small targeted fixes, `/ship` for anything multi-file.
-- **HIGH issues:** schedule into next sprint. Use `/ship`.
-- **MEDIUM issues:** optional — only act if the reduction is worth the risk.
+Every hygiene run — scheduled or manual — chains straight into the fixer. After the report is written, `/fix-hygiene` (the `fix-orchestrator` agent) runs on it automatically:
+
+1. Fixes every code-level CRITICAL and HIGH issue (CSS, JS, dead code, page logic), and writes migration files / edits edge functions where a fix needs them.
+2. Validates each fix; reverts cleanly if validation fails.
+3. Pushes a `fix/hygiene-YYYY-MM-DD` branch and opens a PR.
+4. Lists the four actions that can't be auto-applied — RUNNING a migration, DEPLOYING an edge function, writing real secrets, weakening auth — in the PR body under "Requires Manual Action" for you to apply. Nothing is silently skipped.
+
+You review and merge the PR. Legal review is no longer a pre-merge gate (it runs weekly, see Rule 13), so the loop does not wait on it.
+
+To run a scan **without** auto-fixing, invoke the `codehygiene` agent directly or say "scan only".
 
 ## Scheduled Scans
 
-The `codehygiene` agent also runs every weekday morning at 8am via a scheduled task, rotating through sections Mon–Fri. `/hygiene` is for manual on-demand runs.
+The `codehygiene` agent runs every weekday morning at 8am via a scheduled task, rotating sections Mon–Fri, and each scan auto-chains into the fix + PR loop above. `/hygiene` is for manual on-demand runs and chains the same way. (Wiring the 8am scheduled task to auto-chain is a web-environment trigger change, not an in-repo cron.)
