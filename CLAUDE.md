@@ -326,8 +326,9 @@ Both end in the same place, and both obey the **branch-isolation posture**:
 
 > A route that edits files never works on `main`. It auto-runs on an isolated
 > branch `<agent>/<date>/<topic>` (e.g. `ux_agent/2026-06-16/pricing-mobile`),
-> cut from `main`, and stops at an open PR. `legal-reviewer` gates the PR (Rule
-> 13). The agent never pushes to or merges into `main` — a human performs the merge.
+> cut from `main`, and stops at an open PR. The agent never pushes to or merges
+> into `main` — a human performs the merge. Legal review is not a per-PR gate; it
+> runs as a weekly batch over the week's PRs (Rule 13).
 
 The branch is the blast radius: a bad auto-fix sits on a throwaway branch you can
 delete. What still parks for a human even on a branch (touches live systems):
@@ -457,14 +458,16 @@ actual resolved data** at runtime, never written as a literal like "Nov 2025".
 10. Never write copy that makes guarantees about trading returns
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
 12. Never refer to the signal channels as "bots" — always "Algo"
-13. Never open a pull request without running the `legal-reviewer` agent over the diff first — it gates every PR
+13. Never skip the weekly `legal-reviewer` batch over the week's PRs. Legal review is a weekly cadence, not a per-PR gate — PRs may open and merge without a pre-merge legal review (see PR Gate — Legal Review)
 
 ---
 
 ## PR Gate — Legal Review
 
-Every pull request passes through the `legal-reviewer` agent before it is created. No exceptions.
+Legal review runs **once a week as a batch**, not as a per-PR gate. PRs open and merge on their normal flow without waiting on `legal-reviewer`.
 
-- When a PR is requested, run `legal-reviewer` (or `/legal-review`) over the diff first. It reviews the change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues on the spot, and writes a report to `.claude/reports/legal-YYYY-MM-DD-[branch].md`.
-- Verdicts: **PASS** or **PASS WITH FIXES** → proceed with the PR (include the report path in the PR body). **BLOCK** → do not open the PR until the owner resolves the blocking items.
+- **Cadence:** once per week, run `legal-reviewer` (or `/legal-review`) over **every** pull request from the past 7 days (opened or merged). It reviews the combined change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues it finds, and writes a report to `.claude/reports/legal-YYYY-MM-DD-weekly.md`.
+- **No pre-merge gate.** Opening a PR no longer requires a legal review first. The accepted trade-off: the review is post-merge, so a legal issue can be live for up to a week before the batch catches it. Owner-accepted 2026-06-19.
+- **Findings:** any CRITICAL or HIGH the weekly batch surfaces is fixed on the spot (or escalated to the owner when it needs a judgment call) and shipped as a follow-up PR.
+- **Scheduling:** the weekly run is wired as a scheduled trigger (web environment), the same way `bcs-code-hygiene` is scheduled.
 - The agent self-grades and keeps a running memory (`.claude/agents/memory/legal-reviewer.md`) so it sharpens each run. It reduces risk; it does not replace a licensed attorney.

@@ -107,6 +107,14 @@ export function redirectIfLoggedIn(destination) {
  * @param {'bundle'|'ticker'} planType
  * @param {string|null} ticker
  */
+// Reveals page content hidden by the synchronous auth gate in guide-page <head>
+// (html.bcs-auth-pending body{visibility:hidden}). No-op on pages without the gate.
+// Called only once access is fully granted; redirect paths leave content hidden and
+// navigate away, so member content never paints for a non-member.
+function revealAuthGate() {
+    document.documentElement.classList.remove('bcs-auth-pending');
+}
+
 export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
     const _login = () => {
         window.location.href = loginPath || '../../login.html';
@@ -137,6 +145,7 @@ export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
 
         if (staff) {
             if (await checkPageMaintenance(_pageId, _maintenancePath, true)) return;
+            revealAuthGate();
             return;
         }
 
@@ -174,6 +183,7 @@ export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
         }
 
         if (await checkPageMaintenance(_pageId, _maintenancePath, false)) return;
+        revealAuthGate();
     };
 
     _check();

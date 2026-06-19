@@ -1,21 +1,21 @@
-# /legal-review — Legal-liability gate
+# /legal-review — Weekly legal-liability review
 
-Run the `legal-reviewer` agent over the current branch's changes before a pull request.
+Run the `legal-reviewer` agent as a weekly batch over every pull request from the past 7 days. This is **not** a per-PR gate — PRs open and merge on their own; this command (and its weekly schedule) is the safety net that reviews the week's changes after the fact.
 
 ## Usage
 
 ```
-/legal-review              # review HEAD vs origin/main
-/legal-review [base]       # review HEAD vs the named base branch
+/legal-review              # review everything merged into main in the last 7 days
+/legal-review [range]      # review an explicit git range or base (e.g. a date or commit)
 ```
 
 ## What it does
 
 Invokes the `legal-reviewer` agent, which:
-1. Scopes the diff against the base.
+1. Scopes the past 7 days of changes on `main` (every PR merged in the window), or the explicit range if given.
 2. Runs the BCS legal-risk lenses (return guarantees, financial-advice framing, modeled-vs-measured fencing, substantiation, fabricated proof, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance, defamation).
 3. Fixes CRITICAL and HIGH issues on the spot, leaving MEDIUM/LOW as recommendations and escalating owner-decision items as BLOCK.
-4. Writes a report to `.claude/reports/legal-YYYY-MM-DD-[branch].md`.
+4. Writes a report to `.claude/reports/legal-YYYY-MM-DD-weekly.md`.
 5. Self-grades and appends to its memory at `.claude/agents/memory/legal-reviewer.md`.
 6. Commits the report to the long-lived `chore/legal` branch and opens (or updates) a PR to main with auto-merge enabled.
 
@@ -42,10 +42,10 @@ else
 fi
 ```
 
-After a BLOCK verdict: do NOT commit or open the PR. The BLOCK must be resolved first.
+After a BLOCK verdict: the offending change is already merged, so flag it to the owner immediately and ship the follow-up fix once the owner decides. Do not wait for next week.
 
 ## Protocol
 
-This runs automatically on every PR request (see CLAUDE.md, Rules That Must Never Be Broken). Use this command to run it manually at any time.
+This runs on a **weekly schedule** over the week's PRs (see CLAUDE.md → PR Gate — Legal Review). It is not a per-PR gate; PRs open and merge without waiting on it. Use this command to run the batch manually at any time.
 
-A **BLOCK** verdict means do not open the PR until the owner resolves the blocking items.
+A **BLOCK** verdict means a live legal issue needs an owner decision before the follow-up fix can ship.

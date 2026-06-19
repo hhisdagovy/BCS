@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <title>Don't Fight a Strong Trend - TSLA Trading Guide | Blue Chip Signals</title>
     <meta name="description" content="Learn why fighting TSLA trends is costly. Our signals join strong momentum moves instead of trying to pick tops and bottoms.">
     

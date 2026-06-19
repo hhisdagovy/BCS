@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
-reminder='FRONT DOOR (CLAUDE.md): before acting on any request, classify it via the /route skill (.claude/commands/route.md) and state the decision in one line first: route: "<request>" -> <skill/agent> (<why>). A mutating route never works on main: it runs on an isolated branch <agent>/<date>/<topic> cut from main and stops at a legal-gated PR (Rule 13), never auto-merged. What still parks for human approval even on a branch: security/auth, compliance/legal, trading-engine or live-alert (Algo) behavior, running a migration, deploying an edge function, secrets/config.js, and anything that would push to or merge into main.'
+reminder='FRONT DOOR (CLAUDE.md): before acting on any request, classify it via the /route skill (.claude/commands/route.md) and state the decision in one line first: route: "<request>" -> <skill/agent> (<why>). A mutating route never works on main: it runs on an isolated branch <agent>/<date>/<topic> cut from main and stops at an open PR, never auto-merged. Legal review is a weekly batch over the past week of PRs, not a per-PR gate (Rule 13). What still parks for human approval even on a branch: security/auth, compliance/legal, trading-engine or live-alert (Algo) behavior, running a migration, deploying an edge function, secrets/config.js, and anything that would push to or merge into main.'
 
 # Pull each agent's curated Operating Lessons (skip the empty "(none yet)" stubs).
 lessons="$(
