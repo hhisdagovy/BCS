@@ -14,25 +14,9 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [
-    "backend",
-    "edge",
-    "auth-js",
-    "admin-pages",
-    "member-pages",
-    "js",
-    "crm",
-    "css"
-  ],
-  "cycle_start": "2026-06-08",
-  "clean_log": [
-    "2026-06-09 backend: clean — all 7 issues from 2026-06-07 report resolved (CRITICAL-001..004, HIGH-001..002, MEDIUM-001). No new findings. 1 file read.",
-    "2026-06-09 edge: clean — both HIGH issues from 2026-06-04 report resolved. 2 new functions (hygiene-notify, platform-snapshot) scanned and clean. 11 files read.",
-    "2026-06-09 auth-js: clean — dual check pattern correct in isStaffUser, requirePlan, updateAuthButton all in active use, no credentials, single Supabase client import. 2 files read.",
-    "2026-06-09 admin-pages: clean — admin.html uses isStaffUser() which enforces full dual check. nav-placeholder present. No overflow:hidden. 2 files read.",
-    "2026-06-09 member-pages: clean — all 6 member pages have auth guards (type=module, session check). track-record.html intentionally public. Single overflow:hidden in dashboard accordion is intentional (restored 2026-06-07). No credentials. 6 files read.",
-    "2026-06-10 js: clean — previous HIGH-001 (dead _buildCarousel/_renderCarousel in backend-signals.js) confirmed resolved. All 21 files clean: no credentials, no overflow:hidden, all exported symbols active. signal-chart.js uses inline %%POLYGON_API_KEY_2%% correctly."
-  ],
+  "visited": [],
+  "cycle_start": "2026-06-19",
+  "clean_log": [],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ — Edge Functions, payment, member auth",
