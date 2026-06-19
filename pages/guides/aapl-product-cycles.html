@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <title>AAPL Product Cycle Trading | Blue Chip Signals</title>
     <meta name="description" content="Master the key events and news flow that drive AAPL's stock price. Learn to anticipate, not just react to Apple's product cycle for profitable trading.">
     <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">

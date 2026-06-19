@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <title>META Regulatory News Trading | Blue Chip Signals</title>
     <meta name="description" content="Learn how to trade META around regulatory news, data privacy issues, antitrust concerns, and content moderation policies that impact stock price.">
     <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">
