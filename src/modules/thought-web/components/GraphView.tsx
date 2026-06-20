@@ -19,8 +19,12 @@ interface GraphViewProps {
 }
 
 interface Vec3 { x: number; y: number; z: number }
+interface ClusteredVec3 extends Vec3 { clusterCenter: Vec3 }
 
 const FOV = 1500
+const DESKTOP_CLUSTER_SPACING = 1.65
+const TABLET_CLUSTER_SPACING = 1.35
+const MOBILE_CLUSTER_SPACING = 1.12
 
 // Seeded xorshift32 — deterministic per node id, no external deps
 function seededRng(seed: string) {
@@ -54,13 +58,21 @@ function buildClusterCenters(topics: string[], R: number): Map<string, Vec3> {
   return map
 }
 
-// Compute deterministic 3D positions: nodes cluster by topic, scattered inside each cluster
-function computeLayout(nodes: GraphNode[]): Map<string, Vec3> {
+function clusterSpacingForWidth(width: number) {
+  if (width >= 1100) return DESKTOP_CLUSTER_SPACING
+  if (width >= 640) return TABLET_CLUSTER_SPACING
+  return MOBILE_CLUSTER_SPACING
+}
+
+// Compute deterministic 3D positions: nodes cluster by topic, scattered inside each cluster.
+// Cluster centers are retained so the renderer can spread subjects apart without
+// loosening the relationships inside each subject.
+function computeLayout(nodes: GraphNode[]): Map<string, ClusteredVec3> {
   const CLUSTER_R = 190
   const SPREAD = 58
   const uniqueTopics = [...new Set(nodes.map(n => n.topic))]
   const centers = buildClusterCenters(uniqueTopics, CLUSTER_R)
-  const map = new Map<string, Vec3>()
+  const map = new Map<string, ClusteredVec3>()
   nodes.forEach(n => {
     const c = centers.get(n.topic) ?? { x: 0, y: 0, z: 0 }
     const rng = seededRng(n.id)
@@ -72,6 +84,7 @@ function computeLayout(nodes: GraphNode[]): Map<string, Vec3> {
       x: c.x + r * Math.sin(phi) * Math.cos(theta),
       y: c.y + r * Math.cos(phi),
       z: c.z + r * Math.sin(phi) * Math.sin(theta),
+      clusterCenter: c,
     })
   })
   return map
@@ -154,7 +167,18 @@ export function GraphView({
     ro.observe(stage)
     resize()
 
-    function project(pos: Vec3) {
+    function spreadCluster(pos: ClusteredVec3): Vec3 {
+      const spacing = clusterSpacingForWidth(W)
+      const expansion = spacing - 1
+      return {
+        x: pos.x + pos.clusterCenter.x * expansion,
+        y: pos.y + pos.clusterCenter.y * expansion,
+        z: pos.z + pos.clusterCenter.z * expansion,
+      }
+    }
+
+    function project(layoutPos: ClusteredVec3) {
+      const pos = spreadCluster(layoutPos)
       const cy2 = Math.cos(rotY), sy2 = Math.sin(rotY)
       const x1 = pos.x * cy2 - pos.z * sy2
       const z1 = pos.x * sy2 + pos.z * cy2
@@ -294,8 +318,9 @@ export function GraphView({
     }
 
     function focusNode(n: GraphNode) {
-      const pos = positions.get(n.id)
-      if (!pos) return
+      const layoutPos = positions.get(n.id)
+      if (!layoutPos) return
+      const pos = spreadCluster(layoutPos)
       const d = Math.hypot(pos.x, pos.y, pos.z)
       easeTarget = {
         rx: clampX(d > 1 ? -Math.asin(pos.y / d) : 0),
