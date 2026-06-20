@@ -496,6 +496,24 @@
       "confidence": "high",
       "created": "2026-06-20",
       "updated": "2026-06-20"
+    },
+    {
+      "id": "derived-preview-has-source-freshness",
+      "name": "Derived previews have source freshness",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Treat a generated preview as derived data bound to the exact source input that produced it. If the source changes, invalidate save, change the action back to preview/extract, and never present stale JSON or analysis as though it matches the current draft.",
+      "context": "Connections browser QA found that editing an already-previewed briefing still labeled the action Extract again and left the old JSON visually current. The fix compares the current draft with the preview source before enabling save or choosing the CTA label.",
+      "tags": [
+        "derived-state",
+        "preview",
+        "forms",
+        "stale-data",
+        "qa"
+      ],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
     }
   ],
   "edges": [
@@ -528,6 +546,9 @@
     { "from": "no-unnecessary-icons", "to": "default-to-smaller-text", "rel": "complements" },
     { "from": "image-column-stretches-with-text", "to": "root-cause-not-band-aid", "rel": "complements" },
     { "from": "resizeobserver-feedback-loop", "to": "root-cause-not-band-aid", "rel": "example-of" },
-    { "from": "resizeobserver-feedback-loop", "to": "verify-in-a-real-browser", "rel": "complements" }
+    { "from": "resizeobserver-feedback-loop", "to": "verify-in-a-real-browser", "rel": "complements" },
+    { "from": "derived-preview-has-source-freshness", "to": "dont-hardcode-derived-data", "rel": "refines" },
+    { "from": "derived-preview-has-source-freshness", "to": "verify-in-a-real-browser", "rel": "example-of" },
+    { "from": "derived-preview-has-source-freshness", "to": "root-cause-not-band-aid", "rel": "complements" }
   ]
 }
