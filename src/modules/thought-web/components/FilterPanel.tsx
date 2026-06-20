@@ -85,9 +85,9 @@ export function FilterPanel({
     <aside className={`tw-sidebar ${isCollapsed ? 'is-collapsed' : ''}`}>
       <div className="tw-brand">
         <span className="tw-brand__mark">
-          <ThoughtWebIcon name="network" size={24} />
+          <img src="/assets/images/Crest logo.png" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
         </span>
-        <strong>Daily Thought Web</strong>
+        <strong>Connections</strong>
       </div>
 
       <div className="tw-sidebar__body">

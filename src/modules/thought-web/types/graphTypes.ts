@@ -174,6 +174,7 @@ export interface ExtractedGraphPayload {
   briefingDate: ISODateString
   title: string
   sourceType: string
+  sources: string[]
   nodes: ExtractedNode[]
   edges: ExtractedEdge[]
   topThemes: TopTheme[]

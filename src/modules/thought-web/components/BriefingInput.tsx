@@ -21,7 +21,7 @@ interface BriefingInputProps {
   preview?: ExtractedGraphPayload
   previewRawText?: string
   onClose: () => void
-  onExtract: (rawText: string) => void
+  onExtract: (rawText: string, sources: string[]) => void
   onSave: () => void
 }
 
@@ -39,6 +39,7 @@ export function BriefingInput({
   onSave,
 }: BriefingInputProps) {
   const [rawText, setRawText] = useState(initialValue)
+  const [sourcesRaw, setSourcesRaw] = useState('')
 
   useEffect(() => {
     if (isOpen) {
@@ -117,10 +118,22 @@ export function BriefingInput({
               aria-label="Daily briefing text"
               className="tw-briefing-textarea"
               disabled={isBusy}
-              rows={18}
+              rows={16}
               value={rawText}
               onChange={(event) => setRawText(event.target.value)}
             />
+            <div className="tw-sources-row">
+              <label className="tw-sources-label" htmlFor="tw-sources-input">Sources</label>
+              <input
+                id="tw-sources-input"
+                className="tw-sources-input"
+                disabled={isBusy}
+                placeholder="Bloomberg, CoinShares ETF Flows, Polygon, Reuters…"
+                type="text"
+                value={sourcesRaw}
+                onChange={(event) => setSourcesRaw(event.target.value)}
+              />
+            </div>
           </section>
 
           <section className="tw-json-preview" aria-label="Extracted graph JSON preview">
@@ -191,7 +204,7 @@ export function BriefingInput({
               className="tw-button tw-button--ghost"
               disabled={!canExtract}
               type="button"
-              onClick={() => onExtract(rawText)}
+              onClick={() => onExtract(rawText, parseSources(sourcesRaw))}
             >
               {flowState === 'extracting' ? <span className="tw-spinner" /> : (
                 <ThoughtWebIcon name="spark" size={16} />
@@ -218,6 +231,10 @@ export function BriefingInput({
 
 function wordCount(value: string): number {
   return value.trim().split(/\s+/).filter(Boolean).length
+}
+
+function parseSources(raw: string): string[] {
+  return raw.split(',').map((s) => s.trim()).filter(Boolean)
 }
 
 function formatDate(value: string): string {

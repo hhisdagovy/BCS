@@ -13,6 +13,7 @@ export type ThoughtWebIconName =
   | 'link'
   | 'network'
   | 'nodes'
+  | 'rotate'
   | 'search'
   | 'spark'
   | 'star'
@@ -93,6 +94,12 @@ const paths: Record<ThoughtWebIconName, React.ReactNode> = {
       <circle cx="19" cy="6" r="2.5" />
       <circle cx="19" cy="18" r="2.5" />
       <path d="m7.5 11 9-4M7.5 13l9 4" />
+    </>
+  ),
+  rotate: (
+    <>
+      <path d="M21 2v6h-6" />
+      <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
     </>
   ),
   search: (

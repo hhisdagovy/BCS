@@ -313,7 +313,7 @@ export function ThoughtWebPage({
     setBriefingError(undefined)
   }, [])
 
-  const handleExtract = useCallback(async (rawText: string) => {
+  const handleExtract = useCallback(async (rawText: string, sources: string[]) => {
     setBriefingFlow('extracting')
     setBriefingError(undefined)
 
@@ -322,6 +322,7 @@ export function ThoughtWebPage({
       const nextPayload = extractMockGraph(rawText, {
         briefingDate: date,
         title: getBriefingTitle(rawText),
+        sources,
       })
       const previous = await graphApi.loadLatestSnapshot(previousDate(date))
       const baseGraph = previous?.snapshot.graphJson ?? mergeBaseGraph
@@ -506,7 +507,7 @@ export function ThoughtWebPage({
         preview={payload}
         previewRawText={previewRawText}
         onClose={closeBriefing}
-        onExtract={(rawText) => void handleExtract(rawText)}
+        onExtract={(rawText, sources) => void handleExtract(rawText, sources)}
         onSave={() => void handleSave()}
       />
     </main>

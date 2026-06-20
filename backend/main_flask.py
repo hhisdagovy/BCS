@@ -1625,7 +1625,7 @@ def _brief_extract(raw_text, briefing_date=None, title=None):
             'sentiment': d['sentiment'],
             'importance': d['importance'],
             'summary': d['summary'],
-            'sourceSystem': 'morning_brief',
+            'sourceSystem': source_system,
             'mentionText': mention,
         }
         if d.get('ticker'):
@@ -1815,6 +1815,12 @@ def morning_brief_ingest():
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', briefing_date):
         return jsonify({'error': 'briefing_date must be YYYY-MM-DD'}), 400
     title = (data.get('title') or _derive_brief_title(raw_text)).strip()[:240]
+    # Optional comma-separated or list of source names for traceability
+    raw_sources = data.get('sources', [])
+    if isinstance(raw_sources, str):
+        raw_sources = [s.strip() for s in raw_sources.split(',') if s.strip()]
+    sources = [str(s).strip() for s in raw_sources if str(s).strip()]
+    source_system = ', '.join(sources) if sources else 'Morning Brief'
 
     try:
         # Load the previous day's cumulative graph as the merge base
@@ -1838,6 +1844,7 @@ def morning_brief_ingest():
             'p_title': title,
             'p_raw_text': raw_text,
             'p_source_type': 'morning_brief',
+            'p_sources': sources,
             'p_extracted_graph': extracted_graph,
             'p_graph_json': graph_json,
             'p_top_themes': top_themes,

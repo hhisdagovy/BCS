@@ -103,16 +103,25 @@ export function NodeDetailPanel({
         <div className="tw-evidence-card">
           <strong>{evidenceLabel}</strong>
           <p>{evidence || 'Evidence will appear with the selected daily snapshot.'}</p>
-          <span>Mock extraction · {formatDate(currentDate)}</span>
+          <span>{formatDate(currentDate)}</span>
         </div>
       </DetailSection>
 
-      {(node.ticker || node.sourceSystem) && (
+      {(node.ticker || node.assetSymbol || node.sourceSystem) && (
         <DetailSection title="BCS fields">
           <div className="tw-bcs-fields">
             {node.ticker && <Fact label="Ticker" value={node.ticker} />}
             {node.assetSymbol && <Fact label="Asset" value={node.assetSymbol} />}
-            {node.sourceSystem && <Fact label="Source" value={node.sourceSystem} />}
+            {node.sourceSystem && (
+              <div>
+                <dt>Sources</dt>
+                <dd className="tw-source-chips">
+                  {node.sourceSystem.split(',').map((s) => s.trim()).filter(Boolean).map((src) => (
+                    <span key={src} className="tw-source-chip">{src}</span>
+                  ))}
+                </dd>
+              </div>
+            )}
           </div>
         </DetailSection>
       )}
