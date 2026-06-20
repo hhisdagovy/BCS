@@ -282,15 +282,31 @@ const deployHtml = `<!DOCTYPE html>
 <title>Think Bank — Blue Chip Signals</title>
 <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="assets/css/signal-style.css">
+<link rel="stylesheet" href="/assets/css/signal-style.css">
 <style>
-  :root{--gold:#c9b037;--gold-soft:#E2CFB5;--panelbg:rgba(10,14,22,0.86);--line:rgba(201,176,55,0.18);--muted:#A0A0A0}
-  body{margin:0;background:radial-gradient(circle at 50% 36%,#0d1320,#05070c 70%);color:#fff;overflow:clip;touch-action:none}
-  #stage{position:fixed;top:5.4rem;left:0;right:0;bottom:0;overflow:clip}
-  #stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-  .hud{position:absolute;top:12px;left:12px;z-index:5;max-width:min(72vw,300px)}
-  .hud .title{font-size:0.82rem;font-weight:800}.hud .title b{color:var(--gold-soft)}
-  .hud .sub{font-size:0.6rem;color:var(--muted);line-height:1.4;margin-top:3px}
+  :root{--gold:#c9b037;--gold-soft:#E2CFB5;--panelbg:rgba(12,16,24,0.88);--line:rgba(201,176,55,0.2);--muted:#A0A0A0}
+  /* Solid dark base first so it can never fail to paint, then the BCS gold-wash texture. */
+  html,body{background:#080B0F}
+  body{margin:0;color:#fff;overflow:clip;touch-action:none}
+  .fx-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .fx-bg::before{content:'';position:absolute;inset:-20%;background:
+    radial-gradient(ellipse 40% 38% at 18% 12%, rgba(179,161,125,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 36% 40% at 85% 8%, rgba(226,207,181,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 50% 112%, rgba(179,161,125,0.06) 0%, transparent 60%);
+    animation:fxdrift 24s ease-in-out infinite alternate}
+  .fx-bg::after{content:'';position:absolute;inset:0;background-image:
+    linear-gradient(rgba(179,161,125,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(179,161,125,0.04) 1px,transparent 1px);
+    background-size:48px 48px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 0%,transparent 80%);
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 0%,transparent 80%)}
+  @keyframes fxdrift{from{transform:translate3d(-1.4%,-1%,0)}to{transform:translate3d(1.4%,1%,0)}}
+  #stage{position:fixed;top:5.6rem;left:0;right:0;bottom:0;overflow:clip;z-index:1}
+  #stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;position:relative;z-index:1}
+  .hud{position:absolute;top:14px;left:14px;z-index:5;max-width:min(70vw,290px);
+    background:rgba(8,11,15,0.55);backdrop-filter:blur(8px);border:1px solid rgba(201,176,55,0.16);border-radius:11px;padding:9px 12px}
+  .hud .title{font-size:0.84rem;font-weight:800;letter-spacing:0.01em}.hud .title b{color:var(--gold-soft)}
+  .hud .sub{font-size:0.6rem;color:var(--muted);line-height:1.45;margin-top:4px}
   .tools{position:absolute;top:12px;right:12px;z-index:5;display:flex;gap:8px}
   .tbtn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panelbg);color:var(--gold-soft);font-size:0.64rem;font-weight:700;cursor:pointer}
   .tbtn.on{background:rgba(201,176,55,0.18);border-color:rgba(201,176,55,0.5)}
@@ -309,7 +325,7 @@ const deployHtml = `<!DOCTYPE html>
   .close{position:absolute;top:12px;right:14px;cursor:pointer;color:var(--muted);font-size:1.5rem;line-height:1}
   .hint{position:absolute;bottom:46px;left:0;right:0;text-align:center;z-index:4;font-size:0.55rem;color:rgba(255,255,255,0.3)}
   #err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;z-index:9;color:#ff8a8a;font-size:0.8rem;padding:24px;text-align:center}
-  #auth-gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#0d1320,#05070c 75%)}
+  #auth-gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#080B0F}
   #auth-gate .gi{max-width:340px}
   .gate-spinner{width:34px;height:34px;margin:0 auto 16px;border:3px solid rgba(201,176,55,0.25);border-top-color:var(--gold);border-radius:50%;animation:tbspin 0.9s linear infinite}
   @keyframes tbspin{to{transform:rotate(360deg)}}
@@ -320,6 +336,7 @@ const deployHtml = `<!DOCTYPE html>
   @media (prefers-reduced-motion:reduce){*{animation-duration:0.001ms !important}}
 </style></head>
 <body>
+  <div class="fx-bg"></div>
   <section id="auth-gate"><div class="gi">
     <div class="gate-spinner" id="gate-spinner"></div>
     <h2 id="gate-title">Verifying access…</h2>

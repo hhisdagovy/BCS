@@ -39,6 +39,18 @@
       "updated": "2026-06-19"
     },
     {
+      "id": "explicit-bg-and-match-the-neighbor",
+      "name": "Paint your own background, match the neighbor",
+      "category": "design",
+      "source": "self-grade",
+      "learned": "A tool that draws on a transparent canvas must give its own container an explicit, opaque, on-brand background, never rely on body or global styles to paint behind it. Reuse the nearest existing page's backdrop (here, the agents page fx-bg gold-wash plus grid) so it looks native. Use a solid color as the base layer so it can never fail to paint, then layer texture on top. On extensionless GitHub Pages routes, link assets with absolute paths; relative paths can 404 depending on the trailing slash.",
+      "context": "The deployed /think-bank page rendered the 3D graph on a white background and looked off-brand; fixed with a solid dark base, the agents-page fx-bg texture, a floating glass HUD, label shadows, and an absolute stylesheet path.",
+      "tags": ["on-brand", "background", "deploy", "canvas", "fit"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "demote-the-hero-to-show-the-whole",
       "name": "Demote the hero to show the whole",
       "category": "design",
@@ -286,6 +298,8 @@
     { "from": "always-bank-every-self-grade", "to": "persist-self-grades", "rel": "refines" },
     { "from": "progressive-enhancement-static-first", "to": "verify-in-a-real-browser", "rel": "complements" },
     { "from": "vanilla-3d-no-libraries", "to": "progressive-enhancement-static-first", "rel": "complements" },
-    { "from": "client-gating-hides-ui-not-source", "to": "guide-pages-auth-loads-late", "rel": "sibling" }
+    { "from": "client-gating-hides-ui-not-source", "to": "guide-pages-auth-loads-late", "rel": "sibling" },
+    { "from": "explicit-bg-and-match-the-neighbor", "to": "demote-the-hero-to-show-the-whole", "rel": "complements" },
+    { "from": "explicit-bg-and-match-the-neighbor", "to": "density-is-a-feature", "rel": "example-of" }
   ]
 }
