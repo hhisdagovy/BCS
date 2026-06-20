@@ -97,6 +97,20 @@ body {
     margin: 0 auto;
 }
 
+.guide-sources {
+    margin-top: 0.85rem;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+.guide-sources a {
+    color: var(--primary-gold);
+    text-decoration: underline;
+    text-decoration-color: rgba(201, 176, 55, 0.45);
+    text-underline-offset: 0.18em;
+}
+
 /* ════════════════════════════════════════
    CONTENT WRAPPER
 ════════════════════════════════════════ */

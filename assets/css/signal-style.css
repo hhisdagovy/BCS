@@ -1716,6 +1716,18 @@ stripe-buy-button {
     letter-spacing: -0.02em;
 }
 
+.sp-ticker-topic {
+    display: block;
+    margin-top: 0.55rem;
+    color: var(--light-text);
+    -webkit-text-fill-color: var(--light-text);
+    font-size: clamp(0.82rem, 1.5vw, 1.05rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
 .sp-subtitle {
     font-size: 1.2rem;
     color: var(--light-text);
@@ -1737,6 +1749,20 @@ stripe-buy-button {
     color: var(--gray-text);
     line-height: 1.7;
     max-width: 480px;
+}
+
+.sp-sources {
+    margin-top: 0.65rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.sp-sources a {
+    color: var(--primary-gold);
+    text-decoration: underline;
+    text-decoration-color: rgba(201, 176, 55, 0.4);
+    text-underline-offset: 0.16em;
 }
 
 .sp-stat-chips {
