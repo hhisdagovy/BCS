@@ -65,3 +65,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What I did: merged origin/main in, resolved the obsolete think-bank.data.js to deletion, unioned the append-only self-grades log (main added nothing new there), validated the auto-merged think-bank.json, rebuilt the generated pages, and confirmed main is fully merged so the PR is conflict-free. Banked resolve-conflicts-by-intent.
 - What cost the point: the divergence was foreseeable, my earlier dashboard work squash-merged to main as #270/#271, so I should have pulled main into the branch proactively before the user hit the conflict wall. Fix that earns 10: rebase/merge main early when the branch's own commits land on main via squash.
+
+### 2026-06-20 · On-brand fix for the deployed Think Bank page
+- Task: the live /think-bank page rendered on a white background and looked off-brand; make it premium and easy to read.
+- Self-grade: **8/10**
+- Applied from bank: explicit-bg-and-match-the-neighbor (new), density-is-a-feature, progressive-enhancement-static-first.
+- What I did: gave the page a solid #080B0F base plus the agents-page fx-bg gold-wash and grid texture so the transparent canvas always sits on a dark on-brand field; floated the HUD on a glass card; added a legibility shadow to node labels; switched the stylesheet to an absolute path to avoid an extensionless-route 404. Stripped-security invariant re-verified (0 leaks). Smoke test green.
+- What cost the points: I could not pin the exact original cause of the white (the file's body was already dark), so I fixed it robustly rather than precisely, and I still cannot browser-confirm the result here. Fix that earns 10: open the deployed page after merge and confirm the dark field, HUD legibility, and label contrast.
