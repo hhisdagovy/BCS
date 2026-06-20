@@ -271,13 +271,13 @@
 
         var adminLink = isAdmin
             ? '<li><a href="' + base + 'admin" class="admin-nav-link" style="color:var(--primary-gold);font-weight:700;">' +
-              '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a></li>'
+              'ADMIN</a></li>'
             : '';
 
         /* Agents command center -  admin/staff only, same gate as ADMIN. */
         var agentsLink = isAdmin
             ? '<li><a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">' +
-              '<i class="fas fa-robot" style="font-size:0.8em;margin-right:0.3em;"></i>AGENTS</a></li>'
+              'AGENTS</a></li>'
             : '';
 
         return '<div class="nav-container">' +
@@ -330,7 +330,7 @@
             agentsLi.innerHTML =
                 '<a href="' + base + 'agents" class="agents-nav-link" ' +
                 'style="color:var(--primary-gold);font-weight:700;">' +
-                '<i class="fas fa-robot" style="font-size:0.8em;margin-right:0.3em;"></i>AGENTS</a>';
+                'AGENTS</a>';
             navLinks.insertBefore(agentsLi, logoutLi);
         }
 
@@ -339,7 +339,7 @@
             adminLi.innerHTML =
                 '<a href="' + base + 'admin" class="admin-nav-link" ' +
                 'style="color:var(--primary-gold);font-weight:700;">' +
-                '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a>';
+                'ADMIN</a>';
             navLinks.insertBefore(adminLi, logoutLi);
         }
     });

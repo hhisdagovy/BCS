@@ -15,6 +15,18 @@
   ],
   "nodes": [
     {
+      "id": "no-unnecessary-icons",
+      "name": "No unnecessary icons",
+      "category": "design",
+      "source": "/think",
+      "learned": "The user dislikes decorative icons. Do not add icons to nav items or buttons by default; use a clean text label. Reserve icons for when they carry real meaning a word cannot (status, direction, a recognizable action), never as ornament.",
+      "context": "User asked to strip the icons next to the ADMIN and AGENTS nav links and said they hate unnecessary icons.",
+      "tags": ["icons", "nav", "restraint", "minimal"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "default-to-smaller-text",
       "name": "Default to smaller text",
       "category": "design",
@@ -31,12 +43,12 @@
       "name": "Density is a feature",
       "category": "design",
       "source": "/think",
-      "learned": "Empty or under-used space reads as unfinished, not premium. When a layout runs too long or too sparse, the fix is to add columns or boxes, not to keep stacking full-width rows. Default to dense, balanced, information-rich over tall and airy.",
-      "context": "Two dashboard screenshots: the mobile filter block stacked 7 buttons full-width, and the signal card collapsed every stat into one tall single column.",
-      "tags": ["layout", "mobile", "spacing", "density"],
+      "learned": "Empty or under-used space reads as unfinished, not premium. When a layout runs too long or too sparse, the fix is to add columns or boxes, not to keep stacking full-width rows. Combine related sections into one dense card, lay information in columns and grids, and design for ease of use. Compact and easy-to-use is the user's core design directive: default to dense, balanced, information-rich over tall and airy.",
+      "context": "Repeated user direction. Dashboard: stacked filter buttons and a one-column signal card. signal-history: merged the activity wheel and performance stats into one card (wheel left, stats right, tickers 2x2) to kill the wasted space.",
+      "tags": ["layout", "spacing", "density", "ease-of-use"],
       "confidence": "high",
       "created": "2026-06-19",
-      "updated": "2026-06-19"
+      "updated": "2026-06-20"
     },
     {
       "id": "compact-over-stacked",
@@ -327,6 +339,7 @@
     { "from": "explicit-bg-and-match-the-neighbor", "to": "density-is-a-feature", "rel": "example-of" },
     { "from": "default-to-smaller-text", "to": "density-is-a-feature", "rel": "complements" },
     { "from": "default-to-smaller-text", "to": "demote-the-hero-to-show-the-whole", "rel": "complements" },
-    { "from": "declutter-labels-on-a-canvas", "to": "default-to-smaller-text", "rel": "complements" }
+    { "from": "declutter-labels-on-a-canvas", "to": "default-to-smaller-text", "rel": "complements" },
+    { "from": "no-unnecessary-icons", "to": "default-to-smaller-text", "rel": "complements" }
   ]
 }

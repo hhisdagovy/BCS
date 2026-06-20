@@ -1200,6 +1200,45 @@
         /* ================================================================
            SIGNAL PERFORMANCE STATS PANEL
         ================================================================ */
+        /* Combined overview: activity wheel (left) + performance (right) in one card */
+        .hist-overview {
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: 1.4rem;
+            align-items: stretch;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(201,176,55,0.1);
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1.25rem;
+        }
+        .hist-overview > .pa-panel { order: -1; }
+        .hist-overview > .hist-stats-card,
+        .hist-overview > .pa-panel {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            box-shadow: none;
+        }
+        .hist-overview > .hist-stats-card {
+            border-left: 1px solid rgba(201,176,55,0.1);
+            padding-left: 1.4rem;
+        }
+        .hist-overview .hsh-kpis { grid-template-columns: repeat(2, 1fr); margin-bottom: 1rem; }
+        .hist-overview .hsh-kpi:first-child { border-radius: 12px 0 0 0; }
+        .hist-overview .hsh-kpi:nth-child(2) { border-radius: 0 12px 0 0; }
+        .hist-overview .hsh-kpi:nth-child(3) { border-radius: 0 0 0 12px; }
+        .hist-overview .hsh-kpi:last-child  { border-radius: 0 0 12px 0; }
+        @media (max-width: 900px) {
+            .hist-overview { grid-template-columns: 1fr; padding: 1.1rem; }
+            .hist-overview > .hist-stats-card {
+                border-left: 0; padding-left: 0;
+                border-top: 1px solid rgba(201,176,55,0.1); padding-top: 1.25rem;
+            }
+        }
+
         .hist-stats-card {
             background: rgba(255,255,255,0.02);
             border: 1px solid rgba(201,176,55,0.1);
@@ -1242,7 +1281,7 @@
         }
 
         .hsh-kpi {
-            padding: 1.1rem 1.25rem;
+            padding: 0.75rem 0.6rem;
             background: rgba(10,14,22,0.5);
             text-align: center;
         }
@@ -1251,7 +1290,7 @@
         .hsh-kpi:last-child  { border-radius: 0 12px 12px 0; }
 
         .hsh-kpi-val {
-            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-size: clamp(1.3rem, 2.4vw, 1.7rem);
             font-weight: 900;
             letter-spacing: -0.03em;
             color: var(--light-text);
@@ -1337,19 +1376,13 @@
 
         /* Compact ticker cards — single scrollable row */
         .hsp-cards-row {
-            display: flex;
-            flex-wrap: nowrap;
-            justify-content: center;
-            gap: 0.65rem;
-            overflow-x: auto;
-            padding-bottom: 0.35rem;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255,255,255,0.1) transparent;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
         }
 
         .hsp-ticker-card {
-            flex: 0 0 auto;
-            width: 155px;
+            width: auto;
             background: rgba(255,255,255,0.02);
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 12px;
@@ -1671,6 +1704,9 @@
     <!-- Main Content -->
     <div class="main-content">
 
+        <!-- Signal Performance + Activity — one combined overview card -->
+        <div class="hist-overview">
+
         <!-- Signal Performance Stats -->
         <div class="hist-stats-card" id="hist-stats-card">
             <div class="hist-stats-header">
@@ -1759,7 +1795,7 @@
             </div>
 
         </div>
-
+        </div>
         <!-- Filters -->
         <div class="hist-filter-card" id="hist-filters">
             <div class="hfc-header">
