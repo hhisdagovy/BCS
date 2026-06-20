@@ -101,3 +101,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Diagnosis: .founder-split is a 2-col grid; grid items default to align-items:stretch, so .founder-photo stretched to the row height set by .founder-info. Opening .founder-more (max-height 0 -> 3000px) grew the info column, the row grew, and the photo (img height:100%, no desktop height) blew up. Not a JS bug.
 - Fix: .founder-photo { align-self: start; aspect-ratio: 2/3; } so the photo is a fixed 300x450 portrait that never tracks the row height. Mobile unchanged (explicit height:320px wins). Banked image-column-stretches-with-text.
 - What cost the point: no real-browser confirmation of the exact portrait height vs the collapsed card; the fix is sound by construction. Fix that earns 10: view the page and confirm the photo sits right in both collapsed and expanded states.
+
+### 2026-06-20 · Debug: Risk Simulator chart vibration on mobile
+- Task: chart on the index.html Risk Simulator vibrates rapidly on mobile, and causes surrounding elements to vibrate too.
+- Self-grade: **9/10**
+- Applied from bank: root-cause-not-band-aid (traced the ResizeObserver feedback loop rather than patching a symptom), verify-in-a-real-browser (flagged below).
+- Diagnosis: The ResizeObserver watching chartWrap fired when geometry() wrote SVG attributes; iOS Safari re-evaluates SVG bounding contribution after attribute writes, which re-fires the observer. The 130ms debounce kept resetting on each re-fire, so the chart oscillated every ~130ms (~7Hz). Secondary: pointermove was firing during touch scroll at 60fps, rapidly updating hover elements.
+- Fixes: (1) size-change guard in measure() — return false/skip if W/H unchanged, breaks the loop; (2) disconnect observer before DOM writes, reconnect after, so our mutations can't re-trigger it; (3) increase debounce to 150ms for margin; (4) skip pointermove for pointerType==='touch'; (5) contain:layout on .chart-svg-wrap so child SVG overflow can't register as a container dimension change. Banked resizeobserver-feedback-loop.
+- What cost the point: no real-browser confirmation — sound by construction; cannot test on a real iOS device in this environment. Fix that earns 10: confirm the chart is stable on a phone after PR merges.

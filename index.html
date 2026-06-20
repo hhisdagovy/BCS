@@ -3017,7 +3017,7 @@
 
         /* GUARANTEED height: aspect-ratio box, svg fills it. Contained within the
            card padding so the curve and edge markers never spill out of frame. */
-        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; }
+        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; contain: layout; }
         .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 
         .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
@@ -4812,7 +4812,7 @@
         // W/H track the chart box in CSS pixels and the SVG viewBox is kept in
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
-        let W = 640, H = 300;
+        let W = 640, H = 300, _measW = 0, _measH = 0;
         const padT = 18, padB = 24;
         const chartWrap = simEl('simChartWrap');
         const svgEl = simEl('simChart');
@@ -4826,12 +4826,17 @@
         let EQ = [], PTS = [], N = 0, yAt = v => v, DUR = 2100, raf = null;
 
         // Match the SVG coordinate space to the rendered box so scaling is 1:1.
+        // Returns true only when dimensions actually changed — callers use this to
+        // skip geometry/paint and break any ResizeObserver feedback loop.
         function measure() {
             const r = chartWrap.getBoundingClientRect();
-            W = Math.max(220, Math.round(r.width));
-            H = Math.max(150, Math.round(r.height));
+            const w = Math.max(220, Math.round(r.width));
+            const h = Math.max(150, Math.round(r.height));
+            if (w === _measW && h === _measH) return false;
+            W = w; H = h; _measW = w; _measH = h;
             svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
             crossEl.setAttribute('y1', 6); crossEl.setAttribute('y2', H - 22);
+            return true;
         }
 
         /* ---------------- timeframe + date labels ---------------- */
@@ -4976,7 +4981,9 @@
         }
 
         chartWrap.addEventListener('pointermove', e => {
-            if (!PTS.length) return; const r = chartWrap.getBoundingClientRect();
+            // Touch scroll on mobile fires pointermove; skip it — hover is mouse-only.
+            if (!PTS.length || e.pointerType === 'touch') return;
+            const r = chartWrap.getBoundingClientRect();
             let i = Math.round((e.clientX - r.left) / r.width * (N - 1)); i = Math.max(0, Math.min(N - 1, i));
             const p = PTS[i];
             crossEl.setAttribute('x1', p.x); crossEl.setAttribute('x2', p.x); crossEl.style.opacity = 1;
@@ -5121,9 +5128,19 @@
 
             // Re-measure on rotation / resize so the curve never distorts; redraw
             // to the final state rather than replaying the whole animation.
-            let _rsz = null;
-            const onResize = () => { clearTimeout(_rsz); _rsz = setTimeout(() => { if (!N) return; measure(); geometry(_lastAccount); finalState(); }, 130); };
-            if (typeof ResizeObserver !== 'undefined') { new ResizeObserver(onResize).observe(chartWrap); }
+            // Disconnect the observer during DOM writes so our attribute mutations
+            // cannot re-trigger the callback (iOS Safari ResizeObserver feedback loop).
+            let _rsz = null, _ro = null;
+            const onResize = () => {
+                clearTimeout(_rsz);
+                _rsz = setTimeout(() => {
+                    if (!N) return;
+                    if (_ro) _ro.disconnect();
+                    if (measure()) { geometry(_lastAccount); finalState(); }
+                    if (_ro) _ro.observe(chartWrap);
+                }, 150);
+            };
+            if (typeof ResizeObserver !== 'undefined') { _ro = new ResizeObserver(onResize); _ro.observe(chartWrap); }
             else { window.addEventListener('resize', onResize); }
         }
 
