@@ -53,3 +53,9 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **8/10**
 - What I did: added orbit momentum (velocity carries after release, decays), eased camera focus that rotates a tapped node to the front and zooms in, and cancellation of momentum/focus on new drag. Noted the env has no cron/ScheduleWakeup, so the loop cannot self-fire here; iterations continue on each reply.
 - What cost the points: I introduced a temporal-dead-zone bug (the render loop referenced `dragging` declared below it), which would have shipped a blank 3D view. The DOM-stub smoke test caught it before commit, so it never shipped, but I should have placed the hoist right when I added the reference. Sharpened verify-in-a-real-browser with the lesson: keep a stub that actually runs init in the build step, and declare all state a render loop reads above the loop.
+
+### 2026-06-20 · Deploy Think Bank as a staff-gated page
+- Task: deploy the 3D Think Bank as a staff-gated page on the site so it opens at a real URL in Safari.
+- Self-grade: **8/10**
+- What I did: generated a deployed /think-bank page from the renderer (stays in sync with the bank), gated with the existing dual staff/admin check (getSupabase + isStaffUser, gate overlay over a hidden stage revealed on success). Caught the real risk up front: client-side gating hides the UI but not the page source, so I stripped the exploitable `security` nodes from the deployed payload (17/19 nodes; verified 0 security strings ship) while keeping the full set local. Banked client-gating-hides-ui-not-source.
+- What cost the points: did not browser-test the gate/reveal/resize flow (no browser here); sound by construction and mirrors the agents page, but unverified. Also the page only goes live when the PR merges to main (correct, no auto-deploy), which I should make explicit to the user. Fix that earns 10: confirm the gate and 3D render in a real session after merge.

@@ -219,6 +219,18 @@
       "updated": "2026-06-20"
     },
     {
+      "id": "client-gating-hides-ui-not-source",
+      "name": "Client gating hides UI, not source",
+      "category": "security",
+      "source": "self-grade",
+      "learned": "Client-side auth gating hides the rendered UI, not the page source. A logged-out visitor can still fetch the raw HTML and JS of a gated page. Never ship sensitive data in a client-gated page's payload: strip it out, or load it after auth from an RLS-protected source. The gate governs display, not secrecy.",
+      "context": "Deploying the Think Bank as a staff-gated page; stripped the security-finding nodes from the deployed payload so nothing exploitable ships in page source, and kept the dual-check gate for the UI.",
+      "tags": ["auth", "gating", "data-exposure", "deploy"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "persist-self-grades",
       "name": "A self-grade must be saved, not spoken",
       "category": "meta",
@@ -261,6 +273,7 @@
     { "from": "persist-self-grades", "to": "verify-in-a-real-browser", "rel": "complements" },
     { "from": "always-bank-every-self-grade", "to": "persist-self-grades", "rel": "refines" },
     { "from": "progressive-enhancement-static-first", "to": "verify-in-a-real-browser", "rel": "complements" },
-    { "from": "vanilla-3d-no-libraries", "to": "progressive-enhancement-static-first", "rel": "complements" }
+    { "from": "vanilla-3d-no-libraries", "to": "progressive-enhancement-static-first", "rel": "complements" },
+    { "from": "client-gating-hides-ui-not-source", "to": "guide-pages-auth-loads-late", "rel": "sibling" }
   ]
 }

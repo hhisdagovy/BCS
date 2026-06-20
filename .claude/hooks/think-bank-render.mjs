@@ -10,7 +10,12 @@ const ROOT = process.env.CLAUDE_PROJECT_DIR || '.';
 const JSON_PATH = `${ROOT}/.claude/think-bank.json`;
 const OUT = `${ROOT}/.claude/think-bank.html`;
 const OUT3 = `${ROOT}/.claude/think-bank-3d.html`;
+const OUT_DEPLOY = `${ROOT}/think-bank.html`; // staff-gated page published to the site at /think-bank
 const APP3D = `${ROOT}/.claude/hooks/think-bank-3d.app.js`;
+// Categories whose thoughts must never enter the deployed payload. Client-side gating
+// hides the UI, not the page source, so anything exploitable (security findings) stays
+// local only. These nodes remain in .claude/ (excluded from the Pages build).
+const DEPLOY_EXCLUDE = new Set(['security']);
 
 const data = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
 const cats = data.categories || [];
@@ -259,4 +264,119 @@ const html3 = `<!DOCTYPE html>
 </body></html>`;
 writeFileSync(OUT3, html3);
 
-console.log(`Rendered ${OUT} (static SVG) and ${OUT3} (3D) — ${nodes.length} nodes, ${edges.length} edges`);
+// ---- Deployed staff-gated page (/think-bank), security nodes stripped from payload ----
+const depNodes = n3.filter(n => !DEPLOY_EXCLUDE.has(n.category));
+const depIds = new Set(depNodes.map(n => n.id));
+const depEdges = e3.filter(e => depIds.has(e.from) && depIds.has(e.to));
+const depCats = cats.filter(c => depNodes.some(n => n.category === c.id));
+const dataDeploy = JSON.stringify({
+  categories: depCats,
+  nodes: depNodes.map(n => ({ id: n.id, name: n.name, category: n.category, learned: n.learned, context: n.context, tags: n.tags || [], source: n.source, confidence: n.confidence, created: n.created, updated: n.updated, x: +n.x.toFixed(2), y: +n.y.toFixed(2), z: +n.z.toFixed(2) })),
+  edges: depEdges.map(e => ({ from: e.from, to: e.to, rel: e.rel }))
+});
+
+const deployHtml = `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Think Bank — Blue Chip Signals</title>
+<link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="assets/css/signal-style.css">
+<style>
+  :root{--gold:#c9b037;--gold-soft:#E2CFB5;--panelbg:rgba(10,14,22,0.86);--line:rgba(201,176,55,0.18);--muted:#A0A0A0}
+  body{margin:0;background:radial-gradient(circle at 50% 36%,#0d1320,#05070c 70%);color:#fff;overflow:clip;touch-action:none}
+  #stage{position:fixed;top:5.4rem;left:0;right:0;bottom:0;overflow:clip}
+  #stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  .hud{position:absolute;top:12px;left:12px;z-index:5;max-width:min(72vw,300px)}
+  .hud .title{font-size:0.82rem;font-weight:800}.hud .title b{color:var(--gold-soft)}
+  .hud .sub{font-size:0.6rem;color:var(--muted);line-height:1.4;margin-top:3px}
+  .tools{position:absolute;top:12px;right:12px;z-index:5;display:flex;gap:8px}
+  .tbtn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panelbg);color:var(--gold-soft);font-size:0.64rem;font-weight:700;cursor:pointer}
+  .tbtn.on{background:rgba(201,176,55,0.18);border-color:rgba(201,176,55,0.5)}
+  .legend{position:absolute;bottom:12px;left:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;cursor:pointer;font-size:0.62rem;font-weight:700;border:1px solid rgba(255,255,255,0.1);background:rgba(10,14,22,0.72);color:rgba(255,255,255,0.66);user-select:none}
+  .chip .cdot{width:9px;height:9px;border-radius:50%}.chip.on{border-color:rgba(201,176,55,0.6);color:#fff}.chip.off{opacity:0.32}
+  .panel{position:absolute;top:0;right:0;width:min(360px,92vw);height:100%;overflow:auto;z-index:6;padding:20px 18px 80px;border-left:1px solid var(--line);background:var(--panelbg);backdrop-filter:blur(12px);box-shadow:-18px 0 40px rgba(0,0,0,0.5);transform:translateX(100%);transition:transform .22s ease}
+  .panel.open{transform:none}
+  .panel .cat{display:inline-block;font-size:0.56rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+  .panel h2{margin:0 0 10px;font-size:1.04rem}
+  .field{margin:12px 0}.label{font-size:0.55rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:5px}
+  .val{font-size:0.8rem;line-height:1.5;color:rgba(255,255,255,0.9)}.val.muted,.muted{color:var(--muted);font-size:0.74rem}
+  .tags{display:flex;flex-wrap:wrap;gap:5px}.tag{font-size:0.6rem;color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 7px}
+  #p-links a{display:block;font-size:0.76rem;color:var(--gold-soft);text-decoration:none;padding:4px 0;cursor:pointer}#p-links .rel{color:var(--muted);font-style:italic}
+  .meta{font-size:0.62rem;color:rgba(255,255,255,0.35)}
+  .close{position:absolute;top:12px;right:14px;cursor:pointer;color:var(--muted);font-size:1.5rem;line-height:1}
+  .hint{position:absolute;bottom:46px;left:0;right:0;text-align:center;z-index:4;font-size:0.55rem;color:rgba(255,255,255,0.3)}
+  #err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;z-index:9;color:#ff8a8a;font-size:0.8rem;padding:24px;text-align:center}
+  #auth-gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#0d1320,#05070c 75%)}
+  #auth-gate .gi{max-width:340px}
+  .gate-spinner{width:34px;height:34px;margin:0 auto 16px;border:3px solid rgba(201,176,55,0.25);border-top-color:var(--gold);border-radius:50%;animation:tbspin 0.9s linear infinite}
+  @keyframes tbspin{to{transform:rotate(360deg)}}
+  #auth-gate h2{font-size:1.1rem;margin:0 0 8px}#auth-gate p{color:var(--muted);font-size:0.82rem;margin:0 0 16px}
+  .gate-btn{display:inline-block;padding:0.6rem 1.2rem;border-radius:999px;background:linear-gradient(135deg,#f0dfb5,#c9b037);color:#0a0d12;font-weight:800;font-size:0.8rem;text-decoration:none}
+  .hidden{display:none !important}
+  @media (max-width:520px){#stage{top:4.7rem}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:0.001ms !important}}
+</style></head>
+<body>
+  <section id="auth-gate"><div class="gi">
+    <div class="gate-spinner" id="gate-spinner"></div>
+    <h2 id="gate-title">Verifying access…</h2>
+    <p id="gate-msg">Checking your staff credentials.</p>
+    <a href="/login" class="gate-btn hidden" id="gate-login">Go to login</a>
+  </div></section>
+
+  <div id="nav-placeholder" data-nav-type="internal" data-base="/"></div>
+  <script src="/assets/js/nav-component.js"></script>
+
+  <main id="stage" class="hidden">
+    <canvas id="c"></canvas>
+    <div class="hud"><div class="title">Think <b>Bank</b> 3D</div>
+      <div class="sub">Drag to orbit, pinch or scroll to zoom, tap a node to read it, tap a category to isolate it.</div></div>
+    <div class="tools"><button class="tbtn" id="spin">spin</button><button class="tbtn" id="reset">reset</button></div>
+    <aside class="panel" id="panel">
+      <span class="close" id="close">&times;</span>
+      <span class="cat" id="p-cat"></span>
+      <h2 id="p-name"></h2>
+      <div class="field"><div class="label">What was learned</div><div class="val" id="p-learned"></div></div>
+      <div class="field"><div class="label">Where it came from</div><div class="val muted" id="p-context"></div></div>
+      <div class="field"><div class="label">Tags</div><div class="tags" id="p-tags"></div></div>
+      <div class="field"><div class="label">Linked thoughts</div><div id="p-links"></div></div>
+      <div class="field"><div class="meta" id="p-meta"></div></div>
+    </aside>
+    <div class="legend" id="legend"></div>
+    <div class="hint">drag to orbit · pinch or scroll to zoom</div>
+    <div id="err"></div>
+  </main>
+
+  <script type="module">
+    import { getSupabase } from '/src/lib/supabase-browser.js';
+    import { isStaffUser } from '/assets/js/supabase-auth-check.js';
+    function gate(t, m, login) {
+      document.getElementById('gate-spinner').classList.add('hidden');
+      document.getElementById('gate-title').textContent = t;
+      document.getElementById('gate-msg').textContent = m;
+      if (login) document.getElementById('gate-login').classList.remove('hidden');
+    }
+    (async () => {
+      try {
+        const supabase = await getSupabase();
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return gate('Sign in required', 'Sign in as staff to view the Think Bank.', true);
+        const staff = await isStaffUser(supabase);
+        if (!staff) return gate('Access denied', 'Your account is not authorized for the Think Bank.');
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('stage').classList.remove('hidden');
+        window.dispatchEvent(new Event('resize'));
+      } catch (e) {
+        gate('Something went wrong', 'Could not verify access. Refresh to retry.');
+      }
+    })();
+  </script>
+  <script>window.THINK_BANK = ${dataDeploy};</script>
+  <script>${app3d}</script>
+</body></html>`;
+writeFileSync(OUT_DEPLOY, deployHtml);
+
+console.log(`Rendered ${OUT} (static SVG), ${OUT3} (3D local), ${OUT_DEPLOY} (staff-gated deploy: ${depNodes.length}/${nodes.length} nodes, security stripped) — ${edges.length} edges`);
