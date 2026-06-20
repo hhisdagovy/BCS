@@ -15,6 +15,18 @@
   ],
   "nodes": [
     {
+      "id": "image-column-stretches-with-text",
+      "name": "Image column stretches with text",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "In a two-column grid or flex (image | text), items default to align-items:stretch, so the image column stretches to the height of the text column. When the text expands (a read-more toggle, dynamic content), the row grows and the image blows up. Pin the image to its own size with align-self:start plus an aspect-ratio (or a max-height) so it never tracks the row height. The bug is CSS layout, not the toggle JS.",
+      "context": "Due-diligence founder card: clicking Read Full Story expanded .founder-more to max-height:3000px, the info column grew tall, and the photo (img height:100%, no fixed height on desktop) stretched to match. Fixed with align-self:start + aspect-ratio on .founder-photo.",
+      "tags": ["css", "grid", "flex", "images", "layout-bug"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "no-unnecessary-icons",
       "name": "No unnecessary icons",
       "category": "design",
@@ -340,6 +352,7 @@
     { "from": "default-to-smaller-text", "to": "density-is-a-feature", "rel": "complements" },
     { "from": "default-to-smaller-text", "to": "demote-the-hero-to-show-the-whole", "rel": "complements" },
     { "from": "declutter-labels-on-a-canvas", "to": "default-to-smaller-text", "rel": "complements" },
-    { "from": "no-unnecessary-icons", "to": "default-to-smaller-text", "rel": "complements" }
+    { "from": "no-unnecessary-icons", "to": "default-to-smaller-text", "rel": "complements" },
+    { "from": "image-column-stretches-with-text", "to": "root-cause-not-band-aid", "rel": "complements" }
   ]
 }
