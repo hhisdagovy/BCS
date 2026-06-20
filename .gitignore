@@ -50,3 +50,11 @@ scripts/node_modules/
 
 # Throwaway design previews (delivered via chat, never deployed)
 preview-*.html
+
+# Think Bank — generated artifacts (built from .claude/think-bank.json).
+# Only the JSON source is committed. The local viewers are dev-only; the
+# deployed /think-bank page is built fresh in deploy.yml. Committing these
+# caused a merge conflict on every parallel push — never track them.
+.claude/think-bank.html
+.claude/think-bank-3d.html
+/think-bank.html

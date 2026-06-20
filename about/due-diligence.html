@@ -374,7 +374,13 @@ h1 em {
 }
 .founder-info > * { position: relative; z-index: 1; }
 .founder-more { max-height: 0; overflow: hidden; transition: max-height 0.55s cubic-bezier(0.22,1,0.36,1); }
-.founder-more.open { max-height: 3000px; }
+/* Open into a fixed-height scrollable panel instead of expanding to full length,
+   so the card never balloons past the photo. The story scrolls inside this box. */
+.founder-more.open { max-height: min(48vh, 440px); overflow-y: auto; overscroll-behavior: contain; padding-right: 0.7rem; }
+.founder-more.open::-webkit-scrollbar { width: 6px; }
+.founder-more.open::-webkit-scrollbar-track { background: transparent; }
+.founder-more.open::-webkit-scrollbar-thumb { background: rgba(201,176,55,0.35); border-radius: 999px; }
+.founder-more.open { scrollbar-width: thin; scrollbar-color: rgba(201,176,55,0.35) transparent; }
 .founder-readmore {
   align-self: flex-start; margin: 0.4rem 0 1rem; cursor: pointer;
   display: inline-flex; align-items: center; gap: 0.5rem;

@@ -61,6 +61,15 @@ jobs:
           sed -i "s|%%TWELVE_DATA_API%%|${TWELVE_DATA_API}|g"     assets/js/config.js
           sed -i "s|%%FINNHUB_API%%|${FINNHUB_API}|g"             assets/js/config.js
 
+      # ─────────────────────────────────────────────────────────────
+      # Build the staff-gated /think-bank page fresh from its JSON source.
+      # The HTML is a generated artifact (not committed — see .gitignore),
+      # so it is rebuilt here at deploy time. Security-category nodes are
+      # stripped from the deployed payload by the render script.
+      # ─────────────────────────────────────────────────────────────
+      - name: Build Think Bank page
+        run: node .claude/hooks/think-bank-render.mjs
+
       - name: Prepare Pages artifact
         run: |
           mkdir -p _site
