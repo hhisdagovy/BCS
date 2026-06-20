@@ -35,7 +35,12 @@ PRODUCTION_READY_TIMEOUT_SECONDS = int(os.environ.get('PRODUCTION_READY_TIMEOUT_
 # launch) is an actual execution failure.
 _SCAN_GRADE_EXITS = (0, 1, 2, 3)
 _production_ready_lock = threading.Lock()
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', '')
+FLASK_SECRET_KEY = os.environ.get('FLASK_SECRET_KEY', '')
+if not FLASK_SECRET_KEY:
+    # Fail closed: an empty key signs session cookies with '', making the
+    # admin_logged_in session forgeable. Refuse to boot rather than fail open.
+    raise RuntimeError('FLASK_SECRET_KEY is not set. Refusing to start with an empty session signing key.')
+app.secret_key = FLASK_SECRET_KEY
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 # ── Supabase service role — public.bcs_signals ──
@@ -802,12 +807,15 @@ def parse_signal_message(text):
 
 @app.route('/telegram/webhook', methods=['POST'])
 def telegram_webhook():
-    # Verify secret token set in Railway env vars
+    # Verify secret token set in Railway env vars. Fail closed: when the
+    # secret is unset, reject all calls instead of accepting unauthenticated
+    # POSTs that could inject signals into SQLite + Supabase bcs_signals.
     webhook_secret = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
-    if webhook_secret:
-        incoming = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
-        if incoming != webhook_secret:
-            return jsonify({'error': 'Unauthorized'}), 401
+    if not webhook_secret:
+        return jsonify({'error': 'Webhook secret not configured'}), 503
+    incoming = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
+    if incoming != webhook_secret:
+        return jsonify({'error': 'Unauthorized'}), 401
 
     update = request.get_json(silent=True)
     if not update:
@@ -889,7 +897,10 @@ def telegram_webhook():
 def admin_login():
     if request.method == 'POST':
         password = request.form.get('password')
-        if password == os.environ.get('ADMIN_PASSWORD', ''):
+        admin_password = os.environ.get('ADMIN_PASSWORD', '')
+        # Fail closed: when ADMIN_PASSWORD is unset/empty, reject all logins
+        # instead of authenticating an empty submitted password as admin.
+        if admin_password and password == admin_password:
             session['admin_logged_in'] = True
             return redirect('/admin')
         else:

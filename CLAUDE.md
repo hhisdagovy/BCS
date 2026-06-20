@@ -326,8 +326,9 @@ Both end in the same place, and both obey the **branch-isolation posture**:
 
 > A route that edits files never works on `main`. It auto-runs on an isolated
 > branch `<agent>/<date>/<topic>` (e.g. `ux_agent/2026-06-16/pricing-mobile`),
-> cut from `main`, and stops at an open PR. `legal-reviewer` gates the PR (Rule
-> 13). The agent never pushes to or merges into `main` — a human performs the merge.
+> cut from `main`, and stops at an open PR. The agent never pushes to or merges
+> into `main` — a human performs the merge. Legal review is not a per-PR gate; it
+> runs as a weekly batch over the week's PRs (Rule 13).
 
 The branch is the blast radius: a bad auto-fix sits on a throwaway branch you can
 delete. What still parks for a human even on a branch (touches live systems):
@@ -403,6 +404,8 @@ After every response, grade your own work before moving on. The target is **10/1
 - **Score 1–10 across four axes:** did it fully solve the ask, fit BCS conventions, avoid the AI-premium tells (glow/gradient-on-data/flash), and was it **efficient** (best work in the fewest moves, no wasted calls or rework). Be genuinely critical of your own decisions; this is the job, not a formality.
 - **If below 10,** write one line on what cost the points and the concrete fix that would have earned them.
 - **Persist and distill.** Agents append a `Log` entry (with `Self-grade:`) to their memory file; the main assistant logs to `.claude/self-grades.md`. If the run produced a durable, reusable insight, promote it into `Operating Lessons` so memory compounds instead of piling up. See `.claude/agents/memory/README.md` for the two-part model and the closed loop.
+- **Feed the think bank — every self-grade, every time.** This is mandatory and not a judgment call: every self-grade becomes a node in the knowledge-web think bank (`.claude/think-bank.json`, `source: "self-grade"` or `"agent-lesson"`), categorized and linked to related thoughts, then `bash .claude/hooks/think-bank.sh build`. Do it automatically on every graded response; never ask whether to bank it. If a grade restates an existing lesson, sharpen that node and bump its `updated` date instead of adding a duplicate. The think bank is the cross-cutting graph view the SessionStart hook injects every session; the per-agent `Operating Lessons` and `.claude/self-grades.md` stay the per-source logs. See the `/think` skill (`.claude/commands/think.md`).
+  - **Commit ONLY `.claude/think-bank.json`.** The three rendered HTML files (`.claude/think-bank.html`, `.claude/think-bank-3d.html`, root `think-bank.html`) are **generated build artifacts and are gitignored** — never `git add -f` them. They caused a merge conflict on every parallel push because regenerated copies diverge line-by-line. The local viewers are dev-only; the deployed `/think-bank` page is built fresh from the JSON in `deploy.yml`. Run `build` locally to refresh your viewers, but only the JSON is versioned.
 
 ---
 
@@ -457,14 +460,16 @@ actual resolved data** at runtime, never written as a literal like "Nov 2025".
 10. Never write copy that makes guarantees about trading returns
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
 12. Never refer to the signal channels as "bots" — always "Algo"
-13. Never open a pull request without running the `legal-reviewer` agent over the diff first — it gates every PR
+13. Never skip the weekly `legal-reviewer` batch over the week's PRs. Legal review is a weekly cadence, not a per-PR gate — PRs may open and merge without a pre-merge legal review (see PR Gate — Legal Review)
 
 ---
 
 ## PR Gate — Legal Review
 
-Every pull request passes through the `legal-reviewer` agent before it is created. No exceptions.
+Legal review runs **once a week as a batch**, not as a per-PR gate. PRs open and merge on their normal flow without waiting on `legal-reviewer`.
 
-- When a PR is requested, run `legal-reviewer` (or `/legal-review`) over the diff first. It reviews the change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues on the spot, and writes a report to `.claude/reports/legal-YYYY-MM-DD-[branch].md`.
-- Verdicts: **PASS** or **PASS WITH FIXES** → proceed with the PR (include the report path in the PR body). **BLOCK** → do not open the PR until the owner resolves the blocking items.
+- **Cadence:** once per week, run `legal-reviewer` (or `/legal-review`) over **every** pull request from the past 7 days (opened or merged). It reviews the combined change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues it finds, and writes a report to `.claude/reports/legal-YYYY-MM-DD-weekly.md`.
+- **No pre-merge gate.** Opening a PR no longer requires a legal review first. The accepted trade-off: the review is post-merge, so a legal issue can be live for up to a week before the batch catches it. Owner-accepted 2026-06-19.
+- **Findings:** any CRITICAL or HIGH the weekly batch surfaces is fixed on the spot (or escalated to the owner when it needs a judgment call) and shipped as a follow-up PR.
+- **Scheduling:** a **Claude Code scheduled session** runs `/legal-review` once a week (the same mechanism as the daily `bcs-code-hygiene` scan). The schedule lives in Claude Code's scheduled sessions, not an in-repo cron or GitHub Action. The session just invokes the command; the command does the rest.
 - The agent self-grades and keeps a running memory (`.claude/agents/memory/legal-reviewer.md`) so it sharpens each run. It reduces risk; it does not replace a licensed attorney.

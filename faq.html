@@ -85,7 +85,9 @@
     }
     </script>
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
         @keyframes card-shimmer-sweep {
@@ -320,7 +322,7 @@
         }
         .faq-answer {
             max-height: 0;
-            overflow: hidden; /* required: clips collapsed accordion content (max-height:0) */
+            overflow: clip; /* required: clips collapsed accordion content (max-height:0); clip avoids the BFC side effect of hidden (CLAUDE.md rule 8) */
             transition: max-height 0.45s ease-out, padding 0.35s ease-out;
             padding: 0 1.5rem;
         }

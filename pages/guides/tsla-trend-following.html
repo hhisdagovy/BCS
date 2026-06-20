@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <meta name="robots" content="noindex, nofollow">
     <title>TSLA Trend-Following Trading Guide | Blue Chip Signals</title>
     <meta name="description" content="Learn why fighting TSLA trends is costly. Our signals join strong momentum moves instead of trying to pick tops and bottoms.">
@@ -10,7 +13,9 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://bluechipsignals.online/pages/guides/tsla-trend-following","headline":"TSLA Trend-Following Trading Guide","description":"How to assess TSLA trend strength and manage momentum-based entries with defined risk.","about":{"@type":"Corporation","name":"Tesla, Inc.","tickerSymbol":"NASDAQ:TSLA"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"citation":["https://ir.tesla.com/","https://www.cboe.com/optionsinstitute/"]}</script>
     
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     
     <!-- Google Fonts -->
     

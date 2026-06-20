@@ -7,7 +7,9 @@
     <title>Dashboard - Blue Chip Signals</title>
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
     <link rel="stylesheet" href="assets/css/global.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <style>
         body { overflow-x: hidden; }
 
@@ -1794,27 +1796,6 @@
             gap: 0.65rem;
         }
 
-        .signals-live-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.67rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            color: #4ade80;
-            border: 1px solid rgba(74,222,128,0.3);
-            background: rgba(74,222,128,0.07);
-            padding: 0.18rem 0.55rem;
-            border-radius: 50px;
-        }
-
-        .signals-live-dot {
-            width: 5px; height: 5px;
-            border-radius: 50%;
-            background: #4ade80;
-            animation: econPulse 2s ease-in-out infinite;
-        }
-
         .signals-section-title {
             font-size: 1.05rem;
             font-weight: 700;
@@ -1836,8 +1817,22 @@
         }
 
         .signals-refresh-note {
-            font-size: 0.68rem;
-            color: rgba(255,255,255,0.22);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: rgba(255,255,255,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.035);
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+        }
+
+        .signals-refresh-note i {
+            color: var(--primary-gold);
+            font-size: 0.62rem;
         }
 
         .sig-header-action {
@@ -3444,12 +3439,13 @@
 
             .sig-carousel-track {
                 max-width: 100%;
-                min-height: 470px;
+                min-height: 450px;
             }
 
             .sig-card-top {
                 flex-direction: column;
                 align-items: flex-start;
+                margin-bottom: 0.6rem;
             }
 
             .sig-card-left {
@@ -3467,14 +3463,40 @@
 
             .sig-featured-body {
                 grid-template-columns: 1fr;
+                gap: 0.55rem;
             }
 
+            /* Compact the card so most of the signal data sits in one screen.
+               Entry collapses from a tall hero to a slim label-left / price-right bar,
+               metrics pack 3-up, and the stat cells lose their generous padding. */
+            .sig-featured-details { gap: 0.55rem; }
+
+            .sig-entry-block {
+                flex-direction: row;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.8rem;
+                padding: 0.5rem 0.8rem;
+            }
+
+            .sig-entry-label { margin-bottom: 0; }
+            .sig-entry-price { font-size: 1.5rem; }
+
             .sig-metric-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.4rem;
             }
 
             .sig-contract-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .sig-contract-cell {
+                padding: 0.6rem 0.7rem;
+            }
+
+            .sig-metric-cell {
+                padding: 0.55rem 0.62rem;
             }
 
             .sig-contract-cell:nth-child(2n) {
@@ -3483,6 +3505,20 @@
 
             .sig-contract-cell:nth-child(n + 3) {
                 border-top: 1px solid rgba(255,255,255,0.06);
+            }
+
+            .sig-progress-row {
+                margin-top: 0.65rem;
+                padding-top: 0.7rem;
+            }
+
+            .sig-card-actions {
+                margin-top: 0.65rem;
+            }
+
+            .sig-action-btn {
+                min-height: 2.25rem;
+                font-size: 0.72rem;
             }
 
             .sig-activity-panel {
@@ -3505,27 +3541,27 @@
 
         @media (max-width: 520px) {
             .sig-carousel-track {
-                min-height: 560px;
+                min-height: 450px;
             }
 
             .sig-card {
-                padding: 0.95rem;
+                padding: 0.85rem;
             }
 
             .sig-entry-price {
-                font-size: 1.75rem;
+                font-size: 1.4rem;
             }
 
+            /* Keep contract stats 2-up on phones so the card stays short, not a long single column */
             .sig-contract-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .sig-contract-cell,
             .sig-contract-cell:nth-child(2n) {
                 border-right: none;
             }
 
-            .sig-contract-cell:nth-child(n + 2) {
+            .sig-contract-cell:nth-child(n + 3) {
                 border-top: 1px solid rgba(255,255,255,0.06);
             }
 
@@ -3539,11 +3575,12 @@
             }
 
             .sig-metric-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
 
             .sig-card-actions {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.4rem;
             }
 
             .sig-activity-row {
@@ -3559,9 +3596,21 @@
                 flex-wrap: wrap;
             }
 
-            .sig-control-group,
+            /* Compact segmented filter bars instead of full-width stacked buttons */
+            .sig-control-group {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 1fr;
+                gap: 0.4rem;
+                width: 100%;
+            }
+
             .sig-filter-btn {
                 width: 100%;
+                min-width: 0;
+                gap: 0.25rem;
+                padding: 0.45rem 0.3rem;
+                font-size: 0.68rem;
             }
         }
 
@@ -3625,12 +3674,9 @@
         <section class="signals-section">
             <div class="signals-section-header">
                 <div class="signals-section-left">
-                    <span class="signals-live-badge">
-                        <span class="signals-live-dot"></span>Live
-                    </span>
+                    <span class="signals-refresh-note" id="signals-refresh-note"><i class="fas fa-rotate"></i> Loading…</span>
                 </div>
                 <div class="signals-header-right">
-                    <span class="signals-refresh-note" id="signals-refresh-note"><i class="fas fa-rotate"></i> Loading…</span>
                     <a href="signal-history" class="sig-header-action">View All Signals <i class="fas fa-arrow-right"></i></a>
                 </div>
             </div>

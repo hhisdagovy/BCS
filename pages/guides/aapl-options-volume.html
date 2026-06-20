@@ -3,13 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <meta name="robots" content="noindex, nofollow">
     <title>AAPL Options Volume Analysis | Blue Chip Signals</title>
     <meta name="description" content="Learn how AAPL options volume, open interest, unusual activity, and put-call positioning can help confirm Apple trading setups and manage risk.">
     <link rel="canonical" href="https://bluechipsignals.online/pages/guides/aapl-options-volume">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://bluechipsignals.online/pages/guides/aapl-options-volume","headline":"AAPL Options Volume Analysis","description":"How AAPL options volume, open interest, unusual activity, and put-call positioning can help confirm Apple trading setups.","about":{"@type":"Corporation","name":"Apple Inc.","tickerSymbol":"NASDAQ:AAPL"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"citation":["https://www.cboe.com/us/options/market_statistics/","https://investor.apple.com/"]}</script>
     <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <link rel="stylesheet" href="../../assets/css/guide-style.css">
     <style>

@@ -1,17 +1,11 @@
-/* ============================================================
-   global.css -  Blue Chip Signals
-   Shared styles for every page. Change once, apply everywhere.
-   ============================================================ */
 
-/* ---------- Universal Reset ---------- */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* ---------- Base Body ---------- */
-/* clip avoids horizontal bleed; hidden breaks position:sticky in descendants */
 html {
     overflow-x: clip;
 }
@@ -23,7 +17,6 @@ body {
     overflow-x: clip;
 }
 
-/* ---------- CSS Variables ---------- */
 :root {
     --primary-gold: #b3a17d;
     --secondary-gold: #E2CFB5;
@@ -36,7 +29,6 @@ body {
     --danger-red: #FF3B3B;
 }
 
-/* ---------- Navigation Bar ---------- */
 nav {
     background: rgba(5, 8, 16, 0.92);
     backdrop-filter: blur(14px);
@@ -68,7 +60,6 @@ nav {
     box-sizing: border-box;
 }
 
-/* Logo */
 .logo,
 .logo-nav {
     display: flex;
@@ -97,7 +88,6 @@ nav {
     transform: scale(1.05);
 }
 
-/* Nav Links -  desktop */
 .nav-links {
     display: flex;
     gap: 2rem;
@@ -115,7 +105,6 @@ nav {
     transition: color 0.3s ease;
 }
 
-/* Animated underline on hover (desktop only) */
 .nav-links a::after {
     content: '';
     position: absolute;
@@ -135,19 +124,16 @@ nav {
     width: 100%;
 }
 
-/* No underline animation on login / logout buttons */
 .nav-links .login-btn::after,
 .nav-links .logout-btn::after {
     display: none;
 }
 
-/* Dashboard link highlight */
 .nav-dashboard-link {
     color: var(--primary-gold) !important;
     font-weight: 600;
 }
 
-/* ---------- Login & Logout Button (unified) ---------- */
 .login-btn,
 .logout-btn {
     background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
@@ -173,7 +159,6 @@ nav {
     color: var(--darker-bg) !important;
 }
 
-/* ---------- Hamburger Menu (hidden on desktop) ---------- */
 .hamburger-menu {
     display: none;
     flex-direction: column;
@@ -200,13 +185,9 @@ nav {
     transform-origin: center;
 }
 
-/* ============================================================
-   Responsive -  Mobile (≤768px)
-   Full-screen overlay menu with staggered animations
-   ============================================================ */
 @media screen and (max-width: 768px) {
 
-    /* Tighter pill on mobile */
+
     nav {
         top: 8px;
         width: calc(100% - 1rem);
@@ -214,7 +195,7 @@ nav {
         border-radius: 50px;
     }
 
-    /* Hide pill border/shadow when mobile menu is open */
+
     nav.menu-open {
         border-color: transparent;
         box-shadow: none;
@@ -223,12 +204,12 @@ nav {
         -webkit-backdrop-filter: none;
     }
 
-    /* Show hamburger */
+
     .hamburger-menu {
         display: flex;
     }
 
-    /* Hamburger left, logo centered */
+
     .nav-container {
         position: relative;
     }
@@ -239,7 +220,7 @@ nav {
         transform: translateX(-50%);
     }
 
-    /* ---- Fullscreen overlay ---- */
+
     .nav-links {
         position: fixed;
         top: calc(-30px - env(safe-area-inset-top, 0px));
@@ -260,7 +241,7 @@ nav {
         gap: 0;
         list-style: none;
         z-index: 1060;
-        /* Hidden state -  fade + slight slide */
+
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -274,7 +255,7 @@ nav {
         transition: opacity 0.4s ease, visibility 0s linear 0s;
     }
 
-    /* ---- Staggered item entrance ---- */
+
     .nav-links > li {
         width: 100%;
         opacity: 0;
@@ -295,7 +276,7 @@ nav {
     .nav-links.active > li:nth-child(11) { opacity: 1; transform: none; transition-delay: 0.54s; }
     .nav-links.active > li:nth-child(12) { opacity: 1; transform: none; transition-delay: 0.59s; }
 
-    /* ---- Large uppercase link typography ---- */
+
     .nav-links > li > a {
         display: block;
         font-size: clamp(1.05rem, 4.5vw, 1.3rem);
@@ -314,12 +295,12 @@ nav {
         color: var(--primary-gold);
     }
 
-    /* No animated underline on mobile (typography is too large) */
+
     .nav-links > li > a::after {
         display: none;
     }
 
-    /* ---- Login / Logout pill button ---- */
+
     .nav-links > li:last-child {
         margin-top: 1.8rem;
     }
@@ -335,7 +316,7 @@ nav {
         text-transform: uppercase;
     }
 
-    /* ---- Hamburger → X morph ---- */
+
     .hamburger-menu.is-open .bar:nth-child(1) {
         transform: translateY(8px) rotate(45deg);
     }
@@ -350,7 +331,6 @@ nav {
     }
 }
 
-/* ---------- Responsive -  Small Mobile (≤600px) ---------- */
 @media screen and (max-width: 600px) {
     .nav-container {
         padding: 0 1rem;
@@ -365,14 +345,12 @@ nav {
     }
 }
 
-/* ---------- Responsive -  Ultra-small (≤375px) ---------- */
 @media screen and (max-width: 375px) {
     .nav-container {
         padding: 0 0.5rem;
     }
 }
 
-/* ---------- Footer ---------- */
 footer {
     padding: 2rem 1rem;
     margin-top: 2rem;
@@ -561,11 +539,6 @@ footer {
     }
 }
 
-/* ============================================================
-   Supported Equities Nav Dropdown
-   ============================================================ */
-
-/* Base-level hides -  apply at all viewport widths */
 .nav-stocks-dropdown,
 .nav-about-dropdown {
     display: none;
@@ -575,14 +548,13 @@ footer {
     display: none;
 }
 
-/* --- Desktop dropdown (≥769px) --- */
 @media screen and (min-width: 769px) {
     .nav-stocks-item,
     .nav-about-item {
         position: relative;
     }
 
-    /* Hide the mobile-only li and button on desktop */
+
     .nav-stocks-mobile-li,
     .nav-about-mobile-li {
         display: none;
@@ -686,9 +658,8 @@ footer {
 
 }
 
-/* --- Mobile sub-panel (≤768px) --- */
 @media screen and (max-width: 768px) {
-    /* Hide the desktop dropdown li entirely on mobile */
+
     .nav-stocks-item,
     .nav-about-item {
         display: none;
@@ -740,8 +711,7 @@ footer {
         line-height: 1;
     }
 
-    /* Hide main menu items when sub-panel is open
-       Both selectors needed: .active.stocks-open / .active.about-open beats nth-child stagger rules */
+
     .nav-links.stocks-open > li,
     .nav-links.active.stocks-open > li,
     .nav-links.about-open > li,
@@ -751,7 +721,7 @@ footer {
         transition: opacity 0.2s ease;
     }
 
-    /* Mobile sub-panel -  full-screen fixed overlay, above nav-links overlay (z-index 1060) */
+
     .nav-sub-panel {
         display: block;
         position: fixed;
@@ -811,7 +781,6 @@ footer {
     }
 }
 
-/* Shared ticker / name styles (both desktop dropdown and mobile sub-panel) */
 .sd-ticker {
     color: var(--primary-gold);
     font-weight: 700;
@@ -825,19 +794,6 @@ footer {
     font-size: 0.85rem;
 }
 
-/* ============================================================
-   Page Transition — BCS Iris
-   A 100px circle scales up from the cursor on exit and scales
-   back to zero from center on enter. transform:scale is GPU-
-   composited — no paint cost, smooth at 60fps on all devices.
-   100px × scale(50) = 5000px diameter, covers any 4K viewport.
-   Initial scale(50) set inline by nav-component.js so the page
-   is covered during HTML parse before this stylesheet loads.
-
-   Gold ring: visible only as the iris contracts during enter —
-   a brief gold shimmer sweeps inward just before the page appears,
-   like a camera shutter clicking open.
-   ============================================================ */
 #bcs-pt-iris {
     position: fixed;
     z-index: 99999;
@@ -847,10 +803,11 @@ footer {
     background: radial-gradient(
         circle at center,
         #050810 0%,
-        #050810 70%,
-        rgba(179, 161, 125, 0.32) 82%,
-        rgba(179, 161, 125, 0.07) 92%,
-        #050810 100%
+        #050810 66%,
+        rgba(179, 161, 125, 0.10) 74%,
+        rgba(226, 207, 181, 0.55) 82%,
+        rgba(179, 161, 125, 0.18) 89%,
+        #050810 97%
     );
     top: 50%;
     left: 50%;

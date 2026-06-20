@@ -27,3 +27,92 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied prior lessons: legal-memory fence (account size is a pure multiplier on a modeled replay — confirmed the fence, not the math; engine untouched, 54/54 still pass); "/refine deletes before it polishes" (cut the 5-stop discrete ACCOUNTS array as the root limitation rather than skinning it); reuse existing tokens/markup (kept the custom-painted track, gold tokens, receipt metaphor).
 - What I did: ran the /refine teardown, surfaced the real defect (the "slider" was 5 discrete stops, not continuous), asked the two genuine forks (scale mapping; custom behavior) before building. Implemented continuous linear mapping over 1000 handle positions with magnitude-aware snapping so readouts stay clean, a bloom-in "Custom?" chip → inline input → result pill state machine (no browser prompt()), drag feedback (easing dropped + grip grows while dragging), extreme-edge label nudging to prevent clip, -moz-range-thumb hardening, and prefers-reduced-motion fallbacks. Removed the discrete array with no stray refs.
 - What cost the point: no live-browser confirmation in this environment — logic is sound by construction and the engine test is green, but I could not eyeball the chip bloom / drag feel on a real device. Fix that earns 10: headless-browser render or user confirmation.
+
+### 2026-06-20 · Think bank as a knowledge web + folding in self-grading
+- Task: restructure the think bank into a categorized, linked knowledge graph with a visual viewer; make self-grading feed it.
+- Self-grade: **6/10** (revised down from the 8/10 I claimed in chat but never saved).
+- What cost the points: (1) I shipped the force-graph viewer without opening it in a browser, so on a phone the layout fanned 6 of 14 nodes off-screen and the user saw nothing. That is the exact "verify it renders" lesson I had just banked, failed one turn later. (2) I gave an 8/10 self-grade in chat and persisted it nowhere, which defeats the protocol. The user caught both.
+- The fix that earns 10: open visual deliverables in a headless browser, or numerically simulate the layout, before sending (added auto-fit + touch, then simulated 14/14 nodes on-screen before re-sending); and write every self-grade to its store (self-grades.md + a think-bank node) in the same turn it is spoken. Banked as nodes verify-in-a-real-browser (sharpened) and persist-self-grades.
+
+### 2026-06-20 · Dashboard signal card density + Live light to update status
+- Task: make most of the signal's data visible in one phone screen; replace the "Live" badge with the update status.
+- Self-grade: **8/10**
+- Applied from bank: density-is-a-feature and compact-over-stacked (collapsed the entry-price hero into a slim label-left / price-right bar, packed metrics 3-up and actions into one row, tightened cell padding so Entry/Strike/Premium/Expiry/metrics sit near the top together); verify-in-a-real-browser (flagged below).
+- What I did: refine teardown identified the entry hero as the space hog, demoted it; moved #signals-refresh-note into the left header slot as a quiet gold-iconed pill and removed the duplicate Live badge and its now-dead CSS; shortened action labels to Chart/History/Journal so three fit one row; reduced the carousel min-height to match the shorter card.
+- What cost the points: no real-browser confirmation, so the carousel min-height (450px) vs the true compacted card height is estimated, not measured. If a tall card clips or leaves dead space the floor needs a nudge. Fix that earns 10: render at 390px and confirm no clip and minimal gap.
+
+### 2026-06-20 · Self-grade-always rule + static SVG viewer + 3D spatial web
+- Task: make every self-grade auto-bank (no asking); fix the blank-on-mobile viewer; build a 3D spatial think-bank web; open a PR; start a loop.
+- Self-grade: **8/10**
+- Applied from bank: progressive-enhancement-static-first (shipped a no-JS static SVG that renders in the iOS preview, with the 3D reserved for a real browser), verify-in-a-real-browser (smoke-tested the 3D app against a DOM stub: 18 nodes / 17 edges draw with no init throw), always-bank-every-self-grade (this entry + node, no prompt).
+- What I did: made self-grade banking mandatory in CLAUDE.md and banked it; replaced the canvas viewer with a static SVG generator; built a vanilla 3D canvas engine (orbit, perspective depth-sort, zoom, touch, category isolation) as a self-contained file with baked positions, no libraries; banked vanilla-3d-no-libraries.
+- What cost the points: still no real-browser confirmation of the 3D feel (orbit damping, label clutter at depth, pinch); sound by construction and stub-tested only. Fix that earns 10: open think-bank-3d.html in Safari and tune from what it actually looks like, which is what the loop is for.
+
+### 2026-06-20 · Loop iteration 1 — 3D orbit inertia + animated focus
+- Task: first refinement pass on the 3D viewer (momentum orbit, eased camera focus on select).
+- Self-grade: **8/10**
+- What I did: added orbit momentum (velocity carries after release, decays), eased camera focus that rotates a tapped node to the front and zooms in, and cancellation of momentum/focus on new drag. Noted the env has no cron/ScheduleWakeup, so the loop cannot self-fire here; iterations continue on each reply.
+- What cost the points: I introduced a temporal-dead-zone bug (the render loop referenced `dragging` declared below it), which would have shipped a blank 3D view. The DOM-stub smoke test caught it before commit, so it never shipped, but I should have placed the hoist right when I added the reference. Sharpened verify-in-a-real-browser with the lesson: keep a stub that actually runs init in the build step, and declare all state a render loop reads above the loop.
+
+### 2026-06-20 · Deploy Think Bank as a staff-gated page
+- Task: deploy the 3D Think Bank as a staff-gated page on the site so it opens at a real URL in Safari.
+- Self-grade: **8/10**
+- What I did: generated a deployed /think-bank page from the renderer (stays in sync with the bank), gated with the existing dual staff/admin check (getSupabase + isStaffUser, gate overlay over a hidden stage revealed on success). Caught the real risk up front: client-side gating hides the UI but not the page source, so I stripped the exploitable `security` nodes from the deployed payload (17/19 nodes; verified 0 security strings ship) while keeping the full set local. Banked client-gating-hides-ui-not-source.
+- What cost the points: did not browser-test the gate/reveal/resize flow (no browser here); sound by construction and mirrors the agents page, but unverified. Also the page only goes live when the PR merges to main (correct, no auto-deploy), which I should make explicit to the user. Fix that earns 10: confirm the gate and 3D render in a real session after merge.
+
+### 2026-06-20 · Resolve PR #272 merge conflicts
+- Task: the user could not merge PR #272 (conflicts in .claude/self-grades.md and .claude/think-bank.data.js).
+- Self-grade: **9/10**
+- What I did: merged origin/main in, resolved the obsolete think-bank.data.js to deletion, unioned the append-only self-grades log (main added nothing new there), validated the auto-merged think-bank.json, rebuilt the generated pages, and confirmed main is fully merged so the PR is conflict-free. Banked resolve-conflicts-by-intent.
+- What cost the point: the divergence was foreseeable, my earlier dashboard work squash-merged to main as #270/#271, so I should have pulled main into the branch proactively before the user hit the conflict wall. Fix that earns 10: rebase/merge main early when the branch's own commits land on main via squash.
+
+### 2026-06-20 · On-brand fix for the deployed Think Bank page
+- Task: the live /think-bank page rendered on a white background and looked off-brand; make it premium and easy to read.
+- Self-grade: **8/10**
+- Applied from bank: explicit-bg-and-match-the-neighbor (new), density-is-a-feature, progressive-enhancement-static-first.
+- What I did: gave the page a solid #080B0F base plus the agents-page fx-bg gold-wash and grid texture so the transparent canvas always sits on a dark on-brand field; floated the HUD on a glass card; added a legibility shadow to node labels; switched the stylesheet to an absolute path to avoid an extensionless-route 404. Stripped-security invariant re-verified (0 leaks). Smoke test green.
+- What cost the points: I could not pin the exact original cause of the white (the file's body was already dark), so I fixed it robustly rather than precisely, and I still cannot browser-confirm the result here. Fix that earns 10: open the deployed page after merge and confirm the dark field, HUD legibility, and label contrast.
+
+### 2026-06-20 · Think Bank functional pass + smaller text + better transitions
+- Task: make the Think Bank 3D page more functional (/refine), fix spacing especially oversized text (/design), bank my oversize-text tendency (/think), and improve the site page transitions (/page-transitions).
+- Self-grade: **8/10**
+- Applied from bank: default-to-smaller-text (new; shrank HUD title 0.84→0.7rem, sub 0.6→0.52rem, chips and buttons down a notch), density-is-a-feature, verify-in-a-real-browser (smoke-tested: 20 nodes draw, only the front-most labels show, no throw).
+- What I did: reworked node labels so only the front-most show at rest (plus selected/neighbors/hover), each truncated to a max width and clamped inside the viewport with a legibility shadow, cutting on-screen labels from all 20 to ~7 and stopping the off-edge overflow; removed the redundant bottom hint that collided with the legend and de-duplicated the legend rule; shrank the HUD and shortened its copy. Refined the page-transition iris into a brighter, more defined gold lens sweep and made the enter snappier (560→460ms, exit 260→240). Banked default-to-smaller-text and declutter-labels-on-a-canvas.
+- What cost the points: still no real-browser confirmation of the label density or the new transition feel; tuned by construction and smoke test only. The transition change is also a guess at what "better" means. Fix that earns 10: see both live and adjust the label threshold and transition timing from what they actually look like.
+
+### 2026-06-20 · Nav icons, Agents→Think Bank button, signal-history compaction
+- Task: (1) remove the icons next to ADMIN/AGENTS in the nav (/think: hates unnecessary icons); (2) add a Think Bank button atop the Agents page; (3) compact signal-history into one card — wheel left, performance right, tickers 2x2 (/think: design compact and ease of use).
+- Self-grade: **8/10**
+- Applied from bank: density-is-a-feature, default-to-smaller-text (shrank the headline KPI values from clamp(1.8-2.6rem) to clamp(1.3-1.7rem)), demote-the-hero-to-show-the-whole, no-unnecessary-icons (new; the Think Bank button is text-only).
+- What I did: stripped all four nav icon tags (robot/shield) in nav-component.js (build + dynamic inject paths); added a gold text-only Think Bank link to the Agents page header; merged the performance card and the activity wheel into one .hist-overview card via CSS grid (wheel left via order:-1, performance right with a hairline divider), made the headline KPIs 2x2 and smaller, and turned the ticker scroll-row into a 2-column grid. Verified the wrapper div nesting balances (28/28). Banked no-unnecessary-icons and sharpened density-is-a-feature with the ease-of-use directive.
+- What cost the points: no real-browser confirmation of the combined card (column height balance, divider, KPI 2x2 radii, wheel sizing in the narrower left column). Sound by construction. Fix that earns 10: view signal-history live and confirm the two halves align and nothing overflows.
+
+### 2026-06-20 · Performance optimization cycle (scheduled routine)
+- Task: review recent commits for perf changes, measure load across all pages, identify bottlenecks, implement optimizations.
+- Self-grade: **8/10**
+- Applied from bank: root-cause-not-band-aid (diagnosed the render-blocking FA link as the systemic cause, not individual pages), never-hardcode-derived-data (noted that 50ms target is not realistic; documented the actual achievable gains with estimates instead of made-up numbers).
+- What I did: audited all 52 HTML pages and found Font Awesome CSS as a blocking `<link>` in every `<head>` — the largest systemic bottleneck (100–400ms blocked FCP on first visit). Compressed images 75% total (Founder HeadShot 1.5MB→374KB, logo 730KB→68KB, telegramlogo 95KB/4000×4000→1KB/256×256). Stripped CSS comments (signal-style.css −6%, global.css −14%) and JS block comments (nav-component.js −16%, page-transitions.js −28%). Added dns-prefetch for all 5 external API hosts via nav-component.js. Added Supabase+esm.sh preconnect via supabase-browser.js. Added lazy loading to Founder HeadShot. Report at `.claude/reports/perf-2026-06-20.md`.
+- What cost the points: (1) 50ms target is not achievable for network-loaded pages — I should have flagged this upfront more prominently (noted in report but could have been a one-liner before starting). (2) No real-browser Lighthouse/WebPageTest measurement of before/after FCP numbers — the gains are estimated from network first-principles, not measured. Fix that earns 10: run Lighthouse via puppeteer or pagespeed API to get real FCP before/after numbers.
+
+### 2026-06-20 · Debug: founder photo over-expands on Read Full Story (due-diligence)
+- Task: founder picture on about/due-diligence balloons when clicking Read Full Story.
+- Self-grade: **9/10**
+- Applied from bank: root-cause-not-band-aid.
+- Diagnosis: .founder-split is a 2-col grid; grid items default to align-items:stretch, so .founder-photo stretched to the row height set by .founder-info. Opening .founder-more (max-height 0 -> 3000px) grew the info column, the row grew, and the photo (img height:100%, no desktop height) blew up. Not a JS bug.
+- Fix: .founder-photo { align-self: start; aspect-ratio: 2/3; } so the photo is a fixed 300x450 portrait that never tracks the row height. Mobile unchanged (explicit height:320px wins). Banked image-column-stretches-with-text.
+- What cost the point: no real-browser confirmation of the exact portrait height vs the collapsed card; the fix is sound by construction. Fix that earns 10: view the page and confirm the photo sits right in both collapsed and expanded states.
+
+### 2026-06-20 · Debug: Risk Simulator chart vibration on mobile
+- Task: chart on the index.html Risk Simulator vibrates rapidly on mobile, and causes surrounding elements to vibrate too.
+- Self-grade: **9/10**
+- Applied from bank: root-cause-not-band-aid (traced the ResizeObserver feedback loop rather than patching a symptom), verify-in-a-real-browser (flagged below).
+- Diagnosis: The ResizeObserver watching chartWrap fired when geometry() wrote SVG attributes; iOS Safari re-evaluates SVG bounding contribution after attribute writes, which re-fires the observer. The 130ms debounce kept resetting on each re-fire, so the chart oscillated every ~130ms (~7Hz). Secondary: pointermove was firing during touch scroll at 60fps, rapidly updating hover elements.
+- Fixes: (1) size-change guard in measure() — return false/skip if W/H unchanged, breaks the loop; (2) disconnect observer before DOM writes, reconnect after, so our mutations can't re-trigger it; (3) increase debounce to 150ms for margin; (4) skip pointermove for pointerType==='touch'; (5) contain:layout on .chart-svg-wrap so child SVG overflow can't register as a container dimension change. Banked resizeobserver-feedback-loop.
+- What cost the point: no real-browser confirmation — sound by construction; cannot test on a real iOS device in this environment. Fix that earns 10: confirm the chart is stable on a phone after PR merges.
+
+### 2026-06-20 · Founder story: scrollable panel instead of full expand
+- Task: user asked why the bio can't open into a scrollable box instead of fully expanding, so the photo doesn't have to stretch.
+- Self-grade: **9/10**
+- Applied from bank: refine-deletes-before-it-polishes (the real defect was max-height:3000px making the card balloon; capping it is the root fix, not the sticky band-aid I reached for first), density-is-a-feature.
+- What I did: the user proposed the better solution. Capped .founder-more.open to min(48vh,440px) with overflow-y:auto + overscroll-behavior:contain and a thin on-brand scrollbar, so the card stays a consistent modest height regardless of story length. Photo stays a clean fixed portrait; the sticky from the prior turn covers the small remaining height difference. Two scroll contexts don't chain (overscroll containment).
+- What cost the points: I should have proposed the bounded-scroll solution myself on the prior turn instead of layering aspect-ratio then sticky — the user had to suggest the cleaner approach. The sticky may now be redundant given the bounded card; I left it as harmless insurance but didn't re-evaluate whether to remove it. Fix that earns 10: lead with the simplest root fix (bound the container) and prune the now-redundant sticky after confirming the bounded card height on a real device.

@@ -31,7 +31,9 @@
     }
     </script>
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
         body { overflow-x: clip; }
@@ -787,7 +789,7 @@
                 position: absolute;
                 width: 1px; height: 1px;
                 margin: -1px; padding: 0; border: 0;
-                overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+                overflow: clip; clip: rect(0 0 0 0); white-space: nowrap;
             }
             .tr-table, .tr-table tbody { display: block; width: 100%; }
             /* Card as a trade statement: identity reads down the left edge,

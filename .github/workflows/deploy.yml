@@ -61,6 +61,15 @@ jobs:
           sed -i "s|%%TWELVE_DATA_API%%|${TWELVE_DATA_API}|g"     assets/js/config.js
           sed -i "s|%%FINNHUB_API%%|${FINNHUB_API}|g"             assets/js/config.js
 
+      # ─────────────────────────────────────────────────────────────
+      # Build the staff-gated /think-bank page fresh from its JSON source.
+      # The HTML is a generated artifact (not committed — see .gitignore),
+      # so it is rebuilt here at deploy time. Security-category nodes are
+      # stripped from the deployed payload by the render script.
+      # ─────────────────────────────────────────────────────────────
+      - name: Build Think Bank page
+        run: node .claude/hooks/think-bank-render.mjs
+
       - name: Prepare Pages artifact
         run: |
           mkdir -p _site
@@ -87,3 +96,9 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Notify IndexNow
+        run: |
+          python3 scripts/submit_indexnow.py \
+            --sitemap sitemap.xml \
+            --key-file 8038b4365a8fcdc5af7eb4e66fa6d1f8.txt
