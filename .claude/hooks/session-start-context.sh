@@ -35,8 +35,18 @@ MEMORY DIGEST — distilled Operating Lessons from prior runs. Apply these inste
 $lessons"
 fi
 
-# Keep session context lean — cap the injected digest.
-digest="$(printf '%s' "$digest" | head -c 6000)"
+# Think bank — the user's own standing principles, stored as a knowledge graph
+# (.claude/think-bank.json) and rendered to a categorized, link-aware digest.
+think="$(bash .claude/hooks/think-bank.sh digest 2>/dev/null || true)"
+if [ -n "$think" ]; then
+  digest="$digest
+
+$think"
+fi
+
+# Keep session context lean — cap the injected digest. Raised to fit the think-bank
+# graph alongside the front-door rule and the agent Operating Lessons.
+digest="$(printf '%s' "$digest" | head -c 9000)"
 
 jq -n --arg ctx "$digest" \
   '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$ctx}}'

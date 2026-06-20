@@ -3504,7 +3504,7 @@
 
         @media (max-width: 520px) {
             .sig-carousel-track {
-                min-height: 560px;
+                min-height: 470px;
             }
 
             .sig-card {
@@ -3515,16 +3515,16 @@
                 font-size: 1.75rem;
             }
 
+            /* Keep contract stats 2-up on phones so the card stays short, not a long single column */
             .sig-contract-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .sig-contract-cell,
             .sig-contract-cell:nth-child(2n) {
                 border-right: none;
             }
 
-            .sig-contract-cell:nth-child(n + 2) {
+            .sig-contract-cell:nth-child(n + 3) {
                 border-top: 1px solid rgba(255,255,255,0.06);
             }
 
@@ -3538,7 +3538,7 @@
             }
 
             .sig-metric-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .sig-card-actions {
@@ -3558,9 +3558,21 @@
                 flex-wrap: wrap;
             }
 
-            .sig-control-group,
+            /* Compact segmented filter bars instead of full-width stacked buttons */
+            .sig-control-group {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 1fr;
+                gap: 0.4rem;
+                width: 100%;
+            }
+
             .sig-filter-btn {
                 width: 100%;
+                min-width: 0;
+                gap: 0.25rem;
+                padding: 0.45rem 0.3rem;
+                font-size: 0.68rem;
             }
         }
 
