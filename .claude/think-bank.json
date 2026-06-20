@@ -195,6 +195,18 @@
       "updated": "2026-06-20"
     },
     {
+      "id": "resolve-conflicts-by-intent",
+      "name": "Resolve conflicts by intent",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Resolve a merge conflict by what each side meant, not by reflex. A file deleted on one branch and edited on the other resolves to the deletion when it is obsolete. An append-only log unions both sides. After resolving, regenerate any built artifacts and re-validate before committing the merge. When the branch's own work has already squash-merged to main, pull main in early so the human never hits the conflict.",
+      "context": "PR #272 would not merge: main had moved (PRs #270/#271, the branch's own earlier work, plus a stale think-bank.data.js). Resolved by deleting the obsolete file, unioning the self-grades log, and rebuilding.",
+      "tags": ["git", "merge", "conflicts"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "vanilla-3d-no-libraries",
       "name": "3D without a library",
       "category": "process",

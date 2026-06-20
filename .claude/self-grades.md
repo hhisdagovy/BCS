@@ -59,3 +59,9 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **8/10**
 - What I did: generated a deployed /think-bank page from the renderer (stays in sync with the bank), gated with the existing dual staff/admin check (getSupabase + isStaffUser, gate overlay over a hidden stage revealed on success). Caught the real risk up front: client-side gating hides the UI but not the page source, so I stripped the exploitable `security` nodes from the deployed payload (17/19 nodes; verified 0 security strings ship) while keeping the full set local. Banked client-gating-hides-ui-not-source.
 - What cost the points: did not browser-test the gate/reveal/resize flow (no browser here); sound by construction and mirrors the agents page, but unverified. Also the page only goes live when the PR merges to main (correct, no auto-deploy), which I should make explicit to the user. Fix that earns 10: confirm the gate and 3D render in a real session after merge.
+
+### 2026-06-20 · Resolve PR #272 merge conflicts
+- Task: the user could not merge PR #272 (conflicts in .claude/self-grades.md and .claude/think-bank.data.js).
+- Self-grade: **9/10**
+- What I did: merged origin/main in, resolved the obsolete think-bank.data.js to deletion, unioned the append-only self-grades log (main added nothing new there), validated the auto-merged think-bank.json, rebuilt the generated pages, and confirmed main is fully merged so the PR is conflict-free. Banked resolve-conflicts-by-intent.
+- What cost the point: the divergence was foreseeable, my earlier dashboard work squash-merged to main as #270/#271, so I should have pulled main into the branch proactively before the user hit the conflict wall. Fix that earns 10: rebase/merge main early when the branch's own commits land on main via squash.
