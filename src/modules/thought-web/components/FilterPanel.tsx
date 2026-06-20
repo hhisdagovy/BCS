@@ -4,6 +4,7 @@ import { ThoughtWebIcon } from './ThoughtWebIcon'
 export type TimeWindow = 'today' | '7d' | '30d' | 'all'
 
 export interface FilterPanelProps {
+  activeFilterCount: number
   activeNodeTypes: Set<GraphNodeType>
   activeTopics: Set<GraphTopic>
   availableNodeTypes: GraphNodeType[]
@@ -12,9 +13,13 @@ export interface FilterPanelProps {
   hasActiveFilterChanges: boolean
   isBusy: boolean
   isCollapsed: boolean
+  nodeTypeCounts: Partial<Record<GraphNodeType, number>>
   search: string
   snapshotDates: string[]
   timeWindow: TimeWindow
+  topicCounts: Partial<Record<GraphTopic, number>>
+  totalNodeCount: number
+  visibleNodeCount: number
   onCollapse: () => void
   onDateChange: (date: string) => void
   onExtract: () => void
@@ -59,7 +64,13 @@ const timeWindows: Array<{ key: TimeWindow; label: string }> = [
   { key: 'all', label: 'All' },
 ]
 
+const crestLogoUrl = new URL(
+  '../../../../assets/images/Crest logo.png',
+  import.meta.url,
+).href
+
 export function FilterPanel({
+  activeFilterCount,
   activeNodeTypes,
   activeTopics,
   availableNodeTypes,
@@ -68,9 +79,13 @@ export function FilterPanel({
   hasActiveFilterChanges,
   isBusy,
   isCollapsed,
+  nodeTypeCounts,
   search,
   snapshotDates,
   timeWindow,
+  topicCounts,
+  totalNodeCount,
+  visibleNodeCount,
   onCollapse,
   onDateChange,
   onExtract,
@@ -85,7 +100,7 @@ export function FilterPanel({
     <aside className={`tw-sidebar ${isCollapsed ? 'is-collapsed' : ''}`}>
       <div className="tw-brand">
         <span className="tw-brand__mark">
-          <img src="/assets/images/Crest logo.png" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
+          <img src={crestLogoUrl} alt="" width={28} height={28} />
         </span>
         <strong>Connections</strong>
       </div>
@@ -99,7 +114,7 @@ export function FilterPanel({
                 Filters
               </span>
               {hasActiveFilterChanges ? (
-                <button type="button" onClick={onResetFilters}>Reset</button>
+                <button type="button" onClick={onResetFilters}>Reset filters</button>
               ) : null}
             </div>
             <label className="tw-search">
@@ -113,6 +128,17 @@ export function FilterPanel({
                 onChange={(event) => onSearchChange(event.target.value)}
               />
             </label>
+
+            <div className="tw-filter-summary" aria-live="polite">
+              <span>
+                <strong>{visibleNodeCount}</strong> of {totalNodeCount} nodes visible
+              </span>
+              <span>
+                {activeFilterCount
+                  ? `${activeFilterCount} active ${activeFilterCount === 1 ? 'filter' : 'filters'}`
+                  : 'All filters clear'}
+              </span>
+            </div>
 
             <label className="tw-field">
               <span>Date</span>
@@ -153,6 +179,7 @@ export function FilterPanel({
                   isActive={activeTopics.has(topic)}
                   key={topic}
                   label={topicLabels[topic]}
+                  count={topicCounts[topic] ?? 0}
                   disabled={isBusy}
                   onClick={() => onTopicToggle(topic)}
                 />
@@ -165,6 +192,7 @@ export function FilterPanel({
                   isActive={activeNodeTypes.has(nodeType)}
                   key={nodeType}
                   label={nodeTypeLabels[nodeType]}
+                  count={nodeTypeCounts[nodeType] ?? 0}
                   disabled={isBusy}
                   onClick={() => onNodeTypeToggle(nodeType)}
                 />
@@ -231,12 +259,14 @@ function FilterGroup({
 
 function FilterToggle({
   color,
+  count,
   disabled,
   isActive,
   label,
   onClick,
 }: {
   color?: string
+  count: number
   disabled: boolean
   isActive: boolean
   label: string
@@ -254,7 +284,10 @@ function FilterToggle({
         className="tw-filter-toggle__marker"
         style={{ background: color ?? 'transparent' }}
       />
-      <span>{label}</span>
+      <span className="tw-filter-toggle__label">
+        <span>{label}</span>
+        <small>{count}</small>
+      </span>
       <span className={`tw-filter-toggle__check ${isActive ? 'is-active' : ''}`}>
         {isActive ? '✓' : ''}
       </span>

@@ -120,6 +120,14 @@ export function ThoughtWebPage({
     () => [...new Set(graph.nodes.map((node) => node.nodeType))],
     [graph.nodes],
   )
+  const topicCounts = useMemo(
+    () => countBy(graph.nodes, (node) => node.topic),
+    [graph.nodes],
+  )
+  const nodeTypeCounts = useMemo(
+    () => countBy(graph.nodes, (node) => node.nodeType),
+    [graph.nodes],
+  )
   const filteredNodes = useMemo(() => {
     const query = search.trim().toLowerCase()
     const cutoff = getCutoffDate(date, timeWindow)
@@ -149,7 +157,6 @@ export function ThoughtWebPage({
     [filteredNodeIds, graph.edges],
   )
   const selectedNode = filteredNodes.find((node) => node.id === selectedNodeId)
-    ?? filteredNodes[0]
   const connectedNodes = useMemo<ConnectedNodeDetail[]>(() => {
     if (!selectedNode) return []
 
@@ -187,14 +194,17 @@ export function ThoughtWebPage({
       .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
     [graph.nodes],
   )
-  const updatedToday = useMemo(
-    () => graph.nodes.filter((node) => node.lastSeen === date).length,
-    [date, graph.nodes],
+  const visibleUpdatedToday = useMemo(
+    () => filteredNodes.filter((node) => node.lastSeen === date).length,
+    [date, filteredNodes],
   )
-  const hasActiveFilterChanges = search.trim().length > 0
-    || timeWindow !== 'today'
-    || activeTopics.size !== availableTopics.length
-    || activeNodeTypes.size !== availableNodeTypes.length
+  const activeFilterCount = (
+    availableTopics.length - activeTopics.size
+    + availableNodeTypes.length - activeNodeTypes.size
+    + (search.trim().length > 0 ? 1 : 0)
+    + (timeWindow !== 'today' ? 1 : 0)
+  )
+  const hasActiveFilterChanges = activeFilterCount > 0
   const selectedEvidence = selectedNode
     ? evidenceByCanonicalKey.get(selectedNode.canonicalKey)
       ?? findEvidenceSentence(briefingRawText, selectedNode)
@@ -213,7 +223,7 @@ export function ThoughtWebPage({
     setActiveNodeTypes(new Set(nextGraph.nodes.map((node) => node.nodeType)))
     setSearch('')
     setTimeWindow('today')
-    setSelectedNodeId(nextGraph.nodes[0]?.id)
+    setSelectedNodeId(undefined)
   }, [])
 
   const hydrateSnapshot = useCallback((
@@ -410,13 +420,18 @@ export function ThoughtWebPage({
         activeTopics={activeTopics}
         availableNodeTypes={availableNodeTypes}
         availableTopics={availableTopics}
+        activeFilterCount={activeFilterCount}
         date={date}
         hasActiveFilterChanges={hasActiveFilterChanges}
         isBusy={isBusy}
         isCollapsed={isSidebarCollapsed}
+        nodeTypeCounts={nodeTypeCounts}
         search={search}
         snapshotDates={snapshotDates}
         timeWindow={timeWindow}
+        topicCounts={topicCounts}
+        totalNodeCount={graph.nodes.length}
+        visibleNodeCount={filteredNodes.length}
         onCollapse={() => setSidebarCollapsed((value) => !value)}
         onDateChange={(nextDate) => void loadDate(nextDate)}
         onExtract={openBriefing}
@@ -467,12 +482,16 @@ export function ThoughtWebPage({
         <TopThemesPanel
           newestNodes={newestNodes}
           topThemes={topThemes}
-          totalEdges={filteredEdges.length}
-          totalNodes={filteredNodes.length}
-          updatedToday={updatedToday}
+          totalEdges={graph.edges.length}
+          totalNodes={graph.nodes.length}
+          topicCount={new Set(filteredNodes.map((node) => node.topic)).size}
+          updatedToday={visibleUpdatedToday}
+          visibleEdges={filteredEdges.length}
+          visibleNodes={filteredNodes.length}
         />
 
         <GraphView
+          activeFilterCount={activeFilterCount}
           currentDate={date}
           edges={filteredEdges}
           emptyActionLabel={graphEmptyActionLabel}
@@ -482,6 +501,8 @@ export function ThoughtWebPage({
           isLoading={pageState === 'loading'}
           nodes={filteredNodes}
           selectedNodeId={selectedNode?.id}
+          totalEdges={graph.edges.length}
+          totalNodes={graph.nodes.length}
           onEmptyAction={graphEmptyActionLabel ? graphEmptyAction : undefined}
           onNodeSelect={setSelectedNodeId}
           onRetry={() => void loadDate(date)}
@@ -524,6 +545,17 @@ function toggleSet<T>(current: Set<T>, value: T): Set<T> {
   }
 
   return next
+}
+
+function countBy<T, K extends string>(
+  values: T[],
+  getKey: (value: T) => K,
+): Record<K, number> {
+  return values.reduce((counts, value) => {
+    const key = getKey(value)
+    counts[key] = (counts[key] ?? 0) + 1
+    return counts
+  }, {} as Record<K, number>)
 }
 
 function getCutoffDate(date: string, timeWindow: TimeWindow): string | undefined {

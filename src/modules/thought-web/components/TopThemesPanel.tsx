@@ -6,7 +6,10 @@ interface TopThemesPanelProps {
   topThemes: TopTheme[]
   totalEdges: number
   totalNodes: number
+  topicCount: number
   updatedToday: number
+  visibleEdges: number
+  visibleNodes: number
 }
 
 export function TopThemesPanel({
@@ -14,7 +17,10 @@ export function TopThemesPanel({
   topThemes,
   totalEdges,
   totalNodes,
+  topicCount,
   updatedToday,
+  visibleEdges,
+  visibleNodes,
 }: TopThemesPanelProps) {
   const leadThemes = topThemes.slice(0, 4).map((theme) => theme.label)
   const newestLabels = newestNodes.slice(0, 3).map((node) => node.label).join(', ')
@@ -31,19 +37,19 @@ export function TopThemesPanel({
         </svg>
       </article>
       <MetricCard
-        delta={`${Math.max(1, Math.round(totalNodes * 0.13))} active themes`}
+        delta={`${totalNodes} in this snapshot`}
         icon="nodes"
-        label="Total nodes"
-        value={totalNodes}
+        label="Visible nodes"
+        value={visibleNodes}
       />
       <MetricCard
-        delta={`${Math.max(1, Math.round(totalEdges * 0.11))} directional links`}
+        delta={`${totalEdges} in this snapshot`}
         icon="link"
-        label="Total edges"
-        value={totalEdges}
+        label="Visible edges"
+        value={visibleEdges}
       />
       <MetricCard
-        delta={newestLabels || 'No recent updates'}
+        delta={newestLabels || `${topicCount} topics visible`}
         icon="clock"
         label="Updated today"
         value={updatedToday}
