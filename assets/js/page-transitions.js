@@ -7,8 +7,8 @@
     var SCALE    = 50;
     /* Exit: decisive — user tapped, page should respond immediately.
        Enter: cinematic — gold ring sweeps inward, page breathes into view. */
-    var EXIT_MS  = 260;
-    var ENTER_MS = 560;
+    var EXIT_MS  = 240;
+    var ENTER_MS = 460;
     /* Exit accelerates hard (shutter snap); enter decelerates gradually (lens opening) */
     var EASE_IN  = 'cubic-bezier(0.7, 0, 1, 0.4)';
     var EASE_OUT = 'cubic-bezier(0.12, 1, 0.28, 1)';
