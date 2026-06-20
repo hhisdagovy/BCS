@@ -2,61 +2,66 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Think Bank — Knowledge Web</title>
 <style>
   :root{
     --gold:#c9b037; --gold-soft:#E2CFB5;
-    --bg:#080B0F; --panel:rgba(10,14,22,0.78); --line:rgba(201,176,55,0.18);
+    --bg:#080B0F; --panel:rgba(10,14,22,0.82); --line:rgba(201,176,55,0.18);
     --text:#FFFFFF; --muted:#A0A0A0;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:clip;background:var(--bg);
-    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    -webkit-text-size-adjust:100%;touch-action:none}
   #stage{position:fixed;inset:0}
-  canvas{display:block;width:100%;height:100%;cursor:grab}
+  canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
   canvas.grabbing{cursor:grabbing}
 
-  .hud{position:fixed;top:16px;left:16px;z-index:5;display:flex;flex-direction:column;gap:10px;max-width:300px}
+  .hud{position:fixed;top:14px;left:14px;z-index:5;display:flex;flex-direction:column;gap:9px;max-width:min(78vw,300px)}
   .title{font-size:0.82rem;font-weight:800;letter-spacing:0.04em}
   .title b{color:var(--gold-soft)}
-  .sub{font-size:0.64rem;color:var(--muted);line-height:1.4}
-  .search{display:flex;align-items:center;gap:8px;padding:0 10px;height:34px;border-radius:8px;
+  .sub{font-size:0.62rem;color:var(--muted);line-height:1.4}
+  .search{display:flex;align-items:center;gap:8px;padding:0 10px;height:36px;border-radius:8px;
     border:1px solid var(--line);background:rgba(255,255,255,0.03)}
   .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
-    font:inherit;font-size:0.72rem}
+    font:inherit;font-size:0.78rem}
   .search input::placeholder{color:rgba(255,255,255,0.32)}
 
-  .legend{position:fixed;bottom:16px;left:16px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:60vw}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;cursor:pointer;
-    font-size:0.62rem;font-weight:700;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);
-    color:rgba(255,255,255,0.62);user-select:none;transition:opacity .15s,background .15s}
-  .chip .dot{width:9px;height:9px;border-radius:50%}
-  .chip.off{opacity:0.32}
+  .tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
+  .tbtn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);
+    color:var(--gold-soft);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tbtn:active{background:rgba(201,176,55,0.16)}
 
-  .panel{position:fixed;top:16px;right:16px;width:330px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);
-    overflow:auto;z-index:6;padding:16px 16px 18px;border-radius:14px;border:1px solid var(--line);
-    background:var(--panel);backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,0.45);
-    transform:translateX(calc(100% + 24px));transition:transform .22s ease}
+  .legend{position:fixed;bottom:14px;left:14px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:72vw}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;cursor:pointer;
+    font-size:0.62rem;font-weight:700;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);
+    color:rgba(255,255,255,0.62);user-select:none;transition:opacity .15s}
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .chip.off{opacity:0.3}
+
+  .panel{position:fixed;top:0;right:0;width:min(360px,92vw);height:100%;overflow:auto;z-index:6;
+    padding:58px 18px 24px;border-left:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);
+    box-shadow:-18px 0 40px rgba(0,0,0,0.45);transform:translateX(100%);transition:transform .22s ease}
   .panel.open{transform:none}
   .panel .cat{display:inline-block;font-size:0.56rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;
-    padding:3px 8px;border-radius:999px;margin-bottom:10px}
-  .panel h2{margin:0 0 10px;font-size:1.05rem;line-height:1.2}
-  .panel .field{margin:12px 0}
+    padding:3px 9px;border-radius:999px;margin-bottom:10px}
+  .panel h2{margin:0 0 10px;font-size:1.1rem;line-height:1.2}
+  .panel .field{margin:13px 0}
   .panel .label{font-size:0.56rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;
     color:rgba(255,255,255,0.4);margin-bottom:5px}
-  .panel .val{font-size:0.78rem;line-height:1.5;color:rgba(255,255,255,0.86)}
-  .panel .val.muted{color:var(--muted);font-size:0.72rem}
+  .panel .val{font-size:0.8rem;line-height:1.5;color:rgba(255,255,255,0.88)}
+  .panel .val.muted{color:var(--muted);font-size:0.74rem}
   .tags{display:flex;flex-wrap:wrap;gap:5px}
   .tag{font-size:0.6rem;font-weight:600;color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);
     border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 7px}
-  .links a{display:block;font-size:0.72rem;color:var(--gold-soft);text-decoration:none;padding:3px 0;cursor:pointer}
-  .links a:hover{text-decoration:underline}
+  .links a{display:block;font-size:0.76rem;color:var(--gold-soft);text-decoration:none;padding:4px 0;cursor:pointer}
+  .links a:active{text-decoration:underline}
   .links .rel{color:var(--muted);font-style:italic}
-  .close{position:absolute;top:12px;right:14px;cursor:pointer;color:var(--muted);font-size:1.1rem;line-height:1}
-  .hint{position:fixed;bottom:16px;right:16px;z-index:5;font-size:0.58rem;color:rgba(255,255,255,0.32)}
+  .close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--muted);font-size:1.5rem;line-height:1}
+  .hint{position:fixed;bottom:14px;right:14px;z-index:5;font-size:0.56rem;color:rgba(255,255,255,0.3);text-align:right}
   .empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    color:var(--muted);font-size:0.8rem;text-align:center;padding:24px}
+    color:var(--muted);font-size:0.8rem;text-align:center;padding:24px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -65,12 +70,16 @@
   <div class="hud">
     <div>
       <div class="title">Think <b>Bank</b> Web</div>
-      <div class="sub">Named thoughts, what was learned, linked into a graph. Captured via the /think skill. Click a node to read it.</div>
+      <div class="sub">Named thoughts, what was learned, linked into a graph. Tap a node to read it.</div>
     </div>
     <div class="search">
-      <span style="color:var(--muted);font-size:0.7rem">&#128269;</span>
-      <input id="q" type="search" placeholder="Search thoughts, tags, text" autocomplete="off">
+      <span style="color:var(--muted);font-size:0.72rem">&#128269;</span>
+      <input id="q" type="search" placeholder="Search thoughts and tags" autocomplete="off">
     </div>
+  </div>
+
+  <div class="tools">
+    <button class="tbtn" id="fit" title="Fit all">&#9783;</button>
   </div>
 
   <div class="legend" id="legend"></div>
@@ -86,218 +95,206 @@
     <div class="field"><div class="val muted" id="p-meta"></div></div>
   </aside>
 
-  <div class="hint">Drag nodes · scroll to zoom · drag background to pan</div>
+  <div class="hint">drag a node · drag background to pan · pinch or scroll to zoom</div>
 
   <script src="think-bank.data.js"></script>
   <script>
   (function(){
     const data = window.THINK_BANK;
     if(!data || !data.nodes || !data.nodes.length){
-      document.body.insertAdjacentHTML('beforeend','<div class="empty">No thoughts yet. Use the /think skill to bank one, then run<br>.claude/hooks/think-bank.sh build</div>');
+      document.body.insertAdjacentHTML('beforeend','<div class="empty">No thoughts yet.<br>Use the /think skill to bank one, then run<br>.claude/hooks/think-bank.sh build</div>');
       return;
     }
-    const catColor = {}, catName = {};
+    const catColor={}, catName={};
     (data.categories||[]).forEach(c=>{catColor[c.id]=c.color;catName[c.id]=c.name;});
     const colorOf = n => catColor[n.category] || '#b3a17d';
+    const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 
-    const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+    const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
     let W,H,DPR;
     function resize(){
-      DPR = window.devicePixelRatio||1;
-      W = canvas.clientWidth; H = canvas.clientHeight;
-      canvas.width = W*DPR; canvas.height = H*DPR;
+      DPR=window.devicePixelRatio||1;
+      W=canvas.clientWidth; H=canvas.clientHeight;
+      canvas.width=W*DPR; canvas.height=H*DPR;
       ctx.setTransform(DPR,0,0,DPR,0,0);
+      if(autoFit) fitView();
     }
-    window.addEventListener('resize',resize); resize();
 
     // Graph model
-    const idx = {};
-    const nodes = data.nodes.map((n,i)=>{
-      const o = Object.assign({}, n);
-      o.x = W/2 + Math.cos(i)*120 + (Math.random()-0.5)*60;
-      o.y = H/2 + Math.sin(i)*120 + (Math.random()-0.5)*60;
-      o.vx = 0; o.vy = 0; o.deg = 0;
-      idx[o.id] = o; return o;
+    const idx={};
+    const nodes=data.nodes.map((n,i)=>{
+      const o=Object.assign({},n);
+      const a=i/data.nodes.length*Math.PI*2;
+      o.x=Math.cos(a)*70+(Math.random()-0.5)*30;
+      o.y=Math.sin(a)*70+(Math.random()-0.5)*30;
+      o.vx=0; o.vy=0; o.deg=0; idx[o.id]=o; return o;
     });
-    const edges = (data.edges||[]).filter(e=>idx[e.from]&&idx[e.to]);
+    const edges=(data.edges||[]).filter(e=>idx[e.from]&&idx[e.to]);
     edges.forEach(e=>{idx[e.from].deg++; idx[e.to].deg++;});
-    const radius = n => 9 + Math.min(n.deg,6)*2.2;
+    const radius = n => 10 + Math.min(n.deg,6)*2.4;
 
-    // View transform (pan/zoom)
-    let scale = 1, ox = 0, oy = 0;
-    const toScreen = p => ({x: p.x*scale+ox, y: p.y*scale+oy});
-    const toWorld  = (sx,sy) => ({x:(sx-ox)/scale, y:(sy-oy)/scale});
+    // View transform + auto-fit
+    let scale=1, ox=0, oy=0, autoFit=true;
+    const toScreen = p => ({x:p.x*scale+ox, y:p.y*scale+oy});
+    const toWorld = (sx,sy) => ({x:(sx-ox)/scale, y:(sy-oy)/scale});
 
-    // Force simulation
-    let alpha = 1;
+    function fitView(){
+      let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity,any=false;
+      nodes.forEach(n=>{ if(!visible(n))return; any=true;
+        minx=Math.min(minx,n.x); miny=Math.min(miny,n.y);
+        maxx=Math.max(maxx,n.x); maxy=Math.max(maxy,n.y); });
+      if(!any){ scale=1; ox=W/2; oy=H/2; return; }
+      const pad=Math.min(W,H)*0.16+40;
+      const bw=Math.max(maxx-minx,1), bh=Math.max(maxy-miny,1);
+      scale=clamp(Math.min((W-pad*2)/bw,(H-pad*2)/bh),0.35,1.5);
+      ox=W/2-((minx+maxx)/2)*scale;
+      oy=H/2-((miny+maxy)/2)*scale;
+    }
+    function stopAutoFit(){ autoFit=false; }
+
+    // Force simulation (origin-centered; the view transform frames it)
+    let alpha=1;
     function tick(){
-      const k = alpha;
-      // repulsion
-      for(let i=0;i<nodes.length;i++){
-        const a=nodes[i];
-        for(let j=i+1;j<nodes.length;j++){
-          const b=nodes[j];
+      const k=alpha;
+      for(let i=0;i<nodes.length;i++){ const a=nodes[i];
+        for(let j=i+1;j<nodes.length;j++){ const b=nodes[j];
           let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy||0.01, d=Math.sqrt(d2);
-          const rep = 5200/d2;
-          const fx=dx/d*rep, fy=dy/d*rep;
-          a.vx+=fx*k; a.vy+=fy*k; b.vx-=fx*k; b.vy-=fy*k;
-        }
-      }
-      // springs
-      edges.forEach(e=>{
-        const a=idx[e.from], b=idx[e.to];
+          const rep=3000/d2, fx=dx/d*rep, fy=dy/d*rep;
+          a.vx+=fx*k; a.vy+=fy*k; b.vx-=fx*k; b.vy-=fy*k; } }
+      edges.forEach(e=>{ const a=idx[e.from], b=idx[e.to];
         let dx=b.x-a.x, dy=b.y-a.y, d=Math.sqrt(dx*dx+dy*dy)||0.01;
-        const target=130, f=(d-target)*0.012*k;
-        const fx=dx/d*f, fy=dy/d*f;
-        a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy;
-      });
-      // centering + integrate
-      const cx=W/2, cy=H/2;
-      nodes.forEach(n=>{
-        if(n===dragNode) return;
-        n.vx += (cx-n.x)*0.0016*k;
-        n.vy += (cy-n.y)*0.0016*k;
-        n.vx*=0.86; n.vy*=0.86;
-        n.x+=n.vx; n.y+=n.vy;
-      });
-      alpha = Math.max(alpha*0.992, 0.02);
+        const f=(d-115)*0.02*k, fx=dx/d*f, fy=dy/d*f;
+        a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy; });
+      nodes.forEach(n=>{ if(n===dragNode) return;
+        n.vx+=(-n.x)*0.006*k; n.vy+=(-n.y)*0.006*k;
+        n.vx*=0.85; n.vy*=0.85; n.x+=n.vx; n.y+=n.vy; });
+      alpha=Math.max(alpha*0.99,0.02);
     }
 
     // Interaction state
-    let hover=null, selected=null, dragNode=null, panning=false, last=null;
-    const q = document.getElementById('q');
-    let query = '';
-    const offCats = new Set();
+    let hover=null, selected=null, dragNode=null, panning=false, last=null, pinch=0;
+    const offCats=new Set();
+    let query='';
 
     function matches(n){
       if(!query) return true;
-      const hay = (n.name+' '+(n.learned||'')+' '+(n.context||'')+' '+(n.tags||[]).join(' ')+' '+(catName[n.category]||'')).toLowerCase();
+      const hay=(n.name+' '+(n.learned||'')+' '+(n.context||'')+' '+(n.tags||[]).join(' ')+' '+(catName[n.category]||'')).toLowerCase();
       return hay.includes(query);
     }
     const visible = n => !offCats.has(n.category) && matches(n);
 
     function draw(){
       ctx.clearRect(0,0,W,H);
-      // edges
-      edges.forEach(e=>{
-        const a=idx[e.from], b=idx[e.to];
+      edges.forEach(e=>{ const a=idx[e.from], b=idx[e.to];
         if(!visible(a)||!visible(b)) return;
         const pa=toScreen(a), pb=toScreen(b);
-        const active = selected && (e.from===selected.id||e.to===selected.id);
-        ctx.strokeStyle = active ? 'rgba(201,176,55,0.55)' : 'rgba(201,176,55,0.16)';
-        ctx.lineWidth = active ? 1.6 : 1;
+        const active=selected&&(e.from===selected.id||e.to===selected.id);
+        ctx.strokeStyle=active?'rgba(201,176,55,0.6)':'rgba(201,176,55,0.16)';
+        ctx.lineWidth=active?1.8:1;
         ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
-        if(active){
-          const mx=(pa.x+pb.x)/2, my=(pa.y+pb.y)/2;
-          ctx.fillStyle='rgba(255,255,255,0.5)';
-          ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='center';
-          ctx.fillText(e.rel||'', mx, my-4);
-        }
-      });
-      // nodes
-      nodes.forEach(n=>{
-        if(!visible(n)) return;
+        if(active){ const mx=(pa.x+pb.x)/2, my=(pa.y+pb.y)/2;
+          ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='center';
+          ctx.fillText(e.rel||'', mx, my-4); } });
+      nodes.forEach(n=>{ if(!visible(n)) return;
         const p=toScreen(n), r=radius(n)*scale;
-        const isSel = selected===n, isHov = hover===n;
-        const linked = selected && edges.some(e=>(e.from===selected.id&&e.to===n.id)||(e.to===selected.id&&e.from===n.id));
-        const dim = (selected && !isSel && !linked) ? 0.32 : 1;
-        ctx.globalAlpha = dim;
-        ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2);
-        ctx.fillStyle = colorOf(n); ctx.fill();
-        if(isSel||isHov){ ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.stroke(); }
-        // label
-        ctx.globalAlpha = dim;
-        ctx.fillStyle = 'rgba(255,255,255,'+(isSel||isHov?0.95:0.66)+')';
-        ctx.font = (isSel?'700 ':'')+ (11) +'px -apple-system,sans-serif';
-        ctx.textAlign='center';
-        ctx.fillText(n.name, p.x, p.y + r + 13);
-        ctx.globalAlpha = 1;
-      });
+        const isSel=selected===n, isHov=hover===n;
+        const linked=selected&&edges.some(e=>(e.from===selected.id&&e.to===n.id)||(e.to===selected.id&&e.from===n.id));
+        const dim=(selected&&!isSel&&!linked)?0.3:1;
+        ctx.globalAlpha=dim;
+        ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fillStyle=colorOf(n); ctx.fill();
+        if(isSel||isHov){ ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.stroke(); }
+        ctx.fillStyle='rgba(255,255,255,'+((isSel||isHov)?0.96:0.7)+')';
+        ctx.font=(isSel?'700 ':'')+'11px -apple-system,sans-serif'; ctx.textAlign='center';
+        ctx.fillText(n.name, p.x, p.y+r+13);
+        ctx.globalAlpha=1; });
     }
 
-    function loop(){ tick(); draw(); requestAnimationFrame(loop); }
-    loop();
+    function loop(){ tick(); if(autoFit) fitView(); draw(); requestAnimationFrame(loop); }
 
     // Hit testing
     function nodeAt(sx,sy){
-      for(let i=nodes.length-1;i>=0;i--){
-        const n=nodes[i]; if(!visible(n)) continue;
-        const p=toScreen(n), r=radius(n)*scale+4;
-        if((sx-p.x)**2+(sy-p.y)**2 <= r*r) return n;
-      }
+      for(let i=nodes.length-1;i>=0;i--){ const n=nodes[i]; if(!visible(n)) continue;
+        const p=toScreen(n), r=radius(n)*scale+6;
+        if((sx-p.x)**2+(sy-p.y)**2<=r*r) return n; }
       return null;
     }
-    function evtPos(e){ const r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+    const rectPos=(cx,cy)=>{ const r=canvas.getBoundingClientRect(); return {x:cx-r.left, y:cy-r.top}; };
+    const zoomAt=(mx,my,f)=>{ const w=toWorld(mx,my); scale=clamp(scale*f,0.3,3); ox=mx-w.x*scale; oy=my-w.y*scale; };
+    const touchDist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+    const touchMid=t=>rectPos((t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);
 
-    canvas.addEventListener('mousemove',e=>{
-      const m=evtPos(e);
-      if(dragNode){ const w=toWorld(m.x,m.y); dragNode.x=w.x; dragNode.y=w.y; dragNode.vx=0; dragNode.vy=0; alpha=Math.max(alpha,0.3); return; }
-      if(panning && last){ ox+=m.x-last.x; oy+=m.y-last.y; last=m; return; }
-      hover = nodeAt(m.x,m.y);
-      canvas.style.cursor = hover ? 'pointer' : 'grab';
-    });
-    canvas.addEventListener('mousedown',e=>{
-      const m=evtPos(e); const n=nodeAt(m.x,m.y);
-      if(n){ dragNode=n; select(n); }
+    function pointerDown(m){
+      const n=nodeAt(m.x,m.y);
+      if(n){ dragNode=n; stopAutoFit(); select(n); }
       else { panning=true; last=m; canvas.classList.add('grabbing'); }
-    });
-    window.addEventListener('mouseup',()=>{ dragNode=null; panning=false; canvas.classList.remove('grabbing'); });
-    canvas.addEventListener('wheel',e=>{
-      e.preventDefault();
-      const m=evtPos(e), w=toWorld(m.x,m.y);
-      const f = e.deltaY<0 ? 1.1 : 0.9;
-      scale = Math.min(2.6, Math.max(0.4, scale*f));
-      ox = m.x - w.x*scale; oy = m.y - w.y*scale;
+    }
+    function pointerMove(m){
+      if(dragNode){ const w=toWorld(m.x,m.y); dragNode.x=w.x; dragNode.y=w.y; dragNode.vx=0; dragNode.vy=0; alpha=Math.max(alpha,0.25); return; }
+      if(panning&&last){ stopAutoFit(); ox+=m.x-last.x; oy+=m.y-last.y; last=m; return; }
+      hover=nodeAt(m.x,m.y); canvas.style.cursor=hover?'pointer':'grab';
+    }
+    function pointerUp(){ dragNode=null; panning=false; canvas.classList.remove('grabbing'); }
+
+    // Mouse
+    canvas.addEventListener('mousedown',e=>pointerDown(rectPos(e.clientX,e.clientY)));
+    window.addEventListener('mousemove',e=>{ if(panning||dragNode||document.activeElement!==canvas){} pointerMove(rectPos(e.clientX,e.clientY)); });
+    window.addEventListener('mouseup',pointerUp);
+    canvas.addEventListener('click',e=>{ const m=rectPos(e.clientX,e.clientY); if(!nodeAt(m.x,m.y)) deselect(); });
+    canvas.addEventListener('wheel',e=>{ e.preventDefault(); stopAutoFit(); const m=rectPos(e.clientX,e.clientY); zoomAt(m.x,m.y, e.deltaY<0?1.1:0.9); },{passive:false});
+
+    // Touch
+    canvas.addEventListener('touchstart',e=>{ e.preventDefault();
+      if(e.touches.length===2){ stopAutoFit(); pinch=touchDist(e.touches); panning=false; dragNode=null; }
+      else if(e.touches.length===1){ pointerDown(rectPos(e.touches[0].clientX,e.touches[0].clientY)); }
     },{passive:false});
-    canvas.addEventListener('click',e=>{
-      const m=evtPos(e); const n=nodeAt(m.x,m.y);
-      if(!n) deselect();
-    });
+    canvas.addEventListener('touchmove',e=>{ e.preventDefault();
+      if(e.touches.length===2&&pinch){ const d=touchDist(e.touches), mid=touchMid(e.touches); zoomAt(mid.x,mid.y,d/pinch); pinch=d; }
+      else if(e.touches.length===1){ pointerMove(rectPos(e.touches[0].clientX,e.touches[0].clientY)); }
+    },{passive:false});
+    canvas.addEventListener('touchend',e=>{ if(e.touches.length===0){ pointerUp(); pinch=0; } });
 
     // Panel
     const panel=document.getElementById('panel');
     function select(n){
-      selected=n; alpha=Math.max(alpha,0.12);
-      document.getElementById('p-cat').textContent = catName[n.category]||n.category;
-      document.getElementById('p-cat').style.background = (colorOf(n))+'22';
-      document.getElementById('p-cat').style.color = colorOf(n);
-      document.getElementById('p-name').textContent = n.name;
-      document.getElementById('p-learned').textContent = n.learned||'';
-      document.getElementById('p-context').textContent = n.context||'No source recorded.';
+      selected=n; alpha=Math.max(alpha,0.1);
+      const catEl=document.getElementById('p-cat');
+      catEl.textContent=catName[n.category]||n.category;
+      catEl.style.background=colorOf(n)+'22'; catEl.style.color=colorOf(n);
+      document.getElementById('p-name').textContent=n.name;
+      document.getElementById('p-learned').textContent=n.learned||'';
+      document.getElementById('p-context').textContent=n.context||'No source recorded.';
       const tw=document.getElementById('p-tags'); tw.innerHTML='';
-      (n.tags||[]).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;tw.appendChild(s);});
+      (n.tags||[]).forEach(t=>{ const s=document.createElement('span'); s.className='tag'; s.textContent=t; tw.appendChild(s); });
       const lw=document.getElementById('p-links'); lw.innerHTML='';
-      const rel = edges.filter(e=>e.from===n.id||e.to===n.id);
+      const rel=edges.filter(e=>e.from===n.id||e.to===n.id);
       if(!rel.length) lw.innerHTML='<span class="val muted">No links yet.</span>';
-      rel.forEach(e=>{
-        const otherId = e.from===n.id?e.to:e.from;
-        const other = idx[otherId]; if(!other) return;
-        const dir = e.from===n.id ? e.rel : ('&larr; '+e.rel);
-        const a=document.createElement('a');
-        a.innerHTML = other.name+' <span class="rel">('+dir+')</span>';
-        a.onclick=()=>select(other);
-        lw.appendChild(a);
-      });
-      document.getElementById('p-meta').textContent =
-        'Confidence: '+(n.confidence||'n/a')+'  ·  Updated '+(n.updated||n.created||'');
+      rel.forEach(e=>{ const other=idx[e.from===n.id?e.to:e.from]; if(!other) return;
+        const dir=e.from===n.id?e.rel:('&larr; '+e.rel);
+        const a=document.createElement('a'); a.innerHTML=other.name+' <span class="rel">('+dir+')</span>';
+        a.onclick=()=>select(other); lw.appendChild(a); });
+      document.getElementById('p-meta').textContent='Source: '+(n.source||'n/a')+'  ·  Confidence: '+(n.confidence||'n/a')+'  ·  Updated '+(n.updated||n.created||'');
       panel.classList.add('open');
     }
     function deselect(){ selected=null; panel.classList.remove('open'); }
     document.getElementById('close').onclick=deselect;
+    document.getElementById('fit').onclick=()=>{ autoFit=true; fitView(); };
 
-    // Search
-    q.addEventListener('input',()=>{ query=q.value.trim().toLowerCase(); });
-
-    // Legend
+    // Search + legend
+    document.getElementById('q').addEventListener('input',e=>{ query=e.target.value.trim().toLowerCase(); if(autoFit) fitView(); });
     const legend=document.getElementById('legend');
     (data.categories||[]).forEach(c=>{
-      const count = nodes.filter(n=>n.category===c.id).length;
-      if(!count) return;
+      const count=nodes.filter(n=>n.category===c.id).length; if(!count) return;
       const chip=document.createElement('span'); chip.className='chip';
       chip.innerHTML='<span class="dot" style="background:'+c.color+'"></span>'+c.name+' ('+count+')';
-      chip.onclick=()=>{ if(offCats.has(c.id)){offCats.delete(c.id);chip.classList.remove('off');} else {offCats.add(c.id);chip.classList.add('off');} };
+      chip.onclick=()=>{ if(offCats.has(c.id)){offCats.delete(c.id);chip.classList.remove('off');} else {offCats.add(c.id);chip.classList.add('off');} if(autoFit) fitView(); };
       legend.appendChild(chip);
     });
+
+    window.addEventListener('resize',resize);
+    resize();
+    for(let i=0;i<240;i++) tick();   // warm up so the first painted frame is already settled
+    fitView();
+    loop();
   })();
   </script>
 </body>

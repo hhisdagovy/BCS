@@ -55,8 +55,8 @@ window.THINK_BANK = {
       "name": "Verify it renders, do not assume",
       "category": "process",
       "source": "self-grade",
-      "learned": "The recurring point-loss is calling work done without seeing it render on a real device or a headless browser. Sound by construction is not the same as confirmed. Verify the rendered output, or ask the user to confirm, before declaring done.",
-      "context": "The single missing point across three Risk Simulator self-grades (each 9/10) and the dashboard layout fix.",
+      "learned": "The recurring point-loss is calling work done without seeing it render. Sound by construction is not the same as confirmed. Open it in a browser, or when none is available simulate or sanity-check the output numerically, before declaring done.",
+      "context": "The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check.",
       "tags": ["verification", "qa", "definition-of-done"],
       "confidence": "high",
       "created": "2026-06-16",
@@ -171,6 +171,18 @@ window.THINK_BANK = {
       "updated": "2026-06-20"
     },
     {
+      "id": "persist-self-grades",
+      "name": "A self-grade must be saved, not spoken",
+      "category": "meta",
+      "source": "self-grade",
+      "learned": "A self-grade only counts when written to its store in the same turn it is given: .claude/self-grades.md plus a think-bank node. Saying it in chat and not persisting it defeats the protocol and the user has to catch it.",
+      "context": "Gave an 8/10 in chat for the think-bank graph work but saved nothing; the user asked whether I had saved it. Revised to 6/10 on reflection.",
+      "tags": ["self-grade", "memory", "discipline"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "web-shaped-memory",
       "name": "Memory should be a linked web",
       "category": "meta",
@@ -194,6 +206,8 @@ window.THINK_BANK = {
     { "from": "guide-pages-auth-loads-late", "to": "backend-secrets-fail-open", "rel": "sibling" },
     { "from": "dont-hardcode-derived-data", "to": "document-facts-that-must-survive", "rel": "example-of" },
     { "from": "web-shaped-memory", "to": "document-facts-that-must-survive", "rel": "organizes" },
-    { "from": "web-shaped-memory", "to": "density-is-a-feature", "rel": "organizes" }
+    { "from": "web-shaped-memory", "to": "density-is-a-feature", "rel": "organizes" },
+    { "from": "persist-self-grades", "to": "document-facts-that-must-survive", "rel": "sibling" },
+    { "from": "persist-self-grades", "to": "verify-in-a-real-browser", "rel": "complements" }
   ]
 };
