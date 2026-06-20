@@ -68,7 +68,7 @@
       "category": "process",
       "source": "self-grade",
       "learned": "The recurring point-loss is calling work done without seeing it render. Sound by construction is not the same as confirmed. Open it in a browser, or when none is available simulate or sanity-check the output numerically, before declaring done.",
-      "context": "The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check.",
+      "context": "The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check. The DOM-stub smoke test later caught a temporal-dead-zone bug (the render loop read a let-variable declared below it) before it shipped a blank 3D view, so a stub that actually runs init is worth keeping in the build step.",
       "tags": ["verification", "qa", "definition-of-done"],
       "confidence": "high",
       "created": "2026-06-16",

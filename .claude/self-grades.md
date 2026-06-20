@@ -47,3 +47,9 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied from bank: progressive-enhancement-static-first (shipped a no-JS static SVG that renders in the iOS preview, with the 3D reserved for a real browser), verify-in-a-real-browser (smoke-tested the 3D app against a DOM stub: 18 nodes / 17 edges draw with no init throw), always-bank-every-self-grade (this entry + node, no prompt).
 - What I did: made self-grade banking mandatory in CLAUDE.md and banked it; replaced the canvas viewer with a static SVG generator; built a vanilla 3D canvas engine (orbit, perspective depth-sort, zoom, touch, category isolation) as a self-contained file with baked positions, no libraries; banked vanilla-3d-no-libraries.
 - What cost the points: still no real-browser confirmation of the 3D feel (orbit damping, label clutter at depth, pinch); sound by construction and stub-tested only. Fix that earns 10: open think-bank-3d.html in Safari and tune from what it actually looks like, which is what the loop is for.
+
+### 2026-06-20 · Loop iteration 1 — 3D orbit inertia + animated focus
+- Task: first refinement pass on the 3D viewer (momentum orbit, eased camera focus on select).
+- Self-grade: **8/10**
+- What I did: added orbit momentum (velocity carries after release, decays), eased camera focus that rotates a tapped node to the front and zooms in, and cancellation of momentum/focus on new drag. Noted the env has no cron/ScheduleWakeup, so the loop cannot self-fire here; iterations continue on each reply.
+- What cost the points: I introduced a temporal-dead-zone bug (the render loop referenced `dragging` declared below it), which would have shipped a blank 3D view. The DOM-stub smoke test caught it before commit, so it never shipped, but I should have placed the hoist right when I added the reference. Sharpened verify-in-a-real-browser with the lesson: keep a stub that actually runs init in the build step, and declare all state a render loop reads above the loop.

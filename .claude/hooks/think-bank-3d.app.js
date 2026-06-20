@@ -41,9 +41,12 @@
 
     // Camera
     let rotX = 0.45, rotY = 0.5, zoom = 1, autoSpin = true;
+    let velX = 0, velY = 0, target = null; // velX/velY = orbit momentum; target = eased focus
     const FOV = 1500;
     let selected = null, hover = null, focusCat = null;
     let P = {};
+    let dragging = false, last = null, moved = 0, pinch = 0; // declared before loop() reads them
+    const clampX = v => Math.max(-1.45, Math.min(1.45, v));
 
     function project(n) {
       const cy = Math.cos(rotY), sy = Math.sin(rotY);
@@ -100,17 +103,31 @@
       });
     }
 
-    function loop() { if (autoSpin) rotY += 0.0024; draw(); requestAnimationFrame(loop); }
+    function loop() {
+      if (target) {
+        // Eased camera focus toward a selected node, then release.
+        rotX += (target.rx - rotX) * 0.1;
+        rotY += (target.ry - rotY) * 0.1;
+        zoom += (target.zoom - zoom) * 0.1;
+        if (Math.abs(target.rx - rotX) < 0.002 && Math.abs(target.ry - rotY) < 0.002 && Math.abs(target.zoom - zoom) < 0.01) target = null;
+      } else if (dragging) {
+        // live rotation handled in move()
+      } else if (Math.abs(velX) > 0.0002 || Math.abs(velY) > 0.0002) {
+        rotY += velY; rotX = clampX(rotX + velX); velX *= 0.93; velY *= 0.93; // momentum
+      } else if (autoSpin) {
+        rotY += 0.0024;
+      }
+      draw(); requestAnimationFrame(loop);
+    }
     loop();
 
     // Interaction
-    let dragging = false, last = null, moved = 0, pinch = 0;
-    function down(x, y) { dragging = true; last = { x, y }; moved = 0; autoSpin = false; }
+    function down(x, y) { dragging = true; last = { x, y }; moved = 0; autoSpin = false; target = null; velX = velY = 0; }
     function move(x, y) {
       if (!dragging) { hover = pick(x, y); canvas.style.cursor = hover ? 'pointer' : 'grab'; return; }
       const dx = x - last.x, dy = y - last.y; moved += Math.abs(dx) + Math.abs(dy);
-      rotY += dx * 0.006; rotX += dy * 0.006;
-      rotX = Math.max(-1.45, Math.min(1.45, rotX)); last = { x, y };
+      velY = dx * 0.006; velX = dy * 0.006;           // feed momentum
+      rotY += velY; rotX = clampX(rotX + velX); last = { x, y };
     }
     function up(x, y) { if (dragging && moved < 6) { const n = pick(x, y); n ? select(n) : deselect(); } dragging = false; }
     function pick(x, y) {
@@ -152,7 +169,13 @@
     const panel = document.getElementById('panel');
     const $ = id => document.getElementById(id);
     function select(n) {
-      selected = n; autoSpin = false;
+      selected = n; autoSpin = false; velX = velY = 0;
+      // Ease the camera so the tapped node rotates to the front and zooms in a touch.
+      target = {
+        rx: clampX(Math.atan2(n.y, Math.hypot(n.x, n.z))),
+        ry: -Math.atan2(n.x, n.z),
+        zoom: Math.max(zoom, 1.5)
+      };
       $('p-cat').textContent = (cat[n.category] || {}).name || n.category;
       $('p-cat').style.background = colorOf(n) + '22'; $('p-cat').style.color = colorOf(n);
       $('p-name').textContent = n.name;
