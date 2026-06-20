@@ -1,15 +1,20 @@
 (function () {
+    // DNS-prefetch external API hosts to cut first-request latency.
+    var _prefetchHosts = ['https://api.polygon.io','https://finnhub.io','https://api.twelvedata.com','https://www.alphavantage.co','https://esm.sh'];
+    _prefetchHosts.forEach(function(h) {
+        if (!document.querySelector('link[href="'+h+'"]')) {
+            var l = document.createElement('link'); l.rel = 'dns-prefetch'; l.href = h;
+            document.head.appendChild(l);
+        }
+    });
+
     var placeholder = document.getElementById('nav-placeholder');
     if (!placeholder) return;
 
     var type = placeholder.getAttribute('data-nav-type') || 'public';
     var base = placeholder.getAttribute('data-base') || '';
 
-    /* ── Page transition iris ────────────────────────────────────────
-       A small div that scales up (exit) or down (enter) like a camera
-       shutter. Transform-based: GPU-composited, zero paint cost.
-       Starts full-scale so it covers the page during HTML parse;
-       page-transitions.js scales it to 0 on DOMContentLoaded.        */
+    
     if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');
         _ptDiv.id = 'bcs-pt-iris';
@@ -18,18 +23,18 @@
         var _ptScript = document.createElement('script');
         _ptScript.src = base + 'assets/js/page-transitions.js';
         document.head.appendChild(_ptScript);
-        /* Micro-animation utility (stagger, slideIn, countUp + data-bcs-animate auto-init) */
+        
         var _animScript = document.createElement('script');
         _animScript.src = base + 'assets/js/bcs-animations.js';
         document.head.appendChild(_animScript);
     }
-    /* ── End page transition iris ────────────────────────────────────── */
+    
 
     var nav = document.createElement('nav');
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);
 
-    /* ---------- Body scroll lock helpers (iOS fix) ---------- */
+    
     function lockBodyScroll() {
         var scrollY = window.scrollY;
         document.body.style.position = 'fixed';
@@ -47,7 +52,7 @@
         window.scrollTo(0, savedY);
     }
 
-    /* ---------- Hamburger toggle ---------- */
+    
     var hamburger   = nav.querySelector('.hamburger-menu');
     var navLinks    = nav.querySelector('.nav-links');
     var subPanelEl      = nav.querySelector('.nav-sub-panel');
@@ -82,7 +87,7 @@
             }
         });
 
-        /* Close mobile menu when a nav link is clicked */
+        
         navLinks.addEventListener('click', function (e) {
             if (e.target.tagName === 'A' && window.innerWidth <= 768) {
                 closeMenu();
@@ -90,7 +95,7 @@
         });
     }
 
-    /* ---------- Mobile stocks sub-panel ---------- */
+    
     var mobileStocksBtn = nav.querySelector('.nav-stocks-mobile-btn');
     var subPanelBack    = nav.querySelector('.sub-panel-back');
 
@@ -108,7 +113,7 @@
         });
     }
 
-    /* ---------- Mobile About sub-panel ---------- */
+    
     var mobileAboutBtn   = nav.querySelector('.nav-about-mobile-btn');
     var subPanelAboutBack = nav.querySelector('.sub-panel-about-back');
 
@@ -126,11 +131,9 @@
         });
     }
 
-    /* ============================================================
-       Nav HTML templates
-       ============================================================ */
+    
 
-    /* Check the lightweight auth flag set by login.html / cleared on logout. */
+    
     function isUserLoggedIn() {
         try {
             return !!(localStorage.getItem('bluechip_logged_in') ||
@@ -142,20 +145,15 @@
         switch (navType) {
             case 'internal':  return internalNav();
             case 'minimal':   return minimalNav();
-            /* 'loggedin' is a legacy alias -  falls through to the same logic */
+            
             case 'loggedin':
             default:
-                /* Public pages: show internal nav to authenticated users */
+                
                 return (isUserLoggedIn() ? internalNav() : publicNav());
         }
     }
 
-    /* Define a fallback logout for public pages (contact, faq, roadmap, etc.)
-       that don't import Supabase directly.  Protected pages override this with
-       their own window.logout that calls supabase.auth.signOut() before clearing.
-       On protected pages this fallback can briefly win the race before the page's
-       module script overrides it; if so we still need to drop the Supabase auth
-       token so /index.html's redirectIfLoggedIn doesn't bounce the user back. */
+    
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
@@ -177,8 +175,7 @@
         };
     }
 
-    /* Standard public nav -  logo click redirects logged-in users to dashboard
-       via redirectIfLoggedIn() on each page. */
+    
     function publicNav() {
         var stocks = [
             { sym: 'SPY',  name: 'S&amp;P 500 ETF',   path: 'pages/signals/spy-signal'  },
@@ -249,22 +246,19 @@
         '</div>';
     }
 
-    /* Alias -  forwards to internalNav() so any page still using data-nav-type="loggedin"
-       receives the same consistent logged-in nav. */
+    
     function loggedinNav() {
         return internalNav();
     }
 
-    /* Internal nav -  used by account.html, trading-journal.html, trade-planner.html.
-       Logged-in users: core app links only (no public marketing: Contact, FAQ, About).
-       Admin link shown only when bluechip_is_admin flag is set in localStorage. */
+    
     function internalNav() {
         var isAdmin = false;
         try { isAdmin = localStorage.getItem('bluechip_is_admin') === '1'; } catch (e) {}
 
         var navPlan = '';
         try { navPlan = String(sessionStorage.getItem('bcs_nav_plan') || '').toLowerCase(); } catch (e) {}
-        /* Full bundle (and staff) get History; single-channel plans use dashboard live feed only */
+        
         var historyLi = navPlan === 'single'
             ? ''
             : '<li><a href="' + base + 'signal-history">HISTORY</a></li>';
@@ -274,7 +268,7 @@
               'ADMIN</a></li>'
             : '';
 
-        /* Agents command center -  admin/staff only, same gate as ADMIN. */
+        
         var agentsLink = isAdmin
             ? '<li><a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">' +
               'AGENTS</a></li>'
@@ -305,7 +299,7 @@
         '</div>';
     }
 
-    /* Minimal nav -  just the logo bar, no links (e.g. welcome-setup.html). */
+    
     function minimalNav() {
         return '<div class="nav-container" style="justify-content:center;">' +
             '<div class="logo">' +
@@ -314,11 +308,7 @@
         '</div>';
     }
 
-    /* ── Admin / Agents link injection ─────────────────────────────────────
-       Fired by dashboard.html (and staff-nav-bootstrap.mjs) after the staff
-       check confirms admin role. Injects the AGENTS + ADMIN links into the
-       live nav without requiring a refresh. Each link is guarded separately
-       so it's safe to fire multiple times. */
+    
     window.addEventListener('adminConfirmed', function () {
         var navLinks = nav.querySelector('.nav-links');
         if (!navLinks) return;
@@ -344,7 +334,7 @@
         }
     });
 
-    /* Supabase staff check → ADMIN link on every internal (and logged-in public) page */
+    
     if (type === 'internal' || (type === 'public' && isUserLoggedIn())) {
         setTimeout(function () {
             try {
