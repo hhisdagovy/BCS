@@ -28,6 +28,42 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What I did: ran the /refine teardown, surfaced the real defect (the "slider" was 5 discrete stops, not continuous), asked the two genuine forks (scale mapping; custom behavior) before building. Implemented continuous linear mapping over 1000 handle positions with magnitude-aware snapping so readouts stay clean, a bloom-in "Custom?" chip → inline input → result pill state machine (no browser prompt()), drag feedback (easing dropped + grip grows while dragging), extreme-edge label nudging to prevent clip, -moz-range-thumb hardening, and prefers-reduced-motion fallbacks. Removed the discrete array with no stray refs.
 - What cost the point: no live-browser confirmation in this environment — logic is sound by construction and the engine test is green, but I could not eyeball the chip bloom / drag feel on a real device. Fix that earns 10: headless-browser render or user confirmation.
 
+### 2026-06-20 · Connections Stage 1 repository inspection
+- Task: inspect BCS before building the Daily Thought Web, identify integration points, and establish safe branch isolation.
+- Self-grade: **10/10**
+- Applied prior lessons: plan for browser verification from the start, preserve existing design/auth/data primitives, and isolate edits from unrelated dirty work.
+- What I did: read the objective, visual reference, project source of truth, memory, deployment workflow, Agents shell, Supabase clients, and migration conventions. Confirmed the production frontend is static HTML with no build step, mapped a thin Vite host strategy for `/agents/thought-web/`, and created clean branch `codex/connections` from current `origin/main` in a separate worktree without carrying over the dirty `codex/connectors` changes.
+
+### 2026-06-20 · Connections Stage 2 Supabase schema
+- Task: add the Daily Thought Web persistence schema without applying it to the linked project.
+- Self-grade: **10/10**
+- Applied prior lessons: preserve the existing dual-path staff gate, keep live database changes manual, and verify artifacts directly instead of trusting a plausible migration.
+- What I did: generated the migration with the Supabase CLI, checked the current Supabase changelog and RLS/Data API documentation, added all six requested tables and indexes, enforced canonical merge keys and value bounds, enabled staff-only RLS with explicit authenticated/service-role grants, and added merge timestamp triggers. Verified all 60 SQL statements with the real PostgreSQL parser and audited all 59 requested fields. The migration was not applied to local or remote Supabase.
+
+### 2026-06-20 · Connections Stage 3 graph types and normalization
+- Task: define the Daily Thought Web TypeScript contracts and canonical normalization boundary.
+- Self-grade: **10/10**
+- Applied prior lessons: keep shared logic pure and independently verifiable, align runtime output with database constraints, and inspect semantics instead of stopping at a green compiler.
+- What I did: added all eight required graph/extraction/snapshot interfaces plus reusable graph unions, evidence types, and canonical value lists. Added pure normalization for canonical keys, topics, node types, relationships, sentiment, and time horizon, with bounded direction/importance/strength/confidence helpers for later stages. Removed inverse relationship aliases that would silently change edge meaning. Strict TypeScript compilation, the stage acceptance inventory, and 37 runtime assertions pass.
+
+### 2026-06-20 · Connections Stage 4 mock extraction
+- Task: create realistic mock graph extraction from pasted daily briefing text.
+- Self-grade: **10/10**
+- Applied prior lessons: make demo data exercise the real contract, verify multiple behavioral states, and keep inferred relationships semantically complete rather than returning disconnected fixture fragments.
+- What I did: added a deterministic rule-based extractor with 19 market, AI, Bitcoin, geopolitical, startup, sports, macro, and BCS strategy definitions plus 19 relationship rules. Direct text matches and relationship inference produce normalized nodes, endpoint-complete edges, evidence snippets, top themes, bounded scores, and a useful sparse-input fallback. The required 13 sample nodes and six sample edges are present. Strict TypeScript compilation and the full/sparse/alternate invariant suite pass; output is stable across repeated calls and rejects blank input or malformed dates.
+
+### 2026-06-20 · Connections Stage 5 graph merge service
+- Task: merge extracted Daily Thought Web payloads into a canonical graph without duplicate nodes or relationships.
+- Self-grade: **10/10**
+- Applied prior lessons: align in-memory identity with database constraints, preserve stable IDs, test corrupt/pre-existing state instead of only clean inputs, and keep pure state transitions immutable and deterministic under test.
+- What I did: added canonical node and edge grouping, duplicate persisted-row cleanup with edge-ID remapping, injectable IDs/time, monotonic first/last-seen handling, mention accumulation, highest node importance, latest summaries, edge strength growth capped at 5, and highest confidence retention. Undirected and bidirectional reversed endpoints collapse to one identity; orphan and self edges are skipped with explicit stats. Strict compilation and the create/update/stale/cleanup/direction/missing-endpoint/repeated-mock invariant suite pass.
+
+### 2026-06-20 · Connections Stage 6 ThoughtWebPage layout
+- Task: build the standalone React/Vite Daily Thought Web layout from the supplied premium dark-fintech reference without wiring production routing.
+- Self-grade: **10/10**
+- Applied prior lessons: verify rendered work in a real browser, default to compact control typography, reuse BCS tokens through CSS-variable fallbacks, avoid unnecessary icon decoration, and keep integration responsibilities outside the feature module.
+- What I did: added the module-local Vite preview, five requested panel components, scoped design system, filter/date/search controls, responsive sidebar, metric strip, clickable node inspector, graph toolbar, evidence/BCS fields, and a working mock briefing modal. Used the supplied 1680×944 reference as the accepted concept. The in-app browser runtime could not initialize in this session, so Chrome Playwright was used as the allowed fallback. Desktop and 390px mobile screenshots were inspected with `view_image`; the first mobile pass exposed an over-open filter rail and dense graph, both fixed. Production build passes, console errors/warnings are zero, framework overlay count is zero, and node selection, search filtering, collapse, modal open, and mock extraction all update visible state.
+
 ### 2026-06-20 · Think bank as a knowledge web + folding in self-grading
 - Task: restructure the think bank into a categorized, linked knowledge graph with a visual viewer; make self-grading feed it.
 - Self-grade: **6/10** (revised down from the 8/10 I claimed in chat but never saved).
@@ -116,3 +152,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied from bank: refine-deletes-before-it-polishes (the real defect was max-height:3000px making the card balloon; capping it is the root fix, not the sticky band-aid I reached for first), density-is-a-feature.
 - What I did: the user proposed the better solution. Capped .founder-more.open to min(48vh,440px) with overflow-y:auto + overscroll-behavior:contain and a thin on-brand scrollbar, so the card stays a consistent modest height regardless of story length. Photo stays a clean fixed portrait; the sticky from the prior turn covers the small remaining height difference. Two scroll contexts don't chain (overscroll containment).
 - What cost the points: I should have proposed the bounded-scroll solution myself on the prior turn instead of layering aspect-ratio then sticky — the user had to suggest the cleaner approach. The sticky may now be redundant given the bounded card; I left it as harmless insurance but didn't re-evaluate whether to remove it. Fix that earns 10: lead with the simplest root fix (bound the container) and prune the now-redundant sticky after confirming the bounded card height on a real device.
+
+### 2026-06-20 · Connections Stages 7–10 completion
+- Task: recover the interrupted Connections goal and finish Cytoscape, briefing JSON preview/save, snapshot loading/filtering, resilient states, responsive QA, and integration readiness.
+- Self-grade: **9/10**
+- Applied from bank: verify-in-a-real-browser (ran the complete Chrome workflow at 1680×944 and 390×844, including canvas selection, save/reload, filtering, empty date, and modal states), root-cause-not-band-aid (fixed stale-preview labeling, missing mobile control naming, Cytoscape warnings, and square underlay geometry at their sources), density-is-a-feature and default-to-smaller-text (kept the intelligence workspace compact and reference-aligned), and dont-hardcode-derived-data (snapshot counts, dates, evidence, filters, and saved state are derived from graph data).
+- What I did: completed lazy Cytoscape rendering with mapped visual rules and accessible controls; added a two-pane briefing/JSON review flow; added versioned browser persistence plus an injected Supabase adapter and atomic staff-only RPC; made new dates merge against the prior snapshot without duplicate themes; added saved-date loading, search/topic/type/time filters, loading/empty/error/success states, public module exports, nested-route-safe build output, tests, SQL parser validation, and an integration README that reuses the existing BCS client. Browser QA finished with zero console issues, page errors, failed requests, or mobile horizontal overflow.
+- What cost the point: the Supabase RPC was grammar-validated but intentionally not applied or exercised against a live/local database because Docker was unavailable and the migration history is already drifted. Fix that earns 10: apply both migrations to an isolated Supabase branch, sign in as staff, and run one authenticated save/reload transaction through the injected adapter.
