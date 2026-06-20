@@ -96,3 +96,9 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Notify IndexNow
+        run: |
+          python3 scripts/submit_indexnow.py \
+            --sitemap sitemap.xml \
+            --key-file 8038b4365a8fcdc5af7eb4e66fa6d1f8.txt

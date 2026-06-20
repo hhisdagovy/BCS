@@ -83,16 +83,29 @@
 
 ## Live benchmark after local fixes
 
-The public site has not yet received these worktree changes, so the live benchmark remains a deployment baseline:
+PR #274 deployed to production at approximately 12:23 AM EDT on June 20, 2026:
 
-- Live `robots.txt`: GitHub Pages 404.
-- Live `sitemap.xml`: GitHub Pages 404.
+- Live `robots.txt`: HTTP 200 and advertises the canonical sitemap.
+- Live `sitemap.xml`: HTTP 200 with 21 canonical public URLs.
+- Production runtime crawl: 21/21 URLs pass with one H1, a description, a self-referencing canonical, parseable schema, and no noindex or authentication redirect.
+- All six public signal pages expose an official company or fund source link.
+- Protected guides redirect anonymous users to the noindex login page and remain excluded from the sitemap.
 - Google `site:bluechipsignals.online`: four visible results (homepage, contact, legal, about).
-- Google branded SPY query: homepage ranks; dedicated SPY page does not.
-- Google AI Overview: confuses Blue Chip Signals with similarly named providers and does not cite the official site.
-- Perplexity: correctly identifies the service, confirms SPY/options-oriented alerts, and cites the homepage, but does not identify the dedicated SPY page.
+- Google branded SPY query: the homepage ranks with its old cached title; the dedicated SPY page does not yet appear.
+- Google branded NVDA query: no official Blue Chip Signals result yet.
+- Google track-record query: the homepage ranks, but the dedicated track-record page does not yet appear.
+- Google AI Overview: still confuses Blue Chip Signals with BigTrends' Blue Chip Options and does not cite the official site.
+- Perplexity: still treats the name as a generic category and does not reliably identify the official service in a fresh answer.
 - Bing: benchmark unavailable because Bing served a human-verification challenge.
+
+These search and answer-engine results were captured within minutes of deployment and therefore measure index freshness, not the deployed page content. The stale Google homepage title confirms that Google had not recrawled the site at benchmark time.
+
+## Discovery acceleration
+
+- Google supports sitemap submission and explicit recrawl requests through Search Console; the latter requires authenticated site-owner access.
+- Follow-up PR #275 adds IndexNow ownership verification and submits all 21 sitemap URLs after each successful GitHub Pages deployment.
+- After PR #275 deploys, Bing and other IndexNow participants receive immediate change notifications. Acceptance confirms receipt, not indexing or ranking.
 
 ## Benchmark limitation
 
-Search and answer-engine improvements cannot appear until the changes are deployed and recrawled. Deployment is currently unsafe to infer because the worktree contains unrelated user changes, including overlapping edits in several SEO-touched files. The next benchmark must be run after an intentionally scoped publication of these changes.
+The on-site technical audit is clean. Final search/GEO outcome verification remains dependent on external recrawling. The remaining owner action is to submit `https://bluechipsignals.online/sitemap.xml` in Google Search Console and request indexing for the homepage, six signal pages, track record, FAQ, and due-diligence page. Rerun this benchmark after those engines refresh their cached documents.
