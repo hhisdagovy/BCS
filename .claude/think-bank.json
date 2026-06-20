@@ -484,9 +484,23 @@
       "confidence": "high",
       "created": "2026-06-20",
       "updated": "2026-06-20"
+    },
+    {
+      "id": "bound-and-scroll-not-expand",
+      "name": "Bound and scroll, don't fully expand",
+      "category": "design",
+      "source": "self-grade",
+      "learned": "When a read-more block expands to its full content height, it can balloon a card far past a neighboring fixed element (an image, a sibling column), forcing ugly stretch or a void. The cleaner fix is to open the block into a fixed-height internally scrollable panel (max-height: a vh/px cap + overflow-y:auto + overscroll-behavior:contain + a thin on-brand scrollbar). The card stays a consistent modest height regardless of content length. Prefer bounding the growing container over patching what sits next to it (sticky, aspect-ratio) — fix the root, not the neighbor.",
+      "context": "Due-diligence founder card: the bio opened to max-height:3000px, ballooning the card ~3x past the photo. The user proposed opening it as a scrollable box instead. Capped .founder-more.open to min(48vh,440px) scrollable.",
+      "tags": ["css", "read-more", "scroll", "overflow", "layout", "root-cause"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
     }
   ],
   "edges": [
+    { "from": "bound-and-scroll-not-expand", "to": "image-column-stretches-with-text", "rel": "complements" },
+    { "from": "bound-and-scroll-not-expand", "to": "refine-deletes-before-it-polishes", "rel": "example-of" },
     { "from": "density-is-a-feature", "to": "compact-over-stacked", "rel": "leads-to" },
     { "from": "demote-the-hero-to-show-the-whole", "to": "density-is-a-feature", "rel": "example-of" },
     { "from": "demote-the-hero-to-show-the-whole", "to": "compact-over-stacked", "rel": "complements" },
