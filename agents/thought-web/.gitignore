@@ -1,0 +1,4 @@
+# Built at deploy time from src/modules/thought-web (see .github/workflows/deploy.yml)
+index.html
+index.prod.html
+assets/
