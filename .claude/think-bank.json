@@ -114,8 +114,8 @@
       "name": "Default to smaller text",
       "category": "design",
       "source": "/think",
-      "learned": "I have a standing tendency to size text and elements larger than they need to be. Reverse the bias: pick the smaller type size and tighter spacing first, and scale up only when something is genuinely too small to read. Restrained, compact sizing reads more premium and is what the user wants. Check type sizes specifically before shipping.",
-      "context": "Recurring user feedback, most recently on the Think Bank 3D page where the HUD help text and node labels were oversized.",
+      "learned": "I have a standing tendency to size text larger than needed — reverse that bias and pick the smaller size first. But never cross the legibility floor: body copy and metadata should stay at 12–13px minimum (previously 8–10px, which is physically unreadable). The principle is restraint, not miniaturization. If a user reports they cannot read the text, it went too small — bump the whole scale up until it is clearly legible.",
+      "context": "Recurring feedback on oversized text; corrected in the opposite direction 2026-06-20 when the Connections UI shipped 8–12px text and the user could barely read it.",
       "tags": [
         "typography",
         "spacing",
@@ -1459,6 +1459,23 @@
         "security",
         "bcs-site-staff"
       ]
+    },
+    {
+      "id": "check-asset-context-before-styling",
+      "name": "Check asset usage before adding styles",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Before adding CSS properties (filters, tints, transforms) to an image or icon asset, grep for how it is already used elsewhere in the codebase. If it appears as a favicon or nav icon with no filter, it is designed for the current background and a filter is not needed. Skipping this check causes wasted edits.",
+      "context": "Connections v2 self-grade 9/10: added a CSS filter to the Crest logo img in the thought-web brand mark, then removed it in a second edit after realizing the logo is a white-on-dark asset used as a favicon throughout the site.",
+      "tags": [
+        "assets",
+        "css",
+        "efficiency",
+        "context"
+      ],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
     }
   ],
   "edges": [
@@ -2036,6 +2053,21 @@
       "from": "dual-admin-check",
       "to": "agents-command-center-goal",
       "rel": "supports"
+    },
+    {
+      "from": "check-asset-context-before-styling",
+      "to": "verify-in-a-real-browser",
+      "rel": "complements"
+    },
+    {
+      "from": "check-asset-context-before-styling",
+      "to": "root-cause-not-band-aid",
+      "rel": "relates-to"
+    },
+    {
+      "from": "check-asset-context-before-styling",
+      "to": "no-unnecessary-icons",
+      "rel": "sibling"
     }
   ],
   "machine": {
