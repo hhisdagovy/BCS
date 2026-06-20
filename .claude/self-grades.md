@@ -86,3 +86,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied from bank: density-is-a-feature, default-to-smaller-text (shrank the headline KPI values from clamp(1.8-2.6rem) to clamp(1.3-1.7rem)), demote-the-hero-to-show-the-whole, no-unnecessary-icons (new; the Think Bank button is text-only).
 - What I did: stripped all four nav icon tags (robot/shield) in nav-component.js (build + dynamic inject paths); added a gold text-only Think Bank link to the Agents page header; merged the performance card and the activity wheel into one .hist-overview card via CSS grid (wheel left via order:-1, performance right with a hairline divider), made the headline KPIs 2x2 and smaller, and turned the ticker scroll-row into a 2-column grid. Verified the wrapper div nesting balances (28/28). Banked no-unnecessary-icons and sharpened density-is-a-feature with the ease-of-use directive.
 - What cost the points: no real-browser confirmation of the combined card (column height balance, divider, KPI 2x2 radii, wheel sizing in the narrower left column). Sound by construction. Fix that earns 10: view signal-history live and confirm the two halves align and nothing overflows.
+
+### 2026-06-20 · Debug: founder photo over-expands on Read Full Story (due-diligence)
+- Task: founder picture on about/due-diligence balloons when clicking Read Full Story.
+- Self-grade: **9/10**
+- Applied from bank: root-cause-not-band-aid.
+- Diagnosis: .founder-split is a 2-col grid; grid items default to align-items:stretch, so .founder-photo stretched to the row height set by .founder-info. Opening .founder-more (max-height 0 -> 3000px) grew the info column, the row grew, and the photo (img height:100%, no desktop height) blew up. Not a JS bug.
+- Fix: .founder-photo { align-self: start; aspect-ratio: 2/3; } so the photo is a fixed 300x450 portrait that never tracks the row height. Mobile unchanged (explicit height:320px wins). Banked image-column-stretches-with-text.
+- What cost the point: no real-browser confirmation of the exact portrait height vs the collapsed card; the fix is sound by construction. Fix that earns 10: view the page and confirm the photo sits right in both collapsed and expanded states.
