@@ -1,301 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Think Bank — Knowledge Web</title>
 <style>
-  :root{
-    --gold:#c9b037; --gold-soft:#E2CFB5;
-    --bg:#080B0F; --panel:rgba(10,14,22,0.82); --line:rgba(201,176,55,0.18);
-    --text:#FFFFFF; --muted:#A0A0A0;
-  }
+  :root{--gold:#c9b037;--gold-soft:#E2CFB5;--bg:#080B0F;--panel:rgba(10,14,22,0.72);--line:rgba(201,176,55,0.18);--muted:#A0A0A0}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:clip;background:var(--bg);
-    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    -webkit-text-size-adjust:100%;touch-action:none}
-  #stage{position:fixed;inset:0}
-  canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-  canvas.grabbing{cursor:grabbing}
-
-  .hud{position:fixed;top:14px;left:14px;z-index:5;display:flex;flex-direction:column;gap:9px;max-width:min(78vw,300px)}
-  .title{font-size:0.82rem;font-weight:800;letter-spacing:0.04em}
-  .title b{color:var(--gold-soft)}
-  .sub{font-size:0.62rem;color:var(--muted);line-height:1.4}
-  .search{display:flex;align-items:center;gap:8px;padding:0 10px;height:36px;border-radius:8px;
-    border:1px solid var(--line);background:rgba(255,255,255,0.03)}
-  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
-    font:inherit;font-size:0.78rem}
-  .search input::placeholder{color:rgba(255,255,255,0.32)}
-
-  .tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
-  .tbtn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);
-    color:var(--gold-soft);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  .tbtn:active{background:rgba(201,176,55,0.16)}
-
-  .legend{position:fixed;bottom:14px;left:14px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:72vw}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;cursor:pointer;
-    font-size:0.62rem;font-weight:700;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);
-    color:rgba(255,255,255,0.62);user-select:none;transition:opacity .15s}
-  .chip .dot{width:9px;height:9px;border-radius:50%}
-  .chip.off{opacity:0.3}
-
-  .panel{position:fixed;top:0;right:0;width:min(360px,92vw);height:100%;overflow:auto;z-index:6;
-    padding:58px 18px 24px;border-left:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);
-    box-shadow:-18px 0 40px rgba(0,0,0,0.45);transform:translateX(100%);transition:transform .22s ease}
-  .panel.open{transform:none}
-  .panel .cat{display:inline-block;font-size:0.56rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;
-    padding:3px 9px;border-radius:999px;margin-bottom:10px}
-  .panel h2{margin:0 0 10px;font-size:1.1rem;line-height:1.2}
-  .panel .field{margin:13px 0}
-  .panel .label{font-size:0.56rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;
-    color:rgba(255,255,255,0.4);margin-bottom:5px}
-  .panel .val{font-size:0.8rem;line-height:1.5;color:rgba(255,255,255,0.88)}
-  .panel .val.muted{color:var(--muted);font-size:0.74rem}
-  .tags{display:flex;flex-wrap:wrap;gap:5px}
-  .tag{font-size:0.6rem;font-weight:600;color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 7px}
-  .links a{display:block;font-size:0.76rem;color:var(--gold-soft);text-decoration:none;padding:4px 0;cursor:pointer}
-  .links a:active{text-decoration:underline}
-  .links .rel{color:var(--muted);font-style:italic}
-  .close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--muted);font-size:1.5rem;line-height:1}
-  .hint{position:fixed;bottom:14px;right:14px;z-index:5;font-size:0.56rem;color:rgba(255,255,255,0.3);text-align:right}
-  .empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    color:var(--muted);font-size:0.8rem;text-align:center;padding:24px;line-height:1.6}
-</style>
-</head>
-<body>
-  <div id="stage"><canvas id="c"></canvas></div>
-
-  <div class="hud">
-    <div>
-      <div class="title">Think <b>Bank</b> Web</div>
-      <div class="sub">Named thoughts, what was learned, linked into a graph. Tap a node to read it.</div>
-    </div>
-    <div class="search">
-      <span style="color:var(--muted);font-size:0.72rem">&#128269;</span>
-      <input id="q" type="search" placeholder="Search thoughts and tags" autocomplete="off">
-    </div>
-  </div>
-
-  <div class="tools">
-    <button class="tbtn" id="fit" title="Fit all">&#9783;</button>
-  </div>
-
-  <div class="legend" id="legend"></div>
-
-  <aside class="panel" id="panel">
-    <span class="close" id="close">&times;</span>
-    <span class="cat" id="p-cat"></span>
-    <h2 id="p-name"></h2>
-    <div class="field"><div class="label">What was learned</div><div class="val" id="p-learned"></div></div>
-    <div class="field"><div class="label">Where it came from</div><div class="val muted" id="p-context"></div></div>
-    <div class="field"><div class="label">Tags</div><div class="tags" id="p-tags"></div></div>
-    <div class="field"><div class="label">Linked thoughts</div><div class="links" id="p-links"></div></div>
-    <div class="field"><div class="val muted" id="p-meta"></div></div>
-  </aside>
-
-  <div class="hint">drag a node · drag background to pan · pinch or scroll to zoom</div>
-
-  <script src="think-bank.data.js"></script>
-  <script>
-  (function(){
-    const data = window.THINK_BANK;
-    if(!data || !data.nodes || !data.nodes.length){
-      document.body.insertAdjacentHTML('beforeend','<div class="empty">No thoughts yet.<br>Use the /think skill to bank one, then run<br>.claude/hooks/think-bank.sh build</div>');
-      return;
-    }
-    const catColor={}, catName={};
-    (data.categories||[]).forEach(c=>{catColor[c.id]=c.color;catName[c.id]=c.name;});
-    const colorOf = n => catColor[n.category] || '#b3a17d';
-    const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
-
-    const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
-    let W,H,DPR;
-    function resize(){
-      DPR=window.devicePixelRatio||1;
-      W=canvas.clientWidth; H=canvas.clientHeight;
-      canvas.width=W*DPR; canvas.height=H*DPR;
-      ctx.setTransform(DPR,0,0,DPR,0,0);
-      if(autoFit) fitView();
-    }
-
-    // Graph model
-    const idx={};
-    const nodes=data.nodes.map((n,i)=>{
-      const o=Object.assign({},n);
-      const a=i/data.nodes.length*Math.PI*2;
-      o.x=Math.cos(a)*70+(Math.random()-0.5)*30;
-      o.y=Math.sin(a)*70+(Math.random()-0.5)*30;
-      o.vx=0; o.vy=0; o.deg=0; idx[o.id]=o; return o;
-    });
-    const edges=(data.edges||[]).filter(e=>idx[e.from]&&idx[e.to]);
-    edges.forEach(e=>{idx[e.from].deg++; idx[e.to].deg++;});
-    const radius = n => 10 + Math.min(n.deg,6)*2.4;
-
-    // View transform + auto-fit
-    let scale=1, ox=0, oy=0, autoFit=true;
-    const toScreen = p => ({x:p.x*scale+ox, y:p.y*scale+oy});
-    const toWorld = (sx,sy) => ({x:(sx-ox)/scale, y:(sy-oy)/scale});
-
-    function fitView(){
-      let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity,any=false;
-      nodes.forEach(n=>{ if(!visible(n))return; any=true;
-        minx=Math.min(minx,n.x); miny=Math.min(miny,n.y);
-        maxx=Math.max(maxx,n.x); maxy=Math.max(maxy,n.y); });
-      if(!any){ scale=1; ox=W/2; oy=H/2; return; }
-      const pad=Math.min(W,H)*0.16+40;
-      const bw=Math.max(maxx-minx,1), bh=Math.max(maxy-miny,1);
-      scale=clamp(Math.min((W-pad*2)/bw,(H-pad*2)/bh),0.35,1.5);
-      ox=W/2-((minx+maxx)/2)*scale;
-      oy=H/2-((miny+maxy)/2)*scale;
-    }
-    function stopAutoFit(){ autoFit=false; }
-
-    // Force simulation (origin-centered; the view transform frames it)
-    let alpha=1;
-    function tick(){
-      const k=alpha;
-      for(let i=0;i<nodes.length;i++){ const a=nodes[i];
-        for(let j=i+1;j<nodes.length;j++){ const b=nodes[j];
-          let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy||0.01, d=Math.sqrt(d2);
-          const rep=3000/d2, fx=dx/d*rep, fy=dy/d*rep;
-          a.vx+=fx*k; a.vy+=fy*k; b.vx-=fx*k; b.vy-=fy*k; } }
-      edges.forEach(e=>{ const a=idx[e.from], b=idx[e.to];
-        let dx=b.x-a.x, dy=b.y-a.y, d=Math.sqrt(dx*dx+dy*dy)||0.01;
-        const f=(d-115)*0.02*k, fx=dx/d*f, fy=dy/d*f;
-        a.vx+=fx; a.vy+=fy; b.vx-=fx; b.vy-=fy; });
-      nodes.forEach(n=>{ if(n===dragNode) return;
-        n.vx+=(-n.x)*0.006*k; n.vy+=(-n.y)*0.006*k;
-        n.vx*=0.85; n.vy*=0.85; n.x+=n.vx; n.y+=n.vy; });
-      alpha=Math.max(alpha*0.99,0.02);
-    }
-
-    // Interaction state
-    let hover=null, selected=null, dragNode=null, panning=false, last=null, pinch=0;
-    const offCats=new Set();
-    let query='';
-
-    function matches(n){
-      if(!query) return true;
-      const hay=(n.name+' '+(n.learned||'')+' '+(n.context||'')+' '+(n.tags||[]).join(' ')+' '+(catName[n.category]||'')).toLowerCase();
-      return hay.includes(query);
-    }
-    const visible = n => !offCats.has(n.category) && matches(n);
-
-    function draw(){
-      ctx.clearRect(0,0,W,H);
-      edges.forEach(e=>{ const a=idx[e.from], b=idx[e.to];
-        if(!visible(a)||!visible(b)) return;
-        const pa=toScreen(a), pb=toScreen(b);
-        const active=selected&&(e.from===selected.id||e.to===selected.id);
-        ctx.strokeStyle=active?'rgba(201,176,55,0.6)':'rgba(201,176,55,0.16)';
-        ctx.lineWidth=active?1.8:1;
-        ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
-        if(active){ const mx=(pa.x+pb.x)/2, my=(pa.y+pb.y)/2;
-          ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='center';
-          ctx.fillText(e.rel||'', mx, my-4); } });
-      nodes.forEach(n=>{ if(!visible(n)) return;
-        const p=toScreen(n), r=radius(n)*scale;
-        const isSel=selected===n, isHov=hover===n;
-        const linked=selected&&edges.some(e=>(e.from===selected.id&&e.to===n.id)||(e.to===selected.id&&e.from===n.id));
-        const dim=(selected&&!isSel&&!linked)?0.3:1;
-        ctx.globalAlpha=dim;
-        ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fillStyle=colorOf(n); ctx.fill();
-        if(isSel||isHov){ ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.stroke(); }
-        ctx.fillStyle='rgba(255,255,255,'+((isSel||isHov)?0.96:0.7)+')';
-        ctx.font=(isSel?'700 ':'')+'11px -apple-system,sans-serif'; ctx.textAlign='center';
-        ctx.fillText(n.name, p.x, p.y+r+13);
-        ctx.globalAlpha=1; });
-    }
-
-    function loop(){ tick(); if(autoFit) fitView(); draw(); requestAnimationFrame(loop); }
-
-    // Hit testing
-    function nodeAt(sx,sy){
-      for(let i=nodes.length-1;i>=0;i--){ const n=nodes[i]; if(!visible(n)) continue;
-        const p=toScreen(n), r=radius(n)*scale+6;
-        if((sx-p.x)**2+(sy-p.y)**2<=r*r) return n; }
-      return null;
-    }
-    const rectPos=(cx,cy)=>{ const r=canvas.getBoundingClientRect(); return {x:cx-r.left, y:cy-r.top}; };
-    const zoomAt=(mx,my,f)=>{ const w=toWorld(mx,my); scale=clamp(scale*f,0.3,3); ox=mx-w.x*scale; oy=my-w.y*scale; };
-    const touchDist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
-    const touchMid=t=>rectPos((t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);
-
-    function pointerDown(m){
-      const n=nodeAt(m.x,m.y);
-      if(n){ dragNode=n; stopAutoFit(); select(n); }
-      else { panning=true; last=m; canvas.classList.add('grabbing'); }
-    }
-    function pointerMove(m){
-      if(dragNode){ const w=toWorld(m.x,m.y); dragNode.x=w.x; dragNode.y=w.y; dragNode.vx=0; dragNode.vy=0; alpha=Math.max(alpha,0.25); return; }
-      if(panning&&last){ stopAutoFit(); ox+=m.x-last.x; oy+=m.y-last.y; last=m; return; }
-      hover=nodeAt(m.x,m.y); canvas.style.cursor=hover?'pointer':'grab';
-    }
-    function pointerUp(){ dragNode=null; panning=false; canvas.classList.remove('grabbing'); }
-
-    // Mouse
-    canvas.addEventListener('mousedown',e=>pointerDown(rectPos(e.clientX,e.clientY)));
-    window.addEventListener('mousemove',e=>{ if(panning||dragNode||document.activeElement!==canvas){} pointerMove(rectPos(e.clientX,e.clientY)); });
-    window.addEventListener('mouseup',pointerUp);
-    canvas.addEventListener('click',e=>{ const m=rectPos(e.clientX,e.clientY); if(!nodeAt(m.x,m.y)) deselect(); });
-    canvas.addEventListener('wheel',e=>{ e.preventDefault(); stopAutoFit(); const m=rectPos(e.clientX,e.clientY); zoomAt(m.x,m.y, e.deltaY<0?1.1:0.9); },{passive:false});
-
-    // Touch
-    canvas.addEventListener('touchstart',e=>{ e.preventDefault();
-      if(e.touches.length===2){ stopAutoFit(); pinch=touchDist(e.touches); panning=false; dragNode=null; }
-      else if(e.touches.length===1){ pointerDown(rectPos(e.touches[0].clientX,e.touches[0].clientY)); }
-    },{passive:false});
-    canvas.addEventListener('touchmove',e=>{ e.preventDefault();
-      if(e.touches.length===2&&pinch){ const d=touchDist(e.touches), mid=touchMid(e.touches); zoomAt(mid.x,mid.y,d/pinch); pinch=d; }
-      else if(e.touches.length===1){ pointerMove(rectPos(e.touches[0].clientX,e.touches[0].clientY)); }
-    },{passive:false});
-    canvas.addEventListener('touchend',e=>{ if(e.touches.length===0){ pointerUp(); pinch=0; } });
-
-    // Panel
-    const panel=document.getElementById('panel');
-    function select(n){
-      selected=n; alpha=Math.max(alpha,0.1);
-      const catEl=document.getElementById('p-cat');
-      catEl.textContent=catName[n.category]||n.category;
-      catEl.style.background=colorOf(n)+'22'; catEl.style.color=colorOf(n);
-      document.getElementById('p-name').textContent=n.name;
-      document.getElementById('p-learned').textContent=n.learned||'';
-      document.getElementById('p-context').textContent=n.context||'No source recorded.';
-      const tw=document.getElementById('p-tags'); tw.innerHTML='';
-      (n.tags||[]).forEach(t=>{ const s=document.createElement('span'); s.className='tag'; s.textContent=t; tw.appendChild(s); });
-      const lw=document.getElementById('p-links'); lw.innerHTML='';
-      const rel=edges.filter(e=>e.from===n.id||e.to===n.id);
-      if(!rel.length) lw.innerHTML='<span class="val muted">No links yet.</span>';
-      rel.forEach(e=>{ const other=idx[e.from===n.id?e.to:e.from]; if(!other) return;
-        const dir=e.from===n.id?e.rel:('&larr; '+e.rel);
-        const a=document.createElement('a'); a.innerHTML=other.name+' <span class="rel">('+dir+')</span>';
-        a.onclick=()=>select(other); lw.appendChild(a); });
-      document.getElementById('p-meta').textContent='Source: '+(n.source||'n/a')+'  ·  Confidence: '+(n.confidence||'n/a')+'  ·  Updated '+(n.updated||n.created||'');
-      panel.classList.add('open');
-    }
-    function deselect(){ selected=null; panel.classList.remove('open'); }
-    document.getElementById('close').onclick=deselect;
-    document.getElementById('fit').onclick=()=>{ autoFit=true; fitView(); };
-
-    // Search + legend
-    document.getElementById('q').addEventListener('input',e=>{ query=e.target.value.trim().toLowerCase(); if(autoFit) fitView(); });
-    const legend=document.getElementById('legend');
-    (data.categories||[]).forEach(c=>{
-      const count=nodes.filter(n=>n.category===c.id).length; if(!count) return;
-      const chip=document.createElement('span'); chip.className='chip';
-      chip.innerHTML='<span class="dot" style="background:'+c.color+'"></span>'+c.name+' ('+count+')';
-      chip.onclick=()=>{ if(offCats.has(c.id)){offCats.delete(c.id);chip.classList.remove('off');} else {offCats.add(c.id);chip.classList.add('off');} if(autoFit) fitView(); };
-      legend.appendChild(chip);
-    });
-
-    window.addEventListener('resize',resize);
-    resize();
-    for(let i=0;i<240;i++) tick();   // warm up so the first painted frame is already settled
-    fitView();
-    loop();
-  })();
-  </script>
-</body>
-</html>
+  body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:1.2rem;margin:0 0 4px}.h1 b{color:var(--gold-soft)}
+  .sub{color:var(--muted);font-size:0.74rem;margin:0 0 14px;line-height:1.4}
+  .graph{width:100%;height:auto;display:block;background:radial-gradient(circle at 50% 40%,rgba(201,176,55,0.05),transparent 70%);
+    border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:0.62rem;font-weight:700;
+    border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.66)}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .catsec{margin-bottom:26px}
+  .catsec>h2{display:flex;align-items:center;gap:8px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.14em;
+    color:rgba(255,255,255,0.5);margin:0 0 10px;font-weight:800}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px;
+    box-shadow:0 10px 28px rgba(0,0,0,0.3)}
+  .card:target{border-color:rgba(201,176,55,0.55);box-shadow:0 0 0 2px rgba(201,176,55,0.25)}
+  .cardhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .cardhead h3{margin:0;font-size:0.96rem}
+  .learned{margin:0 0 10px;font-size:0.82rem;line-height:1.5;color:rgba(255,255,255,0.9)}
+  .ctx{margin:0 0 10px;font-size:0.74rem;line-height:1.5;color:var(--muted)}
+  .lbl{display:block;font-size:0.54rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:3px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .tag{font-size:0.6rem;color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 7px}
+  .links{margin-bottom:10px}
+  .lnk{display:block;font-size:0.76rem;color:var(--gold-soft);text-decoration:none;padding:3px 0}
+  .rel{color:var(--muted);font-style:italic}
+  .meta{font-size:0.62rem;color:rgba(255,255,255,0.35)}
+  a{color:var(--gold-soft)}
+  text{pointer-events:none}
+</style></head>
+<body><div class="wrap">
+  <h1 class="h1">Think <b>Bank</b> Web</h1>
+  <p class="sub">16 thoughts, 15 links. The map renders with no scripts, so it shows anywhere. Tap a node to jump to what was learned. Generated by think-bank.sh build.</p>
+  <svg viewBox="-258 -279 520 550" xmlns="http://www.w3.org/2000/svg" class="graph" role="img" aria-label="Think Bank knowledge graph"><g><line x1="170.4" y1="8.9" x2="68.0" y2="57.6" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="155.4" y1="121.5" x2="170.4" y2="8.9" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="155.4" y1="121.5" x2="68.0" y2="57.6" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-38.2" y1="67.0" x2="50.3" y2="144.3" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-30.7" y1="182.6" x2="-38.2" y2="67.0" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-116.7" y1="115.0" x2="-30.7" y2="182.6" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-171.8" y1="51.5" x2="-164.1" y2="-54.4" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-106.4" y1="-146.6" x2="-164.1" y2="-54.4" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-58.5" y1="-31.9" x2="-106.4" y2="-146.6" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-36.4" y1="-108.4" x2="40.7" y2="-192.7" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="-58.5" y1="-31.9" x2="42.5" y2="-107.1" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="151.0" y1="-99.0" x2="42.5" y2="-107.1" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="151.0" y1="-99.0" x2="170.4" y2="8.9" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="44.4" y1="-8.4" x2="42.5" y2="-107.1" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/><line x1="44.4" y1="-8.4" x2="-38.2" y2="67.0" stroke="rgba(201,176,55,0.28)" stroke-width="1.5"/></g><g><a href="#node-density-is-a-feature"><circle cx="170.4" cy="8.9" r="22" fill="#c9b037" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="170.4" y="46.9" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Density is a feature</text></a><a href="#node-compact-over-stacked"><circle cx="68.0" cy="57.6" r="19" fill="#c9b037" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="68.0" y="92.6" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Compact controls over stacked rows</text></a><a href="#node-demote-the-hero-to-show-the-whole"><circle cx="155.4" cy="121.5" r="19" fill="#c9b037" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="155.4" y="156.5" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Demote the hero to show the whole</text></a><a href="#node-lead-with-the-bold-solution"><circle cx="50.3" cy="144.3" r="16" fill="#f59e0b" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="50.3" y="176.3" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Lead with the bold solution</text></a><a href="#node-verify-in-a-real-browser"><circle cx="-38.2" cy="67.0" r="22" fill="#4ade80" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-38.2" y="105.0" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Verify it renders, do not assume</text></a><a href="#node-root-cause-not-band-aid"><circle cx="-30.7" cy="182.6" r="19" fill="#4ade80" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-30.7" y="217.6" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Root-cause, do not band-aid</text></a><a href="#node-refine-deletes-before-it-polishes"><circle cx="-116.7" cy="115.0" r="16" fill="#4ade80" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-116.7" y="147.0" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Refine deletes before it polishes</text></a><a href="#node-dont-hardcode-derived-data"><circle cx="-58.5" cy="-31.9" r="19" fill="#4ade80" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-58.5" y="3.1" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Never hardcode derived data</text></a><a href="#node-modeled-disclaimer-outside-the-skin"><circle cx="-171.8" cy="51.5" r="16" fill="#f472b6" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-171.8" y="83.5" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Disclaimer outside the skin</text></a><a href="#node-performance-numbers-must-be-fenced"><circle cx="-164.1" cy="-54.4" r="19" fill="#f472b6" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-164.1" y="-19.4" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Fence every performance number</text></a><a href="#node-modeled-replay-is-substantiated"><circle cx="-106.4" cy="-146.6" r="19" fill="#f472b6" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-106.4" y="-111.6" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Modeled replay is substantiated</text></a><a href="#node-guide-pages-auth-loads-late"><circle cx="-36.4" cy="-108.4" r="16" fill="#38bdf8" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="-36.4" y="-76.4" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Guide-page auth loads too late</text></a><a href="#node-backend-secrets-fail-open"><circle cx="40.7" cy="-192.7" r="16" fill="#38bdf8" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="40.7" y="-160.7" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Backend secrets fail open</text></a><a href="#node-document-facts-that-must-survive"><circle cx="42.5" cy="-107.1" r="22" fill="#a78bfa" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="42.5" y="-69.1" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Document facts that must survive</text></a><a href="#node-persist-self-grades"><circle cx="44.4" cy="-8.4" r="19" fill="#a78bfa" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="44.4" y="26.6" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">A self-grade must be saved, not spoken</text></a><a href="#node-web-shaped-memory"><circle cx="151.0" cy="-99.0" r="19" fill="#a78bfa" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="151.0" y="-64.0" text-anchor="middle" font-size="15" font-weight="700" fill="rgba(255,255,255,0.82)" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Memory should be a linked web</text></a></g></svg>
+  <div class="legend"><span class="chip"><span class="dot" style="background:#c9b037"></span>Design &amp; Layout (3)</span><span class="chip"><span class="dot" style="background:#4ade80"></span>Process &amp; Craft (4)</span><span class="chip"><span class="dot" style="background:#f59e0b"></span>Working Style (1)</span><span class="chip"><span class="dot" style="background:#f472b6"></span>Legal &amp; Compliance (3)</span><span class="chip"><span class="dot" style="background:#38bdf8"></span>Security &amp; Auth (2)</span><span class="chip"><span class="dot" style="background:#a78bfa"></span>Memory &amp; Meta (3)</span></div>
+  <section class="catsec"><h2><span class="dot" style="background:#c9b037"></span>Design &amp; Layout</h2><article class="card" id="node-density-is-a-feature"><div class="cardhead"><span class="dot" style="background:#c9b037"></span><h3>Density is a feature</h3></div><p class="learned">Empty or under-used space reads as unfinished, not premium. When a layout runs too long or too sparse, the fix is to add columns or boxes, not to keep stacking full-width rows. Default to dense, balanced, information-rich over tall and airy.</p><p class="ctx"><span class="lbl">Where it came from</span>Two dashboard screenshots: the mobile filter block stacked 7 buttons full-width, and the signal card collapsed every stat into one tall single column.</p><div class="tags"><span class="tag">layout</span><span class="tag">mobile</span><span class="tag">spacing</span><span class="tag">density</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-compact-over-stacked">Compact controls over stacked rows <span class="rel">(leads-to)</span></a><a class="lnk" href="#node-demote-the-hero-to-show-the-whole">Demote the hero to show the whole <span class="rel">(&larr; example-of)</span></a><a class="lnk" href="#node-web-shaped-memory">Memory should be a linked web <span class="rel">(&larr; organizes)</span></a></div><div class="meta">/think · high · 2026-06-19</div></article><article class="card" id="node-compact-over-stacked"><div class="cardhead"><span class="dot" style="background:#c9b037"></span><h3>Compact controls over stacked rows</h3></div><p class="learned">When a control group is too tall, reach for a compact pattern first: a segmented bar, a dropdown, or a multi-up grid. Full-width stacked buttons are the last resort, not the default. Keep options one tap away rather than hiding them when the compact form allows it.</p><p class="ctx"><span class="lbl">Where it came from</span>The dashboard filter box: the user asked whether a dropdown or something more compact would be smarter than the full-width stack. Shipped segmented bars.</p><div class="tags"><span class="tag">controls</span><span class="tag">mobile</span><span class="tag">ux</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-density-is-a-feature">Density is a feature <span class="rel">(&larr; leads-to)</span></a><a class="lnk" href="#node-demote-the-hero-to-show-the-whole">Demote the hero to show the whole <span class="rel">(&larr; complements)</span></a></div><div class="meta">/think · high · 2026-06-19</div></article><article class="card" id="node-demote-the-hero-to-show-the-whole"><div class="cardhead"><span class="dot" style="background:#c9b037"></span><h3>Demote the hero to show the whole</h3></div><p class="learned">When a card must surface many fields, a single oversized hero number is a space hog that hides the rest. Demote it into the dense stat grid (a slim label-left / value-right bar) so the entire picture is visible at once. Showing most of the data beats enlarging one number. Also avoid duplicate status indicators: one informative status beats a decorative twin.</p><p class="ctx"><span class="lbl">Where it came from</span>Dashboard signal card: the giant ENTRY PRICE hero pushed Strike, Premium, Expiry, and the metrics below the fold; collapsing it surfaced the whole signal. The Live badge duplicated the Updated status, so it was removed in favor of the status.</p><div class="tags"><span class="tag">layout</span><span class="tag">density</span><span class="tag">hierarchy</span><span class="tag">cards</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-density-is-a-feature">Density is a feature <span class="rel">(example-of)</span></a><a class="lnk" href="#node-compact-over-stacked">Compact controls over stacked rows <span class="rel">(complements)</span></a></div><div class="meta">self-grade · high · 2026-06-20</div></article></section><section class="catsec"><h2><span class="dot" style="background:#4ade80"></span>Process &amp; Craft</h2><article class="card" id="node-verify-in-a-real-browser"><div class="cardhead"><span class="dot" style="background:#4ade80"></span><h3>Verify it renders, do not assume</h3></div><p class="learned">The recurring point-loss is calling work done without seeing it render. Sound by construction is not the same as confirmed. Open it in a browser, or when none is available simulate or sanity-check the output numerically, before declaring done.</p><p class="ctx"><span class="lbl">Where it came from</span>The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check.</p><div class="tags"><span class="tag">verification</span><span class="tag">qa</span><span class="tag">definition-of-done</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-lead-with-the-bold-solution">Lead with the bold solution <span class="rel">(complements)</span></a><a class="lnk" href="#node-root-cause-not-band-aid">Root-cause, do not band-aid <span class="rel">(&larr; complements)</span></a><a class="lnk" href="#node-persist-self-grades">A self-grade must be saved, not spoken <span class="rel">(&larr; complements)</span></a></div><div class="meta">self-grade · high · 2026-06-20</div></article><article class="card" id="node-root-cause-not-band-aid"><div class="cardhead"><span class="dot" style="background:#4ade80"></span><h3>Root-cause, do not band-aid</h3></div><p class="learned">Trace the real cause and fix it there, not the symptom. A patch that hides the problem is a future bug.</p><p class="ctx"><span class="lbl">Where it came from</span>Mobile chart distortion was preserveAspectRatio none plus a min-height fighting a fixed aspect ratio; fixed by matching the SVG viewBox to the rendered pixel box and re-measuring on resize.</p><div class="tags"><span class="tag">debugging</span><span class="tag">quality</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-verify-in-a-real-browser">Verify it renders, do not assume <span class="rel">(complements)</span></a><a class="lnk" href="#node-refine-deletes-before-it-polishes">Refine deletes before it polishes <span class="rel">(&larr; complements)</span></a></div><div class="meta">self-grade · high · 2026-06-16</div></article><article class="card" id="node-refine-deletes-before-it-polishes"><div class="cardhead"><span class="dot" style="background:#4ade80"></span><h3>Refine deletes before it polishes</h3></div><p class="learned">A teardown surfaces the real defect and cuts the root limitation rather than skinning it. Remove the broken thing before decorating around it.</p><p class="ctx"><span class="lbl">Where it came from</span>The account-size slider was 5 discrete stops, not continuous; the fix was to delete the discrete array, not restyle it.</p><div class="tags"><span class="tag">refine</span><span class="tag">first-principles</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-root-cause-not-band-aid">Root-cause, do not band-aid <span class="rel">(complements)</span></a></div><div class="meta">self-grade · high · 2026-06-16</div></article><article class="card" id="node-dont-hardcode-derived-data"><div class="cardhead"><span class="dot" style="background:#4ade80"></span><h3>Never hardcode derived data</h3></div><p class="learned">Labels that come from data (dates, ranges, counts) must be derived at runtime, never written as literals. A literal goes stale and can become a false claim.</p><p class="ctx"><span class="lbl">Where it came from</span>Caught hardcoded Nov 2025 date labels; closing data only exists from about March 2026, so all date labels were derived from live data and the fact was written into CLAUDE.md.</p><div class="tags"><span class="tag">data-integrity</span><span class="tag">dates</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-modeled-replay-is-substantiated">Modeled replay is substantiated <span class="rel">(relates-to)</span></a><a class="lnk" href="#node-document-facts-that-must-survive">Document facts that must survive <span class="rel">(example-of)</span></a></div><div class="meta">self-grade · high · 2026-06-16</div></article></section><section class="catsec"><h2><span class="dot" style="background:#f59e0b"></span>Working Style</h2><article class="card" id="node-lead-with-the-bold-solution"><div class="cardhead"><span class="dot" style="background:#f59e0b"></span><h3>Lead with the bold solution</h3></div><p class="learned">When the user wants premium or wow, lead with the boldest on-brand idea on the first pass and keep the safe version as the fallback. Under-reaching makes the user ask twice, which is a graded failure.</p><p class="ctx"><span class="lbl">Where it came from</span>Risk Simulator chart, self-graded 6/10: the first pass was a conventional area-line, the user had to say think bigger.</p><div class="tags"><span class="tag">ambition</span><span class="tag">first-pass</span><span class="tag">premium</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-verify-in-a-real-browser">Verify it renders, do not assume <span class="rel">(&larr; complements)</span></a></div><div class="meta">self-grade · high · 2026-06-16</div></article></section><section class="catsec"><h2><span class="dot" style="background:#f472b6"></span>Legal &amp; Compliance</h2><article class="card" id="node-modeled-disclaimer-outside-the-skin"><div class="cardhead"><span class="dot" style="background:#f472b6"></span><h3>Disclaimer outside the skin</h3></div><p class="learned">A stylized or skinned disclaimer is not an adequate sole legal fence. Pair it with a plain-language modeled disclaimer placed outside the skin, in normal copy a visitor cannot miss.</p><p class="ctx"><span class="lbl">Where it came from</span>legal-reviewer Operating Lesson, applied to the Risk Simulator receipt and its hypothetical exit models.</p><div class="tags"><span class="tag">disclaimer</span><span class="tag">modeled</span><span class="tag">fence</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-performance-numbers-must-be-fenced">Fence every performance number <span class="rel">(supports)</span></a></div><div class="meta">self-grade · high · 2026-06-19</div></article><article class="card" id="node-performance-numbers-must-be-fenced"><div class="cardhead"><span class="dot" style="background:#f472b6"></span><h3>Fence every performance number</h3></div><p class="learned">Any public surface showing performance numbers must state: modeled, not a real account, not a measured fill, not a guarantee, plus past performance is not indicative of future results, with a link to disclaimer.</p><p class="ctx"><span class="lbl">Where it came from</span>legal-reviewer standing rule for the track record and Risk Simulator surfaces.</p><div class="tags"><span class="tag">compliance</span><span class="tag">performance</span><span class="tag">disclaimer</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-modeled-disclaimer-outside-the-skin">Disclaimer outside the skin <span class="rel">(&larr; supports)</span></a><a class="lnk" href="#node-modeled-replay-is-substantiated">Modeled replay is substantiated <span class="rel">(&larr; supports)</span></a></div><div class="meta">self-grade · high · 2026-06-19</div></article><article class="card" id="node-modeled-replay-is-substantiated"><div class="cardhead"><span class="dot" style="background:#f472b6"></span><h3>Modeled replay is substantiated</h3></div><p class="learned">Modeled figures from the bcs-replay engine over resolved signals are substantiated; the account-size input is a pure multiplier and cannot fabricate a measured result. Confirm the fence, not the math.</p><p class="ctx"><span class="lbl">Where it came from</span>legal-reviewer Operating Lesson on the Risk Simulator account-size slider.</p><div class="tags"><span class="tag">replay-engine</span><span class="tag">substantiation</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-performance-numbers-must-be-fenced">Fence every performance number <span class="rel">(supports)</span></a><a class="lnk" href="#node-dont-hardcode-derived-data">Never hardcode derived data <span class="rel">(&larr; relates-to)</span></a></div><div class="meta">self-grade · high · 2026-06-16</div></article></section><section class="catsec"><h2><span class="dot" style="background:#38bdf8"></span>Security &amp; Auth</h2><article class="card" id="node-guide-pages-auth-loads-late"><div class="cardhead"><span class="dot" style="background:#38bdf8"></span><h3>Guide-page auth loads too late</h3></div><p class="learned">Member-gated guide pages place the auth check at the end of body; type=module defers it, so gated content is visible before the redirect fires. This is a standing HIGH until it is fixed in supabase-auth-check.js.</p><p class="ctx"><span class="lbl">Where it came from</span>codehygiene Operating Lesson, flagged every cycle across 17 guide pages.</p><div class="tags"><span class="tag">auth</span><span class="tag">guard</span><span class="tag">high</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-backend-secrets-fail-open">Backend secrets fail open <span class="rel">(sibling)</span></a></div><div class="meta">agent-lesson · high · 2026-06-19</div></article><article class="card" id="node-backend-secrets-fail-open"><div class="cardhead"><span class="dot" style="background:#38bdf8"></span><h3>Backend secrets fail open</h3></div><p class="learned">In main_flask.py, FLASK_SECRET_KEY, ADMIN_PASSWORD, and TELEGRAM_WEBHOOK_SECRET default to empty string and fail OPEN on a missing env var (empty password logs in, forgeable sessions, unauth signal injection). Flag until they raise on boot or reject empty.</p><p class="ctx"><span class="lbl">Where it came from</span>codehygiene Operating Lesson; the four classic backend issues are resolved, this trio is the live one.</p><div class="tags"><span class="tag">secrets</span><span class="tag">fail-open</span><span class="tag">backend</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-guide-pages-auth-loads-late">Guide-page auth loads too late <span class="rel">(&larr; sibling)</span></a></div><div class="meta">agent-lesson · high · 2026-06-19</div></article></section><section class="catsec"><h2><span class="dot" style="background:#a78bfa"></span>Memory &amp; Meta</h2><article class="card" id="node-document-facts-that-must-survive"><div class="cardhead"><span class="dot" style="background:#a78bfa"></span><h3>Document facts that must survive</h3></div><p class="learned">Durable facts (data windows, owner decisions, gotchas) go into CLAUDE.md or the think bank so they survive the ephemeral container, not just the current conversation.</p><p class="ctx"><span class="lbl">Where it came from</span>Wrote the about-March-2026 closing-data window into CLAUDE.md so it persists past the session.</p><div class="tags"><span class="tag">memory</span><span class="tag">persistence</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-dont-hardcode-derived-data">Never hardcode derived data <span class="rel">(&larr; example-of)</span></a><a class="lnk" href="#node-web-shaped-memory">Memory should be a linked web <span class="rel">(&larr; organizes)</span></a><a class="lnk" href="#node-persist-self-grades">A self-grade must be saved, not spoken <span class="rel">(&larr; sibling)</span></a></div><div class="meta">self-grade · high · 2026-06-20</div></article><article class="card" id="node-persist-self-grades"><div class="cardhead"><span class="dot" style="background:#a78bfa"></span><h3>A self-grade must be saved, not spoken</h3></div><p class="learned">A self-grade only counts when written to its store in the same turn it is given: .claude/self-grades.md plus a think-bank node. Saying it in chat and not persisting it defeats the protocol and the user has to catch it.</p><p class="ctx"><span class="lbl">Where it came from</span>Gave an 8/10 in chat for the think-bank graph work but saved nothing; the user asked whether I had saved it. Revised to 6/10 on reflection.</p><div class="tags"><span class="tag">self-grade</span><span class="tag">memory</span><span class="tag">discipline</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-document-facts-that-must-survive">Document facts that must survive <span class="rel">(sibling)</span></a><a class="lnk" href="#node-verify-in-a-real-browser">Verify it renders, do not assume <span class="rel">(complements)</span></a></div><div class="meta">self-grade · high · 2026-06-20</div></article><article class="card" id="node-web-shaped-memory"><div class="cardhead"><span class="dot" style="background:#a78bfa"></span><h3>Memory should be a linked web</h3></div><p class="learned">Knowledge should be stored as a categorized, named, interconnected graph rather than a flat list. Each thought gets a name and a record of what was learned; related thoughts link together so the structure is searchable and traversable. Self-grading feeds it too, so as much knowledge as possible lives in one connected place.</p><p class="ctx"><span class="lbl">Where it came from</span>The user pasted spider-web and network graphs and asked for the think bank to be designed and stored like a network of webs, and for self-grade knowledge to flow into it.</p><div class="tags"><span class="tag">memory</span><span class="tag">knowledge-graph</span><span class="tag">structure</span></div><div class="links"><span class="lbl">Linked</span><a class="lnk" href="#node-document-facts-that-must-survive">Document facts that must survive <span class="rel">(organizes)</span></a><a class="lnk" href="#node-density-is-a-feature">Density is a feature <span class="rel">(organizes)</span></a></div><div class="meta">/think · high · 2026-06-20</div></article></section>
+</div></body></html>

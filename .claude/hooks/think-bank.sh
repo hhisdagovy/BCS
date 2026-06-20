@@ -3,8 +3,8 @@
 #
 #   think-bank.sh digest   -> a categorized, link-aware text digest (used by the
 #                             SessionStart hook to load the bank into context).
-#   think-bank.sh build    -> regenerates .claude/think-bank.data.js so the visual
-#                             viewer (.claude/think-bank.html) shows the latest graph.
+#   think-bank.sh build    -> regenerates .claude/think-bank.html as a self-contained
+#                             static SVG graph (no JavaScript needed to view it).
 #
 # /think writes a node (and any edges) into think-bank.json, then runs `build`.
 set -euo pipefail
@@ -18,10 +18,10 @@ case "$cmd" in
   build)
     [ -f "$JSON" ] || { echo "no $JSON"; exit 0; }
     command -v jq >/dev/null 2>&1 || { echo "jq required for build"; exit 0; }
-    # Validate JSON before writing the viewer data so a bad edit can't break the page.
+    # Validate JSON before rendering so a bad edit can't break the page.
     jq -e . "$JSON" >/dev/null
-    printf 'window.THINK_BANK = %s;\n' "$(cat "$JSON")" > "$DIR/think-bank.data.js"
-    echo "Rebuilt $DIR/think-bank.data.js ($(jq '.nodes | length' "$JSON") nodes, $(jq '.edges | length' "$JSON") edges)"
+    command -v node >/dev/null 2>&1 || { echo "node required for build"; exit 0; }
+    node "$DIR/hooks/think-bank-render.mjs"
     ;;
 
   digest)
