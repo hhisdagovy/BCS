@@ -39,6 +39,18 @@
       "updated": "2026-06-19"
     },
     {
+      "id": "demote-the-hero-to-show-the-whole",
+      "name": "Demote the hero to show the whole",
+      "category": "design",
+      "source": "self-grade",
+      "learned": "When a card must surface many fields, a single oversized hero number is a space hog that hides the rest. Demote it into the dense stat grid (a slim label-left / value-right bar) so the entire picture is visible at once. Showing most of the data beats enlarging one number. Also avoid duplicate status indicators: one informative status beats a decorative twin.",
+      "context": "Dashboard signal card: the giant ENTRY PRICE hero pushed Strike, Premium, Expiry, and the metrics below the fold; collapsing it surfaced the whole signal. The Live badge duplicated the Updated status, so it was removed in favor of the status.",
+      "tags": ["layout", "density", "hierarchy", "cards"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "lead-with-the-bold-solution",
       "name": "Lead with the bold solution",
       "category": "comms",
@@ -197,6 +209,8 @@
   ],
   "edges": [
     { "from": "density-is-a-feature", "to": "compact-over-stacked", "rel": "leads-to" },
+    { "from": "demote-the-hero-to-show-the-whole", "to": "density-is-a-feature", "rel": "example-of" },
+    { "from": "demote-the-hero-to-show-the-whole", "to": "compact-over-stacked", "rel": "complements" },
     { "from": "verify-in-a-real-browser", "to": "lead-with-the-bold-solution", "rel": "complements" },
     { "from": "root-cause-not-band-aid", "to": "verify-in-a-real-browser", "rel": "complements" },
     { "from": "refine-deletes-before-it-polishes", "to": "root-cause-not-band-aid", "rel": "complements" },

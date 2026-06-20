@@ -449,13 +449,13 @@
 
             '<div class="sig-card-actions">' +
                 '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);">' +
-                    '<i class="fas fa-chart-line"></i><span>View Chart</span>' +
+                    '<i class="fas fa-chart-line"></i><span>Chart</span>' +
                 '</button>' +
                 '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();">' +
-                    '<i class="fas fa-clock-rotate-left"></i><span>View History</span>' +
+                    '<i class="fas fa-clock-rotate-left"></i><span>History</span>' +
                 '</a>' +
                 '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);">' +
-                    '<i class="fas fa-book-open"></i><span>Open Journal</span>' +
+                    '<i class="fas fa-book-open"></i><span>Journal</span>' +
                 '</button>' +
             '</div>' +
 
