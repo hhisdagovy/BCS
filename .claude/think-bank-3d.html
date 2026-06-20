@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Think Bank — 3D Web</title>
+<style>
+  :root{--gold:#c9b037;--gold-soft:#E2CFB5;--bg:#070a0f;--panel:rgba(10,14,22,0.86);--line:rgba(201,176,55,0.18);--muted:#A0A0A0}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:clip;background:radial-gradient(circle at 50% 38%,#0d1320,#05070c 70%);color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%;touch-action:none}
+  #stage{position:fixed;inset:0;top:0;right:0;bottom:0;left:0}
+  canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  .hud{position:fixed;top:14px;left:14px;z-index:5;max-width:min(74vw,300px)}
+  .title{font-size:0.82rem;font-weight:800}.title b{color:var(--gold-soft)}
+  .sub{font-size:0.6rem;color:var(--muted);line-height:1.4;margin-top:3px}
+  .tools{position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px}
+  .tbtn{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--gold-soft);
+    font-size:0.66rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .tbtn.on{background:rgba(201,176,55,0.18);border-color:rgba(201,176,55,0.5)}
+  .legend{position:fixed;bottom:14px;left:14px;right:14px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;cursor:pointer;font-size:0.62rem;font-weight:700;
+    border:1px solid rgba(255,255,255,0.1);background:rgba(10,14,22,0.7);color:rgba(255,255,255,0.66);user-select:none}
+  .chip .cdot{width:9px;height:9px;border-radius:50%}
+  .chip.on{border-color:rgba(201,176,55,0.6);color:#fff}.chip.off{opacity:0.32}
+  .panel{position:fixed;top:0;right:0;width:min(360px,92vw);height:100%;overflow:auto;z-index:6;padding:56px 18px 90px;
+    border-left:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);box-shadow:-18px 0 40px rgba(0,0,0,0.5);
+    transform:translateX(100%);transition:transform .22s ease}
+  .panel.open{transform:none}
+  .panel .cat{display:inline-block;font-size:0.56rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+  .panel h2{margin:0 0 10px;font-size:1.06rem;line-height:1.2}
+  .field{margin:13px 0}
+  .label{font-size:0.55rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:5px}
+  .val{font-size:0.8rem;line-height:1.5;color:rgba(255,255,255,0.9)}.val.muted,.muted{color:var(--muted);font-size:0.74rem}
+  .tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tag{font-size:0.6rem;color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 7px}
+  #p-links a{display:block;font-size:0.76rem;color:var(--gold-soft);text-decoration:none;padding:4px 0;cursor:pointer}
+  #p-links .rel{color:var(--muted);font-style:italic}
+  .meta{font-size:0.62rem;color:rgba(255,255,255,0.35)}
+  .close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--muted);font-size:1.5rem;line-height:1}
+  .hint{position:fixed;bottom:50px;left:0;right:0;text-align:center;z-index:4;font-size:0.56rem;color:rgba(255,255,255,0.3)}
+  #err{display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:9;color:#ff8a8a;font-size:0.8rem;padding:24px;text-align:center}
+</style></head>
+<body>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div class="hud"><div class="title">Think <b>Bank</b> 3D</div>
+    <div class="sub">Drag to orbit, scroll or pinch to zoom, tap a node to read it, tap a category to isolate it.</div></div>
+  <div class="tools">
+    <button class="tbtn" id="spin">spin</button>
+    <button class="tbtn" id="reset">reset</button>
+  </div>
+  <aside class="panel" id="panel">
+    <span class="close" id="close">&times;</span>
+    <span class="cat" id="p-cat"></span>
+    <h2 id="p-name"></h2>
+    <div class="field"><div class="label">What was learned</div><div class="val" id="p-learned"></div></div>
+    <div class="field"><div class="label">Where it came from</div><div class="val muted" id="p-context"></div></div>
+    <div class="field"><div class="label">Tags</div><div class="tags" id="p-tags"></div></div>
+    <div class="field"><div class="label">Linked thoughts</div><div id="p-links"></div></div>
+    <div class="field"><div class="meta" id="p-meta"></div></div>
+  </aside>
+  <div class="legend" id="legend"></div>
+  <div class="hint">drag to orbit · pinch or scroll to zoom</div>
+  <div id="err"></div>
+  <script>window.THINK_BANK = {"categories":[{"id":"design","name":"Design & Layout","color":"#c9b037"},{"id":"copy","name":"Copy & Voice","color":"#E2CFB5"},{"id":"process","name":"Process & Craft","color":"#4ade80"},{"id":"comms","name":"Working Style","color":"#f59e0b"},{"id":"product","name":"Product & Strategy","color":"#f87171"},{"id":"legal","name":"Legal & Compliance","color":"#f472b6"},{"id":"security","name":"Security & Auth","color":"#38bdf8"},{"id":"meta","name":"Memory & Meta","color":"#a78bfa"}],"nodes":[{"id":"density-is-a-feature","name":"Density is a feature","category":"design","learned":"Empty or under-used space reads as unfinished, not premium. When a layout runs too long or too sparse, the fix is to add columns or boxes, not to keep stacking full-width rows. Default to dense, balanced, information-rich over tall and airy.","context":"Two dashboard screenshots: the mobile filter block stacked 7 buttons full-width, and the signal card collapsed every stat into one tall single column.","tags":["layout","mobile","spacing","density"],"source":"/think","confidence":"high","created":"2026-06-19","updated":"2026-06-19","x":40.36,"y":58.78,"z":115.72},{"id":"compact-over-stacked","name":"Compact controls over stacked rows","category":"design","learned":"When a control group is too tall, reach for a compact pattern first: a segmented bar, a dropdown, or a multi-up grid. Full-width stacked buttons are the last resort, not the default. Keep options one tap away rather than hiding them when the compact form allows it.","context":"The dashboard filter box: the user asked whether a dropdown or something more compact would be smarter than the full-width stack. Shipped segmented bars.","tags":["controls","mobile","ux"],"source":"/think","confidence":"high","created":"2026-06-19","updated":"2026-06-19","x":-59.43,"y":8.57,"z":122.63},{"id":"demote-the-hero-to-show-the-whole","name":"Demote the hero to show the whole","category":"design","learned":"When a card must surface many fields, a single oversized hero number is a space hog that hides the rest. Demote it into the dense stat grid (a slim label-left / value-right bar) so the entire picture is visible at once. Showing most of the data beats enlarging one number. Also avoid duplicate status indicators: one informative status beats a decorative twin.","context":"Dashboard signal card: the giant ENTRY PRICE hero pushed Strike, Premium, Expiry, and the metrics below the fold; collapsing it surfaced the whole signal. The Live badge duplicated the Updated status, so it was removed in favor of the status.","tags":["layout","density","hierarchy","cards"],"source":"self-grade","confidence":"high","created":"2026-06-20","updated":"2026-06-20","x":-47.17,"y":101.92,"z":147.84},{"id":"lead-with-the-bold-solution","name":"Lead with the bold solution","category":"comms","learned":"When the user wants premium or wow, lead with the boldest on-brand idea on the first pass and keep the safe version as the fallback. Under-reaching makes the user ask twice, which is a graded failure.","context":"Risk Simulator chart, self-graded 6/10: the first pass was a conventional area-line, the user had to say think bigger.","tags":["ambition","first-pass","premium"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-16","x":67.67,"y":-157.88,"z":20.19},{"id":"verify-in-a-real-browser","name":"Verify it renders, do not assume","category":"process","learned":"The recurring point-loss is calling work done without seeing it render. Sound by construction is not the same as confirmed. Open it in a browser, or when none is available simulate or sanity-check the output numerically, before declaring done.","context":"The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check.","tags":["verification","qa","definition-of-done"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-20","x":24.04,"y":-77.77,"z":-28.89},{"id":"root-cause-not-band-aid","name":"Root-cause, do not band-aid","category":"process","learned":"Trace the real cause and fix it there, not the symptom. A patch that hides the problem is a future bug.","context":"Mobile chart distortion was preserveAspectRatio none plus a min-height fighting a fixed aspect ratio; fixed by matching the SVG viewBox to the rendered pixel box and re-measuring on resize.","tags":["debugging","quality"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-16","x":71.24,"y":-67.52,"z":74.1},{"id":"refine-deletes-before-it-polishes","name":"Refine deletes before it polishes","category":"process","learned":"A teardown surfaces the real defect and cuts the root limitation rather than skinning it. Remove the broken thing before decorating around it.","context":"The account-size slider was 5 discrete stops, not continuous; the fix was to delete the discrete array, not restyle it.","tags":["refine","first-principles"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-16","x":-12.52,"y":-103.52,"z":121.67},{"id":"dont-hardcode-derived-data","name":"Never hardcode derived data","category":"process","learned":"Labels that come from data (dates, ranges, counts) must be derived at runtime, never written as literals. A literal goes stale and can become a false claim.","context":"Caught hardcoded Nov 2025 date labels; closing data only exists from about March 2026, so all date labels were derived from live data and the fact was written into CLAUDE.md.","tags":["data-integrity","dates"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-16","x":-77.25,"y":141.18,"z":-39.62},{"id":"modeled-disclaimer-outside-the-skin","name":"Disclaimer outside the skin","category":"legal","learned":"A stylized or skinned disclaimer is not an adequate sole legal fence. Pair it with a plain-language modeled disclaimer placed outside the skin, in normal copy a visitor cannot miss.","context":"legal-reviewer Operating Lesson, applied to the Risk Simulator receipt and its hypothetical exit models.","tags":["disclaimer","modeled","fence"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-19","x":143.85,"y":-34.6,"z":-36.66},{"id":"performance-numbers-must-be-fenced","name":"Fence every performance number","category":"legal","learned":"Any public surface showing performance numbers must state: modeled, not a real account, not a measured fill, not a guarantee, plus past performance is not indicative of future results, with a link to disclaimer.","context":"legal-reviewer standing rule for the track record and Risk Simulator surfaces.","tags":["compliance","performance","disclaimer"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-19","x":63.9,"y":26.49,"z":-0.04},{"id":"modeled-replay-is-substantiated","name":"Modeled replay is substantiated","category":"legal","learned":"Modeled figures from the bcs-replay engine over resolved signals are substantiated; the account-size input is a pure multiplier and cannot fabricate a measured result. Confirm the fence, not the math.","context":"legal-reviewer Operating Lesson on the Risk Simulator account-size slider.","tags":["replay-engine","substantiation"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-16","x":-13.81,"y":106.3,"z":30.15},{"id":"guide-pages-auth-loads-late","name":"Guide-page auth loads too late","category":"security","learned":"Member-gated guide pages place the auth check at the end of body; type=module defers it, so gated content is visible before the redirect fires. This is a standing HIGH until it is fixed in supabase-auth-check.js.","context":"codehygiene Operating Lesson, flagged every cycle across 17 guide pages.","tags":["auth","guard","high"],"source":"agent-lesson","confidence":"high","created":"2026-06-19","updated":"2026-06-19","x":-104.58,"y":-126.89,"z":-6.36},{"id":"backend-secrets-fail-open","name":"Backend secrets fail open","category":"security","learned":"In main_flask.py, FLASK_SECRET_KEY, ADMIN_PASSWORD, and TELEGRAM_WEBHOOK_SECRET default to empty string and fail OPEN on a missing env var (empty password logs in, forgeable sessions, unauth signal injection). Flag until they raise on boot or reject empty.","context":"codehygiene Operating Lesson; the four classic backend issues are resolved, this trio is the live one.","tags":["secrets","fail-open","backend"],"source":"agent-lesson","confidence":"high","created":"2026-06-19","updated":"2026-06-19","x":-154.74,"y":-37.79,"z":7.27},{"id":"document-facts-that-must-survive","name":"Document facts that must survive","category":"meta","learned":"Durable facts (data windows, owner decisions, gotchas) go into CLAUDE.md or the think bank so they survive the ephemeral container, not just the current conversation.","context":"Wrote the about-March-2026 closing-data window into CLAUDE.md so it persists past the session.","tags":["memory","persistence"],"source":"self-grade","confidence":"high","created":"2026-06-16","updated":"2026-06-20","x":19.73,"y":104.87,"z":-61.17},{"id":"always-bank-every-self-grade","name":"Bank every self-grade, always","category":"meta","learned":"Every self-grade goes into the think bank as a node, every time, automatically. It is not a judgment call and the user is never asked. Duplicates are avoided by sharpening the existing node, not by skipping the bank.","context":"The user made this a standing priority: every self-grade must land in the think bank without being asked.","tags":["self-grade","memory","automatic","priority"],"source":"self-grade","confidence":"high","created":"2026-06-20","updated":"2026-06-20","x":-94.03,"y":-52.08,"z":-128.85},{"id":"vanilla-3d-no-libraries","name":"3D without a library","category":"process","learned":"A spatial 3D graph does not need Three.js or a CDN. Give nodes x/y/z, rotate them with a couple of trig matrices, perspective-divide by depth, painter-sort back to front, and draw on a 2D canvas. Keeps the file self-contained and offline-safe, which matters more than GPU polish for a local tool.","context":"Built the think-bank 3D spatial viewer (orbit, zoom, category isolation) as one self-contained file with baked positions and no external libraries.","tags":["3d","canvas","no-dependencies","rendering"],"source":"self-grade","confidence":"high","created":"2026-06-20","updated":"2026-06-20","x":22.04,"y":41.26,"z":-172.15},{"id":"progressive-enhancement-static-first","name":"Static first, enhance up","category":"process","learned":"Assume the viewer may run no JavaScript (file previews, sandboxed webviews). Ship a static baseline that always renders, then layer interactivity on top for capable browsers. Do not make the only version depend on scripts.","context":"The think-bank canvas viewer showed blank in the iOS file preview because it was 100% JS-drawn; the fix was a static SVG that renders anywhere, with the 3D interactive version reserved for a real browser.","tags":["progressive-enhancement","rendering","robustness"],"source":"self-grade","confidence":"high","created":"2026-06-20","updated":"2026-06-20","x":56.08,"y":-47.51,"z":-127.84},{"id":"persist-self-grades","name":"A self-grade must be saved, not spoken","category":"meta","learned":"A self-grade only counts when written to its store in the same turn it is given: .claude/self-grades.md plus a think-bank node. Saying it in chat and not persisting it defeats the protocol and the user has to catch it.","context":"Gave an 8/10 in chat for the think-bank graph work but saved nothing; the user asked whether I had saved it. Revised to 6/10 on reflection.","tags":["self-grade","memory","discipline"],"source":"self-grade","confidence":"high","created":"2026-06-20","updated":"2026-06-20","x":-39.14,"y":7.54,"z":-65.68},{"id":"web-shaped-memory","name":"Memory should be a linked web","category":"meta","learned":"Knowledge should be stored as a categorized, named, interconnected graph rather than a flat list. Each thought gets a name and a record of what was learned; related thoughts link together so the structure is searchable and traversable. Self-grading feeds it too, so as much knowledge as possible lives in one connected place.","context":"The user pasted spider-web and network graphs and asked for the think bank to be designed and stored like a network of webs, and for self-grade knowledge to flow into it.","tags":["memory","knowledge-graph","structure"],"source":"/think","confidence":"high","created":"2026-06-20","updated":"2026-06-20","x":93.92,"y":108.72,"z":27.68}],"edges":[{"from":"density-is-a-feature","to":"compact-over-stacked","rel":"leads-to"},{"from":"demote-the-hero-to-show-the-whole","to":"density-is-a-feature","rel":"example-of"},{"from":"demote-the-hero-to-show-the-whole","to":"compact-over-stacked","rel":"complements"},{"from":"verify-in-a-real-browser","to":"lead-with-the-bold-solution","rel":"complements"},{"from":"root-cause-not-band-aid","to":"verify-in-a-real-browser","rel":"complements"},{"from":"refine-deletes-before-it-polishes","to":"root-cause-not-band-aid","rel":"complements"},{"from":"modeled-disclaimer-outside-the-skin","to":"performance-numbers-must-be-fenced","rel":"supports"},{"from":"modeled-replay-is-substantiated","to":"performance-numbers-must-be-fenced","rel":"supports"},{"from":"dont-hardcode-derived-data","to":"modeled-replay-is-substantiated","rel":"relates-to"},{"from":"guide-pages-auth-loads-late","to":"backend-secrets-fail-open","rel":"sibling"},{"from":"dont-hardcode-derived-data","to":"document-facts-that-must-survive","rel":"example-of"},{"from":"web-shaped-memory","to":"document-facts-that-must-survive","rel":"organizes"},{"from":"web-shaped-memory","to":"density-is-a-feature","rel":"organizes"},{"from":"persist-self-grades","to":"document-facts-that-must-survive","rel":"sibling"},{"from":"persist-self-grades","to":"verify-in-a-real-browser","rel":"complements"},{"from":"always-bank-every-self-grade","to":"persist-self-grades","rel":"refines"},{"from":"progressive-enhancement-static-first","to":"verify-in-a-real-browser","rel":"complements"},{"from":"vanilla-3d-no-libraries","to":"progressive-enhancement-static-first","rel":"complements"}]};</script>
+  <script>/* Think Bank 3D — a self-contained spatial knowledge web. No libraries.
+   Nodes live in 3D; the camera orbits (drag), zooms (wheel/pinch), and depth-sorts
+   so it reads as a real space. Click a node to open its thought; click a category to
+   isolate it and the thoughts it links to. Reads window.THINK_BANK (positions baked
+   in by think-bank-render.mjs). Needs a real browser, not a sandboxed file preview. */
+(function () {
+  const D = window.THINK_BANK;
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('c');
+  const errEl = document.getElementById('err');
+  const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+  function fail(msg) { if (errEl) { errEl.style.display = 'flex'; errEl.textContent = '3D view error: ' + msg; } }
+
+  try {
+    if (!ctx) return fail('canvas unsupported');
+    if (!D || !D.nodes || !D.nodes.length) return fail('no data');
+
+    const cat = {}; (D.categories || []).forEach(c => cat[c.id] = c);
+    const colorOf = n => (cat[n.category] || {}).color || '#b3a17d';
+    const nodes = D.nodes;
+    const idx = {}; nodes.forEach(n => { n.deg = 0; idx[n.id] = n; });
+    const edges = (D.edges || []).filter(e => idx[e.from] && idx[e.to]);
+    const neighbors = {};
+    edges.forEach(e => {
+      idx[e.from].deg++; idx[e.to].deg++;
+      (neighbors[e.from] = neighbors[e.from] || []).push(e.to);
+      (neighbors[e.to] = neighbors[e.to] || []).push(e.from);
+    });
+    const radius = n => 9 + Math.min(n.deg, 6) * 2.4;
+
+    let W, H, DPR;
+    function resize() {
+      DPR = window.devicePixelRatio || 1;
+      W = stage.clientWidth || window.innerWidth;
+      H = stage.clientHeight || window.innerHeight;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize); resize();
+
+    // Camera
+    let rotX = 0.45, rotY = 0.5, zoom = 1, autoSpin = true;
+    const FOV = 1500;
+    let selected = null, hover = null, focusCat = null;
+    let P = {};
+
+    function project(n) {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const x1 = n.x * cy - n.z * sy;
+      const z1 = n.x * sy + n.z * cy;
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const y1 = n.y * cx - z1 * sx;
+      const z2 = n.y * sx + z1 * cx;
+      const persp = FOV / (FOV + z2);
+      return { x: W / 2 + x1 * persp * zoom, y: H / 2 + y1 * persp * zoom, s: persp * zoom, z: z2 };
+    }
+
+    function inFocusNeighborhood(n) {
+      if (!focusCat) return true;
+      if (n.category === focusCat) return true;
+      return (neighbors[n.id] || []).some(id => idx[id] && idx[id].category === focusCat);
+    }
+    const show = n => inFocusNeighborhood(n);
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      P = {}; nodes.forEach(n => P[n.id] = project(n));
+
+      edges.forEach(e => {
+        const a = idx[e.from], b = idx[e.to];
+        if (!show(a) || !show(b)) return;
+        const pa = P[a.id], pb = P[b.id];
+        const active = selected && (e.from === selected.id || e.to === selected.id);
+        ctx.strokeStyle = active ? 'rgba(201,176,55,0.7)' : 'rgba(201,176,55,0.13)';
+        ctx.lineWidth = active ? 1.7 : 0.8;
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      });
+
+      const order = nodes.filter(show).slice().sort((a, b) => P[b.id].z - P[a.id].z);
+      order.forEach(n => {
+        const p = P[n.id], r = Math.max(2.5, radius(n) * p.s);
+        const isSel = selected === n, isHov = hover === n;
+        const linked = selected && (neighbors[selected.id] || []).indexOf(n.id) !== -1;
+        const dim = (selected && !isSel && !linked) ? 0.26
+          : (focusCat && n.category !== focusCat) ? 0.5 : 1;
+        const depth = Math.max(0.32, Math.min(1, p.s));
+        ctx.globalAlpha = dim * depth;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = colorOf(n); ctx.fill();
+        if (isSel || isHov) { ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke(); }
+        if (isSel || isHov || p.s > 0.95) {
+          ctx.globalAlpha = dim;
+          ctx.fillStyle = 'rgba(255,255,255,' + ((isSel || isHov) ? 0.97 : 0.66) + ')';
+          ctx.font = (isSel ? '700 ' : '') + Math.max(10, Math.round(12 * Math.min(1.25, p.s))) + 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.name, p.x, p.y + r + 13);
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function loop() { if (autoSpin) rotY += 0.0024; draw(); requestAnimationFrame(loop); }
+    loop();
+
+    // Interaction
+    let dragging = false, last = null, moved = 0, pinch = 0;
+    function down(x, y) { dragging = true; last = { x, y }; moved = 0; autoSpin = false; }
+    function move(x, y) {
+      if (!dragging) { hover = pick(x, y); canvas.style.cursor = hover ? 'pointer' : 'grab'; return; }
+      const dx = x - last.x, dy = y - last.y; moved += Math.abs(dx) + Math.abs(dy);
+      rotY += dx * 0.006; rotX += dy * 0.006;
+      rotX = Math.max(-1.45, Math.min(1.45, rotX)); last = { x, y };
+    }
+    function up(x, y) { if (dragging && moved < 6) { const n = pick(x, y); n ? select(n) : deselect(); } dragging = false; }
+    function pick(x, y) {
+      let best = null, bz = 1e9;
+      nodes.forEach(n => {
+        if (!show(n)) return; const p = P[n.id]; if (!p) return;
+        const r = Math.max(9, radius(n) * p.s + 7);
+        if ((x - p.x) ** 2 + (y - p.y) ** 2 <= r * r && p.z < bz) { best = n; bz = p.z; }
+      });
+      return best;
+    }
+    const rel = (cx, cy) => { const r = canvas.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; };
+
+    canvas.addEventListener('mousedown', e => { const p = rel(e.clientX, e.clientY); down(p.x, p.y); });
+    window.addEventListener('mousemove', e => { const p = rel(e.clientX, e.clientY); move(p.x, p.y); });
+    window.addEventListener('mouseup', e => { const p = rel(e.clientX, e.clientY); up(p.x, p.y); });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.12 : 0.89; zoom = Math.max(0.3, Math.min(4.5, zoom)); }, { passive: false });
+
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      if (e.touches.length === 2) { pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); dragging = false; }
+      else { const p = rel(e.touches[0].clientX, e.touches[0].clientY); down(p.x, p.y); }
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (e.touches.length === 2 && pinch) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        zoom *= d / pinch; zoom = Math.max(0.3, Math.min(4.5, zoom)); pinch = d;
+      } else { const p = rel(e.touches[0].clientX, e.touches[0].clientY); move(p.x, p.y); }
+    }, { passive: false });
+    canvas.addEventListener('touchend', e => {
+      if (e.touches.length === 0) {
+        if (dragging && moved < 6 && e.changedTouches[0]) { const p = rel(e.changedTouches[0].clientX, e.changedTouches[0].clientY); const n = pick(p.x, p.y); n ? select(n) : deselect(); }
+        dragging = false; pinch = 0;
+      }
+    }, { passive: false });
+
+    // Detail panel
+    const panel = document.getElementById('panel');
+    const $ = id => document.getElementById(id);
+    function select(n) {
+      selected = n; autoSpin = false;
+      $('p-cat').textContent = (cat[n.category] || {}).name || n.category;
+      $('p-cat').style.background = colorOf(n) + '22'; $('p-cat').style.color = colorOf(n);
+      $('p-name').textContent = n.name;
+      $('p-learned').textContent = n.learned || '';
+      $('p-context').textContent = n.context || 'No source recorded.';
+      const tw = $('p-tags'); tw.innerHTML = '';
+      (n.tags || []).forEach(t => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = t; tw.appendChild(s); });
+      const lw = $('p-links'); lw.innerHTML = '';
+      const links = edges.filter(e => e.from === n.id || e.to === n.id);
+      if (!links.length) lw.innerHTML = '<span class="muted">No links yet.</span>';
+      links.forEach(e => {
+        const other = idx[e.from === n.id ? e.to : e.from]; if (!other) return;
+        const dir = e.from === n.id ? e.rel : ('← ' + e.rel);
+        const a = document.createElement('a');
+        a.innerHTML = other.name + ' <span class="rel">(' + dir + ')</span>';
+        a.onclick = () => select(other); lw.appendChild(a);
+      });
+      $('p-meta').textContent = (n.source || '') + '  ·  ' + (n.confidence || '') + '  ·  ' + (n.updated || n.created || '');
+      panel.classList.add('open');
+    }
+    function deselect() { selected = null; panel.classList.remove('open'); }
+    $('close').onclick = deselect;
+
+    // Controls
+    $('spin').onclick = () => { autoSpin = !autoSpin; $('spin').classList.toggle('on', autoSpin); };
+    $('spin').classList.toggle('on', autoSpin);
+    $('reset').onclick = () => { rotX = 0.45; rotY = 0.5; zoom = 1; focusCat = null; selected = null; panel.classList.remove('open'); document.querySelectorAll('.chip').forEach(c => c.classList.remove('off', 'on')); };
+
+    // Legend: click a category to isolate it and the thoughts it links to
+    const legend = document.getElementById('legend');
+    (D.categories || []).forEach(c => {
+      const count = nodes.filter(n => n.category === c.id).length; if (!count) return;
+      const chip = document.createElement('span'); chip.className = 'chip';
+      chip.innerHTML = '<span class="cdot" style="background:' + c.color + '"></span>' + c.name + ' (' + count + ')';
+      chip.onclick = () => {
+        focusCat = (focusCat === c.id) ? null : c.id;
+        document.querySelectorAll('.chip').forEach(x => x.classList.remove('on', 'off'));
+        if (focusCat) document.querySelectorAll('.chip').forEach((x, i) => x.classList.add(((D.categories.filter(cc => nodes.some(n => n.category === cc.id))[i] || {}).id === focusCat) ? 'on' : 'off'));
+        autoSpin = false;
+      };
+      legend.appendChild(chip);
+    });
+  } catch (err) { fail(err && err.message ? err.message : String(err)); }
+})();
+</script>
+</body></html>
