@@ -257,7 +257,6 @@ const html3 = `<!DOCTYPE html>
     <div class="field"><div class="meta" id="p-meta"></div></div>
   </aside>
   <div class="legend" id="legend"></div>
-  <div class="hint">drag to orbit · pinch or scroll to zoom</div>
   <div id="err"></div>
   <script>window.THINK_BANK = ${data3};</script>
   <script>${app3d}</script>
@@ -303,16 +302,16 @@ const deployHtml = `<!DOCTYPE html>
   @keyframes fxdrift{from{transform:translate3d(-1.4%,-1%,0)}to{transform:translate3d(1.4%,1%,0)}}
   #stage{position:fixed;top:5.6rem;left:0;right:0;bottom:0;overflow:clip;z-index:1}
   #stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;position:relative;z-index:1}
-  .hud{position:absolute;top:14px;left:14px;z-index:5;max-width:min(70vw,290px);
-    background:rgba(8,11,15,0.55);backdrop-filter:blur(8px);border:1px solid rgba(201,176,55,0.16);border-radius:11px;padding:9px 12px}
-  .hud .title{font-size:0.84rem;font-weight:800;letter-spacing:0.01em}.hud .title b{color:var(--gold-soft)}
-  .hud .sub{font-size:0.6rem;color:var(--muted);line-height:1.45;margin-top:4px}
-  .tools{position:absolute;top:12px;right:12px;z-index:5;display:flex;gap:8px}
-  .tbtn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panelbg);color:var(--gold-soft);font-size:0.64rem;font-weight:700;cursor:pointer}
+  .hud{position:absolute;top:12px;left:12px;z-index:5;max-width:min(60vw,232px);
+    background:rgba(8,11,15,0.5);backdrop-filter:blur(8px);border:1px solid rgba(201,176,55,0.14);border-radius:10px;padding:6px 9px}
+  .hud .title{font-size:0.7rem;font-weight:800;letter-spacing:0.01em}.hud .title b{color:var(--gold-soft)}
+  .hud .sub{font-size:0.52rem;color:var(--muted);line-height:1.4;margin-top:3px}
+  .tools{position:absolute;top:12px;right:12px;z-index:5;display:flex;gap:7px}
+  .tbtn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--panelbg);color:var(--gold-soft);font-size:0.58rem;font-weight:700;cursor:pointer}
   .tbtn.on{background:rgba(201,176,55,0.18);border-color:rgba(201,176,55,0.5)}
-  .legend{position:absolute;bottom:12px;left:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;cursor:pointer;font-size:0.62rem;font-weight:700;border:1px solid rgba(255,255,255,0.1);background:rgba(10,14,22,0.72);color:rgba(255,255,255,0.66);user-select:none}
-  .chip .cdot{width:9px;height:9px;border-radius:50%}.chip.on{border-color:rgba(201,176,55,0.6);color:#fff}.chip.off{opacity:0.32}
+  .legend{position:absolute;bottom:10px;left:10px;right:10px;z-index:5;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;cursor:pointer;font-size:0.56rem;font-weight:700;border:1px solid rgba(255,255,255,0.1);background:rgba(10,14,22,0.78);color:rgba(255,255,255,0.66);user-select:none}
+  .chip .cdot{width:8px;height:8px;border-radius:50%}.chip.on{border-color:rgba(201,176,55,0.6);color:#fff}.chip.off{opacity:0.32}
   .panel{position:absolute;top:0;right:0;width:min(360px,92vw);height:100%;overflow:auto;z-index:6;padding:20px 18px 80px;border-left:1px solid var(--line);background:var(--panelbg);backdrop-filter:blur(12px);box-shadow:-18px 0 40px rgba(0,0,0,0.5);transform:translateX(100%);transition:transform .22s ease}
   .panel.open{transform:none}
   .panel .cat{display:inline-block;font-size:0.56rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:10px}
@@ -323,7 +322,6 @@ const deployHtml = `<!DOCTYPE html>
   #p-links a{display:block;font-size:0.76rem;color:var(--gold-soft);text-decoration:none;padding:4px 0;cursor:pointer}#p-links .rel{color:var(--muted);font-style:italic}
   .meta{font-size:0.62rem;color:rgba(255,255,255,0.35)}
   .close{position:absolute;top:12px;right:14px;cursor:pointer;color:var(--muted);font-size:1.5rem;line-height:1}
-  .hint{position:absolute;bottom:46px;left:0;right:0;text-align:center;z-index:4;font-size:0.55rem;color:rgba(255,255,255,0.3)}
   #err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;z-index:9;color:#ff8a8a;font-size:0.8rem;padding:24px;text-align:center}
   #auth-gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#080B0F}
   #auth-gate .gi{max-width:340px}
@@ -350,7 +348,7 @@ const deployHtml = `<!DOCTYPE html>
   <main id="stage" class="hidden">
     <canvas id="c"></canvas>
     <div class="hud"><div class="title">Think <b>Bank</b> 3D</div>
-      <div class="sub">Drag to orbit, pinch or scroll to zoom, tap a node to read it, tap a category to isolate it.</div></div>
+      <div class="sub">Drag to orbit · pinch to zoom · tap a node or a category.</div></div>
     <div class="tools"><button class="tbtn" id="spin">spin</button><button class="tbtn" id="reset">reset</button></div>
     <aside class="panel" id="panel">
       <span class="close" id="close">&times;</span>
@@ -363,7 +361,6 @@ const deployHtml = `<!DOCTYPE html>
       <div class="field"><div class="meta" id="p-meta"></div></div>
     </aside>
     <div class="legend" id="legend"></div>
-    <div class="hint">drag to orbit · pinch or scroll to zoom</div>
     <div id="err"></div>
   </main>
 

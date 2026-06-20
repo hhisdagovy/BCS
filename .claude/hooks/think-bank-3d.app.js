@@ -92,13 +92,24 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = colorOf(n); ctx.fill();
         if (isSel || isHov) { ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke(); }
-        if (isSel || isHov || p.s > 0.95) {
+        // Labels: only the front-most nodes at rest (plus the selected node, its
+        // neighbors, and any hovered node) so they do not pile up; truncated and
+        // clamped so they never overlap badly or run off the screen edge.
+        const emphasize = isSel || isHov || linked;
+        if (emphasize || p.s > 1.04) {
           ctx.globalAlpha = dim;
-          ctx.fillStyle = 'rgba(255,255,255,' + ((isSel || isHov) ? 0.98 : 0.72) + ')';
-          ctx.font = (isSel ? '700 ' : '') + Math.max(10, Math.round(12 * Math.min(1.25, p.s))) + 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+          ctx.fillStyle = 'rgba(255,255,255,' + (emphasize ? 0.98 : 0.64) + ')';
+          ctx.font = (isSel ? '700 ' : '') + Math.max(9, Math.round(10.5 * Math.min(1.18, p.s))) + 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
           ctx.textAlign = 'center';
-          ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = 4; // legibility over the field
-          ctx.fillText(n.name, p.x, p.y + r + 13);
+          let text = n.name; const maxW = Math.min(148, W - 16);
+          if (ctx.measureText(text).width > maxW) {
+            while (text.length > 4 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+            text += '…';
+          }
+          const half = ctx.measureText(text).width / 2 + 6;
+          const cx = Math.max(half, Math.min(W - half, p.x));
+          ctx.shadowColor = 'rgba(0,0,0,0.82)'; ctx.shadowBlur = 4;
+          ctx.fillText(text, cx, p.y + r + 12);
           ctx.shadowBlur = 0;
         }
         ctx.globalAlpha = 1;
