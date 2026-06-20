@@ -35,6 +35,20 @@ MEMORY DIGEST — distilled Operating Lessons from prior runs. Apply these inste
 $lessons"
 fi
 
+# Think bank — the user's own standing principles, captured via /think.
+think="$(
+  if [ -f .claude/think-bank.md ]; then
+    awk '/<!-- ENTRIES -->/{f=1;next} f' .claude/think-bank.md \
+      | grep -E '^[[:space:]]*-[[:space:]]' || true
+  fi
+)"
+if [ -n "$think" ]; then
+  digest="$digest
+
+THINK BANK — the user's own standing principles, captured via /think. Hold these in mind before responding and apply them like Operating Lessons; when you use one, say so.
+$think"
+fi
+
 # Keep session context lean — cap the injected digest.
 digest="$(printf '%s' "$digest" | head -c 6000)"
 
