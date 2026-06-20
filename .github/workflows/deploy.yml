@@ -70,6 +70,16 @@ jobs:
       - name: Build Think Bank page
         run: node .claude/hooks/think-bank-render.mjs
 
+      # ─────────────────────────────────────────────────────────────
+      # Build staff-gated /agents/thought-web from the Vite module.
+      # Output lands in agents/thought-web/ (gitignored — rebuilt each deploy).
+      # ─────────────────────────────────────────────────────────────
+      - name: Build Connections Thought Web
+        run: |
+          cd src/modules/thought-web
+          npm ci
+          npm run build
+
       - name: Prepare Pages artifact
         run: |
           mkdir -p _site

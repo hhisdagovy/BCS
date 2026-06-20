@@ -21,33 +21,18 @@ npm test
 npm run build
 ```
 
-## Future BCS host integration
+## Production (GitHub Pages)
 
-The recommended route remains `/agents/thought-web/`. The production host
-should provide the existing BCS shell, staff gate, and Supabase client rather
-than creating another client inside this module.
+After merge to `main`, deploy builds this module and serves it at:
 
-```tsx
-import { getSupabase } from '../../../lib/supabase-browser.js'
-import {
-  ThoughtWebPage,
-  createSupabaseThoughtWebApi,
-} from '../../../modules/thought-web'
+**https://bluechipsignals.online/agents/thought-web/**
 
-const graphApi = createSupabaseThoughtWebApi(getSupabase)
+Staff-only. Uses the shared BCS nav, footer, auth gate, and Supabase client.
+Persistence requires the two `thought_web` migrations (manual `supabase db push`).
 
-export function ThoughtWebRoute() {
-  return <ThoughtWebPage graphApi={graphApi} />
-}
-```
+Local dev still uses `npm run dev` on port 4178 with browser storage.
 
-Before enabling Supabase persistence:
+## Host integration (reference)
 
-1. Review and apply the two `thought_web` migrations in order.
-2. Confirm the authenticated user passes `public.bcs_is_staff_user()`.
-3. Mount the component inside the existing BCS Agents/dashboard shell.
-4. Keep navigation, auth redirects, theme loading, and page chrome owned by
-   that host.
-
-No production route, auth flow, billing, public sharing, AI provider,
-automation, Telegram ingestion, or trade analytics is added by this MVP.
+Production wiring lives in `index.prod.html` and `prod-main.tsx`. The Vite
+build copies output to `agents/thought-web/`.
