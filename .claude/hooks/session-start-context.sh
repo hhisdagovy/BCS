@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# SessionStart hook — front-door reminder + a digest of distilled memory.
+# SessionStart hook — front-door reminder + distilled memory + BCS context card.
 #
-# Two jobs, one injection:
-#   1. The front-door routing convention (classify every request via /route).
-#   2. A digest of the curated "Operating Lessons" each agent has learned, so a
-#      new session starts already standing on prior runs instead of re-deriving.
-# This is the load-bearing half of the memory flywheel: lessons distilled at the
-# end of one session are front-loaded into the next.
+# Three layers, one fast injection:
+#   1. Front-door routing rule (classify every request via /route).
+#   2. Agent Operating Lessons (distilled lessons from prior agent runs).
+#   3. BCS Context Card (tier-1 always-on rules + feature inventory + trigger index).
+#      The card is ~500 tokens vs. the old full digest which exceeded the 9 KB cap.
+#      Tier-2 nodes are indexed by trigger keyword — the LLM looks them up when relevant.
+#
+# This is the load-bearing half of the memory flywheel: lessons and context distilled
+# at the end of one session are front-loaded into the next.
 #
 # Output is JSON; additionalContext is added to the model's context.
 set -euo pipefail
@@ -35,18 +38,19 @@ MEMORY DIGEST — distilled Operating Lessons from prior runs. Apply these inste
 $lessons"
 fi
 
-# Think bank — the user's own standing principles, stored as a knowledge graph
-# (.claude/think-bank.json) and rendered to a categorized, link-aware digest.
-think="$(bash .claude/hooks/think-bank.sh digest 2>/dev/null || true)"
+# BCS Context Card — compact machine-readable onboarding (~500 tokens).
+# Tier-1 rules always injected. Tier-2 trigger index tells the LLM what to look up.
+# For the full node list run: bash .claude/hooks/think-bank.sh digest
+think="$(bash .claude/hooks/think-bank.sh card 2>/dev/null || true)"
 if [ -n "$think" ]; then
   digest="$digest
 
 $think"
 fi
 
-# Keep session context lean — cap the injected digest. Raised to fit the think-bank
-# graph alongside the front-door rule and the agent Operating Lessons.
-digest="$(printf '%s' "$digest" | head -c 9000)"
+# Safety cap — should not trigger now that the card replaces the full digest,
+# but kept as a safeguard in case Operating Lessons grow large.
+digest="$(printf '%s' "$digest" | head -c 12000)"
 
 jq -n --arg ctx "$digest" \
   '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$ctx}}'
