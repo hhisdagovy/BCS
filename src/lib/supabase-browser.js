@@ -1,5 +1,18 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
+// Kick off preconnects while auth scripts are still loading.
+if (typeof document !== 'undefined') {
+  for (const origin of ['https://esm.sh', '%%VITE_SUPABASE_URL%%'].filter(u => u && !u.includes('%%'))) {
+    try {
+      const h = new URL(origin).origin
+      if (!document.querySelector(`link[rel="preconnect"][href="${h}"]`)) {
+        const l = Object.assign(document.createElement('link'), { rel: 'preconnect', href: h, crossOrigin: 'anonymous' })
+        document.head.appendChild(l)
+      }
+    } catch (_) {}
+  }
+}
+
 let supabasePromise = null
 let supabaseConfigPromise = null
 const CRM_REMEMBER_KEY = 'bluechip_crm_remember_v1'
