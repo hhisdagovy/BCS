@@ -790,7 +790,7 @@ export function extractMockGraph(
   return {
     briefingDate: normalizeDate(options.briefingDate),
     title: deriveTitle(trimmedText, options.title),
-    sourceType: options.sourceType?.trim() || 'mock',
+    sourceType: options.sourceType?.trim() || 'rule_extraction',
     sources: resolvedSources,
     nodes,
     edges,

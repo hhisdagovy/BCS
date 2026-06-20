@@ -688,25 +688,15 @@ button {
     radial-gradient(circle at 50% 70%, rgba(179, 161, 125, 0.05), transparent 37%);
 }
 
-.tw-graph-stage--pan {
-  cursor: grab;
-}
 
-.tw-graph-stage--select {
-  cursor: default;
-}
-
-.tw-cytoscape {
+.tw-graph-canvas {
   position: absolute;
-  inset: 58px 20px 48px;
-  cursor: default;
-}
-
-.tw-cytoscape.is-pan-mode {
+  inset: 0;
+  display: block;
   cursor: grab;
 }
 
-.tw-cytoscape.is-pan-mode:active {
+.tw-graph-canvas:active {
   cursor: grabbing;
 }
 
@@ -1415,10 +1405,6 @@ button {
     min-width: 36px;
     padding: 0 8px;
     font-size: 0;
-  }
-
-  .tw-cytoscape {
-    inset: 62px 4px 54px;
   }
 
   .tw-graph-legend {
