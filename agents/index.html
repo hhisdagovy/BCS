@@ -94,6 +94,9 @@
         }
         .ghost-btn:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.4); transform: translateY(-1px); }
         .ghost-btn:active { transform: translateY(0) scale(0.97); }
+        a.ghost-btn { text-decoration: none; }
+        .ghost-btn-gold { color: var(--primary-gold); border-color: rgba(201,176,55,0.4); }
+        .ghost-btn-gold:hover { background: rgba(201,176,55,0.12); color: var(--secondary-gold); }
 
         /* ── Glass primitives ── */
         .glass {
@@ -334,6 +337,7 @@
                 <div class="ph-sub" id="ph-sub">Live agent health, hygiene score, and recommended actions.</div>
             </div>
             <div class="ph-actions">
+                <a href="/think-bank" class="ghost-btn ghost-btn-gold">Think Bank</a>
                 <button class="ghost-btn" id="report-btn"><i class="fas fa-file-lines"></i> Latest report</button>
                 <button class="ghost-btn" id="refresh-btn"><i class="fas fa-rotate"></i> Refresh</button>
             </div>
