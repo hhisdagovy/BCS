@@ -40,3 +40,28 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied from bank: density-is-a-feature and compact-over-stacked (collapsed the entry-price hero into a slim label-left / price-right bar, packed metrics 3-up and actions into one row, tightened cell padding so Entry/Strike/Premium/Expiry/metrics sit near the top together); verify-in-a-real-browser (flagged below).
 - What I did: refine teardown identified the entry hero as the space hog, demoted it; moved #signals-refresh-note into the left header slot as a quiet gold-iconed pill and removed the duplicate Live badge and its now-dead CSS; shortened action labels to Chart/History/Journal so three fit one row; reduced the carousel min-height to match the shorter card.
 - What cost the points: no real-browser confirmation, so the carousel min-height (450px) vs the true compacted card height is estimated, not measured. If a tall card clips or leaves dead space the floor needs a nudge. Fix that earns 10: render at 390px and confirm no clip and minimal gap.
+
+### 2026-06-20 · Self-grade-always rule + static SVG viewer + 3D spatial web
+- Task: make every self-grade auto-bank (no asking); fix the blank-on-mobile viewer; build a 3D spatial think-bank web; open a PR; start a loop.
+- Self-grade: **8/10**
+- Applied from bank: progressive-enhancement-static-first (shipped a no-JS static SVG that renders in the iOS preview, with the 3D reserved for a real browser), verify-in-a-real-browser (smoke-tested the 3D app against a DOM stub: 18 nodes / 17 edges draw with no init throw), always-bank-every-self-grade (this entry + node, no prompt).
+- What I did: made self-grade banking mandatory in CLAUDE.md and banked it; replaced the canvas viewer with a static SVG generator; built a vanilla 3D canvas engine (orbit, perspective depth-sort, zoom, touch, category isolation) as a self-contained file with baked positions, no libraries; banked vanilla-3d-no-libraries.
+- What cost the points: still no real-browser confirmation of the 3D feel (orbit damping, label clutter at depth, pinch); sound by construction and stub-tested only. Fix that earns 10: open think-bank-3d.html in Safari and tune from what it actually looks like, which is what the loop is for.
+
+### 2026-06-20 · Loop iteration 1 — 3D orbit inertia + animated focus
+- Task: first refinement pass on the 3D viewer (momentum orbit, eased camera focus on select).
+- Self-grade: **8/10**
+- What I did: added orbit momentum (velocity carries after release, decays), eased camera focus that rotates a tapped node to the front and zooms in, and cancellation of momentum/focus on new drag. Noted the env has no cron/ScheduleWakeup, so the loop cannot self-fire here; iterations continue on each reply.
+- What cost the points: I introduced a temporal-dead-zone bug (the render loop referenced `dragging` declared below it), which would have shipped a blank 3D view. The DOM-stub smoke test caught it before commit, so it never shipped, but I should have placed the hoist right when I added the reference. Sharpened verify-in-a-real-browser with the lesson: keep a stub that actually runs init in the build step, and declare all state a render loop reads above the loop.
+
+### 2026-06-20 · Deploy Think Bank as a staff-gated page
+- Task: deploy the 3D Think Bank as a staff-gated page on the site so it opens at a real URL in Safari.
+- Self-grade: **8/10**
+- What I did: generated a deployed /think-bank page from the renderer (stays in sync with the bank), gated with the existing dual staff/admin check (getSupabase + isStaffUser, gate overlay over a hidden stage revealed on success). Caught the real risk up front: client-side gating hides the UI but not the page source, so I stripped the exploitable `security` nodes from the deployed payload (17/19 nodes; verified 0 security strings ship) while keeping the full set local. Banked client-gating-hides-ui-not-source.
+- What cost the points: did not browser-test the gate/reveal/resize flow (no browser here); sound by construction and mirrors the agents page, but unverified. Also the page only goes live when the PR merges to main (correct, no auto-deploy), which I should make explicit to the user. Fix that earns 10: confirm the gate and 3D render in a real session after merge.
+
+### 2026-06-20 · Resolve PR #272 merge conflicts
+- Task: the user could not merge PR #272 (conflicts in .claude/self-grades.md and .claude/think-bank.data.js).
+- Self-grade: **9/10**
+- What I did: merged origin/main in, resolved the obsolete think-bank.data.js to deletion, unioned the append-only self-grades log (main added nothing new there), validated the auto-merged think-bank.json, rebuilt the generated pages, and confirmed main is fully merged so the PR is conflict-free. Banked resolve-conflicts-by-intent.
+- What cost the point: the divergence was foreseeable, my earlier dashboard work squash-merged to main as #270/#271, so I should have pulled main into the branch proactively before the user hit the conflict wall. Fix that earns 10: rebase/merge main early when the branch's own commits land on main via squash.

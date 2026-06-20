@@ -68,7 +68,7 @@
       "category": "process",
       "source": "self-grade",
       "learned": "The recurring point-loss is calling work done without seeing it render. Sound by construction is not the same as confirmed. Open it in a browser, or when none is available simulate or sanity-check the output numerically, before declaring done.",
-      "context": "The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check.",
+      "context": "The missing point across three Risk Simulator self-grades, and then proven again: the think-bank web viewer shipped with nodes fanned off a phone screen because it was never opened. Fixed with auto-fit and a 14/14 on-screen simulation check. The DOM-stub smoke test later caught a temporal-dead-zone bug (the render loop read a let-variable declared below it) before it shipped a blank 3D view, so a stub that actually runs init is worth keeping in the build step.",
       "tags": ["verification", "qa", "definition-of-done"],
       "confidence": "high",
       "created": "2026-06-16",
@@ -183,6 +183,66 @@
       "updated": "2026-06-20"
     },
     {
+      "id": "always-bank-every-self-grade",
+      "name": "Bank every self-grade, always",
+      "category": "meta",
+      "source": "self-grade",
+      "learned": "Every self-grade goes into the think bank as a node, every time, automatically. It is not a judgment call and the user is never asked. Duplicates are avoided by sharpening the existing node, not by skipping the bank.",
+      "context": "The user made this a standing priority: every self-grade must land in the think bank without being asked.",
+      "tags": ["self-grade", "memory", "automatic", "priority"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
+      "id": "resolve-conflicts-by-intent",
+      "name": "Resolve conflicts by intent",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Resolve a merge conflict by what each side meant, not by reflex. A file deleted on one branch and edited on the other resolves to the deletion when it is obsolete. An append-only log unions both sides. After resolving, regenerate any built artifacts and re-validate before committing the merge. When the branch's own work has already squash-merged to main, pull main in early so the human never hits the conflict.",
+      "context": "PR #272 would not merge: main had moved (PRs #270/#271, the branch's own earlier work, plus a stale think-bank.data.js). Resolved by deleting the obsolete file, unioning the self-grades log, and rebuilding.",
+      "tags": ["git", "merge", "conflicts"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
+      "id": "vanilla-3d-no-libraries",
+      "name": "3D without a library",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "A spatial 3D graph does not need Three.js or a CDN. Give nodes x/y/z, rotate them with a couple of trig matrices, perspective-divide by depth, painter-sort back to front, and draw on a 2D canvas. Keeps the file self-contained and offline-safe, which matters more than GPU polish for a local tool.",
+      "context": "Built the think-bank 3D spatial viewer (orbit, zoom, category isolation) as one self-contained file with baked positions and no external libraries.",
+      "tags": ["3d", "canvas", "no-dependencies", "rendering"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
+      "id": "progressive-enhancement-static-first",
+      "name": "Static first, enhance up",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Assume the viewer may run no JavaScript (file previews, sandboxed webviews). Ship a static baseline that always renders, then layer interactivity on top for capable browsers. Do not make the only version depend on scripts.",
+      "context": "The think-bank canvas viewer showed blank in the iOS file preview because it was 100% JS-drawn; the fix was a static SVG that renders anywhere, with the 3D interactive version reserved for a real browser.",
+      "tags": ["progressive-enhancement", "rendering", "robustness"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
+      "id": "client-gating-hides-ui-not-source",
+      "name": "Client gating hides UI, not source",
+      "category": "security",
+      "source": "self-grade",
+      "learned": "Client-side auth gating hides the rendered UI, not the page source. A logged-out visitor can still fetch the raw HTML and JS of a gated page. Never ship sensitive data in a client-gated page's payload: strip it out, or load it after auth from an RLS-protected source. The gate governs display, not secrecy.",
+      "context": "Deploying the Think Bank as a staff-gated page; stripped the security-finding nodes from the deployed payload so nothing exploitable ships in page source, and kept the dual-check gate for the UI.",
+      "tags": ["auth", "gating", "data-exposure", "deploy"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "persist-self-grades",
       "name": "A self-grade must be saved, not spoken",
       "category": "meta",
@@ -222,6 +282,10 @@
     { "from": "web-shaped-memory", "to": "document-facts-that-must-survive", "rel": "organizes" },
     { "from": "web-shaped-memory", "to": "density-is-a-feature", "rel": "organizes" },
     { "from": "persist-self-grades", "to": "document-facts-that-must-survive", "rel": "sibling" },
-    { "from": "persist-self-grades", "to": "verify-in-a-real-browser", "rel": "complements" }
+    { "from": "persist-self-grades", "to": "verify-in-a-real-browser", "rel": "complements" },
+    { "from": "always-bank-every-self-grade", "to": "persist-self-grades", "rel": "refines" },
+    { "from": "progressive-enhancement-static-first", "to": "verify-in-a-real-browser", "rel": "complements" },
+    { "from": "vanilla-3d-no-libraries", "to": "progressive-enhancement-static-first", "rel": "complements" },
+    { "from": "client-gating-hides-ui-not-source", "to": "guide-pages-auth-loads-late", "rel": "sibling" }
   ]
 }
