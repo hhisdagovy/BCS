@@ -325,6 +325,18 @@
       "confidence": "high",
       "created": "2026-06-20",
       "updated": "2026-06-20"
+    },
+    {
+      "id": "resizeobserver-feedback-loop",
+      "name": "ResizeObserver feedback loop on iOS",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "On iOS Safari, updating SVG attributes (viewBox, element positions) inside a ResizeObserver callback can re-trigger the observer because the browser re-evaluates the SVG's bounding contribution after each attribute write. This creates a ~7Hz vibration loop. Fix with three layers: (1) size-change guard in measure() — return false and skip if W/H are unchanged; (2) disconnect the observer before DOM writes and reconnect after so mutations can't fire the callback; (3) add contain:layout to the container so child overflow can't affect the container's reported dimensions. Also: pointermove fires during touch scroll on mobile — guard it with e.pointerType === 'touch' to skip hover-only behavior.",
+      "context": "Risk Simulator chart on index.html vibrated on mobile. ResizeObserver watched chartWrap; geometry() set SVG attrs → iOS re-evaluated SVG bounding box → observer fired again → loop at ~7Hz.",
+      "tags": ["ios", "mobile", "resizeobserver", "svg", "feedback-loop", "vibration", "debug"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
     }
   ],
   "edges": [
@@ -353,6 +365,8 @@
     { "from": "default-to-smaller-text", "to": "demote-the-hero-to-show-the-whole", "rel": "complements" },
     { "from": "declutter-labels-on-a-canvas", "to": "default-to-smaller-text", "rel": "complements" },
     { "from": "no-unnecessary-icons", "to": "default-to-smaller-text", "rel": "complements" },
-    { "from": "image-column-stretches-with-text", "to": "root-cause-not-band-aid", "rel": "complements" }
+    { "from": "image-column-stretches-with-text", "to": "root-cause-not-band-aid", "rel": "complements" },
+    { "from": "resizeobserver-feedback-loop", "to": "root-cause-not-band-aid", "rel": "example-of" },
+    { "from": "resizeobserver-feedback-loop", "to": "verify-in-a-real-browser", "rel": "complements" }
   ]
 }
