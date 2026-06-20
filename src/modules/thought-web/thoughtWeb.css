@@ -984,6 +984,24 @@ button {
   gap: 6px;
 }
 
+.tw-source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+}
+
+.tw-source-chip {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid rgba(179, 161, 125, 0.32);
+  border-radius: 999px;
+  background: rgba(179, 161, 125, 0.07);
+  color: var(--tw-gold-light);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .tw-muted-copy {
   color: var(--tw-muted) !important;
 }
@@ -1183,6 +1201,42 @@ button {
 .tw-briefing-textarea:focus {
   border-color: rgba(226, 207, 181, 0.56);
   box-shadow: 0 0 0 3px rgba(179, 161, 125, 0.08);
+}
+
+.tw-sources-row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tw-sources-label {
+  color: var(--tw-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tw-sources-input {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--tw-border-soft);
+  border-radius: 6px;
+  outline: 0;
+  background: rgba(4, 9, 15, 0.82);
+  color: var(--tw-text);
+  font-size: 13px;
+}
+
+.tw-sources-input::placeholder {
+  color: #525860;
+}
+
+.tw-sources-input:focus {
+  border-color: rgba(226, 207, 181, 0.4);
 }
 
 .tw-modal__footer {

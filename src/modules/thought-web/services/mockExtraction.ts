@@ -28,6 +28,7 @@ export interface MockExtractionOptions {
   briefingDate?: string
   title?: string
   sourceType?: string
+  sources?: string[]
 }
 
 interface MockNodeDefinition {
@@ -625,6 +626,7 @@ function evidenceFor(
 function buildNode(
   definition: MockNodeDefinition,
   mentionText: string,
+  sourceSystem: string,
 ): ExtractedNode {
   const nodeType = normalizeNodeType(definition.nodeType)
 
@@ -640,7 +642,7 @@ function buildNode(
     ...(definition.assetSymbol
       ? { assetSymbol: definition.assetSymbol.trim().toUpperCase() }
       : {}),
-    sourceSystem: 'mock_extraction',
+    sourceSystem,
     mentionText,
   }
 }
@@ -764,11 +766,17 @@ export function extractMockGraph(
     selectedNodeKeys.add(definition.target)
   })
 
+  const resolvedSources = (options.sources ?? []).filter(Boolean)
+  const sourceSystem = resolvedSources.length > 0
+    ? resolvedSources.join(', ')
+    : 'Morning Brief'
+
   const nodes = MOCK_NODE_DEFINITIONS
     .filter((definition) => selectedNodeKeys.has(definition.canonicalKey))
     .map((definition) => buildNode(
       definition,
       evidenceFor(sentences, definition.patterns, fallbackEvidence),
+      sourceSystem,
     ))
 
   const nodeKeySet = new Set(nodes.map((node) => node.canonicalKey))
@@ -783,6 +791,7 @@ export function extractMockGraph(
     briefingDate: normalizeDate(options.briefingDate),
     title: deriveTitle(trimmedText, options.title),
     sourceType: options.sourceType?.trim() || 'mock',
+    sources: resolvedSources,
     nodes,
     edges,
     topThemes: buildTopThemes(nodes, edges),
