@@ -15,6 +15,18 @@
   ],
   "nodes": [
     {
+      "id": "default-to-smaller-text",
+      "name": "Default to smaller text",
+      "category": "design",
+      "source": "/think",
+      "learned": "I have a standing tendency to size text and elements larger than they need to be. Reverse the bias: pick the smaller type size and tighter spacing first, and scale up only when something is genuinely too small to read. Restrained, compact sizing reads more premium and is what the user wants. Check type sizes specifically before shipping.",
+      "context": "Recurring user feedback, most recently on the Think Bank 3D page where the HUD help text and node labels were oversized.",
+      "tags": ["typography", "spacing", "restraint", "density"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
+    },
+    {
       "id": "density-is-a-feature",
       "name": "Density is a feature",
       "category": "design",
@@ -37,6 +49,18 @@
       "confidence": "high",
       "created": "2026-06-19",
       "updated": "2026-06-19"
+    },
+    {
+      "id": "declutter-labels-on-a-canvas",
+      "name": "Declutter labels on a canvas",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Labels over a busy canvas pile up and run off-screen. Show only the front-most nodes at rest (plus the selected node, its neighbors, and any hovered node), truncate each to a max width with an ellipsis, clamp its center so the text box stays inside the viewport, and give it a legibility shadow. Fewer, smaller, contained labels read better than all of them at full size.",
+      "context": "Think Bank 3D: node labels overlapped and ran off the screen edges, and a redundant hint collided with the legend. Cut the labels shown from all 20 to the front-most, truncated and clamped, and removed the hint.",
+      "tags": ["labels", "canvas", "readability", "declutter"],
+      "confidence": "high",
+      "created": "2026-06-20",
+      "updated": "2026-06-20"
     },
     {
       "id": "explicit-bg-and-match-the-neighbor",
@@ -300,6 +324,9 @@
     { "from": "vanilla-3d-no-libraries", "to": "progressive-enhancement-static-first", "rel": "complements" },
     { "from": "client-gating-hides-ui-not-source", "to": "guide-pages-auth-loads-late", "rel": "sibling" },
     { "from": "explicit-bg-and-match-the-neighbor", "to": "demote-the-hero-to-show-the-whole", "rel": "complements" },
-    { "from": "explicit-bg-and-match-the-neighbor", "to": "density-is-a-feature", "rel": "example-of" }
+    { "from": "explicit-bg-and-match-the-neighbor", "to": "density-is-a-feature", "rel": "example-of" },
+    { "from": "default-to-smaller-text", "to": "density-is-a-feature", "rel": "complements" },
+    { "from": "default-to-smaller-text", "to": "demote-the-hero-to-show-the-whole", "rel": "complements" },
+    { "from": "declutter-labels-on-a-canvas", "to": "default-to-smaller-text", "rel": "complements" }
   ]
 }
