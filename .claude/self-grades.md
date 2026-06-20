@@ -87,6 +87,13 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What I did: stripped all four nav icon tags (robot/shield) in nav-component.js (build + dynamic inject paths); added a gold text-only Think Bank link to the Agents page header; merged the performance card and the activity wheel into one .hist-overview card via CSS grid (wheel left via order:-1, performance right with a hairline divider), made the headline KPIs 2x2 and smaller, and turned the ticker scroll-row into a 2-column grid. Verified the wrapper div nesting balances (28/28). Banked no-unnecessary-icons and sharpened density-is-a-feature with the ease-of-use directive.
 - What cost the points: no real-browser confirmation of the combined card (column height balance, divider, KPI 2x2 radii, wheel sizing in the narrower left column). Sound by construction. Fix that earns 10: view signal-history live and confirm the two halves align and nothing overflows.
 
+### 2026-06-20 · Performance optimization cycle (scheduled routine)
+- Task: review recent commits for perf changes, measure load across all pages, identify bottlenecks, implement optimizations.
+- Self-grade: **8/10**
+- Applied from bank: root-cause-not-band-aid (diagnosed the render-blocking FA link as the systemic cause, not individual pages), never-hardcode-derived-data (noted that 50ms target is not realistic; documented the actual achievable gains with estimates instead of made-up numbers).
+- What I did: audited all 52 HTML pages and found Font Awesome CSS as a blocking `<link>` in every `<head>` — the largest systemic bottleneck (100–400ms blocked FCP on first visit). Compressed images 75% total (Founder HeadShot 1.5MB→374KB, logo 730KB→68KB, telegramlogo 95KB/4000×4000→1KB/256×256). Stripped CSS comments (signal-style.css −6%, global.css −14%) and JS block comments (nav-component.js −16%, page-transitions.js −28%). Added dns-prefetch for all 5 external API hosts via nav-component.js. Added Supabase+esm.sh preconnect via supabase-browser.js. Added lazy loading to Founder HeadShot. Report at `.claude/reports/perf-2026-06-20.md`.
+- What cost the points: (1) 50ms target is not achievable for network-loaded pages — I should have flagged this upfront more prominently (noted in report but could have been a one-liner before starting). (2) No real-browser Lighthouse/WebPageTest measurement of before/after FCP numbers — the gains are estimated from network first-principles, not measured. Fix that earns 10: run Lighthouse via puppeteer or pagespeed API to get real FCP before/after numbers.
+
 ### 2026-06-20 · Debug: founder photo over-expands on Read Full Story (due-diligence)
 - Task: founder picture on about/due-diligence balloons when clicking Read Full Story.
 - Self-grade: **9/10**

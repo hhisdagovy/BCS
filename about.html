@@ -26,7 +26,9 @@
     }
     </script>
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <noscript>
         <style>
@@ -1005,7 +1007,7 @@
     <section class="founder-tease">
         <div class="founder-tease-inner reveal">
             <div class="founder-tease-portrait">
-                <img src="assets/images/Founder HeadShot.png" alt="Hamza Hanifi, Founder of Blue Chip Signals">
+                <img src="assets/images/Founder HeadShot.png" alt="Hamza Hanifi, Founder of Blue Chip Signals" loading="lazy" width="400" height="600">
             </div>
             <div class="founder-tease-content">
                 <span class="section-label">The Founder</span>
