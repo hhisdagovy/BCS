@@ -125,6 +125,16 @@
         /* Pane stage wrappers — invisible passthrough on desktop,
            horizontal slider on mobile (see the 768px block). */
         .tape-stage { position: absolute; inset: 0; }
+        .tape-stage::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+        }
         .tape-track { position: absolute; inset: 0; }
 
         /* Both panes are full-bleed; clip-path reveals each half */
@@ -1500,6 +1510,16 @@
             margin-top: 0;
             position: relative;
             overflow-x: clip;
+        }
+        .closed-tape-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
         }
         .closed-tape-head {
             display: flex;
