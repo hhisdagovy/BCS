@@ -53,9 +53,9 @@
             --split: 50%;
             position: relative;
             width: 100%;
-            margin-top: 96px;
-            /* Fill the viewport below the fixed nav. */
-            min-height: calc(100vh - 96px);
+            margin-top: 0;
+            /* Fill the full viewport — nav floats over the section. */
+            min-height: 100vh;
             overflow-x: clip;
             background: var(--darker-bg);
             user-select: none;
@@ -89,7 +89,7 @@
 
         .tape-pane-label {
             position: absolute;
-            top: 1.45rem;
+            top: 106px;
             z-index: 4;
             text-align: center;
             font-size: clamp(0.72rem, 0.9vw, 0.86rem);
@@ -743,7 +743,7 @@
         .chaos-unread-counter {
             position: absolute;
             z-index: 5;
-            top: 10%;
+            top: 22%;
             left: 38%;
             min-width: 142px;
             padding: 0.5rem 0.72rem;
@@ -2035,6 +2035,7 @@
         .ac-cell .v.stop { color: #ff9a9a; }
         .ac-targets {
             display: flex;
+            justify-content: center;
             gap: 0.4rem;
             flex-wrap: wrap;
             margin: 0 -0.45rem;
@@ -3059,6 +3060,23 @@
         .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
         .chart-tip .t-i { color: rgba(255,255,255,0.5); font-size: 0.58rem; }
         @media (prefers-reduced-motion:reduce) { .chart-panel .pulsing { animation: none; } }
+        /* ================================================================
+           SCROLL REVEAL — lightweight fade-up on enter
+        ================================================================ */
+        .ix-reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1),
+                        transform 0.65s cubic-bezier(0.22,1,0.36,1);
+            transition-delay: var(--ix-delay, 0s);
+        }
+        .ix-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ix-reveal { opacity: 1; transform: none; transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -3379,9 +3397,7 @@
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
                 <div class="anatomy-head">
-                    <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                    <h1 class="anatomy-title">Stock and options trading signals with defined risk.</h1>
-                    <p class="anatomy-lead">Each alert identifies the setup, entry zone, contract, stop-loss, and scaled profit targets before the trade is logged to our public track record.</p>
+                    <h1 class="anatomy-title">Options signals with defined risk.</h1>
                 </div>
 
                 <div class="anatomy-diagram">
@@ -3418,7 +3434,7 @@
                                 </div>
                                 <div class="ac-grid">
                                     <div class="ac-cell" data-part="part-setup">
-                                        <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
+                                        <span class="k">Entry Zone</span><span class="v">$129.40</span>
                                     </div>
                                     <div class="ac-cell" data-part="part-contract">
                                         <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
@@ -3500,19 +3516,19 @@
          ================================================================ -->
     <section class="numbers-section">
         <div class="numbers-inner">
-            <div class="numbers-eyebrow">
+            <div class="numbers-eyebrow ix-reveal">
                 <span class="ne-dot"></span>
                 The Numbers · Pulled From Signal History
             </div>
 
-            <div class="numbers-hero">
+            <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong> · Since November 2025</div>
             </div>
 
-            <hr class="numbers-rule">
+            <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
 
-            <div class="numbers-row">
+            <div class="numbers-row ix-reveal" style="--ix-delay:0.25s">
                 <div class="nr-stat">
                     <div class="nr-value gold" id="numPF">0</div>
                     <div class="nr-label">Profit Factor</div>
@@ -3527,7 +3543,7 @@
                 </div>
             </div>
 
-            <div class="numbers-trust">
+            <div class="numbers-trust ix-reveal" style="--ix-delay:0.35s">
                 Every number above is computed live from
                 <a href="track-record">our public track record</a>.
                 No screenshots, no edits.
@@ -3538,7 +3554,7 @@
     <!-- ================================================================
          LIVE CLOSED-SIGNAL TAPE STRIP
          ================================================================ -->
-    <section class="closed-tape-section">
+    <section class="closed-tape-section ix-reveal">
         <div class="closed-tape-head">
             <span class="cts-label">Recent Closed · From Signal History</span>
             <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
@@ -3555,7 +3571,7 @@
          ================================================================ -->
     <section class="idx-sim-section" id="risk-simulator">
         <div class="idx-sim-inner">
-            <div class="idx-sim-head">
+            <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
                     <span class="idx-sim-eyebrow-dot"></span>
                     Risk Simulator · Modeled Replay
@@ -3720,13 +3736,13 @@
          ================================================================ -->
     <section id="features" class="anatomy proof-audit-section">
         <div class="anatomy-inner proof-audit-inner">
-            <div class="audit-head">
+            <div class="audit-head ix-reveal">
                 <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
                 <h2 class="audit-title">What Would You Do?</h2>
                 <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
 
-            <div id="signal-audit">
+            <div id="signal-audit" class="ix-reveal" style="--ix-delay:0.15s">
                     <div class="audit-empty" id="auditEmpty">
                         Closed signal cases are loading. <a href="track-record">View the public track record</a>.
                     </div>
@@ -5186,6 +5202,21 @@
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
         redirectIfLoggedIn('dashboard.html');
         updateAuthButton('login.html');
+    </script>
+
+    <script>
+        /* Scroll-reveal observer for .ix-reveal elements */
+        (function () {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.ix-reveal').forEach(function (el) { io.observe(el); });
+        })();
     </script>
 
 </body>
