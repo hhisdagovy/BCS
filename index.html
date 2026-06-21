@@ -182,9 +182,7 @@
         .tape-pane.clarity {
             z-index: 2;
             clip-path: inset(0 0 0 var(--split));
-            background:
-                radial-gradient(circle at 50% 50%, rgba(201,176,55,0.10), transparent 55%),
-                linear-gradient(160deg, rgba(5,8,16,0.96) 25%, rgba(8,12,22,0.99) 70%);
+            background: linear-gradient(160deg, rgba(5,8,16,0.96) 25%, rgba(8,12,22,0.99) 70%);
         }
         .tape-pane.clarity::before {
             content: '';
@@ -933,7 +931,7 @@
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
-            filter: drop-shadow(0 0 32px rgba(201,176,55,0.25));
+            filter: none;
         }
         /* Decorative frame: thin gold corner brackets around the card */
         .clarity-frame {
@@ -1468,11 +1466,11 @@
         .tape-btn.primary {
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             color: var(--darker-bg);
-            box-shadow: 0 10px 26px rgba(201,176,55,0.32);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
         }
         .tape-btn.primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(201,176,55,0.45);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45);
         }
         .tape-btn.ghost {
             background: rgba(8,11,20,0.6);
@@ -1610,7 +1608,7 @@
             transform: translateX(-50%);
             width: 1000px;
             height: 520px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.10), transparent 65%);
+            background: none;
             pointer-events: none;
             z-index: 0;
         }
@@ -1654,7 +1652,6 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 32px rgba(201,176,55,0.18);
             margin-bottom: 0.7rem;
         }
         .nh-label {
