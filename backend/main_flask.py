@@ -1580,8 +1580,10 @@ def _brief_find_sentence(sentences, patterns, fallback):
     return fallback[:280]
 
 
-def _brief_extract(raw_text, briefing_date=None, title=None):
+def _brief_extract(raw_text, briefing_date=None, title=None, source_system=None):
     """Return (extracted_graph_dict, top_themes_list) from raw briefing text."""
+    if source_system is None:
+        source_system = 'Morning Brief'
     today_str = briefing_date or str(datetime.now(timezone.utc).date())
     sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', raw_text.replace('\r', '')) if s.strip()]
     fallback = sentences[0] if sentences else raw_text[:280]
@@ -1836,7 +1838,7 @@ def morning_brief_ingest():
         if prev_snapshot.data:
             base_graph_json = prev_snapshot.data[0].get('graph_json') or {}
 
-        extracted_graph, top_themes = _brief_extract(raw_text, briefing_date, title)
+        extracted_graph, top_themes = _brief_extract(raw_text, briefing_date, title, source_system)
         graph_json = _build_graph_json(extracted_graph, base_graph_json, briefing_date)
 
         _supabase.rpc('save_thought_web_snapshot', {
