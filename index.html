@@ -53,9 +53,9 @@
             --split: 50%;
             position: relative;
             width: 100%;
-            margin-top: 96px;
-            /* Fill the viewport below the fixed nav. */
-            min-height: calc(100vh - 96px);
+            margin-top: 0;
+            /* Fill the full viewport — nav floats over the section. */
+            min-height: 100vh;
             overflow-x: clip;
             background: var(--darker-bg);
             user-select: none;
@@ -2035,6 +2035,7 @@
         .ac-cell .v.stop { color: #ff9a9a; }
         .ac-targets {
             display: flex;
+            justify-content: center;
             gap: 0.4rem;
             flex-wrap: wrap;
             margin: 0 -0.45rem;
@@ -3379,9 +3380,7 @@
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
                 <div class="anatomy-head">
-                    <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                    <h1 class="anatomy-title">Stock and options trading signals with defined risk.</h1>
-                    <p class="anatomy-lead">Each alert identifies the setup, entry zone, contract, stop-loss, and scaled profit targets before the trade is logged to our public track record.</p>
+                    <h1 class="anatomy-title">Options signals with defined risk.</h1>
                 </div>
 
                 <div class="anatomy-diagram">
