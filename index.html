@@ -125,6 +125,16 @@
         /* Pane stage wrappers — invisible passthrough on desktop,
            horizontal slider on mobile (see the 768px block). */
         .tape-stage { position: absolute; inset: 0; }
+        .tape-stage::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+        }
         .tape-track { position: absolute; inset: 0; }
 
         /* Both panes are full-bleed; clip-path reveals each half */
@@ -182,9 +192,7 @@
         .tape-pane.clarity {
             z-index: 2;
             clip-path: inset(0 0 0 var(--split));
-            background:
-                radial-gradient(circle at 50% 50%, rgba(201,176,55,0.10), transparent 55%),
-                linear-gradient(160deg, rgba(5,8,16,0.96) 25%, rgba(8,12,22,0.99) 70%);
+            background: var(--dark-bg);
         }
         .tape-pane.clarity::before {
             content: '';
@@ -933,7 +941,7 @@
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
-            filter: drop-shadow(0 0 32px rgba(201,176,55,0.25));
+            filter: none;
         }
         /* Decorative frame: thin gold corner brackets around the card */
         .clarity-frame {
@@ -1468,11 +1476,11 @@
         .tape-btn.primary {
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             color: var(--darker-bg);
-            box-shadow: 0 10px 26px rgba(201,176,55,0.32);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
         }
         .tape-btn.primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(201,176,55,0.45);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45);
         }
         .tape-btn.ghost {
             background: rgba(8,11,20,0.6);
@@ -1502,6 +1510,16 @@
             margin-top: 0;
             position: relative;
             overflow-x: clip;
+        }
+        .closed-tape-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
         }
         .closed-tape-head {
             display: flex;
@@ -1610,7 +1628,7 @@
             transform: translateX(-50%);
             width: 1000px;
             height: 520px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.10), transparent 65%);
+            background: none;
             pointer-events: none;
             z-index: 0;
         }
@@ -1654,7 +1672,6 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 32px rgba(201,176,55,0.18);
             margin-bottom: 0.7rem;
         }
         .nh-label {
@@ -1975,7 +1992,7 @@
         }
         .alert-card {
             position: relative;
-            background: rgba(10,14,22,0.65);
+            background: rgba(10,14,22,0.18);
             border: 1px solid rgba(201,176,55,0.2);
             border-radius: 16px;
             padding: 1.25rem 1.4rem 1.35rem;
@@ -2560,6 +2577,16 @@
             .hero-anatomy-stage .callout.is-current {
                 display: flex;
             }
+            .hero-anatomy-stage .callout-body h3 {
+                font-size: 0.98rem;
+            }
+            .hero-anatomy-stage .callout-body p {
+                font-size: 0.82rem;
+            }
+            .hero-anatomy-stage .clarity-watermark {
+                top: 36%;
+                transform: translate(-50%, -50%);
+            }
             .hero-anatomy-stage .anatomy-delivery {
                 justify-content: center;
             }
@@ -2605,6 +2632,7 @@
                 position: relative;
                 inset: auto;
                 clip-path: none !important;
+                overflow-x: clip;
                 flex: 0 0 50%;
                 width: 50%;
                 min-height: 420px;
@@ -4273,7 +4301,18 @@
                 return;
             }
 
-            const duration = 2400;
+            // On refresh: start from whatever is already displayed, not from 0
+            const currentRaw = parseFloat((el.textContent || '').replace(/[^0-9.]/g, ''));
+            const startValue = Number.isFinite(currentRaw) ? currentRaw : 0;
+
+            // Nothing changed — skip
+            if (Math.abs(startValue - value) < 0.5) {
+                el.textContent = finalText;
+                return;
+            }
+
+            // First render gets the full 2.4s count-up; refreshes get a fast 600ms nudge
+            const duration = startValue === 0 ? 2400 : 600;
             const startTime = performance.now();
 
             function ease(t) {
@@ -4282,7 +4321,7 @@
 
             function step(now) {
                 const progress = Math.min((now - startTime) / duration, 1);
-                const current = value * ease(progress);
+                const current = startValue + (value - startValue) * ease(progress);
                 el.textContent = progress < 1 ? format(current) : finalText;
                 if (progress < 1) {
                     el._numStatFrame = requestAnimationFrame(step);
@@ -4291,7 +4330,7 @@
                 }
             }
 
-            el.textContent = format(0);
+            el.textContent = format(startValue);
             el._numStatFrame = requestAnimationFrame(step);
         }
         function setStatText(id, text) {
