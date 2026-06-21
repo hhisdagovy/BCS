@@ -1250,7 +1250,7 @@
         }
         .hero-anatomy-stage .callout {
             gap: 0.2rem;
-            padding: 0.45rem 0;
+            padding: 0.55rem 0.75rem;
         }
         .hero-anatomy-stage .callout-icon {
             width: 38px;
@@ -1818,7 +1818,6 @@
             align-content: center;
             counter-reset: callout-num;
         }
-        .anatomy-col.left .callout { text-align: right; }
 
         /* Callout annotations */
         .callout {
@@ -1826,11 +1825,13 @@
             display: flex;
             flex-direction: column;
             gap: 0.2rem;
-            padding: 0.55rem 0;
-            background: none;
-            border: none;
-            border-radius: 0;
-            transition: opacity 0.25s ease;
+            padding: 0.65rem 0.9rem;
+            background: rgba(201,176,55,0.04);
+            border: 1px solid rgba(201,176,55,0.14);
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.28), 0 0 14px rgba(201,176,55,0.07);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
         }
         .callout-icon {
             flex: 0 0 auto;
@@ -1855,17 +1856,6 @@
             line-height: 1.45;
             color: rgba(255,255,255,0.38);
             margin: 0;
-            transition: color 0.25s ease;
-        }
-        .callout::before {
-            counter-increment: callout-num;
-            content: '0' counter(callout-num);
-            font-size: 0.52rem;
-            font-weight: 800;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: rgba(201,176,55,0.42);
-            display: block;
             transition: color 0.25s ease;
         }
         .callout-body h3 {
@@ -1905,11 +1895,8 @@
         /* Highlight states (driven by the hover-link script) */
         .callout.highlighted,
         .callout.is-current {
-            /* annotation: no box, no transform */
-        }
-        .callout.highlighted::before,
-        .callout.is-current::before {
-            color: rgba(201,176,55,0.95);
+            border-color: rgba(201,176,55,0.38);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.32), 0 0 20px rgba(201,176,55,0.14);
         }
         .callout.highlighted .callout-body h3,
         .callout.is-current .callout-body h3 {
@@ -2018,9 +2005,9 @@
         }
         .alert-verified i { color: var(--primary-gold); font-size: 0.8rem; }
         .ac-head {
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             align-items: center;
-            justify-content: space-between;
             margin: 0 -0.45rem 0.5rem;
             padding: 0.35rem 0.45rem;
             border-radius: 8px;
@@ -2031,6 +2018,7 @@
             font-weight: 900;
             color: var(--light-text);
             letter-spacing: 0.04em;
+            text-align: center;
         }
         .ac-dir {
             font-size: 0.66rem;
@@ -2038,6 +2026,8 @@
             padding: 0.22rem 0.6rem;
             border-radius: 999px;
             letter-spacing: 0.12em;
+            text-align: center;
+            justify-self: center;
         }
         .ac-dir.call {
             background: rgba(76,175,80,0.12);
