@@ -13,6 +13,18 @@
         ]
       }
     ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/self-grade-check.sh\"",
+            "timeout": 8,
+            "statusMessage": "Checking self-grade"
+          }
+        ]
+      }
+    ],
     "SubagentStop": [
       {
         "hooks": [
