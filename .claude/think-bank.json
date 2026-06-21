@@ -1493,6 +1493,56 @@
       "confidence": "high",
       "created": "2026-06-20",
       "updated": "2026-06-20"
+    },
+    {
+      "id": "perf-blocking-resources",
+      "title": "Render-Blocking Resource Audit Pattern",
+      "category": "performance",
+      "tier": 2,
+      "summary": "Always re-audit all HTML pages after a perf cycle \u2014 the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
+      "tags": [
+        "perf",
+        "audit",
+        "font-awesome",
+        "render-blocking"
+      ],
+      "source": "self-grade",
+      "created": "2026-06-21",
+      "updated": "2026-06-21"
+    },
+    {
+      "id": "defer-cdnscripts-trading-journal",
+      "title": "Defer CDN Scripts When All Calls Are in DOMContentLoaded",
+      "category": "performance",
+      "tier": 2,
+      "summary": "trading-journal.html had 4 blocking CDN scripts in <head> (chart.js, chartjs-adapter-date-fns, lightweight-charts@5.2.0, flatpickr, ~400KB combined). Safe to add `defer` when: (a) all library calls are inside DOMContentLoaded handlers, and (b) deferred scripts run before DOMContentLoaded fires. Confirm by grepping for top-level library calls outside event handlers before adding defer.",
+      "tags": [
+        "perf",
+        "defer",
+        "trading-journal",
+        "chart.js",
+        "flatpickr"
+      ],
+      "source": "self-grade",
+      "created": "2026-06-21",
+      "updated": "2026-06-21"
+    },
+    {
+      "id": "50ms-target-is-impossible",
+      "title": "50ms Page Load Target Is Not Achievable for Network Pages",
+      "category": "performance",
+      "tier": 2,
+      "summary": "The 50ms total page load target is physically impossible: DNS (~10\u201330ms) + TCP+TLS (~60\u2013150ms) + GitHub Pages TTFB (~50\u2013200ms) + parse/render (~20\u201380ms) = 140\u2013460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target \u2014 never report fake metrics.",
+      "tags": [
+        "perf",
+        "targets",
+        "fcp",
+        "lcp",
+        "core-web-vitals"
+      ],
+      "source": "self-grade",
+      "created": "2026-06-21",
+      "updated": "2026-06-21"
     }
   ],
   "edges": [
@@ -2095,6 +2145,16 @@
       "from": "ts-null-narrowing-closures",
       "to": "declutter-labels-on-a-canvas",
       "rel": "sibling"
+    },
+    {
+      "from": "perf-blocking-resources",
+      "to": "defer-cdnscripts-trading-journal",
+      "label": "related-perf-technique"
+    },
+    {
+      "from": "50ms-target-is-impossible",
+      "to": "perf-blocking-resources",
+      "label": "honest-baseline-for"
     }
   ],
   "machine": {
