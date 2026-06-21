@@ -39,6 +39,9 @@ export default defineConfig(({ command }) => {
         : null,
     ].filter(Boolean),
     server: {
+      fs: {
+        allow: [repoRoot],
+      },
       host: '127.0.0.1',
       port: 4178,
     },

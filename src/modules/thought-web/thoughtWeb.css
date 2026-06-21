@@ -51,6 +51,27 @@ button {
   color: inherit;
 }
 
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.tw-graph-canvas:focus-visible {
+  outline: 2px solid var(--tw-gold-light);
+  outline-offset: 3px;
+}
+
+.tw-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .thought-web-page {
   position: relative;
   display: grid;
@@ -127,6 +148,13 @@ button {
   border: 1px solid rgba(179, 161, 125, 0.55);
   border-radius: 50%;
   box-shadow: inset 0 0 18px rgba(179, 161, 125, 0.08);
+}
+
+.tw-brand__mark img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .tw-sidebar.is-collapsed .tw-brand {
@@ -218,6 +246,25 @@ button {
   color: #717985;
 }
 
+.tw-filter-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  color: #7f8791;
+  font-size: 11px;
+}
+
+.tw-filter-summary strong {
+  color: var(--tw-gold-light);
+  font-weight: 700;
+}
+
+.tw-filter-summary span:last-child {
+  color: var(--tw-gold);
+  text-align: right;
+}
+
 .tw-field {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -291,6 +338,20 @@ button {
   height: 9px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
+}
+
+.tw-filter-toggle__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 8px;
+}
+
+.tw-filter-toggle__label small {
+  color: #747d87;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .tw-filter-toggle__check {
@@ -417,13 +478,18 @@ button {
 .tw-page-feedback {
   display: flex;
   align-items: center;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   gap: 8px;
+  overflow: hidden;
   color: #8e969f;
   font-size: 12px;
 }
 
 .tw-page-feedback > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -497,6 +563,7 @@ button {
 
 .tw-date-control {
   display: grid;
+  flex: 0 0 180px;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   width: 180px;
@@ -567,7 +634,7 @@ button {
   max-width: 95%;
   margin-top: 7px;
   overflow: clip;
-  color: #73be65;
+  color: #89919b;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -700,24 +767,58 @@ button {
   cursor: grabbing;
 }
 
-.tw-graph-legend {
+.tw-graph-footer {
   position: absolute;
   z-index: 5;
-  right: 12%;
+  right: 15px;
   bottom: 15px;
-  left: 12%;
+  left: 15px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tw-graph-status,
+.tw-graph-hint,
+.tw-graph-legend {
   display: flex;
   align-items: center;
-  justify-content: center;
   min-height: 34px;
-  gap: 18px;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 1px solid var(--tw-border-soft);
   border-radius: 6px;
   background: rgba(6, 11, 18, 0.84);
   color: #b9bec5;
-  font-size: 12px;
+  font-size: 11px;
   backdrop-filter: blur(12px);
+}
+
+.tw-graph-status {
+  flex: 0 0 auto;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tw-graph-status strong {
+  color: var(--tw-gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.tw-graph-hint {
+  position: absolute;
+  bottom: 42px;
+  left: 0;
+  color: #8d96a0;
+  white-space: nowrap;
+}
+
+.tw-graph-legend {
+  justify-content: center;
+  gap: 14px;
+  max-width: 54%;
+  margin-left: auto;
+  overflow-x: auto;
 }
 
 .tw-graph-legend span {
@@ -815,6 +916,19 @@ button {
 .tw-detail-panel__header {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--tw-border-soft);
+}
+
+.tw-detail-actions {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.tw-detail-actions .tw-button {
+  width: 100%;
+  min-height: 34px;
+  padding-inline: 11px;
+  font-size: 12px;
 }
 
 .tw-node-heading {
@@ -916,30 +1030,70 @@ button {
 
 .tw-connected-list {
   display: grid;
-  gap: 2px;
+  gap: 7px;
 }
 
 .tw-connected-list button {
-  display: grid;
-  grid-template-columns: 8px 1fr auto;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
+  display: block;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
   color: #cdd1d6;
   font-size: 12px;
   text-align: left;
   cursor: pointer;
+  transition: 150ms ease;
 }
 
 .tw-connected-list button:hover {
+  border-color: rgba(179, 161, 125, 0.3);
+  background: rgba(179, 161, 125, 0.055);
   color: var(--tw-text);
+  transform: translateY(-1px);
 }
 
-.tw-connected-list small {
+.tw-connected-list__heading {
+  display: grid;
+  grid-template-columns: 7px 1fr auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.tw-connected-list__heading strong {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tw-connected-list__heading small {
   color: #8d949d;
   font-size: 11px;
+  text-transform: capitalize;
+}
+
+.tw-connected-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin: 7px 0 0 14px;
+  color: #949ca6;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.tw-connected-list__summary {
+  display: -webkit-box;
+  margin: 6px 0 0 14px;
+  overflow: hidden;
+  color: #aeb5bd;
+  font-size: 11px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .tw-connected-list__dot {
@@ -1337,6 +1491,18 @@ button {
     min-height: 650px;
   }
 
+  .tw-graph-footer {
+    flex-wrap: wrap;
+  }
+
+  .tw-graph-hint {
+    display: none;
+  }
+
+  .tw-graph-legend {
+    max-width: 100%;
+  }
+
   .tw-detail-panel {
     margin: 14px 12px 22px;
   }
@@ -1397,6 +1563,26 @@ button {
     gap: 6px;
   }
 
+  .tw-graph-footer {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tw-graph-status {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  .tw-graph-hint {
+    display: none;
+  }
+
   .tw-zoom-control span {
     display: none;
   }
@@ -1408,9 +1594,12 @@ button {
   }
 
   .tw-graph-legend {
-    right: 8px;
-    left: 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 32px;
     justify-content: flex-start;
+    margin-left: 0;
     gap: 13px;
     overflow-x: auto;
   }

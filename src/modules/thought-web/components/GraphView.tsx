@@ -4,6 +4,7 @@ import { TOPIC_COLORS, TOPIC_LABELS } from '../utils/graphTransform'
 import { ThoughtWebIcon } from './ThoughtWebIcon'
 
 interface GraphViewProps {
+  activeFilterCount: number
   currentDate: string
   emptyActionLabel?: string
   emptyDescription?: string
@@ -13,6 +14,8 @@ interface GraphViewProps {
   isLoading?: boolean
   nodes: GraphNode[]
   selectedNodeId?: string
+  totalEdges: number
+  totalNodes: number
   onEmptyAction?: () => void
   onNodeSelect: (nodeId: string) => void
   onRetry?: () => void
@@ -20,6 +23,8 @@ interface GraphViewProps {
 
 interface Vec3 { x: number; y: number; z: number }
 interface ClusteredVec3 extends Vec3 { clusterCenter: Vec3 }
+interface ProjectedNode { x: number; y: number; s: number; z: number }
+interface LabelBox { height: number; width: number; x: number; y: number }
 
 const FOV = 1500
 const DESKTOP_CLUSTER_SPACING = 1.65
@@ -91,6 +96,8 @@ function computeLayout(nodes: GraphNode[]): Map<string, ClusteredVec3> {
 }
 
 export function GraphView({
+  activeFilterCount,
+  currentDate,
   emptyActionLabel,
   emptyDescription = 'Restore a topic or node type to repopulate the graph.',
   emptyTitle = 'No nodes match these filters',
@@ -99,6 +106,8 @@ export function GraphView({
   isLoading = false,
   nodes,
   selectedNodeId,
+  totalEdges,
+  totalNodes,
   onEmptyAction,
   onNodeSelect,
   onRetry,
@@ -111,7 +120,10 @@ export function GraphView({
   const zoomCmdRef = useRef(0)    // toolbar zoom deltas — consumed each frame
   const resetCmdRef = useRef(false)
 
-  const [autoSpin, setAutoSpin] = useState(true)
+  const [autoSpin, setAutoSpin] = useState(
+    () => typeof window === 'undefined'
+      || !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const [showLegend, setShowLegend] = useState(true)
   const [zoomPct, setZoomPct] = useState(100)
 
@@ -121,12 +133,27 @@ export function GraphView({
 
   const positions = useMemo(() => computeLayout(nodes), [nodes])
   const topics = useMemo(() => [...new Set(nodes.map(n => n.topic))], [nodes])
+  const nodeById = useMemo(
+    () => new Map(nodes.map((node) => [node.id, node])),
+    [nodes],
+  )
+  const clusterCenters = useMemo(() => {
+    const centers = new Map<GraphNode['topic'], Vec3>()
+    nodes.forEach((node) => {
+      const position = positions.get(node.id)
+      if (position && !centers.has(node.topic)) {
+        centers.set(node.topic, position.clusterCenter)
+      }
+    })
+    return centers
+  }, [nodes, positions])
+  const selectedNodeLabel = nodes.find((node) => node.id === selectedNodeId)?.label
 
   const neighbors = useMemo(() => {
-    const map: Record<string, string[]> = {}
+    const map: Record<string, Set<string>> = {}
     for (const e of edges) {
-      ;(map[e.sourceNodeId] ??= []).push(e.targetNodeId)
-      ;(map[e.targetNodeId] ??= []).push(e.sourceNodeId)
+      ;(map[e.sourceNodeId] ??= new Set()).add(e.targetNodeId)
+      ;(map[e.targetNodeId] ??= new Set()).add(e.sourceNodeId)
     }
     return map
   }, [edges])
@@ -152,7 +179,10 @@ export function GraphView({
     let W = 0, H = 0
     let hoverNodeId: string | undefined
     let afId: number
-    let projected: Record<string, { x: number; y: number; s: number; z: number }> = {}
+    let projected: Record<string, ProjectedNode> = {}
+    let defaultZoom = 1
+    let hasMeasured = false
+    let lastReportedZoom = -1
 
     const clampX = (v: number) => Math.max(-1.3, Math.min(1.3, v))
 
@@ -162,6 +192,11 @@ export function GraphView({
       canvas.width = W * DPR; canvas.height = H * DPR
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px'
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+      defaultZoom = calculateFitZoom()
+      if (!hasMeasured) {
+        zoom = defaultZoom
+        hasMeasured = true
+      }
     }
     const ro = new ResizeObserver(resize)
     ro.observe(stage)
@@ -177,7 +212,7 @@ export function GraphView({
       }
     }
 
-    function project(layoutPos: ClusteredVec3) {
+    function project(layoutPos: ClusteredVec3, zoomValue = zoom): ProjectedNode {
       const pos = spreadCluster(layoutPos)
       const cy2 = Math.cos(rotY), sy2 = Math.sin(rotY)
       const x1 = pos.x * cy2 - pos.z * sy2
@@ -186,7 +221,29 @@ export function GraphView({
       const y1 = pos.y * cx2 - z1 * sx2
       const z2 = pos.y * sx2 + z1 * cx2
       const p = FOV / (FOV + z2 + 350)
-      return { x: W / 2 + x1 * p * zoom, y: H / 2 + y1 * p * zoom, s: p * zoom, z: z2 }
+      return {
+        x: W / 2 + x1 * p * zoomValue,
+        y: H / 2 + y1 * p * zoomValue,
+        s: p * zoomValue,
+        z: z2,
+      }
+    }
+
+    function calculateFitZoom() {
+      if (W <= 0 || H <= 0 || positions.size === 0) return 1
+
+      const points = [...positions.values()].map((position) => project(position, 1))
+      const xs = points.map((point) => point.x)
+      const ys = points.map((point) => point.y)
+      const graphWidth = Math.max(...xs) - Math.min(...xs) + 90
+      const graphHeight = Math.max(...ys) - Math.min(...ys) + 110
+      const availableWidth = Math.max(220, W - 44)
+      const availableHeight = Math.max(240, H - 68)
+
+      return Math.max(
+        0.58,
+        Math.min(1.26, availableWidth / graphWidth, availableHeight / graphHeight),
+      )
     }
 
     function nodeRadius(n: GraphNode, s: number) {
@@ -202,7 +259,7 @@ export function GraphView({
       }
 
       const selId = selectedIdRef.current
-      const nbrs = selId ? (neighbors[selId] ?? []) : []
+      const nbrs = selId ? (neighbors[selId] ?? new Set<string>()) : new Set<string>()
 
       // Edges
       for (const e of edges) {
@@ -210,13 +267,30 @@ export function GraphView({
         if (!pa || !pb) continue
         const active = selId === e.sourceNodeId || selId === e.targetNodeId
         ctx.strokeStyle = '#c9b037'
-        ctx.globalAlpha = active ? 0.6 : 0.09
-        ctx.lineWidth = active ? 1.6 : 0.7
+        ctx.globalAlpha = active
+          ? Math.min(0.92, 0.5 + e.confidence * 0.4)
+          : 0.055 + e.strength * 0.012
+        ctx.lineWidth = active ? 1.25 + e.strength * 0.32 : 0.6
         ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke()
+        if (active && e.direction !== 'undirected') {
+          drawEdgeDirection(pa, pb, e.direction === 'bidirectional')
+        }
       }
+
+      drawClusterLabels(selId)
 
       // Nodes — depth sorted back to front
       const sorted = nodes.slice().sort((a, b) => (projected[b.id]?.z ?? 0) - (projected[a.id]?.z ?? 0))
+      const labelCandidates: Array<{
+        dimmed: boolean
+        isHov: boolean
+        isLinked: boolean
+        isSel: boolean
+        node: GraphNode
+        point: ProjectedNode
+        priority: number
+        radius: number
+      }> = []
       ctx.shadowBlur = 0
 
       for (const n of sorted) {
@@ -224,7 +298,7 @@ export function GraphView({
         const r = nodeRadius(n, p.s)
         const isSel = n.id === selId
         const isHov = n.id === hoverNodeId
-        const isLinked = nbrs.includes(n.id)
+        const isLinked = nbrs.has(n.id)
         const dimmed = Boolean(selId) && !isSel && !isLinked
         const depth = Math.max(0.25, Math.min(1, p.s))
         const color = TOPIC_COLORS[n.topic] ?? '#b3a17d'
@@ -244,26 +318,144 @@ export function GraphView({
         ctx.globalAlpha = (dimmed ? 0.22 : 1) * Math.max(0.45, depth)
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke()
 
-        // Labels: selected, hovered, linked-to-selected, or large front-facing nodes
-        if (isSel || isHov || isLinked || p.s > 1.05) {
-          ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 7
-          ctx.globalAlpha = (dimmed ? 0.25 : 1) * (isSel || isHov ? 0.97 : isLinked ? 0.82 : 0.55)
-          const fs = Math.max(10, Math.round(11 * Math.min(1.2, p.s)))
-          ctx.font = `${isSel ? '700' : '500'} ${fs}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`
-          ctx.fillStyle = isSel ? '#ffffff' : '#dde0e6'
-          ctx.textAlign = 'center'
-          let label = n.label
-          const maxW = Math.min(128, W - 20)
-          while (label.length > 4 && ctx.measureText(label).width > maxW) label = label.slice(0, -1)
-          if (label.length < n.label.length) label += '…'
-          const hw = ctx.measureText(label).width / 2
-          const lx = Math.max(hw + 8, Math.min(W - hw - 8, p.x))
-          const ly = Math.min(H - 8, p.y + r + 14)
-          ctx.fillText(label, lx, ly)
-          ctx.shadowBlur = 0
+        // Labels are drawn in a separate collision-aware pass.
+        if (isSel || isHov || isLinked || p.s > 0.96) {
+          labelCandidates.push({
+            dimmed,
+            isHov,
+            isLinked,
+            isSel,
+            node: n,
+            point: p,
+            priority: isSel ? 4 : isHov ? 3 : isLinked ? 2 : 1,
+            radius: r,
+          })
         }
         ctx.globalAlpha = 1
       }
+
+      drawLabels(labelCandidates)
+    }
+
+    function drawClusterLabels(selectedId?: string) {
+      const selectedTopic = selectedId ? nodeById.get(selectedId)?.topic : undefined
+
+      clusterCenters.forEach((center, topic) => {
+        const point = project({
+          ...center,
+          clusterCenter: center,
+        })
+        const label = TOPIC_LABELS[topic].toUpperCase()
+        const color = TOPIC_COLORS[topic] ?? '#b3a17d'
+        const labelX = Math.max(45, Math.min(W - 45, point.x))
+        const labelY = Math.max(78, Math.min(H - 118, point.y - 48))
+
+        ctx.font = '700 10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'
+        ctx.textAlign = 'center'
+        ctx.fillStyle = color
+        ctx.globalAlpha = selectedTopic
+          ? selectedTopic === topic ? 0.78 : 0.16
+          : 0.5
+        ctx.fillText(label, labelX, labelY)
+        ctx.globalAlpha = 1
+      })
+    }
+
+    function drawEdgeDirection(
+      source: ProjectedNode,
+      target: ProjectedNode,
+      bidirectional: boolean,
+    ) {
+      drawArrowhead(source, target, 0.74)
+      if (bidirectional) drawArrowhead(target, source, 0.74)
+    }
+
+    function drawArrowhead(source: ProjectedNode, target: ProjectedNode, t: number) {
+      const angle = Math.atan2(target.y - source.y, target.x - source.x)
+      const x = source.x + (target.x - source.x) * t
+      const y = source.y + (target.y - source.y) * t
+      const size = 4.5
+
+      ctx.fillStyle = '#e2cfb5'
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(
+        x - Math.cos(angle - Math.PI / 6) * size,
+        y - Math.sin(angle - Math.PI / 6) * size,
+      )
+      ctx.lineTo(
+        x - Math.cos(angle + Math.PI / 6) * size,
+        y - Math.sin(angle + Math.PI / 6) * size,
+      )
+      ctx.closePath()
+      ctx.fill()
+    }
+
+    function drawLabels(
+      candidates: Array<{
+        dimmed: boolean
+        isHov: boolean
+        isLinked: boolean
+        isSel: boolean
+        node: GraphNode
+        point: ProjectedNode
+        priority: number
+        radius: number
+      }>,
+    ) {
+      const occupied: LabelBox[] = []
+      const ordered = candidates.sort((left, right) => (
+        right.priority - left.priority || left.point.z - right.point.z
+      ))
+
+      for (const candidate of ordered) {
+        const { dimmed, isHov, isLinked, isSel, node, point, priority, radius } = candidate
+        const fontSize = Math.max(11, Math.round(12 * Math.min(1.16, point.s)))
+        ctx.font = `${isSel ? '700' : '550'} ${fontSize}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`
+        let label = node.label
+        const maxWidth = Math.min(isSel ? 170 : 138, W - 24)
+        while (label.length > 4 && ctx.measureText(label).width > maxWidth) {
+          label = label.slice(0, -1)
+        }
+        if (label.length < node.label.length) label += '…'
+
+        const halfWidth = ctx.measureText(label).width / 2
+        const labelX = Math.max(halfWidth + 10, Math.min(W - halfWidth - 10, point.x))
+        const footerClearance = W <= 580 ? 104 : 72
+        const labelY = Math.min(H - footerClearance, point.y + radius + 17)
+        const box: LabelBox = {
+          x: labelX - halfWidth - 5,
+          y: labelY - fontSize - 4,
+          width: halfWidth * 2 + 10,
+          height: fontSize + 8,
+        }
+        const collides = occupied.some((other) => boxesIntersect(box, other))
+        if (collides && priority < 3) continue
+
+        if (isSel || isHov) {
+          ctx.fillStyle = 'rgba(5, 10, 16, 0.88)'
+          ctx.fillRect(box.x, box.y, box.width, box.height)
+        }
+        ctx.shadowColor = 'rgba(0,0,0,0.98)'
+        ctx.shadowBlur = 8
+        ctx.globalAlpha = (dimmed ? 0.25 : 1)
+          * (isSel || isHov ? 1 : isLinked ? 0.86 : 0.64)
+        ctx.fillStyle = isSel ? '#ffffff' : '#e3e6eb'
+        ctx.textAlign = 'center'
+        ctx.fillText(label, labelX, labelY)
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = 1
+        occupied.push(box)
+      }
+    }
+
+    function boxesIntersect(left: LabelBox, right: LabelBox) {
+      return !(
+        left.x + left.width + 4 < right.x
+        || right.x + right.width + 4 < left.x
+        || left.y + left.height + 3 < right.y
+        || right.y + right.height + 3 < left.y
+      )
     }
 
     function loop() {
@@ -273,7 +465,7 @@ export function GraphView({
         zoomCmdRef.current = 0
       }
       if (resetCmdRef.current) {
-        easeTarget = { rx: 0.38, ry: 0.5, z: 1 }
+        easeTarget = { rx: 0.38, ry: 0.5, z: defaultZoom }
         resetCmdRef.current = false
       }
 
@@ -296,7 +488,11 @@ export function GraphView({
         }
       }
 
-      setZoomPct(Math.round(zoom * 100))
+      const nextZoomPct = Math.round(zoom * 100)
+      if (nextZoomPct !== lastReportedZoom) {
+        lastReportedZoom = nextZoomPct
+        setZoomPct(nextZoomPct)
+      }
       draw()
       afId = requestAnimationFrame(loop)
     }
@@ -329,6 +525,12 @@ export function GraphView({
       }
     }
 
+    function selectAndFocusNode(n: GraphNode) {
+      selectedIdRef.current = n.id
+      onNodeSelectRef.current(n.id)
+      focusNode(n)
+    }
+
     function handleMouseDown(e: MouseEvent) {
       const p = relPos(e); dragging = true; lastX = p.x; lastY = p.y; dragMoved = 0
       easeTarget = null; velX = velY = 0; autoSpinRef.current = false
@@ -350,7 +552,7 @@ export function GraphView({
     function handleMouseUp(e: MouseEvent) {
       if (dragging && dragMoved < 6) {
         const p = relPos(e), n = pick(p.x, p.y)
-        if (n) { selectedIdRef.current = n.id; onNodeSelectRef.current(n.id); focusNode(n) }
+        if (n) selectAndFocusNode(n)
       }
       dragging = false
     }
@@ -391,9 +593,41 @@ export function GraphView({
     function handleTouchEnd(e: TouchEvent) {
       if (e.touches.length === 0 && dragging && dragMoved < 12 && e.changedTouches[0]) {
         const p = relPos(e.changedTouches[0]), n = pick(p.x, p.y)
-        if (n) { selectedIdRef.current = n.id; onNodeSelectRef.current(n.id); focusNode(n) }
+        if (n) selectAndFocusNode(n)
       }
       dragging = false; pinchDist = 0
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (!nodes.length) return
+
+      const selectedIndex = nodes.findIndex(
+        (node) => node.id === selectedIdRef.current,
+      )
+      const keySteps: Record<string, number> = {
+        ArrowDown: 1,
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowUp: -1,
+      }
+
+      if (e.key in keySteps) {
+        e.preventDefault()
+        const currentIndex = selectedIndex >= 0
+          ? selectedIndex
+          : keySteps[e.key] > 0 ? -1 : 0
+        const nextIndex = (
+          currentIndex + keySteps[e.key] + nodes.length
+        ) % nodes.length
+        selectAndFocusNode(nodes[nextIndex])
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault()
+        selectAndFocusNode(nodes[e.key === 'Home' ? 0 : nodes.length - 1])
+      } else if ((e.key === 'Enter' || e.key === ' ') && selectedIdRef.current) {
+        e.preventDefault()
+        const selected = nodes.find((node) => node.id === selectedIdRef.current)
+        if (selected) focusNode(selected)
+      }
     }
 
     canvas.addEventListener('mousedown', handleMouseDown)
@@ -403,6 +637,7 @@ export function GraphView({
     canvas.addEventListener('touchstart', handleTouchStart, { passive: false })
     canvas.addEventListener('touchmove', handleTouchMove, { passive: false })
     canvas.addEventListener('touchend', handleTouchEnd, { passive: false })
+    canvas.addEventListener('keydown', handleKeyDown)
 
     return () => {
       cancelAnimationFrame(afId)
@@ -414,8 +649,9 @@ export function GraphView({
       canvas.removeEventListener('touchstart', handleTouchStart)
       canvas.removeEventListener('touchmove', handleTouchMove)
       canvas.removeEventListener('touchend', handleTouchEnd)
+      canvas.removeEventListener('keydown', handleKeyDown)
     }
-  }, [nodes, edges, positions, neighbors])
+  }, [clusterCenters, edges, neighbors, nodeById, nodes, positions])
 
   return (
     <section className="tw-graph-shell" aria-label="Thought relationship graph">
@@ -496,26 +732,58 @@ export function GraphView({
           </div>
         ) : (
           <canvas
-            aria-label={`${nodes.length} nodes, ${edges.length} edges — drag to orbit, scroll to zoom, click to select`}
+            aria-describedby="tw-graph-instructions"
+            aria-label={`${nodes.length} visible nodes and ${edges.length} visible edges`}
             className="tw-graph-canvas"
             ref={canvasRef}
-            role="img"
+            role="application"
+            tabIndex={0}
           />
         )}
       </div>
 
-      {showLegend && topics.length > 0 ? (
-        <div className="tw-graph-legend">
-          {topics.map(topic => (
-            <span key={topic}>
-              <i style={{ background: TOPIC_COLORS[topic] }} />
-              {TOPIC_LABELS[topic]}
-            </span>
-          ))}
+      {nodes.length > 0 ? (
+        <div className="tw-graph-footer">
+          <div className="tw-graph-status" role="status">
+            <strong>{nodes.length}</strong> / {totalNodes} nodes
+            <span aria-hidden="true">·</span>
+            <strong>{edges.length}</strong> / {totalEdges} edges
+            <span aria-hidden="true">·</span>
+            <span>{activeFilterCount
+              ? `${activeFilterCount} active ${activeFilterCount === 1 ? 'filter' : 'filters'}`
+              : 'All filters clear'}</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatDate(currentDate)}</span>
+          </div>
+          <div className="tw-graph-hint" id="tw-graph-instructions">
+            Drag to orbit · Scroll to zoom · Arrow keys to browse
+          </div>
+          {showLegend && topics.length > 0 ? (
+            <div className="tw-graph-legend">
+              {topics.map(topic => (
+                <span key={topic}>
+                  <i style={{ background: TOPIC_COLORS[topic] }} />
+                  {TOPIC_LABELS[topic]}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
+      <p className="tw-visually-hidden" aria-live="polite">
+        {selectedNodeLabel ? `${selectedNodeLabel} selected.` : 'No node selected.'}
+      </p>
     </section>
   )
+}
+
+function formatDate(value: string) {
+  const parsed = new Date(`${value}T12:00:00`)
+  if (Number.isNaN(parsed.getTime())) return value
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+  }).format(parsed)
 }
 
 function GraphState({

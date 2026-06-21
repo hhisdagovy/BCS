@@ -5,6 +5,7 @@ export type ThoughtWebIconName =
   | 'chevronDown'
   | 'clock'
   | 'collapse'
+  | 'copy'
   | 'expand'
   | 'filter'
   | 'fit'
@@ -41,6 +42,12 @@ const paths: Record<ThoughtWebIconName, React.ReactNode> = {
     </>
   ),
   collapse: <path d="m14 7-5 5 5 5" />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </>
+  ),
   expand: (
     <>
       <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" />
