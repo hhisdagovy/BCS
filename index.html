@@ -4284,7 +4284,18 @@
                 return;
             }
 
-            const duration = 2400;
+            // On refresh: start from whatever is already displayed, not from 0
+            const currentRaw = parseFloat((el.textContent || '').replace(/[^0-9.]/g, ''));
+            const startValue = Number.isFinite(currentRaw) ? currentRaw : 0;
+
+            // Nothing changed — skip
+            if (Math.abs(startValue - value) < 0.5) {
+                el.textContent = finalText;
+                return;
+            }
+
+            // First render gets the full 2.4s count-up; refreshes get a fast 600ms nudge
+            const duration = startValue === 0 ? 2400 : 600;
             const startTime = performance.now();
 
             function ease(t) {
@@ -4293,7 +4304,7 @@
 
             function step(now) {
                 const progress = Math.min((now - startTime) / duration, 1);
-                const current = value * ease(progress);
+                const current = startValue + (value - startValue) * ease(progress);
                 el.textContent = progress < 1 ? format(current) : finalText;
                 if (progress < 1) {
                     el._numStatFrame = requestAnimationFrame(step);
@@ -4302,7 +4313,7 @@
                 }
             }
 
-            el.textContent = format(0);
+            el.textContent = format(startValue);
             el._numStatFrame = requestAnimationFrame(step);
         }
         function setStatText(id, text) {
