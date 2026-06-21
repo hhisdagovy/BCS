@@ -282,6 +282,105 @@
         }
 
         /* ================================================================
+           PERFORMANCE BY TICKER
+           ================================================================ */
+        .tr-byticker-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+        .tr-byticker {
+            margin-top: 2.5rem;
+        }
+        .tr-byticker-head { text-align: center; margin-bottom: 1.4rem; }
+        .tr-byticker-title {
+            font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #fff;
+            margin: 0 0 0.4rem;
+        }
+        .tr-byticker-sub {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.55);
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        .tr-byticker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+        }
+        .tr-bt-card {
+            background: var(--field-bg, rgba(26,31,46,0.7));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 1rem 1.05rem 1.1rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .tr-bt-card:hover {
+            border-color: rgba(201,176,55,0.45);
+            transform: translateY(-2px);
+        }
+        .tr-bt-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        .tr-bt-sym {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: var(--primary-gold);
+        }
+        .tr-bt-count {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+        }
+        .tr-bt-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+        .tr-bt-metric { text-align: center; }
+        .tr-bt-mval {
+            font-size: 1.1rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255,255,255,0.95);
+            line-height: 1.1;
+        }
+        .tr-bt-mval.gold { color: var(--primary-gold); }
+        .tr-bt-mval.win  { color: #7adf85; }
+        .tr-bt-mval.loss { color: #ff8a8a; }
+        .tr-bt-mlabel {
+            font-size: 0.56rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin-top: 0.25rem;
+        }
+        .tr-bt-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            padding: 1.5rem 0;
+        }
+        @media (max-width: 760px) {
+            .tr-byticker-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 460px) {
+            .tr-byticker-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ================================================================
            FOOTNOTE — methodology + disclaimer, under the win-rate strip
         ================================================================ */
         .tr-footnote {
@@ -493,6 +592,39 @@
         }
         .tr-modeled-amt.loss { color: #ff8a8a; }
         .tr-modeled-cap { font-size: 0.58rem; color: rgba(255,255,255,0.36); margin-top: 0.22rem; }
+        .tr-modeled-net {
+            font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums;
+            color: var(--primary-gold); margin-top: 0.5rem; line-height: 1.1;
+        }
+        .tr-modeled-net.loss { color: #ff8a8a; }
+        .tr-deck-costs { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
+        .tr-cost-fields { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .tr-cost-field { display: flex; flex-direction: column; gap: 0.3rem; }
+        .tr-cost-lbl {
+            font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+        }
+        .tr-cost-input {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            background: var(--field-bg, rgba(26,31,46,0.7));
+            border: 1px solid rgba(255,255,255,0.12); border-radius: 9px;
+            padding: 0.35rem 0.6rem;
+        }
+        .tr-cost-input input {
+            width: 3.4rem; background: transparent; border: none; color: #fff;
+            font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; outline: none;
+            -moz-appearance: textfield;
+        }
+        .tr-cost-input input::-webkit-outer-spin-button,
+        .tr-cost-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .tr-cost-pre, .tr-cost-suf { font-size: 0.78rem; color: rgba(255,255,255,0.5); white-space: nowrap; }
+        .tr-cost-note {
+            flex: 1 1 240px; min-width: 220px;
+            font-size: 0.7rem; line-height: 1.45; color: rgba(255,255,255,0.42); margin: 0;
+        }
+        @media (max-width: 720px) {
+            .tr-deck-costs { flex-direction: column; align-items: stretch; gap: 0.9rem; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             .tr-tab-ind, .tr-slider-fill, .tr-slider-handle, .tr-slider-val { transition: none; }
@@ -975,6 +1107,26 @@
                 <p class="tr-fn-disclaimer">
                     <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
                 </p>
+                <p class="tr-fn-disclaimer tr-fn-availability">
+                    <i class="fas fa-clock-rotate-left"></i>Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         PERFORMANCE BY TICKER — per-name breakdown of resolved trades
+         Computed client-side from the same closed-signal dataset; no
+         extra query. Surfaces regime differences across the six names.
+         ================================================================ -->
+    <section class="tr-byticker-wrap">
+        <div class="tr-byticker">
+            <div class="tr-byticker-head">
+                <h2 class="tr-byticker-title">Performance by ticker</h2>
+                <p class="tr-byticker-sub">Each name trades differently. These are resolved closed trades only, measured the same way as the headline stats above.</p>
+            </div>
+            <div class="tr-byticker-grid" id="trByTicker">
+                <div class="tr-bt-empty">Loading per-ticker breakdown…</div>
             </div>
         </div>
     </section>
@@ -1035,8 +1187,27 @@
                 </div>
                 <div class="tr-modeled-readout">
                     <div class="tr-modeled-amt" id="trModeledAmt">—</div>
-                    <div class="tr-modeled-cap">modeled · 10% base risk</div>
+                    <div class="tr-modeled-cap">gross · 10% base risk · before broker costs</div>
+                    <div class="tr-modeled-net" id="trModeledNet">—</div>
+                    <div class="tr-modeled-cap">after your assumed costs</div>
                 </div>
+            </div>
+            <div class="tr-deck-band tr-deck-costs">
+                <div class="tr-ret-lead">
+                    <span class="tr-flabel">Your broker costs</span>
+                    <span class="tr-ret-sub">applied to the model</span>
+                </div>
+                <div class="tr-cost-fields">
+                    <label class="tr-cost-field">
+                        <span class="tr-cost-lbl">Commission</span>
+                        <span class="tr-cost-input"><span class="tr-cost-pre">$</span><input type="number" id="trCostComm" min="0" max="5" step="0.05" value="0.65" inputmode="decimal" aria-label="Commission per contract per side"><span class="tr-cost-suf">/ contract</span></span>
+                    </label>
+                    <label class="tr-cost-field">
+                        <span class="tr-cost-lbl">Slippage</span>
+                        <span class="tr-cost-input"><input type="number" id="trCostSlip" min="0" max="10" step="0.5" value="2" inputmode="decimal" aria-label="Slippage percent of premium per side"><span class="tr-cost-suf">% / side</span></span>
+                    </label>
+                </div>
+                <p class="tr-cost-note">An estimate you control, not your real fills. Commission applies per contract on entry and exit. Slippage is a percent of premium on each side. Set both to zero to see the gross model.</p>
             </div>
         </div>
     </section>
@@ -1281,6 +1452,49 @@
             render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
         }
 
+        /* ---- per-ticker breakdown ----
+           Computed from the already-loaded closed-signal rows (no extra query).
+           Only resolved trades (those with a recorded exit_reason) are counted,
+           matching how the headline outcome metrics are measured. */
+        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+        function renderPerTicker() {
+            const host = document.getElementById('trByTicker');
+            if (!host) return;
+            const cards = TR_BT_ORDER.map(sym => {
+                const resolved = _allRows.filter(r =>
+                    r.stock === sym && r.exit_reason != null && String(r.exit_reason).trim() !== '');
+                const n = resolved.length;
+                if (!n) {
+                    return '<div class="tr-bt-card"><div class="tr-bt-top">'
+                        + '<span class="tr-bt-sym">' + sym + '</span>'
+                        + '<span class="tr-bt-count">No closed data</span></div>'
+                        + '<div class="tr-bt-metrics">'
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div></div>'
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">TP1 Hit</div></div>'
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Avg Move</div></div>'
+                        + '</div></div>';
+                }
+                const wins = resolved.filter(isWinner).length;
+                const tp1  = resolved.filter(r => r.tp1_at != null).length;
+                const moves = resolved.map(stockPnl).filter(v => v != null);
+                const avgMove = moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : null;
+                const winPct = Math.round((wins / n) * 100);
+                const tp1Pct = Math.round((tp1 / n) * 100);
+                const avgCls = avgMove == null ? '' : (avgMove >= 0 ? 'win' : 'loss');
+                const avgTxt = avgMove == null ? '—'
+                    : (avgMove >= 0 ? '+' : '−') + Math.abs(avgMove).toFixed(1) + '%';
+                return '<div class="tr-bt-card"><div class="tr-bt-top">'
+                    + '<span class="tr-bt-sym">' + sym + '</span>'
+                    + '<span class="tr-bt-count">' + n + ' closed</span></div>'
+                    + '<div class="tr-bt-metrics">'
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div></div>'
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval">' + tp1Pct + '%</div><div class="tr-bt-mlabel">TP1 Hit</div></div>'
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval ' + avgCls + '">' + avgTxt + '</div><div class="tr-bt-mlabel">Avg Move</div></div>'
+                    + '</div></div>';
+            }).join('');
+            host.innerHTML = cards;
+        }
+
         /* ---- filtering + table ---- */
         function filteredRows() {
             return _allRows.filter(r => {
@@ -1393,6 +1607,22 @@
         let _replaySummary = null;
         let _modeledCur    = 0;
         let _modelDebounce = null;
+        /* Buyer-controlled cost assumption. Defaults are conservative, not a
+           claim about any member's real broker. Commission is per contract per
+           side; slippage is a percent of premium per side. */
+        let _costComm      = 0.65;
+        let _costSlipPct   = 2;
+        let _replayTotalCost = 0;
+
+        /* Modeled round-trip cost for one trade: commission per contract plus
+           slippage as a percent of the premium, charged on entry and exit. An
+           estimate the buyer dials in, never a measured fill. */
+        function tradeCost(contracts, contractCost) {
+            const n    = Number(contracts) || 0;
+            const prem = Number(contractCost) || 0; /* premium × 100 = $ to open one contract */
+            const perSide = _costComm + (_costSlipPct / 100) * prem;
+            return n * 2 * perSide;
+        }
 
         const mdlEl = id => document.getElementById(id);
         function fmtSignedMoney0(v) {
@@ -1415,7 +1645,9 @@
             if (!trades.length) { updateModeledReadout(); return; }
             const result = runReplay(trades, { startingAccount: Math.max(1, _modelAccount) });
             _replaySummary = result.summary;
+            _replayTotalCost = 0;
             for (const row of result.rows) {
+                if (row.accepted) _replayTotalCost += tradeCost(row.contracts, row.contractCost);
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
                     { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
@@ -1440,18 +1672,25 @@
         }
         function updateModeledReadout() {
             const el = mdlEl('trModeledAmt');
+            const netEl = mdlEl('trModeledNet');
             if (!el) return;
             if (!_replaySummary) {
                 if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
                 el.textContent = '—';
                 el.classList.remove('loss');
+                if (netEl) { netEl.textContent = '—'; netEl.classList.remove('loss'); }
                 _modeledCur = 0;
                 return;
             }
-            const net = _replaySummary.endingEquity - _replaySummary.startingEquity;
-            el.classList.toggle('loss', net < 0);
-            tweenMoney(el, _modeledCur, net, 520);
-            _modeledCur = net;
+            const gross = _replaySummary.endingEquity - _replaySummary.startingEquity;
+            el.classList.toggle('loss', gross < 0);
+            tweenMoney(el, _modeledCur, gross, 520);
+            _modeledCur = gross;
+            if (netEl) {
+                const net = gross - _replayTotalCost;
+                netEl.classList.toggle('loss', net < 0);
+                netEl.textContent = fmtSignedMoney0(net);
+            }
         }
 
         /* Cost to open one contract: the entry premium times 100. */
@@ -1548,6 +1787,22 @@
             paintSlider();
         }
 
+        /* Wire the commission + slippage inputs. Each change re-derives the
+           modeled cost and net readout; the gross engine output is untouched. */
+        function setupCostInputs() {
+            const c = mdlEl('trCostComm');
+            const s = mdlEl('trCostSlip');
+            const onChange = () => {
+                const cv = c ? parseFloat(c.value) : NaN;
+                const sv = s ? parseFloat(s.value) : NaN;
+                _costComm    = Number.isFinite(cv) && cv >= 0 ? cv : 0;
+                _costSlipPct = Number.isFinite(sv) && sv >= 0 ? sv : 0;
+                refreshModelDebounced();
+            };
+            if (c) c.addEventListener('input', onChange);
+            if (s) s.addEventListener('input', onChange);
+        }
+
         /* ---- boot ---- */
         (async function init() {
             wireTabs('trTickerTabs',   'ticker',  v => _filterTicker  = v);
@@ -1555,6 +1810,7 @@
             wireTabs('trOutcomeTabs',  'outcome', v => _filterOutcome = v);
             wireLoadMore();
             setupSlider();
+            setupCostInputs();
             /* Reposition the underline indicators once fonts settle and on resize. */
             window.addEventListener('load', placeAllTabInds);
             window.addEventListener('resize', placeAllTabInds);
@@ -1580,6 +1836,7 @@
             _allRows = rows;
             buildReplayMap();
             renderTable();
+            renderPerTicker();
 
             /* Keep the dataset live: re-fetch closed signals on an interval so a
                newly closed trade joins the table and the model without a reload.
@@ -1590,6 +1847,7 @@
                 _allRows = fresh;
                 buildReplayMap();
                 renderTable();
+                renderPerTicker();
             }, 90 * 1000);
         })();
     </script>
