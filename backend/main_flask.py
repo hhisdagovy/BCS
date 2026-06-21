@@ -1846,7 +1846,6 @@ def morning_brief_ingest():
             'p_title': title,
             'p_raw_text': raw_text,
             'p_source_type': 'morning_brief',
-            'p_sources': sources,
             'p_extracted_graph': extracted_graph,
             'p_graph_json': graph_json,
             'p_top_themes': top_themes,
