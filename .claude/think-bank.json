@@ -1653,6 +1653,32 @@
       "created": "2026-06-22",
       "name": "CSS background LCP needs preload hint",
       "learned": "A CSS background-image cannot be discovered by the browser until the stylesheet is parsed, creating a Load Delay in the LCP waterfall. For above-fold LCP elements using CSS backgrounds, add a preload hint in head with fetchpriority=high. The prioritize-lcp-image Lighthouse audit score is the authoritative signal (not local FCP numbers, noisy on localhost)."
+    },
+    {
+      "id": "read-full-object-before-fixing-schema",
+      "name": "Read one full object before fixing a schema mismatch",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "When a field is missing or misnamed, read one complete object before writing any fix. A partial check (does .name exist?) finds the first mismatch but misses sibling mismatches on the same objects (e.g. title→name AND summary→learned on the same 10 nodes). One full structure read reveals all diffs in one pass, eliminating the second round.",
+      "context": "Think bank field fix: checked only for name==null, fixed title→name, then needed a second pass for summary→learned. A single jq read of one full node would have shown both mismatches at once.",
+      "tags": ["debugging", "schema", "efficiency", "inspect-first"],
+      "confidence": "high",
+      "created": "2026-06-22",
+      "updated": "2026-06-22",
+      "tier": 2
+    },
+    {
+      "id": "worktree-path-diverges-from-repo-root",
+      "name": "Worktrees diverge from repo root — check relative paths",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Git worktrees live at a different absolute path than the main repo root. Scripts that resolve files by relative path (e.g. readFileSync(ROOT + '/.env')) will fail in a worktree if the file lives at the main repo root. Always check whether a new script reads files that might not exist at the worktree root, and either walk up the directory tree or use CLAUDE_PROJECT_DIR to find the correct location.",
+      "context": "think-bank-push.mjs initially failed because .env is at /Users/hamza/BCS/.env but ROOT resolved to the worktree at /Users/hamza/BCS/.claude/worktrees/elegant-boyd-d112e7/. Fixed with a walk-up loop, but should have anticipated this before the first dry-run attempt.",
+      "tags": ["git", "worktree", "paths", "scripts", "env"],
+      "confidence": "high",
+      "created": "2026-06-22",
+      "updated": "2026-06-22",
+      "tier": 2
     }
   ],
   "edges": [
