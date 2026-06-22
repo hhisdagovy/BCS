@@ -1496,7 +1496,6 @@
     },
     {
       "id": "perf-blocking-resources",
-      "title": "Render-Blocking Resource Audit Pattern",
       "category": "performance",
       "tier": 2,
       "summary": "Always re-audit all HTML pages after a perf cycle — the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
@@ -1508,11 +1507,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "Render-Blocking Resource Audit Pattern"
     },
     {
       "id": "defer-cdnscripts-trading-journal",
-      "title": "Defer CDN Scripts When All Calls Are in DOMContentLoaded",
       "category": "performance",
       "tier": 2,
       "summary": "trading-journal.html had 4 blocking CDN scripts in <head> (chart.js, chartjs-adapter-date-fns, lightweight-charts@5.2.0, flatpickr, ~400KB combined). Safe to add `defer` when: (a) all library calls are inside DOMContentLoaded handlers, and (b) deferred scripts run before DOMContentLoaded fires. Confirm by grepping for top-level library calls outside event handlers before adding defer.",
@@ -1525,11 +1524,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "Defer CDN Scripts When All Calls Are in DOMContentLoaded"
     },
     {
       "id": "50ms-target-is-impossible",
-      "title": "50ms Page Load Target Is Not Achievable for Network Pages",
       "category": "performance",
       "tier": 2,
       "summary": "The 50ms total page load target is physically impossible: DNS (~10–30ms) + TCP+TLS (~60–150ms) + GitHub Pages TTFB (~50–200ms) + parse/render (~20–80ms) = 140–460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target — never report fake metrics.",
@@ -1542,11 +1541,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "50ms Page Load Target Is Not Achievable for Network Pages"
     },
     {
       "id": "counter-animate-from-current",
-      "title": "Poll-Refreshed Counters Must Animate From Current Value, Not 0",
       "category": "js",
       "tier": 1,
       "summary": "animateStatText (and any stat counter driven by a setInterval poll) must read the currently displayed value before starting the animation. Parse el.textContent, strip non-numeric chars, use that as startValue. First render (empty/'-'): startValue=0, full 2.4s animation. Subsequent refreshes: animate from current to new in 600ms. If already at target, just set it with no animation. Never unconditionally set el.textContent = format(0) before the RAF loop.",
@@ -1558,11 +1557,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "Poll-Refreshed Counters Must Animate From Current Value, Not 0"
     },
     {
       "id": "blue-shifted-near-black",
-      "title": "Near-Black rgba Values Silently Introduce Blue Tint",
       "category": "design",
       "tier": 1,
       "summary": "rgba values like (5,8,16) or (8,12,22) look black but have a visible blue cast on dark pages, especially next to neutral elements. Always use the site's CSS custom properties (--dark-bg: #080B0F, --darker-bg: #050810) for section backgrounds rather than raw rgba. If you must use rgba, keep R=G=B or use the token hex as a reference. Caught on the clarity pane in index.html after the gold radial was stripped and the blue remained.",
@@ -1574,11 +1573,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "Near-Black rgba Values Silently Introduce Blue Tint"
     },
     {
       "id": "tape-hero-pseudos-taken",
-      "title": ".tape-hero Pseudos Are Both Taken; Use .tape-stage::before for Overlays",
       "category": "css",
       "tier": 2,
       "summary": ".tape-hero::before is the bottom gold hairline; .tape-hero::after is the fade-to-dark gradient. Both are occupied. To add a dot grid (or any overlay) that covers the full hero, target .tape-stage::before instead. .tape-stage is position:absolute;inset:0 inside the hero and its pseudos are free. Same pattern applies whenever a section's own pseudos are taken: find the nearest full-bleed child whose pseudos are available.",
@@ -1590,11 +1589,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": ".tape-hero Pseudos Are Both Taken; Use .tape-stage::before for Overlays"
     },
     {
       "id": "preview-black-screenshot",
-      "title": "Preview Screenshots Return Black After Reload; Use getComputedStyle Instead",
       "category": "workflow",
       "tier": 1,
       "summary": "After calling window.location.reload() in preview_eval, preview_screenshot captures before the browser has painted and returns a black frame. The reliable verification path for CSS changes is getComputedStyle(el).propertyName via preview_eval. For visual/layout changes that genuinely need a screenshot, scroll to a known offset, trigger a repaint (window.scrollTo(0,1)), wait for document.readyState==='complete', then screenshot. Screenshots are still the right tool for visual confirmation once the page is rendered.",
@@ -1606,11 +1605,11 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "Preview Screenshots Return Black After Reload; Use getComputedStyle Instead"
     },
     {
       "id": "self-grade-every-turn-not-session-end",
-      "title": "Self-Grade After Each Task Turn, Not at Session End",
       "category": "workflow",
       "tier": 1,
       "summary": "The self-grading protocol requires a grade after every distinct response turn. Batching to session end (or waiting until the user asks) defeats the purpose: lessons from early tasks don't inform later tasks in the same session, and the grade is less specific because tasks blur together. Rule: when a task is done and the response is written, immediately append to self-grades.md and add a think-bank node before moving on. A session with 8 tasks should have 8 entries, not 1.",
@@ -1621,13 +1620,13 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
-      "updated": "2026-06-21"
+      "updated": "2026-06-21",
+      "name": "Self-Grade After Each Task Turn, Not at Session End"
     },
     {
       "id": "perf-baseline-before-fix",
       "category": "process",
       "source": "self-grade",
-      "title": "Baseline before fix, not after",
       "updated": "2026-06-22",
       "summary": "Run the local performance baseline BEFORE applying the fix. Applying the fix first then stashing to get a comparison wastes turns. Discipline: (1) local no-fix run, (2) apply fix, (3) local with-fix run.",
       "tier": 2,
@@ -1636,13 +1635,13 @@
         "process",
         "measurement"
       ],
-      "created": "2026-06-22"
+      "created": "2026-06-22",
+      "name": "Baseline before fix, not after"
     },
     {
       "id": "lcp-css-background-preload",
       "category": "process",
       "source": "self-grade",
-      "title": "CSS background LCP needs preload hint",
       "updated": "2026-06-22",
       "summary": "A CSS background-image cannot be discovered by the browser until the stylesheet is parsed, creating a Load Delay in the LCP waterfall. For above-fold LCP elements using CSS backgrounds, add a preload hint in head with fetchpriority=high. The prioritize-lcp-image Lighthouse audit score is the authoritative signal (not local FCP numbers, noisy on localhost).",
       "tier": 2,
@@ -1652,7 +1651,8 @@
         "preload",
         "css-background"
       ],
-      "created": "2026-06-22"
+      "created": "2026-06-22",
+      "name": "CSS background LCP needs preload hint"
     }
   ],
   "edges": [
