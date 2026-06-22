@@ -8,7 +8,8 @@ See `.claude/agents/memory/README.md` for the protocol.
 - **State file branch drift:** The hygiene-state.json lives on main. If the pipeline runs on a feature/legal branch, the on-disk state can lag main (visited[] incomplete). Always compare against `git show main:.claude/hygiene-state.json` and reconcile before determining the primary section, then cut the hygiene branch from main. (2026-06-19: inverse case — on-disk was AHEAD of main: on-disk = cycle 2 fresh, main = cycle 1. On-disk wins when its cycle_start is newer.)
 - **src/lib/supabase.ts is vestigial:** 5-line typed Vite client with zero callers. Below the 20-line dead-code threshold and documented in CLAUDE.md. Don't flag it; note it as investigated-not-flagged.
 - **guide-pages auth load order is consistently late:** All 17 member-gated guide pages place `requirePlan` at the end of `<body>` (after content sections). `type="module"` defers execution, so content is visible before the async auth check redirects. This is a standing HIGH per the signal filter — flag it every cycle until it is fixed in `supabase-auth-check.js`.
-- **Backend secrets fail-open pattern:** `main_flask.py` mixes two secret-handling styles. `create_signal` (X-Api-Key) fails CLOSED — correct. But `FLASK_SECRET_KEY` (line 38), `ADMIN_PASSWORD` (admin_login), and `TELEGRAM_WEBHOOK_SECRET` (telegram_webhook) all default to `''` and fail OPEN on a missing env var (empty password logs in; forgeable sessions; unauth signal injection). Flag the fail-open trio as HIGH/MEDIUM until they raise-on-boot / reject-empty. The four classic backend issues (2× DELETE auth, hardcoded secret, dup edit routes) are all RESOLVED as of this scan — verify, don't re-discover.
+- **Backend secrets fail-open pattern — RESOLVED (PR #268, 2026-06-19):** `main_flask.py` fail-open trio (FLASK_SECRET_KEY empty-string default, ADMIN_PASSWORD empty-password login, TELEGRAM_WEBHOOK_SECRET skipped when unset) was fixed: all three now raise/reject on missing env vars. Verify in next backend scan — do not re-report if still closed.
+- **Edge pipeline functions lack caller verification:** `supabase/functions/platform-snapshot/index.ts` and `supabase/functions/hygiene-notify/index.ts` are documented as "service-role only" but accept any valid Supabase JWT including the public anon key. Anyone can insert fake hygiene scores or trigger email digests. Fix: compare bearer token against SUPABASE_SERVICE_ROLE_KEY at handler start. Flag as MEDIUM every cycle until deployed.
 
 ## Log
 <!-- append-only; newest at the bottom -->
@@ -22,6 +23,11 @@ See `.claude/agents/memory/README.md` for the protocol.
 - Request: Automated daily hygiene pipeline — scan root-html (last section of cycle 1, position 12/12)
 - Outcome: 3 HIGH overflow:hidden violations found (faq.html:243, roadmap.html:864, track-record.html:764). All need `overflow: clip` fix — NOT auto-applied because pipeline template says `overflow-x: clip` which would break accordion animations. Report written, committed to existing PR #263, email + snapshot sent. Cycle 1 complete, state reset for cycle 2 starting 2026-06-19.
 - Self-grade: 10/10 — correctly identified all violations, classified them correctly as manual-only with the right rationale, cycle reset executed properly.
+
+### 2026-06-22 · fix/hygiene-2026-06-22
+- Request: Automated daily hygiene pipeline — scan edge (supabase/functions/), cycle 2 position 2/12.
+- Outcome: Prior HIGHs from 2026-06-04 both confirmed resolved (admin-create-employee dual check, refreshEmailThreadSummary in _shared). Found MEDIUM-001: platform-snapshot and hygiene-notify accept anon-key POSTs despite being documented as service-role-only; anyone can fake dashboard data or trigger email spam. Reported as manual-only (auth guard change). PR #298, email sent, snapshot posted (score 98, grade A+).
+- Self-grade: 9/10 — found the real MEDIUM issue, correct manual-only classification, notifications both succeeded. Lost 1pt: pipeline started on a feature branch, required a mid-flight stash/switch to cut the hygiene branch cleanly from main. This extra overhead was avoidable if the branch check happened at the very start.
 
 ### 2026-06-19 · claude/fix-hygiene-xp0n8j
 - Request: Cycle 2, section 1 — scan backend (main_flask.py) for auth guards, secrets, dead code, duplication.
