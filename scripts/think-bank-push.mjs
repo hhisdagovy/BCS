@@ -44,10 +44,15 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 }
 
 // ── Supabase REST helper ──────────────────────────────────────────────────────
-async function upsert(table, rows) {
+async function upsert(table, rows, conflictCols) {
   if (!rows.length) return;
   if (DRY) { console.log(`  [dry-run] would upsert ${rows.length} rows → ${table}`); return; }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+  // For tables with a serial PK + separate unique constraint, specify the conflict
+  // target explicitly so PostgREST knows which constraint to use for deduplication.
+  const url = conflictCols
+    ? `${SUPABASE_URL}/rest/v1/${table}?on_conflict=${conflictCols}`
+    : `${SUPABASE_URL}/rest/v1/${table}`;
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       'apikey': SERVICE_KEY,
@@ -96,8 +101,8 @@ await upsert('think_bank_nodes', nodes);
 
 // Edges — push in small batches to avoid hitting the unique-constraint error on
 // duplicates when the table already has data (merge-duplicates handles it).
-const edges = (data.edges || []).map(e => ({ from_node: e.from, to_node: e.to, rel: e.rel }));
+const edges = (data.edges || []).map(e => ({ from_node: e.from, to_node: e.to, rel: e.rel || e.label || 'relates-to' }));
 console.log(`  edges: ${edges.length}`);
-await upsert('think_bank_edges', edges);
+await upsert('think_bank_edges', edges, 'from_node,to_node,rel');
 
 console.log(DRY ? 'Dry-run complete.' : 'Push complete.');
