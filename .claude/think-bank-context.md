@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-20  |  68 nodes / 122 edges
+BCS CONTEXT CARD  2026-06-22  |  75 nodes / 127 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -23,6 +23,10 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   • No bundler — adding a page means adding an .html file: The frontend has no build step and no bundler (no npm, no webpack, no Vite).
   • %%PLACEHOLDER%% tokens — secrets never touch source: API keys never appear in source files.
   • All mutations on isolated branches, never main: Every file-mutating change runs on an isolated branch named {agent}/{date}/{topic} cut from …
+  • Poll-Refreshed Counters Must Animate From Current Value, Not 0: animateStatText (and any stat counter driven by a setInterval poll) must read the currently …
+  • Near-Black rgba Values Silently Introduce Blue Tint: rgba values like (5,8,16) or (8,12,22) look black but have a visible blue cast on dark pages…
+  • Preview Screenshots Return Black After Reload; Use getComputedStyle Instead: After calling window.location.reload() in preview_eval, preview_screenshot captures before t…
+  • Self-Grade After Each Task Turn, Not at Session End: The self-grading protocol requires a grade after every distinct response turn.
 
 ◆ WHAT EXISTS  (feature inventory)
   • 6 signal pages: pages/signals/{ticker}-signal.html — conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)
