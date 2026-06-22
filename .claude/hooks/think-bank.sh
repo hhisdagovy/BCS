@@ -9,10 +9,17 @@
 #                             .claude/think-bank-3d.html, think-bank.html) and also
 #                             regenerates the context card. Run after editing the JSON.
 #
+#   think-bank.sh push     -> upserts local think-bank.json → Supabase (source of truth).
+#                             Run after build to keep the DB in sync. Reads credentials
+#                             from .env (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY).
+#
+#   think-bank.sh pull     -> fetches Supabase → updates local think-bank.json cache,
+#                             then rebuilds viewers. Use to pick up remote changes.
+#
 #   think-bank.sh digest   -> full categorized text dump of all nodes (human-readable,
 #                             kept for reference / debugging — not used by session hook).
 #
-# /think writes a node (and any edges) into think-bank.json, then runs `build`.
+# /think writes a node (and any edges) into think-bank.json, then runs `build` + `push`.
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
@@ -39,6 +46,17 @@ case "$cmd" in
     echo "Context card → $DIR/think-bank-context.md"
     ;;
 
+  push)
+    [ -f "$JSON" ] || { echo "no $JSON"; exit 0; }
+    command -v node >/dev/null 2>&1 || { echo "node required for push"; exit 0; }
+    node "scripts/think-bank-push.mjs" "${@:2}"
+    ;;
+
+  pull)
+    command -v node >/dev/null 2>&1 || { echo "node required for pull"; exit 0; }
+    node "scripts/think-bank-pull.mjs" "${@:2}"
+    ;;
+
   digest)
     # Full dump — useful for debugging or reading the whole bank; not injected at session start.
     [ -f "$JSON" ] || exit 0
@@ -61,7 +79,7 @@ case "$cmd" in
     ;;
 
   *)
-    echo "usage: think-bank.sh [card|build|digest]" >&2
+    echo "usage: think-bank.sh [card|build|push|pull|digest]" >&2
     exit 1
     ;;
 esac
