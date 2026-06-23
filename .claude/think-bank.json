@@ -1881,6 +1881,31 @@
       ],
       "created": "2026-06-23",
       "updated": "2026-06-23"
+    },
+    {
+      "id": "hook-worktree-project-dir",
+      "name": "Stop hooks run with CLAUDE_PROJECT_DIR = worktree path, not main repo",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree path. Hooks that cd to that path and run git log see the worktree branch HEAD, not the main repo HEAD. Fix: use git rev-parse --git-common-dir to detect worktrees and cd to the main repo before reading git state.",
+      "context": "self-grade-check.sh kept blocking after correct chore(memory): commits because the worktree branch had an old last commit with supabase .ts files. Took 3 fire cycles to diagnose by running the hook directly with CLAUDE_PROJECT_DIR set to the worktree path.",
+      "tags": [
+        "hooks",
+        "worktree",
+        "git",
+        "ci",
+        "debugging"
+      ],
+      "confidence": "high",
+      "tier": 1,
+      "triggers": [
+        "worktree",
+        "CLAUDE_PROJECT_DIR",
+        "stop hook",
+        "git worktree"
+      ],
+      "created": "2026-06-23",
+      "updated": "2026-06-23"
     }
   ],
   "edges": [

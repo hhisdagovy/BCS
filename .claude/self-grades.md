@@ -241,3 +241,9 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **8/10**
 - What I did: appended dated entry to self-grades.md (7/10 for the repair work), added `json-structural-break-repair` node to think-bank.json, ran `think-bank.sh build`, committed both as `chore(memory):`, pushed to fix branch.
 - What cost the points: the stop hook re-fired on the memory commit itself — the chore(memory) commit touched think-bank.json which the hook classifies as a production file, triggering another self-grade cycle. Structural issue in how the hook classifies memory files. Fix that earns 10: the hook should exempt commits whose message starts with `chore(memory):` from the self-grade gate, since those commits ARE the self-grade.
+
+### 2026-06-23 · Hook worktree-awareness fix
+- Task: diagnose why self-grade-check.sh kept re-blocking after correct chore(memory): commits, and fix it.
+- Self-grade: **9/10**
+- What I did: reproduced by running the hook with `CLAUDE_PROJECT_DIR` set to the worktree path — it blocked because the worktree's own branch had an old last commit with supabase `.ts` files. Fixed by adding `git rev-parse --git-common-dir` resolution at the top of the hook: when run inside a worktree, it now cds to the main repo before checking commits. Verified hook exits 0 from the worktree.
+- What cost the point: took 3 hook-fire cycles to diagnose — should have run `CLAUDE_PROJECT_DIR=$(pwd) bash hook` from the worktree on the first cycle.

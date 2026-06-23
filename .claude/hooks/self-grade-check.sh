@@ -14,6 +14,14 @@
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
+# If running inside a git worktree, resolve to the main worktree so we read
+# the right branch's commits and the right .claude/self-grades.md.
+_git_common="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+if [ -n "$_git_common" ] && [ "$_git_common" != ".git" ]; then
+  # --git-common-dir points to <main-repo>/.git — parent is the main worktree
+  cd "$(dirname "$_git_common")"
+fi
+
 # Last commit files
 last_msg="$(git log -1 --format='%s' 2>/dev/null || true)"
 last_files="$(git diff-tree --no-commit-id -r --name-only HEAD 2>/dev/null || true)"
