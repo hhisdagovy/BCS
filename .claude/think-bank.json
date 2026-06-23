@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-06-22",
+  "updated": "2026-06-23",
   "about": "The Think Bank as a knowledge graph. Each node is one durable thought worth holding in mind before I respond: a named idea, what was learned, and where it came from. Categories cluster the nodes; edges link related thoughts into a web so I can pull a thought and everything connected to it. Two sources feed it: the /think skill (the user's standing principles) and self-grading (durable lessons promoted by the main assistant and the agents). The SessionStart hook injects it into every session; .claude/think-bank.html renders it as a navigable web.",
   "sources": [
     "/think captures",
@@ -1720,6 +1720,33 @@
       "created": "2026-06-22",
       "updated": "2026-06-22",
       "tier": 2
+    },
+    {
+      "id": "iris-cls-root-cause",
+      "name": "Page-transition iris scale() causes CLS — use clip-path instead",
+      "category": "performance",
+      "source": "self-grade",
+      "learned": "The #bcs-pt-iris overlay used transform:scale(50)→scale(0) for the enter animation. Chrome counted this large-scale transform as CLS (0.262, perf 87). Two targeted CSS fixes (inline position:fixed, contain:layout style) had no effect. The fix is clip-path:circle(150%→0%) on a 100vw×100vh overlay — clip-path transitions are GPU-composited and spec-excluded from CLS. Verified: CLS 0.262→0.001, perf 87→100 (PR #308, 2026-06-23).",
+      "context": "Pricing page perf cycle, 2026-06-23.",
+      "tags": [
+        "cls",
+        "page-transition",
+        "iris",
+        "animation",
+        "clip-path"
+      ],
+      "confidence": "confirmed",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": [
+        "CLS",
+        "iris",
+        "page-transition",
+        "bcs-pt-iris",
+        "scale",
+        "clip-path"
+      ]
     }
   ],
   "edges": [
