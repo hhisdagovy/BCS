@@ -1547,6 +1547,9 @@
         "optimize",
         "routine",
         "scheduled"
+      ]
+    },
+    {
       "id": "perf-blocking-resources",
       "category": "performance",
       "tier": 2,
@@ -1700,7 +1703,7 @@
       ],
       "confidence": "high",
       "tier": 2,
-      "triggers": []
+      "triggers": [],
       "updated": "2026-06-21",
       "name": "Self-Grade After Each Task Turn, Not at Session End",
       "learned": "The self-grading protocol requires a grade after every distinct response turn. Batching to session end (or waiting until the user asks) defeats the purpose: lessons from early tasks don't inform later tasks in the same session, and the grade is less specific because tasks blur together. Rule: when a task is done and the response is written, immediately append to self-grades.md and add a think-bank node before moving on. A session with 8 tasks should have 8 entries, not 1.",
@@ -1826,7 +1829,7 @@
         "inline style",
         "cssText",
         "nav-component",
-        "page-transitions"
+        "page-transitions",
         "CLS",
         "iris",
         "page-transition",
