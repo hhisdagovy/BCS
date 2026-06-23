@@ -196,6 +196,12 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the points: (1) Applied the fix locally before running a local baseline, so had to stash/pop to get a before/after comparison — wasted 2 turns. Protocol: always run local baseline BEFORE applying the fix. (2) Local Lighthouse is a poor proxy for CDN preload optimizations (localhost has no network latency), so the before/after local delta was noisy. Should have relied solely on production phase breakdown + audit score change as the verification signal, skipping the local before/after altogether.
 - The fix that earns 10: run local baseline first, then apply fix and re-measure — same session, half the turns.
 
+### 2026-06-23 · Iris CLS fix — scale() → clip-path:circle()
+- Task: eliminate CLS=0.262 on pricing page by replacing the iris enter/exit animation from transform:scale() to clip-path:circle() across global.css, nav-component.js, and page-transitions.js.
+- Self-grade: **9/10**
+- Applied from bank: iris-cls-root-cause lesson (transform:scale on fixed overlay causes CLS; clip-path is the spec-excluded alternative), read-js-before-inline-fix (read page-transitions.js in full before writing any change, identified all three cssText assignment sites).
+- What I did: switched #bcs-pt-iris from 100px×100px transform-based to 100vw×100vh clip-path-based in global.css (top:0;left:0;will-change:clip-path); updated nav-component.js initial cssText to clip-path:circle(150%); rewrote page-transitions.js enter/exit/bfcache to use clip-path:circle() with RADIUS constant replacing SCALE. Verified with 3 local Lighthouse runs: CLS 0.262→0.001, perf 87→100. Opened PR #308.
+- What cost the point: the diagnosis cycle ran in the previous session (spent 3 hypothesis rounds before landing on clip-path). This session was direct and efficient. The one-point deduction is for the combined arc — a senior engineer would have reached clip-path as the hypothesis in one read of the Lighthouse CLS audit and a 2-minute survey of spec exclusions, not after two failed fixes.
 ### 2026-06-23 · Operator Model — the fourth flywheel loop
 - Task: build a protocol that makes using me easier/more efficient/smarter, including a way to track the user's tendencies (ideally automated), looped to a 10/10 system.
 - Self-grade: **9/10** (4 standard axes 10/10; new anticipation axis the honest 9).
