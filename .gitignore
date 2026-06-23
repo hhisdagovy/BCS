@@ -51,10 +51,13 @@ scripts/node_modules/
 # Throwaway design previews (delivered via chat, never deployed)
 preview-*.html
 
-# Think Bank — generated artifacts (built from .claude/think-bank.json).
-# Only the JSON source is committed. The local viewers are dev-only; the
-# deployed /think-bank page is built fresh in deploy.yml. Committing these
-# caused a merge conflict on every parallel push — never track them.
+# Think Bank — generated artifacts. The committed source of truth is the append-only
+# JSONL (.claude/think-bank.{nodes,edges,categories}.jsonl); everything below is built
+# from it by think-bank-assemble.mjs / think-bank-render.mjs. think-bank.json itself is
+# now generated (assembled from the JSONL), so it is no longer committed — that monolithic
+# file was what merged badly and broke the deploy. The deployed /think-bank page is built
+# fresh in deploy.yml. Never track these.
+.claude/think-bank.json
 .claude/think-bank.html
 .claude/think-bank-3d.html
 /think-bank.html

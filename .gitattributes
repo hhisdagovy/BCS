@@ -1,0 +1,12 @@
+# Think Bank append-only sources. `union` is a built-in git merge driver (no local
+# git config needed, so it also applies to GitHub's server-side PR merges): on a merge
+# conflict it keeps the lines from BOTH sides instead of producing a conflict or a
+# mangled file. Each node/edge/category is one self-contained line, so two branches
+# appending different records merge cleanly. Duplicate lines (same id from both sides)
+# are collapsed by think-bank-assemble.mjs when it builds think-bank.json.
+.claude/think-bank.nodes.jsonl      merge=union
+.claude/think-bank.edges.jsonl      merge=union
+.claude/think-bank.categories.jsonl merge=union
+
+# Generated artifact — flagged so diffs/reviews collapse it.
+.claude/think-bank.json             linguist-generated=true

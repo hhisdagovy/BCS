@@ -4,7 +4,7 @@ Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ◆ WHAT BCS IS
-Blue Chip Signals (BCS) is a premium algorithmic options trading signal service — signals delivered via Telegram by 'the Algo' (never 'bot') across 6 large-cap tickers: AAPL, AMZN, META, NVDA, SPY, TSLA. Website is the sales funnel + member portal, built as static HTML/CSS/JS on GitHub Pages (no bundler) backed by Railway Flask + Supabase (Postgres + Auth + Edge Functions) + Stripe. One founder; active members; signals are real including losers — authenticity is the brand.
+See CLAUDE.md.
 
 ◆ ALWAYS-ON  (tier 1 — hold for every response)
   • No unnecessary icons: The user dislikes decorative icons.
@@ -35,13 +35,6 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   • Stop hooks run with CLAUDE_PROJECT_DIR = worktree path, not main repo: When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree path.
 
 ◆ WHAT EXISTS  (feature inventory)
-  • 6 signal pages: pages/signals/{ticker}-signal.html — conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)
-  • 17 guide pages: pages/guides/ — SEO acquisition + member-gated education
-  • Member portal: dashboard (live signal card + activity wheel + fear/greed), signal-history, trade-planner, trading-journal (3.7k lines, flagship), account
-  • CRM: crm/ — internal staff only, Supabase + Resend email, not member-facing
-  • Track record: track-record.html — measured headline stats + modeled Risk Simulator (bcs-replay.mjs, 54-assertion test suite)
-  • Agents Command Center: /agents/ — staff ops control plane, realtime Supabase, gold-glassmorphism UI
-  • Nav/footer: runtime JS injection via nav-component.js / footer-component.js — never hardcode HTML
 
 ◆ LOOK UP WHEN RELEVANT  (tier-2 node IDs → read from think-bank.json for full detail)
   [dates] → dont-hardcode-derived-data

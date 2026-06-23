@@ -77,7 +77,11 @@ jobs:
           node-version: '20'
 
       - name: Build Think Bank page
-        run: node --enable-source-maps .claude/hooks/think-bank-render.mjs
+        # Assemble think-bank.json from the append-only JSONL sources first (it is a
+        # generated artifact, no longer committed), then render the static page.
+        run: |
+          node --enable-source-maps .claude/hooks/think-bank-assemble.mjs
+          node --enable-source-maps .claude/hooks/think-bank-render.mjs
         
       # ─────────────────────────────────────────────────────────────
       # Build staff-gated /agents/thought-web from the Vite module.
