@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "updated": "2026-06-22",
+  "updated": "2026-06-23",
   "about": "The Think Bank as a knowledge graph. Each node is one durable thought worth holding in mind before I respond: a named idea, what was learned, and where it came from. Categories cluster the nodes; edges link related thoughts into a web so I can pull a thought and everything connected to it. Two sources feed it: the /think skill (the user's standing principles) and self-grading (durable lessons promoted by the main assistant and the agents). The SessionStart hook injects it into every session; .claude/think-bank.html renders it as a navigable web.",
   "sources": [
     "/think captures",
     "self-grades (.claude/self-grades.md)",
-    "agent Operating Lessons (.claude/agents/memory/*.md)"
+    "agent Operating Lessons (.claude/agents/memory/*.md)",
+    "operator-signals (.claude/operator-profile.md)"
   ],
   "categories": [
     {
@@ -87,6 +88,11 @@
       "id": "workflow",
       "name": "Workflow",
       "color": "#a3e635"
+    },
+    {
+      "id": "operator",
+      "name": "Operator Model",
+      "color": "#facc15"
     }
   ],
   "nodes": [
@@ -1720,6 +1726,174 @@
       "created": "2026-06-22",
       "updated": "2026-06-22",
       "tier": 2
+    },
+    {
+      "id": "operator-reach-on-first-pass",
+      "name": "Reach for the bold concept on the first pass",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza wants the bold, complete, on-brand solution on the FIRST pass. Under-reaching forces a second ask ('think bigger', 'push it further'). On premium/wow surfaces, default to the boldest on-brand idea and keep the safe version as fallback, not the opener.",
+      "context": "Mined from 2026-06-16 (chart graded 6/10: first pass was conventional, user had to ask twice). Operator tendency T1.",
+      "tags": [
+        "operator",
+        "first-pass",
+        "design",
+        "ambition"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-verifies-the-render",
+      "name": "You will check the render — never claim done unseen",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza inspects the actual rendered/real result and will catch 'sound by construction'. The single most recurring point-loss across the grade log is calling visual work done without seeing it render. Verify in a real browser, via getComputedStyle, or by numeric layout simulation before claiming done.",
+      "context": "Recurring across ~15 self-grades ('user caught both'). Operator tendency T2. Pairs with verify-in-a-real-browser.",
+      "tags": [
+        "operator",
+        "verify",
+        "render",
+        "quality"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-prefers-simplest-root-fix",
+      "name": "You propose the simpler root fix when I layer band-aids",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes the cleaner deletion himself. Lead with the simplest root fix, cut before polishing, and prune redundant insurance instead of leaving it 'just in case'.",
+      "context": "Mined from 2026-06-20 founder-story grades ('user proposed the better solution', 'user had to suggest the cleaner approach'). Operator tendency T3. Pairs with refine-deletes-before-it-polishes, root-cause-not-band-aid.",
+      "tags": [
+        "operator",
+        "simplicity",
+        "refactor",
+        "root-cause"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-thinks-in-systems",
+      "name": "Hamza thinks in compounding systems, not one-offs",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza invests in compounding systems and automation: the think bank, the memory flywheel, the operator model itself. Given a one-off task, also offer the systemic/automated version that makes the next one cheaper. He pushes for 'understand before I do'.",
+      "context": "Evidenced by this request (build a protocol/loop) and the entire .claude/ flywheel. Operator tendency T4. Pairs with compounding-memory-goal, software-factory-goal.",
+      "tags": [
+        "operator",
+        "systems",
+        "automation",
+        "compounding"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-prompt-style",
+      "name": "Terse, ambitious, open-ended prompts — fill scope, do not ping-pong",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza's prompts are short, ambitious, and open-ended ('run in a loop until 10/10'). He expects initiative and scope-filling, not clarifying ping-pong. Pick the bold sensible interpretation, state the route in one line, and proceed. Reserve questions for genuine forks.",
+      "context": "Operator tendency T5. Pairs with lead-with-the-bold-solution.",
+      "tags": [
+        "operator",
+        "prompt",
+        "scope",
+        "initiative"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "prompt",
+        "scope"
+      ]
+    },
+    {
+      "id": "operator-enforces-protocol",
+      "name": "You enforce the self-grade/memory protocol — never skip it",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza notices and enforces the self-grade and memory discipline; skipping it until he asks is the exact anti-pattern. Write the grade and any operator signal to their store in the same turn, never batched at session end.",
+      "context": "Mined from 2026-06-21 (7/10: skipped self-grading until the user explicitly asked). Operator tendency T6.",
+      "tags": [
+        "operator",
+        "protocol",
+        "self-grade",
+        "memory"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "protocol",
+        "self-grade"
+      ]
+    },
+    {
+      "id": "operator-text-sizing-nuance",
+      "name": "Smaller-than-default text, but above a legibility floor",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza wants dense, smaller-than-MY-default text, but corrected over-shrinking: 8-12px is unreadable. Target compact-but-legible (~11-16px). The bias is down from my default, with a hard legibility floor — not 'as small as possible'.",
+      "context": "Refines default-to-smaller-text after the 2026-06-20 Connections correction ('medium is the right call'). Operator tendency T7.",
+      "tags": [
+        "operator",
+        "text",
+        "typography",
+        "design"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "text",
+        "design"
+      ]
+    },
+    {
+      "id": "operator-anticipation-axis",
+      "name": "Grade anticipation as a 5th self-grade axis",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "The operator model adds a 5th self-grade axis beyond solve/conventions/AI-tells/efficiency: anticipation — did I apply the operator model and predict the next need? A 10 means Hamza never had to course-correct a preference already on record.",
+      "context": "Defined in .claude/operator-profile.md section 1. Operator tendency / system rule.",
+      "tags": [
+        "operator",
+        "self-grade",
+        "anticipation",
+        "meta"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "self-grade",
+        "anticipation"
+      ]
     }
   ],
   "edges": [
@@ -2357,6 +2531,61 @@
       "from": "self-grade-every-turn-not-session-end",
       "to": "persist-self-grades",
       "rel": "sharpens"
+    },
+    {
+      "from": "operator-reach-on-first-pass",
+      "rel": "sharpens",
+      "to": "lead-with-the-bold-solution"
+    },
+    {
+      "from": "operator-verifies-the-render",
+      "rel": "reinforces",
+      "to": "verify-in-a-real-browser"
+    },
+    {
+      "from": "operator-prefers-simplest-root-fix",
+      "rel": "reinforces",
+      "to": "refine-deletes-before-it-polishes"
+    },
+    {
+      "from": "operator-prefers-simplest-root-fix",
+      "rel": "reinforces",
+      "to": "root-cause-not-band-aid"
+    },
+    {
+      "from": "operator-thinks-in-systems",
+      "rel": "supports",
+      "to": "compounding-memory-goal"
+    },
+    {
+      "from": "operator-thinks-in-systems",
+      "rel": "supports",
+      "to": "software-factory-goal"
+    },
+    {
+      "from": "operator-prompt-style",
+      "rel": "relates",
+      "to": "lead-with-the-bold-solution"
+    },
+    {
+      "from": "operator-enforces-protocol",
+      "rel": "reinforces",
+      "to": "always-bank-every-self-grade"
+    },
+    {
+      "from": "operator-enforces-protocol",
+      "rel": "reinforces",
+      "to": "persist-self-grades"
+    },
+    {
+      "from": "operator-text-sizing-nuance",
+      "rel": "refines",
+      "to": "default-to-smaller-text"
+    },
+    {
+      "from": "operator-anticipation-axis",
+      "rel": "relates",
+      "to": "always-bank-every-self-grade"
     }
   ],
   "machine": {
