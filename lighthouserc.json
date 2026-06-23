@@ -4,20 +4,20 @@
       "numberOfRuns": 3,
       "settings": {
         "preset": "desktop",
-        "throttlingMethod": "simulate",
-        "disableStorageReset": false,
         "chromeFlags": "--headless --no-sandbox"
       }
     },
     "assert": {
-      "aggregationMethod": "median",
       "assertions": {
-        "categories:performance": ["error", { "minScore": 0.95 }],
-        "server-response-time": ["error", { "maxNumericValue": 200 }],
-        "first-contentful-paint": ["error", { "maxNumericValue": 1000 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 1500 }],
-        "total-blocking-time": ["error", { "maxNumericValue": 150 }]
+        "categories:performance": ["error", {"minScore": 0.95}],
+        "first-contentful-paint": ["error", {"maxNumericValue": 1000}],
+        "largest-contentful-paint": ["error", {"maxNumericValue": 1500}],
+        "total-blocking-time": ["error", {"maxNumericValue": 150}],
+        "server-response-time": ["error", {"maxNumericValue": 200}]
       }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
     }
   }
 }

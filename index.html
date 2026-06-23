@@ -41,6 +41,7 @@
     }
     </script>
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="preload" as="image" href="assets/images/Crest logo.png" fetchpriority="high">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
@@ -53,9 +54,9 @@
             --split: 50%;
             position: relative;
             width: 100%;
-            margin-top: 96px;
-            /* Fill the viewport below the fixed nav. */
-            min-height: calc(100vh - 96px);
+            margin-top: 0;
+            /* Fill the full viewport — nav floats over the section. */
+            min-height: 100vh;
             overflow-x: clip;
             background: var(--darker-bg);
             user-select: none;
@@ -89,7 +90,7 @@
 
         .tape-pane-label {
             position: absolute;
-            top: 1.45rem;
+            top: 106px;
             z-index: 4;
             text-align: center;
             font-size: clamp(0.72rem, 0.9vw, 0.86rem);
@@ -125,6 +126,16 @@
         /* Pane stage wrappers — invisible passthrough on desktop,
            horizontal slider on mobile (see the 768px block). */
         .tape-stage { position: absolute; inset: 0; }
+        .tape-stage::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+        }
         .tape-track { position: absolute; inset: 0; }
 
         /* Both panes are full-bleed; clip-path reveals each half */
@@ -182,9 +193,7 @@
         .tape-pane.clarity {
             z-index: 2;
             clip-path: inset(0 0 0 var(--split));
-            background:
-                radial-gradient(circle at 50% 50%, rgba(201,176,55,0.10), transparent 55%),
-                linear-gradient(160deg, rgba(5,8,16,0.96) 25%, rgba(8,12,22,0.99) 70%);
+            background: var(--dark-bg);
         }
         .tape-pane.clarity::before {
             content: '';
@@ -743,7 +752,7 @@
         .chaos-unread-counter {
             position: absolute;
             z-index: 5;
-            top: 10%;
+            top: 22%;
             left: 38%;
             min-width: 142px;
             padding: 0.5rem 0.72rem;
@@ -933,7 +942,7 @@
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
-            filter: drop-shadow(0 0 32px rgba(201,176,55,0.25));
+            filter: none;
         }
         /* Decorative frame: thin gold corner brackets around the card */
         .clarity-frame {
@@ -1249,9 +1258,8 @@
             gap: 0.85rem;
         }
         .hero-anatomy-stage .callout {
-            gap: 0.65rem;
-            padding: 0.78rem 0.9rem;
-            border-radius: 14px;
+            gap: 0.2rem;
+            padding: 0.55rem 0.75rem;
         }
         .hero-anatomy-stage .callout-icon {
             width: 38px;
@@ -1469,11 +1477,11 @@
         .tape-btn.primary {
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             color: var(--darker-bg);
-            box-shadow: 0 10px 26px rgba(201,176,55,0.32);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
         }
         .tape-btn.primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(201,176,55,0.45);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45);
         }
         .tape-btn.ghost {
             background: rgba(8,11,20,0.6);
@@ -1503,6 +1511,16 @@
             margin-top: 0;
             position: relative;
             overflow-x: clip;
+        }
+        .closed-tape-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
         }
         .closed-tape-head {
             display: flex;
@@ -1611,7 +1629,7 @@
             transform: translateX(-50%);
             width: 1000px;
             height: 520px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.10), transparent 65%);
+            background: none;
             pointer-events: none;
             z-index: 0;
         }
@@ -1655,7 +1673,6 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 32px rgba(201,176,55,0.18);
             margin-bottom: 0.7rem;
         }
         .nh-label {
@@ -1781,10 +1798,22 @@
         }
         .anatomy-title {
             font-size: clamp(1.9rem, 4vw, 2.8rem);
-            font-weight: 800;
-            color: var(--primary-gold);
-            letter-spacing: 0.3px;
+            font-weight: 900;
+            color: var(--light-text);
+            letter-spacing: -0.02em;
+            line-height: 1.08;
             margin: 0;
+        }
+        .anatomy-title em {
+            font-style: italic;
+            display: inline-block;
+            padding-bottom: 0.12em;
+            padding-right: 0.12em;
+            margin-right: -0.12em;
+            background: linear-gradient(135deg, var(--primary-gold) 20%, var(--secondary-gold) 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         .anatomy-lead {
             max-width: 620px;
@@ -1805,20 +1834,22 @@
             display: grid;
             gap: 1.1rem;
             align-content: center;
+            counter-reset: callout-num;
         }
 
-        /* Callout cards */
+        /* Callout annotations */
         .callout {
             position: relative;
             display: flex;
-            gap: 0.7rem;
-            align-items: flex-start;
-            padding: 0.85rem 1rem;
-            border-radius: 14px;
-            background: linear-gradient(150deg, rgba(201,176,55,0.05) 0%, rgba(10,14,22,0.6) 100%);
+            flex-direction: column;
+            gap: 0.2rem;
+            padding: 0.65rem 0.9rem;
+            background: rgba(201,176,55,0.04);
             border: 1px solid rgba(201,176,55,0.14);
-            transition: border-color 0.25s ease, background 0.25s ease,
-                        transform 0.25s ease, box-shadow 0.25s ease;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.28), 0 0 14px rgba(201,176,55,0.07);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
         }
         .callout-icon {
             flex: 0 0 auto;
@@ -1839,10 +1870,14 @@
             margin: 0 0 0.25rem;
         }
         .callout-body p {
-            font-size: 0.76rem;
-            line-height: 1.55;
-            color: rgba(255,255,255,0.55);
+            font-size: 0.7rem;
+            line-height: 1.45;
+            color: rgba(255,255,255,0.38);
             margin: 0;
+            transition: color 0.25s ease;
+        }
+        .callout-body h3 {
+            transition: color 0.25s ease;
         }
         /* Horizontal connector + pin dot bridging callout -> card */
         .callout-connector {
@@ -1850,38 +1885,56 @@
             top: 50%;
             width: 2rem;
             height: 1px;
+            transform: translateY(-50%);
+            transition: background 0.25s ease;
         }
         .callout-connector::after {
             content: '';
             position: absolute;
             top: 50%;
-            width: 7px; height: 7px;
+            width: 5px; height: 5px;
             border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 6px rgba(201,176,55,0.6);
+            background: rgba(201,176,55,0.38);
+            box-shadow: none;
             transform: translateY(-50%);
+            transition: background 0.25s ease;
         }
         .anatomy-col.left .callout-connector {
             right: -2rem;
-            background: linear-gradient(to right, rgba(201,176,55,0), rgba(201,176,55,0.55));
+            background: rgba(201,176,55,0.18);
         }
         .anatomy-col.left .callout-connector::after { right: -3px; }
         .anatomy-col.right .callout-connector {
             left: -2rem;
-            background: linear-gradient(to left, rgba(201,176,55,0), rgba(201,176,55,0.55));
+            background: rgba(201,176,55,0.18);
         }
         .anatomy-col.right .callout-connector::after { left: -3px; }
 
         /* Highlight states (driven by the hover-link script) */
-        .callout.highlighted {
-            border-color: rgba(201,176,55,0.55);
-            background: linear-gradient(150deg, rgba(201,176,55,0.13) 0%, rgba(10,14,22,0.7) 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 0 22px rgba(201,176,55,0.15);
+        .callout.highlighted,
+        .callout.is-current {
+            border-color: rgba(201,176,55,0.38);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.32), 0 0 20px rgba(201,176,55,0.14);
+        }
+        .callout.highlighted .callout-body h3,
+        .callout.is-current .callout-body h3 {
+            color: var(--secondary-gold);
+        }
+        .callout.highlighted .callout-body p,
+        .callout.is-current .callout-body p {
+            color: rgba(255,255,255,0.55);
+        }
+        .callout.highlighted .callout-connector,
+        .callout.is-current .callout-connector {
+            background: rgba(201,176,55,0.5) !important;
+        }
+        .callout.highlighted .callout-connector::after,
+        .callout.is-current .callout-connector::after {
+            background: var(--primary-gold);
         }
         .alert-card [data-part].highlighted {
-            background: rgba(201,176,55,0.1);
-            box-shadow: inset 0 0 0 1px rgba(201,176,55,0.5);
+            background: rgba(201,176,55,0.07);
+            box-shadow: inset 0 0 0 1px rgba(201,176,55,0.32);
         }
 
         /* Mobile tour dots — hidden on desktop, revealed by the 980px block */
@@ -1940,12 +1993,11 @@
         }
         .alert-card {
             position: relative;
-            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
+            background: rgba(10,14,22,0.18);
+            border: 1px solid rgba(201,176,55,0.2);
             border-radius: 16px;
             padding: 1.25rem 1.4rem 1.35rem;
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.03);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -1971,19 +2023,20 @@
         }
         .alert-verified i { color: var(--primary-gold); font-size: 0.8rem; }
         .ac-head {
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             align-items: center;
-            justify-content: space-between;
             margin: 0 -0.45rem 0.5rem;
             padding: 0.35rem 0.45rem;
             border-radius: 8px;
             transition: background 0.2s ease, box-shadow 0.2s ease;
         }
         .ac-ticker {
-            font-size: 1.35rem;
+            font-size: 1.65rem;
             font-weight: 900;
             color: var(--light-text);
             letter-spacing: 0.04em;
+            text-align: center;
         }
         .ac-dir {
             font-size: 0.66rem;
@@ -1991,6 +2044,8 @@
             padding: 0.22rem 0.6rem;
             border-radius: 999px;
             letter-spacing: 0.12em;
+            text-align: center;
+            justify-self: center;
         }
         .ac-dir.call {
             background: rgba(76,175,80,0.12);
@@ -2028,13 +2083,15 @@
             color: rgba(255,255,255,0.4);
         }
         .ac-cell .v {
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             color: rgba(255,255,255,0.92);
-            font-weight: 600;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
         }
         .ac-cell .v.stop { color: #ff9a9a; }
         .ac-targets {
             display: flex;
+            justify-content: center;
             gap: 0.4rem;
             flex-wrap: wrap;
             margin: 0 -0.45rem;
@@ -2521,6 +2578,16 @@
             .hero-anatomy-stage .callout.is-current {
                 display: flex;
             }
+            .hero-anatomy-stage .callout-body h3 {
+                font-size: 0.98rem;
+            }
+            .hero-anatomy-stage .callout-body p {
+                font-size: 0.82rem;
+            }
+            .hero-anatomy-stage .clarity-watermark {
+                top: 36%;
+                transform: translate(-50%, -50%);
+            }
             .hero-anatomy-stage .anatomy-delivery {
                 justify-content: center;
             }
@@ -2566,6 +2633,7 @@
                 position: relative;
                 inset: auto;
                 clip-path: none !important;
+                overflow-x: clip;
                 flex: 0 0 50%;
                 width: 50%;
                 min-height: 420px;
@@ -3059,6 +3127,23 @@
         .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
         .chart-tip .t-i { color: rgba(255,255,255,0.5); font-size: 0.58rem; }
         @media (prefers-reduced-motion:reduce) { .chart-panel .pulsing { animation: none; } }
+        /* ================================================================
+           SCROLL REVEAL — lightweight fade-up on enter
+        ================================================================ */
+        .ix-reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1),
+                        transform 0.65s cubic-bezier(0.22,1,0.36,1);
+            transition-delay: var(--ix-delay, 0s);
+        }
+        .ix-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ix-reveal { opacity: 1; transform: none; transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -3379,9 +3464,7 @@
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
                 <div class="anatomy-head">
-                    <span class="anatomy-eyebrow"><span class="ae-dot"></span>What You Get</span>
-                    <h1 class="anatomy-title">Stock and options trading signals with defined risk.</h1>
-                    <p class="anatomy-lead">Each alert identifies the setup, entry zone, contract, stop-loss, and scaled profit targets before the trade is logged to our public track record.</p>
+                    <h1 class="anatomy-title">Options Signals<br><em>with Defined Risk.</em></h1>
                 </div>
 
                 <div class="anatomy-diagram">
@@ -3390,18 +3473,21 @@
                         <div class="callout is-current" data-target="part-ticker">
                             <div class="callout-body">
                                 <h3>Blue-chip names only</h3>
+                                <p>AAPL, AMZN, META, NVDA, SPY, TSLA</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-setup">
                             <div class="callout-body">
                                 <h3>Algo-based entry</h3>
+                                <p>Entry zone confirmed by the Algo</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-stop">
                             <div class="callout-body">
                                 <h3>Built-in risk management</h3>
+                                <p>Stop-loss included with every signal</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
@@ -3418,7 +3504,7 @@
                                 </div>
                                 <div class="ac-grid">
                                     <div class="ac-cell" data-part="part-setup">
-                                        <span class="k">Entry Zone</span><span class="v">$129.40&ndash;$130.10</span>
+                                        <span class="k">Entry Zone</span><span class="v">$129.40</span>
                                     </div>
                                     <div class="ac-cell" data-part="part-contract">
                                         <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
@@ -3444,18 +3530,21 @@
                         <div class="callout" data-target="part-card">
                             <div class="callout-body">
                                 <h3>Simple, clear, transparent</h3>
+                                <p>No ambiguity. Every field defined.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-contract">
                             <div class="callout-body">
                                 <h3>The exact contract</h3>
+                                <p>Strike, expiry, and direction.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                         <div class="callout" data-target="part-targets">
                             <div class="callout-body">
                                 <h3>Scaled take-profit</h3>
+                                <p>Three targets. Lock in gains as it moves.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
@@ -3500,19 +3589,19 @@
          ================================================================ -->
     <section class="numbers-section">
         <div class="numbers-inner">
-            <div class="numbers-eyebrow">
+            <div class="numbers-eyebrow ix-reveal">
                 <span class="ne-dot"></span>
                 The Numbers · Pulled From Signal History
             </div>
 
-            <div class="numbers-hero">
+            <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong> · Since November 2025</div>
             </div>
 
-            <hr class="numbers-rule">
+            <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
 
-            <div class="numbers-row">
+            <div class="numbers-row ix-reveal" style="--ix-delay:0.25s">
                 <div class="nr-stat">
                     <div class="nr-value gold" id="numPF">0</div>
                     <div class="nr-label">Profit Factor</div>
@@ -3527,7 +3616,7 @@
                 </div>
             </div>
 
-            <div class="numbers-trust">
+            <div class="numbers-trust ix-reveal" style="--ix-delay:0.35s">
                 Every number above is computed live from
                 <a href="track-record">our public track record</a>.
                 No screenshots, no edits.
@@ -3538,7 +3627,7 @@
     <!-- ================================================================
          LIVE CLOSED-SIGNAL TAPE STRIP
          ================================================================ -->
-    <section class="closed-tape-section">
+    <section class="closed-tape-section ix-reveal">
         <div class="closed-tape-head">
             <span class="cts-label">Recent Closed · From Signal History</span>
             <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
@@ -3555,7 +3644,7 @@
          ================================================================ -->
     <section class="idx-sim-section" id="risk-simulator">
         <div class="idx-sim-inner">
-            <div class="idx-sim-head">
+            <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
                     <span class="idx-sim-eyebrow-dot"></span>
                     Risk Simulator · Modeled Replay
@@ -3720,13 +3809,13 @@
          ================================================================ -->
     <section id="features" class="anatomy proof-audit-section">
         <div class="anatomy-inner proof-audit-inner">
-            <div class="audit-head">
+            <div class="audit-head ix-reveal">
                 <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
                 <h2 class="audit-title">What Would You Do?</h2>
                 <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
 
-            <div id="signal-audit">
+            <div id="signal-audit" class="ix-reveal" style="--ix-delay:0.15s">
                     <div class="audit-empty" id="auditEmpty">
                         Closed signal cases are loading. <a href="track-record">View the public track record</a>.
                     </div>
@@ -4036,16 +4125,28 @@
                 if (targetId === 'part-card' && card) card.classList.toggle('part-glow', on);
             }
 
-            /* ---- Desktop hover ---- */
+            /* ---- Desktop hover (pauses auto-tour while hovering) ---- */
             callouts.forEach(function (co) {
                 const t = co.getAttribute('data-target');
-                co.addEventListener('mouseenter', function () { setHi(t, true); });
-                co.addEventListener('mouseleave', function () { setHi(t, false); });
+                co.addEventListener('mouseenter', function () {
+                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+                    setHi(t, true);
+                });
+                co.addEventListener('mouseleave', function () {
+                    setHi(t, false);
+                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
+                });
             });
             diagram.querySelectorAll('[data-part]').forEach(function (part) {
                 const t = part.getAttribute('data-part');
-                part.addEventListener('mouseenter', function () { setHi(t, true); });
-                part.addEventListener('mouseleave', function () { setHi(t, false); });
+                part.addEventListener('mouseenter', function () {
+                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+                    setHi(t, true);
+                });
+                part.addEventListener('mouseleave', function () {
+                    setHi(t, false);
+                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
+                });
             });
 
             /* ---- Mobile auto-tour ---- */
@@ -4201,7 +4302,18 @@
                 return;
             }
 
-            const duration = 2400;
+            // On refresh: start from whatever is already displayed, not from 0
+            const currentRaw = parseFloat((el.textContent || '').replace(/[^0-9.]/g, ''));
+            const startValue = Number.isFinite(currentRaw) ? currentRaw : 0;
+
+            // Nothing changed — skip
+            if (Math.abs(startValue - value) < 0.5) {
+                el.textContent = finalText;
+                return;
+            }
+
+            // First render gets the full 2.4s count-up; refreshes get a fast 600ms nudge
+            const duration = startValue === 0 ? 2400 : 600;
             const startTime = performance.now();
 
             function ease(t) {
@@ -4210,7 +4322,7 @@
 
             function step(now) {
                 const progress = Math.min((now - startTime) / duration, 1);
-                const current = value * ease(progress);
+                const current = startValue + (value - startValue) * ease(progress);
                 el.textContent = progress < 1 ? format(current) : finalText;
                 if (progress < 1) {
                     el._numStatFrame = requestAnimationFrame(step);
@@ -4219,7 +4331,7 @@
                 }
             }
 
-            el.textContent = format(0);
+            el.textContent = format(startValue);
             el._numStatFrame = requestAnimationFrame(step);
         }
         function setStatText(id, text) {
@@ -5186,6 +5298,21 @@
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
         redirectIfLoggedIn('dashboard.html');
         updateAuthButton('login.html');
+    </script>
+
+    <script>
+        /* Scroll-reveal observer for .ix-reveal elements */
+        (function () {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.ix-reveal').forEach(function (el) { io.observe(el); });
+        })();
     </script>
 
 </body>

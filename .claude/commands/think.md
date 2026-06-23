@@ -25,8 +25,9 @@ something worth keeping ──[/think: name it, categorize it, link it]──►
    thought is not an island. Pick a `rel` that reads as a sentence: `leads-to`,
    `complements`, `supports`, `refines`, `relates-to`, `example-of`, `contradicts`,
    `sibling`, `organizes`.
-5. **Build + confirm.** Run `bash .claude/hooks/think-bank.sh build` to refresh the
-   viewer data, then echo the node name and its links in one line so the user can correct it.
+5. **Build + push + confirm.** Run `bash .claude/hooks/think-bank.sh build` to refresh
+   viewer data, then `bash .claude/hooks/think-bank.sh push` to sync to Supabase (the
+   source of truth). Echo the node name and its links in one line so the user can correct it.
 
 ## Node schema (one object in `nodes[]`)
 
@@ -88,4 +89,4 @@ preview or sandboxed webview. Everything is committed, so it survives the epheme
 - Quality and connection over raw volume; still, prefer to capture rather than lose a real lesson.
 - Never store secrets, keys, or personal data.
 - Keep `name` and `learned` general and reusable, not task-scoped.
-- Run `build` after editing so the viewer stays in sync.
+- Run `build` after editing, then `push` so Supabase (the source of truth) stays in sync.

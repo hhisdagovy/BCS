@@ -1,0 +1,47 @@
+{
+  "date": "2026-06-22",
+  "section": "home",
+  "method": "lighthouse",
+  "lighthouse_version": "12.8.2",
+  "url": "https://bluechipsignals.online/",
+  "runs": 3,
+  "median_run": 2,
+  "baseline": {
+    "perf_score": 97,
+    "fcp_ms": 1005.57,
+    "lcp_ms": 1005.57,
+    "tbt_ms": 0,
+    "cls": 0.020,
+    "ttfb_ms": 11.5,
+    "total_bytes": 568005,
+    "request_count": 44
+  },
+  "targets": {
+    "ttfb_ms": 200,
+    "fcp_ms": 1000,
+    "lcp_ms": 1500,
+    "tbt_ms": 150,
+    "perf_score": 95
+  },
+  "pass": false,
+  "failing_metrics": ["fcp_ms"],
+  "worst_offender": "https://bluechipsignals.online/",
+  "bottleneck": "LCP element (.clarity-watermark) uses CSS background-image for Crest logo.png. Browser cannot discover this image until CSS is parsed. LCP phase breakdown: Load Delay=328ms (33% of LCP time). prioritize-lcp-image audit score=0.5.",
+  "fix_applied": {
+    "file": "index.html",
+    "change": "Added <link rel='preload' as='image' href='assets/images/Crest logo.png' fetchpriority='high'> in <head>, immediately after favicon link",
+    "effect": "prioritize-lcp-image audit: 0.5 -> 1.0 (passes). Expected production FCP improvement: ~100-300ms from Load Delay reduction.",
+    "local_verification": "prioritize-lcp-image audit passes on localhost. Local FCP measurements are noisy due to near-zero localhost latency (no CDN round-trip). Production evidence is authoritative: 328ms Load Delay confirmed in LCP phase breakdown."
+  },
+  "all_runs": [
+    {"run": 1, "perf": 94, "fcp_ms": 1149.8, "lcp_ms": 1149.8, "tbt_ms": 0, "cls": 0.026, "ttfb_ms": 49.8},
+    {"run": 2, "perf": 97, "fcp_ms": 1005.6, "lcp_ms": 1005.6, "tbt_ms": 0, "cls": 0.020, "ttfb_ms": 11.5},
+    {"run": 3, "perf": 98, "fcp_ms": 830.1, "lcp_ms": 1070.1, "tbt_ms": 0, "cls": 0.026, "ttfb_ms": 153.7}
+  ],
+  "next_opportunities": [
+    "Self-host FA icon subset (~30 icons used, 80KB -> ~5KB)",
+    "WebP conversion for hero images (25-50% size reduction, needs <picture> fallbacks)",
+    "Minify signal-style.css (55KB, est 12KB savings with minification)",
+    "Unused CSS rules (est 18KB savings)"
+  ]
+}
