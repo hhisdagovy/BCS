@@ -15,15 +15,18 @@
     "root-html"
   ],
   "visited": [
-    "backend"
+    "backend",
+    "edge"
   ],
   "cycle_start": "2026-06-19",
-  "clean_log": [],
+  "clean_log": [
+    "2026-06-23 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read in full; no credentials, no inline Supabase client, all exports live, guide-pages auth-pending fix confirmed resolved across all 17 pages"
+  ],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ — Edge Functions, payment, member auth",
     "auth-js": "assets/js/supabase-auth-check.js + supabase-member-access.js — front-door auth guards",
-    "admin-pages": "admin.html + check-admin.html — dual admin check enforcement",
+    "admin-pages": "admin.html — dual admin check enforcement",
     "member-pages": "dashboard.html, trading-journal.html, signal-history.html, account.html, trade-planner.html, upgrade.html, track-record.html — auth guard load order",
     "js": "assets/js/ (all files except auth files) — dead code, credentials, overflow violations",
     "crm": "crm/scripts/app.js + crm/styles.css — internal tool",
@@ -31,6 +34,7 @@
     "src-lib": "src/lib/ — Supabase client integrity, credentials",
     "signal-pages": "pages/signals/*.html — nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html — nav component, overflow violations, credentials",
-    "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html"
+    "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
+    "_reconciliation_2026-06-23": "edge marked visited via reconciliation — scan done 2026-06-22 on fix/hygiene-2026-06-22 branch (PR #298 open); state not yet merged to main"
   }
 }

@@ -31,6 +31,10 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   • You will check the render — never claim done unseen: Hamza inspects the actual rendered/real result and will catch 'sound by construction'.
   • You propose the simpler root fix when I layer band-aids: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes the…
   • Hamza thinks in compounding systems, not one-offs: Hamza invests in compounding systems and automation: the think bank, the memory flywheel, th…
+  • undefined: 
+  • Page-transition iris scale() causes CLS — use clip-path instead: The #bcs-pt-iris overlay used transform:scale(50)→scale(0) for the enter animation.
+  • Read related JS before hypothesizing an inline-style fix: Before adding a property to an element's inline cssText, read ALL JS files that touch that e…
+  • Stop hooks run with CLAUDE_PROJECT_DIR = worktree path, not main repo: When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree path.
 
 ◆ WHAT EXISTS  (feature inventory)
   • 6 signal pages: pages/signals/{ticker}-signal.html — conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)
@@ -66,6 +70,9 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   [testimonial] → authenticity-refactor
   [admin] → dual-admin-check
   [operator] → operator-prompt-style, operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis
+  [perf] → perf-routine-staged-sweep
+  [json] → json-structural-break-repair
+  [hook] → chore-memory-hook-exemption
   (search think-bank.json by .id for any node listed above)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

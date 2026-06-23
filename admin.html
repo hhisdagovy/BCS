@@ -6,6 +6,8 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Panel | Blue Chip Signals</title>
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -1531,7 +1533,7 @@
             }
             const ok = await isStaffUser(supabase);
             if (!ok) {
-                alert('Access denied. Your user must be in public.bcs_site_staff (see check-admin.html).');
+                alert('Access denied. Your user must be in public.bcs_site_staff.');
                 await supabase.auth.signOut();
                 window.location.href = 'login.html';
                 return false;
@@ -1541,6 +1543,10 @@
 
         (async function initAdmin() {
             if (!(await guardAdmin())) return;
+            // Auth passed — reveal the panel hidden by the synchronous gate in <head>.
+            // Redirect paths in guardAdmin() navigate away with content still hidden,
+            // so the admin skeleton never paints for a non-staff visitor.
+            document.documentElement.classList.remove('bcs-auth-pending');
             loadUsers();
             loadAllSettings();
             loadRoadmapMilestones();
