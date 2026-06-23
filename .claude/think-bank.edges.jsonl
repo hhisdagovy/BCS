@@ -137,3 +137,5 @@
 {"from":"operator-text-sizing-nuance","rel":"refines","to":"default-to-smaller-text"}
 {"from":"operator-anticipation-axis","rel":"relates","to":"always-bank-every-self-grade"}
 {"from":"deploy-resilient-to-bad-memory-json","to":"json-structural-break-repair","rel":"complements"}
+{"from":"jsonl-union-collision-resistant-store","to":"deploy-resilient-to-bad-memory-json","rel":"complements"}
+{"from":"jsonl-union-collision-resistant-store","to":"json-structural-break-repair","rel":"refines"}
