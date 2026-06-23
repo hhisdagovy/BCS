@@ -16,9 +16,7 @@
   ],
   "visited": [
     "backend",
-    "edge",
-    "auth-js",
-    "admin-pages"
+    "edge"
   ],
   "cycle_start": "2026-06-19",
   "clean_log": [
