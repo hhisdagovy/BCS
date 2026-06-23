@@ -1,0 +1,40 @@
+{
+  "date": "2026-06-23",
+  "section": "pricing",
+  "method": "lighthouse",
+  "lighthouse_version": "12.8.2",
+  "urls": ["https://bluechipsignals.online/pricing"],
+  "runs": 3,
+  "results": {
+    "pricing": {
+      "before": {
+        "perf_score": 87,
+        "fcp_ms": 475,
+        "lcp_ms": 475,
+        "tbt_ms": 0,
+        "cls": 0.263,
+        "ttfb_ms": 9,
+        "total_bytes": 386406,
+        "request_count": 13,
+        "pass": false,
+        "failing_targets": ["perf_score (87 < 95)", "cls (0.263 > 0.1 threshold implied by perf score)"]
+      },
+      "fix_attempted": [
+        {
+          "description": "Add position:fixed to #bcs-pt-iris inline cssText in nav-component.js",
+          "result": "No improvement — page-transitions.js overwrites cssText, removing the inline position:fixed; CLS unchanged at 0.262"
+        },
+        {
+          "description": "Add contain:layout style to #bcs-pt-iris CSS rule in global.css",
+          "result": "No improvement — CLS unchanged at 0.262 across 3 local runs"
+        }
+      ],
+      "root_cause": "CLS of 0.262 is attributed by Lighthouse to div#bcs-pt-iris (the page-transition iris overlay). The iris uses transform scale(50)→scale(0) for the enter animation. Chrome's CLS engine is counting this large-scale transform change as a layout instability event even though the spec excludes transforms from CLS. Two targeted code fixes were tried and reverted. A proper fix requires changing the animation mechanism (e.g., clip-path: circle() transition instead of transform: scale()) which is a design decision.",
+      "flag_for_hamza": "The pricing page CLS cannot be fixed without changing the page-transition iris animation design. The iris currently uses transform:scale(50)→scale(0). Chrome counts this as CLS. A clip-path:circle(200% at ...)→circle(0% at ...) approach would eliminate the CLS and produce a similar visual effect, but requires changing nav-component.js, page-transitions.js, and global.css. Recommend discussing before implementing.",
+      "after": null,
+      "improvement": null
+    }
+  },
+  "verdict": "no_safe_win",
+  "next_section": "track-record"
+}

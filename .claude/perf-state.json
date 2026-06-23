@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "checklist": ["home","pricing","track-record","signal-aapl","signal-amzn","signal-meta","signal-nvda","signal-spy","signal-tsla","about","faq","roadmap-contact","guides","legal"],
+  "sections": {
+    "home": ["/"],
+    "pricing": ["/pricing"],
+    "track-record": ["/track-record"],
+    "signal-aapl": ["/pages/signals/aapl-signal"],
+    "signal-amzn": ["/pages/signals/amzn-signal"],
+    "signal-meta": ["/pages/signals/meta-signal"],
+    "signal-nvda": ["/pages/signals/nvda-signal"],
+    "signal-spy": ["/pages/signals/spy-signal"],
+    "signal-tsla": ["/pages/signals/tsla-signal"],
+    "about": ["/about"],
+    "faq": ["/faq"],
+    "roadmap-contact": ["/roadmap","/contact","/book-demo"],
+    "guides": ["__two_heaviest_of:pages/guides/*.html"],
+    "legal": ["/disclaimer","/terms","/privacy","/refund","/cancellation","/legal"]
+  },
+  "visited": ["home", "pricing"],
+  "cycle_start": "2026-06-22",
+  "clean_log": [],
+  "baselines": {
+    "home": {
+      "date": "2026-06-22",
+      "perf_score": 97,
+      "fcp_ms": 1005.57,
+      "lcp_ms": 1005.57,
+      "tbt_ms": 0,
+      "cls": 0.020,
+      "ttfb_ms": 11.5,
+      "total_bytes": 568005,
+      "request_count": 44,
+      "fix_applied": "preload LCP image (Crest logo.png)"
+    },
+    "pricing": {
+      "date": "2026-06-23",
+      "perf_score": 87,
+      "fcp_ms": 475,
+      "lcp_ms": 475,
+      "tbt_ms": 0,
+      "cls": 0.263,
+      "ttfb_ms": 9,
+      "total_bytes": 386406,
+      "request_count": 13,
+      "fix_applied": null,
+      "note": "CLS from #bcs-pt-iris iris animation (scale50→scale0). Needs clip-path refactor — flagged for Hamza."
+    }
+  }
+}

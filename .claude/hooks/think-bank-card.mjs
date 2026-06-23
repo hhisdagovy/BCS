@@ -22,9 +22,10 @@ const tier1 = nodes.filter(n => n.tier === 1);
 const tier2 = nodes.filter(n => n.tier === 2);
 const today = data.updated || new Date().toISOString().slice(0, 10);
 
-// First sentence of learned, capped at 95 chars.
+// First sentence of learned/summary, capped at 95 chars.
 const oneLiner = n => {
-  const s = n.learned.replace(/\n/g, ' ').split(/(?<=[.!?])\s/)[0].trim();
+  const raw = n.learned ?? n.summary ?? '';
+  const s = raw.replace(/\n/g, ' ').split(/(?<=[.!?])\s/)[0].trim();
   return s.length > 95 ? s.slice(0, 92) + '…' : s;
 };
 

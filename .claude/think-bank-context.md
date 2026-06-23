@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-22  |  76 nodes / 127 edges
+BCS CONTEXT CARD  2026-06-23  |  85 nodes / 138 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -27,6 +27,14 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   • undefined: rgba values like (5,8,16) or (8,12,22) look black but have a visible blue cast on dark pages…
   • undefined: After calling window.location.reload() in preview_eval, preview_screenshot captures before t…
   • undefined: The self-grading protocol requires a grade after every distinct response turn.
+  • Poll-Refreshed Counters Must Animate From Current Value, Not 0: animateStatText (and any stat counter driven by a setInterval poll) must read the currently …
+  • Near-Black rgba Values Silently Introduce Blue Tint: rgba values like (5,8,16) or (8,12,22) look black but have a visible blue cast on dark pages…
+  • Preview Screenshots Return Black After Reload; Use getComputedStyle Instead: After calling window.location.reload() in preview_eval, preview_screenshot captures before t…
+  • Self-Grade After Each Task Turn, Not at Session End: The self-grading protocol requires a grade after every distinct response turn.
+  • Reach for the bold concept on the first pass: Hamza wants the bold, complete, on-brand solution on the FIRST pass.
+  • You will check the render — never claim done unseen: Hamza inspects the actual rendered/real result and will catch 'sound by construction'.
+  • You propose the simpler root fix when I layer band-aids: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes the…
+  • Hamza thinks in compounding systems, not one-offs: Hamza invests in compounding systems and automation: the think bank, the memory flywheel, th…
 
 ◆ WHAT EXISTS  (feature inventory)
   • 6 signal pages: pages/signals/{ticker}-signal.html — conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)
@@ -61,6 +69,7 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   [legal] → weekly-ops-cadence
   [testimonial] → authenticity-refactor
   [admin] → dual-admin-check
+  [operator] → operator-prompt-style, operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis
   (search think-bank.json by .id for any node listed above)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
