@@ -163,9 +163,45 @@ the intended end state — not a frozen 10, but a system that earns its 10 conti
 
 ---
 
-## 6. Operator Log — append-only
+## 6. Cross-surface store — the shared brain
+
+Goal: learn about the user on **every** surface (Claude Code, Claude chat, cowork,
+Codex), not just in this repo. Git memory is repo-local, so by itself it cannot do that.
+The bridge:
+
+- **Canonical store:** `public.operator_signals` in Supabase
+  (`supabase/migrations/20260623000000_operator_signals.sql`). Lifecycle-aware
+  (hypothesis → confirmed → rule), with hit/refute counts and a `surfaces[]` list.
+- **Shared endpoint:** the `operator-model` Edge Function
+  (`supabase/functions/operator-model/index.ts`) — `get` returns the model, `log` records
+  a signal/outcome. Every surface calls this one door; external surfaces use a bearer
+  `OPERATOR_API_KEY`, never the service key.
+- **This surface (Claude Code):** `scripts/operator-sync.mjs pull|push` reconciles the
+  local think-bank operator nodes with Supabase. It exits cleanly when no `.env` creds are
+  present, so the git model stays authoritative in credless containers.
+
+**Manual steps to go live (gated — owner does these, I only scaffold):**
+1. Apply the migration: `supabase db push` (Rule 7 — never auto-run).
+2. Deploy the function: `supabase functions deploy operator-model` (Rule 11 — never auto).
+3. Set the secret: `supabase secrets set OPERATOR_API_KEY=<random>`.
+4. Seed Supabase from git once: `node scripts/operator-sync.mjs push`.
+5. Connect other surfaces later (deferred — Claude Code is wired first):
+   - Claude chat / cowork: add `operator-model` as a remote MCP connector + a project
+     instruction to `get` at start and `log` on a correction.
+   - Codex: add the same endpoint to its MCP config.
+
+Until step 5, learning still compounds **within Claude Code** via Supabase; the other
+surfaces join by connecting to the same endpoint, no schema change needed.
+
+---
+
+## 7. Operator Log — append-only
 
 One line per confirmed/refuted prediction or newly captured tendency. Newest at bottom.
 
 - 2026-06-23 · System created. Seeded T1–T8 from the self-grade history; T1, T2, T3, T4
   promoted to tier-1 think-bank nodes; prediction block wired into SessionStart.
+- 2026-06-23 · Added `/operator-review` (weekly, Sat 00:00) — the "improve 1%" pass.
+- 2026-06-23 · Built the cross-surface foundation: `operator_signals` migration,
+  `operator-model` Edge Function, `operator-sync.mjs`. Claude Code wired first;
+  chat/cowork/Codex join by connecting to the same endpoint. Deploy steps are owner-gated.
