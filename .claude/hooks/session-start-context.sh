@@ -38,6 +38,17 @@ MEMORY DIGEST — distilled Operating Lessons from prior runs. Apply these inste
 $lessons"
 fi
 
+# Operator Model — the live predictions about how the user works, so the session boots
+# already anticipating. Reads the fenced block from .claude/operator-profile.md.
+operator="$(awk '/<!-- OPERATOR-MODEL:START -->/{f=1;next} /<!-- OPERATOR-MODEL:END -->/{f=0} f' \
+  .claude/operator-profile.md 2>/dev/null | grep -E '^[[:space:]]*-[[:space:]]' || true)"
+if [ -n "$operator" ]; then
+  digest="$digest
+
+OPERATOR MODEL — live predictions about how the user (Hamza) works. Apply BEFORE he restates a preference; when you act on one say 'Predicting from operator model: <X>'. Full model + capture protocol: .claude/operator-profile.md.
+$operator"
+fi
+
 # BCS Context Card — compact machine-readable onboarding (~500 tokens).
 # Tier-1 rules always injected. Tier-2 trigger index tells the LLM what to look up.
 # For the full node list run: bash .claude/hooks/think-bank.sh digest

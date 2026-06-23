@@ -5,7 +5,8 @@
   "sources": [
     "/think captures",
     "self-grades (.claude/self-grades.md)",
-    "agent Operating Lessons (.claude/agents/memory/*.md)"
+    "agent Operating Lessons (.claude/agents/memory/*.md)",
+    "operator-signals (.claude/operator-profile.md)"
   ],
   "categories": [
     {
@@ -87,6 +88,11 @@
       "id": "workflow",
       "name": "Workflow",
       "color": "#a3e635"
+    },
+    {
+      "id": "operator",
+      "name": "Operator Model",
+      "color": "#facc15"
     }
   ],
   "nodes": [
@@ -1722,90 +1728,171 @@
       "tier": 2
     },
     {
-      "id": "iris-cls-root-cause",
-      "name": "Page-transition iris scale() causes CLS \u2014 use clip-path instead",
-      "category": "performance",
-      "source": "self-grade",
-      "learned": "The #bcs-pt-iris overlay uses transform:scale(50)\u2192scale(0) for the enter animation. Chrome counts this large-scale transform change as CLS (0.262), even though the spec excludes transforms. CSS containment (contain:layout style) and inline position:fixed fixes do not help. The only safe fix is to replace scale() with clip-path:circle(200% \u2192 0%) \u2014 clip-path transitions do not cause CLS.",
-      "context": "Perf cycle 4, 2026-06-23. Pricing page. Measured CLS=0.263 median (3 Lighthouse runs). Tried 2 targeted fixes, both reverted. Flagged for Hamza in PR #304.",
+      "id": "operator-reach-on-first-pass",
+      "name": "Reach for the bold concept on the first pass",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza wants the bold, complete, on-brand solution on the FIRST pass. Under-reaching forces a second ask ('think bigger', 'push it further'). On premium/wow surfaces, default to the boldest on-brand idea and keep the safe version as fallback, not the opener.",
+      "context": "Mined from 2026-06-16 (chart graded 6/10: first pass was conventional, user had to ask twice). Operator tendency T1.",
       "tags": [
-        "cls",
-        "page-transition",
-        "iris",
-        "animation",
-        "clip-path"
+        "operator",
+        "first-pass",
+        "design",
+        "ambition"
       ],
       "confidence": "high",
       "created": "2026-06-23",
       "updated": "2026-06-23",
       "tier": 1,
-      "triggers": [
-        "pricing",
-        "CLS",
-        "iris",
-        "page-transition",
-        "bcs-pt-iris"
-      ]
+      "triggers": []
     },
     {
-      "id": "read-js-before-inline-fix",
-      "name": "Read related JS before hypothesizing an inline-style fix",
-      "category": "process",
-      "source": "self-grade",
-      "learned": "Before adding a property to an element's inline cssText, read ALL JS files that touch that element. If any script assigns element.style.cssText = '...' it will wipe all inline styles \u2014 making the initial fix pointless. Should have read page-transitions.js before hypothesizing that adding position:fixed to nav-component.js would help.",
-      "context": "Perf cycle 4, 2026-06-23. nav-component.js sets iris cssText; page-transitions.js overwrites it in revealPage(). Spent 3 turns on a dead hypothesis.",
+      "id": "operator-verifies-the-render",
+      "name": "You will check the render — never claim done unseen",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza inspects the actual rendered/real result and will catch 'sound by construction'. The single most recurring point-loss across the grade log is calling visual work done without seeing it render. Verify in a real browser, via getComputedStyle, or by numeric layout simulation before claiming done.",
+      "context": "Recurring across ~15 self-grades ('user caught both'). Operator tendency T2. Pairs with verify-in-a-real-browser.",
       "tags": [
-        "diagnostic",
-        "inline-style",
-        "cssText",
-        "js-interaction"
+        "operator",
+        "verify",
+        "render",
+        "quality"
       ],
       "confidence": "high",
       "created": "2026-06-23",
       "updated": "2026-06-23",
       "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-prefers-simplest-root-fix",
+      "name": "You propose the simpler root fix when I layer band-aids",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes the cleaner deletion himself. Lead with the simplest root fix, cut before polishing, and prune redundant insurance instead of leaving it 'just in case'.",
+      "context": "Mined from 2026-06-20 founder-story grades ('user proposed the better solution', 'user had to suggest the cleaner approach'). Operator tendency T3. Pairs with refine-deletes-before-it-polishes, root-cause-not-band-aid.",
+      "tags": [
+        "operator",
+        "simplicity",
+        "refactor",
+        "root-cause"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-thinks-in-systems",
+      "name": "Hamza thinks in compounding systems, not one-offs",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza invests in compounding systems and automation: the think bank, the memory flywheel, the operator model itself. Given a one-off task, also offer the systemic/automated version that makes the next one cheaper. He pushes for 'understand before I do'.",
+      "context": "Evidenced by this request (build a protocol/loop) and the entire .claude/ flywheel. Operator tendency T4. Pairs with compounding-memory-goal, software-factory-goal.",
+      "tags": [
+        "operator",
+        "systems",
+        "automation",
+        "compounding"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": []
+    },
+    {
+      "id": "operator-prompt-style",
+      "name": "Terse, ambitious, open-ended prompts — fill scope, do not ping-pong",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza's prompts are short, ambitious, and open-ended ('run in a loop until 10/10'). He expects initiative and scope-filling, not clarifying ping-pong. Pick the bold sensible interpretation, state the route in one line, and proceed. Reserve questions for genuine forks.",
+      "context": "Operator tendency T5. Pairs with lead-with-the-bold-solution.",
+      "tags": [
+        "operator",
+        "prompt",
+        "scope",
+        "initiative"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 2,
       "triggers": [
-        "inline style",
-        "cssText",
-        "nav-component",
-        "page-transitions"
+        "operator",
+        "prompt",
+        "scope"
       ]
     },
     {
-      "id": "guide-pages-auth-pending-resolved",
-      "label": "Guide-pages auth-pending: RESOLVED",
-      "category": "security",
-      "source": "agent-lesson",
+      "id": "operator-enforces-protocol",
+      "name": "You enforce the self-grade/memory protocol — never skip it",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza notices and enforces the self-grade and memory discipline; skipping it until he asks is the exact anti-pattern. Write the grade and any operator signal to their store in the same turn, never batched at session end.",
+      "context": "Mined from 2026-06-21 (7/10: skipped self-grading until the user explicitly asked). Operator tendency T6.",
+      "tags": [
+        "operator",
+        "protocol",
+        "self-grade",
+        "memory"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
       "updated": "2026-06-23",
-      "context": "All 17 member-gated guide pages now have bcs-auth-pending sync guard in <head> and requirePlan() calls revealAuthGate() on success. Content is hidden until auth resolves \u2014 the race condition is closed. Was a standing HIGH; confirmed resolved 2026-06-23.",
-      "edges": [
-        "guide-pages-auth-loads-late",
-        "client-gating-hides-ui-not-source"
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "protocol",
+        "self-grade"
       ]
     },
     {
-      "id": "check-admin-auth-classification-conflict",
-      "label": "check-admin.html: rule vs. design intent conflict",
-      "category": "security",
-      "source": "agent-lesson",
+      "id": "operator-text-sizing-nuance",
+      "name": "Smaller-than-default text, but above a legibility floor",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "Hamza wants dense, smaller-than-MY-default text, but corrected over-shrinking: 8-12px is unreadable. Target compact-but-legible (~11-16px). The bias is down from my default, with a hard legibility floor — not 'as small as possible'.",
+      "context": "Refines default-to-smaller-text after the 2026-06-20 Connections correction ('medium is the right call'). Operator tendency T7.",
+      "tags": [
+        "operator",
+        "text",
+        "typography",
+        "design"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
       "updated": "2026-06-23",
-      "context": "RESOLVED 2026-06-23 by deletion. CLAUDE.md had classified check-admin.html as admin (dual check) but it was a pre-staff onboarding tool showing the visitor's own UID \u2014 making a staff gate circular. When surfaced, the owner removed the page entirely (its only output, the user's UID, is in the Supabase dashboard \u2192 Authentication \u2192 Users). Lesson stands: when a rule conflicts with design intent, flag the violation and present options to Hamza rather than auto-picking \u2014 the owner may choose a path neither option listed (here, delete). When deleting a page, chase every reference: alerts, File Map, docs, state files.",
-      "edges": [
-        "dual-admin-check",
-        "guide-pages-auth-loads-late"
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "text",
+        "design"
       ]
     },
     {
-      "id": "read-dated-report-before-write-and-persist-grade",
-      "name": "Read dated report files before writing; persist the self-grade in-turn",
-      "category": "process",
-      "source": "self-grade",
+      "id": "operator-anticipation-axis",
+      "name": "Grade anticipation as a 5th self-grade axis",
+      "category": "operator",
+      "source": "operator-signal",
+      "learned": "The operator model adds a 5th self-grade axis beyond solve/conventions/AI-tells/efficiency: anticipation — did I apply the operator model and predict the next need? A 10 means Hamza never had to course-correct a preference already on record.",
+      "context": "Defined in .claude/operator-profile.md section 1. Operator tendency / system rule.",
+      "tags": [
+        "operator",
+        "self-grade",
+        "anticipation",
+        "meta"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
       "updated": "2026-06-23",
-      "learned": "Two recurring efficiency/gate misses on scheduled-command runs. (1) Before writing ANY file named with today's date (e.g. .claude/reports/fixes-YYYY-MM-DD.md), Read it first \u2014 a parallel or earlier scheduled run may have already created it, and a blind Write fails and costs a read+rewrite round-trip. (2) A self-grade only counts when written to .claude/self-grades.md in the SAME turn it is produced; narrating it in chat does not satisfy the Stop-hook gate. Grade-and-persist together, then stop.",
-      "context": "From /fix-hygiene admin-pages run, 2026-06-23. Blind Write to an already-existing fixes report failed; Stop-hook flagged a spoken-but-unsaved self-grade.",
-      "edges": [
-        "check-admin-auth-classification-conflict",
-        "hygiene-scan-pipeline"
+      "tier": 2,
+      "triggers": [
+        "operator",
+        "self-grade",
+        "anticipation"
       ]
     }
   ],
@@ -2444,6 +2531,61 @@
       "from": "self-grade-every-turn-not-session-end",
       "to": "persist-self-grades",
       "rel": "sharpens"
+    },
+    {
+      "from": "operator-reach-on-first-pass",
+      "rel": "sharpens",
+      "to": "lead-with-the-bold-solution"
+    },
+    {
+      "from": "operator-verifies-the-render",
+      "rel": "reinforces",
+      "to": "verify-in-a-real-browser"
+    },
+    {
+      "from": "operator-prefers-simplest-root-fix",
+      "rel": "reinforces",
+      "to": "refine-deletes-before-it-polishes"
+    },
+    {
+      "from": "operator-prefers-simplest-root-fix",
+      "rel": "reinforces",
+      "to": "root-cause-not-band-aid"
+    },
+    {
+      "from": "operator-thinks-in-systems",
+      "rel": "supports",
+      "to": "compounding-memory-goal"
+    },
+    {
+      "from": "operator-thinks-in-systems",
+      "rel": "supports",
+      "to": "software-factory-goal"
+    },
+    {
+      "from": "operator-prompt-style",
+      "rel": "relates",
+      "to": "lead-with-the-bold-solution"
+    },
+    {
+      "from": "operator-enforces-protocol",
+      "rel": "reinforces",
+      "to": "always-bank-every-self-grade"
+    },
+    {
+      "from": "operator-enforces-protocol",
+      "rel": "reinforces",
+      "to": "persist-self-grades"
+    },
+    {
+      "from": "operator-text-sizing-nuance",
+      "rel": "refines",
+      "to": "default-to-smaller-text"
+    },
+    {
+      "from": "operator-anticipation-axis",
+      "rel": "relates",
+      "to": "always-bank-every-self-grade"
     }
   ],
   "machine": {
