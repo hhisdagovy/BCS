@@ -140,8 +140,8 @@
       "name": "Default to smaller text",
       "category": "design",
       "source": "/think",
-      "learned": "I have a standing tendency to size text larger than needed — reverse that bias and pick the smaller size first. But never cross the legibility floor: body copy and metadata should stay at 12–13px minimum (previously 8–10px, which is physically unreadable). The principle is restraint, not miniaturization. If a user reports they cannot read the text, it went too small — bump the whole scale up until it is clearly legible.",
-      "context": "Recurring feedback on oversized text; corrected in the opposite direction 2026-06-20 when the Connections UI shipped 8–12px text and the user could barely read it.",
+      "learned": "I have a standing tendency to size text larger than needed \u2014 reverse that bias and pick the smaller size first. But never cross the legibility floor: body copy and metadata should stay at 12\u201313px minimum (previously 8\u201310px, which is physically unreadable). The principle is restraint, not miniaturization. If a user reports they cannot read the text, it went too small \u2014 bump the whole scale up until it is clearly legible.",
+      "context": "Recurring feedback on oversized text; corrected in the opposite direction 2026-06-20 when the Connections UI shipped 8\u201312px text and the user could barely read it.",
       "tags": [
         "typography",
         "spacing",
@@ -614,8 +614,8 @@
       "name": "ResizeObserver feedback loop on iOS",
       "category": "process",
       "source": "self-grade",
-      "learned": "On iOS Safari, updating SVG attributes (viewBox, element positions) inside a ResizeObserver callback can re-trigger the observer because the browser re-evaluates the SVG's bounding contribution after each attribute write. This creates a ~7Hz vibration loop. Fix with three layers: (1) size-change guard in measure() — return false and skip if W/H are unchanged; (2) disconnect the observer before DOM writes and reconnect after so mutations can't fire the callback; (3) add contain:layout to the container so child overflow can't affect the container's reported dimensions. Also: pointermove fires during touch scroll on mobile — guard it with e.pointerType === 'touch' to skip hover-only behavior.",
-      "context": "Risk Simulator chart on index.html vibrated on mobile. ResizeObserver watched chartWrap; geometry() set SVG attrs → iOS re-evaluated SVG bounding box → observer fired again → loop at ~7Hz.",
+      "learned": "On iOS Safari, updating SVG attributes (viewBox, element positions) inside a ResizeObserver callback can re-trigger the observer because the browser re-evaluates the SVG's bounding contribution after each attribute write. This creates a ~7Hz vibration loop. Fix with three layers: (1) size-change guard in measure() \u2014 return false and skip if W/H are unchanged; (2) disconnect the observer before DOM writes and reconnect after so mutations can't fire the callback; (3) add contain:layout to the container so child overflow can't affect the container's reported dimensions. Also: pointermove fires during touch scroll on mobile \u2014 guard it with e.pointerType === 'touch' to skip hover-only behavior.",
+      "context": "Risk Simulator chart on index.html vibrated on mobile. ResizeObserver watched chartWrap; geometry() set SVG attrs \u2192 iOS re-evaluated SVG bounding box \u2192 observer fired again \u2192 loop at ~7Hz.",
       "tags": [
         "ios",
         "mobile",
@@ -636,7 +636,7 @@
       "name": "Bound and scroll, don't fully expand",
       "category": "design",
       "source": "self-grade",
-      "learned": "When a read-more block expands to its full content height, it can balloon a card far past a neighboring fixed element (an image, a sibling column), forcing ugly stretch or a void. The cleaner fix is to open the block into a fixed-height internally scrollable panel (max-height: a vh/px cap + overflow-y:auto + overscroll-behavior:contain + a thin on-brand scrollbar). The card stays a consistent modest height regardless of content length. Prefer bounding the growing container over patching what sits next to it (sticky, aspect-ratio) — fix the root, not the neighbor.",
+      "learned": "When a read-more block expands to its full content height, it can balloon a card far past a neighboring fixed element (an image, a sibling column), forcing ugly stretch or a void. The cleaner fix is to open the block into a fixed-height internally scrollable panel (max-height: a vh/px cap + overflow-y:auto + overscroll-behavior:contain + a thin on-brand scrollbar). The card stays a consistent modest height regardless of content length. Prefer bounding the growing container over patching what sits next to it (sticky, aspect-ratio) \u2014 fix the root, not the neighbor.",
       "context": "Due-diligence founder card: the bio opened to max-height:3000px, ballooning the card ~3x past the photo. The user proposed opening it as a scrollable box instead. Capped .founder-more.open to min(48vh,440px) scrollable.",
       "tags": [
         "css",
@@ -657,7 +657,7 @@
       "name": "BCS north star: convert and retain",
       "category": "goal",
       "source": "/think",
-      "learned": "BCS exists to convert free visitors into paying members and retain them with authentic signals and premium tools. Every build decision — copy, design, product, security, legal — serves this loop: acquire via organic and paid traffic, convert at pricing and signal pages, gate access cleanly, then deliver ongoing value so members do not churn.",
+      "learned": "BCS exists to convert free visitors into paying members and retain them with authentic signals and premium tools. Every build decision \u2014 copy, design, product, security, legal \u2014 serves this loop: acquire via organic and paid traffic, convert at pricing and signal pages, gate access cleanly, then deliver ongoing value so members do not churn.",
       "context": "Distilled from the entire BCS project arc: the funnel (signal pages, pricing, FAQ), the member portal (dashboard, tools), and the ops layer (agents, hygiene) all serve one loop. Stated explicitly in MEMORY.md and CLAUDE.md.",
       "tags": [
         "north-star",
@@ -677,7 +677,7 @@
       "name": "The BCS member funnel",
       "category": "goal",
       "source": "/think",
-      "learned": "Visitors enter at public pages (index, signal pages, guide pages, about, FAQ), convert at pricing, authenticate via Supabase, and land in the member portal (dashboard, signal-history, tools). Each tier — public, auth, member, admin — is a distinct gate with its own design and copy job. Build every page with awareness of which tier it serves.",
+      "learned": "Visitors enter at public pages (index, signal pages, guide pages, about, FAQ), convert at pricing, authenticate via Supabase, and land in the member portal (dashboard, signal-history, tools). Each tier \u2014 public, auth, member, admin \u2014 is a distinct gate with its own design and copy job. Build every page with awareness of which tier it serves.",
       "context": "Page architecture in CLAUDE.md defines four tiers. The signal pages and guide pages are acquisition; pricing and book-demo are conversion; login is transition; dashboard and tools are retention.",
       "tags": [
         "funnel",
@@ -698,7 +698,7 @@
       "category": "goal",
       "source": "/think",
       "learned": "BCS shows real losing trades, never fabricated testimonials or social proof. This is a core brand commitment and a competitive differentiator: subscribers trust signals because the track record is unvarnished. Any shortcut here (cherry-picked results, made-up reviews) destroys the moat permanently. Non-negotiable.",
-      "context": "Explicit rule in CLAUDE.md: 'Never add fake testimonials, fake reviews, or fabricated social proof.' Also in MEMORY.md: 'Signal logs always include some losing trades — authenticity is non-negotiable.' User stated it as a core brand commitment, not a guideline.",
+      "context": "Explicit rule in CLAUDE.md: 'Never add fake testimonials, fake reviews, or fabricated social proof.' Also in MEMORY.md: 'Signal logs always include some losing trades \u2014 authenticity is non-negotiable.' User stated it as a core brand commitment, not a guideline.",
       "tags": [
         "authenticity",
         "brand",
@@ -717,7 +717,7 @@
       "name": "Dark luxury is the entire vibe",
       "category": "goal",
       "source": "/think",
-      "learned": "Every pixel should feel premium: #080B0F background, gold (#b3a17d / #E2CFB5) accents, restrained typography, glass cards. This is not a theme — it is the brand identity. Deviating even slightly (bright whites, colorful UI chrome, gradients on data surfaces) reads as off-brand. When in doubt, darker and more restrained is right.",
+      "learned": "Every pixel should feel premium: #080B0F background, gold (#b3a17d / #E2CFB5) accents, restrained typography, glass cards. This is not a theme \u2014 it is the brand identity. Deviating even slightly (bright whites, colorful UI chrome, gradients on data surfaces) reads as off-brand. When in doubt, darker and more restrained is right.",
       "context": "BCS design system defined in CLAUDE.md CSS variables. Reinforced every session when any element looks too light or too generic. The aesthetic is the signal of quality that converts a skeptical visitor.",
       "tags": [
         "brand",
@@ -738,7 +738,7 @@
       "name": "Six tickers, depth over breadth",
       "category": "goal",
       "source": "/think",
-      "learned": "BCS covers AAPL, AMZN, META, NVDA, SPY, TSLA — large-cap, high-liquidity names with dedicated signal pages and Algo coverage. Expansion candidates are GOOGL and MSFT (pending ticker color/glow decisions). The model is depth of signal quality on fewer names, not a scanner that sprays alerts across hundreds. Each new ticker needs a signal page, guide pages, and Algo confirmation before shipping.",
+      "learned": "BCS covers AAPL, AMZN, META, NVDA, SPY, TSLA \u2014 large-cap, high-liquidity names with dedicated signal pages and Algo coverage. Expansion candidates are GOOGL and MSFT (pending ticker color/glow decisions). The model is depth of signal quality on fewer names, not a scanner that sprays alerts across hundreds. Each new ticker needs a signal page, guide pages, and Algo confirmation before shipping.",
       "context": "Defined in CLAUDE.md (six tickers) and MEMORY.md (GOOGL, MSFT as candidates). User confirmed: confirm ticker color/glow values before creating GOOGL signal page.",
       "tags": [
         "tickers",
@@ -764,8 +764,8 @@
       "name": "Telegram is the signal channel; web is the portal",
       "category": "goal",
       "source": "/think",
-      "learned": "The Algo fires signals via Telegram. The website is not the delivery mechanism — it is the sales funnel (public pages) and the member portal (dashboard, history, tools). The portal surfaces signal history and replay context; it does not replicate the Telegram channel. Design portal features to add analysis, not to duplicate alerts.",
-      "context": "Architecture in CLAUDE.md. The signals live in Supabase (bcs_signals table); the web portal reads them via Supabase browser client for history and replay. Never call the Telegram channel a bot — it is the Algo.",
+      "learned": "The Algo fires signals via Telegram. The website is not the delivery mechanism \u2014 it is the sales funnel (public pages) and the member portal (dashboard, history, tools). The portal surfaces signal history and replay context; it does not replicate the Telegram channel. Design portal features to add analysis, not to duplicate alerts.",
+      "context": "Architecture in CLAUDE.md. The signals live in Supabase (bcs_signals table); the web portal reads them via Supabase browser client for history and replay. Never call the Telegram channel a bot \u2014 it is the Algo.",
       "tags": [
         "telegram",
         "delivery",
@@ -790,7 +790,7 @@
       "category": "goal",
       "source": "/think",
       "learned": "Members stay for the signals, but they stay longer because of the tools: trade planner, trading journal, signal history, guide pages, and dashboard analytics. Each tool added raises the switching cost and perceived value of the membership. Build tools that make a trader's workflow meaningfully better, not features that exist just to list on a pricing page.",
-      "context": "Member-only pages in CLAUDE.md: dashboard, signal-history, account, trade-planner, trading-journal. Each is a retention driver. The trading journal is 3.7k lines — the largest single file — reflecting how central it is to member value.",
+      "context": "Member-only pages in CLAUDE.md: dashboard, signal-history, account, trade-planner, trading-journal. Each is a retention driver. The trading journal is 3.7k lines \u2014 the largest single file \u2014 reflecting how central it is to member value.",
       "tags": [
         "retention",
         "tools",
@@ -815,7 +815,7 @@
       "name": "Guide pages as organic acquisition",
       "category": "goal",
       "source": "/think",
-      "learned": "Each guide page (ticker + topic, e.g. 'AAPL options trading guide') targets a long-tail search query and funnels organic visitors toward the member signup. There are 17 member-gated guide pages — they are SEO assets and retention tools simultaneously. Build them with authentic educational content, not keyword stuffing.",
+      "learned": "Each guide page (ticker + topic, e.g. 'AAPL options trading guide') targets a long-tail search query and funnels organic visitors toward the member signup. There are 17 member-gated guide pages \u2014 they are SEO assets and retention tools simultaneously. Build them with authentic educational content, not keyword stuffing.",
       "context": "pages/guides/{ticker}-{topic}.html pattern in CLAUDE.md. 17 guide pages exist. codehygiene flags the auth-loads-late issue on all 17 as a standing HIGH.",
       "tags": [
         "seo",
@@ -841,7 +841,7 @@
       "category": "goal",
       "source": "/think",
       "learned": "'Bot' implies commodity automation and raises suspicion. 'Algo' implies a proprietary, sophisticated system worth paying for. This framing applies everywhere: user-facing copy, code comments, support communications, and internal docs. The distinction is brand-level, not stylistic.",
-      "context": "CLAUDE.md rule: 'Never refer to the signal channels as bots — always Algo.' This is a hard rule, not a preference. Enforced in copy reviews and code comments.",
+      "context": "CLAUDE.md rule: 'Never refer to the signal channels as bots \u2014 always Algo.' This is a hard rule, not a preference. Enforced in copy reviews and code comments.",
       "tags": [
         "voice",
         "framing",
@@ -907,7 +907,7 @@
       "name": "Signal pages are paid-acquisition landing pages",
       "category": "goal",
       "source": "/think",
-      "learned": "Each ticker signal page (pages/signals/{ticker}-signal.html) is a standalone conversion page optimized for that ticker's audience: hero → phone mockup → strategy ribbon → why section → example alerts → CTA. The structure is a full sales funnel, not documentation. Every design decision on a signal page should be evaluated against 'does this make a visitor more likely to subscribe?'",
+      "learned": "Each ticker signal page (pages/signals/{ticker}-signal.html) is a standalone conversion page optimized for that ticker's audience: hero \u2192 phone mockup \u2192 strategy ribbon \u2192 why section \u2192 example alerts \u2192 CTA. The structure is a full sales funnel, not documentation. Every design decision on a signal page should be evaluated against 'does this make a visitor more likely to subscribe?'",
       "context": "The signal page component system (sp-hero, sp-phone, sp-strat-ribbon, sp-cta-section) in CLAUDE.md. Six signal pages exist, one per covered ticker. Each was built to convert paid traffic on that specific ticker.",
       "tags": [
         "landing-page",
@@ -932,7 +932,7 @@
       "name": "Due diligence builds trust with high-intent visitors",
       "category": "goal",
       "source": "/think",
-      "learned": "The due diligence package (about/due-diligence.html, dd.html, PDF) exists for high-intent visitors who want to vet BCS before paying. It should be thorough and authentic — founder biography, methodology, track record with real losses. It is a credibility tool. Polished but never fabricated.",
+      "learned": "The due diligence package (about/due-diligence.html, dd.html, PDF) exists for high-intent visitors who want to vet BCS before paying. It should be thorough and authentic \u2014 founder biography, methodology, track record with real losses. It is a credibility tool. Polished but never fabricated.",
       "context": "Due diligence page built with founder biography, methodology, track record. Bound-and-scroll fix applied to the founder bio. MEMORY.md: 'Due diligence package completed (webpage, PDF, email templates).'",
       "tags": [
         "due-diligence",
@@ -954,11 +954,11 @@
     },
     {
       "id": "stripe-payment-stack",
-      "name": "Stripe → Supabase is the revenue-critical path",
+      "name": "Stripe \u2192 Supabase is the revenue-critical path",
       "category": "goal",
       "source": "/think",
-      "learned": "Payments flow through Stripe checkout → stripe-checkout-fulfillment Edge Function → Supabase auth member flag. This pipeline is the only authorized path to granting member access. Never short-circuit it (no manual SQL flips in production, no client-side member grants). The Edge Function is the single source of truth for paid membership.",
-      "context": "Architecture in CLAUDE.md and MEMORY.md. Stripe payment stack defined in the architecture snapshot. Edge Functions deploy manually — never auto-deploy the fulfillment function.",
+      "learned": "Payments flow through Stripe checkout \u2192 stripe-checkout-fulfillment Edge Function \u2192 Supabase auth member flag. This pipeline is the only authorized path to granting member access. Never short-circuit it (no manual SQL flips in production, no client-side member grants). The Edge Function is the single source of truth for paid membership.",
+      "context": "Architecture in CLAUDE.md and MEMORY.md. Stripe payment stack defined in the architecture snapshot. Edge Functions deploy manually \u2014 never auto-deploy the fulfillment function.",
       "tags": [
         "stripe",
         "payments",
@@ -983,7 +983,7 @@
       "name": "Agents Command Center: the ops control plane",
       "category": "goal",
       "source": "/think",
-      "learned": "The Agents Command Center (/agents/) is the staff-facing control plane for the full automated pipeline: hygiene findings, fix requests, agent runs, platform snapshots. It turns a multi-agent system into one dashboard a single person can operate. Build it with the same quality as the member-facing portal — it is the founder's ops interface.",
+      "learned": "The Agents Command Center (/agents/) is the staff-facing control plane for the full automated pipeline: hygiene findings, fix requests, agent runs, platform snapshots. It turns a multi-agent system into one dashboard a single person can operate. Build it with the same quality as the member-facing portal \u2014 it is the founder's ops interface.",
       "context": "MEMORY.md 2026-06-09 milestone: PRs #205 (dashboard) and #207 (interactivity) shipped. Gold-glassmorphism UI, staff-gated via dual check, realtime via Supabase. Path /agents/, not a subdomain (GitHub Pages one-domain constraint).",
       "tags": [
         "agents",
@@ -1008,7 +1008,7 @@
       "name": "Copy style: declarative, numerical, no hedges",
       "category": "goal",
       "source": "/think",
-      "learned": "BCS copy follows strict rules: short declarative sentences, one idea per sentence, numbers over adjectives ('6 tickers' not 'multiple tickers'), no em dashes, no hedge words (might / could potentially / perhaps), no fake social proof. Narrative arcs circle back to their opening for long-form. This style signals confidence and authority — the voice of a system that knows what it does.",
+      "learned": "BCS copy follows strict rules: short declarative sentences, one idea per sentence, numbers over adjectives ('6 tickers' not 'multiple tickers'), no em dashes, no hedge words (might / could potentially / perhaps), no fake social proof. Narrative arcs circle back to their opening for long-form. This style signals confidence and authority \u2014 the voice of a system that knows what it does.",
       "context": "CLAUDE.md Copy and Writing Style section. Enforced in every legal review and copy pass. The style is as much a brand signal as the dark aesthetic.",
       "tags": [
         "copy",
@@ -1028,7 +1028,7 @@
       "name": "Three-tier stack: FE / BE / DB never blur",
       "category": "architecture",
       "source": "/think",
-      "learned": "BCS has three cleanly separated tiers: Frontend (GitHub Pages, static HTML/CSS/JS, no build step), Backend (Railway, Flask/Python, backend/main_flask.py), Database (Supabase, Postgres + Auth + Storage + Edge Functions). Cross-tier calls go through defined interfaces only. Browser → Supabase client or Flask API. Never bypass the Edge Function to write DB directly from client code. Never put secrets in frontend files.",
+      "learned": "BCS has three cleanly separated tiers: Frontend (GitHub Pages, static HTML/CSS/JS, no build step), Backend (Railway, Flask/Python, backend/main_flask.py), Database (Supabase, Postgres + Auth + Storage + Edge Functions). Cross-tier calls go through defined interfaces only. Browser \u2192 Supabase client or Flask API. Never bypass the Edge Function to write DB directly from client code. Never put secrets in frontend files.",
       "context": "CLAUDE.md Architecture section. Each tier deploys independently: frontend via GitHub Actions on push to main, Flask via Railway auto-deploy, Supabase manually. The separation is a deliberate security and maintainability decision.",
       "tags": [
         "architecture",
@@ -1044,7 +1044,7 @@
     },
     {
       "id": "no-build-step-static",
-      "name": "No bundler — adding a page means adding an .html file",
+      "name": "No bundler \u2014 adding a page means adding an .html file",
       "category": "architecture",
       "source": "/think",
       "learned": "The frontend has no build step and no bundler (no npm, no webpack, no Vite). Adding a new page means adding a new .html file at root or in pages/ or crm/. All import paths must be absolute (starting with /) because GitHub Pages may serve extensionless URLs with or without trailing slashes. The only 'build' that runs is the GitHub Actions sed substitution that replaces %%PLACEHOLDER%% tokens.",
@@ -1063,7 +1063,7 @@
     },
     {
       "id": "placeholder-token-system",
-      "name": "%%PLACEHOLDER%% tokens — secrets never touch source",
+      "name": "%%PLACEHOLDER%% tokens \u2014 secrets never touch source",
       "category": "architecture",
       "source": "/think",
       "learned": "API keys never appear in source files. Source files contain %%TOKEN_NAME%% placeholders (e.g. %%POLYGON_API_KEY%%). GitHub Actions deploy.yml replaces them with real values from GitHub Secrets using sed at build time. Adding a new secret: (1) add %%NEW_TOKEN%% in the source file, (2) add the real value to GitHub Secrets, (3) add a sed step in deploy.yml. Railway env vars go in the Railway dashboard, never in code.",
@@ -1082,7 +1082,7 @@
     },
     {
       "id": "supabase-single-client",
-      "name": "One Supabase client — never instantiate a second",
+      "name": "One Supabase client \u2014 never instantiate a second",
       "category": "architecture",
       "source": "/think",
       "learned": "There is exactly one Supabase browser client instance, in /src/lib/supabase-browser.js. Every page that needs Supabase imports from that file: `import { supabase } from '/src/lib/supabase-browser.js'`. Never call `createClient()` anywhere else. A second instance breaks auth state sharing and doubles connections. The typed client in src/lib/supabase.ts is vestigial (5 lines, zero callers) and not used on the frontend.",
@@ -1110,7 +1110,7 @@
       "name": "Edge Functions: always manual deploy",
       "category": "architecture",
       "source": "/think",
-      "learned": "Supabase Edge Functions (supabase/functions/) are never auto-deployed. They always require `supabase functions deploy <name>` run manually. The stripe-checkout-fulfillment function in particular must never be auto-deployed — it is the revenue-critical member-onboarding path. An accidental deploy of a broken version would immediately break all new signups.",
+      "learned": "Supabase Edge Functions (supabase/functions/) are never auto-deployed. They always require `supabase functions deploy <name>` run manually. The stripe-checkout-fulfillment function in particular must never be auto-deployed \u2014 it is the revenue-critical member-onboarding path. An accidental deploy of a broken version would immediately break all new signups.",
       "context": "CLAUDE.md Rule 11 and deployment table. Current Edge Functions: member onboarding, admin-create-member, admin-delete-member, CRM email, stripe-checkout-fulfillment. Shared utilities in supabase/functions/_shared/.",
       "tags": [
         "edge-functions",
@@ -1136,7 +1136,7 @@
       "name": "Migrations are append-only history",
       "category": "architecture",
       "source": "/think",
-      "learned": "Files in supabase/migrations/ are the schema history. Never modify or delete an existing file. To revert a change, write a new migration that undoes it. Naming: YYYYMMDD_description.sql (multiple same-day: YYYYMMDDHHMMSS_*). Every new table must have RLS enabled and at least one policy. Use IF NOT EXISTS for idempotency. Note: `supabase db push` is currently broken by pre-existing migration-history drift — use Supabase MCP `apply_migration` as the workaround.",
+      "learned": "Files in supabase/migrations/ are the schema history. Never modify or delete an existing file. To revert a change, write a new migration that undoes it. Naming: YYYYMMDD_description.sql (multiple same-day: YYYYMMDDHHMMSS_*). Every new table must have RLS enabled and at least one policy. Use IF NOT EXISTS for idempotency. Note: `supabase db push` is currently broken by pre-existing migration-history drift \u2014 use Supabase MCP `apply_migration` as the workaround.",
       "context": "CLAUDE.md Rule 4 and Database Conventions. The migration-history drift was noted in MEMORY.md (Agents Command Center milestone, 2026-06-09).",
       "tags": [
         "migrations",
@@ -1163,7 +1163,7 @@
       "category": "architecture",
       "source": "/think",
       "learned": "overflow:hidden creates a new containing block that breaks position:sticky in all descendants. The BCS rule is: always use overflow-x:clip instead. This was discovered when a sticky sidebar stopped working. The fix was documented in CLAUDE.md and is now Rule 8. overflow:hidden is permitted only in specific accordion collapse containers where sticky is not a concern.",
-      "context": "CLAUDE.md Rule 8. A 2026-05-26 hygiene fix replaced 41 overflow:hidden violations in crm/styles.css with overflow-x:clip. A subsequent regression was caught: 3 accordion containers needed overflow:hidden specifically for the collapse animation — those were restored.",
+      "context": "CLAUDE.md Rule 8. A 2026-05-26 hygiene fix replaced 41 overflow:hidden violations in crm/styles.css with overflow-x:clip. A subsequent regression was caught: 3 accordion containers needed overflow:hidden specifically for the collapse animation \u2014 those were restored.",
       "tags": [
         "css",
         "overflow",
@@ -1186,8 +1186,8 @@
       "name": "bcs-replay.mjs: the signal replay engine",
       "category": "history",
       "source": "/think",
-      "learned": "bcs-replay.mjs is a pure ES module (no DOM, no fetch) that runs identically in browser and Node. It exports: DEFAULT_ASSUMPTIONS (frozen config), normalizeSignals(rows) (maps raw bcs_signals to data contract, drops null/zero premium), runReplay(trades, assumptions) (chronological portfolio replay returning rows/summary/equitySeries/stressSeries/oneContract). Exit modes: 'actual' (locked workbook behavior — never change its math), 'tp1', 'tp2', 'scaled' (all hypothetical). After any engine change, run `node scripts/test-replay.mjs` and confirm 54/54 pass. Closing data exists only from ~March 2026.",
-      "context": "CLAUDE.md Risk Replay Engine section. track-record.html is the sole consumer — one Supabase fetch passes data to both renderTable() and setSimulatorData(). The 54-assertion test suite guards the workbook reference numbers.",
+      "learned": "bcs-replay.mjs is a pure ES module (no DOM, no fetch) that runs identically in browser and Node. It exports: DEFAULT_ASSUMPTIONS (frozen config), normalizeSignals(rows) (maps raw bcs_signals to data contract, drops null/zero premium), runReplay(trades, assumptions) (chronological portfolio replay returning rows/summary/equitySeries/stressSeries/oneContract). Exit modes: 'actual' (locked workbook behavior \u2014 never change its math), 'tp1', 'tp2', 'scaled' (all hypothetical). After any engine change, run `node scripts/test-replay.mjs` and confirm 54/54 pass. Closing data exists only from ~March 2026.",
+      "context": "CLAUDE.md Risk Replay Engine section. track-record.html is the sole consumer \u2014 one Supabase fetch passes data to both renderTable() and setSimulatorData(). The 54-assertion test suite guards the workbook reference numbers.",
       "tags": [
         "replay-engine",
         "bcs-replay",
@@ -1211,7 +1211,7 @@
       "name": "Member portal: what exists",
       "category": "history",
       "source": "/think",
-      "learned": "The member portal has five pages, each auth + membership gated: (1) dashboard.html — live signal card (entry/strike/premium/expiry/status), activity wheel, performance stats, fear/greed gauge, market data ticker strip. (2) signal-history.html — full signal log table with performance breakdown by ticker. (3) trade-planner.html — options strike selection and risk/reward calculator. (4) trading-journal.html — the flagship member tool at 3.7k lines (largest file in repo). (5) account.html — profile and subscription management.",
+      "learned": "The member portal has five pages, each auth + membership gated: (1) dashboard.html \u2014 live signal card (entry/strike/premium/expiry/status), activity wheel, performance stats, fear/greed gauge, market data ticker strip. (2) signal-history.html \u2014 full signal log table with performance breakdown by ticker. (3) trade-planner.html \u2014 options strike selection and risk/reward calculator. (4) trading-journal.html \u2014 the flagship member tool at 3.7k lines (largest file in repo). (5) account.html \u2014 profile and subscription management.",
       "context": "CLAUDE.md file map. These are the retention tools. The trading-journal size reflects its centrality to member value. Each requires both requireAuth (Supabase Auth) and requireMember (paid membership check).",
       "tags": [
         "dashboard",
@@ -1237,8 +1237,8 @@
       "name": "Signal pages: six tickers, one shared structure",
       "category": "history",
       "source": "/think",
-      "learned": "Six signal pages exist at pages/signals/{ticker}-signal.html (AAPL, AMZN, META, NVDA, SPY, TSLA). Each follows the same conversion structure: sp-hero (2-col grid) → sp-phone mockup → sp-strat-ribbon (4-col strategy) → sp-why (marquee card strip) → sp-example (signal example) → sp-strategy (3-col cards) → sp-tools → sp-cta-section. Each has per-ticker --signal-accent and --signal-glow CSS variables in an inline style block. signal-style.css @imports global.css so signal pages only need one stylesheet link.",
-      "context": "CLAUDE.md signal page CSS classes. GOOGL and MSFT are expansion candidates — confirm color/glow values before creating. Each signal page is also a paid-acquisition landing page.",
+      "learned": "Six signal pages exist at pages/signals/{ticker}-signal.html (AAPL, AMZN, META, NVDA, SPY, TSLA). Each follows the same conversion structure: sp-hero (2-col grid) \u2192 sp-phone mockup \u2192 sp-strat-ribbon (4-col strategy) \u2192 sp-why (marquee card strip) \u2192 sp-example (signal example) \u2192 sp-strategy (3-col cards) \u2192 sp-tools \u2192 sp-cta-section. Each has per-ticker --signal-accent and --signal-glow CSS variables in an inline style block. signal-style.css @imports global.css so signal pages only need one stylesheet link.",
+      "context": "CLAUDE.md signal page CSS classes. GOOGL and MSFT are expansion candidates \u2014 confirm color/glow values before creating. Each signal page is also a paid-acquisition landing page.",
       "tags": [
         "signal-pages",
         "landing-pages",
@@ -1292,7 +1292,7 @@
       "name": "Track record: two return models, never merged",
       "category": "history",
       "source": "/think",
-      "learned": "track-record.html has two completely distinct return models that must never be merged or confused: (1) Headline stats — from bcs_signals_marketing_stats, historical delta-estimate of contract P&L from underlying price moves, measured from market data. (2) Risk Simulator — modeled-outcome replay using bcs-replay.mjs, buckets each trade into stated return ranges. One is measured; one is modeled. Conflating them or using modeled data in the headline stats section is a legal violation.",
+      "learned": "track-record.html has two completely distinct return models that must never be merged or confused: (1) Headline stats \u2014 from bcs_signals_marketing_stats, historical delta-estimate of contract P&L from underlying price moves, measured from market data. (2) Risk Simulator \u2014 modeled-outcome replay using bcs-replay.mjs, buckets each trade into stated return ranges. One is measured; one is modeled. Conflating them or using modeled data in the headline stats section is a legal violation.",
       "context": "CLAUDE.md Risk Replay Engine section, 'Two return models on this site' note. The simulator carries a receipt UI that requires a plain-language modeled disclaimer outside any stylized skin.",
       "tags": [
         "track-record",
@@ -1317,8 +1317,8 @@
       "name": "Nav and footer: runtime injection, never hardcoded",
       "category": "history",
       "source": "/think",
-      "learned": "Nav and footer are JavaScript components injected at runtime. nav-component.js reads the data-nav-type attribute on #nav-placeholder to decide which variant to render ('public' for marketing/auth pages, 'internal' for member/admin pages). footer-component.js is a script tag at the bottom of body. Never hardcode nav or footer HTML in a page — a change there would require editing every file. Only edit nav-component.js when the task is explicitly about nav changes.",
-      "context": "CLAUDE.md Rule 6 and Navigation section. Nav changes affect every page simultaneously — it is the highest-blast-radius file in the frontend after global.css.",
+      "learned": "Nav and footer are JavaScript components injected at runtime. nav-component.js reads the data-nav-type attribute on #nav-placeholder to decide which variant to render ('public' for marketing/auth pages, 'internal' for member/admin pages). footer-component.js is a script tag at the bottom of body. Never hardcode nav or footer HTML in a page \u2014 a change there would require editing every file. Only edit nav-component.js when the task is explicitly about nav changes.",
+      "context": "CLAUDE.md Rule 6 and Navigation section. Nav changes affect every page simultaneously \u2014 it is the highest-blast-radius file in the frontend after global.css.",
       "tags": [
         "nav",
         "footer",
@@ -1342,8 +1342,8 @@
       "name": "Hygiene pipeline: monthly rotating scan",
       "category": "ops",
       "source": "/think",
-      "learned": "Code hygiene runs as a monthly sequential scan across sections (root-html → js → css → backend → guide-pages → crm → agents → pages). State is tracked in .claude/hygiene-state.json on main. Each section produces a report in .claude/reports/hygiene-YYYY-MM-DD-{section}.md. The codehygiene agent reads CLAUDE.md and MEMORY.md first, then scans for: security holes, dead code over 20 lines, significant duplication, and CLAUDE.md rule violations. Always compare against `git show main:.claude/hygiene-state.json` before determining the next primary section.",
-      "context": "codehygiene agent definition and CLAUDE.md Memory system. The state file can drift on feature branches — the git show check is the reconciliation step documented in codehygiene Operating Lessons.",
+      "learned": "Code hygiene runs as a monthly sequential scan across sections (root-html \u2192 js \u2192 css \u2192 backend \u2192 guide-pages \u2192 crm \u2192 agents \u2192 pages). State is tracked in .claude/hygiene-state.json on main. Each section produces a report in .claude/reports/hygiene-YYYY-MM-DD-{section}.md. The codehygiene agent reads CLAUDE.md and MEMORY.md first, then scans for: security holes, dead code over 20 lines, significant duplication, and CLAUDE.md rule violations. Always compare against `git show main:.claude/hygiene-state.json` before determining the next primary section.",
+      "context": "codehygiene agent definition and CLAUDE.md Memory system. The state file can drift on feature branches \u2014 the git show check is the reconciliation step documented in codehygiene Operating Lessons.",
       "tags": [
         "hygiene",
         "scanning",
@@ -1367,7 +1367,7 @@
       "name": "Three weekly ops: hygiene, legal, track record",
       "category": "ops",
       "source": "/think",
-      "learned": "Three recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [next-section] — rotates through the monthly scan cycle. (2) /legal-review — batch over all PRs from the past 7 days; never per-PR, never a merge gate. (3) Track record digest — weekly summary of signal performance. These are Claude Code scheduled sessions, not GitHub Actions crons or in-repo jobs. The legal review weekly cadence was an explicit owner decision accepted 2026-06-19.",
+      "learned": "Three recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [next-section] \u2014 rotates through the monthly scan cycle. (2) /legal-review \u2014 batch over all PRs from the past 7 days; never per-PR, never a merge gate. (3) Track record digest \u2014 weekly summary of signal performance. These are Claude Code scheduled sessions, not GitHub Actions crons or in-repo jobs. The legal review weekly cadence was an explicit owner decision accepted 2026-06-19.",
       "context": "CLAUDE.md Rule 13 and PR Gate section. MEMORY.md notes the legal review cadence decision. The schedule lives in Claude Code's scheduled sessions.",
       "tags": [
         "weekly",
@@ -1394,7 +1394,7 @@
       "name": "All mutations on isolated branches, never main",
       "category": "ops",
       "source": "/think",
-      "learned": "Every file-mutating change runs on an isolated branch named {agent}/{date}/{topic} cut from main. It stops at an open PR — never auto-merges to main. The human performs the merge. What requires human approval even on a branch (because it touches live systems): security/auth changes, compliance/legal posture, trading-engine or live-alert behavior, running a migration, deploying an edge function, secrets/config.js, anything pushing to or merging into main. The branch is the blast radius: a bad auto-fix sits on a throwaway branch.",
+      "learned": "Every file-mutating change runs on an isolated branch named {agent}/{date}/{topic} cut from main. It stops at an open PR \u2014 never auto-merges to main. The human performs the merge. What requires human approval even on a branch (because it touches live systems): security/auth changes, compliance/legal posture, trading-engine or live-alert behavior, running a migration, deploying an edge function, secrets/config.js, anything pushing to or merging into main. The branch is the blast radius: a bad auto-fix sits on a throwaway branch.",
       "context": "CLAUDE.md Front Door section. This is the core safety posture of the whole agent system. Trust scores in controller/outcomes.py can brake an auto-agent back to human approval based on failure history.",
       "tags": [
         "branch",
@@ -1414,8 +1414,8 @@
       "name": "Supabase Auth is the single source of truth",
       "category": "history",
       "source": "/think",
-      "learned": "BCS auth was migrated to Supabase Auth — it is now the single source of truth for authentication and membership status. The Supabase browser client handles all auth state. The profiles table stores role (admin/staff/owner/super_admin). Paid membership is granted exclusively via the stripe-checkout-fulfillment Edge Function. There is no other authorized path to becoming a member.",
-      "context": "MEMORY.md milestone: 'Supabase auth cutover completed.' The auth cutover was a complete migration — no legacy auth system remains. All pages use requireAuth or requireMember from supabase-auth-check.js / supabase-member-access.js.",
+      "learned": "BCS auth was migrated to Supabase Auth \u2014 it is now the single source of truth for authentication and membership status. The Supabase browser client handles all auth state. The profiles table stores role (admin/staff/owner/super_admin). Paid membership is granted exclusively via the stripe-checkout-fulfillment Edge Function. There is no other authorized path to becoming a member.",
+      "context": "MEMORY.md milestone: 'Supabase auth cutover completed.' The auth cutover was a complete migration \u2014 no legacy auth system remains. All pages use requireAuth or requireMember from supabase-auth-check.js / supabase-member-access.js.",
       "tags": [
         "supabase",
         "auth",
@@ -1465,7 +1465,7 @@
       "name": "Admin access requires the dual check",
       "category": "history",
       "source": "/think",
-      "learned": "Admin/staff access grants if EITHER condition is true: (1) user exists in bcs_site_staff table, OR (2) user's profiles.role is one of admin/staff/owner/super_admin. Both paths must always be checked — gating on only one path is a security vulnerability. Edge Functions enforce this server-side. This rule was introduced after a hygiene finding revealed single-path admin gates in the admin-create-employee edge function.",
+      "learned": "Admin/staff access grants if EITHER condition is true: (1) user exists in bcs_site_staff table, OR (2) user's profiles.role is one of admin/staff/owner/super_admin. Both paths must always be checked \u2014 gating on only one path is a security vulnerability. Edge Functions enforce this server-side. This rule was introduced after a hygiene finding revealed single-path admin gates in the admin-create-employee edge function.",
       "context": "CLAUDE.md Auth Pattern / Admin Access section. Rule 9. MEMORY.md 2026-06-04: fix(HIGH-001) enforce dual admin check in admin-create-employee. The dual check was also applied to check-admin.html.",
       "tags": [
         "admin",
@@ -1509,7 +1509,7 @@
       "category": "process",
       "source": "self-grade",
       "learned": "After null guards, always create explicitly typed non-null bindings before the inner functions: `const ctx: CanvasRenderingContext2D = ctxOrNull`. TypeScript narrows in the immediate scope but re-widens in closures because closures can be called at any time. One pattern, applied once, removes all downstream errors.",
-      "context": "Connections 3D graph — useEffect canvas renderer with resize/draw/loop closures all triggered TS18047 'possibly null' despite early-return guards. Fix: declare const canvas: HTMLCanvasElement = canvasEl after the guard. The explicit declared type is what TypeScript uses in closures, not the narrowed inferred type.",
+      "context": "Connections 3D graph \u2014 useEffect canvas renderer with resize/draw/loop closures all triggered TS18047 'possibly null' despite early-return guards. Fix: declare const canvas: HTMLCanvasElement = canvasEl after the guard. The explicit declared type is what TypeScript uses in closures, not the narrowed inferred type.",
       "tags": [
         "typescript",
         "canvas",
@@ -1534,8 +1534,8 @@
       "created": "2026-06-21",
       "updated": "2026-06-21",
       "name": "Render-Blocking Resource Audit Pattern",
-      "learned": "Always re-audit all HTML pages after a perf cycle — the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
-      "context": "Performance cycle 2 self-grade: after a 50-page Font Awesome fix, reset-password and due-diligence were still loading FA synchronously. A single grep pass should have caught them — the audit assumed completeness rather than verifying it."
+      "learned": "Always re-audit all HTML pages after a perf cycle \u2014 the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
+      "context": "Performance cycle 2 self-grade: after a 50-page Font Awesome fix, reset-password and due-diligence were still loading FA synchronously. A single grep pass should have caught them \u2014 the audit assumed completeness rather than verifying it."
     },
     {
       "id": "defer-cdnscripts-trading-journal",
@@ -1570,7 +1570,7 @@
       "created": "2026-06-21",
       "updated": "2026-06-21",
       "name": "50ms Page Load Target Is Not Achievable for Network Pages",
-      "learned": "The 50ms total page load target is physically impossible: DNS (~10–30ms) + TCP+TLS (~60–150ms) + GitHub Pages TTFB (~50–200ms) + parse/render (~20–80ms) = 140–460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target — never report fake metrics.",
+      "learned": "The 50ms total page load target is physically impossible: DNS (~10\u201330ms) + TCP+TLS (~60\u2013150ms) + GitHub Pages TTFB (~50\u2013200ms) + parse/render (~20\u201380ms) = 140\u2013460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target \u2014 never report fake metrics.",
       "context": "Performance cycle 1 self-grade: owner set a 50ms target; flagged as physically impossible (DNS+TCP+TLS+TTFB+parse = 140-460ms minimum on GitHub Pages). Should have stated this upfront as a one-liner rather than burying it in the report."
     },
     {
@@ -1622,7 +1622,7 @@
       "updated": "2026-06-21",
       "name": ".tape-hero Pseudos Are Both Taken; Use .tape-stage::before for Overlays",
       "learned": ".tape-hero::before is the bottom gold hairline; .tape-hero::after is the fade-to-dark gradient. Both are occupied. To add a dot grid (or any overlay) that covers the full hero, target .tape-stage::before instead. .tape-stage is position:absolute;inset:0 inside the hero and its pseudos are free. Same pattern applies whenever a section's own pseudos are taken: find the nearest full-bleed child whose pseudos are available.",
-      "context": "index.html polish pass: tried to add a dot grid overlay via .tape-hero::before, but that pseudo holds the bottom gold hairline and ::after holds the fade-to-dark gradient — both occupied. Used .tape-stage::before instead (full-bleed child, pseudos free)."
+      "context": "index.html polish pass: tried to add a dot grid overlay via .tape-hero::before, but that pseudo holds the bottom gold hairline and ::after holds the fade-to-dark gradient \u2014 both occupied. Used .tape-stage::before instead (full-bleed child, pseudos free)."
     },
     {
       "id": "preview-black-screenshot",
@@ -1639,7 +1639,7 @@
       "updated": "2026-06-21",
       "name": "Preview Screenshots Return Black After Reload; Use getComputedStyle Instead",
       "learned": "After calling window.location.reload() in preview_eval, preview_screenshot captures before the browser has painted and returns a black frame. The reliable verification path for CSS changes is getComputedStyle(el).propertyName via preview_eval. For visual/layout changes that genuinely need a screenshot, scroll to a known offset, trigger a repaint (window.scrollTo(0,1)), wait for document.readyState==='complete', then screenshot. Screenshots are still the right tool for visual confirmation once the page is rendered.",
-      "context": "index.html polish pass: wasted 4+ preview_screenshot calls after window.location.reload() — all returned a black frame because the browser had not painted yet. getComputedStyle() via preview_eval was the correct verification path but was only reached as a fallback."
+      "context": "index.html polish pass: wasted 4+ preview_screenshot calls after window.location.reload() \u2014 all returned a black frame because the browser had not painted yet. getComputedStyle() via preview_eval was the correct verification path but was only reached as a fallback."
     },
     {
       "id": "self-grade-every-turn-not-session-end",
@@ -1655,7 +1655,7 @@
       "updated": "2026-06-21",
       "name": "Self-Grade After Each Task Turn, Not at Session End",
       "learned": "The self-grading protocol requires a grade after every distinct response turn. Batching to session end (or waiting until the user asks) defeats the purpose: lessons from early tasks don't inform later tasks in the same session, and the grade is less specific because tasks blur together. Rule: when a task is done and the response is written, immediately append to self-grades.md and add a think-bank node before moving on. A session with 8 tasks should have 8 entries, not 1.",
-      "context": "index.html polish pass: completed 6 distinct task turns (counter fix, glow removal, blue tint, dot grid, card transparency, PR) without writing a single self-grade entry. The user had to explicitly ask before any grades were written — exact anti-pattern CLAUDE.md marks as mandatory."
+      "context": "index.html polish pass: completed 6 distinct task turns (counter fix, glow removal, blue tint, dot grid, card transparency, PR) without writing a single self-grade entry. The user had to explicitly ask before any grades were written \u2014 exact anti-pattern CLAUDE.md marks as mandatory."
     },
     {
       "id": "perf-baseline-before-fix",
@@ -1695,8 +1695,8 @@
       "name": "Read one full object before fixing a schema mismatch",
       "category": "process",
       "source": "self-grade",
-      "learned": "When a field is missing or misnamed, read one complete object before writing any fix. A partial check (does .name exist?) finds the first mismatch but misses sibling mismatches on the same objects (e.g. title→name AND summary→learned on the same 10 nodes). One full structure read reveals all diffs in one pass, eliminating the second round.",
-      "context": "Think bank field fix: checked only for name==null, fixed title→name, then needed a second pass for summary→learned. A single jq read of one full node would have shown both mismatches at once.",
+      "learned": "When a field is missing or misnamed, read one complete object before writing any fix. A partial check (does .name exist?) finds the first mismatch but misses sibling mismatches on the same objects (e.g. title\u2192name AND summary\u2192learned on the same 10 nodes). One full structure read reveals all diffs in one pass, eliminating the second round.",
+      "context": "Think bank field fix: checked only for name==null, fixed title\u2192name, then needed a second pass for summary\u2192learned. A single jq read of one full node would have shown both mismatches at once.",
       "tags": [
         "debugging",
         "schema",
@@ -1710,7 +1710,7 @@
     },
     {
       "id": "worktree-path-diverges-from-repo-root",
-      "name": "Worktrees diverge from repo root — check relative paths",
+      "name": "Worktrees diverge from repo root \u2014 check relative paths",
       "category": "process",
       "source": "self-grade",
       "learned": "Git worktrees live at a different absolute path than the main repo root. Scripts that resolve files by relative path (e.g. readFileSync(ROOT + '/.env')) will fail in a worktree if the file lives at the main repo root. Always check whether a new script reads files that might not exist at the worktree root, and either walk up the directory tree or use CLAUDE_PROJECT_DIR to find the correct location.",
@@ -2589,15 +2589,15 @@
     }
   ],
   "machine": {
-    "summary": "Blue Chip Signals (BCS) is a premium algorithmic options trading signal service — signals delivered via Telegram by 'the Algo' (never 'bot') across 6 large-cap tickers: AAPL, AMZN, META, NVDA, SPY, TSLA. Website is the sales funnel + member portal, built as static HTML/CSS/JS on GitHub Pages (no bundler) backed by Railway Flask + Supabase (Postgres + Auth + Edge Functions) + Stripe. One founder; active members; signals are real including losers — authenticity is the brand.",
+    "summary": "Blue Chip Signals (BCS) is a premium algorithmic options trading signal service \u2014 signals delivered via Telegram by 'the Algo' (never 'bot') across 6 large-cap tickers: AAPL, AMZN, META, NVDA, SPY, TSLA. Website is the sales funnel + member portal, built as static HTML/CSS/JS on GitHub Pages (no bundler) backed by Railway Flask + Supabase (Postgres + Auth + Edge Functions) + Stripe. One founder; active members; signals are real including losers \u2014 authenticity is the brand.",
     "inventory": [
-      "6 signal pages: pages/signals/{ticker}-signal.html — conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)",
-      "17 guide pages: pages/guides/ — SEO acquisition + member-gated education",
+      "6 signal pages: pages/signals/{ticker}-signal.html \u2014 conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)",
+      "17 guide pages: pages/guides/ \u2014 SEO acquisition + member-gated education",
       "Member portal: dashboard (live signal card + activity wheel + fear/greed), signal-history, trade-planner, trading-journal (3.7k lines, flagship), account",
-      "CRM: crm/ — internal staff only, Supabase + Resend email, not member-facing",
-      "Track record: track-record.html — measured headline stats + modeled Risk Simulator (bcs-replay.mjs, 54-assertion test suite)",
-      "Agents Command Center: /agents/ — staff ops control plane, realtime Supabase, gold-glassmorphism UI",
-      "Nav/footer: runtime JS injection via nav-component.js / footer-component.js — never hardcode HTML"
+      "CRM: crm/ \u2014 internal staff only, Supabase + Resend email, not member-facing",
+      "Track record: track-record.html \u2014 measured headline stats + modeled Risk Simulator (bcs-replay.mjs, 54-assertion test suite)",
+      "Agents Command Center: /agents/ \u2014 staff ops control plane, realtime Supabase, gold-glassmorphism UI",
+      "Nav/footer: runtime JS injection via nav-component.js / footer-component.js \u2014 never hardcode HTML"
     ]
   }
 }
