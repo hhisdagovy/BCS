@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-20  |  63 nodes / 115 edges
+BCS CONTEXT CARD  2026-06-21  |  66 nodes / 120 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -8,7 +8,7 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
 
 ◆ ALWAYS-ON  (tier 1 — hold for every response)
   • No unnecessary icons: The user dislikes decorative icons.
-  • Default to smaller text: I have a standing tendency to size text and elements larger than they need to be.
+  • Default to smaller text: I have a standing tendency to size text larger than needed — reverse that bias and pick the …
   • Density is a feature: Empty or under-used space reads as unfinished, not premium.
   • Verify it renders, do not assume: The recurring point-loss is calling work done without seeing it render.
   • Bank every self-grade, always: Every self-grade goes into the think bank as a node, every time, automatically.
@@ -57,6 +57,7 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   [legal] → weekly-ops-cadence
   [testimonial] → authenticity-refactor
   [admin] → dual-admin-check
+  [perf] → perf-routine-staged-sweep
   (search think-bank.json by .id for any node listed above)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

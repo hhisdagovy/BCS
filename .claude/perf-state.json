@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checklist": [
+    "home",
+    "pricing",
+    "track-record",
+    "signal-aapl",
+    "signal-amzn",
+    "signal-meta",
+    "signal-nvda",
+    "signal-spy",
+    "signal-tsla",
+    "about",
+    "faq",
+    "roadmap-contact",
+    "guides",
+    "legal"
+  ],
+  "sections": {
+    "home": ["/"],
+    "pricing": ["/pricing"],
+    "track-record": ["/track-record"],
+    "signal-aapl": ["/pages/signals/aapl-signal"],
+    "signal-amzn": ["/pages/signals/amzn-signal"],
+    "signal-meta": ["/pages/signals/meta-signal"],
+    "signal-nvda": ["/pages/signals/nvda-signal"],
+    "signal-spy": ["/pages/signals/spy-signal"],
+    "signal-tsla": ["/pages/signals/tsla-signal"],
+    "about": ["/about"],
+    "faq": ["/faq"],
+    "roadmap-contact": ["/roadmap", "/contact", "/book-demo"],
+    "guides": ["__two_heaviest_of:pages/guides/*.html"],
+    "legal": ["/disclaimer", "/terms", "/privacy", "/refund", "/cancellation", "/legal"]
+  },
+  "visited": [],
+  "cycle_start": "2026-06-21",
+  "clean_log": [],
+  "baselines": {}
+}
