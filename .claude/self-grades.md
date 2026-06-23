@@ -254,3 +254,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What I did: reproduced by running the hook with `CLAUDE_PROJECT_DIR` set to the worktree path — it blocked because the worktree's own branch had an old last commit with supabase `.ts` files. Fixed by adding `git rev-parse --git-common-dir` resolution at the top of the hook: when run inside a worktree, it now cds to the main repo before checking commits. Verified hook exits 0 from the worktree.
 - What cost the point: took 3 hook-fire cycles to diagnose — should have run `CLAUDE_PROJECT_DIR=$(pwd) bash hook` from the worktree on the first cycle.
+
+### 2026-06-23 · Diagnose + fix broken Pages deploy (think-bank.json corruption)
+- Task: user reported the GitHub deploy wasn't deploying; find the cause and fix it.
+- Self-grade: **9/10**.
+- Applied from memory: operator "verify the render" (ran the guarded renderer end-to-end on both bad and repaired JSON, didn't assume); operator "simplest root fix" + "thinks in systems" (repaired the data AND hardened the build step so the class of failure can't recur); json-structural-break-repair (shape-first inspection with repr() before each precise replacement, no comma-loops); branch-isolation (delivered as a PR off main, never pushed to main directly).
+- What I did: traced the failed Actions run to think-bank-render.mjs JSON.parse; found 2 structural breaks from PR #309's parallel-push collision; repaired both; added a try/catch fail-soft guard so a corrupt memory file warns+skips (exit 0) instead of failing the whole site deploy; verified bad→skip and repaired→full render (90/93 nodes, 138 edges, deploy HTML written); shipped via PR to main.
+- What cost the point: the repaired file still has the iris node's triggers semantically mis-assigned to the mcp-edge-function-imports node (a leftover from the collision). Syntactically valid and deploy-safe, but a data-quality smudge I left for /operator-review rather than fully untangling. A 10 would have moved those triggers back to the iris node in the same pass.

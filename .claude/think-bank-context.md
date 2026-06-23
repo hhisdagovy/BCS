@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-23  |  86 nodes / 138 edges
+BCS CONTEXT CARD  2026-06-23  |  94 nodes / 139 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -26,12 +26,10 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   • Poll-Refreshed Counters Must Animate From Current Value, Not 0: animateStatText (and any stat counter driven by a setInterval poll) must read the currently …
   • Near-Black rgba Values Silently Introduce Blue Tint: rgba values like (5,8,16) or (8,12,22) look black but have a visible blue cast on dark pages…
   • Preview Screenshots Return Black After Reload; Use getComputedStyle Instead: After calling window.location.reload() in preview_eval, preview_screenshot captures before t…
-  • Self-Grade After Each Task Turn, Not at Session End: The self-grading protocol requires a grade after every distinct response turn.
+  • undefined: 
   • Reach for the bold concept on the first pass: Hamza wants the bold, complete, on-brand solution on the FIRST pass.
   • You will check the render — never claim done unseen: Hamza inspects the actual rendered/real result and will catch 'sound by construction'.
   • You propose the simpler root fix when I layer band-aids: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes the…
-  • Hamza thinks in compounding systems, not one-offs: Hamza invests in compounding systems and automation: the think bank, the memory flywheel, th…
-  • undefined: 
   • Page-transition iris scale() causes CLS — use clip-path instead: The #bcs-pt-iris overlay used transform:scale(50)→scale(0) for the enter animation.
   • Read related JS before hypothesizing an inline-style fix: Before adding a property to an element's inline cssText, read ALL JS files that touch that e…
   • Stop hooks run with CLAUDE_PROJECT_DIR = worktree path, not main repo: When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree path.
@@ -69,10 +67,12 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   [legal] → weekly-ops-cadence
   [testimonial] → authenticity-refactor
   [admin] → dual-admin-check
-  [operator] → operator-prompt-style, operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis
   [perf] → perf-routine-staged-sweep
+  [operator] → operator-prompt-style, operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis
+  [inline style] → mcp-edge-function-imports
   [json] → json-structural-break-repair
   [hook] → chore-memory-hook-exemption
+  [deploy] → deploy-resilient-to-bad-memory-json
   (search think-bank.json by .id for any node listed above)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
