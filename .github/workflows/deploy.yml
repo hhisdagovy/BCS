@@ -67,6 +67,10 @@ jobs:
       # so it is rebuilt here at deploy time. Security-category nodes are
       # stripped from the deployed payload by the render script.
       # ─────────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────────────────────
+      # Pin Node so the think-bank renderer runs on a known version.
+      # No npm install needed — the script only uses node:fs / node:path.
+      # ─────────────────────────────────────────────────────────────
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -74,7 +78,7 @@ jobs:
 
       - name: Build Think Bank page
         run: node --enable-source-maps .claude/hooks/think-bank-render.mjs
-
+        
       # ─────────────────────────────────────────────────────────────
       # Build staff-gated /agents/thought-web from the Vite module.
       # Output lands in agents/thought-web/ (gitignored — rebuilt each deploy).

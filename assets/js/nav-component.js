@@ -18,7 +18,7 @@
     if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');
         _ptDiv.id = 'bcs-pt-iris';
-        _ptDiv.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(50);pointer-events:all;';
+        _ptDiv.style.cssText = 'clip-path:circle(150% at 50% 50%);pointer-events:all;';
         document.body.insertBefore(_ptDiv, document.body.firstChild);
         var _ptScript = document.createElement('script');
         _ptScript.src = base + 'assets/js/page-transitions.js';

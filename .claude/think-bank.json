@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "updated": "2026-06-22",
+  "updated": "2026-06-23",
   "about": "The Think Bank as a knowledge graph. Each node is one durable thought worth holding in mind before I respond: a named idea, what was learned, and where it came from. Categories cluster the nodes; edges link related thoughts into a web so I can pull a thought and everything connected to it. Two sources feed it: the /think skill (the user's standing principles) and self-grading (durable lessons promoted by the main assistant and the agents). The SessionStart hook injects it into every session; .claude/think-bank.html renders it as a navigable web.",
   "sources": [
     "/think captures",
     "self-grades (.claude/self-grades.md)",
-    "agent Operating Lessons (.claude/agents/memory/*.md)"
+    "agent Operating Lessons (.claude/agents/memory/*.md)",
+    "operator-signals (.claude/operator-profile.md)"
   ],
   "categories": [
     {
@@ -87,6 +88,11 @@
       "id": "workflow",
       "name": "Workflow",
       "color": "#a3e635"
+    },
+    {
+      "id": "operator",
+      "name": "Operator Model",
+      "color": "#facc15"
     }
   ],
   "nodes": [
@@ -1515,9 +1521,36 @@
       "updated": "2026-06-20"
     },
     {
+      "id": "perf-routine-staged-sweep",
+      "name": "Perf routine reuses the staged-sweep model",
+      "category": "hygiene",
+      "source": "self-grade",
+      "learned": "A daily 'optimize the whole site' routine must be a staged sweep, not a per-run loop: rotate ONE section per run via a state-file checklist (like bcs-code-hygiene), skip-forward across clean sections, cut a perf_agent/<date>/<topic> branch, fix exactly one bottleneck, PR, never merge. Bounded by design.",
+      "context": "Built /perf-optimize + bcs-perf-optimize scheduled task (cron 0 0 * * *). The generic perf playbook had to be filtered through BCS hard rules: no bundler/minify tooling (Rule 5), never defer/async/lazy auth or member-gating scripts (Rule 3 \u2014 exposes gated content), overflow-x:clip not hidden (Rule 8), never touch config.js/deploy.yml/%%PLACEHOLDER%%, GitHub-Pages TTFB/cache/compression are CDN-environmental and not actionable in repo.",
+      "tags": [
+        "perf",
+        "routine",
+        "scheduled-task",
+        "staged-sweep",
+        "github-pages",
+        "no-bundler",
+        "auth-load-order"
+      ],
+      "confidence": "high",
+      "created": "2026-06-21",
+      "updated": "2026-06-21",
+      "tier": 2,
+      "triggers": [
+        "perf",
+        "performance",
+        "lighthouse",
+        "optimize",
+        "routine",
+        "scheduled"
       "id": "perf-blocking-resources",
       "category": "performance",
       "tier": 2,
+      "summary": "Always re-audit all HTML pages after a perf cycle — the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
       "tags": [
         "perf",
         "audit",
@@ -1528,8 +1561,8 @@
       "created": "2026-06-21",
       "updated": "2026-06-21",
       "name": "Render-Blocking Resource Audit Pattern",
-      "learned": "Always re-audit all HTML pages after a perf cycle — the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
-      "context": "Performance cycle 2 self-grade: after a 50-page Font Awesome fix, reset-password and due-diligence were still loading FA synchronously. A single grep pass should have caught them — the audit assumed completeness rather than verifying it."
+      "learned": "Always re-audit all HTML pages after a perf cycle \u2014 the first pass misses pages. Two pages (reset-password, due-diligence) still had blocking FA after a 50-page fix. Pattern: grep for `rel=\"stylesheet\".*font-awesome` filtered to exclude preload/noscript tags to find stragglers.",
+      "context": "Performance cycle 2 self-grade: after a 50-page Font Awesome fix, reset-password and due-diligence were still loading FA synchronously. A single grep pass should have caught them \u2014 the audit assumed completeness rather than verifying it."
     },
     {
       "id": "defer-cdnscripts-trading-journal",
@@ -1553,6 +1586,7 @@
       "id": "50ms-target-is-impossible",
       "category": "performance",
       "tier": 2,
+      "summary": "The 50ms total page load target is physically impossible: DNS (~10–30ms) + TCP+TLS (~60–150ms) + GitHub Pages TTFB (~50–200ms) + parse/render (~20–80ms) = 140–460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target — never report fake metrics.",
       "tags": [
         "perf",
         "targets",
@@ -1564,7 +1598,7 @@
       "created": "2026-06-21",
       "updated": "2026-06-21",
       "name": "50ms Page Load Target Is Not Achievable for Network Pages",
-      "learned": "The 50ms total page load target is physically impossible: DNS (~10–30ms) + TCP+TLS (~60–150ms) + GitHub Pages TTFB (~50–200ms) + parse/render (~20–80ms) = 140–460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target — never report fake metrics.",
+      "learned": "The 50ms total page load target is physically impossible: DNS (~10\u201330ms) + TCP+TLS (~60\u2013150ms) + GitHub Pages TTFB (~50\u2013200ms) + parse/render (~20\u201380ms) = 140\u2013460ms minimum. Realistic targets: FCP <1s (fast 4G), LCP <2.5s (Core Web Vitals Good). Always state this upfront when given a sub-100ms target \u2014 never report fake metrics.",
       "context": "Performance cycle 1 self-grade: owner set a 50ms target; flagged as physically impossible (DNS+TCP+TLS+TTFB+parse = 140-460ms minimum on GitHub Pages). Should have stated this upfront as a one-liner rather than burying it in the report."
     },
     {
@@ -1616,7 +1650,7 @@
       "updated": "2026-06-21",
       "name": ".tape-hero Pseudos Are Both Taken; Use .tape-stage::before for Overlays",
       "learned": ".tape-hero::before is the bottom gold hairline; .tape-hero::after is the fade-to-dark gradient. Both are occupied. To add a dot grid (or any overlay) that covers the full hero, target .tape-stage::before instead. .tape-stage is position:absolute;inset:0 inside the hero and its pseudos are free. Same pattern applies whenever a section's own pseudos are taken: find the nearest full-bleed child whose pseudos are available.",
-      "context": "index.html polish pass: tried to add a dot grid overlay via .tape-hero::before, but that pseudo holds the bottom gold hairline and ::after holds the fade-to-dark gradient — both occupied. Used .tape-stage::before instead (full-bleed child, pseudos free)."
+      "context": "index.html polish pass: tried to add a dot grid overlay via .tape-hero::before, but that pseudo holds the bottom gold hairline and ::after holds the fade-to-dark gradient \u2014 both occupied. Used .tape-stage::before instead (full-bleed child, pseudos free)."
     },
     {
       "id": "preview-black-screenshot",
@@ -1633,7 +1667,7 @@
       "updated": "2026-06-21",
       "name": "Preview Screenshots Return Black After Reload; Use getComputedStyle Instead",
       "learned": "After calling window.location.reload() in preview_eval, preview_screenshot captures before the browser has painted and returns a black frame. The reliable verification path for CSS changes is getComputedStyle(el).propertyName via preview_eval. For visual/layout changes that genuinely need a screenshot, scroll to a known offset, trigger a repaint (window.scrollTo(0,1)), wait for document.readyState==='complete', then screenshot. Screenshots are still the right tool for visual confirmation once the page is rendered.",
-      "context": "index.html polish pass: wasted 4+ preview_screenshot calls after window.location.reload() — all returned a black frame because the browser had not painted yet. getComputedStyle() via preview_eval was the correct verification path but was only reached as a fallback."
+      "context": "index.html polish pass: wasted 4+ preview_screenshot calls after window.location.reload() \u2014 all returned a black frame because the browser had not painted yet. getComputedStyle() via preview_eval was the correct verification path but was only reached as a fallback."
     },
     {
       "id": "self-grade-every-turn-not-session-end",
@@ -1646,10 +1680,31 @@
       ],
       "source": "self-grade",
       "created": "2026-06-21",
+      "updated": "2026-06-21"
+    },
+    {
+      "id": "hygiene-edge-2026-06-22",
+      "name": "Edge pipeline functions: anon-key caller-verification gap",
+      "category": "hygiene",
+      "source": "self-grade",
+      "created": "2026-06-22",
+      "updated": "2026-06-22",
+      "learned": "platform-snapshot and hygiene-notify accept any valid Supabase JWT (including the public anon key) despite being documented as service-role-only. Fix: compare bearer token against SUPABASE_SERVICE_ROLE_KEY at handler start. Pipeline-only functions must enforce their own caller identity check.",
+      "context": "Edge scan 2026-06-22: no CRITICAL/HIGH found. MEDIUM-001 flagged: both functions use a service-role client internally (bypassing RLS) but any visitor can trigger them by extracting the anon key from built JS. Classified MEDIUM because no user data is exposed and dashboard is staff-gated. Self-grade 9/10 — lost 1pt for starting on a feature branch, requiring stash/switch overhead.",
+      "tags": [
+        "security",
+        "edge-functions",
+        "auth",
+        "hygiene",
+        "supabase"
+      ],
+      "confidence": "high",
+      "tier": 2,
+      "triggers": []
       "updated": "2026-06-21",
       "name": "Self-Grade After Each Task Turn, Not at Session End",
       "learned": "The self-grading protocol requires a grade after every distinct response turn. Batching to session end (or waiting until the user asks) defeats the purpose: lessons from early tasks don't inform later tasks in the same session, and the grade is less specific because tasks blur together. Rule: when a task is done and the response is written, immediately append to self-grades.md and add a think-bank node before moving on. A session with 8 tasks should have 8 entries, not 1.",
-      "context": "index.html polish pass: completed 6 distinct task turns (counter fix, glow removal, blue tint, dot grid, card transparency, PR) without writing a single self-grade entry. The user had to explicitly ask before any grades were written — exact anti-pattern CLAUDE.md marks as mandatory."
+      "context": "index.html polish pass: completed 6 distinct task turns (counter fix, glow removal, blue tint, dot grid, card transparency, PR) without writing a single self-grade entry. The user had to explicitly ask before any grades were written \u2014 exact anti-pattern CLAUDE.md marks as mandatory."
     },
     {
       "id": "perf-baseline-before-fix",
@@ -1689,8 +1744,8 @@
       "name": "Read one full object before fixing a schema mismatch",
       "category": "process",
       "source": "self-grade",
-      "learned": "When a field is missing or misnamed, read one complete object before writing any fix. A partial check (does .name exist?) finds the first mismatch but misses sibling mismatches on the same objects (e.g. title→name AND summary→learned on the same 10 nodes). One full structure read reveals all diffs in one pass, eliminating the second round.",
-      "context": "Think bank field fix: checked only for name==null, fixed title→name, then needed a second pass for summary→learned. A single jq read of one full node would have shown both mismatches at once.",
+      "learned": "When a field is missing or misnamed, read one complete object before writing any fix. A partial check (does .name exist?) finds the first mismatch but misses sibling mismatches on the same objects (e.g. title\u2192name AND summary\u2192learned on the same 10 nodes). One full structure read reveals all diffs in one pass, eliminating the second round.",
+      "context": "Think bank field fix: checked only for name==null, fixed title\u2192name, then needed a second pass for summary\u2192learned. A single jq read of one full node would have shown both mismatches at once.",
       "tags": [
         "debugging",
         "schema",
@@ -1704,7 +1759,7 @@
     },
     {
       "id": "worktree-path-diverges-from-repo-root",
-      "name": "Worktrees diverge from repo root — check relative paths",
+      "name": "Worktrees diverge from repo root \u2014 check relative paths",
       "category": "process",
       "source": "self-grade",
       "learned": "Git worktrees live at a different absolute path than the main repo root. Scripts that resolve files by relative path (e.g. readFileSync(ROOT + '/.env')) will fail in a worktree if the file lives at the main repo root. Always check whether a new script reads files that might not exist at the worktree root, and either walk up the directory tree or use CLAUDE_PROJECT_DIR to find the correct location.",
@@ -1720,6 +1775,65 @@
       "created": "2026-06-22",
       "updated": "2026-06-22",
       "tier": 2
+    },
+    {
+      "id": "iris-cls-root-cause",
+      "name": "Page-transition iris scale() causes CLS — use clip-path instead",
+      "category": "performance",
+      "source": "self-grade",
+      "learned": "The #bcs-pt-iris overlay uses transform:scale(50)→scale(0) for the enter animation. Chrome counts this large-scale transform change as CLS (0.262), even though the spec excludes transforms. CSS containment (contain:layout style) and inline position:fixed fixes do not help. The only safe fix is to replace scale() with clip-path:circle(200% → 0%) — clip-path transitions do not cause CLS.",
+      "context": "Perf cycle 4, 2026-06-23. Pricing page. Measured CLS=0.263 median (3 Lighthouse runs). Tried 2 targeted fixes, both reverted. Flagged for Hamza in PR #304.",
+      "learned": "The #bcs-pt-iris overlay used transform:scale(50)→scale(0) for the enter animation. Chrome counted this large-scale transform as CLS (0.262, perf 87). Two targeted CSS fixes (inline position:fixed, contain:layout style) had no effect. The fix is clip-path:circle(150%→0%) on a 100vw×100vh overlay — clip-path transitions are GPU-composited and spec-excluded from CLS. Verified: CLS 0.262→0.001, perf 87→100 (PR #308, 2026-06-23).",
+      "context": "Pricing page perf cycle, 2026-06-23.",
+      "tags": [
+        "cls",
+        "page-transition",
+        "iris",
+        "animation",
+        "clip-path"
+      ],
+      "confidence": "high",
+      "confidence": "confirmed",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": [
+        "pricing",
+        "CLS",
+        "iris",
+        "page-transition",
+        "bcs-pt-iris"
+      ]
+    },
+    {
+      "id": "read-js-before-inline-fix",
+      "name": "Read related JS before hypothesizing an inline-style fix",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Before adding a property to an element's inline cssText, read ALL JS files that touch that element. If any script assigns element.style.cssText = '...' it will wipe all inline styles — making the initial fix pointless. Should have read page-transitions.js before hypothesizing that adding position:fixed to nav-component.js would help.",
+      "context": "Perf cycle 4, 2026-06-23. nav-component.js sets iris cssText; page-transitions.js overwrites it in revealPage(). Spent 3 turns on a dead hypothesis.",
+      "tags": [
+        "diagnostic",
+        "inline-style",
+        "cssText",
+        "js-interaction"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": [
+        "inline style",
+        "cssText",
+        "nav-component",
+        "page-transitions"
+        "CLS",
+        "iris",
+        "page-transition",
+        "bcs-pt-iris",
+        "scale",
+        "clip-path"
+      ]
     }
   ],
   "edges": [
@@ -2357,6 +2471,61 @@
       "from": "self-grade-every-turn-not-session-end",
       "to": "persist-self-grades",
       "rel": "sharpens"
+    },
+    {
+      "from": "operator-reach-on-first-pass",
+      "rel": "sharpens",
+      "to": "lead-with-the-bold-solution"
+    },
+    {
+      "from": "operator-verifies-the-render",
+      "rel": "reinforces",
+      "to": "verify-in-a-real-browser"
+    },
+    {
+      "from": "operator-prefers-simplest-root-fix",
+      "rel": "reinforces",
+      "to": "refine-deletes-before-it-polishes"
+    },
+    {
+      "from": "operator-prefers-simplest-root-fix",
+      "rel": "reinforces",
+      "to": "root-cause-not-band-aid"
+    },
+    {
+      "from": "operator-thinks-in-systems",
+      "rel": "supports",
+      "to": "compounding-memory-goal"
+    },
+    {
+      "from": "operator-thinks-in-systems",
+      "rel": "supports",
+      "to": "software-factory-goal"
+    },
+    {
+      "from": "operator-prompt-style",
+      "rel": "relates",
+      "to": "lead-with-the-bold-solution"
+    },
+    {
+      "from": "operator-enforces-protocol",
+      "rel": "reinforces",
+      "to": "always-bank-every-self-grade"
+    },
+    {
+      "from": "operator-enforces-protocol",
+      "rel": "reinforces",
+      "to": "persist-self-grades"
+    },
+    {
+      "from": "operator-text-sizing-nuance",
+      "rel": "refines",
+      "to": "default-to-smaller-text"
+    },
+    {
+      "from": "operator-anticipation-axis",
+      "rel": "relates",
+      "to": "always-bank-every-self-grade"
     }
   ],
   "machine": {

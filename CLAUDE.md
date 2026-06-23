@@ -253,7 +253,7 @@ Member (require auth + paid membership):
   trade-planner.html, trading-journal.html
 
 Admin (require staff/admin status — dual check):
-  admin.html, check-admin.html
+  admin.html
 
 Due Diligence:
   about/due-diligence.html, dd.html

@@ -39,6 +39,8 @@ plain sentence ──[/route: classify against the table]──► skill / agent
 | page transitions / animation between pages | `/page-transitions` | |
 | "build me X" / multi-domain / new feature | `/ship` or `orchestrator` | fans out the pipeline |
 | weekly legal review of the week's PRs | `legal-reviewer` | weekly batch, not a per-PR gate (Rule 13) |
+| weekly "improve 1%" pass on how I understand you | `/operator-review` | weekly, Sat 00:00; operator-model files only |
+| "you keep getting X wrong" / "remember I prefer Y" / a correction | capture an operator-signal node now | tracks your tendencies (`operator-profile.md`) |
 | process the dashboard queue | `/agent-runner` | drains `agent_run_requests` |
 
 ## Branch posture (applies to every mutating route)
