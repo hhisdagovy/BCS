@@ -21,7 +21,24 @@
 // Auth: header  Authorization: Bearer <OPERATOR_API_KEY>
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+
+const corsHeaders: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, prefer",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+};
+
+function mergeCors(headers: HeadersInit = {}): Record<string, string> {
+  const base = { ...corsHeaders };
+  if (headers && typeof headers === "object" && !Array.isArray(headers)) {
+    for (const [k, v] of Object.entries(headers as Record<string, string>)) {
+      base[k] = v;
+    }
+  }
+  return base;
+}
 
 function requireEnv(name: string): string {
   const v = Deno.env.get(name);
