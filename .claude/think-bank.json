@@ -1521,6 +1521,32 @@
       "updated": "2026-06-20"
     },
     {
+      "id": "perf-routine-staged-sweep",
+      "name": "Perf routine reuses the staged-sweep model",
+      "category": "hygiene",
+      "source": "self-grade",
+      "learned": "A daily 'optimize the whole site' routine must be a staged sweep, not a per-run loop: rotate ONE section per run via a state-file checklist (like bcs-code-hygiene), skip-forward across clean sections, cut a perf_agent/<date>/<topic> branch, fix exactly one bottleneck, PR, never merge. Bounded by design.",
+      "context": "Built /perf-optimize + bcs-perf-optimize scheduled task (cron 0 0 * * *). The generic perf playbook had to be filtered through BCS hard rules: no bundler/minify tooling (Rule 5), never defer/async/lazy auth or member-gating scripts (Rule 3 \u2014 exposes gated content), overflow-x:clip not hidden (Rule 8), never touch config.js/deploy.yml/%%PLACEHOLDER%%, GitHub-Pages TTFB/cache/compression are CDN-environmental and not actionable in repo.",
+      "tags": [
+        "perf",
+        "routine",
+        "scheduled-task",
+        "staged-sweep",
+        "github-pages",
+        "no-bundler",
+        "auth-load-order"
+      ],
+      "confidence": "high",
+      "created": "2026-06-21",
+      "updated": "2026-06-21",
+      "tier": 2,
+      "triggers": [
+        "perf",
+        "performance",
+        "lighthouse",
+        "optimize",
+        "routine",
+        "scheduled"
       "id": "perf-blocking-resources",
       "category": "performance",
       "tier": 2,

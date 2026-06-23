@@ -1,6 +1,21 @@
 {
   "version": 1,
-  "checklist": ["home","pricing","track-record","signal-aapl","signal-amzn","signal-meta","signal-nvda","signal-spy","signal-tsla","about","faq","roadmap-contact","guides","legal"],
+  "checklist": [
+    "home",
+    "pricing",
+    "track-record",
+    "signal-aapl",
+    "signal-amzn",
+    "signal-meta",
+    "signal-nvda",
+    "signal-spy",
+    "signal-tsla",
+    "about",
+    "faq",
+    "roadmap-contact",
+    "guides",
+    "legal"
+  ],
   "sections": {
     "home": ["/"],
     "pricing": ["/pricing"],

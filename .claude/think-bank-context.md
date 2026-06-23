@@ -69,6 +69,7 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   [legal] → weekly-ops-cadence
   [testimonial] → authenticity-refactor
   [admin] → dual-admin-check
+  [perf] → perf-routine-staged-sweep
   [operator] → operator-prompt-style, operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis
   (search think-bank.json by .id for any node listed above)
 
