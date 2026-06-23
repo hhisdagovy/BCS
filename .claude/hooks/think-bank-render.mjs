@@ -5,13 +5,19 @@
 // readable, categorized list of every thought. Run via: think-bank.sh build.
 
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
 
-const ROOT = process.env.CLAUDE_PROJECT_DIR || '.';
-const JSON_PATH = `${ROOT}/.claude/think-bank.json`;
-const OUT = `${ROOT}/.claude/think-bank.html`;
-const OUT3 = `${ROOT}/.claude/think-bank-3d.html`;
-const OUT_DEPLOY = `${ROOT}/think-bank.html`; // staff-gated page published to the site at /think-bank
-const APP3D = `${ROOT}/.claude/hooks/think-bank-3d.app.js`;
+// Script lives at .claude/hooks/think-bank-render.mjs → resolve two levels up to repo root.
+// Using import.meta.url makes paths correct regardless of CWD or CLAUDE_PROJECT_DIR.
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(__dirname, '..', '..');
+
+const JSON_PATH   = join(REPO_ROOT, '.claude', 'think-bank.json');
+const OUT         = join(REPO_ROOT, '.claude', 'think-bank.html');
+const OUT3        = join(REPO_ROOT, '.claude', 'think-bank-3d.html');
+const OUT_DEPLOY  = join(REPO_ROOT, 'think-bank.html'); // staff-gated page published to the site at /think-bank
+const APP3D       = join(REPO_ROOT, '.claude', 'hooks', 'think-bank-3d.app.js');
 // Categories whose thoughts must never enter the deployed payload. Client-side gating
 // hides the UI, not the page source, so anything exploitable (security findings) stays
 // local only. These nodes remain in .claude/ (excluded from the Pages build).
