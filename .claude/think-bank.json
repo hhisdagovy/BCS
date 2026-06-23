@@ -1856,6 +1856,31 @@
       ],
       "created": "2026-06-23",
       "updated": "2026-06-23"
+    },
+    {
+      "id": "chore-memory-hook-exemption",
+      "name": "chore(memory) commits should be exempt from the self-grade gate",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "The SubagentStop hook fires on every commit touching production files. A chore(memory): commit writes self-grades.md and think-bank.json — both trigger the hook again, creating an infinite loop. The hook should skip commits whose message starts with chore(memory): since those commits ARE the required self-grade artifact.",
+      "context": "CI unblock session 2026-06-23: after writing the self-grade and committing chore(memory):, the stop hook fired a second time treating the memory commit itself as a production change needing a grade.",
+      "tags": [
+        "hooks",
+        "self-grade",
+        "process",
+        "memory",
+        "ci"
+      ],
+      "confidence": "high",
+      "tier": 2,
+      "triggers": [
+        "hook",
+        "self-grade gate",
+        "chore(memory)",
+        "stop hook"
+      ],
+      "created": "2026-06-23",
+      "updated": "2026-06-23"
     }
   ],
   "edges": [
