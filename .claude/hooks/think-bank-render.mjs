@@ -23,7 +23,17 @@ const APP3D       = join(REPO_ROOT, '.claude', 'hooks', 'think-bank-3d.app.js');
 // local only. These nodes remain in .claude/ (excluded from the Pages build).
 const DEPLOY_EXCLUDE = new Set(['security']);
 
-const data = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
+let data;
+try {
+  data = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
+} catch (err) {
+  // A corrupt memory file must never take down the whole site deploy. Warn loudly,
+  // skip rendering the (staff-only, non-critical) /think-bank page, and let the rest
+  // of the Pages build proceed. Fix the JSON and re-deploy to refresh the page.
+  console.error(`[think-bank-render] SKIPPED — ${JSON_PATH} is not valid JSON: ${err.message}`);
+  console.error('[think-bank-render] Site deploy continues; /think-bank page not updated this run.');
+  process.exit(0);
+}
 const cats = data.categories || [];
 const catColor = Object.fromEntries(cats.map(c => [c.id, c.color]));
 const catName = Object.fromEntries(cats.map(c => [c.id, c.name]));

@@ -1844,6 +1844,9 @@
         "systems",
         "automation",
         "compounding"
+      ]
+    },
+    {
       "id": "iris-cls-root-cause",
       "name": "Page-transition iris scale() causes CLS — use clip-path instead",
       "category": "performance",
@@ -1996,7 +1999,7 @@
         "supabase",
         "deployment"
       ],
-      "confidence": "high"
+      "confidence": "high",
       "triggers": [
         "inline style",
         "cssText",
