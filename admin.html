@@ -1533,7 +1533,7 @@
             }
             const ok = await isStaffUser(supabase);
             if (!ok) {
-                alert('Access denied. Your user must be in public.bcs_site_staff (see check-admin.html).');
+                alert('Access denied. Your user must be in public.bcs_site_staff.');
                 await supabase.auth.signOut();
                 window.location.href = 'login.html';
                 return false;
