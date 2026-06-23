@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-06-22",
+  "updated": "2026-06-23",
   "about": "The Think Bank as a knowledge graph. Each node is one durable thought worth holding in mind before I respond: a named idea, what was learned, and where it came from. Categories cluster the nodes; edges link related thoughts into a web so I can pull a thought and everything connected to it. Two sources feed it: the /think skill (the user's standing principles) and self-grading (durable lessons promoted by the main assistant and the agents). The SessionStart hook injects it into every session; .claude/think-bank.html renders it as a navigable web.",
   "sources": [
     "/think captures",
@@ -1720,6 +1720,56 @@
       "created": "2026-06-22",
       "updated": "2026-06-22",
       "tier": 2
+    },
+    {
+      "id": "iris-cls-root-cause",
+      "name": "Page-transition iris scale() causes CLS — use clip-path instead",
+      "category": "performance",
+      "source": "self-grade",
+      "learned": "The #bcs-pt-iris overlay uses transform:scale(50)→scale(0) for the enter animation. Chrome counts this large-scale transform change as CLS (0.262), even though the spec excludes transforms. CSS containment (contain:layout style) and inline position:fixed fixes do not help. The only safe fix is to replace scale() with clip-path:circle(200% → 0%) — clip-path transitions do not cause CLS.",
+      "context": "Perf cycle 4, 2026-06-23. Pricing page. Measured CLS=0.263 median (3 Lighthouse runs). Tried 2 targeted fixes, both reverted. Flagged for Hamza in PR #304.",
+      "tags": [
+        "cls",
+        "page-transition",
+        "iris",
+        "animation",
+        "clip-path"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": [
+        "pricing",
+        "CLS",
+        "iris",
+        "page-transition",
+        "bcs-pt-iris"
+      ]
+    },
+    {
+      "id": "read-js-before-inline-fix",
+      "name": "Read related JS before hypothesizing an inline-style fix",
+      "category": "process",
+      "source": "self-grade",
+      "learned": "Before adding a property to an element's inline cssText, read ALL JS files that touch that element. If any script assigns element.style.cssText = '...' it will wipe all inline styles — making the initial fix pointless. Should have read page-transitions.js before hypothesizing that adding position:fixed to nav-component.js would help.",
+      "context": "Perf cycle 4, 2026-06-23. nav-component.js sets iris cssText; page-transitions.js overwrites it in revealPage(). Spent 3 turns on a dead hypothesis.",
+      "tags": [
+        "diagnostic",
+        "inline-style",
+        "cssText",
+        "js-interaction"
+      ],
+      "confidence": "high",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 1,
+      "triggers": [
+        "inline style",
+        "cssText",
+        "nav-component",
+        "page-transitions"
+      ]
     }
   ],
   "edges": [
