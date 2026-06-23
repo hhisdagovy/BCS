@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-22  |  77 nodes / 127 edges
+BCS CONTEXT CARD  2026-06-23  |  81 nodes / 127 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -27,6 +27,8 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   • Near-Black rgba Values Silently Introduce Blue Tint: rgba values like (5,8,16) or (8,12,22) look black but have a visible blue cast on dark pages…
   • Preview Screenshots Return Black After Reload; Use getComputedStyle Instead: After calling window.location.reload() in preview_eval, preview_screenshot captures before t…
   • Self-Grade After Each Task Turn, Not at Session End: The self-grading protocol requires a grade after every distinct response turn.
+  • Page-transition iris scale() causes CLS — use clip-path instead: The #bcs-pt-iris overlay uses transform:scale(50)→scale(0) for the enter animation.
+  • Read related JS before hypothesizing an inline-style fix: Before adding a property to an element's inline cssText, read ALL JS files that touch that e…
 
 ◆ WHAT EXISTS  (feature inventory)
   • 6 signal pages: pages/signals/{ticker}-signal.html — conversion landing pages (AAPL/AMZN/META/NVDA/SPY/TSLA)
