@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-23  |  94 nodes / 139 edges
+BCS CONTEXT CARD  2026-06-23  |  95 nodes / 139 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -68,6 +68,7 @@ Blue Chip Signals (BCS) is a premium algorithmic options trading signal service 
   [testimonial] → authenticity-refactor
   [admin] → dual-admin-check
   [perf] → perf-routine-staged-sweep
+  [gold circle] → iris-initial-state-flash
   [operator] → operator-prompt-style, operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis
   [inline style] → mcp-edge-function-imports
   [json] → json-structural-break-repair

@@ -578,8 +578,8 @@
       "name": "A self-grade must be saved, not spoken",
       "category": "meta",
       "source": "self-grade",
-      "learned": "A self-grade only counts when written to its store in the same turn it is given: .claude/self-grades.md plus a think-bank node. Saying it in chat and not persisting it defeats the protocol and the user has to catch it.",
-      "context": "Gave an 8/10 in chat for the think-bank graph work but saved nothing; the user asked whether I had saved it. Revised to 6/10 on reflection.",
+      "learned": "A self-grade only counts when written to its store in the same turn it is given: .claude/self-grades.md plus a think-bank node. Saying it in chat and not persisting it defeats the protocol and the user has to catch it. This lesson has recurred on 2026-06-21 and 2026-06-23 — the pattern is skipping the grade when the fix feels small or obvious. Small fixes require the grade too.",
+      "context": "Gave an 8/10 in chat for the think-bank graph work but saved nothing (2026-06-20); skipped entirely after the index.html polish pass until asked (2026-06-21); skipped again after a one-line iris bug fix until the user called it out (2026-06-23).",
       "tags": [
         "self-grade",
         "memory",
@@ -587,7 +587,7 @@
       ],
       "confidence": "high",
       "created": "2026-06-20",
-      "updated": "2026-06-20",
+      "updated": "2026-06-23",
       "tier": 1,
       "triggers": []
     },
@@ -1871,6 +1871,33 @@
         "page-transition",
         "bcs-pt-iris"
       ]
+    },
+    {
+      "id": "iris-initial-state-flash",
+      "name": "Iris injected visible — initial inline style must be circle(0%)",
+      "category": "bug",
+      "source": "self-grade",
+      "learned": "nav-component.js creates #bcs-pt-iris with clip-path:circle(150%) as its initial inline style, overriding the CSS default of circle(0%). Between DOM injection and page-transitions.js loading async, the browser paints the fully-expanded radial-gradient (which has a visible gold ring at 74–89% radius), producing a gold flash on refresh. Fix: initial inline style must be circle(0%)/pointer-events:none. revealPage() sets circle(150%) synchronously before animating, so the reveal works correctly from a hidden start.",
+      "context": "Reported 2026-06-23 as a huge gold circle on page refresh. One-line fix in nav-component.js.",
+      "tags": [
+        "page-transition",
+        "iris",
+        "animation",
+        "bcs-pt-iris",
+        "flash"
+      ],
+      "confidence": "confirmed",
+      "created": "2026-06-23",
+      "updated": "2026-06-23",
+      "tier": 2,
+      "triggers": [
+        "gold circle",
+        "page refresh",
+        "iris",
+        "bcs-pt-iris",
+        "flash"
+      ],
+      "related": ["iris-cls-root-cause", "read-js-before-inline-fix"]
     },
     {
       "id": "read-js-before-inline-fix",
