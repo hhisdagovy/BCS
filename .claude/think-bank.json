@@ -1789,10 +1789,23 @@
       "category": "security",
       "source": "agent-lesson",
       "updated": "2026-06-23",
-      "context": "CLAUDE.md classifies check-admin.html as admin (dual check required). But the page is a pre-staff onboarding tool: new staff need their UID *before* being added to bcs_site_staff, so requiring staff access is circular. Real exposure: only the visiting user's own session data (email, UID). When a rule conflicts with design intent, flag the rule violation but present two options to Hamza rather than auto-applying.",
+      "context": "RESOLVED 2026-06-23 by deletion. CLAUDE.md had classified check-admin.html as admin (dual check) but it was a pre-staff onboarding tool showing the visitor's own UID \u2014 making a staff gate circular. When surfaced, the owner removed the page entirely (its only output, the user's UID, is in the Supabase dashboard \u2192 Authentication \u2192 Users). Lesson stands: when a rule conflicts with design intent, flag the violation and present options to Hamza rather than auto-picking \u2014 the owner may choose a path neither option listed (here, delete). When deleting a page, chase every reference: alerts, File Map, docs, state files.",
       "edges": [
         "dual-admin-check",
         "guide-pages-auth-loads-late"
+      ]
+    },
+    {
+      "id": "read-dated-report-before-write-and-persist-grade",
+      "name": "Read dated report files before writing; persist the self-grade in-turn",
+      "category": "process",
+      "source": "self-grade",
+      "updated": "2026-06-23",
+      "learned": "Two recurring efficiency/gate misses on scheduled-command runs. (1) Before writing ANY file named with today's date (e.g. .claude/reports/fixes-YYYY-MM-DD.md), Read it first \u2014 a parallel or earlier scheduled run may have already created it, and a blind Write fails and costs a read+rewrite round-trip. (2) A self-grade only counts when written to .claude/self-grades.md in the SAME turn it is produced; narrating it in chat does not satisfy the Stop-hook gate. Grade-and-persist together, then stop.",
+      "context": "From /fix-hygiene admin-pages run, 2026-06-23. Blind Write to an already-existing fixes report failed; Stop-hook flagged a spoken-but-unsaved self-grade.",
+      "edges": [
+        "check-admin-auth-classification-conflict",
+        "hygiene-scan-pipeline"
       ]
     }
   ],

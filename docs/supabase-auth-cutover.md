@@ -42,7 +42,7 @@ values ('PASTE-YOUR-AUTH-USER-UUID', 'site admin')
 on conflict (user_id) do nothing;
 ```
 
-3. **`check-admin.html`** on the site shows your UUID.
+3. Find your UUID in the Supabase dashboard under **Authentication → Users** (your `id` column).
 
 ## Deploy
 

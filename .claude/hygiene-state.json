@@ -28,7 +28,7 @@
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ — Edge Functions, payment, member auth",
     "auth-js": "assets/js/supabase-auth-check.js + supabase-member-access.js — front-door auth guards",
-    "admin-pages": "admin.html + check-admin.html — dual admin check enforcement",
+    "admin-pages": "admin.html — dual admin check enforcement",
     "member-pages": "dashboard.html, trading-journal.html, signal-history.html, account.html, trade-planner.html, upgrade.html, track-record.html — auth guard load order",
     "js": "assets/js/ (all files except auth files) — dead code, credentials, overflow violations",
     "crm": "crm/scripts/app.js + crm/styles.css — internal tool",
