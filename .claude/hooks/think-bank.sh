@@ -27,14 +27,29 @@ DIR=".claude"
 JSON="$DIR/think-bank.json"
 cmd="${1:-card}"
 
+# Build the generated think-bank.json from the append-only JSONL sources. Every reader
+# runs this first, so a fresh clone — which has the committed JSONL but not the gitignored
+# think-bank.json — still works.
+assemble_json() {
+  command -v node >/dev/null 2>&1 || { echo "node required for think-bank"; return 0; }
+  node "$DIR/hooks/think-bank-assemble.mjs" >/dev/null
+}
+
 case "$cmd" in
+  assemble)
+    assemble_json
+    echo "assembled $JSON from JSONL sources"
+    ;;
+
   card)
+    assemble_json
     [ -f "$JSON" ] || exit 0
     command -v node >/dev/null 2>&1 || { echo "node required for card"; exit 0; }
     node "$DIR/hooks/think-bank-card.mjs"
     ;;
 
   build)
+    assemble_json
     [ -f "$JSON" ] || { echo "no $JSON"; exit 0; }
     command -v jq >/dev/null 2>&1 || { echo "jq required for build"; exit 0; }
     # Validate JSON before rendering so a bad edit can't break the page.
@@ -47,6 +62,7 @@ case "$cmd" in
     ;;
 
   push)
+    assemble_json
     [ -f "$JSON" ] || { echo "no $JSON"; exit 0; }
     command -v node >/dev/null 2>&1 || { echo "node required for push"; exit 0; }
     node "scripts/think-bank-push.mjs" "${@:2}"
@@ -59,6 +75,7 @@ case "$cmd" in
 
   digest)
     # Full dump — useful for debugging or reading the whole bank; not injected at session start.
+    assemble_json
     [ -f "$JSON" ] || exit 0
     command -v jq >/dev/null 2>&1 || exit 0
     jq -r '
@@ -79,7 +96,7 @@ case "$cmd" in
     ;;
 
   *)
-    echo "usage: think-bank.sh [card|build|push|pull|digest]" >&2
+    echo "usage: think-bank.sh [assemble|card|build|push|pull|digest]" >&2
     exit 1
     ;;
 esac

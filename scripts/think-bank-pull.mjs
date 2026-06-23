@@ -71,33 +71,33 @@ const [cats, nodes, edges] = await Promise.all([
 
 console.log(`  categories: ${cats.length}, nodes: ${nodes.length}, edges: ${edges.length}`);
 
-// Read existing JSON to preserve the meta fields (version, about, updated, sources)
-const existing = JSON.parse(readFileSync(resolve(ROOT, '.claude/think-bank.json'), 'utf8'));
+// Pull is a deliberate, full resync from Supabase (not a concurrent append), so it
+// overwrites the local JSONL sources wholesale. think-bank.json is generated from these
+// by the subsequent build, so it is not written here.
+const outCats = cats.map(c => ({ id: c.id, name: c.name, color: c.color }));
+const outNodes = nodes.map(n => ({
+  id:         n.id,
+  name:       n.name,
+  category:   n.category,
+  tier:       n.tier,
+  source:     n.source,
+  learned:    n.learned,
+  context:    n.context,
+  tags:       n.tags ?? [],
+  confidence: n.confidence,
+  created:    n.created,
+  updated:    n.updated,
+  // Only include positions if the DB has them (they're set during build)
+  ...(n.pos_x != null ? { x: n.pos_x, y: n.pos_y, z: n.pos_z } : {}),
+}));
+const outEdges = edges.map(e => ({ from: e.from_node, to: e.to_node, rel: e.rel }));
 
-const out = {
-  ...existing,
-  updated: new Date().toISOString().slice(0, 10),
-  categories: cats.map(c => ({ id: c.id, name: c.name, color: c.color })),
-  nodes: nodes.map(n => ({
-    id:         n.id,
-    name:       n.name,
-    category:   n.category,
-    tier:       n.tier,
-    source:     n.source,
-    learned:    n.learned,
-    context:    n.context,
-    tags:       n.tags ?? [],
-    confidence: n.confidence,
-    created:    n.created,
-    updated:    n.updated,
-    // Only include positions if the DB has them (they're set during build)
-    ...(n.pos_x != null ? { x: n.pos_x, y: n.pos_y, z: n.pos_z } : {}),
-  })),
-  edges: edges.map(e => ({ from: e.from_node, to: e.to_node, rel: e.rel })),
-};
-
-writeFileSync(resolve(ROOT, '.claude/think-bank.json'), JSON.stringify(out, null, 2) + '\n');
-console.log('  wrote .claude/think-bank.json');
+// One compact object per line so git's `union` merge stays collision-safe.
+const toLine = arr => arr.map(x => JSON.stringify(x)).join('\n') + '\n';
+writeFileSync(resolve(ROOT, '.claude/think-bank.nodes.jsonl'), toLine(outNodes));
+writeFileSync(resolve(ROOT, '.claude/think-bank.edges.jsonl'), toLine(outEdges));
+writeFileSync(resolve(ROOT, '.claude/think-bank.categories.jsonl'), toLine(outCats));
+console.log('  wrote JSONL sources (.claude/think-bank.{nodes,edges,categories}.jsonl)');
 
 if (!NO_BUILD) {
   execSync('bash .claude/hooks/think-bank.sh build', { cwd: ROOT, stdio: 'inherit' });

@@ -1,14 +1,21 @@
 # /think — Add a thought to the knowledge-web think bank
 
-Capture a durable thought as a **named node** in the think-bank knowledge graph
-(`.claude/think-bank.json`), so it is held in mind **before responding** in this and
-every future conversation. The bank is a web: nodes are thoughts, edges link related
-thoughts, categories cluster them. Two streams feed it — this skill (the user's
-standing principles) and self-grading (durable lessons). View it as a graph by opening
-`.claude/think-bank.html`.
+Capture a durable thought as a **named node** in the think-bank knowledge graph, so it is
+held in mind **before responding** in this and every future conversation. The bank is a
+web: nodes are thoughts, edges link related thoughts, categories cluster them. Two streams
+feed it — this skill (the user's standing principles) and self-grading (durable lessons).
+View it as a graph by opening `.claude/think-bank.html`.
+
+**Storage is append-only JSONL** (collision-resistant — many parallel sessions write it):
+nodes → append one line to `.claude/think-bank.nodes.jsonl`, edges → one line to
+`.claude/think-bank.edges.jsonl`, categories → `.claude/think-bank.categories.jsonl`.
+`.claude/think-bank.json` is a **generated artifact** (gitignored), assembled from these by
+`build`. **Never edit `think-bank.json` directly** — append a line to the JSONL. One node
+per line, compact (no internal newlines), so git's `union` merge keeps concurrent appends
+from every branch instead of mangling the file.
 
 ```
-something worth keeping ──[/think: name it, categorize it, link it]──► think-bank.json ──[build]──► viewer + ──[SessionStart hook]──► every future session
+something worth keeping ──[/think: name it, categorize it, link it]──► append a line to think-bank.nodes.jsonl ──[build assembles + renders]──► viewer + ──[SessionStart hook]──► every future session
 ```
 
 ## How it works
@@ -19,17 +26,19 @@ something worth keeping ──[/think: name it, categorize it, link it]──►
 2. **Shape the node.** Distill it into the schema below: a short `name`, the `category`
    it belongs to, `learned` (what to do, in my own words), and `context` (where it came
    from). Add `tags`, `confidence`, and dates.
-3. **Dedupe.** Read `think-bank.json`. If a node already covers it, sharpen that node
-   instead of adding a near-duplicate.
-4. **Link it (this is the web).** Add an edge to every related existing node so the
-   thought is not an island. Pick a `rel` that reads as a sentence: `leads-to`,
-   `complements`, `supports`, `refines`, `relates-to`, `example-of`, `contradicts`,
-   `sibling`, `organizes`.
-5. **Build + push + confirm.** Run `bash .claude/hooks/think-bank.sh build` to refresh
-   viewer data, then `bash .claude/hooks/think-bank.sh push` to sync to Supabase (the
-   source of truth). Echo the node name and its links in one line so the user can correct it.
+3. **Dedupe.** Read `.claude/think-bank.nodes.jsonl` (or `bash .claude/hooks/think-bank.sh
+   assemble` then read `think-bank.json`). If a node already covers it, **sharpen the
+   existing node** — append an updated line with the same `id` and a newer `updated` date;
+   the assembler keeps the newest by id, so the old line is superseded, not duplicated.
+4. **Link it (this is the web).** Append an edge line to `.claude/think-bank.edges.jsonl`
+   for every related existing node so the thought is not an island. Pick a `rel` that reads
+   as a sentence: `leads-to`, `complements`, `supports`, `refines`, `relates-to`,
+   `example-of`, `contradicts`, `sibling`, `organizes`.
+5. **Build + push + confirm.** Run `bash .claude/hooks/think-bank.sh build` (assembles the
+   JSONL → think-bank.json, then renders), then `bash .claude/hooks/think-bank.sh push` to
+   sync to Supabase. Echo the node name and its links in one line so the user can correct it.
 
-## Node schema (one object in `nodes[]`)
+## Node schema (one compact line in `think-bank.nodes.jsonl`)
 
 ```json
 {
@@ -46,9 +55,12 @@ something worth keeping ──[/think: name it, categorize it, link it]──►
 }
 ```
 
-Edge: `{ "from": "<id>", "to": "<id>", "rel": "<relation>" }` in `edges[]`.
-Add a new `category` (with an `id`, `name`, and hex `color`) only when a thought
-genuinely fits none of the existing eight.
+The JSON above is shown pretty for readability — when appending, write it as **one line**
+(`JSON.stringify(node)`), no internal newlines.
+
+Edge: append `{"from":"<id>","to":"<id>","rel":"<relation>"}` as one line in
+`think-bank.edges.jsonl`. Add a new `category` (one line `{"id","name","color"}` in
+`think-bank.categories.jsonl`) only when a thought genuinely fits none of the existing ones.
 
 ## Self-grading feeds the bank too
 
