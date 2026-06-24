@@ -19,7 +19,7 @@
 //
 //   node .claude/hooks/think-bank-assemble.mjs   ->  writes .claude/think-bank.json
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
@@ -27,11 +27,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..');
 const CLAUDE = join(REPO_ROOT, '.claude');
 
-const NODES_JSONL   = join(CLAUDE, 'think-bank.nodes.jsonl');
-const EDGES_JSONL   = join(CLAUDE, 'think-bank.edges.jsonl');
-const CATS_JSONL    = join(CLAUDE, 'think-bank.categories.jsonl');
-const MACHINE_JSON  = join(CLAUDE, 'think-bank.machine.json');
-const OUT           = join(CLAUDE, 'think-bank.json');
+const NODES_JSONL = join(CLAUDE, 'think-bank.nodes.jsonl');
+const EDGES_JSONL = join(CLAUDE, 'think-bank.edges.jsonl');
+const CATS_JSONL  = join(CLAUDE, 'think-bank.categories.jsonl');
+const OUT         = join(CLAUDE, 'think-bank.json');
 
 // Read a .jsonl file into an array of objects, skipping blank or unparseable lines.
 function readJsonl(path) {
@@ -67,20 +66,71 @@ function dedupeBy(records, keyFn) {
   return [...map.values()];
 }
 
+// Scan the repo and build the feature inventory automatically.
+// Called every assemble run — always reflects the current state of the filesystem.
+// No maintenance required: adding a page or edge function makes it appear automatically.
+function buildInventory() {
+  const ls = (dir, ext) => {
+    try {
+      return readdirSync(join(REPO_ROOT, dir))
+        .filter(f => !ext || f.endsWith(ext))
+        .sort();
+    } catch { return []; }
+  };
+
+  // Public/marketing pages at repo root
+  const PUBLIC_SKIP = new Set([
+    'account.html','admin.html','dashboard.html','signal-history.html',
+    'trade-planner.html','trading-journal.html','upgrade.html','welcome-setup.html',
+    'login.html','reset-password.html','maintenance.html','think-bank.html',
+  ]);
+  const AUTH_PAGES   = new Set(['login.html','reset-password.html','welcome-setup.html']);
+  const MEMBER_PAGES = new Set(['dashboard.html','signal-history.html','account.html','upgrade.html','trade-planner.html','trading-journal.html']);
+  const ADMIN_PAGES  = new Set(['admin.html']);
+
+  const allRoot = ls('', '.html');
+  const publicPages  = allRoot.filter(f => !PUBLIC_SKIP.has(f) && !AUTH_PAGES.has(f) && !ADMIN_PAGES.has(f) && f !== 'think-bank.html');
+  const authPages    = allRoot.filter(f => AUTH_PAGES.has(f));
+  const memberPages  = allRoot.filter(f => MEMBER_PAGES.has(f));
+  const adminPages   = allRoot.filter(f => ADMIN_PAGES.has(f));
+
+  const signalPages = ls('pages/signals', '.html').map(f => f.replace('.html',''));
+  const guidePages  = ls('pages/guides', '.html').map(f => f.replace('.html',''));
+
+  // Edge functions: each is a subdirectory under supabase/functions (exclude _shared)
+  const edgeFns = ls('supabase/functions').filter(d => !d.startsWith('_') && !d.includes('.'));
+
+  // Staff tools
+  const staffTools = [];
+  if (existsSync(join(REPO_ROOT, 'crm/index.html')))    staffTools.push('crm/index.html (CRM)');
+  if (existsSync(join(REPO_ROOT, 'agents/index.html'))) staffTools.push('agents/index.html (Agents Command Center, staff-gated)');
+
+  // Migration count
+  const migrationCount = ls('supabase/migrations', '.sql').length;
+
+  return [
+    `PUBLIC pages (${publicPages.length}): ${publicPages.map(f => f.replace('.html','')).join(', ')}`,
+    `AUTH pages: ${authPages.map(f => f.replace('.html','')).join(', ')}`,
+    `MEMBER pages (auth + paid): ${memberPages.map(f => f.replace('.html','')).join(', ')}`,
+    `ADMIN pages (dual staff check): ${adminPages.map(f => f.replace('.html','')).join(', ')}`,
+    `SIGNAL pages (${signalPages.length}): pages/signals/ — ${signalPages.join(', ')}`,
+    `GUIDE pages (${guidePages.length}): pages/guides/ — ${guidePages.join(', ')}`,
+    staffTools.length ? `STAFF tools: ${staffTools.join(', ')}` : null,
+    `EDGE FUNCTIONS (${edgeFns.length}): ${edgeFns.join(', ')}`,
+    `KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)`,
+    `BACKEND: backend/main_flask.py (Railway/Python Flask), ${migrationCount} Supabase migrations`,
+    `AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)`,
+  ].filter(Boolean);
+}
+
 const categories = dedupeBy(readJsonl(CATS_JSONL), c => c.id);
 const nodes      = dedupeBy(readJsonl(NODES_JSONL), n => n.id);
 const edges      = dedupeBy(readJsonl(EDGES_JSONL), e => `${e.from}|${e.to}|${e.rel}`);
 
-// Merge static machine config (summary + feature inventory). This file is hand-maintained
-// and committed — update it when pages or edge functions are added/removed.
-let machine = {};
-if (existsSync(MACHINE_JSON)) {
-  try {
-    machine = JSON.parse(readFileSync(MACHINE_JSON, 'utf8'));
-  } catch (err) {
-    console.error(`[assemble] could not parse ${MACHINE_JSON}: ${err.message}`);
-  }
-}
+const machine = {
+  summary: 'See CLAUDE.md.',
+  inventory: buildInventory(),
+};
 
 const data = { categories, nodes, edges, machine };
 writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n');
