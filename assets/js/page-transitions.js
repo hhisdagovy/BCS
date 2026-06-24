@@ -2,59 +2,25 @@
     var iris = document.getElementById('bcs-pt-iris');
     if (!iris) return;
 
-    /* 150% radius covers the full diagonal of any viewport from its center.
-       clip-path:circle() is GPU-composited and does not cause CLS,
-       unlike the previous transform:scale(50) approach. */
-    var RADIUS   = '150%';
-    var EXIT_MS  = 240;
-    var ENTER_MS = 460;
-    /* Exit accelerates hard (shutter snap); enter decelerates gradually (lens opening) */
-    var EASE_IN  = 'cubic-bezier(0.7, 0, 1, 0.4)';
-    var EASE_OUT = 'cubic-bezier(0.12, 1, 0.28, 1)';
+    var EXIT_MS = 240;
 
-    /* ── Enter: shrink from full-screen to nothing ───────────────────── */
-    function revealPage() {
-        /* Ensure iris covers the viewport before starting the open animation */
-        iris.style.cssText = 'clip-path:circle(' + RADIUS + ' at 50% 50%);pointer-events:all;';
+    /* Clean dark fade, no gold. The ENTER fade (revealing a page you navigated to)
+       is driven purely in CSS via the .bcs-pt-entering class that nav-component.js
+       adds before first paint — so a slow or failed load of this script can never
+       trap the page under the overlay. JS here only drives the EXIT fade on a
+       same-origin link click. A cold refresh or direct visit shows no overlay. */
 
-        /* Two rAF frames: first commits the full-coverage state to the GPU,
-           second kicks off the transition so the browser doesn't skip it. */
-        requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-                iris.style.transition    = 'clip-path ' + ENTER_MS + 'ms ' + EASE_OUT;
-                iris.style.clipPath      = 'circle(0% at 50% 50%)';
-                iris.style.pointerEvents = 'none';
-            });
-        });
-    }
-
-    /* Only play the reveal on a real in-site navigation (a link click set the flag
-       below before navigating). A cold refresh or direct visit has no flag, so the
-       iris stays hidden at circle(0%) — no gold ring on refresh. */
-    function maybeReveal() {
-        var fromNav = false;
-        try { fromNav = sessionStorage.getItem('bcs-pt-nav') === '1'; } catch (_) {}
-        if (!fromNav) return;
-        try { sessionStorage.removeItem('bcs-pt-nav'); } catch (_) {}
-        revealPage();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            requestAnimationFrame(function () { requestAnimationFrame(maybeReveal); });
-        });
-    } else {
-        requestAnimationFrame(function () { requestAnimationFrame(maybeReveal); });
-    }
-
-    /* Bfcache restore — browser back/forward from cache */
+    /* Bfcache restore — back/forward from cache: make sure the overlay is clear. */
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) {
-            iris.style.cssText = 'clip-path:circle(0% at 50% 50%);pointer-events:none;';
+            iris.classList.remove('bcs-pt-entering');
+            iris.style.transition = 'none';
+            iris.style.opacity = '0';
+            iris.style.pointerEvents = 'none';
         }
     });
 
-    /* ── Exit: expand from cursor outward ───────────────────────────── */
+    /* ── Exit: fade the dark overlay in, then navigate ───────────────── */
     document.addEventListener('click', function (e) {
         var anchor = e.target.closest('a[href]');
         if (!anchor) return;
@@ -77,22 +43,16 @@
 
         e.preventDefault();
 
-        /* 1. Snap iris to cursor at closed state — no transition yet */
-        iris.style.cssText = 'clip-path:circle(0% at ' + e.clientX + 'px ' + e.clientY + 'px);pointer-events:none;';
-
-        /* 2. Force reflow so the browser registers the snap before we animate */
-        iris.getBoundingClientRect();
-
-        /* 3. Expand to full coverage from cursor */
-        iris.style.transition    = 'clip-path ' + EXIT_MS + 'ms ' + EASE_IN;
-        iris.style.clipPath      = 'circle(200% at ' + e.clientX + 'px ' + e.clientY + 'px)';
-        iris.style.pointerEvents = 'all';
-
-        /* Mark this as an in-site navigation so the next page plays the reveal wipe.
-           Cleared as soon as it is consumed, so a later refresh won't replay it. */
+        /* Flag the next page so it plays the dark enter-fade (consumed in
+           nav-component.js). Cleared on read, so a later refresh won't replay it. */
         try { sessionStorage.setItem('bcs-pt-nav', '1'); } catch (_) {}
 
-        /* 4. Navigate once the iris is fully opaque */
+        iris.classList.remove('bcs-pt-entering');
+        iris.style.transition    = 'opacity ' + EXIT_MS + 'ms ease';
+        iris.style.opacity       = '1';
+        iris.style.pointerEvents = 'all';
+
+        /* Navigate once the overlay is fully opaque */
         var navigated = false;
         function navigate() {
             if (!navigated) { navigated = true; window.location.href = href; }
