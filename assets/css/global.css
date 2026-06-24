@@ -820,3 +820,19 @@ footer {
 @media (prefers-reduced-motion: reduce) {
     #bcs-pt-iris { display: none !important; }
 }
+
+/* Mobile scroll-perf: the sticky nav repaints every scroll frame, so its
+   backdrop blur is sampled continuously on the GPU. Backgrounds here are
+   92-100% opaque, so the heavy blur is barely visible. Cap it on small
+   screens to cut per-frame paint cost without changing the look. Desktop
+   values (blur 14px / 24px) are untouched above. */
+@media (max-width: 768px) {
+    nav {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+    .nav-sub-panel {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+}

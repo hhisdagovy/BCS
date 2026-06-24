@@ -1690,6 +1690,13 @@
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
+
+        /* CLS guard: footer is injected at runtime by footer-component.js. Reserve
+           its rendered height so the swap does not shift the page bottom. Nav is
+           position:fixed, so its placeholder needs no reserved space. */
+        #footer-placeholder { display: block; min-height: 120px; }
+        @media (max-width: 900px) { #footer-placeholder { min-height: 150px; } }
+        @media (max-width: 560px) { #footer-placeholder { min-height: 180px; } }
     </style>
 </head>
 <body>
