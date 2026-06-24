@@ -152,3 +152,7 @@
 {"from": "perf-report-triage", "to": "defer-cdnscripts-trading-journal", "rel": "example-of"}
 {"from": "perf-report-triage", "to": "verify-in-a-real-browser", "rel": "relates-to"}
 {"from": "perf-report-triage", "to": "github-pages-cdn-cold-cache-ttfb", "rel": "relates-to"}
+{"from": "clip-circle-on-the-image", "to": "overflow-x-clip-rule", "rel": "relates-to"}
+{"from": "decorative-after-paints-over-sibling", "to": "clip-circle-on-the-image", "rel": "relates-to"}
+{"from": "flex-fill-scroll-basis-zero", "to": "bound-and-scroll-not-expand", "rel": "relates-to"}
+{"from": "bound-and-scroll-not-expand", "to": "operator-prefers-simplest-root-fix", "rel": "relates-to"}
