@@ -1795,6 +1795,57 @@ def _derive_brief_title(raw_text):
     return 'Morning Intelligence Brief'
 
 
+def _normalize_brief_sources(raw_sources):
+    """Reduce a sources payload to a clean list of short publisher labels.
+
+    Accepts either a list of strings or a single string. The string form may be
+    a flat comma list ("CNBC, Reuters") or a multi-line "Sources & Context"
+    block where each line is `- Publisher (date) — takeaway — https://url`. We
+    keep only the publisher label: split on newlines first, then commas/
+    semicolons, strip markdown bullets, and drop everything from the first
+    separator (em dash, " - ", or a URL) onward so a node's sourceSystem stamp
+    stays a clean attribution, not a wall of prose and links.
+    """
+    # Build candidate lines. Multi-line input is one source per line (commas
+    # there are intra-line prose); a flat single-line string is a comma list.
+    lines = []
+    if isinstance(raw_sources, str):
+        lines = raw_sources.splitlines() if '\n' in raw_sources \
+            else re.split(r'[;,]+', raw_sources)
+    elif isinstance(raw_sources, (list, tuple)):
+        for item in raw_sources:
+            text = str(item)
+            lines.extend(text.splitlines() if '\n' in text else [text])
+
+    labels = []
+    seen = set()
+    for line in lines:
+        label = line.strip()
+        if not label:
+            continue
+        # Strip leading markdown bullet/heading and surrounding emphasis stars
+        label = re.sub(r'^\s*(?:#+|\*+|[-•])\s*', '', label).strip().strip('*').strip()
+        # Skip the section header line itself
+        if re.match(r'(?i)^sources?\b.*context', label) and len(label) < 40:
+            continue
+        # Keep only the publisher: cut at the first em/en dash, " - ", or URL
+        label = re.split(r'\s+[—–]\s+|\s+-\s+|https?://', label, maxsplit=1)[0]
+        # Drop a trailing date parenthetical like "(Jun 17)"
+        label = re.sub(r'\s*\([^)]*\)\s*$', '', label)
+        label = label.strip().strip('.,;:').strip()
+        if not label:
+            continue
+        label = label[:60]
+        key = label.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        labels.append(label)
+        if len(labels) >= 12:
+            break
+    return labels
+
+
 @app.route('/api/morning-brief/ingest', methods=['POST'])
 def morning_brief_ingest():
     """Auto-ingest a morning brief into the Daily Thought Web."""
@@ -1817,11 +1868,10 @@ def morning_brief_ingest():
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', briefing_date):
         return jsonify({'error': 'briefing_date must be YYYY-MM-DD'}), 400
     title = (data.get('title') or _derive_brief_title(raw_text)).strip()[:240]
-    # Optional comma-separated or list of source names for traceability
-    raw_sources = data.get('sources', [])
-    if isinstance(raw_sources, str):
-        raw_sources = [s.strip() for s in raw_sources.split(',') if s.strip()]
-    sources = [str(s).strip() for s in raw_sources if str(s).strip()]
+    # Optional sources for traceability. Accepts a clean list of publisher
+    # names, a flat comma string, or a full "Sources & Context" block; the
+    # normalizer reduces any of those to short publisher labels.
+    sources = _normalize_brief_sources(data.get('sources', []))
     source_system = ', '.join(sources) if sources else 'Morning Brief'
 
     try:
