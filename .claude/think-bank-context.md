@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-24  |  101 nodes / 147 edges
+BCS CONTEXT CARD  2026-06-24  |  102 nodes / 149 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -36,6 +36,7 @@ See CLAUDE.md.
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT, r…
   • Clarify the full scope of a visual complaint before fixing a slice: When a user complains about a visual/animation, confirm WHERE and WHEN they want it changed …
   • Inspect the data model before writing a query against it: Before writing a count/filter against an unfamiliar table, check the column semantics first …
+  • Edge fn auth: SUPABASE_SERVICE_ROLE_KEY now injects sb_secret_*, breaking JWT string-compare: Don't authenticate an internal edge function by string-comparing the bearer to Deno.env SUPA…
 
 ◆ WHAT EXISTS  (feature inventory)
 
