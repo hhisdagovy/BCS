@@ -1,0 +1,16 @@
+{
+  "summary": "See CLAUDE.md.",
+  "inventory": [
+    "PUBLIC pages: index, about, pricing, faq, roadmap, contact, book-demo, disclaimer, track-record, legal, terms, privacy, refund, cancellation",
+    "AUTH pages: login, reset-password, welcome-setup",
+    "MEMBER pages (auth + paid): dashboard, signal-history, account, upgrade, trade-planner, trading-journal",
+    "ADMIN pages (dual staff check): admin",
+    "SIGNAL pages (6): pages/signals/{aapl,amzn,meta,nvda,spy,tsla}-signal.html",
+    "GUIDE pages (17): pages/guides/ — 3×AAPL (options-volume, orderly-pullbacks, product-cycles), 3×AMZN (aws-news, prime-day, support-resistance), 3×META (ad-revenue-growth, earnings-trading, regulatory-news), 3×NVDA (ai-sector-news, earnings-history, parabolic-moves), 3×SPY (economic-data, support-resistance, vix), 2×TSLA (delivery-production, trend-following)",
+    "STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)",
+    "EDGE FUNCTIONS (13): admin-create-employee, admin-create-member, admin-delete-member, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, stripe-checkout-fulfillment",
+    "KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)",
+    "BACKEND: backend/main_flask.py (Railway/Python Flask), 28 Supabase migrations",
+    "AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)"
+  ]
+}

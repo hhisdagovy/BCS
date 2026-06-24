@@ -27,10 +27,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..');
 const CLAUDE = join(REPO_ROOT, '.claude');
 
-const NODES_JSONL = join(CLAUDE, 'think-bank.nodes.jsonl');
-const EDGES_JSONL = join(CLAUDE, 'think-bank.edges.jsonl');
-const CATS_JSONL  = join(CLAUDE, 'think-bank.categories.jsonl');
-const OUT         = join(CLAUDE, 'think-bank.json');
+const NODES_JSONL   = join(CLAUDE, 'think-bank.nodes.jsonl');
+const EDGES_JSONL   = join(CLAUDE, 'think-bank.edges.jsonl');
+const CATS_JSONL    = join(CLAUDE, 'think-bank.categories.jsonl');
+const MACHINE_JSON  = join(CLAUDE, 'think-bank.machine.json');
+const OUT           = join(CLAUDE, 'think-bank.json');
 
 // Read a .jsonl file into an array of objects, skipping blank or unparseable lines.
 function readJsonl(path) {
@@ -70,6 +71,17 @@ const categories = dedupeBy(readJsonl(CATS_JSONL), c => c.id);
 const nodes      = dedupeBy(readJsonl(NODES_JSONL), n => n.id);
 const edges      = dedupeBy(readJsonl(EDGES_JSONL), e => `${e.from}|${e.to}|${e.rel}`);
 
-const data = { categories, nodes, edges };
+// Merge static machine config (summary + feature inventory). This file is hand-maintained
+// and committed — update it when pages or edge functions are added/removed.
+let machine = {};
+if (existsSync(MACHINE_JSON)) {
+  try {
+    machine = JSON.parse(readFileSync(MACHINE_JSON, 'utf8'));
+  } catch (err) {
+    console.error(`[assemble] could not parse ${MACHINE_JSON}: ${err.message}`);
+  }
+}
+
+const data = { categories, nodes, edges, machine };
 writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n');
 console.log(`[assemble] wrote ${OUT} — ${categories.length} categories, ${nodes.length} nodes, ${edges.length} edges`);
