@@ -140,3 +140,5 @@
 {"from":"jsonl-union-collision-resistant-store","to":"deploy-resilient-to-bad-memory-json","rel":"complements"}
 {"from":"jsonl-union-collision-resistant-store","to":"json-structural-break-repair","rel":"refines"}
 {"from":"iris-initial-state-flash","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"iris-initial-state-flash","to":"clarify-visual-complaint-scope","rel":"example-of"}
+{"from":"clarify-visual-complaint-scope","to":"fix-the-mechanism-not-the-symptom","rel":"complements"}
