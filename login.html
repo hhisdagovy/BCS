@@ -501,6 +501,11 @@
             text-align: center;
             border-top: none;
             margin-top: -2px;
+            /* Lift above .login-wrapper::after (which extends bottom:-80px and
+               fades to opaque --darker-bg); without this the gradient paints
+               over the footer and it reads as barely visible. */
+            position: relative;
+            z-index: 1;
         }
         /* Responsive */
         @media (max-width: 768px) {
