@@ -135,7 +135,8 @@ Deno.serve(async (req: Request) => {
     };
 
     const toEmail = Deno.env.get("MORNING_BRIEF_NOTIFY_EMAIL") || "hamzahanifi20@gmail.com";
-    const subject = `☕ BCS Morning Brief — ${dateStr} — ${params.recent24h.length} signal${params.recent24h.length === 1 ? "" : "s"} / ${edges.length} connections`;
+    const [yy, mm, dd] = dateStr.split("-");
+    const subject = `BCS Morning Brief (${mm}/${dd}/${yy.slice(2)})`;
 
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
