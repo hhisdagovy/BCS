@@ -16,7 +16,10 @@
   ],
   "visited": [
     "backend",
-    "edge"
+    "edge",
+    "auth-js",
+    "admin-pages",
+    "member-pages"
   ],
   "cycle_start": "2026-06-19",
   "clean_log": [
@@ -35,6 +38,6 @@
     "signal-pages": "pages/signals/*.html — nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html — nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
-    "_reconciliation_2026-06-23": "edge marked visited via reconciliation — scan done 2026-06-22 on fix/hygiene-2026-06-22 branch (PR #298 open); state not yet merged to main"
+    "_reconciliation_2026-06-24": "auth-js and admin-pages added to visited via reconciliation — auth-js clean 2026-06-23; admin-pages findings fixed (PR merged 2026-06-23); state file not updated after those runs"
   }
 }
