@@ -2786,6 +2786,35 @@
             .callout.is-current { animation: none !important; }
         }
 
+        /* Mobile scroll-perf: the chaos-hero decorative loops keep the
+           compositor awake on weak mobile GPUs for no state reason. Freeze the
+           same purely-decorative set the reduced-motion block covers on small
+           screens. State-carrying motion (live dots, the scrubber transition,
+           the active callout tour) is intentionally left running. */
+        @media (max-width: 768px) {
+            .tape-pane.chaos::before,
+            .tape-pane.chaos::after,
+            .chaos-card,
+            .chaos-message-col,
+            .chaos-interrupt,
+            .chaos-unread-counter,
+            .chaos-unread-counter .uc-count::before,
+            .typing-pill,
+            .typing-pill::after,
+            .stack-bubble,
+            .delete-flash,
+            .chaos-ticker .ct-track {
+                animation: none;
+            }
+            /* The clarity card sits on a 92%-opaque background, so the 14px
+               backdrop blur is barely visible but repaints every scroll frame.
+               Cap it on small screens; desktop keeps blur(14px). */
+            .clarity-card {
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+            }
+        }
+
         /* ================================================================
            RISK SIMULATOR — index page version
         ================================================================ */
@@ -3144,6 +3173,15 @@
         @media (prefers-reduced-motion: reduce) {
             .ix-reveal { opacity: 1; transform: none; transition: none; }
         }
+
+        /* CLS guard: footer is injected at runtime by footer-component.js
+           (replaces #footer-placeholder). Reserve the rendered footer height so
+           the swap does not shift the page bottom. Heights track the footer-shell
+           breakpoints in global.css (row layout >900px, stacked below). The nav
+           is position:fixed so its placeholder needs no reserved space. */
+        #footer-placeholder { display: block; min-height: 120px; }
+        @media (max-width: 900px) { #footer-placeholder { min-height: 150px; } }
+        @media (max-width: 560px) { #footer-placeholder { min-height: 180px; } }
     </style>
 </head>
 <body>

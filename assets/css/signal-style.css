@@ -2155,6 +2155,7 @@ stripe-buy-button {
         -webkit-mask-image: none;
         mask-image: none;
     }
+    .sp-phone-glow { animation: none; }
 }
 
 .sp-example {
@@ -2625,4 +2626,19 @@ stripe-buy-button {
 
 @media (max-width: 480px) {
     .sp-strategy-grid { grid-template-columns: 1fr; }
+}
+
+/* Mobile scroll-perf: these cards sit on a 85%-opaque gold-to-dark gradient,
+   so the 14px backdrop blur is barely visible but is re-sampled by the GPU on
+   every scroll frame. Cap it on small screens to cut paint cost. Desktop keeps
+   blur(14px) above. The decorative phone glow pulses forever for no state
+   reason, so freeze it on small screens too. */
+@media (max-width: 768px) {
+    .sp-why-card,
+    .sp-strategy-card,
+    .sp-tool-card {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+    .sp-phone-glow { animation: none; }
 }
