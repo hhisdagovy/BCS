@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-23  |  95 nodes / 141 edges
+BCS CONTEXT CARD  2026-06-23  |  96 nodes / 141 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -66,6 +66,7 @@ See CLAUDE.md.
   [json] → json-structural-break-repair
   [hook] → chore-memory-hook-exemption
   [deploy] → deploy-resilient-to-bad-memory-json
+  [gold circle] → iris-initial-state-flash
   (search think-bank.json by .id for any node listed above)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

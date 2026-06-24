@@ -262,6 +262,13 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What I did: traced the failed Actions run to think-bank-render.mjs JSON.parse; found 2 structural breaks from PR #309's parallel-push collision; repaired both; added a try/catch fail-soft guard so a corrupt memory file warns+skips (exit 0) instead of failing the whole site deploy; verified bad→skip and repaired→full render (90/93 nodes, 138 edges, deploy HTML written); shipped via PR to main.
 - What cost the point: the repaired file still has the iris node's triggers semantically mis-assigned to the mcp-edge-function-imports node (a leftover from the collision). Syntactically valid and deploy-safe, but a data-quality smudge I left for /operator-review rather than fully untangling. A 10 would have moved those triggers back to the iris node in the same pass.
 
+### 2026-06-23 · Debug: gold circle flash on page refresh (page transitions)
+- Task: fix a huge gold circle appearing when refreshing any page, caused by the page-transition iris.
+- Self-grade: **7/10**
+- Applied from bank: root-cause-not-band-aid (traced the flash to the initial inline style in nav-component.js, not the CSS or the animation logic itself).
+- What I did: identified that `nav-component.js` was creating `#bcs-pt-iris` with `clip-path:circle(150%)` and `pointer-events:all` as the initial inline style — making it fully visible while `page-transitions.js` loaded async. The CSS fallback was `circle(0%)` (hidden) but the inline style overrode it. Fixed by changing the initial inline style to `circle(0%)` / `pointer-events:none`. The `revealPage()` function already sets `circle(150%)` before animating, so the behavior is correct after the fix.
+- What cost the points: **(1) Skipped the self-grade entirely until the user explicitly called it out — the exact anti-pattern flagged in CLAUDE.md and in the 2026-06-21 entry.** This is a repeating failure, not a one-off. (2) No real-browser confirmation — fix is sound by construction but unverified in a running browser. Fix that earns 10: write the self-grade in the same turn as the fix, always — and verify visually.
+
 ### 2026-06-23 · Make think-bank writes collision-resistant (append-only JSONL)
 - Task: stop parallel sessions from corrupting think-bank.json on merge (root cause of the deploy breakage).
 - Self-grade: **10/10**.
