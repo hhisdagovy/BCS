@@ -1033,6 +1033,11 @@
                         </thead>
                         <tbody id="usersTableBody"></tbody>
                     </table>
+                    <div id="usersLoadMoreWrap" style="display:none;text-align:center;padding:0.9rem 0;">
+                        <button id="usersLoadMoreBtn" class="filter-pill" type="button">
+                            <i class="fas fa-angles-down"></i> Load more
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1519,6 +1524,18 @@
         let currentFilter   = 'all';
         let pendingDeleteId = null;
 
+        /* Server-side pagination for the entitlements table.
+           Rows are fetched a page at a time and appended to allUsers; the existing
+           client-side search/filter continues to run over the accumulated set. */
+        const USERS_PAGE_SIZE = 50;
+        let usersPageOffset   = 0;   // next .range() start index
+        let usersHasMore      = true;
+        let usersLoadingMore  = false;
+        // Explicit column list: exactly the fields loadUsers()/renderTable()/the edit
+        // and update paths read, plus the primary key. Kept deliberately wider than
+        // strictly proven (created_at/updated_at) since the render reads a joined date.
+        const USERS_SELECT_COLS = 'id,user_id,email,plan,plan_key,allowed_ticker,entitlement_status,fulfillment_status,created_at,updated_at';
+
         async function ensureSupabase() {
             if (!supabase) supabase = await getSupabase();
             return supabase;
@@ -1586,27 +1603,68 @@
         /* ─────────────────────────────────────────────
            LOAD USERS
         ───────────────────────────────────────────── */
+        function mapEntitlementRow(r) {
+            return {
+                id: r.user_id || r.id,
+                email: r.email || '',
+                firstName: (r.email || '').split('@')[0] || '-',
+                displayName: (r.email || '').split('@')[0] || '-',
+                plan: r.plan || r.plan_key || '',
+                allowedTicker: r.allowed_ticker || '',
+                subscriptionStatus: r.entitlement_status || r.fulfillment_status || 'active',
+                createdAt: r.created_at || null,
+                role: 'user'
+            };
+        }
+
+        // Fetch one page of entitlements. Ordered by user_id so .range() pages are
+        // stable and never silently drop or duplicate a row across loads.
+        async function fetchUsersPage(offset) {
+            await ensureSupabase();
+            const { data: rows, error } = await supabase
+                .from('bcs_entitlements')
+                .select(USERS_SELECT_COLS)
+                .order('user_id', { ascending: true })
+                .range(offset, offset + USERS_PAGE_SIZE - 1);
+            if (error) throw error;
+            return rows || [];
+        }
+
         async function loadUsers() {
             setTableState('loading');
+            allUsers        = [];
+            usersPageOffset = 0;
+            usersHasMore    = true;
             try {
-                await ensureSupabase();
-                const { data: rows, error } = await supabase.from('bcs_entitlements').select('*');
-                if (error) throw error;
-                allUsers = (rows || []).map((r) => ({
-                    id: r.user_id || r.id,
-                    email: r.email || '',
-                    firstName: (r.email || '').split('@')[0] || '-',
-                    displayName: (r.email || '').split('@')[0] || '-',
-                    plan: r.plan || r.plan_key || '',
-                    allowedTicker: r.allowed_ticker || '',
-                    subscriptionStatus: r.entitlement_status || r.fulfillment_status || 'active',
-                    role: 'user'
-                }));
+                const rows = await fetchUsersPage(0);
+                allUsers = rows.map(mapEntitlementRow);
+                usersPageOffset = rows.length;
+                usersHasMore    = rows.length === USERS_PAGE_SIZE;
                 computeStats();
                 renderTable();
             } catch (e) {
                 console.error('loadUsers error:', e);
                 setTableState('empty');
+            }
+        }
+
+        async function loadMoreUsers() {
+            if (usersLoadingMore || !usersHasMore) return;
+            usersLoadingMore = true;
+            const btn = document.getElementById('usersLoadMoreBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…'; }
+            try {
+                const rows = await fetchUsersPage(usersPageOffset);
+                allUsers = allUsers.concat(rows.map(mapEntitlementRow));
+                usersPageOffset += rows.length;
+                usersHasMore     = rows.length === USERS_PAGE_SIZE;
+                computeStats();
+                renderTable();
+            } catch (e) {
+                console.error('loadMoreUsers error:', e);
+            } finally {
+                usersLoadingMore = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-angles-down"></i> Load more'; }
             }
         }
 
@@ -1640,9 +1698,13 @@
                 return matchSearch && matchFilter;
             });
 
-            if (filtered.length === 0) { setTableState('empty'); return; }
+            // No matches in the loaded pages but more rows exist on the server:
+            // keep the table shell visible so "Load more" stays reachable rather
+            // than showing an empty state that hides the only way to fetch them.
+            if (filtered.length === 0 && !usersHasMore) { setTableState('empty'); return; }
 
             setTableState('table');
+            updateLoadMore();
             document.getElementById('usersTableBody').innerHTML = filtered.map(u => {
                 const plan     = (u.plan || '').toLowerCase();
                 const ticker   = (u.allowedTicker || '').toUpperCase();
@@ -1693,10 +1755,19 @@
             document.getElementById('tableLoading').style.display = state === 'loading' ? 'block' : 'none';
             document.getElementById('tableEmpty').style.display   = state === 'empty'   ? 'block' : 'none';
             document.getElementById('tableWrap').style.display    = state === 'table'   ? 'block' : 'none';
+            if (state !== 'table') updateLoadMore();
+        }
+
+        function updateLoadMore() {
+            const wrap = document.getElementById('usersLoadMoreWrap');
+            if (!wrap) return;
+            const tableVisible = document.getElementById('tableWrap').style.display !== 'none';
+            wrap.style.display = (usersHasMore && tableVisible) ? 'block' : 'none';
         }
 
         /* ── Search & filter ── */
         document.getElementById('searchInput').addEventListener('input', renderTable);
+        document.getElementById('usersLoadMoreBtn').addEventListener('click', loadMoreUsers);
 
         document.querySelectorAll('.filter-pill').forEach(pill => {
             pill.addEventListener('click', () => {
@@ -1833,6 +1904,9 @@
                     throw new Error(payload.error);
                 }
                 allUsers = allUsers.filter(u => u.id !== uid);
+                // Keep the server-page cursor aligned after a delete so the next
+                // "Load more" does not skip the row that shifts into the gap.
+                if (usersPageOffset > 0) usersPageOffset -= 1;
                 computeStats();
                 renderTable();
             } catch (err) {
