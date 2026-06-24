@@ -18,7 +18,16 @@
     if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');
         _ptDiv.id = 'bcs-pt-iris';
-        _ptDiv.style.cssText = 'clip-path:circle(0% at 50% 50%);pointer-events:none;';
+        _ptDiv.style.cssText = 'opacity:0;pointer-events:none;';
+        /* If we arrived from an in-site click, cover the page now and let CSS fade it
+           out (clean dark enter). Consume the flag so a later refresh of this page does
+           not replay the fade. A cold refresh/direct visit keeps opacity:0 — no overlay. */
+        try {
+            if (sessionStorage.getItem('bcs-pt-nav') === '1') {
+                sessionStorage.removeItem('bcs-pt-nav');
+                _ptDiv.className = 'bcs-pt-entering';
+            }
+        } catch (_) {}
         document.body.insertBefore(_ptDiv, document.body.firstChild);
         var _ptScript = document.createElement('script');
         _ptScript.src = base + 'assets/js/page-transitions.js';

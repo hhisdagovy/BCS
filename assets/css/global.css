@@ -797,22 +797,24 @@ footer {
 #bcs-pt-iris {
     position: fixed;
     z-index: 99999;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: radial-gradient(
-        circle at center,
-        #050810 0%,
-        #050810 66%,
-        rgba(179, 161, 125, 0.10) 74%,
-        rgba(226, 207, 181, 0.55) 82%,
-        rgba(179, 161, 125, 0.18) 89%,
-        #050810 97%
-    );
-    clip-path: circle(0% at 50% 50%);
+    inset: 0;
+    background: #050810;
+    opacity: 0;
     pointer-events: none;
-    will-change: clip-path;
+    transition: opacity 240ms ease;
+    will-change: opacity;
+}
+
+/* Enter: page arrived from an in-site click — start dark, fade out to reveal it.
+   Pure CSS (class added by nav-component.js before first paint) so a slow or failed
+   page-transitions.js can never trap the page under the overlay. */
+#bcs-pt-iris.bcs-pt-entering {
+    animation: bcs-pt-fade-out 460ms ease forwards;
+}
+
+@keyframes bcs-pt-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
