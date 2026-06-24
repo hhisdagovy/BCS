@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-24  |  102 nodes / 149 edges
+BCS CONTEXT CARD  2026-06-24  |  103 nodes / 154 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -20,6 +20,7 @@ See CLAUDE.md.
   • Clarify the full scope of a visual complaint before fixing a slice: When a user complains about a visual/animation, confirm WHERE and WHEN they want it chang…
   • Inspect the data model before writing a query against it: Before writing a count/filter against an unfamiliar table, check the column semantics fir…
   • Scan the trigger index before your first tool call — especially for issues: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
+  • Triage a perf report by transfer-weight, verify against the repo, then delegate: When a speed report (HAR / Pingdom / Lighthouse) lands, do NOT propose fixes off the head…
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
