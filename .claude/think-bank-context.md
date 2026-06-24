@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-24  |  97 nodes / 142 edges
+BCS CONTEXT CARD  2026-06-24  |  98 nodes / 144 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -34,6 +34,7 @@ See CLAUDE.md.
   • Read related JS before hypothesizing an inline-style fix: Before adding a property to an element's inline cssText, read ALL JS files that touch that e…
   • Stop hooks run with CLAUDE_PROJECT_DIR = worktree path, not main repo: When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree path.
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT, r…
+  • Clarify the full scope of a visual complaint before fixing a slice: When a user complains about a visual/animation, confirm WHERE and WHEN they want it changed …
 
 ◆ WHAT EXISTS  (feature inventory)
 
