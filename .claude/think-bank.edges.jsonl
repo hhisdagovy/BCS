@@ -147,6 +147,11 @@
 {"from":"inspect-data-model-before-writing-the-query","to":"verify-in-a-real-browser","rel":"complements"}
 {"from":"edge-fn-service-role-key-format-migration","to":"inspect-data-model-before-writing-the-query","rel":"complements"}
 {"from":"edge-fn-service-role-key-format-migration","to":"edge-functions-never-auto","rel":"relates-to"}
+{"from": "perf-report-triage", "to": "perf-blocking-resources", "rel": "leads-to"}
+{"from": "perf-report-triage", "to": "perf-baseline-before-fix", "rel": "complements"}
+{"from": "perf-report-triage", "to": "defer-cdnscripts-trading-journal", "rel": "example-of"}
+{"from": "perf-report-triage", "to": "verify-in-a-real-browser", "rel": "relates-to"}
+{"from": "perf-report-triage", "to": "github-pages-cdn-cold-cache-ttfb", "rel": "relates-to"}
 {"from": "clip-circle-on-the-image", "to": "overflow-x-clip-rule", "rel": "relates-to"}
 {"from": "decorative-after-paints-over-sibling", "to": "clip-circle-on-the-image", "rel": "relates-to"}
 {"from": "flex-fill-scroll-basis-zero", "to": "bound-and-scroll-not-expand", "rel": "relates-to"}
