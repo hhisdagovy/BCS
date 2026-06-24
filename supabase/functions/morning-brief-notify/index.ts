@@ -92,10 +92,13 @@ Deno.serve(async (req: Request) => {
       .select("stock, contract_type, signal_title, status, created_at")
       .gte("created_at", since)
       .order("created_at", { ascending: false });
+    // "Open" is defined by status, NOT closed_at — the closed_at backfill is
+    // incomplete on historical rows, so closed_at IS NULL would sweep up
+    // hundreds of already-Closed signals. status is authoritative.
     const { data: openSignals } = await supabase
       .from("bcs_signals")
-      .select("stock, contract_type, signal_title, created_at")
-      .is("closed_at", null)
+      .select("stock, contract_type, signal_title, status, created_at")
+      .not("status", "ilike", "closed")
       .order("created_at", { ascending: false })
       .limit(20);
 
