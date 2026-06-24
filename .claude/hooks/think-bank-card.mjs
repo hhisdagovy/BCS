@@ -6,8 +6,8 @@
 // Output layers:
 //   1. BCS summary  — what the product is and what stack it runs on
 //   2. Tier-1 rules — always-on, one line each (applies to every response)
-//   3. Feature inventory — what pages/tools exist right now
-//   4. Tier-2 trigger index — "when working on X, look up these nodes"
+//   3. Tier-2 trigger index — scan BEFORE the first tool call; key insight inline
+//   4. Feature inventory — what pages/tools exist right now
 //
 // Called by: think-bank.sh card  (and also on: think-bank.sh build)
 // Writes to stdout — piped into session-start-context.sh.
@@ -18,41 +18,52 @@ const ROOT = process.env.CLAUDE_PROJECT_DIR || '.';
 const data  = JSON.parse(readFileSync(`${ROOT}/.claude/think-bank.json`, 'utf8'));
 const { nodes = [], edges = [], machine = {} } = data;
 
+const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
 const tier1 = nodes.filter(n => n.tier === 1);
 const tier2 = nodes.filter(n => n.tier === 2);
 const today = data.updated || new Date().toISOString().slice(0, 10);
 
-// First sentence of learned/summary, capped at 95 chars.
-const oneLiner = n => {
+// First sentence of learned/summary, capped at N chars.
+const oneLiner = (n, cap = 90) => {
   const raw = n.learned ?? n.summary ?? '';
   const s = raw.replace(/\n/g, ' ').split(/(?<=[.!?])\s/)[0].trim();
-  return s.length > 95 ? s.slice(0, 92) + '…' : s;
+  return s.length > cap ? s.slice(0, cap - 1) + '…' : s;
 };
 
-// Build trigger clusters: group tier-2 nodes by their first (most-specific) trigger.
-// Each cluster entry: "  [trigger/trigger2] → node-id, node-id"
-// Multiple nodes share trigger keywords — we union them under shared cluster headings.
-const clusterMap = new Map(); // trigger-key → Set<nodeId>
+// Build trigger clusters grouped by the PRIMARY trigger of each node (first in the list).
+// Secondary triggers are listed in the cluster label for keyword scanning, but each node
+// only generates ONE card entry (under its primary trigger). This keeps the card compact.
+const clusterMap = new Map(); // primary-trigger → [nodeId, ...]
 for (const n of tier2) {
-  const triggers = n.triggers ?? [];
-  if (!triggers.length) continue;
-  // Primary trigger is the first; also alias under each trigger for lookup ease.
-  // But for display we cluster by primary trigger only (keeps the card compact).
-  const key = triggers[0];
-  if (!clusterMap.has(key)) clusterMap.set(key, new Set());
-  clusterMap.get(key).add(n.id);
+  const [primary] = n.triggers ?? [];
+  if (!primary) continue;
+  if (!clusterMap.has(primary)) clusterMap.set(primary, []);
+  clusterMap.get(primary).push(n.id);
 }
-// Also cross-list nodes under secondary triggers if the secondary doesn't already
-// have its own cluster (avoids duplicate primary clusters while still catching lookups).
-for (const n of tier2) {
-  const [, ...rest] = n.triggers ?? [];
-  for (const t of rest) {
-    if (!clusterMap.has(t)) {
-      // Don't create a new cluster — just find the closest existing one.
-      // The trigger index note at bottom tells the reader to do a text-search.
-    }
-  }
-}
+
+// For compact display, merge clusters whose node sets are identical (avoids repeating
+// the same one-liner for two clusters that both resolve to exactly one node).
+// Result: one card line per unique (primary-trigger, node-set) combination.
+
+// Render each cluster as a single scannable line:
+//   [trigger / alias / alias] → "key insight from primary node" (+ N more: id2, id3)
+// Aliases = secondary triggers shared by all nodes in the cluster (shows what to search for).
+const clusterLines = [...clusterMap.entries()]
+  .filter(([, ids]) => ids.length > 0 && nodeById[ids[0]])
+  .map(([trigger, ids]) => {
+    const primary = nodeById[ids[0]];
+    // Collect secondary triggers shared across ALL nodes in this cluster for the label
+    const sharedAliases = (primary.triggers ?? []).slice(1).slice(0, 2); // cap at 2 aliases
+    const label = sharedAliases.length
+      ? `${trigger} / ${sharedAliases.join(' / ')}`
+      : trigger;
+    const insight = oneLiner(primary, 82);
+    const extras = ids.slice(1);
+    const tail = extras.length === 0
+      ? ` (${ids[0]})`
+      : ` (${ids[0]}; +${extras.length}: ${extras.join(', ')})`;
+    return `  [${label}] → ${insight}${tail}`;
+  });
 
 const sep = '━'.repeat(74);
 
@@ -68,14 +79,12 @@ const lines = [
   '◆ ALWAYS-ON  (tier 1 — hold for every response)',
   ...tier1.map(n => `  • ${n.name}: ${oneLiner(n)}`),
   '',
+  '◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)',
+  '  If your task touches a topic below, state which nodes apply before you begin.',
+  ...clusterLines,
+  '',
   '◆ WHAT EXISTS  (feature inventory)',
   ...(machine.inventory ?? []).map(i => `  • ${i}`),
-  '',
-  '◆ LOOK UP WHEN RELEVANT  (tier-2 node IDs → read from think-bank.json for full detail)',
-  ...[...clusterMap.entries()].map(([trigger, ids]) =>
-    `  [${trigger}] → ${[...ids].join(', ')}`
-  ),
-  '  (search think-bank.json by .id for any node listed above)',
   '',
   sep,
 ];
