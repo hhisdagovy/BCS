@@ -5,7 +5,12 @@ See `.claude/agents/memory/README.md` for the protocol.
 
 ## Operating Lessons (read first)
 <!-- curated, durable heuristics; max ~12 bullets; sharpen, do not accumulate -->
-- (none yet)
+- Nav and footer are injected via `replaceChild` on `#nav-placeholder`/`#footer-placeholder`. The nav is `position: fixed` (out of flow) so it causes NO layout shift — reserving min-height on its placeholder would CREATE a shift, not fix one. The footer is normal-flow, so reserving `#footer-placeholder` min-height is the correct CLS fix. Know which is which before "reserving space".
+- Only cap a mobile `backdrop-filter: blur()` where the element's background is mostly opaque (>=~65%) so the blur is barely visible. On translucent backgrounds (e.g. 18-60% opaque) the blur is the visual effect — reducing it changes the look. Check the `background` rgba alpha before touching any blur.
+- Modal/overlay backdrops (`display:none` until opened) are NOT scroll-paint sources — skip them for scroll-jank work even if they carry blur. Target cards/sections in the scroll flow instead.
+- When gating animations, separate decorative motion (drift/scroll/glow/marquee) from state motion (live dots like marketPulse/econPulse, spinners, loading shimmers, signal-progress). Freeze only decorative; never freeze a thing that conveys state. Reuse the page's existing `prefers-reduced-motion` selector list as the proven-safe decorative set.
+- `content-visibility: auto` needs a `contain-intrinsic-size` you can justify. For variable/data-dependent section heights with no browser to measure, a wrong size causes the exact scroll-jump it's meant to avoid — defer and document rather than guess. This is honest, not a miss.
+- Keep CSS perf changes additive and scoped inside `@media (max-width: 768px)` / reduced-motion blocks so a diff with zero removed lines proves desktop is untouched. Validate brace balance per-file before commit (`grep -o '{'` vs `'}'`).
 
 ## Log
 <!-- append-only; newest at the bottom -->
