@@ -176,10 +176,13 @@ verify_jwt = false
 [functions.admin-delete-member]
 verify_jwt = false
 
-# Internal mailer — called by the morning-brief scheduled task with the service
-# role key as Bearer; auth is validated inside the function.
+# Internal mailer — called by the morning-brief scheduled task with the legacy
+# service-role JWT as Bearer. verify_jwt = true (matches hygiene-notify): in this
+# mode the platform injects the legacy SUPABASE_SERVICE_ROLE_KEY (JWT) that the
+# function compares against. With verify_jwt = false it instead receives the new
+# sb_secret_* key, which would never match the JWT the caller sends.
 [functions.morning-brief-notify]
-verify_jwt = false
+verify_jwt = true
 
 [auth]
 enabled = true

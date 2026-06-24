@@ -34,14 +34,32 @@ function getFromEmail(): string {
   );
 }
 
+// Decode a JWT's `role` claim from its payload segment. The gateway has already
+// verified the signature (verify_jwt = true), so we only read the claim here.
+function decodeJwtRole(token: string): string | null {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const b64 = payload.replace(/-/g, "+").replace(/_/g, "/")
+      .padEnd(Math.ceil(payload.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(b64)) as { role?: unknown };
+    return typeof claims.role === "string" ? claims.role : null;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
 
-  // Service-role-only, same posture as hygiene-notify.
-  const expectedKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  // Service-role-only. verify_jwt = true (config.toml) makes the platform gateway
+  // validate the JWT signature before we run, so a forged token never reaches here.
+  // We then require the service_role claim — member/anon JWTs are rejected. This
+  // is stable across the legacy-JWT → sb_secret API-key migration, unlike string-
+  // comparing the bearer to SUPABASE_SERVICE_ROLE_KEY (whose injected format varies).
   const callerKey = (req.headers.get("Authorization") ?? "").replace("Bearer ", "").trim();
-  if (!expectedKey || callerKey !== expectedKey) {
+  if (decodeJwtRole(callerKey) !== "service_role") {
     return jsonResponse({ error: "Forbidden." }, 403);
   }
 
@@ -50,7 +68,10 @@ Deno.serve(async (req: Request) => {
     if (!resendApiKey) return jsonResponse({ error: "RESEND_API_KEY not configured." }, 500);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    if (!supabaseUrl) return jsonResponse({ error: "SUPABASE_URL not configured." }, 500);
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !serviceKey) {
+      return jsonResponse({ error: "Supabase env not configured." }, 500);
+    }
 
     const body = await req.json().catch(() => null) as Record<string, unknown> | null;
     const dateStr = String(body?.briefing_date ?? new Date().toISOString().slice(0, 10)).trim();
@@ -58,7 +79,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "briefing_date must be YYYY-MM-DD." }, 400);
     }
 
-    const supabase = createClient(supabaseUrl, expectedKey, {
+    const supabase = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
