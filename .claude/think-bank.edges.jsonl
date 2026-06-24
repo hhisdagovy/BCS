@@ -139,3 +139,4 @@
 {"from":"deploy-resilient-to-bad-memory-json","to":"json-structural-break-repair","rel":"complements"}
 {"from":"jsonl-union-collision-resistant-store","to":"deploy-resilient-to-bad-memory-json","rel":"complements"}
 {"from":"jsonl-union-collision-resistant-store","to":"json-structural-break-repair","rel":"refines"}
+{"from":"iris-initial-state-flash","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
