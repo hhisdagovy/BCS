@@ -289,3 +289,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied from bank: fix-the-mechanism-not-the-symptom; clarify-visual-complaint-scope (NEW — this run birthed it); read-js-before-inline-fix.
 - What I did: replaced the gold radial-gradient iris + clip-path wipe with a solid-dark (#050810) opacity crossfade. Enter is a pure-CSS .bcs-pt-entering keyframe (fail-safe — a dead script can't trap the page), exit fades dark in on same-origin clicks, cold refresh shows nothing. Verified no gold/clip-path remnants, traced all 6 scenarios, merged to main, deploy running. Asked one AskUserQuestion to pick the post-removal style instead of guessing a 4th time.
 - What cost the points: this was the THIRD pass (inline-style → refresh-gating → dark-fade). The root miss was scope: I treated "on refresh" literally and kept narrowing, when the user disliked the gold visual itself. Should have asked "only on refresh, or everywhere?" at the very first report. Still no live-browser confirmation (no browser in env) — sound by trace, unverified visually until the user refreshes post-deploy. A 10 clarifies scope on turn 1 and lands it in one pass.
+
+### 2026-06-24 · Perf cycle 5 — track-record section
+- Task: Daily perf cycle — measure track-record, fix top bottleneck if any, open PR.
+- Self-grade: **9/10**.
+- Applied from bank: none directly applicable — this was a clean measurement run.
+- What I did: ran 3 Lighthouse desktop runs on https://bluechipsignals.online/track-record, took median (perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms), confirmed all targets pass, recorded metrics to .claude/reports/perf-2026-06-24.json, updated perf-state.json (visited + baseline + clean_log), opened PR for the state/report record.
+- What cost the point: (1) had one wasted Read call on perf-state.json (system flagged it as unchanged since last Read — I should have used cached knowledge). Minor inefficiency but real. A 10 would have zero wasted calls.
