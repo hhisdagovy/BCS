@@ -461,6 +461,7 @@ actual resolved data** at runtime, never written as a literal like "Nov 2025".
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
 12. Never refer to the signal channels as "bots" — always "Algo"
 13. Never skip the weekly `legal-reviewer` batch over the week's PRs. Legal review is a weekly cadence, not a per-PR gate — PRs may open and merge without a pre-merge legal review (see PR Gate — Legal Review)
+14. Before diagnosing any issue or starting any task, scan the think-bank trigger index (`.claude/think-bank-context.md`, section `◆ SCAN BEFORE STARTING`) against the task description or symptom keywords. State which clusters match before the first tool call. If a cluster matches, apply the inline insight — do not re-derive a solution we have already learned.
 
 ---
 
