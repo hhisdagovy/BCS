@@ -339,7 +339,9 @@ h1 em {
 
 /* ═══ FOUNDER (split card from about.html) ═══ */
 .founder-split {
-  display: grid; grid-template-columns: 300px 1fr; border-radius: 24px; overflow-x: clip;
+  /* overflow:clip (both axes, not just x) so the 24px corners actually clip the
+     photo — overflow-x:clip left the image's square corners poking out. */
+  display: grid; grid-template-columns: 300px 1fr; border-radius: 24px; overflow: clip;
   border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
   box-shadow: 0 24px 64px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
   transition: border-color 0.3s, box-shadow 0.3s; position: relative;
@@ -351,13 +353,15 @@ h1 em {
 }
 .founder-split:hover { border-color: var(--card-hover); box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18); }
 .founder-split:hover::after { opacity: 1; animation: shimmer 0.65s ease forwards; }
+/* Stationary portrait. The cell stretches to the card height (grid align-items:
+   stretch) and the image fills it at 100% — so it stays put with no void below,
+   no matter how the story panel is sized. It never scrolls or follows the page. */
 .founder-photo {
-  position: sticky; top: 100px; overflow-x: clip;
-  align-self: start; aspect-ratio: 2 / 3;
+  overflow: clip; position: relative;
   background: radial-gradient(ellipse at 60% 40%, rgba(201,176,55,0.08), #050810 70%);
 }
 .founder-photo img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center 10%;
+  width: 100%; height: 100%; object-fit: cover; object-position: center 18%;
   display: block; transition: transform 6s ease;
 }
 .founder-split:hover .founder-photo img { transform: scale(1.03); }
@@ -371,18 +375,28 @@ h1 em {
 .founder-info {
   background: var(--card-glass); border-left: 3px solid var(--primary-gold);
   padding: 2.5rem; display: flex; flex-direction: column; justify-content: flex-start;
-  position: relative; z-index: 1;
+  position: relative; z-index: 1; min-height: 0;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
 .founder-info > * { position: relative; z-index: 1; }
-.founder-more { max-height: 0; overflow: hidden; transition: max-height 0.55s cubic-bezier(0.22,1,0.36,1); }
-/* Open into a fixed-height scrollable panel instead of expanding to full length,
-   so the card never balloons past the photo. The story scrolls inside this box. */
-.founder-more.open { max-height: min(48vh, 440px); overflow-y: auto; overscroll-behavior: contain; padding-right: 0.7rem; }
-.founder-more.open::-webkit-scrollbar { width: 6px; }
-.founder-more.open::-webkit-scrollbar-track { background: transparent; }
-.founder-more.open::-webkit-scrollbar-thumb { background: rgba(201,176,55,0.35); border-radius: 999px; }
-.founder-more.open { scrollbar-width: thin; scrollbar-color: rgba(201,176,55,0.35) transparent; }
+.founder-story { min-height: 0; }
+.founder-more { max-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.4s ease; }
+/* Open: the whole card locks to one bounded space. The full story (teasers +
+   continuation) scrolls INSIDE .founder-story, which flex-fills the leftover
+   height; name/role stay at the top, the button and socials pinned at the
+   bottom. The photo fills the left and stays put — no void, nothing balloons. */
+.founder-split.story-open { height: min(86vh, 640px); }
+.founder-split.story-open .founder-more { max-height: none; overflow: visible; opacity: 1; }
+.founder-split.story-open .founder-story {
+  flex: 1 1 0; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; padding-right: 0.7rem;
+  scrollbar-width: thin; scrollbar-color: rgba(201,176,55,0.35) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+.founder-split.story-open .founder-story::-webkit-scrollbar { width: 6px; }
+.founder-split.story-open .founder-story::-webkit-scrollbar-track { background: transparent; }
+.founder-split.story-open .founder-story::-webkit-scrollbar-thumb { background: rgba(201,176,55,0.35); border-radius: 999px; }
 .founder-readmore {
   align-self: flex-start; margin: 0.4rem 0 1rem; cursor: pointer;
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -402,8 +416,15 @@ h1 em {
 .founder-social a:hover { background: rgba(201,176,55,0.1); border-color: var(--primary-gold); transform: translateY(-2px); }
 @media (max-width: 768px) {
   .founder-split { grid-template-columns: 1fr; }
-  .founder-photo { position: static; aspect-ratio: auto; width: 100%; height: 320px; }
-  .founder-photo img { object-position: center 20%; }
+  /* Stacked: photo is a banner on top, so don't lock the card height and don't
+     trap the story in an inner scroll — let it expand and page-scroll. */
+  .founder-split.story-open { height: auto; }
+  .founder-photo { height: 320px; }
+  .founder-photo img { height: 100%; object-position: center 20%; }
+  .founder-split.story-open .founder-story {
+    flex: none; overflow: visible; padding-right: 0;
+    -webkit-mask-image: none; mask-image: none;
+  }
   .founder-info { padding: 2rem 1.5rem; }
 }
 
@@ -588,6 +609,7 @@ h1 em {
         <div class="founder-info">
           <div class="founder-name">Hamza Hanifi</div>
           <div class="founder-role">Founder &amp; Architect</div>
+          <div class="founder-story" id="founderStory">
           <p class="founder-bio">Hamza doesn't lose well. Never has. Ask anyone who's ever lined up across from him in anything.</p>
           <p class="founder-bio">He was seventeen when a high school history teacher decided to run a week-long paper trading competition. Most of the class treated it like a free period. Hamza treated it like a championship game. He studied tickers between classes, checked prices at lunch, made trades with the kind of focus his teachers probably wished he'd give to homework.</p>
           <p class="founder-bio">He placed sixth.</p>
@@ -601,6 +623,7 @@ h1 em {
           <p class="founder-bio">Then he made the mistake of showing it to friends and family. They saw the signals firing. They saw the logic holding up in live markets. And they wouldn't let him keep it in his own hands. So he spent the next several years doing something harder than building the first version. He tore it apart and rebuilt it for someone who isn't him. Not for a self-taught coder who understood every variable under the hood, but for real traders with real capital and real lives pulling them in ten directions before the opening bell. Traders who needed the system to think so they could breathe.</p>
           <p class="founder-bio">That's when the real Blue Chip Signals was born.</p>
           <p class="founder-bio">Every signal. Every feature. Every line of code. All of it traces back to one person. A student athlete who couldn't stomach sixth place in a game nobody else remembers, and never stopped building until the answer was right.</p>
+          </div>
           </div>
           <button type="button" class="founder-readmore" id="founderReadmore" aria-expanded="false" aria-controls="founderMore"><span>Read the full story</span> <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
           <div class="founder-social">
@@ -818,11 +841,15 @@ ddLinks.forEach(function(link) {
 var founderBtn = document.getElementById('founderReadmore');
 var founderMore = document.getElementById('founderMore');
 if (founderBtn && founderMore) {
+  var founderSplit = founderMore.closest('.founder-split');
   founderBtn.addEventListener('click', function() {
     var open = founderMore.classList.toggle('open');
+    if (founderSplit) founderSplit.classList.toggle('story-open', open);
     founderBtn.classList.toggle('open', open);
     founderBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     founderBtn.querySelector('span').textContent = open ? 'Show less' : 'Read the full story';
+    /* Reset the inner scroll to the top each time it opens */
+    if (open) { var st = document.getElementById('founderStory'); if (st) st.scrollTop = 0; }
   });
 }
 
