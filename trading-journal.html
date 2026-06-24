@@ -12,12 +12,10 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns" defer></script>
-    <script src="https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <!-- Chart libs (chart.js + adapter + lightweight-charts) and flatpickr are lazy-loaded
+         on demand (chart in view / date field focus) by the loaders in the module below.
+         They are heavy and below the fold, so eager loading wasted mobile parse/compile time. -->
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"></noscript>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
     <style>
         body { overflow-x: hidden; }
 
@@ -2026,9 +2024,81 @@
         let editingTradeId = null;
         let charts = {};
         let currentUserId = null;
-        let fpTradeDate, fpClosedDate, fpExpirationDate;
+        let fpTradeDate, fpClosedDate, fpExpirationDate, fpEquityDay;
         let equityPeriod = 'ALL';
         let equityDay    = new Date();
+
+        // ── Lazy library loaders ──────────────────────────────────────────────
+        // Heavy CDN libs are injected on first need instead of on page load, then
+        // cached as a single promise so every call site shares one fetch/parse.
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === '1') return resolve();
+                    existing.addEventListener('load', () => resolve());
+                    existing.addEventListener('error', () => reject(new Error('Failed to load ' + src)));
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = src;
+                s.dataset.lazySrc = src;
+                s.addEventListener('load', () => { s.dataset.loaded = '1'; resolve(); });
+                s.addEventListener('error', () => reject(new Error('Failed to load ' + src)));
+                document.head.appendChild(s);
+            });
+        }
+
+        function loadStyleOnce(href) {
+            if (document.querySelector(`link[data-lazy-href="${href}"]`)) return;
+            const l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = href;
+            l.dataset.lazyHref = href;
+            document.head.appendChild(l);
+        }
+
+        let _chartLibsPromise = null;
+        // chart.js + its date adapter (adapter depends on chart.js) and lightweight-charts.
+        function ensureChartLibs() {
+            if (_chartLibsPromise) return _chartLibsPromise;
+            _chartLibsPromise = (async () => {
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js');
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns');
+                await loadScriptOnce('https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js');
+            })();
+            return _chartLibsPromise;
+        }
+
+        let _flatpickrPromise = null;
+        function ensureFlatpickr() {
+            if (_flatpickrPromise) return _flatpickrPromise;
+            loadStyleOnce('https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css');
+            _flatpickrPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/flatpickr');
+            return _flatpickrPromise;
+        }
+
+        // Charts only render once their section is reached. Data-driven calls before
+        // that just mark the charts dirty; the trigger (scroll-into-view / analytics tab)
+        // does the first render and then every later data change re-renders normally.
+        let chartsActivated = false;
+        function requestChartRender() {
+            if (chartsActivated) { renderCharts(); return; }
+            // not yet revealed — first reveal will call renderCharts() against fresh data
+        }
+        function activateCharts() {
+            if (chartsActivated) return Promise.resolve();
+            chartsActivated = true;
+            return renderCharts();
+        }
+        function observeChartContainer() {
+            const target = document.querySelector('#tab-overview .chart-container');
+            if (!target || !('IntersectionObserver' in window)) { activateCharts(); return; }
+            const io = new IntersectionObserver((entries, obs) => {
+                if (entries.some(e => e.isIntersecting)) { obs.disconnect(); activateCharts(); }
+            }, { rootMargin: '200px' });
+            io.observe(target);
+        }
 
         function formatTradeDateTime(iso) {
             if (!iso) return '—';
@@ -2127,49 +2197,85 @@
                 });
             });
 
-            flatpickr('#equityDayInput', {
-                dateFormat: 'M j, Y',
-                defaultDate: new Date(),
-                maxDate: 'today',
-                disableMobile: true,
-                onChange([date]) {
-                    if (date) { equityDay = date; renderEquityCurve(); }
-                }
+        }
+
+        // Date pickers are attached lazily — flatpickr is only fetched on the first
+        // focus/click of a date field (or when prefill needs to set a date), not on load.
+        let _datePickersReady = null;
+        async function setupDatePickers() {
+            if (_datePickersReady) return _datePickersReady;
+            _datePickersReady = (async () => {
+                await ensureFlatpickr();
+                fpTradeDate = flatpickr('#tradeDate', {
+                    enableTime: true,
+                    altInput: true,
+                    altFormat: 'M j, Y \\a\\t h:i K',
+                    dateFormat: 'Y-m-dTH:i',
+                    defaultDate: 'today'
+                });
+                fpClosedDate = flatpickr('#closedDate', {
+                    enableTime: true,
+                    altInput: true,
+                    altFormat: 'M j, Y \\a\\t h:i K',
+                    dateFormat: 'Y-m-dTH:i'
+                });
+                fpExpirationDate = flatpickr('#expirationDate', {
+                    altInput: true,
+                    altFormat: 'M j, Y',
+                    dateFormat: 'Y-m-d'
+                });
+                fpEquityDay = flatpickr('#equityDayInput', {
+                    dateFormat: 'M j, Y',
+                    defaultDate: new Date(),
+                    maxDate: 'today',
+                    disableMobile: true,
+                    onChange([date]) {
+                        if (date) { equityDay = date; renderEquityCurve(); }
+                    }
+                });
+            })();
+            return _datePickersReady;
+        }
+
+        // First interaction with any date field triggers the flatpickr load, then opens
+        // the picker via its instance (altInput fields hide the original input, so refocus
+        // would not open it).
+        function bindLazyDatePickers() {
+            const instById = { tradeDate: () => fpTradeDate, closedDate: () => fpClosedDate,
+                expirationDate: () => fpExpirationDate, equityDayInput: () => fpEquityDay };
+            Object.keys(instById).forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const trigger = () => {
+                    setupDatePickers().then(() => {
+                        const inst = instById[id]();
+                        if (inst && typeof inst.open === 'function') { try { inst.open(); } catch (_) {} }
+                    });
+                };
+                el.addEventListener('focus', trigger, { once: true });
+                el.addEventListener('click', trigger, { once: true });
             });
         }
 
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
-            fpTradeDate = flatpickr('#tradeDate', {
-                enableTime: true,
-                altInput: true,
-                altFormat: 'M j, Y \\a\\t h:i K',
-                dateFormat: 'Y-m-dTH:i',
-                defaultDate: 'today'
-            });
-            fpClosedDate = flatpickr('#closedDate', {
-                enableTime: true,
-                altInput: true,
-                altFormat: 'M j, Y \\a\\t h:i K',
-                dateFormat: 'Y-m-dTH:i'
-            });
-            fpExpirationDate = flatpickr('#expirationDate', {
-                altInput: true,
-                altFormat: 'M j, Y',
-                dateFormat: 'Y-m-d'
-            });
             initEquityPeriodBar();
+            bindLazyDatePickers();
             renderExitRows(null);
             renderTradesList();
             updateStats();
-            renderCharts(); renderHeatmap();
+            renderHeatmap();
+            observeChartContainer();
             prefillFromPlanner();
         });
 
         // Pre-fill trade form from Trade Planner "Push to Journal" flow
-        function prefillFromPlanner() {
+        async function prefillFromPlanner() {
             const raw = localStorage.getItem('bcs_pending_journal_trade');
             if (!raw) return;
+            // Prefill programmatically sets dates on the flatpickr instances, so the
+            // pickers must be attached first (they are otherwise lazy on focus).
+            await setupDatePickers();
             try {
                 const pending = JSON.parse(raw);
                 localStorage.removeItem('bcs_pending_journal_trade');
@@ -2417,7 +2523,7 @@
             closeTradeModal();
             renderTradesList();
             updateStats();
-            renderCharts(); renderHeatmap();
+            requestChartRender(); renderHeatmap();
         });
 
         async function saveTrades() {
@@ -2468,14 +2574,14 @@
                 backfillReturnPct();
                 renderTradesList();
                 updateStats();
-                renderCharts(); renderHeatmap();
+                requestChartRender(); renderHeatmap();
             } catch (error) {
                 console.error('Error loading trades:', error);
                 trades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
                 backfillReturnPct();
                 renderTradesList();
                 updateStats();
-                renderCharts(); renderHeatmap();
+                requestChartRender(); renderHeatmap();
             }
         }
 
@@ -2593,7 +2699,7 @@
                 await saveTrades();
                 renderTradesList();
                 updateStats();
-                renderCharts(); renderHeatmap();
+                requestChartRender(); renderHeatmap();
             }
         };
 
@@ -2604,7 +2710,7 @@
                 await saveTrades();
                 renderTradesList();
                 updateStats();
-                renderCharts(); renderHeatmap();
+                requestChartRender(); renderHeatmap();
             }
         };
 
@@ -3010,13 +3116,44 @@
         }
 
         // Render charts
-        function renderCharts() {
+        // Guard: never call a charting API before the libs are present. Shows an
+        // unobtrusive loading note on the equity chart while the libs fetch.
+        async function renderCharts() {
+            const loadingEl = showChartLoading(true);
+            try {
+                await ensureChartLibs();
+            } catch (e) {
+                console.error('Chart libraries failed to load:', e);
+                showChartLoading(false);
+                return;
+            }
+            showChartLoading(false);
             [renderEquityCurve, renderPnLByTicker, renderWinRate, renderMonthlyPnL, renderPnLByStrategy]
                 .forEach(fn => { try { fn(); } catch(e) { console.error('Chart render error:', fn.name, e); } });
         }
 
-        // Equity Curve
-        function renderEquityCurve() {
+        // Toggle a lightweight loading message in the equity chart's empty-state slot.
+        function showChartLoading(on) {
+            const emptyState = document.getElementById('equityCurveEmpty');
+            const canvasEl = document.getElementById('equityCurveChart');
+            if (!emptyState) return null;
+            if (on) {
+                if (!emptyState.dataset.origHtml) emptyState.dataset.origHtml = emptyState.innerHTML;
+                emptyState.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:2rem;color:rgba(201,176,55,0.35);margin-bottom:0.75rem;"></i><p>Loading chart&hellip;</p>';
+                emptyState.style.display = 'flex';
+                if (canvasEl) canvasEl.style.display = 'none';
+            } else if (emptyState.dataset.origHtml) {
+                emptyState.innerHTML = emptyState.dataset.origHtml;
+                delete emptyState.dataset.origHtml;
+                emptyState.style.display = 'none';
+            }
+            return emptyState;
+        }
+
+        // Equity Curve. Always guard the lib in case this is called outside renderCharts
+        // (period buttons, the 1D date picker). ensureChartLibs() is a cached promise.
+        async function renderEquityCurve() {
+            await ensureChartLibs();
             const canvasEl = document.getElementById('equityCurveChart');
             const emptyState = document.getElementById('equityCurveEmpty');
             if (charts.equityCurve) charts.equityCurve.destroy();
@@ -3711,7 +3848,15 @@
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('tab-' + tabName).classList.add('active');
             if (btnEl) btnEl.classList.add('active');
-            if (tabName === 'analytics') requestAnimationFrame(resizeLwcCharts);
+            if (tabName === 'analytics') {
+                // Opening Analytics is a chart trigger: build the charts if scroll never reached
+                // the Overview chart, then refit the now-visible lightweight-charts.
+                if (!chartsActivated) {
+                    activateCharts().then(() => requestAnimationFrame(resizeLwcCharts));
+                } else {
+                    requestAnimationFrame(resizeLwcCharts);
+                }
+            }
         };
 
         window.logout = async function() {
@@ -3765,7 +3910,7 @@
                     });
                     renderTradesList();
                     updateStats();
-                    renderCharts(); renderHeatmap();
+                    requestChartRender(); renderHeatmap();
                     window.BCS_DEMO.injectBanner();
                     currentUserId = user.id;
                     updateAuthButton();

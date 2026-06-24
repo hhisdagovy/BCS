@@ -2786,6 +2786,35 @@
             .callout.is-current { animation: none !important; }
         }
 
+        /* Mobile scroll-perf: the chaos-hero decorative loops keep the
+           compositor awake on weak mobile GPUs for no state reason. Freeze the
+           same purely-decorative set the reduced-motion block covers on small
+           screens. State-carrying motion (live dots, the scrubber transition,
+           the active callout tour) is intentionally left running. */
+        @media (max-width: 768px) {
+            .tape-pane.chaos::before,
+            .tape-pane.chaos::after,
+            .chaos-card,
+            .chaos-message-col,
+            .chaos-interrupt,
+            .chaos-unread-counter,
+            .chaos-unread-counter .uc-count::before,
+            .typing-pill,
+            .typing-pill::after,
+            .stack-bubble,
+            .delete-flash,
+            .chaos-ticker .ct-track {
+                animation: none;
+            }
+            /* The clarity card sits on a 92%-opaque background, so the 14px
+               backdrop blur is barely visible but repaints every scroll frame.
+               Cap it on small screens; desktop keeps blur(14px). */
+            .clarity-card {
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+            }
+        }
+
         /* ================================================================
            RISK SIMULATOR — index page version
         ================================================================ */
@@ -2864,22 +2893,22 @@
             border: 1px solid rgba(201,176,55,0.18);
             border-radius: 14px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03);
-            padding: 1.15rem 1.5rem 1.25rem;
+            padding: 0.95rem 1.3rem 1rem;
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 0.8rem;
             margin: 0;
         }
         .sim-slider-row { display: flex; align-items: center; gap: 1.6rem; }
         .sim-slider-lead { display: flex; flex-direction: column; gap: 0.14rem; flex-shrink: 0; }
         .sim-slider-lead .l1 { font-size: 0.5rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(201,176,55,0.62); }
         .sim-slider-lead .l2 { font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600; }
-        .sim-slider { position: relative; flex: 1; min-width: 160px; padding-top: 1.8rem; }
+        .sim-slider { position: relative; flex: 1; min-width: 160px; padding-top: 1.55rem; }
         .sim-slider .track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
         .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: var(--primary-gold); transition: width 0.36s cubic-bezier(0.12,1,0.28,1); }
         .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16; box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%); transition: left 0.36s cubic-bezier(0.12,1,0.28,1); }
         .sim-slider .val { position: absolute; top: 0; left: 0; transform: translateX(-50%); font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; transition: left 0.36s cubic-bezier(0.12,1,0.28,1); }
-        .sim-slider .ends { display: flex; justify-content: space-between; margin-top: 0.7rem; font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums; }
+        .sim-slider .ends { display: flex; justify-content: space-between; margin-top: 0.55rem; font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums; }
         .sim-slider input { position: absolute; top: 1.5rem; left: -8px; width: calc(100% + 16px); margin: 0; height: 18px; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
         .sim-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; opacity: 0; cursor: grab; }
         .sim-slider input::-moz-range-thumb { width: 22px; height: 22px; opacity: 0; border: none; cursor: grab; }
@@ -2888,7 +2917,7 @@
         .sim-slider.is-dragging .handle { width: 19px; height: 19px; box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
 
         /* custom escape hatch — blooms at the $100k ceiling, opens an inline input for any larger amount */
-        .sim-custom { display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 0.6rem; min-height: 1.7rem; opacity: 0; transform: translateY(-5px); pointer-events: none; transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2,0.85,0.25,1); }
+        .sim-custom { display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 0.45rem; min-height: 1.5rem; opacity: 0; transform: translateY(-5px); pointer-events: none; transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2,0.85,0.25,1); }
         .sim-slider.is-max .sim-custom, .sim-slider.is-custom .sim-custom { opacity: 1; transform: none; pointer-events: auto; }
         .sim-custom-chip { display: none; align-items: center; gap: 0.4rem; font-family: inherit; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-gold); background: rgba(201,176,55,0.08); border: 1px solid rgba(201,176,55,0.42); border-radius: 999px; padding: 0.36rem 0.74rem; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
         .sim-custom-chip:hover { background: rgba(201,176,55,0.16); border-color: rgba(201,176,55,0.7); transform: translateY(-1px); }
@@ -2955,16 +2984,16 @@
             .idx-sim-section { padding: 3.4rem 1.05rem 4rem; }
             .idx-sim-head { margin-bottom: 1.5rem; }
             /* slider: stack lead above the track so it never crushes on narrow screens */
-            .sim-slider-wrap { gap: 0.9rem; padding: 1rem 1.15rem 1.1rem; }
-            .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.9rem; }
-            .sim-slider { width: 100%; padding-top: 1.7rem; }
+            .sim-slider-wrap { gap: 0.7rem; padding: 0.85rem 1rem 0.9rem; }
+            .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
+            .sim-slider { width: 100%; padding-top: 1.4rem; }
             .chart-panel { padding: 1.15rem 1rem 0.95rem; border-radius: 14px; }
             /* taller chart box on phones; the SVG re-measures so nothing distorts */
             .chart-svg-wrap { aspect-ratio: 3 / 2; min-height: 200px; }
             .chart-head { gap: 0.6rem; }
             .chart-end .v { font-size: 1.28rem; }
             /* the two control groups stack full-width (flex-basis wrap handles it) */
-            .sim-controls { gap: 0.8rem; }
+            .sim-controls { gap: 0.7rem; padding-top: 0.7rem; }
         }
         @media (max-width: 380px) {
             .receipt { padding: 1.7rem 1.25rem 1.9rem; }
@@ -3114,11 +3143,11 @@
         .replay-btn .ic { font-size: 0.85rem; line-height: 1; }
 
         /* timeframe + exit-model segmented controls */
-        .sim-controls { display: flex; flex-wrap: wrap; gap: 0.95rem 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(201,176,55,0.12); }
-        .sim-seg-group { flex: 1 1 220px; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+        .sim-controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; padding-top: 0.8rem; border-top: 1px solid rgba(201,176,55,0.12); }
+        .sim-seg-group { flex: 1 1 220px; display: flex; flex-direction: column; gap: 0.32rem; min-width: 0; }
         .sim-seg-label { font-size: 0.5rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(201,176,55,0.6); padding-left: 0.32rem; }
         .sim-seg { display: flex; gap: 0.2rem; padding: 0.22rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(201,176,55,0.18); border-radius: 999px; }
-        .sim-seg-btn { flex: 1 1 0; font: inherit; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.55); background: transparent; border: none; border-radius: 999px; padding: 0.42rem 0.4rem; cursor: pointer; white-space: nowrap; text-align: center; transition: color .15s, background .15s; }
+        .sim-seg-btn { flex: 1 1 0; font: inherit; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.55); background: transparent; border: none; border-radius: 999px; padding: 0.36rem 0.4rem; cursor: pointer; white-space: nowrap; text-align: center; transition: color .15s, background .15s; }
         .sim-seg-btn:hover { color: var(--primary-gold); }
         .sim-seg-btn.is-active { color: #0c0f16; background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); font-weight: 800; }
         .sim-seg-btn:focus-visible { outline: 2px solid rgba(201,176,55,0.6); outline-offset: 2px; }
@@ -3144,6 +3173,15 @@
         @media (prefers-reduced-motion: reduce) {
             .ix-reveal { opacity: 1; transform: none; transition: none; }
         }
+
+        /* CLS guard: footer is injected at runtime by footer-component.js
+           (replaces #footer-placeholder). Reserve the rendered footer height so
+           the swap does not shift the page bottom. Heights track the footer-shell
+           breakpoints in global.css (row layout >900px, stacked below). The nav
+           is position:fixed so its placeholder needs no reserved space. */
+        #footer-placeholder { display: block; min-height: 120px; }
+        @media (max-width: 900px) { #footer-placeholder { min-height: 150px; } }
+        @media (max-width: 560px) { #footer-placeholder { min-height: 180px; } }
     </style>
 </head>
 <body>

@@ -3622,6 +3622,36 @@
             .card-stocks { order: 4; }
         }
 
+        /* ── Mobile scroll-perf ── */
+        /* Backdrop blur is re-sampled by the GPU every scroll frame. These
+           surfaces sit on near-opaque backgrounds (.dmc-panel 65%, .sig-fan-panel
+           96%), so the heavy radius is barely visible. Cap it on small screens;
+           desktop keeps its full blur above. The auto-scrolling ticker is purely
+           decorative, so freeze it on small screens. Live dots (marketPulse,
+           econPulse) and loading spinners/shimmers keep running. */
+        @media (max-width: 768px) {
+            .dmc-panel {
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+            }
+            .sig-fan-panel {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .ticker-track { animation: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ticker-track { animation: none; }
+        }
+
+        /* CLS guard: footer is injected at runtime by footer-component.js. Reserve
+           its rendered height so the swap does not shift the page bottom. Nav is
+           position:fixed, so its placeholder needs no reserved space. */
+        #footer-placeholder { display: block; min-height: 120px; }
+        @media (max-width: 900px) { #footer-placeholder { min-height: 150px; } }
+        @media (max-width: 560px) { #footer-placeholder { min-height: 180px; } }
+
     </style>
 </head>
 <body>
@@ -4143,7 +4173,7 @@
     <script src="assets/js/signal-chart.js" defer></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
-    <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/demo-data.js" defer></script>
 
     <!-- Guide Picker Modal Logic -->
     <script>

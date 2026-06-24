@@ -322,3 +322,41 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Task: photo's square corners poked past the card's 24px rounded corners.
 - Self-grade: **9/10**. One-line root-cause fix: .founder-split overflow-x:clip -> overflow:clip (both axes), so the rounded corners clip the photo. Verified live (corners now follow the radius). Same root cause as the about portrait — sharpened [[clip-circle-on-the-image]] to cover the rounded-card facet, not just the avatar.
 - Cost: should have caught this in round 2 — I set overflow:clip on .founder-photo but left .founder-split as overflow-x:clip, so the card's own corners still didn't clip. A full pass on the card's clipping would have avoided a third round.
+### 2026-06-24 · Mobile performance audit + reports + first safe fix
+- Task: full mobile perf investigation, write audit report, review it, split into sub-agent task specs, then begin safe fixes (Stages 1-7).
+- Self-grade: **9/10**
+- Applied from bank: scan-triggers-before-first-tool (matched perf-routine-staged-sweep, iris-cls-root-cause, github-pages-cdn-cold-cache-ttfb and stated them up front), verify-in-a-real-browser (did NOT blind-apply visual fixes I could not render).
+- What I did: caught that the task brief assumed a React/Vite SPA when BCS is static HTML/vanilla-JS, and mapped every checklist item onto the real stack before profiling. Evidence-driven audit (file sizes, animation/blur counts, query patterns, script load order). Removed two weak guesses after review (Font Awesome is already async; signal-history pagination is already correct) and gated unproven items as "Needs validation". Applied one safe-by-construction fix only: capped the sticky-nav backdrop blur on mobile (bg is 92-100% opaque so visually near-identical, but it repaints every scroll frame). Deferred riskier fixes (chart lazy-load, content-visibility, demo-data defer, admin pagination) to the sub-agent plan with browser verification required. Caught the em-dash rule violation in my own comment and fixed it. Replay 54/54 green.
+- What cost the point: no in-browser confirmation of the nav-blur change (environment limit, sound by construction); and I could arguably have applied content-visibility as a second safe win but chose conservatism. A 10 confirms the mobile render on a device.
+- Durable lesson promoted: verify-the-actual-stack-before-mapping-a-framework-shaped-brief.
+
+### 2026-06-24 · Mobile perf — orchestration round 1 (PR #329, Agents 2 & 4)
+- Task: open the PR, dispatch the sub-agent fixes, review their output.
+- Self-grade: **8/10**
+- Applied from bank: inspect-the-data-model-before-querying (refused to replicate admin stat column semantics in SQL; restored only the total, which needs no semantics), verify-the-actual-stack, parallelize-only-non-overlapping-files.
+- What I did: opened PR #329; dispatched Agent 4 (mobile UI) and Agent 2 (admin data) in PARALLEL because their file sets do not overlap, while holding Agents 1/3 back because they share dashboard.html/trading-journal.html with Agent 4. Reviewed Agent 2's diff and CAUGHT a behavior regression it had documented but shipped: statTotal counted only loaded rows after pagination. Fixed it with a head-only count query (zero column-semantic risk) rather than guessing the bundle/single/active mapping in SQL. Validated admin.html inline JS parses after the edit.
+- What cost the points: (1) I let a stop-hook prompt pull me into a production fix mid-orchestration; cleaner would have been to spec the statTotal fix to Agent 2 up front (its acceptance criteria should have forbidden any stat regression). (2) The bundle/single/active breakdown still undercounts until fully paged — a real residual gap I deferred rather than solved. (3) a typo slipped into the perf(admin) commit message. A 10 sets "no stat may regress" as an explicit Agent 2 acceptance criterion so the agent fixes it itself, and proofreads the commit message.
+- Durable lesson: when an agent task paginates a previously-full fetch, its acceptance criteria MUST explicitly forbid any derived-stat/aggregate regression, or the agent will ship the undercount as an "accepted trade-off."
+
+### 2026-06-24 · Mobile perf — orchestration round 2 (Agent 1 lazy-load)
+- Task: dispatch + verify Agent 1 (lazy-load chart libs on trading-journal, defer demo-data).
+- Self-grade: **9/10**
+- Applied from bank: parallelize-only-non-overlapping-files (serialized Agent 1 after Agent 4 since both touch dashboard.html/trading-journal.html), verify-don't-assume (parse-checked both files, confirmed eager tags gone and guards present, validated the demo-data dependency analysis independently).
+- What I did: verified commit 0b75ba7 — eager chart tags removed (only the noscript fallback + on-demand loaders remain), 11 guard references present, demo-data defer applied, dashboard parses. Confirmed Agent 1's demo-data call: window.BCS_DEMO has no consumer, so defer is safe.
+- What cost the point: my first parse-check used a single-line import-stripper that false-flagged a "from" error on trading-journal, costing one extra verification round-trip. A proper multi-line `import ... from '...'` strip the first time would have been one move.
+- Durable lesson: when smoke-parsing inline ES-module <script> blocks with `new Function`, strip the FULL `import {...} from '...';` statement (multi-line), not just lines beginning with `import`.
+
+### 2026-06-24 · Mobile perf — orchestration complete (Agents 1-5, PR #329)
+- Task: run the full 5-agent mobile-perf fix chain to completion with QA.
+- Self-grade: **9/10**
+- Applied from bank: parallelize-only-non-overlapping-files (ran Agent 2+4 in parallel, serialized 1/3 behind 4 on shared dashboard/trading-journal), pagination-must-forbid-stat-regression (caught + fixed admin statTotal), verify-don't-assume (independently re-ran replay + scope diff rather than trusting the QA agent's word), inspect-the-data-model-before-querying.
+- What I did: shipped audit + plan + 4 fix categories on isolated branch behind PR #329. Agent 2 paginated admin (I fixed its stat regression), Agent 4 capped mobile blur + gated decorative loops + reserved footer CLS, Agent 1 lazy-loaded chart libs + deferred demo-data, Agent 3 correctly made no changes (paths already optimal, documented), Agent 5 QA returned GO. Final independent verification: 5 source files touched, zero forbidden files (auth/config/nav/footer/migrations/edge untouched), replay 54/54, all CSS mobile-only/additive.
+- What cost the point: no real-device verification in this environment, so mobile scroll feel, chart-render-on-scroll, picker-open-on-focus, and CLS magnitude are all "needs device confirmation at 390px" rather than measured. The admin bundle/single/active breakdown still counts loaded rows (total is exact). A 10 confirms on a 390px device and closes the breakdown-stat gap with per-filter server counts.
+
+### 2026-06-24 · Compact Risk Simulator + Think Bank 3D control sections
+- Task: compact two control sections (index.html Risk Simulator deck; Think Bank 3D HUD/legend) shown in two mobile screenshots — too much wasted space.
+- Self-grade: **9/10**
+- Applied from bank: compact-over-stacked (reclaimed reserve, didn't drop controls), density-is-a-feature, verify-the-actual-stack-before-mapping-a-framework-shaped-brief (traced screenshot 2 to index.html's `#idx-sim` deck, NOT track-record.html which CLAUDE.md names as "the" simulator — the wrong file was the obvious trap), commit-only-the-json (rebuilt think-bank, left the gitignored HTML uncommitted).
+- What I did: trimmed wrap padding/gap, slider float-label reserve, segmented-button padding, and stacked-group gaps on the sim deck (hardest in the ≤560px query); shrank HUD card + spin/reset + legend chips in both the deploy and local think-bank templates. Validated the renderer builds (99/102 nodes, 147 edges) and that only the two source files were staged.
+- What cost the point: no real-device render at 320–390px, so the exact compacted height is reasoned, not measured. A 10 confirms on-device and screenshots before/after.
+- Durable lesson: sharpened compact-over-stacked — when the controls are already right, height is cumulative reserve (wrap padding + group gaps + segmented-button padding + slider float-label padding-top); trim the reserve, hardest in the mobile query, never delete a control.
