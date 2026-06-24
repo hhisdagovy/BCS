@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-24  |  99 nodes / 144 edges
+BCS CONTEXT CARD  2026-06-24  |  101 nodes / 147 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -35,6 +35,7 @@ See CLAUDE.md.
   • Stop hooks run with CLAUDE_PROJECT_DIR = worktree path, not main repo: When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree path.
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT, r…
   • Clarify the full scope of a visual complaint before fixing a slice: When a user complains about a visual/animation, confirm WHERE and WHEN they want it changed …
+  • Inspect the data model before writing a query against it: Before writing a count/filter against an unfamiliar table, check the column semantics first …
 
 ◆ WHAT EXISTS  (feature inventory)
 

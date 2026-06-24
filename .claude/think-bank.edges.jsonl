@@ -142,3 +142,6 @@
 {"from":"iris-initial-state-flash","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"iris-initial-state-flash","to":"clarify-visual-complaint-scope","rel":"example-of"}
 {"from":"clarify-visual-complaint-scope","to":"fix-the-mechanism-not-the-symptom","rel":"complements"}
+{"from":"bcs-signals-open-is-status-not-closed-at","to":"inspect-data-model-before-writing-the-query","rel":"example-of"}
+{"from":"bcs-signals-open-is-status-not-closed-at","to":"dont-hardcode-derived-data","rel":"relates-to"}
+{"from":"inspect-data-model-before-writing-the-query","to":"verify-in-a-real-browser","rel":"complements"}
