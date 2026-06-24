@@ -1530,6 +1530,7 @@
         const USERS_PAGE_SIZE = 50;
         let usersPageOffset   = 0;   // next .range() start index
         let usersHasMore      = true;
+        let usersTotalCount   = null; // exact total from a head-only count query
         let usersLoadingMore  = false;
         // Explicit column list: exactly the fields loadUsers()/renderTable()/the edit
         // and update paths read, plus the primary key. Kept deliberately wider than
@@ -1630,16 +1631,31 @@
             return rows || [];
         }
 
+        // Exact total-member count, fetched once via a head-only count query so
+        // the headline stat stays accurate even though rows are now paginated.
+        async function fetchUsersTotal() {
+            await ensureSupabase();
+            const { count, error } = await supabase
+                .from('bcs_entitlements')
+                .select('user_id', { count: 'exact', head: true });
+            if (error) throw error;
+            return count;
+        }
+
         async function loadUsers() {
             setTableState('loading');
             allUsers        = [];
             usersPageOffset = 0;
             usersHasMore    = true;
+            usersTotalCount = null;
             try {
                 const rows = await fetchUsersPage(0);
                 allUsers = rows.map(mapEntitlementRow);
                 usersPageOffset = rows.length;
                 usersHasMore    = rows.length === USERS_PAGE_SIZE;
+                fetchUsersTotal()
+                    .then(c => { usersTotalCount = c; computeStats(); })
+                    .catch(() => {});
                 computeStats();
                 renderTable();
             } catch (e) {
@@ -1676,7 +1692,7 @@
                 if (plan === 'single') single++;
                 if ((u.subscriptionStatus || '').toLowerCase().includes('active')) active++;
             });
-            document.getElementById('statTotal').textContent  = allUsers.length;
+            document.getElementById('statTotal').textContent  = (usersTotalCount != null ? usersTotalCount : allUsers.length);
             document.getElementById('statBundle').textContent = bundle;
             document.getElementById('statSingle').textContent = single;
             document.getElementById('statActive').textContent = active;
