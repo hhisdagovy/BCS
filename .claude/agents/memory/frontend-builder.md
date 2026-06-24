@@ -15,6 +15,18 @@ See `.claude/agents/memory/README.md` for the protocol.
 ## Log
 <!-- append-only; newest at the bottom -->
 
+### 2026-06-24 · claude/mobile-perf-audit-rtbvam · Agent 3 (render / main-thread perf)
+- Request: Investigation-led — throttle any unthrottled scroll/resize/input handler; verify client filter/sort is bounded; only cheapen a full-innerHTML rebuild if proven hot. Default to NO change.
+- Applied: "Investigation-led, change nothing without a proven hot-path cost" + the Agent 1 IntersectionObserver/chart-guard no-touch boundary.
+- Outcome: NO code change — documented. (1) Zero scroll/resize handlers in the 3 files; only window listeners are pageshow (one-shot) + DOMContentLoaded; panel entrance uses IntersectionObserver, not scroll; trading-journal `input`->updateLiveReturn is bounded to a small modal form (1 entry + ~1-3 exit rows), not hot. (2) signal-history PAGE_SIZE=200; all filters (ticker/dir/status/date) are SERVER-side .eq/.ilike/.or/.gte/.lte + .limit(PAGE_SIZE); client .map/.sort run only over the <=200-row page; stats path .limit(2000); demo path filters a small fixture — all bounded. (3) renderRows already uses .map().join('') + one innerHTML write (replace) or insertAdjacentHTML (append); filter/sort changes route through fetchPage(true) (server re-query), not per-keystroke; no free-text input rebuilds a list. No commit (no code edits).
+- Self-grade: 10/10 — resolved to a documented no-change outcome with concrete per-task code evidence, respected Agent 1/2/4 lanes, no speculative refactor, minimal calls. "No safe change, documented" is the correct answer here.
+- Clue: When asked to throttle handlers, grep beyond addEventListener('scroll') (also window.onscroll / getBoundingClientRect / scrollY in rAF loops), but in BCS filter UIs are dropdown/button driven and re-query the server (fetchPage) — there is rarely a per-keystroke client rebuild to optimize.
+
+### 2026-06-24 · claude/mobile-perf-audit-rtbvam · Agent 1 (bundle & lazy loading)
+- Request: Stop eager-loading trading-journal chart libs + flatpickr; lazy-load via IntersectionObserver / on-focus with a ready-guard. Add defer to dashboard demo-data.js after verifying no sync consumer.
+- Outcome: trading-journal.html + dashboard.html only. Removed 4 eager <script> tags; added loadScriptOnce/loadStyleOnce + cached ensureChartLibs() (chart.js->adapter->lightweight-charts) and ensureFlatpickr() (JS+theme CSS). renderCharts/renderEquityCurve await ensureChartLibs; data-driven calls -> requestChartRender() (renders only once activated). IntersectionObserver(rootMargin 200px) on #tab-overview .chart-container + analytics-tab open trigger activateCharts(). flatpickr attaches on first focus/click of date fields via setupDatePickers(); prefillFromPlanner awaits it; opens via instance.open() (altInput hides original). Loading spinner reuses #equityCurveEmpty. demo-data defer: dashboard has ZERO BCS_DEMO refs and the only feed (backend-signals _BCS_DEMO_SIGNALS) is a different never-set global, so defer is safe. Both files parse clean (new Function on stripped inline JS); braces balanced. Committed 0b75ba7, not pushed.
+- Self-grade: 9/10 — full lazy conversion with guards at every call site, demo-data decision proven not assumed, parse-validated. Lost 1: chart-renders-on-scroll and picker-opens-on-focus (altInput.open path) are safe-by-construction but need device confirmation; could not run a browser. To hit 10: live verify the first-focus picker open and the IO trigger at 390px.
+
 
 ### 2026-06-16 · index.html risk-simulator port
 - Request: Rebuild #risk-simulator on index.html to the approved receipt + SVG equity-chart design (single account slider), wired to the real bcs-replay engine via the existing single fetch.
