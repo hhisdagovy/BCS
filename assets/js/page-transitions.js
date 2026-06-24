@@ -28,12 +28,23 @@
         });
     }
 
+    /* Only play the reveal on a real in-site navigation (a link click set the flag
+       below before navigating). A cold refresh or direct visit has no flag, so the
+       iris stays hidden at circle(0%) — no gold ring on refresh. */
+    function maybeReveal() {
+        var fromNav = false;
+        try { fromNav = sessionStorage.getItem('bcs-pt-nav') === '1'; } catch (_) {}
+        if (!fromNav) return;
+        try { sessionStorage.removeItem('bcs-pt-nav'); } catch (_) {}
+        revealPage();
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
-            requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
+            requestAnimationFrame(function () { requestAnimationFrame(maybeReveal); });
         });
     } else {
-        requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
+        requestAnimationFrame(function () { requestAnimationFrame(maybeReveal); });
     }
 
     /* Bfcache restore — browser back/forward from cache */
@@ -76,6 +87,10 @@
         iris.style.transition    = 'clip-path ' + EXIT_MS + 'ms ' + EASE_IN;
         iris.style.clipPath      = 'circle(200% at ' + e.clientX + 'px ' + e.clientY + 'px)';
         iris.style.pointerEvents = 'all';
+
+        /* Mark this as an in-site navigation so the next page plays the reveal wipe.
+           Cleared as soon as it is consumed, so a later refresh won't replay it. */
+        try { sessionStorage.setItem('bcs-pt-nav', '1'); } catch (_) {}
 
         /* 4. Navigate once the iris is fully opaque */
         var navigated = false;
