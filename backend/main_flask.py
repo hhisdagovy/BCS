@@ -1846,9 +1846,28 @@ def _normalize_brief_sources(raw_sources):
     return labels
 
 
+def _derive_editorial_dek(raw_text):
+    """Extract a ~180-char standfirst from the first substantive sentence."""
+    for line in raw_text.splitlines():
+        line = line.strip()
+        # Skip the heading line (starts with "BCS Briefing")
+        if not line or line.startswith('BCS Briefing') or line.startswith('#'):
+            continue
+        # Strip markdown bold markers
+        line = re.sub(r'\*\*[^*]+\*\*:\s*', '', line).strip()
+        if len(line) > 30:
+            return line[:180].rstrip(' .,') + ('…' if len(line) > 180 else '')
+    return ''
+
+
+def _estimate_read_minutes(raw_text):
+    words = len(raw_text.split())
+    return max(1, round(words / 200))
+
+
 @app.route('/api/morning-brief/ingest', methods=['POST'])
 def morning_brief_ingest():
-    """Auto-ingest a morning brief into the Daily Thought Web."""
+    """Auto-ingest a morning brief into the Daily Thought Web and editorial_briefings."""
     ingest_key = os.environ.get('MORNING_BRIEF_INGEST_KEY', '')
     if not ingest_key or request.headers.get('X-Api-Key') != ingest_key:
         return jsonify({'error': 'Unauthorized'}), 401
@@ -1864,13 +1883,14 @@ def morning_brief_ingest():
     from datetime import date as _date_cls
     today_str = str(_date_cls.today())
     briefing_date = (data.get('briefing_date') or today_str).strip()
-    # Validate YYYY-MM-DD format
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', briefing_date):
         return jsonify({'error': 'briefing_date must be YYYY-MM-DD'}), 400
+
+    # 'pre' → 'morning', 'post' → 'postmarket'
+    briefing_type = (data.get('briefing_type') or 'pre').strip().lower()
+    edition = 'morning' if briefing_type in ('pre', 'morning') else 'postmarket'
+
     title = (data.get('title') or _derive_brief_title(raw_text)).strip()[:240]
-    # Optional sources for traceability. Accepts a clean list of publisher
-    # names, a flat comma string, or a full "Sources & Context" block; the
-    # normalizer reduces any of those to short publisher labels.
     sources = _normalize_brief_sources(data.get('sources', []))
     source_system = ', '.join(sources) if sources else 'Morning Brief'
 
@@ -1900,6 +1920,21 @@ def morning_brief_ingest():
             'p_graph_json': graph_json,
             'p_top_themes': top_themes,
         }).execute()
+
+        # Dual-write to editorial_briefings so the /briefings page picks it up.
+        # Upsert on slug so re-running the same day updates rather than errors.
+        slug = f'bcs-{edition}-{briefing_date}'
+        _supabase.table('editorial_briefings').upsert({
+            'slug': slug,
+            'edition': edition,
+            'title': title,
+            'dek': _derive_editorial_dek(raw_text),
+            'body': raw_text,
+            'tickers': ['AAPL', 'AMZN', 'META', 'NVDA', 'SPY', 'TSLA'],
+            'read_minutes': _estimate_read_minutes(raw_text),
+            'status': 'published',
+            'published_at': f'{briefing_date}T09:00:00+00:00' if edition == 'morning' else f'{briefing_date}T21:35:00+00:00',
+        }, on_conflict='slug').execute()
 
         return jsonify({
             'success': True,
