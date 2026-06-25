@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-25  |  106 nodes / 158 edges
+BCS CONTEXT CARD  2026-06-25  |  107 nodes / 158 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -59,7 +59,7 @@ See CLAUDE.md.
   [ttfb spike / lighthouse variance / perf score drop] → Lighthouse runs on GitHub Pages pages show wide TTFB variance between run 1 (cold… (github-pages-cdn-cold-cache-ttfb)
 
 ◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (15): about, book-demo, cancellation, contact, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
+  • PUBLIC pages (17): about, book-demo, briefing, briefings, cancellation, contact, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin
@@ -68,7 +68,7 @@ See CLAUDE.md.
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
   • EDGE FUNCTIONS (13): admin-create-employee, admin-create-member, admin-delete-member, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, stripe-checkout-fulfillment
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
-  • BACKEND: backend/main_flask.py (Railway/Python Flask), 28 Supabase migrations
+  • BACKEND: backend/main_flask.py (Railway/Python Flask), 29 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
