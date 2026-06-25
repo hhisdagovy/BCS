@@ -296,7 +296,7 @@ const deployHtml = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Think Bank — Blue Chip Signals</title>
 <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
 <link rel="stylesheet" href="/assets/css/signal-style.css">
 <style>
   :root{--gold:#c9b037;--gold-soft:#E2CFB5;--panelbg:rgba(12,16,24,0.88);--line:rgba(201,176,55,0.2);--muted:#A0A0A0}

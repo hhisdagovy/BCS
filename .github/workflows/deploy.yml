@@ -93,6 +93,19 @@ jobs:
           npm ci
           npm run build
 
+      # ─────────────────────────────────────────────────────────────
+      # Regenerate the self-hosted Font Awesome SUBSET (woff2 + CSS).
+      # Replaces the third-party cdnjs all.min.css + full webfonts with a
+      # tiny subset containing ONLY the icons used across the repo. The
+      # generated assets are also committed; this step keeps them fresh so a
+      # newly-added icon is picked up on deploy. Needs fonttools (pyftsubset)
+      # + brotli for woff2 output.
+      # ─────────────────────────────────────────────────────────────
+      - name: Build Font Awesome subset
+        run: |
+          python3 -m pip install --quiet --upgrade fonttools brotli
+          node scripts/build-fa-subset.mjs
+
       - name: Prepare Pages artifact
         run: |
           mkdir -p _site
