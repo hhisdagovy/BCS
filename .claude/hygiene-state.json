@@ -19,11 +19,16 @@
     "edge",
     "auth-js",
     "admin-pages",
-    "member-pages"
+    "member-pages",
+    "js",
+    "crm",
+    "css"
   ],
   "cycle_start": "2026-06-19",
   "clean_log": [
-    "2026-06-23 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read in full; no credentials, no inline Supabase client, all exports live, guide-pages auth-pending fix confirmed resolved across all 17 pages"
+    "2026-06-23 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read in full; no credentials, no inline Supabase client, all exports live, guide-pages auth-pending fix confirmed resolved across all 17 pages",
+    "2026-06-25 js: clean — 25 files checked; carousel dead code confirmed removed; 4 new files (bcs-animations.js, page-transitions.js, signal-detail.js, bcs-options-pricing.mjs) all active; no credentials, no overflow:hidden, no rogue Supabase clients",
+    "2026-06-25 crm: clean — 3 overflow:hidden violations from 2026-06-17 confirmed resolved; only overflow-y:hidden in .calendar-week-shell (legitimate scroll container); all Supabase access via getSupabase(); no credentials"
   ],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
