@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Briefing Desk - Blue Chip Signals</title>
+    <meta name="description" content="A daily market briefing from The Briefing Desk by Blue Chip Signals.">
+    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="assets/css/signal-style.css">
+    <style>
+        :root {
+            --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+            --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            --bd-hair: rgba(179, 161, 125, 0.16);
+        }
+        .bd-article { max-width: 44rem; margin: 110px auto 0; padding: 2.5rem 1.5rem 1rem; }
+        @media (max-width: 760px) { .bd-article { margin-top: 90px; } }
+        .bd-back {
+            display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;
+            font-family: var(--bd-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--gray-text); margin-bottom: 2rem; transition: color .2s;
+        }
+        .bd-back:hover { color: var(--secondary-gold); }
+        .bd-art-meta {
+            font-family: var(--bd-mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+            color: #7d828c; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+        }
+        .bd-edition-tag {
+            font-family: var(--bd-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--secondary-gold); border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
+        }
+        .bd-art-title {
+            margin: 0 0 0.9rem; font-family: var(--bd-serif); font-weight: 500;
+            font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.12; letter-spacing: -0.02em; color: var(--light-text);
+        }
+        .bd-art-dek {
+            margin: 0 0 1.4rem; font-family: var(--bd-serif); font-style: italic;
+            font-size: 1.2rem; line-height: 1.5; color: #b9bdc6;
+        }
+        .bd-art-tickers { display: flex; gap: 0.4rem; flex-wrap: wrap; padding-bottom: 1.6rem; border-bottom: 1px solid var(--bd-hair); margin-bottom: 2rem; }
+        .bd-chip { font-family: var(--bd-mono); font-size: 0.66rem; color: var(--primary-gold); border: 1px solid rgba(179,161,125,0.22); padding: 4px 10px; border-radius: 50px; }
+
+        /* Article body — staff-authored HTML */
+        .bd-body { font-size: 1.08rem; line-height: 1.8; color: #c6cad2; }
+        .bd-body p { margin: 0 0 1.3rem; }
+        .bd-body h2, .bd-body h3 { font-family: var(--bd-serif); font-weight: 600; color: var(--light-text); letter-spacing: -0.01em; margin: 2.2rem 0 0.9rem; }
+        .bd-body h2 { font-size: 1.6rem; }
+        .bd-body h3 { font-size: 1.3rem; }
+        .bd-body ul, .bd-body ol { margin: 0 0 1.3rem; padding-left: 1.3rem; }
+        .bd-body li { margin-bottom: 0.5rem; }
+        .bd-body a { color: var(--secondary-gold); text-decoration: underline; text-underline-offset: 3px; }
+        .bd-body strong { color: var(--light-text); font-weight: 600; }
+        .bd-body blockquote {
+            margin: 1.6rem 0; padding: 0.6rem 0 0.6rem 1.3rem; border-left: 2px solid var(--primary-gold);
+            font-family: var(--bd-serif); font-style: italic; font-size: 1.2rem; color: #d4d8e0;
+        }
+        .bd-body code { font-family: var(--bd-mono); font-size: 0.9em; background: var(--field-bg); padding: 1px 6px; border-radius: 4px; color: var(--secondary-gold); }
+
+        .bd-disclaimer {
+            margin: 2.6rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--bd-hair);
+            font-family: var(--bd-mono); font-size: 0.68rem; line-height: 1.7; letter-spacing: 0.03em; color: #6b7079;
+        }
+        .bd-disclaimer a { color: #8c919b; }
+
+        /* End-of-article subscribe */
+        .bd-end-cta { max-width: 44rem; margin: 2.5rem auto 3rem; padding: 2.4rem 1.5rem; text-align: center; border-top: 1px solid rgba(179,161,125,0.18); }
+        .bd-end-cta h2 { margin: 0 0 0.6rem; font-family: var(--bd-serif); font-weight: 500; font-size: 1.6rem; color: var(--light-text); }
+        .bd-end-cta p { margin: 0 auto 1.4rem; max-width: 26rem; color: var(--gray-text); font-size: 0.88rem; line-height: 1.6; }
+        .bd-form { max-width: 26rem; margin: 0 auto; display: flex; gap: 0.5rem; }
+        .bd-form input { flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3); border-radius: 10px; padding: 0.8rem 1rem; color: var(--light-text); font-size: 0.9rem; font-family: inherit; }
+        .bd-form input:focus { outline: none; border-color: var(--primary-gold); }
+        .bd-form button { background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); color: var(--dark-bg); font-weight: 700; border: none; border-radius: 10px; padding: 0 1.4rem; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+        .bd-form button:disabled { opacity: 0.6; cursor: default; }
+        .bd-form-msg { margin: 0.8rem auto 0; font-size: 0.8rem; min-height: 1rem; }
+        .bd-form-msg.ok { color: var(--secondary-gold); }
+        .bd-form-msg.err { color: var(--danger-red); }
+        .bd-form-note { margin: 0.9rem auto 0; font-family: var(--bd-mono); font-size: 0.62rem; color: #5f646d; }
+
+        .bd-state { text-align: center; padding: 5rem 1.5rem; color: var(--gray-text); font-family: var(--bd-mono); font-size: 0.88rem; letter-spacing: 0.05em; }
+        .bd-state a { color: var(--secondary-gold); }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="public"></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <main>
+        <article class="bd-article" id="bd-article">
+            <div class="bd-state">Loading briefing…</div>
+        </article>
+
+        <section class="bd-end-cta" id="bd-end-cta" style="display:none">
+            <h2>Get the desk in your inbox.</h2>
+            <p>The Morning and Post-Market briefings, every trading day.</p>
+            <form class="bd-form" id="bd-subscribe-form" novalidate>
+                <input type="email" id="bd-email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">
+                <button type="submit" id="bd-submit">Subscribe</button>
+            </form>
+            <div class="bd-form-msg" id="bd-form-msg" role="status" aria-live="polite"></div>
+            <p class="bd-form-note">Free. Unsubscribe anytime. Educational market context, not personalized investment advice.</p>
+        </section>
+    </main>
+
+    <script src="assets/js/footer-component.js"></script>
+
+    <script type="module">
+        import { getSupabase } from '/src/lib/supabase-browser.js';
+
+        const EDITION_LABEL = { morning: 'Morning Edition', postmarket: 'Post-Market Edition' };
+        const mount = document.getElementById('bd-article');
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+            ));
+        }
+        function fmtDate(iso) {
+            if (!iso) return '';
+            try { return new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); } catch (_) { return ''; }
+        }
+
+        async function load() {
+            const slug = new URLSearchParams(location.search).get('slug');
+            if (!slug) {
+                mount.innerHTML = '<div class="bd-state">No briefing specified. <a href="/briefings">Back to The Briefing Desk</a></div>';
+                return;
+            }
+            try {
+                const supabase = await getSupabase();
+                const { data, error } = await supabase
+                    .from('briefings')
+                    .select('slug, edition, issue_no, title, dek, body, tickers, read_minutes, published_at')
+                    .eq('slug', slug)
+                    .eq('status', 'published')
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) {
+                    mount.innerHTML = '<div class="bd-state">This briefing was not found. <a href="/briefings">Back to The Briefing Desk</a></div>';
+                    return;
+                }
+                render(data);
+            } catch (err) {
+                mount.innerHTML = '<div class="bd-state">Could not load this briefing. <a href="/briefings">Back to The Briefing Desk</a></div>';
+            }
+        }
+
+        function render(b) {
+            document.title = b.title + ' - The Briefing Desk - Blue Chip Signals';
+            const issue = b.issue_no ? 'Issue No. ' + esc(b.issue_no) + ' &middot; ' : '';
+            const tickers = (b.tickers || []);
+            mount.innerHTML = `
+                <a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>
+                <div class="bd-art-meta">
+                    <span class="bd-edition-tag">${esc(EDITION_LABEL[b.edition] || b.edition)}</span>
+                    <span>${issue}${esc(fmtDate(b.published_at))}</span>
+                    ${b.read_minutes ? '<span>&middot; ' + esc(b.read_minutes) + ' min read</span>' : ''}
+                </div>
+                <h1 class="bd-art-title">${esc(b.title)}</h1>
+                ${b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : ''}
+                ${tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : ''}
+                <div class="bd-body">${b.body || '<p>This briefing has no content yet.</p>'}</div>
+                <div class="bd-disclaimer">
+                    The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.
+                </div>`;
+            document.getElementById('bd-end-cta').style.display = '';
+        }
+        load();
+
+        /* ── Subscribe ── */
+        const form = document.getElementById('bd-subscribe-form');
+        const emailInput = document.getElementById('bd-email');
+        const submitBtn = document.getElementById('bd-submit');
+        const msg = document.getElementById('bd-form-msg');
+        function setMsg(text, kind) { msg.textContent = text; msg.className = 'bd-form-msg' + (kind ? ' ' + kind : ''); }
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const email = emailInput.value.trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Enter a valid email address.', 'err'); return; }
+            submitBtn.disabled = true;
+            setMsg('Adding you to the desk…', '');
+            try {
+                const supabase = await getSupabase();
+                const { error } = await supabase.from('briefing_subscribers').insert({ email, source: 'briefing_article' });
+                if (error) {
+                    if (error.code === '23505' || /duplicate/i.test(error.message || '')) {
+                        setMsg("You're already on the list.", 'ok'); form.reset();
+                    } else { throw error; }
+                } else {
+                    setMsg("You're in. The next briefing lands in your inbox.", 'ok'); form.reset();
+                }
+            } catch (err) {
+                setMsg('Something went wrong. Try again in a moment.', 'err');
+            } finally { submitBtn.disabled = false; }
+        });
+    </script>
+</body>
+</html>

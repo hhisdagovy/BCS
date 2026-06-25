@@ -369,6 +369,13 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the point: (1) no in-browser confirmation that the inline-SVG social icons render at the right size/color (environment limit — needs a device check). (2) The FA strategy question surfaced twice across a "continue" boundary — one redundant prompt to the owner. (3) Did the perf work on the session's pinned branch claude/compact-control-sections-99j7p8 (thematically a compaction branch); accepted the session's hard "develop on this branch" rule over the front-door's per-topic branch, without flagging the mismatch to the owner.
 - Durable lesson: already promoted as perf-report-triage; no new node needed (would duplicate).
 
+---
+## 2026-06-24 — The Briefing Desk (daily briefings page + email signup)
+- Self-grade: **9/10**
+- Read-receipt: applied front-door routing (stated route, isolated branch, migration flagged-not-run per Rules 7/11); applied "verify-the-actual-stack" (read real signal-page CSS + supabase-browser + a recent migration before writing, instead of inventing a design or schema).
+- What I did: design-first per the goal gate — iterated 3 mockups via the visualize tool until the owner approved v3 (the win was answering "what is premium" from the owner's OWN decisions: their product-in-a-frame pattern (phone+Telegram card) → an inbox-preview frame for the email; their heavy gradient type → a serif/mono/sans editorial trio). Owner's approval carried 3 changes (rename → The Briefing Desk; two editions Morning 9am / Post-Market 4:35pm; single signup). Built: migration (briefings + briefing_subscribers, RLS: public-read-published, anon-insert-subscribe, staff-manage), briefings.html (index: masthead + edition filter + lead/inbox + archive index + signup), briefing.html (reader), nav link, and a full admin authoring/publish panel in admin.html. Verified both public pages in the preview browser (fixed a fixed-nav overlap: margin-top:110px/90px per the sp-hero convention).
+- What cost the point: (1) couldn't verify the data-driven lead/inbox/archive populated — no local Supabase config, so only empty/error states were exercised in-browser; render functions are code-reviewed only. (2) Email *delivery* (the actual 9am/4:35pm send) is explicitly out of scope — needs an edge function + scheduler + provider; flagged as phase 2, so the "get daily emails" half of the ask is capture-only so far.
+- Durable lesson: candidate for the think bank — "answer 'make it premium' by mining the user's own recurring design decisions, not generic polish." Promoting as a node.
 ### 2026-06-25 · Integrate + verify delegated FA-subset/logo work, push
 - Task: review the frontend-builder's Bucket A/C output, verify independently, integrate, push.
 - Self-grade: **9/10**

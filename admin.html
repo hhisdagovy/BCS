@@ -989,6 +989,9 @@
             <button class="admin-tab" data-tab="faq">
                 <i class="fas fa-circle-question"></i> FAQ
             </button>
+            <button class="admin-tab" data-tab="briefings">
+                <i class="fas fa-newspaper"></i> Briefings
+            </button>
         </div>
 
         <!-- Users Panel -->
@@ -1334,6 +1337,82 @@
             </div>
         </div>
 
+        <!-- Briefings Panel — The Briefing Desk editor -->
+        <div class="admin-panel" id="panel-briefings">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+                <h3 style="font-size:1rem;font-weight:700;color:var(--gold);margin:0;display:flex;align-items:center;gap:0.5rem;">
+                    <i class="fas fa-newspaper"></i> The Briefing Desk
+                </h3>
+                <button type="button" id="bfNewBtn" class="form-submit-btn" style="max-width:220px;">
+                    <i class="fas fa-plus-circle"></i> New Briefing
+                </button>
+            </div>
+
+            <!-- Editor form (hidden until New/Edit) -->
+            <div class="admin-card" id="bfEditorCard" style="display:none;margin-bottom:1.5rem;">
+                <div class="admin-card-title"><i class="fas fa-pen"></i> <span id="bfEditorTitle">New Briefing</span></div>
+                <div class="form-msg" id="bfMsg"></div>
+                <form id="bfForm">
+                    <input type="hidden" id="bfId">
+                    <div class="modal-form-grid">
+                        <div class="form-field full">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-input" id="bfTitle" placeholder="NVDA coils under 1,280 as the Street waits on guidance" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Edition</label>
+                            <select class="form-select" id="bfEdition">
+                                <option value="morning">Morning (9:00 AM ET)</option>
+                                <option value="postmarket">Post-Market (4:35 PM ET)</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Issue No.</label>
+                            <input type="number" class="form-input" id="bfIssue" placeholder="142" min="1">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Read minutes</label>
+                            <input type="number" class="form-input" id="bfRead" placeholder="4" min="1">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Tickers (comma-separated)</label>
+                            <input type="text" class="form-input" id="bfTickers" placeholder="NVDA, SPY, META">
+                        </div>
+                        <div class="form-field full">
+                            <label class="form-label">Slug (URL)</label>
+                            <input type="text" class="form-input" id="bfSlug" placeholder="auto-generated from title if blank">
+                        </div>
+                        <div class="form-field full">
+                            <label class="form-label">Standfirst / excerpt (dek)</label>
+                            <input type="text" class="form-input" id="bfDek" placeholder="One-line summary shown on the index and in the email preview.">
+                        </div>
+                        <div class="form-field full">
+                            <label class="form-label">Body (HTML)</label>
+                            <textarea class="form-input" id="bfBody" rows="12" placeholder="<p>Good morning. The tape closed on a higher low…</p>" style="font-family:'IBM Plex Mono',monospace;font-size:0.82rem;line-height:1.6;resize:vertical;"></textarea>
+                        </div>
+                        <div class="form-field full">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="bfStatus">
+                                <option value="draft">Draft (not public)</option>
+                                <option value="published">Published (live)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:0.6rem;margin-top:1rem;flex-wrap:wrap;">
+                        <button type="submit" class="form-submit-btn" id="bfSaveBtn" style="max-width:200px;"><i class="fas fa-floppy-disk"></i> Save</button>
+                        <button type="button" class="filter-pill" id="bfCancelBtn">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);margin:0 0 1rem;">All briefings. Drafts are not visible on the public page.</p>
+                <div id="bfList">
+                    <p style="color:rgba(255,255,255,0.35);font-size:0.85rem;">Loading…</p>
+                </div>
+            </div>
+        </div>
+
     </div><!-- /.admin-wrapper -->
 
     <!-- Edit User Modal -->
@@ -1567,7 +1646,173 @@
             loadAllSettings();
             loadRoadmapMilestones();
             loadFAQItems();
+            loadBriefingsAdmin();
         })();
+
+        /* ─────────────────────────────────────────────
+           THE BRIEFING DESK — author / publish briefings
+        ───────────────────────────────────────────── */
+        const bfEditionLabel = { morning: 'Morning', postmarket: 'Post-Market' };
+        const bfEscape = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+        function bfSlugify(s) {
+            return String(s || '').toLowerCase().trim()
+                .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 80);
+        }
+        function bfSetMsg(text, ok) {
+            const el = document.getElementById('bfMsg');
+            el.textContent = text || '';
+            el.style.color = ok ? 'var(--success-green, #6fbf52)' : 'var(--danger-red)';
+            el.style.display = text ? 'block' : 'none';
+        }
+        function bfOpenEditor(row) {
+            document.getElementById('bfEditorCard').style.display = 'block';
+            document.getElementById('bfEditorTitle').textContent = row ? 'Edit Briefing' : 'New Briefing';
+            document.getElementById('bfId').value      = row ? row.id : '';
+            document.getElementById('bfTitle').value    = row ? (row.title || '') : '';
+            document.getElementById('bfEdition').value  = row ? (row.edition || 'morning') : 'morning';
+            document.getElementById('bfIssue').value    = row && row.issue_no != null ? row.issue_no : '';
+            document.getElementById('bfRead').value     = row && row.read_minutes != null ? row.read_minutes : '';
+            document.getElementById('bfTickers').value  = row && row.tickers ? row.tickers.join(', ') : '';
+            document.getElementById('bfSlug').value     = row ? (row.slug || '') : '';
+            document.getElementById('bfDek').value      = row ? (row.dek || '') : '';
+            document.getElementById('bfBody').value     = row ? (row.body || '') : '';
+            document.getElementById('bfStatus').value   = row ? (row.status || 'draft') : 'draft';
+            bfSetMsg('');
+            document.getElementById('bfEditorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function bfCloseEditor() {
+            document.getElementById('bfEditorCard').style.display = 'none';
+            document.getElementById('bfForm').reset();
+            document.getElementById('bfId').value = '';
+        }
+
+        async function loadBriefingsAdmin() {
+            const list = document.getElementById('bfList');
+            try {
+                await ensureSupabase();
+                const { data, error } = await supabase
+                    .from('briefings')
+                    .select('id, slug, edition, issue_no, title, dek, body, tickers, read_minutes, status, published_at')
+                    .order('published_at', { ascending: false, nullsFirst: false })
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                if (!data || !data.length) {
+                    list.innerHTML = '<p style="color:rgba(255,255,255,0.35);font-size:0.85rem;">No briefings yet. Click <strong>New Briefing</strong> to write the first one.</p>';
+                    return;
+                }
+                list.innerHTML = data.map(b => {
+                    const date = b.published_at ? new Date(b.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+                    const live = b.status === 'published';
+                    return `<div style="display:flex;align-items:center;gap:0.9rem;padding:0.8rem 0;border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;">
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;padding:2px 8px;border-radius:4px;text-transform:uppercase;${live ? 'color:#6fbf52;border:1px solid rgba(111,191,82,0.4);' : 'color:#9aa0aa;border:1px solid rgba(255,255,255,0.15);'}">${live ? 'Live' : 'Draft'}</span>
+                        <span style="flex:1;min-width:200px;">
+                            <span style="display:block;color:#fff;font-weight:600;font-size:0.92rem;">${bfEscape(b.title)}</span>
+                            <span style="font-size:0.72rem;color:rgba(255,255,255,0.4);">${bfEscape(bfEditionLabel[b.edition] || b.edition)} &middot; ${date}${b.issue_no ? ' &middot; No. ' + bfEscape(b.issue_no) : ''}</span>
+                        </span>
+                        <button type="button" class="filter-pill bf-edit" data-id="${bfEscape(b.id)}"><i class="fas fa-pen"></i> Edit</button>
+                        ${live
+                            ? `<button type="button" class="filter-pill bf-toggle" data-id="${bfEscape(b.id)}" data-to="draft">Unpublish</button>`
+                            : `<button type="button" class="filter-pill bf-toggle" data-id="${bfEscape(b.id)}" data-to="published">Publish</button>`}
+                        <button type="button" class="filter-pill bf-del" data-id="${bfEscape(b.id)}" style="color:var(--danger-red);"><i class="fas fa-trash"></i></button>
+                    </div>`;
+                }).join('');
+                list._rows = data;
+            } catch (err) {
+                list.innerHTML = '<p style="color:var(--danger-red);font-size:0.85rem;">Could not load briefings. The migration may not be applied yet.</p>';
+            }
+        }
+
+        document.getElementById('bfNewBtn').addEventListener('click', () => bfOpenEditor(null));
+        document.getElementById('bfCancelBtn').addEventListener('click', bfCloseEditor);
+
+        document.getElementById('bfList').addEventListener('click', async (e) => {
+            const editBtn = e.target.closest('.bf-edit');
+            const toggleBtn = e.target.closest('.bf-toggle');
+            const delBtn = e.target.closest('.bf-del');
+            const rows = document.getElementById('bfList')._rows || [];
+            if (editBtn) {
+                const row = rows.find(r => String(r.id) === editBtn.dataset.id);
+                if (row) bfOpenEditor(row);
+            } else if (toggleBtn) {
+                const to = toggleBtn.dataset.to;
+                toggleBtn.disabled = true;
+                try {
+                    await ensureSupabase();
+                    const patch = { status: to };
+                    if (to === 'published') {
+                        const row = rows.find(r => String(r.id) === toggleBtn.dataset.id);
+                        if (!row || !row.published_at) patch.published_at = new Date().toISOString();
+                    }
+                    const { error } = await supabase.from('briefings').update(patch).eq('id', toggleBtn.dataset.id);
+                    if (error) throw error;
+                    loadBriefingsAdmin();
+                } catch (err) { alert('Could not update: ' + (err.message || err)); toggleBtn.disabled = false; }
+            } else if (delBtn) {
+                if (!confirm('Delete this briefing permanently?')) return;
+                try {
+                    await ensureSupabase();
+                    const { error } = await supabase.from('briefings').delete().eq('id', delBtn.dataset.id);
+                    if (error) throw error;
+                    loadBriefingsAdmin();
+                } catch (err) { alert('Could not delete: ' + (err.message || err)); }
+            }
+        });
+
+        document.getElementById('bfForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const saveBtn = document.getElementById('bfSaveBtn');
+            const title = document.getElementById('bfTitle').value.trim();
+            if (!title) { bfSetMsg('Title is required.'); return; }
+            let slug = document.getElementById('bfSlug').value.trim();
+            if (!slug) slug = bfSlugify(title);
+            const status = document.getElementById('bfStatus').value;
+            const issue = document.getElementById('bfIssue').value;
+            const read = document.getElementById('bfRead').value;
+            const tickers = document.getElementById('bfTickers').value
+                .split(',').map(t => t.trim().toUpperCase()).filter(Boolean);
+            const payload = {
+                slug,
+                edition: document.getElementById('bfEdition').value,
+                issue_no: issue ? parseInt(issue, 10) : null,
+                read_minutes: read ? parseInt(read, 10) : null,
+                title,
+                dek: document.getElementById('bfDek').value.trim() || null,
+                body: document.getElementById('bfBody').value || null,
+                tickers,
+                status
+            };
+            const id = document.getElementById('bfId').value;
+            saveBtn.disabled = true;
+            bfSetMsg('Saving…', true);
+            try {
+                await ensureSupabase();
+                let error;
+                if (id) {
+                    if (status === 'published') {
+                        const prev = (document.getElementById('bfList')._rows || []).find(r => String(r.id) === id);
+                        if (!prev || !prev.published_at) payload.published_at = new Date().toISOString();
+                    }
+                    ({ error } = await supabase.from('briefings').update(payload).eq('id', id));
+                } else {
+                    if (status === 'published') payload.published_at = new Date().toISOString();
+                    ({ error } = await supabase.from('briefings').insert(payload));
+                }
+                if (error) {
+                    if (error.code === '23505') { bfSetMsg('That slug is already used. Choose a different one.'); }
+                    else { throw error; }
+                } else {
+                    bfSetMsg('Saved.', true);
+                    bfCloseEditor();
+                    loadBriefingsAdmin();
+                }
+            } catch (err) {
+                bfSetMsg('Could not save: ' + (err.message || err));
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
 
         window.logout = async function () {
             try {
