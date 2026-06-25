@@ -1880,6 +1880,10 @@ def morning_brief_ingest():
     if not raw_text:
         return jsonify({'error': 'raw_text is required'}), 400
 
+    briefing_type = (data.get('briefing_type') or 'pre').strip().lower()
+    if briefing_type not in ('pre', 'post'):
+        return jsonify({'error': "briefing_type must be 'pre' or 'post'"}), 400
+
     from datetime import date as _date_cls
     today_str = str(_date_cls.today())
     briefing_date = (data.get('briefing_date') or today_str).strip()
@@ -1892,30 +1896,80 @@ def morning_brief_ingest():
 
     title = (data.get('title') or _derive_brief_title(raw_text)).strip()[:240]
     sources = _normalize_brief_sources(data.get('sources', []))
-    source_system = ', '.join(sources) if sources else 'Morning Brief'
+    source_system = ', '.join(sources) if sources else 'BCS Briefing'
 
     try:
-        # Load the previous day's cumulative graph as the merge base
-        prev_snapshot = (
+        # Look up today's snapshot (+ linked briefing) so a post-market brief can
+        # extend it rather than overwrite it.
+        today_snapshot = (
             _supabase.table('daily_snapshots')
-            .select('graph_json, snapshot_date')
-            .lt('snapshot_date', briefing_date)
-            .order('snapshot_date', desc=True)
+            .select('graph_json, briefing_id')
+            .eq('snapshot_date', briefing_date)
             .limit(1)
             .execute()
         )
-        base_graph_json = {}
-        if prev_snapshot.data:
-            base_graph_json = prev_snapshot.data[0].get('graph_json') or {}
+        today_row = today_snapshot.data[0] if today_snapshot.data else None
 
-        extracted_graph, top_themes = _brief_extract(raw_text, briefing_date, title, source_system)
+        if briefing_type == 'post' and today_row:
+            # EXTEND today: graph delta merges onto today's existing graph, and
+            # the post text is appended under a "Post-Market Update" header.
+            base_graph_json = today_row.get('graph_json') or {}
+            # Pull the morning brief's text/title to append to and preserve.
+            existing_text = ''
+            existing_title = ''
+            brief_id = today_row.get('briefing_id')
+            if brief_id:
+                existing_brief = (
+                    _supabase.table('briefings')
+                    .select('raw_text, title')
+                    .eq('id', brief_id)
+                    .limit(1)
+                    .execute()
+                )
+                if existing_brief.data:
+                    existing_text = existing_brief.data[0].get('raw_text') or ''
+                    existing_title = existing_brief.data[0].get('title') or ''
+            # Strip any prior post-market block so re-runs don't stack up.
+            lead = existing_text.find(_POST_MARKET_MARKER)
+            if lead != -1:
+                existing_text = existing_text[:lead].rstrip()
+            stored_text = (
+                existing_text
+                + f"{_POST_MARKET_MARKER} — {briefing_date}**\n"
+                + raw_text
+            ).strip() if existing_text else raw_text
+            if existing_title:
+                title = existing_title[:240]
+            source_type = 'post_market'
+            # Extract only the post delta so today's graph grows, not double-counts.
+            extracted_graph, _ = _brief_extract(raw_text, briefing_date, title, source_system)
+            # Recompute themes from the full combined text for an up-to-date snapshot.
+            _, top_themes = _brief_extract(stored_text, briefing_date, title, source_system)
+        else:
+            # pre-market (or post with no prior snapshot): merge onto the previous
+            # day's cumulative graph — the standard start-of-day snapshot.
+            prev_snapshot = (
+                _supabase.table('daily_snapshots')
+                .select('graph_json, snapshot_date')
+                .lt('snapshot_date', briefing_date)
+                .order('snapshot_date', desc=True)
+                .limit(1)
+                .execute()
+            )
+            base_graph_json = {}
+            if prev_snapshot.data:
+                base_graph_json = prev_snapshot.data[0].get('graph_json') or {}
+            stored_text = raw_text
+            source_type = 'post_market' if briefing_type == 'post' else 'morning_brief'
+            extracted_graph, top_themes = _brief_extract(raw_text, briefing_date, title, source_system)
+
         graph_json = _build_graph_json(extracted_graph, base_graph_json, briefing_date)
 
         _supabase.rpc('save_thought_web_snapshot', {
             'p_briefing_date': briefing_date,
             'p_title': title,
-            'p_raw_text': raw_text,
-            'p_source_type': 'morning_brief',
+            'p_raw_text': stored_text,
+            'p_source_type': source_type,
             'p_extracted_graph': extracted_graph,
             'p_graph_json': graph_json,
             'p_top_themes': top_themes,
@@ -1938,6 +1992,7 @@ def morning_brief_ingest():
 
         return jsonify({
             'success': True,
+            'briefing_type': briefing_type,
             'snapshot_date': briefing_date,
             'nodes': len(graph_json['nodes']),
             'edges': len(graph_json['edges']),
@@ -1945,7 +2000,7 @@ def morning_brief_ingest():
         })
 
     except Exception as exc:
-        app.logger.error(f'[morning-brief] ingest failed: {exc}')
+        app.logger.error(f'[bcs-briefing] ingest failed: {exc}')
         return jsonify({'error': str(exc)}), 500
 
 

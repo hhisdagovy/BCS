@@ -1365,13 +1365,37 @@
                 ? ((exit  - entry) / entry) * 100
                 : ((entry - exit ) / entry) * 100;
         }
-        /* A row counts as a winner only if it's resolved (has exit_reason)
-           AND its stock-movement P/L is positive. Unresolved rows don't count
-           toward win-rate either way. */
+        function normalizeExitReason(s) {
+            return s ? String(s).trim().toLowerCase() : '';
+        }
+        const TERMINAL_EXIT_REASONS = new Set([
+            'TP3 Final Target', 'TP2 hit', 'TP1 hit',
+            'Initial Stop Hit', 'Next-Day Continuation Failed',
+            'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
+        ].map(s => s.trim().toLowerCase()));
+
+        function hasTp2Hit(r) {
+            const reason = normalizeExitReason(r.exit_reason);
+            const status = String(r.status || '').trim().toLowerCase();
+            return r.tp2_at != null || status === 'tp2'
+                || reason === 'tp2 hit' || reason === 'tp3 final target';
+        }
+        function hasTp1Hit(r) {
+            const reason = normalizeExitReason(r.exit_reason);
+            const status = String(r.status || '').trim().toLowerCase();
+            return r.tp1_at != null || hasTp2Hit(r)
+                || status === 'tp1' || reason === 'tp1 hit';
+        }
+        function isResolved(r) {
+            if (hasTp1Hit(r) || hasTp2Hit(r)) return true;
+            return TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason));
+        }
+
+        /* Win = terminal-exit signal that also hit TP1, matching signal-history methodology. */
         function isWinner(r) {
             if (!r.exit_reason) return false;
-            const pnl = stockPnl(r);
-            return pnl != null && pnl > 0;
+            if (!TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason))) return false;
+            return hasTp1Hit(r);
         }
 
         /* ---- data ---- */
@@ -1459,8 +1483,7 @@
             const host = document.getElementById('trByTicker');
             if (!host) return;
             const cards = TR_BT_ORDER.map(sym => {
-                const resolved = _allRows.filter(r =>
-                    r.stock === sym && r.exit_reason != null && String(r.exit_reason).trim() !== '');
+                const resolved = _allRows.filter(r => r.stock === sym && isResolved(r));
                 const n = resolved.length;
                 if (!n) {
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
@@ -1472,12 +1495,13 @@
                         + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Avg Move</div></div>'
                         + '</div></div>';
                 }
-                const wins = resolved.filter(isWinner).length;
-                const tp1  = resolved.filter(r => r.tp1_at != null).length;
+                const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
+                const wins = withTerminalExit.filter(hasTp1Hit).length;
+                const tp1  = resolved.filter(hasTp1Hit).length;
                 const moves = resolved.map(stockPnl).filter(v => v != null);
                 const avgMove = moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : null;
-                const winPct = Math.round((wins / n) * 100);
-                const tp1Pct = Math.round((tp1 / n) * 100);
+                const winPct = withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : 0;
+                const tp1Pct = n > 0 ? Math.round((tp1 / n) * 100) : 0;
                 const avgCls = avgMove == null ? '' : (avgMove >= 0 ? 'win' : 'loss');
                 const avgTxt = avgMove == null ? '—'
                     : (avgMove >= 0 ? '+' : '−') + Math.abs(avgMove).toFixed(1) + '%';

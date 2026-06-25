@@ -1,11 +1,16 @@
-// morning-brief-notify — Founder-facing daily market brief mailer for BCS.
-// Sends the morning intelligence brief, a plain-English connections breakdown
-// (from the Daily Thought Web graph), and live Algo signal activity in one
-// branded email. Mirrors hygiene-notify: Resend (RESEND_API_KEY), service-role
-// auth, no user auth. Called by the bcs-morning-brief-ingest scheduled task
-// AFTER the brief is ingested, so all data is already in the DB for `date`.
+// morning-brief-notify — Founder-facing BCS Briefing mailer (pre + post market).
+// Sends the BCS Briefing, a plain-English connections breakdown (from the Daily
+// Thought Web graph), and signal activity in one branded email. Mirrors
+// hygiene-notify: Resend (RESEND_API_KEY), service-role auth, no user auth.
+// Called by the bcs-morning-brief-ingest (pre) and bcs-post-market-brief (post)
+// scheduled tasks AFTER the brief is ingested, so all data is in the DB for `date`.
 //
-// Payload: { "briefing_date": "YYYY-MM-DD" }  (defaults to today, UTC)
+// briefing_type "pre"  → subject "BCS Pre Market (MM/DD/YY)", 24h Algo activity.
+// briefing_type "post" → subject "BCS Post Market (MM/DD/YY)", the day's alerts +
+//                        how they translated (TP hits / stops / still open).
+//
+// Payload: { "briefing_date": "YYYY-MM-DD", "briefing_type": "pre" | "post" }
+//          (date defaults to today UTC; type defaults to "pre")
 //
 // From: MORNING_BRIEF_FROM_EMAIL || FULFILLMENT_FROM_EMAIL || support@bluechipsignals.online
 // To:   MORNING_BRIEF_NOTIFY_EMAIL || hamzahanifi20@gmail.com
@@ -78,6 +83,11 @@ Deno.serve(async (req: Request) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
       return jsonResponse({ error: "briefing_date must be YYYY-MM-DD." }, 400);
     }
+    // Edition: "pre" (pre-market, default) or "post" (post-market). Post-market
+    // leads with the day's alerts and how they translated, not the 24h tape.
+    const briefingType = String(body?.briefing_type ?? "pre").trim().toLowerCase() === "post"
+      ? "post"
+      : "pre";
 
     const supabase = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -123,20 +133,39 @@ Deno.serve(async (req: Request) => {
       .order("created_at", { ascending: false })
       .limit(20);
 
+    // Post-market only: the alerts taken THIS market day + how they translated.
+    // Market day boundary is ET; June is EDT (UTC-04:00). Approximate across the
+    // year — the brief runs same-day after the close, so this captures today.
+    let todayAlerts: SignalRow[] = [];
+    if (briefingType === "post") {
+      const dayStartEt = `${dateStr}T00:00:00-04:00`;
+      const { data: taken } = await supabase
+        .from("bcs_signals")
+        .select("stock, contract_type, signal_title, status, tp1_hit, tp2_hit, exit_reason, premium, created_at, closed_at")
+        .gte("created_at", dayStartEt)
+        .order("created_at", { ascending: false });
+      todayAlerts = (taken ?? []) as SignalRow[];
+    }
+
     const params: EmailParams = {
+      briefingType,
       dateStr,
-      title: String(briefing.title ?? `Morning Intelligence — ${dateStr}`),
+      title: String(briefing.title ?? `BCS Briefing — ${dateStr}`),
       rawText: String(briefing.raw_text ?? ""),
       nodes,
       edges,
       themes,
       recent24h: (recent24h ?? []) as SignalRow[],
       openSignals: (openSignals ?? []) as SignalRow[],
+      todayAlerts,
     };
 
     const toEmail = Deno.env.get("MORNING_BRIEF_NOTIFY_EMAIL") || "hamzahanifi20@gmail.com";
     const [yy, mm, dd] = dateStr.split("-");
-    const subject = `BCS Morning Brief (${mm}/${dd}/${yy.slice(2)})`;
+    const dateLabel = `${mm}/${dd}/${yy.slice(2)}`;
+    const subject = briefingType === "post"
+      ? `BCS Post Market (${dateLabel})`
+      : `BCS Pre Market (${dateLabel})`;
 
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -157,6 +186,7 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({
       ok: true,
+      briefing_type: briefingType,
       sent_to: toEmail,
       subject,
       nodes: nodes.length,
@@ -164,6 +194,7 @@ Deno.serve(async (req: Request) => {
       themes: themes.length,
       signals_24h: params.recent24h.length,
       open_positions: params.openSignals.length,
+      alerts_today: params.todayAlerts.length,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -190,9 +221,15 @@ type SignalRow = {
   contract_type?: string;
   signal_title?: string;
   status?: string;
+  tp1_hit?: boolean;
+  tp2_hit?: boolean;
+  exit_reason?: string;
+  premium?: number;
   created_at?: string;
+  closed_at?: string;
 };
 type EmailParams = {
+  briefingType: "pre" | "post";
   dateStr: string;
   title: string;
   rawText: string;
@@ -201,6 +238,7 @@ type EmailParams = {
   themes: Theme[];
   recent24h: SignalRow[];
   openSignals: SignalRow[];
+  todayAlerts: SignalRow[];
 };
 
 // ─── Connections summary (shared by text + html) ──────────────────────────────
@@ -223,6 +261,39 @@ function topEdges(p: EmailParams, n: number): Array<{ from: string; rel: string;
     }));
 }
 
+// Is a signal closed? status is authoritative (closed_at backfill is incomplete).
+function isClosed(s: SignalRow): boolean {
+  return /closed/i.test(s.status ?? "");
+}
+
+// How a single alert translated — short, plain-English outcome for the post-market
+// review. Never invents a number; reads only the row's own outcome flags.
+function outcomeLabel(s: SignalRow): string {
+  if (isClosed(s)) {
+    if (s.tp2_hit) return "TP2 hit";
+    if (s.tp1_hit) return "TP1 hit";
+    const reason = (s.exit_reason ?? "").trim();
+    return reason ? reason.replace(/_/g, " ") : "Closed";
+  }
+  return s.tp1_hit ? "Open · TP1 hit" : "Open";
+}
+
+// Did this alert reach a take-profit target (a "win" for the day's tally)?
+function isWinner(s: SignalRow): boolean {
+  return Boolean(s.tp1_hit || s.tp2_hit);
+}
+
+// Post-market tally: alerts taken today, how many closed, how many tagged a target,
+// how many still open.
+function summarizeToday(rows: SignalRow[]): { taken: number; closed: number; winners: number; open: number } {
+  let closed = 0, winners = 0, open = 0;
+  for (const s of rows) {
+    if (isClosed(s)) closed++; else open++;
+    if (isWinner(s)) winners++;
+  }
+  return { taken: rows.length, closed, winners, open };
+}
+
 // Count signals per BCS ticker from a row set.
 function perTicker(rows: SignalRow[]): Array<{ ticker: string; count: number }> {
   const counts = new Map<string, number>();
@@ -238,10 +309,13 @@ function perTicker(rows: SignalRow[]): Array<{ ticker: string; count: number }> 
 // ─── Plain-text body ──────────────────────────────────────────────────────────
 
 function buildTextBody(p: EmailParams): string {
+  const post = p.briefingType === "post";
   const lines: string[] = [];
-  lines.push(`Good morning Hamza,`);
+  lines.push(post ? `Evening Hamza,` : `Good morning Hamza,`);
   lines.push(``);
-  lines.push(`Here's your market brief for ${p.dateStr}.`);
+  lines.push(post
+    ? `Here's your post-market BCS Briefing for ${p.dateStr}.`
+    : `Here's your pre-market BCS Briefing for ${p.dateStr}.`);
   lines.push(``);
   lines.push(`═══ THE BRIEF ═══`);
   lines.push(p.rawText.trim());
@@ -262,13 +336,30 @@ function buildTextBody(p: EmailParams): string {
     }
   }
   lines.push(``);
-  lines.push(`═══ ALGO ACTIVITY ═══`);
-  lines.push(`${p.recent24h.length} signal${p.recent24h.length === 1 ? "" : "s"} fired in the last 24h. ${p.openSignals.length} position${p.openSignals.length === 1 ? "" : "s"} currently open.`);
-  const pt = perTicker(p.recent24h);
-  if (pt.length) {
-    lines.push(``);
-    lines.push(`Last 24h by ticker:`);
-    for (const r of pt) lines.push(`  • ${r.ticker}: ${r.count}`);
+  if (post) {
+    const t = summarizeToday(p.todayAlerts);
+    lines.push(`═══ TODAY'S ALERTS & HOW THEY TRANSLATED ═══`);
+    lines.push(`${t.taken} alert${t.taken === 1 ? "" : "s"} taken today. ${t.winners} tagged a target, ${t.closed} closed, ${t.open} still open.`);
+    if (p.todayAlerts.length) {
+      lines.push(``);
+      for (const s of p.todayAlerts) {
+        const tk = (s.stock ?? "").toUpperCase();
+        const ct = s.contract_type ?? "";
+        lines.push(`  • ${tk} ${ct}${s.signal_title ? ` (${s.signal_title})` : ""} → ${outcomeLabel(s)}`);
+      }
+    } else {
+      lines.push(``);
+      lines.push(`No alerts were taken today.`);
+    }
+  } else {
+    lines.push(`═══ ALGO ACTIVITY ═══`);
+    lines.push(`${p.recent24h.length} signal${p.recent24h.length === 1 ? "" : "s"} fired in the last 24h. ${p.openSignals.length} position${p.openSignals.length === 1 ? "" : "s"} currently open.`);
+    const pt = perTicker(p.recent24h);
+    if (pt.length) {
+      lines.push(``);
+      lines.push(`Last 24h by ticker:`);
+      for (const r of pt) lines.push(`  • ${r.ticker}: ${r.count}`);
+    }
   }
   lines.push(``);
   lines.push(`Full interactive web: https://bluechipsignals.online/agents/thought-web/`);
@@ -299,7 +390,7 @@ function renderBrief(raw: string): string {
     const line = rawLine.trim();
     if (!line) { closeList(); continue; }
     // Skip the brief's own H1 (already in the email header)
-    if (/^morning intelligence\b/i.test(line)) continue;
+    if (/^(morning intelligence|bcs briefing)\b/i.test(line)) continue;
     // A line that is wholly **bold** is a section header
     const headerMatch = line.match(/^\*\*(.+?)\*\*:?$/);
     if (headerMatch) {
@@ -320,6 +411,8 @@ function renderBrief(raw: string): string {
 }
 
 function buildHtmlBody(p: EmailParams): string {
+  const post = p.briefingType === "post";
+  const editionLabel = post ? "Post-Market" : "Pre-Market";
   const sentimentColor = (s: string) =>
     s === "bullish" ? "#16a34a" : s === "bearish" ? "#dc2626" : "#6b7280";
 
@@ -361,6 +454,40 @@ function buildHtmlBody(p: EmailParams): string {
       <td style="padding:5px 0;font-size:12px;color:#9ca3af;">${esc(s.signal_title ?? "")}</td>
     </tr>`).join("");
 
+  // Post-market: today's alerts + how they translated (one row per alert).
+  const todayTally = summarizeToday(p.todayAlerts);
+  const alertRows = p.todayAlerts.map((s) => {
+    const closed = isClosed(s);
+    const win = isWinner(s);
+    const chipColor = win ? "#16a34a" : closed ? "#dc2626" : "#6b7280";
+    return `
+    <tr>
+      <td style="padding:6px 0;font-size:13px;font-weight:700;color:#111827;">${esc((s.stock ?? "").toUpperCase())}</td>
+      <td style="padding:6px 0;font-size:13px;color:#6b7280;">${esc(s.contract_type ?? "")}</td>
+      <td style="padding:6px 0;font-size:12px;color:#9ca3af;">${esc(s.signal_title ?? "")}</td>
+      <td style="padding:6px 0;font-size:12px;font-weight:700;text-align:right;color:${chipColor};">${esc(outcomeLabel(s))}</td>
+    </tr>`;
+  }).join("");
+
+  const todayAlertsInner = `
+    <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
+      <strong style="color:#111827;">${todayTally.taken}</strong> alert${todayTally.taken === 1 ? "" : "s"} taken today ·
+      <strong style="color:#16a34a;">${todayTally.winners}</strong> tagged a target ·
+      <strong style="color:#111827;">${todayTally.closed}</strong> closed ·
+      <strong style="color:#111827;">${todayTally.open}</strong> still open.
+    </p>
+    ${alertRows
+      ? `<table style="width:100%;border-collapse:collapse;">${alertRows}</table>`
+      : '<p style="font-size:13px;color:#9ca3af;">No alerts were taken today.</p>'}`;
+
+  const algoActivityInner = `
+    <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
+      <strong style="color:#111827;">${p.recent24h.length}</strong> signal${p.recent24h.length === 1 ? "" : "s"} fired in the last 24h ·
+      <strong style="color:#111827;">${p.openSignals.length}</strong> position${p.openSignals.length === 1 ? "" : "s"} open.
+    </p>
+    <div style="margin-bottom:14px;">${tickerChips}</div>
+    ${openRows ? `<p style="margin:6px 0 6px;font-size:13px;font-weight:700;color:#111827;">Open positions</p><table style="width:100%;border-collapse:collapse;">${openRows}</table>` : ""}`;
+
   const section = (title: string, inner: string) => `
     <tr><td style="padding:28px 32px 0;">
       <p style="margin:0 0 14px;font-size:15px;font-weight:700;color:#080B0F;border-bottom:2px solid #b3a17d;padding-bottom:8px;">${esc(title)}</p>
@@ -378,8 +505,8 @@ function buildHtmlBody(p: EmailParams): string {
         <tr>
           <td style="background:#080B0F;padding:26px 32px;">
             <p style="margin:0;font-size:13px;color:#b3a17d;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;">Blue Chip Signals</p>
-            <p style="margin:6px 0 0;font-size:21px;color:#ffffff;font-weight:700;">Morning Intelligence</p>
-            <p style="margin:4px 0 0;font-size:13px;color:#6b7280;">${esc(p.dateStr)}</p>
+            <p style="margin:6px 0 0;font-size:21px;color:#ffffff;font-weight:700;">BCS Briefing</p>
+            <p style="margin:4px 0 0;font-size:13px;color:#6b7280;">${esc(editionLabel)} &middot; ${esc(p.dateStr)}</p>
           </td>
         </tr>
 
@@ -391,14 +518,9 @@ function buildHtmlBody(p: EmailParams): string {
           ${edgeRows ? `<p style="margin:6px 0 6px;font-size:13px;font-weight:700;color:#111827;">Strongest connections</p><ul style="margin:0;padding-left:18px;">${edgeRows}</ul>` : '<p style="font-size:13px;color:#9ca3af;">No connections recorded yet.</p>'}
         `)}
 
-        ${section("Algo Activity", `
-          <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
-            <strong style="color:#111827;">${p.recent24h.length}</strong> signal${p.recent24h.length === 1 ? "" : "s"} fired in the last 24h ·
-            <strong style="color:#111827;">${p.openSignals.length}</strong> position${p.openSignals.length === 1 ? "" : "s"} open.
-          </p>
-          <div style="margin-bottom:14px;">${tickerChips}</div>
-          ${openRows ? `<p style="margin:6px 0 6px;font-size:13px;font-weight:700;color:#111827;">Open positions</p><table style="width:100%;border-collapse:collapse;">${openRows}</table>` : ""}
-        `)}
+        ${post
+          ? section("Today's Alerts & How They Translated", todayAlertsInner)
+          : section("Algo Activity", algoActivityInner)}
 
         <tr><td style="padding:26px 32px 0;">
           <a href="https://bluechipsignals.online/agents/thought-web/" style="display:inline-block;padding:12px 24px;background:#080B0F;color:#b3a17d;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #b3a17d;">
@@ -408,7 +530,7 @@ function buildHtmlBody(p: EmailParams): string {
 
         <tr><td style="padding:24px 32px 28px;">
           <p style="margin:18px 0 0;font-size:12px;color:#9ca3af;border-top:1px solid #f0f0f0;padding-top:16px;">
-            Generated by the BCS morning intelligence session from live market research. Market commentary for context only — not financial advice, no guaranteed outcomes.
+            Generated by the BCS Briefing session from live market research. Market commentary for context only — not financial advice, no guaranteed outcomes.
           </p>
         </td></tr>
       </table>

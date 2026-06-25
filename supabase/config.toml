@@ -184,6 +184,17 @@ verify_jwt = false
 [functions.morning-brief-notify]
 verify_jwt = true
 
+# Subscriber-facing Briefing Desk mailer. verify_jwt = false so both the admin
+# "Send" button (staff JWT) and a scheduler (service_role JWT) can invoke it; the
+# function validates the caller in-code (service_role OR site-staff).
+[functions.briefing-desk-send]
+verify_jwt = false
+
+# Public one-click unsubscribe opened straight from an email client (no session).
+# The opaque per-subscriber token is the only credential and can only deactivate.
+[functions.briefing-desk-unsubscribe]
+verify_jwt = false
+
 [auth]
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
