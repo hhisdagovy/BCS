@@ -26,6 +26,7 @@
         }
         @media (max-width: 760px) { .bd-wrap { padding-top: 90px; } }
 
+        /* ── Back link ── */
         .bd-back {
             display: inline-flex; align-items: center; gap: 0.5rem;
             text-decoration: none; font-family: var(--bd-mono);
@@ -36,26 +37,16 @@
 
         /* ── Newspaper masthead ── */
         .bd-masthead { text-align: center; margin-bottom: 2.8rem; }
-
-        .bd-mast-rules {
-            display: flex; flex-direction: column; gap: 3px; margin-bottom: 0;
-        }
-        .bd-mast-rules span {
-            display: block; height: 1px;
-        }
+        .bd-mast-rules { display: flex; flex-direction: column; gap: 3px; }
+        .bd-mast-rules span { display: block; height: 1px; }
         .bd-mast-rules span:first-child { background: var(--bd-hair-mid); }
         .bd-mast-rules span:last-child  { background: var(--bd-hair); }
-
         .bd-mast-nameplate {
-            font-family: var(--bd-serif);
-            font-weight: 300;
+            font-family: var(--bd-serif); font-weight: 300;
             font-size: clamp(1.5rem, 4.5vw, 2.2rem);
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: var(--secondary-gold);
-            padding: 1rem 0 0.8rem;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--secondary-gold); padding: 1rem 0 0.8rem;
         }
-
         .bd-mast-dateline {
             display: flex; align-items: center; justify-content: center;
             gap: 0.4rem; flex-wrap: wrap;
@@ -86,41 +77,39 @@
         .bd-art-tickers {
             display: flex; gap: 0.4rem; flex-wrap: wrap;
             padding-bottom: 1.8rem; border-bottom: 1px solid var(--bd-hair);
-            margin-bottom: 2.2rem;
+            margin-bottom: 2.4rem;
         }
         .bd-chip {
             font-family: var(--bd-mono); font-size: 0.63rem;
-            color: var(--primary-gold);
-            border: 1px solid rgba(179,161,125,0.22);
+            color: var(--primary-gold); border: 1px solid rgba(179,161,125,0.22);
             padding: 4px 11px; border-radius: 50px;
         }
 
-        /* ── Body typography ── */
+        /* ── Body: base prose ── */
         .bd-body {
             font-family: var(--bd-serif);
             font-size: 1.1rem; line-height: 1.88; color: #c4c8d0;
         }
-        .bd-body p { margin: 0 0 1.45rem; }
+        .bd-body p { margin: 0 0 1.5rem; }
 
+        /* Section headers from the parser */
         .bd-body h2 {
             font-family: var(--bd-serif); font-weight: 600;
-            color: var(--light-text); letter-spacing: -0.01em;
-            font-size: 1.55rem; line-height: 1.25;
-            margin: 3rem 0 0.8rem;
+            color: var(--light-text); font-size: 1.5rem; line-height: 1.25;
+            letter-spacing: -0.01em;
+            margin: 3rem 0 0.9rem;
             padding-top: 1.2rem;
             border-top: 1px solid var(--bd-hair);
         }
         .bd-body h3 {
             font-family: var(--bd-serif); font-weight: 600;
-            color: var(--light-text);
-            font-size: 1.25rem; line-height: 1.3;
+            color: var(--light-text); font-size: 1.25rem; line-height: 1.3;
             margin: 2.2rem 0 0.7rem;
         }
         .bd-body h4 {
             font-family: var(--bd-mono); font-size: 0.63rem; font-weight: 700;
             letter-spacing: 0.16em; text-transform: uppercase;
-            color: rgba(201,176,55,0.65);
-            margin: 2rem 0 0.5rem;
+            color: rgba(201,176,55,0.65); margin: 2rem 0 0.5rem;
         }
 
         .bd-body ul, .bd-body ol { margin: 0 0 1.45rem; padding-left: 1.5rem; }
@@ -131,39 +120,86 @@
 
         /* Pull quote */
         .bd-body blockquote {
-            margin: 2.6rem 0;
-            padding: 1.4rem 1.8rem 1.4rem 2rem;
+            margin: 2.6rem 0; padding: 1.4rem 1.8rem 1.4rem 2rem;
             border-top: 1px solid var(--bd-hair-mid);
-            border-bottom: 1px solid var(--bd-hair-mid);
-            position: relative;
+            border-bottom: 1px solid var(--bd-hair-mid); position: relative;
         }
         .bd-body blockquote::before {
-            content: '\201C';
-            font-family: var(--bd-serif);
-            font-size: 5rem; line-height: 0;
-            color: rgba(179,161,125,0.2);
-            position: absolute;
-            top: 1.8rem; left: 0.3rem;
+            content: '\201C'; font-family: var(--bd-serif); font-size: 5rem; line-height: 0;
+            color: rgba(179,161,125,0.2); position: absolute; top: 1.8rem; left: 0.3rem;
         }
         .bd-body blockquote p {
             font-family: var(--bd-serif); font-style: italic;
-            font-size: 1.25rem; line-height: 1.65;
-            color: rgba(255,255,255,0.82);
-            margin: 0;
+            font-size: 1.25rem; line-height: 1.65; color: rgba(255,255,255,0.82); margin: 0;
         }
-
         .bd-body code {
             font-family: var(--bd-mono); font-size: 0.87em;
             background: var(--field-bg); padding: 1px 6px;
             border-radius: 4px; color: var(--secondary-gold);
         }
-        .bd-body hr {
-            border: none; border-top: 1px solid var(--bd-hair); margin: 2.2rem 0;
+        .bd-body hr { border: none; border-top: 1px solid var(--bd-hair); margin: 2.2rem 0; }
+
+        /* ── Parsed: plain bullet list ── */
+        .bd-bullets {
+            list-style: none; padding: 0; margin: 0 0 1.5rem;
         }
+        .bd-bullets li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--bd-hair);
+            font-family: var(--bd-serif); font-size: 1rem; line-height: 1.7;
+            color: #c4c8d0;
+        }
+        .bd-bullets li:last-child { border-bottom: none; }
+
+        /* ── Parsed: ticker bias card grid ── */
+        .bd-bias-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.85rem;
+            margin: 0.5rem 0 1.6rem;
+        }
+        .bd-bias-card {
+            background: rgba(10,14,22,0.55);
+            border: 1px solid rgba(201,176,55,0.13);
+            border-radius: 12px; padding: 1rem 1.1rem;
+        }
+        .bd-bias-ticker {
+            font-family: var(--bd-mono); font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.14em; color: var(--primary-gold); margin-bottom: 0.25rem;
+        }
+        .bd-bias-dir {
+            font-family: var(--bd-mono); font-size: 0.72rem; font-weight: 500;
+            letter-spacing: 0.06em; margin-bottom: 0.5rem;
+        }
+        .bd-bias-dir.bullish  { color: #7adf85; }
+        .bd-bias-dir.bearish  { color: #ff8a8a; }
+        .bd-bias-dir.neutral  { color: var(--gray-text); }
+        .bd-bias-note {
+            font-family: var(--bd-serif); font-size: 0.92rem; line-height: 1.6;
+            color: rgba(196,200,208,0.82);
+        }
+
+        /* ── Parsed: sources footnote ── */
+        .bd-sources {
+            margin: 2.8rem 0 0; padding-top: 1.2rem;
+            border-top: 1px solid var(--bd-hair);
+        }
+        .bd-sources-hd {
+            font-family: var(--bd-mono); font-size: 0.58rem; font-weight: 700;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            color: rgba(255,255,255,0.22); margin-bottom: 0.7rem;
+        }
+        .bd-sources-list {
+            list-style: none; padding: 0; margin: 0;
+            display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem;
+        }
+        .bd-sources-list li { font-family: var(--bd-mono); font-size: 0.6rem; }
+        .bd-sources-list a { color: rgba(255,255,255,0.22); text-decoration: none; }
+        .bd-sources-list a:hover { color: var(--gray-text); }
 
         /* ── Disclaimer ── */
         .bd-disclaimer {
-            margin: 3rem 0 0; padding-top: 1.4rem;
+            margin: 2.4rem 0 0; padding-top: 1.4rem;
             border-top: 1px solid var(--bd-hair);
             font-family: var(--bd-mono); font-size: 0.63rem;
             line-height: 1.8; letter-spacing: 0.03em; color: #5c616b;
@@ -183,9 +219,7 @@
             margin: 0 auto 1.4rem; max-width: 26rem;
             color: var(--gray-text); font-size: 0.88rem; line-height: 1.6;
         }
-        .bd-form {
-            max-width: 26rem; margin: 0 auto; display: flex; gap: 0.5rem;
-        }
+        .bd-form { max-width: 26rem; margin: 0 auto; display: flex; gap: 0.5rem; }
         .bd-form input {
             flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3);
             border-radius: 10px; padding: 0.8rem 1rem; color: var(--light-text);
@@ -201,12 +235,9 @@
         .bd-form-msg { margin: 0.8rem auto 0; font-size: 0.8rem; min-height: 1rem; }
         .bd-form-msg.ok  { color: var(--secondary-gold); }
         .bd-form-msg.err { color: var(--danger-red); }
-        .bd-form-note {
-            margin: 0.9rem auto 0; font-family: var(--bd-mono);
-            font-size: 0.61rem; color: #5c616b;
-        }
+        .bd-form-note { margin: 0.9rem auto 0; font-family: var(--bd-mono); font-size: 0.61rem; color: #5c616b; }
 
-        /* ── Loading / error ── */
+        /* ── State ── */
         .bd-state {
             text-align: center; padding: 5rem 1.5rem;
             color: var(--gray-text); font-family: var(--bd-mono);
@@ -217,6 +248,7 @@
         @media (max-width: 600px) {
             .bd-mast-nameplate { letter-spacing: 0.12em; }
             .bd-body blockquote { padding: 1.2rem 1rem 1.2rem 1.4rem; }
+            .bd-bias-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -249,9 +281,10 @@
         const EDITION_LABEL = { morning: 'Morning Edition', postmarket: 'Post-Market Edition' };
         const wrap = document.getElementById('bd-wrap');
 
+        /* ── HTML escape ── */
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
-                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+                {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
             ));
         }
         function fmtDate(iso) {
@@ -262,6 +295,195 @@
                 });
             } catch (_) { return ''; }
         }
+
+        /* ══════════════════════════════════════════════════════════════════
+           BODY PARSER — converts plain-text briefing to structured HTML.
+           Called only when body has no HTML tags; staff-authored HTML passes through.
+        ══════════════════════════════════════════════════════════════════ */
+
+        function parseBody(raw) {
+            if (!raw || !raw.trim()) return '<p>This briefing has no content yet.</p>';
+
+            /* Already structured HTML — render directly */
+            if (/<(p|h[1-6]|ul|ol|div)\b/i.test(raw)) return raw;
+
+            let text = raw.trim();
+
+            /* Strip redundant title prefix: "BCS Briefing (Pre-Market) — June 25, 2026 " */
+            text = text.replace(/^BCS\s+Briefing[^]*?20\d{2}\s+/, '');
+
+            /* ── Separate citations block ─────────────────────────────────
+               Citations look like: "- Source (Date) — description — URL"
+               They appear in the latter ~40% of the text.                */
+            let srcHtml = '';
+            const srcStart = findCitationsStart(text);
+            if (srcStart !== -1) {
+                srcHtml = buildSourcesHtml(text.slice(srcStart));
+                text = text.slice(0, srcStart).trim();
+            }
+
+            /* ── Split on section headers ─────────────────────────────────
+               Pattern: sentence ends (. ! ?) then 2-7 Title-Case words
+               (including &) followed by ". " or ": " then an uppercase letter.
+               Examples: "weakness. AI Capex Inflection & Chip Pricing. The"
+                         "cracking. Individual Names. AAPL traded"
+                         "weakness. Per-Ticker Bias: - AAPL:"                */
+            const HSPLIT = /([.!?])\s+([A-Z][A-Za-z-]+(?:\s+(?:&|[A-Z][A-Za-z-]+)){1,7})[.:]\s+(?=[A-Z\-])/g;
+
+            const segments = [];
+            let lastIdx = 0;
+            let pendingHeader = null;
+
+            /* Section header at the very start of text */
+            const startM = text.match(/^([A-Z][A-Za-z-]+(?:\s+(?:&|[A-Z][A-Za-z-]+)){1,7})[.:]\s+(?=[A-Z])/);
+            if (startM) {
+                pendingHeader = startM[1];
+                lastIdx = startM[0].length;
+                HSPLIT.lastIndex = lastIdx;
+            }
+
+            let m;
+            while ((m = HSPLIT.exec(text)) !== null) {
+                const endPrev = m.index + 1; /* include the period that closed the previous sentence */
+                const prevText = text.slice(lastIdx, endPrev).trim();
+                segments.push({ header: pendingHeader, body: prevText });
+                pendingHeader = m[2];
+                lastIdx = m.index + m[0].length;
+            }
+            segments.push({ header: pendingHeader, body: text.slice(lastIdx).trim() });
+
+            /* ── Render segments ──────────────────────────────────────────*/
+            let html = '';
+            for (const { header, body } of segments) {
+                if (header) html += '<h2>' + esc(header) + '</h2>\n';
+                if (body)   html += renderSegment(body);
+            }
+
+            html += srcHtml;
+            return html || '<p>' + esc(text) + '</p>';
+        }
+
+        /* Count how many " - TICKER: " bias items are in a text block */
+        function countBiasItems(text) {
+            return (text.match(/ - [A-Z]{2,6}[:-] /g) || []).length;
+        }
+
+        function renderSegment(text) {
+            if (!text.trim()) return '';
+
+            /* Ticker bias format: " - AAPL: Neutral — ... - AMZN: Bullish — ..." */
+            if (countBiasItems(text) >= 2) {
+                return renderBiasGrid(text);
+            }
+
+            /* Generic bullet list: multiple " - Label: " items */
+            const genericBullets = text.split(/ - (?=[A-Z][A-Za-z]+[: ])/);
+            if (genericBullets.length >= 3) {
+                let html = '';
+                const intro = genericBullets[0].trim();
+                if (intro.length > 20) html += '<p>' + esc(intro) + '</p>\n';
+                html += '<ul class="bd-bullets">\n';
+                genericBullets.slice(1).forEach(item => {
+                    const clean = item.replace(/^-\s+/, '').trim();
+                    if (clean) html += '<li>' + esc(clean) + '</li>\n';
+                });
+                html += '</ul>\n';
+                return html;
+            }
+
+            /* Normal prose: group into paragraphs of ~3 sentences */
+            const sentences = text.match(/[^.!?]*(?:[.!?]+['"]?\s*)/g) || [text];
+            if (sentences.length < 2) return '<p>' + esc(text.trim()) + '</p>\n';
+
+            const PARA = 3;
+            let html = '';
+            for (let i = 0; i < sentences.length; i += PARA) {
+                const para = sentences.slice(i, i + PARA).join('').trim();
+                if (para) html += '<p>' + esc(para) + '</p>\n';
+            }
+            return html;
+        }
+
+        function renderBiasGrid(text) {
+            /* Split on " - TICKER:" pattern */
+            const items = text.split(/ - (?=[A-Z]{2,6}[: ])/).filter(Boolean);
+            let html = '';
+
+            /* If the first item is a lead-in sentence, keep it as prose */
+            const first = items[0].trim();
+            if (!first.match(/^[A-Z]{2,6}[: ]/) && first.length > 20) {
+                html += '<p>' + esc(first) + '</p>\n';
+                items.shift();
+            }
+            if (!items.length) return html || '<p>' + esc(text) + '</p>';
+
+            html += '<div class="bd-bias-grid">\n';
+            items.forEach(item => {
+                const colonIdx = item.search(/[: ]/);
+                if (colonIdx === -1) { html += '<div class="bd-bias-card"><p class="bd-bias-note">' + esc(item) + '</p></div>\n'; return; }
+                const ticker = item.slice(0, colonIdx).replace(/[-:]$/, '').trim();
+                const rest = item.slice(colonIdx + 1).replace(/^\s*/, '');
+
+                /* Extract direction: "Bullish", "Bearish", "Neutral", "Neutral-to-Bearish" */
+                const dirM = rest.match(/^(Bullish|Bearish|Neutral(?:[- ]to[- ]Bearish)?)/i);
+                const direction = dirM ? dirM[1] : '';
+                const note = direction ? rest.slice(direction.length).replace(/^\s*[—\-–]\s*/, '') : rest;
+                const dirClass = /bull/i.test(direction) ? 'bullish' : /bear/i.test(direction) ? 'bearish' : 'neutral';
+
+                html += '<div class="bd-bias-card">\n'
+                    + '  <div class="bd-bias-ticker">' + esc(ticker) + '</div>\n'
+                    + (direction ? '  <div class="bd-bias-dir ' + dirClass + '">' + esc(direction) + '</div>\n' : '')
+                    + '  <div class="bd-bias-note">' + esc(note.trim()) + '</div>\n'
+                    + '</div>\n';
+            });
+            html += '</div>\n';
+            return html;
+        }
+
+        function findCitationsStart(text) {
+            /* Citations follow the pattern " - Source (Month DD)" in the latter 55% of text.
+               Walk backwards from the first such match to a sentence boundary. */
+            const threshold = Math.floor(text.length * 0.55);
+            const re = / - [A-Z][A-Za-z\s.]+\s*\([A-Z][a-z]+ \d{1,2}/g;
+            re.lastIndex = threshold;
+            const m = re.exec(text);
+            if (!m) return -1;
+            /* Step back to nearest ". " before the match */
+            const boundary = text.lastIndexOf('. ', m.index);
+            return boundary > Math.floor(threshold / 2) ? boundary + 2 : m.index;
+        }
+
+        function buildSourcesHtml(srcBlock) {
+            /* Parse "- Source (Date) — description — URL" entries */
+            const entryRe = /- ([^—\n]+?)(?:\s*—\s*[^—\n]+?)?\s*—\s*(https?:\/\/[^\s\n"<>]+)/g;
+            const sources = [];
+            let m;
+            while ((m = entryRe.exec(srcBlock)) !== null && sources.length < 20) {
+                sources.push({ label: m[1].trim(), url: m[2].trim() });
+            }
+
+            /* Fallback: just pull bare URLs */
+            if (!sources.length) {
+                const urls = [...new Set(srcBlock.match(/https?:\/\/[^\s\n"<>]+/g) || [])].slice(0, 15);
+                if (!urls.length) return '';
+                return '<div class="bd-sources"><div class="bd-sources-hd">Sources</div><ul class="bd-sources-list">'
+                    + urls.map(url => {
+                        try { return '<li><a href="' + esc(url) + '" rel="noopener noreferrer">' + esc(new URL(url).hostname.replace(/^www\./, '')) + '</a></li>'; }
+                        catch (_) { return ''; }
+                    }).join('')
+                    + '</ul></div>';
+            }
+
+            return '<div class="bd-sources"><div class="bd-sources-hd">Sources &amp; Citations</div><ul class="bd-sources-list">'
+                + sources.map(({ label, url }) =>
+                    '<li><a href="' + esc(url) + '" rel="noopener noreferrer">' + esc(label) + '</a></li>'
+                ).join('')
+                + '</ul></div>';
+        }
+
+        /* ══════════════════════════════════════════════════════════════════
+           DATA LOADING
+        ══════════════════════════════════════════════════════════════════ */
 
         async function load() {
             const slug = new URLSearchParams(location.search).get('slug');
@@ -283,7 +505,7 @@
                     return;
                 }
                 render(data);
-            } catch (err) {
+            } catch (_) {
                 wrap.innerHTML = '<div class="bd-state">Could not load this briefing. <a href="/briefings">Back to The Briefing Desk</a></div>';
             }
         }
@@ -298,9 +520,8 @@
 
             const dateParts = [dateStr ? esc(dateStr) : '', issue, mins].filter(Boolean);
             const datelineHtml = dateParts.map((p, i) =>
-                i === 0
-                    ? '<span>' + p + '</span>'
-                    : '<span class="bd-mast-sep">&middot;</span><span>' + p + '</span>'
+                i === 0 ? '<span>' + p + '</span>'
+                        : '<span class="bd-mast-sep">&middot;</span><span>' + p + '</span>'
             ).join('');
 
             wrap.innerHTML = `
@@ -320,7 +541,7 @@
                     ${b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : ''}
                     ${tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : ''}
 
-                    <div class="bd-body">${b.body || '<p>This briefing has no content yet.</p>'}</div>
+                    <div class="bd-body">${parseBody(b.body)}</div>
 
                     <div class="bd-disclaimer">
                         The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.
