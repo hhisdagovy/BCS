@@ -378,7 +378,7 @@ body {
 
     .guide-content {
         padding: 2rem 1rem 4rem;
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     .content-section {
