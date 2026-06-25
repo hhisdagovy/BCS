@@ -68,7 +68,7 @@ See CLAUDE.md.
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
   • EDGE FUNCTIONS (13): admin-create-employee, admin-create-member, admin-delete-member, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, stripe-checkout-fulfillment
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
-  • BACKEND: backend/main_flask.py (Railway/Python Flask), 29 Supabase migrations
+  • BACKEND: backend/main_flask.py (Railway/Python Flask), 30 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
