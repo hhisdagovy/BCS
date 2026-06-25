@@ -1,0 +1,30 @@
+{
+  "date": "2026-06-25",
+  "section": "signal-aapl",
+  "method": "lighthouse",
+  "urls": ["https://bluechipsignals.online/pages/signals/aapl-signal"],
+  "runs": 3,
+  "aggregation": "median",
+  "pages": {
+    "https://bluechipsignals.online/pages/signals/aapl-signal": {
+      "score": 100,
+      "fcp_ms": 284,
+      "lcp_ms": 303,
+      "tbt_ms": 0,
+      "cls": 0.0008,
+      "ttfb_ms": 26.6,
+      "total_bytes": 88589,
+      "request_count": 14,
+      "passes_all_targets": true
+    }
+  },
+  "targets": {
+    "ttfb_ms": 200,
+    "fcp_ms": 1000,
+    "lcp_ms": 1500,
+    "tbt_ms": 150,
+    "perf_score": 95
+  },
+  "result": "clean",
+  "note": "All 3 runs scored 100. FA subset + optimized assets from PR #333 contributing to 88KB total weight and 14 requests only. No fix needed."
+}
