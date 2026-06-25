@@ -1694,7 +1694,7 @@
                 await ensureSupabase();
                 const { data, error } = await supabase
                     .from('briefing_desk')
-                    .select('id, slug, edition, issue_no, title, dek, body, tickers, read_minutes, status, published_at')
+                    .select('id, slug, edition, issue_no, title, dek, body, tickers, read_minutes, status, published_at, sent_at, recipients_count')
                     .order('published_at', { ascending: false, nullsFirst: false })
                     .order('created_at', { ascending: false });
                 if (error) throw error;
@@ -1715,6 +1715,11 @@
                         ${live
                             ? `<button type="button" class="filter-pill bf-toggle" data-id="${bfEscape(b.id)}" data-to="draft">Unpublish</button>`
                             : `<button type="button" class="filter-pill bf-toggle" data-id="${bfEscape(b.id)}" data-to="published">Publish</button>`}
+                        ${live
+                            ? (b.sent_at
+                                ? `<button type="button" class="filter-pill bf-send" data-id="${bfEscape(b.id)}" data-slug="${bfEscape(b.slug)}" data-resend="1"><i class="fas fa-check" style="color:#6fbf52;"></i> Sent${b.recipients_count != null ? ' (' + bfEscape(b.recipients_count) + ')' : ''} &middot; Resend</button>`
+                                : `<button type="button" class="filter-pill bf-send" data-id="${bfEscape(b.id)}" data-slug="${bfEscape(b.slug)}"><i class="fas fa-paper-plane"></i> Send to subscribers</button>`)
+                            : ''}
                         <button type="button" class="filter-pill bf-del" data-id="${bfEscape(b.id)}" style="color:var(--danger-red);"><i class="fas fa-trash"></i></button>
                     </div>`;
                 }).join('');
@@ -1730,11 +1735,43 @@
         document.getElementById('bfList').addEventListener('click', async (e) => {
             const editBtn = e.target.closest('.bf-edit');
             const toggleBtn = e.target.closest('.bf-toggle');
+            const sendBtn = e.target.closest('.bf-send');
             const delBtn = e.target.closest('.bf-del');
             const rows = document.getElementById('bfList')._rows || [];
             if (editBtn) {
                 const row = rows.find(r => String(r.id) === editBtn.dataset.id);
                 if (row) bfOpenEditor(row);
+            } else if (sendBtn) {
+                const slug = sendBtn.dataset.slug;
+                const resend = sendBtn.dataset.resend === '1';
+                if (!confirm(resend
+                    ? 'This briefing was already emailed. Re-send it to all active subscribers now?'
+                    : 'Email this briefing to all active subscribers now?')) return;
+                const label = sendBtn.innerHTML;
+                sendBtn.disabled = true;
+                sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+                try {
+                    await ensureSupabase();
+                    const { data, error } = await supabase.functions.invoke('briefing-desk-send', {
+                        body: resend ? { slug, force: true } : { slug }
+                    });
+                    if (error) throw error;
+                    if (data && data.ok) {
+                        alert(data.recipients === 0
+                            ? 'Sent — but there are no active subscribers for this edition yet.'
+                            : 'Sent to ' + data.recipients + ' subscriber' + (data.recipients === 1 ? '' : 's') + '.'
+                              + (data.failed ? ' ' + data.failed + ' failed.' : ''));
+                    } else if (data && data.skipped) {
+                        alert('Already sent on ' + new Date(data.sent_at).toLocaleString() + '.');
+                    } else {
+                        throw new Error((data && (data.error || (data.errors && data.errors.join('; ')))) || 'Send failed.');
+                    }
+                    loadBriefingsAdmin();
+                } catch (err) {
+                    alert('Could not send: ' + (err.message || err));
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = label;
+                }
             } else if (toggleBtn) {
                 const to = toggleBtn.dataset.to;
                 toggleBtn.disabled = true;
