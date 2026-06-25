@@ -156,3 +156,4 @@
 {"from": "decorative-after-paints-over-sibling", "to": "clip-circle-on-the-image", "rel": "relates-to"}
 {"from": "flex-fill-scroll-basis-zero", "to": "bound-and-scroll-not-expand", "rel": "relates-to"}
 {"from": "bound-and-scroll-not-expand", "to": "operator-prefers-simplest-root-fix", "rel": "relates-to"}
+{"from": "overflow-single-axis-scan", "to": "overflow-x-clip-rule", "rel": "extends-rule"}
