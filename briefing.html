@@ -9,79 +9,215 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
         :root {
             --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
             --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
             --bd-hair: rgba(179, 161, 125, 0.16);
+            --bd-hair-mid: rgba(179, 161, 125, 0.28);
         }
-        .bd-article { max-width: 44rem; margin: 110px auto 0; padding: 2.5rem 1.5rem 1rem; }
-        @media (max-width: 760px) { .bd-article { margin-top: 90px; } }
+
+        .bd-wrap {
+            max-width: 52rem;
+            margin: 0 auto;
+            padding: 110px 1.5rem 0;
+        }
+        @media (max-width: 760px) { .bd-wrap { padding-top: 90px; } }
+
         .bd-back {
-            display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;
-            font-family: var(--bd-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-            color: var(--gray-text); margin-bottom: 2rem; transition: color .2s;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            text-decoration: none; font-family: var(--bd-mono);
+            font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--gray-text); margin-bottom: 2.4rem; transition: color .2s;
         }
         .bd-back:hover { color: var(--secondary-gold); }
-        .bd-art-meta {
-            font-family: var(--bd-mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
-            color: #7d828c; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+
+        /* ── Newspaper masthead ── */
+        .bd-masthead { text-align: center; margin-bottom: 2.8rem; }
+
+        .bd-mast-rules {
+            display: flex; flex-direction: column; gap: 3px; margin-bottom: 0;
         }
-        .bd-edition-tag {
-            font-family: var(--bd-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
-            color: var(--secondary-gold); border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
+        .bd-mast-rules span {
+            display: block; height: 1px;
         }
+        .bd-mast-rules span:first-child { background: var(--bd-hair-mid); }
+        .bd-mast-rules span:last-child  { background: var(--bd-hair); }
+
+        .bd-mast-nameplate {
+            font-family: var(--bd-serif);
+            font-weight: 300;
+            font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--secondary-gold);
+            padding: 1rem 0 0.8rem;
+        }
+
+        .bd-mast-dateline {
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem; flex-wrap: wrap;
+            font-family: var(--bd-mono); font-size: 0.62rem;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            padding: 0.65rem 0 0.7rem;
+            border-top: 1px solid var(--bd-hair);
+            border-bottom: 1px solid var(--bd-hair);
+        }
+        .bd-mast-sep { color: var(--bd-hair-mid); }
+        .bd-edition-pill {
+            font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.13em;
+            text-transform: uppercase; color: var(--secondary-gold);
+            border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
+        }
+
+        /* ── Article header ── */
         .bd-art-title {
             margin: 0 0 0.9rem; font-family: var(--bd-serif); font-weight: 500;
-            font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.12; letter-spacing: -0.02em; color: var(--light-text);
+            font-size: clamp(2.1rem, 5.5vw, 3.1rem); line-height: 1.1;
+            letter-spacing: -0.025em; color: var(--light-text);
         }
         .bd-art-dek {
-            margin: 0 0 1.4rem; font-family: var(--bd-serif); font-style: italic;
-            font-size: 1.2rem; line-height: 1.5; color: #b9bdc6;
+            margin: 0 0 1.5rem; font-family: var(--bd-serif); font-style: italic;
+            font-size: 1.18rem; line-height: 1.6; color: rgba(185,189,198,0.9);
         }
-        .bd-art-tickers { display: flex; gap: 0.4rem; flex-wrap: wrap; padding-bottom: 1.6rem; border-bottom: 1px solid var(--bd-hair); margin-bottom: 2rem; }
-        .bd-chip { font-family: var(--bd-mono); font-size: 0.66rem; color: var(--primary-gold); border: 1px solid rgba(179,161,125,0.22); padding: 4px 10px; border-radius: 50px; }
+        .bd-art-tickers {
+            display: flex; gap: 0.4rem; flex-wrap: wrap;
+            padding-bottom: 1.8rem; border-bottom: 1px solid var(--bd-hair);
+            margin-bottom: 2.2rem;
+        }
+        .bd-chip {
+            font-family: var(--bd-mono); font-size: 0.63rem;
+            color: var(--primary-gold);
+            border: 1px solid rgba(179,161,125,0.22);
+            padding: 4px 11px; border-radius: 50px;
+        }
 
-        /* Article body — staff-authored HTML */
-        .bd-body { font-size: 1.08rem; line-height: 1.8; color: #c6cad2; }
-        .bd-body p { margin: 0 0 1.3rem; }
-        .bd-body h2, .bd-body h3 { font-family: var(--bd-serif); font-weight: 600; color: var(--light-text); letter-spacing: -0.01em; margin: 2.2rem 0 0.9rem; }
-        .bd-body h2 { font-size: 1.6rem; }
-        .bd-body h3 { font-size: 1.3rem; }
-        .bd-body ul, .bd-body ol { margin: 0 0 1.3rem; padding-left: 1.3rem; }
-        .bd-body li { margin-bottom: 0.5rem; }
+        /* ── Body typography ── */
+        .bd-body {
+            font-family: var(--bd-serif);
+            font-size: 1.1rem; line-height: 1.88; color: #c4c8d0;
+        }
+        .bd-body p { margin: 0 0 1.45rem; }
+
+        .bd-body h2 {
+            font-family: var(--bd-serif); font-weight: 600;
+            color: var(--light-text); letter-spacing: -0.01em;
+            font-size: 1.55rem; line-height: 1.25;
+            margin: 3rem 0 0.8rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--bd-hair);
+        }
+        .bd-body h3 {
+            font-family: var(--bd-serif); font-weight: 600;
+            color: var(--light-text);
+            font-size: 1.25rem; line-height: 1.3;
+            margin: 2.2rem 0 0.7rem;
+        }
+        .bd-body h4 {
+            font-family: var(--bd-mono); font-size: 0.63rem; font-weight: 700;
+            letter-spacing: 0.16em; text-transform: uppercase;
+            color: rgba(201,176,55,0.65);
+            margin: 2rem 0 0.5rem;
+        }
+
+        .bd-body ul, .bd-body ol { margin: 0 0 1.45rem; padding-left: 1.5rem; }
+        .bd-body li { margin-bottom: 0.55rem; }
         .bd-body a { color: var(--secondary-gold); text-decoration: underline; text-underline-offset: 3px; }
         .bd-body strong { color: var(--light-text); font-weight: 600; }
+        .bd-body em { font-style: italic; }
+
+        /* Pull quote */
         .bd-body blockquote {
-            margin: 1.6rem 0; padding: 0.6rem 0 0.6rem 1.3rem; border-left: 2px solid var(--primary-gold);
-            font-family: var(--bd-serif); font-style: italic; font-size: 1.2rem; color: #d4d8e0;
+            margin: 2.6rem 0;
+            padding: 1.4rem 1.8rem 1.4rem 2rem;
+            border-top: 1px solid var(--bd-hair-mid);
+            border-bottom: 1px solid var(--bd-hair-mid);
+            position: relative;
         }
-        .bd-body code { font-family: var(--bd-mono); font-size: 0.9em; background: var(--field-bg); padding: 1px 6px; border-radius: 4px; color: var(--secondary-gold); }
+        .bd-body blockquote::before {
+            content: '\201C';
+            font-family: var(--bd-serif);
+            font-size: 5rem; line-height: 0;
+            color: rgba(179,161,125,0.2);
+            position: absolute;
+            top: 1.8rem; left: 0.3rem;
+        }
+        .bd-body blockquote p {
+            font-family: var(--bd-serif); font-style: italic;
+            font-size: 1.25rem; line-height: 1.65;
+            color: rgba(255,255,255,0.82);
+            margin: 0;
+        }
 
+        .bd-body code {
+            font-family: var(--bd-mono); font-size: 0.87em;
+            background: var(--field-bg); padding: 1px 6px;
+            border-radius: 4px; color: var(--secondary-gold);
+        }
+        .bd-body hr {
+            border: none; border-top: 1px solid var(--bd-hair); margin: 2.2rem 0;
+        }
+
+        /* ── Disclaimer ── */
         .bd-disclaimer {
-            margin: 2.6rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--bd-hair);
-            font-family: var(--bd-mono); font-size: 0.68rem; line-height: 1.7; letter-spacing: 0.03em; color: #6b7079;
+            margin: 3rem 0 0; padding-top: 1.4rem;
+            border-top: 1px solid var(--bd-hair);
+            font-family: var(--bd-mono); font-size: 0.63rem;
+            line-height: 1.8; letter-spacing: 0.03em; color: #5c616b;
         }
-        .bd-disclaimer a { color: #8c919b; }
+        .bd-disclaimer a { color: #7a8090; }
 
-        /* End-of-article subscribe */
-        .bd-end-cta { max-width: 44rem; margin: 2.5rem auto 3rem; padding: 2.4rem 1.5rem; text-align: center; border-top: 1px solid rgba(179,161,125,0.18); }
-        .bd-end-cta h2 { margin: 0 0 0.6rem; font-family: var(--bd-serif); font-weight: 500; font-size: 1.6rem; color: var(--light-text); }
-        .bd-end-cta p { margin: 0 auto 1.4rem; max-width: 26rem; color: var(--gray-text); font-size: 0.88rem; line-height: 1.6; }
-        .bd-form { max-width: 26rem; margin: 0 auto; display: flex; gap: 0.5rem; }
-        .bd-form input { flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3); border-radius: 10px; padding: 0.8rem 1rem; color: var(--light-text); font-size: 0.9rem; font-family: inherit; }
+        /* ── Subscribe CTA ── */
+        .bd-end-cta {
+            max-width: 52rem; margin: 2.5rem auto 3rem; padding: 2.4rem 1.5rem;
+            text-align: center; border-top: 1px solid rgba(179,161,125,0.18);
+        }
+        .bd-end-cta h2 {
+            margin: 0 0 0.6rem; font-family: var(--bd-serif); font-weight: 500;
+            font-size: 1.6rem; color: var(--light-text);
+        }
+        .bd-end-cta p {
+            margin: 0 auto 1.4rem; max-width: 26rem;
+            color: var(--gray-text); font-size: 0.88rem; line-height: 1.6;
+        }
+        .bd-form {
+            max-width: 26rem; margin: 0 auto; display: flex; gap: 0.5rem;
+        }
+        .bd-form input {
+            flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3);
+            border-radius: 10px; padding: 0.8rem 1rem; color: var(--light-text);
+            font-size: 0.9rem; font-family: inherit;
+        }
         .bd-form input:focus { outline: none; border-color: var(--primary-gold); }
-        .bd-form button { background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); color: var(--dark-bg); font-weight: 700; border: none; border-radius: 10px; padding: 0 1.4rem; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+        .bd-form button {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: var(--dark-bg); font-weight: 700; border: none; border-radius: 10px;
+            padding: 0 1.4rem; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+        }
         .bd-form button:disabled { opacity: 0.6; cursor: default; }
         .bd-form-msg { margin: 0.8rem auto 0; font-size: 0.8rem; min-height: 1rem; }
-        .bd-form-msg.ok { color: var(--secondary-gold); }
+        .bd-form-msg.ok  { color: var(--secondary-gold); }
         .bd-form-msg.err { color: var(--danger-red); }
-        .bd-form-note { margin: 0.9rem auto 0; font-family: var(--bd-mono); font-size: 0.62rem; color: #5f646d; }
+        .bd-form-note {
+            margin: 0.9rem auto 0; font-family: var(--bd-mono);
+            font-size: 0.61rem; color: #5c616b;
+        }
 
-        .bd-state { text-align: center; padding: 5rem 1.5rem; color: var(--gray-text); font-family: var(--bd-mono); font-size: 0.88rem; letter-spacing: 0.05em; }
+        /* ── Loading / error ── */
+        .bd-state {
+            text-align: center; padding: 5rem 1.5rem;
+            color: var(--gray-text); font-family: var(--bd-mono);
+            font-size: 0.88rem; letter-spacing: 0.05em;
+        }
         .bd-state a { color: var(--secondary-gold); }
+
+        @media (max-width: 600px) {
+            .bd-mast-nameplate { letter-spacing: 0.12em; }
+            .bd-body blockquote { padding: 1.2rem 1rem 1.2rem 1.4rem; }
+        }
     </style>
 </head>
 <body>
@@ -89,9 +225,9 @@
     <script src="assets/js/nav-component.js"></script>
 
     <main>
-        <article class="bd-article" id="bd-article">
-            <div class="bd-state">Loading briefing…</div>
-        </article>
+        <div class="bd-wrap" id="bd-wrap">
+            <div class="bd-state">Loading briefing...</div>
+        </div>
 
         <section class="bd-end-cta" id="bd-end-cta" style="display:none">
             <h2>Get the desk in your inbox.</h2>
@@ -111,7 +247,7 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
 
         const EDITION_LABEL = { morning: 'Morning Edition', postmarket: 'Post-Market Edition' };
-        const mount = document.getElementById('bd-article');
+        const wrap = document.getElementById('bd-wrap');
 
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
@@ -120,54 +256,80 @@
         }
         function fmtDate(iso) {
             if (!iso) return '';
-            try { return new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); } catch (_) { return ''; }
+            try {
+                return new Date(iso).toLocaleDateString('en-US', {
+                    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+                });
+            } catch (_) { return ''; }
         }
 
         async function load() {
             const slug = new URLSearchParams(location.search).get('slug');
             if (!slug) {
-                mount.innerHTML = '<div class="bd-state">No briefing specified. <a href="/briefings">Back to The Briefing Desk</a></div>';
+                wrap.innerHTML = '<div class="bd-state">No briefing specified. <a href="/briefings">Back to The Briefing Desk</a></div>';
                 return;
             }
             try {
                 const supabase = await getSupabase();
                 const { data, error } = await supabase
-                    .from('briefing_desk')
+                    .from('editorial_briefings')
                     .select('slug, edition, issue_no, title, dek, body, tickers, read_minutes, published_at')
                     .eq('slug', slug)
                     .eq('status', 'published')
                     .maybeSingle();
                 if (error) throw error;
                 if (!data) {
-                    mount.innerHTML = '<div class="bd-state">This briefing was not found. <a href="/briefings">Back to The Briefing Desk</a></div>';
+                    wrap.innerHTML = '<div class="bd-state">This briefing was not found. <a href="/briefings">Back to The Briefing Desk</a></div>';
                     return;
                 }
                 render(data);
             } catch (err) {
-                mount.innerHTML = '<div class="bd-state">Could not load this briefing. <a href="/briefings">Back to The Briefing Desk</a></div>';
+                wrap.innerHTML = '<div class="bd-state">Could not load this briefing. <a href="/briefings">Back to The Briefing Desk</a></div>';
             }
         }
 
         function render(b) {
             document.title = b.title + ' - The Briefing Desk - Blue Chip Signals';
-            const issue = b.issue_no ? 'Issue No. ' + esc(b.issue_no) + ' &middot; ' : '';
+            const editionLabel = EDITION_LABEL[b.edition] || b.edition;
             const tickers = (b.tickers || []);
-            mount.innerHTML = `
+            const dateStr = fmtDate(b.published_at);
+            const issue = b.issue_no ? 'Issue No. ' + esc(b.issue_no) : '';
+            const mins = b.read_minutes ? esc(b.read_minutes) + ' min read' : '';
+
+            const dateParts = [dateStr ? esc(dateStr) : '', issue, mins].filter(Boolean);
+            const datelineHtml = dateParts.map((p, i) =>
+                i === 0
+                    ? '<span>' + p + '</span>'
+                    : '<span class="bd-mast-sep">&middot;</span><span>' + p + '</span>'
+            ).join('');
+
+            wrap.innerHTML = `
                 <a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>
-                <div class="bd-art-meta">
-                    <span class="bd-edition-tag">${esc(EDITION_LABEL[b.edition] || b.edition)}</span>
-                    <span>${issue}${esc(fmtDate(b.published_at))}</span>
-                    ${b.read_minutes ? '<span>&middot; ' + esc(b.read_minutes) + ' min read</span>' : ''}
+
+                <div class="bd-masthead" role="banner">
+                    <div class="bd-mast-rules"><span></span><span></span></div>
+                    <div class="bd-mast-nameplate">The Briefing Desk</div>
+                    <div class="bd-mast-dateline">
+                        <span class="bd-edition-pill">${esc(editionLabel)}</span>
+                        ${datelineHtml}
+                    </div>
                 </div>
-                <h1 class="bd-art-title">${esc(b.title)}</h1>
-                ${b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : ''}
-                ${tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : ''}
-                <div class="bd-body">${b.body || '<p>This briefing has no content yet.</p>'}</div>
-                <div class="bd-disclaimer">
-                    The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.
-                </div>`;
+
+                <article>
+                    <h1 class="bd-art-title">${esc(b.title)}</h1>
+                    ${b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : ''}
+                    ${tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : ''}
+
+                    <div class="bd-body">${b.body || '<p>This briefing has no content yet.</p>'}</div>
+
+                    <div class="bd-disclaimer">
+                        The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.
+                    </div>
+                </article>`;
+
             document.getElementById('bd-end-cta').style.display = '';
         }
+
         load();
 
         /* ── Subscribe ── */
@@ -182,7 +344,7 @@
             const email = emailInput.value.trim().toLowerCase();
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Enter a valid email address.', 'err'); return; }
             submitBtn.disabled = true;
-            setMsg('Adding you to the desk…', '');
+            setMsg('Adding you to the desk...', '');
             try {
                 const supabase = await getSupabase();
                 const { error } = await supabase.from('briefing_desk_subscribers').insert({ email, source: 'briefing_article' });
@@ -193,7 +355,7 @@
                 } else {
                     setMsg("You're in. The next briefing lands in your inbox.", 'ok'); form.reset();
                 }
-            } catch (err) {
+            } catch (_) {
                 setMsg('Something went wrong. Try again in a moment.', 'err');
             } finally { submitBtn.disabled = false; }
         });
