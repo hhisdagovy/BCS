@@ -1242,6 +1242,8 @@ def delete_supabase_signal(doc_id):
 #        -H "Content-Type: application/json" \
 #        -d '{"raw_text": "..."}'
 
+_POST_MARKET_MARKER = "\n\n---\n\n**Post-Market Update"
+
 _BRIEF_NODE_DEFS = [
     {
         'canonicalKey': 'asset:spy', 'label': 'SPY', 'nodeType': 'asset',
