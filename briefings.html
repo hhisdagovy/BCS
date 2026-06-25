@@ -309,7 +309,7 @@
             try {
                 const supabase = await getSupabase();
                 const { data, error } = await supabase
-                    .from('briefings')
+                    .from('briefing_desk')
                     .select('slug, edition, issue_no, title, dek, tickers, read_minutes, published_at')
                     .eq('status', 'published')
                     .order('published_at', { ascending: false });
@@ -350,7 +350,7 @@
             try {
                 const supabase = await getSupabase();
                 const { error } = await supabase
-                    .from('briefing_subscribers')
+                    .from('briefing_desk_subscribers')
                     .insert({ email, source: 'briefings_page' });
                 if (error) {
                     // 23505 = unique violation: already subscribed.
