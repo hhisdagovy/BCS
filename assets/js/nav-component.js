@@ -211,7 +211,7 @@
 
         return '<div class="nav-container">' +
             '<div class="logo">' +
-                '<a href="' + base + 'index"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
+                '<a href="' + base + 'index"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
             '</div>' +
             '<button class="hamburger-menu" aria-label="Toggle menu">' +
                 '<span class="bar"></span>' +
@@ -285,7 +285,7 @@
 
         return '<div class="nav-container">' +
             '<div class="logo">' +
-                '<a href="' + base + 'dashboard"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
+                '<a href="' + base + 'dashboard"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
             '</div>' +
             '<button class="hamburger-menu" aria-label="Toggle menu">' +
                 '<span class="bar"></span>' +
@@ -312,7 +312,7 @@
     function minimalNav() {
         return '<div class="nav-container" style="justify-content:center;">' +
             '<div class="logo">' +
-                '<a href="' + base + 'index"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
+                '<a href="' + base + 'index"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
             '</div>' +
         '</div>';
     }
