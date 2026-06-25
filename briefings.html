@@ -309,7 +309,7 @@
             try {
                 const supabase = await getSupabase();
                 const { data, error } = await supabase
-                    .from('briefing_desk')
+                    .from('editorial_briefings')
                     .select('slug, edition, issue_no, title, dek, tickers, read_minutes, published_at')
                     .eq('status', 'published')
                     .order('published_at', { ascending: false });
