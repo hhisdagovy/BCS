@@ -1693,7 +1693,7 @@
             try {
                 await ensureSupabase();
                 const { data, error } = await supabase
-                    .from('briefings')
+                    .from('briefing_desk')
                     .select('id, slug, edition, issue_no, title, dek, body, tickers, read_minutes, status, published_at')
                     .order('published_at', { ascending: false, nullsFirst: false })
                     .order('created_at', { ascending: false });
@@ -1745,7 +1745,7 @@
                         const row = rows.find(r => String(r.id) === toggleBtn.dataset.id);
                         if (!row || !row.published_at) patch.published_at = new Date().toISOString();
                     }
-                    const { error } = await supabase.from('briefings').update(patch).eq('id', toggleBtn.dataset.id);
+                    const { error } = await supabase.from('briefing_desk').update(patch).eq('id', toggleBtn.dataset.id);
                     if (error) throw error;
                     loadBriefingsAdmin();
                 } catch (err) { alert('Could not update: ' + (err.message || err)); toggleBtn.disabled = false; }
@@ -1753,7 +1753,7 @@
                 if (!confirm('Delete this briefing permanently?')) return;
                 try {
                     await ensureSupabase();
-                    const { error } = await supabase.from('briefings').delete().eq('id', delBtn.dataset.id);
+                    const { error } = await supabase.from('briefing_desk').delete().eq('id', delBtn.dataset.id);
                     if (error) throw error;
                     loadBriefingsAdmin();
                 } catch (err) { alert('Could not delete: ' + (err.message || err)); }
@@ -1794,10 +1794,10 @@
                         const prev = (document.getElementById('bfList')._rows || []).find(r => String(r.id) === id);
                         if (!prev || !prev.published_at) payload.published_at = new Date().toISOString();
                     }
-                    ({ error } = await supabase.from('briefings').update(payload).eq('id', id));
+                    ({ error } = await supabase.from('briefing_desk').update(payload).eq('id', id));
                 } else {
                     if (status === 'published') payload.published_at = new Date().toISOString();
-                    ({ error } = await supabase.from('briefings').insert(payload));
+                    ({ error } = await supabase.from('briefing_desk').insert(payload));
                 }
                 if (error) {
                     if (error.code === '23505') { bfSetMsg('That slug is already used. Choose a different one.'); }
