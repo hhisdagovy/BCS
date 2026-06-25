@@ -32,10 +32,11 @@
     "guides": ["__two_heaviest_of:pages/guides/*.html"],
     "legal": ["/disclaimer","/terms","/privacy","/refund","/cancellation","/legal"]
   },
-  "visited": ["home", "pricing", "track-record"],
+  "visited": ["home", "pricing", "track-record", "signal-aapl"],
   "cycle_start": "2026-06-22",
   "clean_log": [
-    "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms"
+    "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
+    "2026-06-25 signal-aapl: clean — perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)"
   ],
   "baselines": {
     "home": {
@@ -75,6 +76,19 @@
       "request_count": 36,
       "fix_applied": null,
       "note": "All targets met on first measurement. No fix needed."
+    },
+    "signal-aapl": {
+      "date": "2026-06-25",
+      "perf_score": 100,
+      "fcp_ms": 284,
+      "lcp_ms": 303,
+      "tbt_ms": 0,
+      "cls": 0.0008,
+      "ttfb_ms": 27,
+      "total_bytes": 88589,
+      "request_count": 14,
+      "fix_applied": null,
+      "note": "All targets met. 88KB/14 requests — very lean. FA subset + optimized assets (PR #333) contributing strongly."
     }
   }
 }
