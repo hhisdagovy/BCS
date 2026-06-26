@@ -157,3 +157,7 @@
 {"from": "flex-fill-scroll-basis-zero", "to": "bound-and-scroll-not-expand", "rel": "relates-to"}
 {"from": "bound-and-scroll-not-expand", "to": "operator-prefers-simplest-root-fix", "rel": "relates-to"}
 {"from": "overflow-single-axis-scan", "to": "overflow-x-clip-rule", "rel": "extends-rule"}
+{"from":"cross-ai-parity-shared-brain","to":"compounding-memory-goal","rel":"supports"}
+{"from":"cross-ai-parity-shared-brain","to":"web-shaped-memory","rel":"complements"}
+{"from":"cross-ai-parity-shared-brain","to":"always-bank-every-self-grade","rel":"relates-to"}
+{"from":"cross-ai-parity-shared-brain","to":"self-grade-every-turn-not-session-end","rel":"relates-to"}

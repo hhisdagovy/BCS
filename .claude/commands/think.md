@@ -45,7 +45,7 @@ something worth keeping ──[/think: name it, categorize it, link it]──►
   "id": "kebab-case-stable-id",
   "name": "Short title shown on the node",
   "category": "design | copy | process | comms | product | legal | security | meta",
-  "source": "/think | self-grade | agent-lesson",
+  "source": "/think | self-grade | agent-lesson | codex-self-grade",
   "learned": "What to do next time, stated as a reusable rule.",
   "context": "Where this came from: the moment, page, or self-grade.",
   "tags": ["short", "keywords"],
@@ -66,10 +66,12 @@ Edge: append `{"from":"<id>","to":"<id>","rel":"<relation>"}` as one line in
 
 Self-grading is a first-class source, not a separate silo. Whenever the Self-Grading
 Protocol promotes a durable, reusable lesson (main assistant in `.claude/self-grades.md`,
-or an agent in its `Operating Lessons`), also add it here as a node with
-`"source": "self-grade"` (or `"agent-lesson"`), categorized and linked. The goal is one
-connected web that holds as much durable knowledge as possible, not three disconnected
-lists. Keep self-grade prose in its own log too; the bank is the cross-cutting graph view.
+an agent in its `Operating Lessons`, or **Codex in `.claude/codex/codex-self-grades.md`**),
+also add it here as a node with `"source": "self-grade"` (or `"agent-lesson"`, or
+`"codex-self-grade"`), categorized and linked. Every AI that works on this site feeds this
+one web — the bank is the shared brain. The goal is one connected web that holds as much
+durable knowledge as possible, not separate disconnected lists. Keep each self-grade prose in
+its own log too; the bank is the cross-cutting graph view.
 
 ## What belongs (durable signal, richly connected)
 
