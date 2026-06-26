@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-25  |  108 nodes / 159 edges
+BCS CONTEXT CARD  2026-06-26  |  109 nodes / 159 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -58,6 +58,7 @@ See CLAUDE.md.
   [deploy / JSON.parse / build step] → A single malformed .claude/think-bank.json crashed think-bank-render.mjs (unguard… (deploy-resilient-to-bad-memory-json)
   [ttfb spike / lighthouse variance / perf score drop] → Lighthouse runs on GitHub Pages pages show wide TTFB variance between run 1 (cold… (github-pages-cdn-cold-cache-ttfb)
   [overflow / hidden / css scan] → CLAUDE.md rule 8 prohibits overflow:hidden (the shorthand). (overflow-single-axis-scan)
+  [briefing_type / post-market / conditional branch] → A handler branch gated on today_row (or any prerequisite DB state) is invisible t… (conditional-branch-prerequisite-test)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (17): about, book-demo, briefing, briefings, cancellation, contact, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record

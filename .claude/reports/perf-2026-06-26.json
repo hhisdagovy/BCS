@@ -1,0 +1,33 @@
+{
+  "date": "2026-06-26",
+  "section": "signal-amzn",
+  "method": "lighthouse",
+  "urls": ["https://bluechipsignals.online/pages/signals/amzn-signal"],
+  "runs": 3,
+  "aggregation": "median",
+  "result": "clean",
+  "metrics": {
+    "perf_score": 100,
+    "fcp_ms": 303,
+    "lcp_ms": 317,
+    "tbt_ms": 0,
+    "cls": 0.0008,
+    "ttfb_ms": 27,
+    "total_bytes": 88630,
+    "request_count": 14
+  },
+  "per_run": [
+    {"run": 1, "perf_score": 100, "fcp_ms": 317, "lcp_ms": 317, "tbt_ms": 0, "cls": 0.0008, "ttfb_ms": 65},
+    {"run": 2, "perf_score": 100, "fcp_ms": 283, "lcp_ms": 303, "tbt_ms": 0, "cls": 0.0001, "ttfb_ms": 8},
+    {"run": 3, "perf_score": 100, "fcp_ms": 303, "lcp_ms": 322, "tbt_ms": 0, "cls": 0.0008, "ttfb_ms": 27}
+  ],
+  "targets": {
+    "ttfb_ms": {"limit": 200, "pass": true},
+    "fcp_ms": {"limit": 1000, "pass": true},
+    "lcp_ms": {"limit": 1500, "pass": true},
+    "tbt_ms": {"limit": 150, "pass": true},
+    "perf_score": {"limit": 95, "pass": true}
+  },
+  "fix_applied": null,
+  "note": "All targets met on first measurement. 88KB/14 requests — very lean, consistent with signal-aapl (FA subset + optimized assets from PR #333 active). TTFB variance between cold (65ms) and warm (8ms) runs is expected GitHub Pages CDN behavior."
+}
