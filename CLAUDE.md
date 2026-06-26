@@ -385,6 +385,8 @@ Three layers — read the relevant ones at session start:
 
 When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only. Each agent logs its own invocation to its agent-memory file.
 
+**Cross-AI parity (`AGENTS.md`).** Non-Claude-Code AIs (Codex) read `AGENTS.md` at the repo root, not this file. `AGENTS.md` points them back to this file as the shared source of truth, then defines the flywheel they must run **by hand** because they have no SessionStart/SubagentStop hooks: scan the think-bank context card, self-grade, and feed the shared think bank every response. Their grades live in their own log (`.claude/codex/codex-self-grades.md`), never in `.claude/self-grades.md` or `.claude/agents/memory/`. The **think bank is the one shared brain** — every AI writes nodes to it (Codex tags `source: "codex-self-grade"`). If you change the self-grade/think-bank protocol here, mirror it in `AGENTS.md` so the surfaces stay indistinguishable.
+
 ### The Memory Flywheel (enforced, not just documented)
 
 The point of memory is compounding: each run needs less context and makes better calls than the last because it stands on distilled prior runs. Three mechanisms close that loop, wired in `.claude/settings.json`:
