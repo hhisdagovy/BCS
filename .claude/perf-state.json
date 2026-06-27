@@ -32,12 +32,13 @@
     "guides": ["__two_heaviest_of:pages/guides/*.html"],
     "legal": ["/disclaimer","/terms","/privacy","/refund","/cancellation","/legal"]
   },
-  "visited": ["home", "pricing", "track-record", "signal-aapl", "signal-amzn"],
+  "visited": ["home", "pricing", "track-record", "signal-aapl", "signal-amzn", "signal-meta"],
   "cycle_start": "2026-06-22",
   "clean_log": [
     "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
     "2026-06-25 signal-aapl: clean — perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
-    "2026-06-26 signal-amzn: clean — perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests"
+    "2026-06-26 signal-amzn: clean — perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
+    "2026-06-27 signal-meta: clean — perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests"
   ],
   "baselines": {
     "home": {
@@ -103,6 +104,19 @@
       "request_count": 14,
       "fix_applied": null,
       "note": "All targets met. 88KB/14 requests — very lean, same profile as signal-aapl. FA subset active."
+    },
+    "signal-meta": {
+      "date": "2026-06-27",
+      "perf_score": 100,
+      "fcp_ms": 307,
+      "lcp_ms": 326,
+      "tbt_ms": 0,
+      "cls": 0.0001,
+      "ttfb_ms": 33,
+      "total_bytes": 88606,
+      "request_count": 14,
+      "fix_applied": null,
+      "note": "All targets met. 88KB/14 requests — same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
     }
   }
 }

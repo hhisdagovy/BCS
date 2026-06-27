@@ -40,6 +40,7 @@
     
 
     var nav = document.createElement('nav');
+    if (type === 'member-v2') nav.className = 'bcs-v2-nav-shell';
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);
 
@@ -153,6 +154,7 @@
     function buildNav(navType) {
         switch (navType) {
             case 'internal':  return internalNav();
+            case 'member-v2': return memberV2Nav();
             case 'minimal':   return minimalNav();
             
             case 'loggedin':
@@ -287,7 +289,7 @@
 
         return '<div class="nav-container">' +
             '<div class="logo">' +
-                '<a href="' + base + 'dashboard"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
+                '<a href="' + base + 'dashboard-v2"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
             '</div>' +
             '<button class="hamburger-menu" aria-label="Toggle menu">' +
                 '<span class="bar"></span>' +
@@ -307,6 +309,32 @@
                     '</button>' +
                 '</li>' +
             '</ul>' +
+        '</div>';
+    }
+
+    function memberV2Nav() {
+        var tabs = [
+            { view: 'command',  icon: 'fa-crosshairs',     label: 'Command' },
+            { view: 'signals',  icon: 'fa-satellite-dish', label: 'Signals' },
+            { view: 'planner',  icon: 'fa-calendar-check', label: 'Planner' },
+            { view: 'journal',  icon: 'fa-book-open',      label: 'Journal' },
+            { view: 'briefing', icon: 'fa-file-lines',     label: 'Briefing' },
+            { view: 'account',  icon: 'fa-user',           label: 'Account' }
+        ];
+
+        var items = tabs.map(function (tab) {
+            return '<button type="button" class="bcs-v2-nav-item" data-bcs-v2-nav data-view="' + tab.view + '">' +
+                '<i class="fas ' + tab.icon + '" aria-hidden="true"></i>' +
+                '<span>' + tab.label + '</span>' +
+            '</button>';
+        }).join('');
+
+        return '<div class="bcs-v2-bottom-nav" aria-label="Member workspace navigation">' +
+            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard-v2" aria-label="Blue Chip Signals dashboard">' +
+                '<span class="bcs-v2-brand-box">BCS</span>' +
+                '<span class="bcs-v2-brand-text">BLUE CHIP<br>SIGNALS</span>' +
+            '</a>' +
+            '<div class="bcs-v2-nav-tabs">' + items + '</div>' +
         '</div>';
     }
 

@@ -23,4 +23,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 
 ---
 
+## Operating Lessons
+
+- For broad BCS work, ask first: what is the efficient path, who owns each slice best, and what can be delegated in parallel without overlapping write sets. Delegate concrete, disjoint work before doing everything serially.
+- Every delegated agent must finish by asking: what one thing would make this more in tune with the BCS ecosystem? If it is within scope and safe, implement it before handing back.
+- For major UI work, check modern spacing systems before designing. Use a 4/8px token scale, compact app typography, and verified desktop/mobile spacing instead of guessing by eye.
+
 <!-- Codex appends its first graded entry below this line. -->
