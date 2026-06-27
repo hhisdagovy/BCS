@@ -25,3 +25,10 @@ Entry format (match the style of the other logs exactly):
 <!-- Grok will append durable lessons promoted from self-grades here. -->
 
 <!-- Grok appends graded entries below this line. -->
+
+### 2026-06-27 · Risk Simulator mobile chart/receipt shake
+- Task: Fix persistent mobile-only shaking of the Risk Simulator chart and receipt on index.html (prior June fix regressed or was incomplete).
+- Self-grade: **8/10**
+- Applied prior lessons: resizeobserver-feedback-loop, root-cause-not-band-aid, fix-the-firing-mechanism-not-the-resting-state, verify-it-renders-do-not-assume.
+- What I did: Traced the June think-bank fix (RO disconnect + measure guard + contain:layout). Found the gap: ResizeObserver remained on chartWrap while idle pulse + replay kept mutating SVG attrs, so iOS re-fired the observer after load. Removed RO in favor of window/visualViewport resize; switched measure() to clientWidth/Height with 2px hysteresis; clipped chart SVG overflow; stabilized receipt/chart numeric columns with min-width + tabular-nums alignment.
+- What cost the points: Could not confirm on a real iOS device or Playwright mobile run in this environment (playwright package not installed locally). Fix that earns 10: eyeball the simulator on a phone after merge.
