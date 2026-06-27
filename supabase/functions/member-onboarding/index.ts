@@ -349,6 +349,15 @@ async function handleAction(
   const channelAccess = entitlement ? await loadChannelAccess(supabase, entitlement.user_id || authUser.id) : null;
 
   if (action === "complete_setup") {
+    const blockedStatus = String(entitlement?.entitlement_status || "").toLowerCase();
+    if (
+      blockedStatus === ENTITLEMENT_STATUS.REVOKED ||
+      blockedStatus === "inactive" ||
+      blockedStatus === "provisioning_failed"
+    ) {
+      throw new Error("This account is inactive. Contact support@bluechipsignals.online if you need help.");
+    }
+
     const profileInput = body?.profile || {};
     const firstName = String(profileInput.firstName || profileInput.first_name || "").trim();
     const lastName = String(profileInput.lastName || profileInput.last_name || "").trim();

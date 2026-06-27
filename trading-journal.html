@@ -2012,6 +2012,7 @@
         import {
             checkPageMaintenance,
             redirectToAccountIssue,
+            redirectToInactiveAccount,
             fetchMemberState,
             evaluateMemberStateAccess,
             isStaffUser
@@ -3934,7 +3935,11 @@
                     return;
                 }
 
-                if (accessResult.status === 'inactive' || accessResult.status === 'plan_mismatch') {
+                if (accessResult.status === 'inactive') {
+                    await redirectToInactiveAccount('login.html');
+                    return;
+                }
+                if (accessResult.status === 'plan_mismatch') {
                     window.location.href = 'upgrade.html';
                     return;
                 }

@@ -1,6 +1,6 @@
 import { getSupabase } from '/src/lib/supabase-browser.js';
 import { fetchMemberState, evaluateMemberStateAccess, isStaffUser } from '/assets/js/supabase-member-access.js';
-import { performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
+import { performSupabaseLogout, redirectToInactiveAccount } from '/assets/js/supabase-auth-check.js';
 import * as V2Pure from '/assets/js/v2-pure.js';
 import * as Workspace from '/assets/js/v2-workspace.mjs';
 
@@ -135,7 +135,11 @@ async function boot() {
                 window.location.href = 'welcome-setup.html';
                 return;
             }
-            if (access.status === 'inactive' || access.status === 'plan_mismatch') {
+            if (access.status === 'inactive') {
+                await redirectToInactiveAccount('login.html');
+                return;
+            }
+            if (access.status === 'plan_mismatch') {
                 window.location.href = 'upgrade.html';
                 return;
             }

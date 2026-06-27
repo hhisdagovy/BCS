@@ -634,6 +634,8 @@
     <script type="module">
         import { getSupabase, setSupabaseRememberPreference } from './src/lib/supabase-browser.js';
         import { parseFunctionsHttpError } from './src/lib/parse-functions-http-error.js';
+        import { isEntitlementBlocked } from '/assets/js/supabase-member-access.js';
+        import { INACTIVE_ACCOUNT_REASON } from '/assets/js/supabase-auth-check.js';
 
         const loginForm = document.getElementById('loginForm');
         const errorMessage = document.getElementById('errorMessage');
@@ -725,12 +727,23 @@
                 return 'welcome-setup.html';
             }
 
-            if (status === 'revoked' || status === 'provisioning_failed') {
+            if (isEntitlementBlocked(status)) {
                 return null;
             }
 
             return 'dashboard.html';
         }
+
+        (function showLoginReasonFromUrl() {
+            try {
+                const reason = new URLSearchParams(window.location.search).get('reason') || '';
+                if (reason === INACTIVE_ACCOUNT_REASON) {
+                    showError('This account is inactive. Contact support@bluechipsignals.online if you need help.');
+                }
+            } catch (_e) {
+                // Ignore malformed query strings.
+            }
+        })();
 
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();

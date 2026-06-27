@@ -377,6 +377,8 @@
 
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
+        import { isEntitlementBlocked } from '/assets/js/supabase-member-access.js';
+        import { redirectToInactiveAccount } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from './src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from './src/lib/member-state-unwrap.js';
 
@@ -558,6 +560,10 @@
                 const state = await invokeMemberFunction('fetch_state');
                 if (!state) {
                     setSetupBlocked('Unable to load your membership. Please log in again.');
+                    return;
+                }
+                if (state.accessRevoked || isEntitlementBlocked(state.entitlementStatus)) {
+                    await redirectToInactiveAccount('login.html');
                     return;
                 }
                 handleProfileState(state);

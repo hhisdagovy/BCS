@@ -4679,7 +4679,8 @@
         import { getSupabase } from './src/lib/supabase-browser.js';
         import { parseFunctionsHttpError } from './src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from './src/lib/member-state-unwrap.js';
-        import { isStaffUser } from '/assets/js/supabase-member-access.js';
+        import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
+        import { redirectToInactiveAccount } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
         let sessionToken = '';
@@ -4995,6 +4996,14 @@
                 const state = await invokeMember('fetch_state');
                 if (!state) return;
                 memberState = state;
+
+                if (
+                    !await isStaffUser(supabase) &&
+                    (state.accessRevoked || isEntitlementBlocked(state.entitlementStatus))
+                ) {
+                    await redirectToInactiveAccount('login.html');
+                    return;
+                }
 
                 if (shouldSendToWelcomeSetup(state)) {
                     window.location.href = 'welcome-setup.html';

@@ -4,10 +4,12 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
 import {
     fetchMemberState,
     evaluateMemberStateAccess,
+    isEntitlementBlocked,
     isStaffUser
 } from '/assets/js/supabase-member-access.js';
 
 export const ACCOUNT_ISSUE_REASON = 'account_issue';
+export const INACTIVE_ACCOUNT_REASON = 'inactive';
 
 export function buildAuthStatusUrl(path, reason, extraParams = {}) {
     if (typeof window === 'undefined') {
@@ -90,12 +92,31 @@ export async function redirectToAccountIssue(loginPath) {
     await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON));
 }
 
+export async function redirectToInactiveAccount(loginPath) {
+    await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON));
+}
+
+export async function sessionHasActiveMembership(supabase) {
+    try {
+        if (await isStaffUser(supabase)) return true;
+        const { state } = await fetchMemberState(supabase);
+        return !isEntitlementBlocked(state?.entitlementStatus);
+    } catch (_) {
+        return true;
+    }
+}
+
 export function redirectIfLoggedIn(destination) {
     const dest = destination || 'dashboard.html';
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        if (data?.session) window.location.href = dest;
+        if (!data?.session) return;
+        if (!(await sessionHasActiveMembership(supabase))) {
+            await redirectToInactiveAccount('login.html');
+            return;
+        }
+        window.location.href = dest;
     };
     run();
     window.addEventListener('pageshow', (e) => {
@@ -177,7 +198,11 @@ export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
             _welcome();
             return;
         }
-        if (access.status === 'inactive' || access.status === 'plan_mismatch') {
+        if (access.status === 'inactive') {
+            await redirectToInactiveAccount(loginPath || '../../login.html');
+            return;
+        }
+        if (access.status === 'plan_mismatch') {
             _upgrade();
             return;
         }

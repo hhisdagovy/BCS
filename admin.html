@@ -1905,6 +1905,8 @@
             const dbStatus = r.entitlement_status || r.fulfillment_status || 'active';
             return {
                 id: r.user_id || r.id,
+                entitlementId: r.id || null,
+                userId: r.user_id || null,
                 email: r.email || '',
                 firstName: (r.email || '').split('@')[0] || '-',
                 displayName: (r.email || '').split('@')[0] || '-',
@@ -2180,19 +2182,79 @@
                     role:               document.getElementById('editRole').value
                 };
                 const entStatus = subscriptionStatusToDb(document.getElementById('editStatus').value);
-                const { error } = await supabase
-                    .from('bcs_entitlements')
-                    .update({
-                        plan,
-                        plan_key: plan,
-                        allowed_ticker: ticker || null,
-                        allowed_tickers: ticker ? [ticker] : [],
-                        entitlement_status: entStatus,
-                        fulfillment_status: entStatus,
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('user_id', uid);
-                if (error) throw error;
+                const member = allUsers.find(x => x.id === uid);
+                const patch = {
+                    plan,
+                    plan_key: plan,
+                    allowed_ticker: ticker || null,
+                    allowed_tickers: ticker ? [ticker] : [],
+                    entitlement_status: entStatus,
+                    fulfillment_status: entStatus,
+                    updated_at: new Date().toISOString()
+                };
+                let updatedRow = null;
+
+                if (member?.userId) {
+                    const { data, error } = await supabase
+                        .from('bcs_entitlements')
+                        .update(patch)
+                        .eq('user_id', member.userId)
+                        .select('id,user_id')
+                        .maybeSingle();
+                    if (error) throw error;
+                    updatedRow = data;
+                }
+                if (!updatedRow && member?.entitlementId) {
+                    const { data, error } = await supabase
+                        .from('bcs_entitlements')
+                        .update(patch)
+                        .eq('id', member.entitlementId)
+                        .select('id,user_id')
+                        .maybeSingle();
+                    if (error) throw error;
+                    updatedRow = data;
+                }
+                if (!updatedRow && member?.email) {
+                    const { data, error } = await supabase
+                        .from('bcs_entitlements')
+                        .update(patch)
+                        .eq('email', member.email)
+                        .select('id,user_id')
+                        .maybeSingle();
+                    if (error) throw error;
+                    updatedRow = data;
+                }
+                if (!updatedRow) {
+                    throw new Error('No matching member record was updated. Refresh the table and try again.');
+                }
+
+                const channelUserId = updatedRow.user_id || member?.userId || null;
+                if (channelUserId) {
+                    if (entStatus === 'revoked') {
+                        const { error: accessErr } = await supabase
+                            .from('bcs_channel_access')
+                            .update({
+                                entitlement_status: 'revoked',
+                                telegram_channels: [],
+                                updated_at: new Date().toISOString()
+                            })
+                            .eq('user_id', channelUserId);
+                        if (accessErr) console.warn('channel_access revoke:', accessErr);
+                    } else if (entStatus === 'active') {
+                        const channels = plan === 'bundle'
+                            ? ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN']
+                            : (ticker ? [ticker] : []);
+                        const { error: accessErr } = await supabase
+                            .from('bcs_channel_access')
+                            .upsert({
+                                user_id: channelUserId,
+                                entitlement_status: 'active',
+                                telegram_channels: channels,
+                                updated_at: new Date().toISOString()
+                            }, { onConflict: 'user_id' });
+                        if (accessErr) console.warn('channel_access activate:', accessErr);
+                    }
+                }
 
                 const idx = allUsers.findIndex(x => x.id === uid);
                 if (idx !== -1) Object.assign(allUsers[idx], updates);
