@@ -227,10 +227,9 @@
             gap: var(--space-3);
         }
 
-        .v2-workbench > *,
-        .v2-view,
-        .v2-command-grid {
+        .v2-workbench > * {
             min-width: 0;
+            min-height: 0;
         }
 
         .v2-panel {
@@ -268,6 +267,7 @@
             overflow: clip;
             min-width: 0;
             min-height: 0;
+            height: 100%;
         }
 
         .v2-ticker-lens,
@@ -583,23 +583,35 @@
             gap: var(--space-3);
             flex: 1 1 auto;
             min-height: 0;
+            overflow-x: clip;
             overflow-y: auto;
             overscroll-behavior: contain;
         }
 
+        .v2-view.active > * {
+            flex-shrink: 0;
+        }
+
         .v2-command-grid {
-            flex: 1 1 auto;
-            min-height: 0;
             display: grid;
-            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+            grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
             gap: var(--space-3);
+            align-items: start;
+        }
+
+        .v2-command-grid > .v2-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            min-width: 0;
         }
 
         .v2-map-card {
             display: flex;
             flex-direction: column;
-            min-height: 340px;
+            min-height: 320px;
             overflow: clip;
+            isolation: isolate;
             background:
                 radial-gradient(circle at center, rgba(179, 161, 125, 0.17), transparent 24%),
                 linear-gradient(145deg, rgba(10, 14, 22, 0.95), rgba(5, 8, 16, 0.84));
@@ -2101,7 +2113,7 @@
             syncSelectedTickerToEntitlement();
             const q = ($('#v2-search-input')?.value || '').trim();
             // uniform with new pure where possible (fallback to scopeRows for compat)
-            const scopedSignals = (state.activeView === 'signals') ? scopeWithFilters(state.signals, signalTicker, state.selectedTicker, q, state.sigFilters) : scopeRows(state.signals, signalTicker);
+            const scopedSignals = scopeRows(state.signals, signalTicker);
             const scopedPlans = scopeRows(state.plans, planTicker);
             const scopedTrades = scopeRows(state.trades, tradeTicker);
 
@@ -2239,7 +2251,21 @@
             const shell = $(selector);
             if (!shell) return;
             if (!signals.length) {
-                shell.innerHTML = emptyState('No signal rows loaded for this scope', 'Signals appear here once Supabase data is available for the selected ticker.');
+                const total = state.signals.length;
+                const f = state.sigFilters || { type: 'all', status: 'all', dir: 'all' };
+                const filtered = f.type !== 'all' || f.status !== 'all' || f.dir !== 'all';
+                const q = ($('#v2-search-input')?.value || '').trim();
+                let detail = 'No signals match the current ticker scope.';
+                if (total === 0) {
+                    detail = state.lastLoadedAt
+                        ? 'Signal history returned no rows for this account.'
+                        : 'Signal history is still loading.';
+                } else if (filtered) {
+                    detail = 'No signals match the active filters. Clear filters or widen ticker scope.';
+                } else if (q) {
+                    detail = 'No signals match the current search.';
+                }
+                shell.innerHTML = emptyState('No signals for this view', detail);
                 return;
             }
             const rows = signals.map((s) => {
