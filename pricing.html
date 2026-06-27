@@ -193,46 +193,82 @@
             line-height: 1.45;
         }
 
+        .pricing-hero-tier {
+            border-radius: 10px;
+            padding: 0.85rem 0.95rem;
+        }
+
+        .pricing-hero-tier--active {
+            background: rgba(201,176,55,0.07);
+            box-shadow: inset 0 0 0 1px rgba(201,176,55,0.14);
+        }
+
+        .pricing-hero-tier--muted {
+            background: rgba(255,255,255,0.025);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+        }
+
         .pricing-hero-tier-kicker {
-            font-size: 0.62rem;
+            font-size: 0.64rem;
             font-weight: 800;
             letter-spacing: 0.14em;
             text-transform: uppercase;
-            color: rgba(201,176,55,0.75);
-            margin-bottom: 0.65rem;
+            color: var(--secondary-gold);
+            margin-bottom: 0.7rem;
         }
 
         .pricing-hero-tier-kicker--muted {
-            color: rgba(255,255,255,0.38);
+            color: rgba(255,255,255,0.42);
         }
 
         .pricing-hero-price-row {
             display: flex;
             flex-direction: column;
-            gap: 0.45rem;
+            gap: 0;
         }
 
-        .pricing-hero-price-item {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 0.75rem;
-            font-size: 0.82rem;
-            color: rgba(255,255,255,0.55);
+        .pricing-hero-price-block {
+            padding: 0.55rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
 
-        .pricing-hero-price-item strong {
-            font-size: 1.05rem;
-            font-weight: 800;
+        .pricing-hero-price-block:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .pricing-hero-price-block:first-child {
+            padding-top: 0;
+        }
+
+        .pricing-hero-price-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.46);
+            margin-bottom: 0.2rem;
+        }
+
+        .pricing-hero-price-val {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 900;
             font-variant-numeric: tabular-nums;
+            letter-spacing: -0.03em;
             color: var(--light-text);
-            letter-spacing: -0.02em;
+            line-height: 1.1;
         }
 
-        .pricing-hero-tier--muted .pricing-hero-price-item strong {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.72);
+        .pricing-hero-tier--active .pricing-hero-price-val {
+            font-size: clamp(1.35rem, 3.2vw, 1.55rem);
+        }
+
+        .pricing-hero-price-val--muted {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.68);
         }
 
         .pricing-hero-offer-foot {
@@ -316,11 +352,38 @@
             border-bottom: 1px solid rgba(255,255,255,0.07);
         }
 
-        .card-original-price {
-            font-size: 0.88rem;
-            color: var(--gray-text);
+        .card-future-price {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.65rem;
+            padding: 0.5rem 0.65rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.035);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07);
+        }
+
+        .card-future-price-label {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.44);
+            line-height: 1.35;
+            flex-shrink: 0;
+        }
+
+        .card-future-price-val {
+            font-size: 1rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            color: rgba(255,255,255,0.55);
             text-decoration: line-through;
-            margin-bottom: 0.25rem;
+            text-decoration-thickness: 1.5px;
+            text-decoration-color: rgba(255,255,255,0.35);
+            white-space: nowrap;
         }
 
         .card-current-price {
@@ -566,7 +629,9 @@
             }
             .pricing-hero-offer-vrule { display: none; }
             .pricing-hero-slot-val { font-size: 2.2rem; }
-            .pricing-hero-price-item strong { font-size: 1rem; }
+            .pricing-hero-tier--active .pricing-hero-price-val { font-size: 1.28rem; }
+            .pricing-hero-price-val--muted { font-size: 1rem; }
+            .card-future-price { flex-wrap: wrap; }
             .pricing-compare, .pricing-faq { padding-left: 1.25rem; padding-right: 1.25rem; }
             .card-current-price { font-size: 2rem; }
         }
@@ -602,16 +667,16 @@
                             <div class="pricing-hero-slot-lbl">Founding lifetime<br>members total</div>
                         </div>
                         <div class="pricing-hero-offer-vrule" aria-hidden="true"></div>
-                        <div class="pricing-hero-tier">
+                        <div class="pricing-hero-tier pricing-hero-tier--active">
                             <div class="pricing-hero-tier-kicker">Now — lifetime</div>
                             <div class="pricing-hero-price-row">
-                                <div class="pricing-hero-price-item">
-                                    <span>Single Channel</span>
-                                    <strong>$1,995</strong>
+                                <div class="pricing-hero-price-block">
+                                    <span class="pricing-hero-price-label">Single Channel</span>
+                                    <span class="pricing-hero-price-val">$1,995</span>
                                 </div>
-                                <div class="pricing-hero-price-item">
-                                    <span>Full Bundle</span>
-                                    <strong>$4,995</strong>
+                                <div class="pricing-hero-price-block">
+                                    <span class="pricing-hero-price-label">Full Bundle</span>
+                                    <span class="pricing-hero-price-val">$4,995</span>
                                 </div>
                             </div>
                         </div>
@@ -619,13 +684,13 @@
                         <div class="pricing-hero-tier pricing-hero-tier--muted">
                             <div class="pricing-hero-tier-kicker pricing-hero-tier-kicker--muted">After cohort fills — annual</div>
                             <div class="pricing-hero-price-row">
-                                <div class="pricing-hero-price-item">
-                                    <span>Single Channel</span>
-                                    <strong>$2,995/yr</strong>
+                                <div class="pricing-hero-price-block">
+                                    <span class="pricing-hero-price-label">Single Channel</span>
+                                    <span class="pricing-hero-price-val pricing-hero-price-val--muted">$2,995/yr</span>
                                 </div>
-                                <div class="pricing-hero-price-item">
-                                    <span>Full Bundle</span>
-                                    <strong>$9,995/yr</strong>
+                                <div class="pricing-hero-price-block">
+                                    <span class="pricing-hero-price-label">Full Bundle</span>
+                                    <span class="pricing-hero-price-val pricing-hero-price-val--muted">$9,995/yr</span>
                                 </div>
                             </div>
                         </div>
@@ -648,7 +713,10 @@
                 <div class="card-tagline">Perfect for traders focused on one ticker they know well.</div>
 
                 <div class="card-price-block">
-                    <div class="card-original-price">$2,995/year after founding cohort fills</div>
+                    <div class="card-future-price">
+                        <span class="card-future-price-label">After cohort fills</span>
+                        <span class="card-future-price-val">$2,995/yr</span>
+                    </div>
                     <div class="card-current-price"><sup>$</sup>1,995</div>
                     <div class="card-price-note">Founding lifetime access &middot; One-time payment while slots remain</div>
                     <div>
@@ -679,7 +747,10 @@
                 <div class="card-tagline">Everything we offer, every update included, and first access to mobile apps.</div>
 
                 <div class="card-price-block">
-                    <div class="card-original-price">$9,995/year after founding cohort fills</div>
+                    <div class="card-future-price">
+                        <span class="card-future-price-label">After cohort fills</span>
+                        <span class="card-future-price-val">$9,995/yr</span>
+                    </div>
                     <div class="card-current-price"><sup>$</sup>4,995</div>
                     <div class="card-price-note">Founding lifetime access &middot; One-time payment while slots remain</div>
                     <div>
