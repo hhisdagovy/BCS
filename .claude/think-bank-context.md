@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-27  |  116 nodes / 165 edges
+BCS CONTEXT CARD  2026-06-27  |  117 nodes / 166 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -65,6 +65,7 @@ See CLAUDE.md.
   [briefing_type / post-market / conditional branch] → A handler branch gated on today_row (or any prerequisite DB state) is invisible t… (conditional-branch-prerequisite-test)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
+  [password reset / recovery link / PASSWORD_RECOVERY] → Password reset links are single-use PKCE codes. (recovery-pkce-landing-redirect)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
@@ -74,7 +75,7 @@ See CLAUDE.md.
   • SIGNAL pages (6): pages/signals/ — aapl-signal, amzn-signal, meta-signal, nvda-signal, spy-signal, tsla-signal
   • GUIDE pages (17): pages/guides/ — aapl-options-volume, aapl-orderly-pullbacks, aapl-product-cycles, amzn-aws-news, amzn-prime-day, amzn-support-resistance, meta-ad-revenue-growth, meta-earnings-trading, meta-regulatory-news, nvda-ai-sector-news, nvda-earnings-history, nvda-parabolic-moves, spy-economic-data, spy-support-resistance, spy-vix, tsla-delivery-production, tsla-trend-following
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
-  • EDGE FUNCTIONS (17): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot
+  • EDGE FUNCTIONS (18): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
   • BACKEND: backend/main_flask.py (Railway/Python Flask), 33 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)

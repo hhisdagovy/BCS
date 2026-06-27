@@ -60,3 +60,10 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: propose-simpler-root-fix-not-band-aids, overflow-x-clip-rule, verify-it-renders-do-not-assume, reach-for-bold-concept-first-pass.
 - What I did: Replaced fixed overlay nav with in-flow flex shell (body column, static nav after `.v2-app`). Locked page scroll (`overflow-y: clip`); gave rail, inspector, and active view their own `overflow-y: auto`. Fixed nav mount order in `nav-component.js` (defer until DOMContentLoaded, insert after `.v2-app`). Rebuilt map: header separate from `.v2-map-stage`, symmetric CSS grid nodes, SVG spokes instead of rotated `::before` lines. Playwright: app ends above nav, no page scroll, map stage + 6 spokes present.
 - What cost the point: Briefing guide scroll not stress-tested with full guide list in preview (0 guides in automated run); user eyeball on real session still ideal.
+
+### 2026-06-27 · Password reset link auto-login instead of set-password form
+- Task: User got reset email but link logged them in (dashboard) instead of reset-password page; second click errored (one-time link consumed).
+- Self-grade: **9/10**
+- Applied prior lessons: pkce-reset-password-await-password-recovery-event, supabase-single-client, edge-functions-never-auto.
+- What I did: Diagnosed PKCE callback landing on site root (redirectIfLoggedIn → dashboard) and/or SIGNED_IN instead of PASSWORD_RECOVERY on reset-password.html. Added recovery-landing-redirect.js on index/login/welcome-setup; broadened ensureRecoverySession to accept SIGNED_IN/INITIAL_SESSION with recovery URL markers; clearer reused-link copy; removed APP_SET_PASSWORD_REDIRECT_URL fallback from send-password-reset. Branch `grok/2026-06-27/password-reset-redirect`.
+- What cost the point: Edge function redeploy + Supabase redirect URL allowlist still require human; user must request a fresh reset email to test.

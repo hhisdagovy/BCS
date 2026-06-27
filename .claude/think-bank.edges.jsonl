@@ -163,3 +163,4 @@
 {"from":"cross-ai-parity-shared-brain","to":"self-grade-every-turn-not-session-end","rel":"relates-to"}
 {"from":"overflow-x-clip-rule","to":"v2-nav-in-flow-not-fixed-overlay","rel":"relates-to"}
 {"from":"v2-nav-in-flow-not-fixed-overlay","to":"v2-map-grid-svg-spokes","rel":"relates-to"}
+{"from":"pkce-reset-password-await-password-recovery-event","to":"recovery-pkce-landing-redirect","relation":"extends"}
