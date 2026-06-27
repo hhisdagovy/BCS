@@ -4,10 +4,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
-
-const RESET_TEMPLATE = await Deno.readTextFile(
-  new URL("../_shared/reset-password-email.html", import.meta.url),
-);
+import { RESET_EMAIL_HTML } from "./reset-password-email.ts";
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -125,7 +122,7 @@ Deno.serve(async (request) => {
     const resetLink = await generateRecoveryLink(email, redirectTo);
 
     if (resetLink) {
-      const html = RESET_TEMPLATE.split("{{RESET_LINK}}").join(resetLink);
+      const html = RESET_EMAIL_HTML.split("{{RESET_LINK}}").join(resetLink);
       const text = [
         "Reset your Blue Chip Signals password:",
         resetLink,
