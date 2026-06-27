@@ -1642,6 +1642,83 @@
             .sub-badge { font-size: 0.72rem; padding: 0.28rem 0.7rem; }
         }
 
+        /* ─── Desktop-compact signal rows ─── */
+        @media (min-width: 768px) {
+            .stock-row-main {
+                padding: 0.36rem 0.55rem;
+            }
+            .stock-ticker-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+                border-radius: 8px;
+            }
+            .stock-info {
+                display: flex;
+                align-items: baseline;
+                gap: 0.45rem;
+            }
+            .stock-info .ticker { font-size: 0.84rem; }
+            .stock-info .name   { font-size: 0.72rem; }
+        }
+
+        /* ─── Telegram status chip / connect bar ─── */
+        .tg-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.28rem 0.72rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            margin-bottom: 0.7rem;
+        }
+        .tg-status-chip.tg-linked {
+            background: rgba(179,161,125,0.07);
+            border: 1px solid rgba(179,161,125,0.22);
+            color: var(--secondary-gold);
+        }
+        .tg-status-chip.tg-linked .tg-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #4ade80; flex-shrink: 0;
+        }
+        .tg-status-chip.tg-revoked {
+            background: rgba(255,59,59,0.07);
+            border: 1px solid rgba(255,59,59,0.22);
+            color: #f87171;
+        }
+        .tg-connect-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.55rem 0.7rem;
+            margin-bottom: 0.7rem;
+            background: rgba(179,161,125,0.04);
+            border: 1px solid rgba(179,161,125,0.13);
+            border-radius: 10px;
+        }
+        .tg-connect-bar-text {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.4;
+        }
+        .tg-connect-bar-text i { color: var(--primary-gold); margin-right: 0.3rem; }
+        .tg-connect-btn {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: var(--darker-bg);
+            padding: 0.38rem 0.85rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.73rem;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+            letter-spacing: 0.01em;
+        }
+
         /* ─── 520px: stock rows wrap ─── */
         @media (max-width: 520px) {
             .stock-row-main {
@@ -4656,19 +4733,16 @@
             return null;
         }
 
-        /* Identity linking: members must connect Telegram once via the bot so we
-           can deliver signals and remove access if their membership lapses. */
         async function renderTelegramConnect(state = {}) {
             const row = document.getElementById('tgConnectRow');
             if (!row) return;
 
             if (state.accessRevoked) {
                 row.style.display = '';
-                row.innerHTML = '<div class="info-note" style="border-color:rgba(255,59,59,0.4);"><i class="fas fa-circle-exclamation"></i> Your membership is no longer active, so channel access was removed. Contact <a href="mailto:support@bluechipsignals.online" style="color:var(--primary-gold);text-decoration:underline;">support</a> to reactivate.</div>';
+                row.innerHTML = '<span class="tg-status-chip tg-revoked"><i class="fas fa-circle-exclamation"></i> Access revoked — <a href="mailto:support@bluechipsignals.online" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
                 return;
             }
 
-            // No live access yet (ticker not chosen, or no plan): nothing to connect.
             if (state.pendingTickerSelection || !state.plan) { row.style.display = 'none'; return; }
 
             try {
@@ -4677,13 +4751,16 @@
 
                 if (info.linked) {
                     row.style.display = '';
-                    row.innerHTML = '<div class="info-note" style="border-color:rgba(74,222,128,0.4);"><i class="fab fa-telegram"></i> Telegram connected' + (info.username ? ' as @' + info.username : '') + '. Join your channels below.</div>';
+                    row.innerHTML = '<span class="tg-status-chip tg-linked"><i class="fab fa-telegram"></i>'
+                        + (info.username ? '@' + info.username : 'Telegram')
+                        + '<span class="tg-dot"></span></span>';
                     return;
                 }
 
                 if (!info.deepLink) { row.style.display = 'none'; return; }
                 row.style.display = '';
-                row.innerHTML = '<div class="info-note" style="border-color:rgba(179,161,125,0.45);display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;"><span><i class="fab fa-telegram"></i> Connect Telegram once so we can deliver your signals and manage access.</span><a href="' + info.deepLink + '" target="_blank" rel="noopener" style="background:linear-gradient(135deg,var(--primary-gold),var(--secondary-gold));color:var(--darker-bg);padding:0.5rem 0.95rem;border-radius:999px;font-weight:600;font-size:0.8rem;text-decoration:none;white-space:nowrap;"><i class="fab fa-telegram"></i> Connect Telegram</a></div>';
+                row.innerHTML = '<div class="tg-connect-bar"><span class="tg-connect-bar-text"><i class="fab fa-telegram"></i>Connect Telegram to receive signals and manage your channel access.</span>'
+                    + '<a class="tg-connect-btn" href="' + info.deepLink + '" target="_blank" rel="noopener"><i class="fab fa-telegram"></i> Connect</a></div>';
             } catch (_) {
                 row.style.display = 'none';
             }
