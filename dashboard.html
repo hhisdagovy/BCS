@@ -182,6 +182,39 @@
             background: rgba(201,176,55,0.06);
         }
 
+        /* Updated Desktop Beta switch button */
+        .beta-switch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.1);
+            border: 1px solid rgba(201,176,55,0.35);
+            padding: 0.32rem 0.85rem;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .beta-switch-btn:hover {
+            background: rgba(201,176,55,0.18);
+            border-color: var(--primary-gold);
+            transform: translateY(-1px);
+        }
+        .beta-switch-btn .beta {
+            background: var(--primary-gold);
+            color: #0a0e16;
+            font-size: 0.58rem;
+            font-weight: 800;
+            padding: 0.05rem 0.4rem;
+            border-radius: 4px;
+            letter-spacing: 0.1em;
+        }
+
         /* ─── Mission panels ─── */
         .dmc-panels-outer {
             padding: 0 2rem 1.75rem;
@@ -3754,6 +3787,9 @@
 
             <!-- Right: avatar + plan badge + settings -->
             <div class="dmc-greeting-right">
+                <a href="dashboard-v2.html" class="beta-switch-btn">
+                    Updated Desktop <span class="beta">Beta</span>
+                </a>
                 <div class="dash-avatar" id="dashAvatar">-</div>
                 <span class="sub-badge" id="subBadge">
                     <i class="fas fa-crown"></i>
