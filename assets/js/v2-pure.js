@@ -86,13 +86,23 @@ export function scopeWithFilters(rows, getTickerFn, ticker, q, extra) {
   const qq = (q || '').toLowerCase();
   const ex = extra || {};
   return rows.filter((row) => {
-    const t = String( (typeof getTickerFn === 'function' ? getTickerFn(row) : (row.stock || row.ticker || 'SPY')) ).toUpperCase();
+    const t = String((typeof getTickerFn === 'function' ? getTickerFn(row) : (row.stock || row.ticker || 'SPY'))).toUpperCase();
     if (!_canTicker(t, { _isSingle: false })) return false;
     if (ticker !== 'ALL' && t !== ticker) return false;
     if (qq && !JSON.stringify(row).toLowerCase().includes(qq)) return false;
-    if (ex.status && _normStatus(row.status) !== ex.status) return false;
+    if (ex.status && ex.status !== 'all' && _normStatus(row.status) !== ex.status) return false;
+    if (ex.type && ex.type !== 'all') {
+      const ct = String(row.contract_type || '').toLowerCase();
+      if (ex.type === 'call' && !ct.includes('call')) return false;
+      if (ex.type === 'put' && !ct.includes('put')) return false;
+    }
     const dirVal = ex.dir || ex.direction;
-    if (dirVal && !String(row.contract_type || row.direction || '').toLowerCase().includes(String(dirVal))) return false;
+    if (dirVal && dirVal !== 'all') {
+      const d = String(row.contract_type || row.direction || '').toLowerCase();
+      if (dirVal === 'long' && !(d.includes('call') || d.includes('long'))) return false;
+      if (dirVal === 'short' && !(d.includes('put') || d.includes('short'))) return false;
+      if (dirVal !== 'long' && dirVal !== 'short' && !d.includes(String(dirVal))) return false;
+    }
     return true;
   });
 }
