@@ -67,3 +67,10 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: pkce-reset-password-await-password-recovery-event, supabase-single-client, edge-functions-never-auto.
 - What I did: Diagnosed PKCE callback landing on site root (redirectIfLoggedIn → dashboard) and/or SIGNED_IN instead of PASSWORD_RECOVERY on reset-password.html. Added recovery-landing-redirect.js on index/login/welcome-setup; broadened ensureRecoverySession to accept SIGNED_IN/INITIAL_SESSION with recovery URL markers; clearer reused-link copy; removed APP_SET_PASSWORD_REDIRECT_URL fallback from send-password-reset. Branch `grok/2026-06-27/password-reset-redirect`.
 - What cost the point: Edge function redeploy + Supabase redirect URL allowlist still require human; user must request a fresh reset email to test.
+
+### 2026-06-27 · Inactive members could still log in
+- Task: Marking a user inactive in admin should block login; users could still sign in and use the site.
+- Self-grade: **9/10**
+- Applied prior lessons: inspect-data-model-before-query, fix-the-firing-mechanism-not-the-resting-state, dual-admin-check.
+- What I did: Found admin save could silently update 0 rows when user_id was null (UI showed inactive, DB stayed active). Fixed save with user_id/id/email fallbacks + row verify + channel_access revoke. Centralized isEntitlementBlocked(); sign out inactive users on login, dashboard, welcome-setup, requirePlan, member tools, and index redirectIfLoggedIn. Server block on member-onboarding complete_setup. Pushed main `22f205a`.
+- What cost the point: member-onboarding edge deploy still manual; existing sessions until next page load.
