@@ -4,7 +4,7 @@
  * in every channel for banChatMember to succeed.
  *
  * Required secrets:
- *   TELEGRAM_BOT_TOKEN           the @BotFather token
+ *   TELEGRAM_SUPPORT_BOT_TOKEN           the @BotFather token
  *   TELEGRAM_CHAT_ID_<TICKER>    numeric channel id per ticker, e.g.
  *                                TELEGRAM_CHAT_ID_SPY=-1001234567890
  *
@@ -16,9 +16,9 @@
 export const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"] as const;
 
 export function getBotToken(): string {
-  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  const token = Deno.env.get("TELEGRAM_SUPPORT_BOT_TOKEN");
   if (!token) {
-    throw new Error("Missing required env TELEGRAM_BOT_TOKEN");
+    throw new Error("Missing required env TELEGRAM_SUPPORT_BOT_TOKEN");
   }
   return token;
 }

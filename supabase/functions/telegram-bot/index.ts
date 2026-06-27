@@ -16,7 +16,7 @@ import { approveJoinRequest, declineJoinRequest, sendMessage } from "../_shared/
  *   setWebhook(url, secret_token=<TELEGRAM_WEBHOOK_SECRET>)
  * Telegram then sends it back in the X-Telegram-Bot-Api-Secret-Token header.
  *
- * Required secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_BOT_TOKEN,
+ * Required secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SUPPORT_BOT_TOKEN,
  * TELEGRAM_WEBHOOK_SECRET, TELEGRAM_INVITE_<TICKER>.
  */
 

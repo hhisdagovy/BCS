@@ -398,7 +398,7 @@ async function handleAction(
     // identity to their account: t.me/<bot>?start=<token>. Pressing Start lets
     // the telegram-bot function record their telegram_user_id, which is what we
     // ban on revocation.
-    const botUsername = String(Deno.env.get("TELEGRAM_BOT_USERNAME") || "").trim();
+    const botUsername = String(Deno.env.get("TELEGRAM_SUPPORT_BOT_USERNAME") || "").trim();
 
     const { data: existing } = await supabase
       .from("bcs_telegram_links")
