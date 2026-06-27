@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-27  |  110 nodes / 163 edges
+BCS CONTEXT CARD  2026-06-27  |  114 nodes / 163 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -21,6 +21,10 @@ See CLAUDE.md.
   • Inspect the data model before writing a query against it: Before writing a count/filter against an unfamiliar table, check the column semantics fir…
   • Scan the trigger index before your first tool call — especially for issues: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
   • Triage a perf report by transfer-weight, verify against the repo, then delegate: When a speed report (HAR / Pingdom / Lighthouse) lands, do NOT propose fixes off the head…
+  • find -prune */.claude/* excludes entire worktree path: When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config dir, if …
+  • Stop hook: git-based prod detection must check all worktrees: CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions.
+  • PKCE reset-password: await PASSWORD_RECOVERY event, never manual exchangeCodeForSession: With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE code on …
+  • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -61,7 +65,7 @@ See CLAUDE.md.
   [briefing_type / post-market / conditional branch] → A handler branch gated on today_row (or any prerequisite DB state) is invisible t… (conditional-branch-prerequisite-test)
 
 ◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (17): about, book-demo, briefing, briefings, cancellation, contact, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
+  • PUBLIC pages (19): BCS_SaaS_Roadmap, about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin

@@ -289,7 +289,7 @@
 
         return '<div class="nav-container">' +
             '<div class="logo">' +
-                '<a href="' + base + 'dashboard-v2"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
+                '<a href="' + base + 'dashboard"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
             '</div>' +
             '<button class="hamburger-menu" aria-label="Toggle menu">' +
                 '<span class="bar"></span>' +
@@ -330,7 +330,7 @@
         }).join('');
 
         return '<div class="bcs-v2-bottom-nav" aria-label="Member workspace navigation">' +
-            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard-v2" aria-label="Blue Chip Signals dashboard">' +
+            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard" aria-label="Blue Chip Signals dashboard">' +
                 '<span class="bcs-v2-brand-box">BCS</span>' +
                 '<span class="bcs-v2-brand-text">BLUE CHIP<br>SIGNALS</span>' +
             '</a>' +

@@ -91,7 +91,7 @@ export async function redirectToAccountIssue(loginPath) {
 }
 
 export function redirectIfLoggedIn(destination) {
-    const dest = destination || 'dashboard-v2.html';
+    const dest = destination || 'dashboard.html';
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();

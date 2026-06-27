@@ -468,3 +468,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: should have proactively raised the "set channels to approval mode" step earlier in the session when deploying the bot, since it's a prerequisite for the bot's join-request gating to actually work. The user had to surface this naturally through a follow-up.
 - Durable lesson: when deploying a bot that gates join requests, always flag "set channels to approval mode" as a required step — without it the bot's declineJoinRequest calls never fire and the kick logic is the only enforcement.
+
+### 2026-06-27 · Perf cycle — signal-meta (scheduled task)
+- Task: run the daily perf-optimize cycle for section signal-meta; measure, decide, ship or record.
+- Applied from bank: perf-routine-staged-sweep (one section, one fix max, exit); github-pages-cdn-cold-cache-ttfb (TTFB variance is environmental, not actionable); read state file before starting.
+- Self-grade: **8/10**
+- What cost the points: (1) Didn't verify `git show HEAD:.claude/perf-state.json` before starting work — a prior midnight session had already updated the state with signal-meta (visited, baseline, clean_log). Checking HEAD state first would have revealed this immediately and avoided redundant Lighthouse runs. (2) The stash-pop after switching to main tangled my perf-only edits with unrelated uncommitted user work from another branch, requiring careful cleanup.
+- The fix that earns 10: always reconcile on-disk state with `git show HEAD:.claude/perf-state.json` at step 1 (as the memory lesson documents for hygiene-state.json). Then create the feature branch first, make edits on the branch, never stash cross-branch.
+- Durable lesson: **for state files, always diff on-disk vs HEAD before acting** — the on-disk file can reflect a prior session's staging area left on a different branch. `python3 -c "import json; ..." && git show HEAD:.claude/perf-state.json | python3 -c "..."` takes 5 seconds and prevents duplicate work.
