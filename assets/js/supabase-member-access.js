@@ -101,7 +101,13 @@ export function evaluateMemberStateAccess(state, options = {}) {
         };
     }
 
-    if (entitlementStatus === 'inactive' || entitlementStatus === 'canceled' || entitlementStatus === 'cancelled') {
+    if (
+        entitlementStatus === 'inactive' ||
+        entitlementStatus === 'revoked' ||
+        entitlementStatus === 'provisioning_failed' ||
+        entitlementStatus === 'canceled' ||
+        entitlementStatus === 'cancelled'
+    ) {
         return {
             status: 'inactive',
             code: 'inactive',

@@ -726,6 +726,10 @@
                 return 'welcome-setup.html';
             }
 
+            if (status === 'revoked' || status === 'provisioning_failed') {
+                return null;
+            }
+
             return 'dashboard.html';
         }
 
@@ -753,6 +757,12 @@
                 } catch (_e) {}
 
                 const destination = await resolveLoginDestination(supabase, data.user);
+                if (!destination) {
+                    await supabase.auth.signOut();
+                    clearStoredLoginState();
+                    showError('This account is inactive. Contact support@bluechipsignals.online if you need help.');
+                    return;
+                }
                 showSuccess('Welcome back! Redirecting...');
 
                 setTimeout(() => {

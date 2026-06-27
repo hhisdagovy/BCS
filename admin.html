@@ -1884,7 +1884,22 @@
         /* ─────────────────────────────────────────────
            LOAD USERS
         ───────────────────────────────────────────── */
+        /* DB check constraint allows: active, pending_channel_selection, provisioning_failed, revoked */
+        function formatSubscriptionStatus(dbStatus) {
+            const s = String(dbStatus || '').toLowerCase();
+            if (s === 'active') return 'Premium Active';
+            if (s === 'pending_channel_selection') return 'Pending';
+            return 'Inactive';
+        }
+        function subscriptionStatusToDb(uiLabel) {
+            const raw = String(uiLabel || '').toLowerCase();
+            if (raw.includes('active')) return 'active';
+            if (raw.includes('pend')) return 'pending_channel_selection';
+            return 'revoked';
+        }
+
         function mapEntitlementRow(r) {
+            const dbStatus = r.entitlement_status || r.fulfillment_status || 'active';
             return {
                 id: r.user_id || r.id,
                 email: r.email || '',
@@ -1892,7 +1907,7 @@
                 displayName: (r.email || '').split('@')[0] || '-',
                 plan: r.plan || r.plan_key || '',
                 allowedTicker: r.allowed_ticker || '',
-                subscriptionStatus: r.entitlement_status || r.fulfillment_status || 'active',
+                subscriptionStatus: formatSubscriptionStatus(dbStatus),
                 createdAt: r.created_at || null,
                 role: 'user'
             };
@@ -2129,8 +2144,7 @@
                     subscriptionStatus: document.getElementById('editStatus').value,
                     role:               document.getElementById('editRole').value
                 };
-                const statusRaw = String(document.getElementById('editStatus').value || '').toLowerCase();
-                const entStatus = statusRaw.includes('active') ? 'active' : statusRaw.includes('pend') ? 'pending_channel_selection' : 'inactive';
+                const entStatus = subscriptionStatusToDb(document.getElementById('editStatus').value);
                 const { error } = await supabase
                     .from('bcs_entitlements')
                     .update({
