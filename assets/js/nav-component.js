@@ -330,11 +330,15 @@
         }).join('');
 
         return '<div class="bcs-v2-bottom-nav" aria-label="Member workspace navigation">' +
-            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard" aria-label="Blue Chip Signals dashboard">' +
+            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard-v2" aria-label="Blue Chip Signals dashboard">' +
                 '<span class="bcs-v2-brand-box">BCS</span>' +
                 '<span class="bcs-v2-brand-text">BLUE CHIP<br>SIGNALS</span>' +
             '</a>' +
             '<div class="bcs-v2-nav-tabs">' + items + '</div>' +
+            '<div class="bcs-v2-nav-staff" hidden>' +
+                '<a class="bcs-v2-nav-link agents-nav-link" href="' + base + 'agents">Agents</a>' +
+                '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Admin</a>' +
+            '</div>' +
         '</div>';
     }
 
@@ -350,7 +354,11 @@
     
     window.addEventListener('adminConfirmed', function () {
         var navLinks = nav.querySelector('.nav-links');
-        if (!navLinks) return;
+        if (!navLinks) {
+            var v2StaffLinks = nav.querySelector('.bcs-v2-nav-staff');
+            if (v2StaffLinks) v2StaffLinks.hidden = false;
+            return;
+        }
 
         var logoutLi = navLinks.querySelector('li:last-child');
 

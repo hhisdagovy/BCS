@@ -82,8 +82,8 @@ await upsert('think_bank_categories', cats);
 // Nodes — map JSON fields to DB columns (x/y/z → pos_x/pos_y/pos_z)
 const nodes = (data.nodes || []).map(n => ({
   id:         n.id,
-  name:       n.name,
-  category:   n.category,
+  name:       n.name ?? n.id,
+  category:   n.category ?? 'process',
   tier:       n.tier ?? 3,
   source:     n.source ?? null,
   learned:    n.learned ?? null,

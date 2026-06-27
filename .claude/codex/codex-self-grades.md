@@ -30,3 +30,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - For major UI work, check modern spacing systems before designing. Use a 4/8px token scale, compact app typography, and verified desktop/mobile spacing instead of guessing by eye.
 
 <!-- Codex appends its first graded entry below this line. -->
+
+### 2026-06-27 · Desktop V2 branch recovery and push prep
+- Task: Create and push a Desktop-v2 branch, recover the current Desktop V2 work, and explain the build plan and current stage.
+- Self-grade: **9/10**
+- Applied prior lessons: delegate-by-owner-first, agent-bcs-tuning-pass, spacing-research-before-ui, overflow-single-axis-scan, verify-in-a-real-browser, member-retention-value-stack.
+- What I did: Created `Desktop-v2` from `origin/main`, recovered only the V2 dashboard artifact from the stash instead of applying unrelated agent files, added single-channel entitlement scoping, kept V2 as a review surface instead of making it the login default, added staff links to the V2 bottom nav, and verified desktop, mobile, and auth redirect behavior in Chrome.
+- What cost the points: Stage 1 is a strong shell, but it is not yet the full platform merge. The next 10/10 step is to port dashboard ops data, announcements, channel availability, planner actions, journal actions, and signal-history filters into the V2 center panels before making it the default post-login route.
