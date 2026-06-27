@@ -3046,7 +3046,7 @@
         .receipt .r-line { display: flex; align-items: flex-end; gap: 0.4rem; font-size: 0.78rem; margin: 0.42rem 0; line-height: 1.3; }
         .receipt .r-line .l { white-space: nowrap; color: var(--ink); }
         .receipt .r-line .d { flex: 1; border-bottom: 1.5px dotted var(--ink-line); transform: translateY(-0.26em); }
-        .receipt .r-line .v { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .receipt .r-line .v { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 5.8em; text-align: right; }
         .receipt .r-line .v.pos { color: var(--ink-green); }
         .receipt .r-line .v.neg { color: var(--ink-red); }
         .receipt .r-bar { text-align: center; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--ink); margin: 0.15rem 0 0.5rem; }
@@ -3106,14 +3106,14 @@
         .chart-title { font-size: 0.95rem; font-weight: 800; color: rgba(255,255,255,0.92); margin-top: 0.25rem; }
         .chart-title span { color: var(--secondary-gold); }
         .chart-end { text-align: right; flex-shrink: 0; }
-        .chart-end .v { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--secondary-gold); line-height: 1; }
+        .chart-end .v { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--secondary-gold); line-height: 1; min-width: 6.5em; text-align: right; }
         .chart-end .l { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 0.22rem; }
         .chart-end .l.live { color: rgba(201,176,55,0.85); }
 
         /* GUARANTEED height: aspect-ratio box, svg fills it. Contained within the
            card padding so the curve and edge markers never spill out of frame. */
-        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; contain: layout; }
-        .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; contain: layout; overflow: hidden; }
+        .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
 
         .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
         .chart-panel .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
@@ -4974,17 +4974,21 @@
         let EQ = [], PTS = [], N = 0, yAt = v => v, DUR = 2100, raf = null;
 
         // Match the SVG coordinate space to the rendered box so scaling is 1:1.
-        // Returns true only when dimensions actually changed — callers use this to
-        // skip geometry/paint and break any ResizeObserver feedback loop.
+        // clientWidth/Height are integer layout pixels; a 2px hysteresis stops
+        // iOS Safari from flip-flopping the viewBox on subpixel drift.
         function measure() {
-            const r = chartWrap.getBoundingClientRect();
-            const w = Math.max(220, Math.round(r.width));
-            const h = Math.max(150, Math.round(r.height));
-            if (w === _measW && h === _measH) return false;
+            const w = Math.max(220, chartWrap.clientWidth);
+            const h = Math.max(150, chartWrap.clientHeight);
+            if (Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
             W = w; H = h; _measW = w; _measH = h;
             svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
             crossEl.setAttribute('y1', 6); crossEl.setAttribute('y2', H - 22);
             return true;
+        }
+
+        function syncChartPaint(account, { remeasure = true } = {}) {
+            if (remeasure) measure();
+            if (EQ.length) geometry(account);
         }
 
         /* ---------------- timeframe + date labels ---------------- */
@@ -5213,9 +5217,8 @@
             if (!trades.length) {
                 // Window with no resolved trades: flat line at the account, honest counts.
                 renderReceipt(account, runReplay([], { startingAccount: account, exitMode: _exitMode }).summary);
-                measure();
                 EQ = [account, account];
-                geometry(account);
+                syncChartPaint(account);
                 finalState();
                 simEl('simAxCount').textContent = '0 signals';
                 simEl('simEndEq').textContent = money(account);
@@ -5225,9 +5228,8 @@
             // are the hypothetical exit strategies the toggles select.
             const result = runReplay(trades, { startingAccount: account, exitMode: _exitMode });
             renderReceipt(account, result.summary);
-            measure();
             EQ = buildEquity(account, result);
-            geometry(account);
+            syncChartPaint(account);
             if (animate) {
                 requestAnimationFrame(() => requestAnimationFrame(replay));
             } else {
@@ -5274,22 +5276,20 @@
             bindSeg('simTfSeg', 'tf', v => { _timeframe = v; });
             bindSeg('simExitSeg', 'exit', v => { _exitMode = v; });
 
-            // Re-measure on rotation / resize so the curve never distorts; redraw
-            // to the final state rather than replaying the whole animation.
-            // Disconnect the observer during DOM writes so our attribute mutations
-            // cannot re-trigger the callback (iOS Safari ResizeObserver feedback loop).
-            let _rsz = null, _ro = null;
+            // Re-measure on real viewport changes only. ResizeObserver on the chart
+            // box re-fired on iOS when replay, pulse, and geometry() touched SVG
+            // attrs — the June fix disconnected during writes but idle pulse still
+            // looped. Window/visualViewport resize covers rotation + address bar.
+            let _rsz = null;
             const onResize = () => {
                 clearTimeout(_rsz);
                 _rsz = setTimeout(() => {
                     if (!N) return;
-                    if (_ro) _ro.disconnect();
                     if (measure()) { geometry(_lastAccount); finalState(); }
-                    if (_ro) _ro.observe(chartWrap);
                 }, 150);
             };
-            if (typeof ResizeObserver !== 'undefined') { _ro = new ResizeObserver(onResize); _ro.observe(chartWrap); }
-            else { window.addEventListener('resize', onResize); }
+            window.addEventListener('resize', onResize, { passive: true });
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize, { passive: true });
         }
 
         /* Fetch ONLY resolved signals: status=Closed AND exit_reason is not null/empty.
