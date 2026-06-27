@@ -162,6 +162,16 @@ verify_jwt = false
 [functions.stripe-checkout-fulfillment]
 verify_jwt = false
 
+# Stripe subscription lifecycle webhook. Stripe sends no Supabase JWT; auth is the
+# Stripe signature checked inside the function.
+[functions.stripe-lifecycle]
+verify_jwt = false
+
+# Telegram bot webhook. Telegram sends no Supabase JWT; auth is the secret-token
+# header checked inside the function.
+[functions.telegram-bot]
+verify_jwt = false
+
 # Browser invokes with supabase.functions.invoke(); OPTIONS preflight has no JWT.
 # Auth is validated inside the function via Bearer token + getUser().
 [functions.member-onboarding]

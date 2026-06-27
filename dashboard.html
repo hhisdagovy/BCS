@@ -3815,6 +3815,9 @@
             <div class="bento-card card-stocks">
                 <div class="bento-card-title section-title-premium">Signal Channels</div>
 
+                <!-- Telegram connect / access state (populated by renderTelegramConnect) -->
+                <div id="tgConnectRow" style="display:none;margin-bottom:0.85rem;"></div>
+
                 <!-- Upcoming Earnings -->
                 <div class="earnings-row" id="earnings-row">
                     <span class="earnings-row-label">Earnings</span>
@@ -4682,7 +4685,52 @@
                and paintHeroMeta (market countdown) respectively — no writes here */
 
             renderTelegramAccess(state);
+            renderTelegramConnect(state);
             renderPortfolioStats([], []);
+        }
+
+        /* Pull telegramConnect out of whatever shape invoke returns (the member
+           unwrap helper only normalizes member-state objects). */
+        function extractTelegramConnect(res) {
+            let cur = res;
+            for (let i = 0; i < 6 && cur && typeof cur === 'object'; i += 1) {
+                if (cur.telegramConnect) return cur.telegramConnect;
+                cur = cur.data;
+            }
+            return null;
+        }
+
+        /* Identity linking: members must connect Telegram once via the bot so we
+           can deliver signals and remove access if their membership lapses. */
+        async function renderTelegramConnect(state = {}) {
+            const row = document.getElementById('tgConnectRow');
+            if (!row) return;
+
+            if (state.accessRevoked) {
+                row.style.display = '';
+                row.innerHTML = '<div class="info-note" style="border-color:rgba(255,59,59,0.4);"><i class="fas fa-circle-exclamation"></i> Your membership is no longer active, so channel access was removed. Contact <a href="mailto:support@bluechipsignals.online" style="color:var(--primary-gold);text-decoration:underline;">support</a> to reactivate.</div>';
+                return;
+            }
+
+            // No live access yet (ticker not chosen, or no plan): nothing to connect.
+            if (state.pendingTickerSelection || !state.plan) { row.style.display = 'none'; return; }
+
+            try {
+                const info = extractTelegramConnect(await invokeMember('get_telegram_link'));
+                if (!info) { row.style.display = 'none'; return; }
+
+                if (info.linked) {
+                    row.style.display = '';
+                    row.innerHTML = '<div class="info-note" style="border-color:rgba(74,222,128,0.4);"><i class="fab fa-telegram"></i> Telegram connected' + (info.username ? ' as @' + info.username : '') + '. Join your channels below.</div>';
+                    return;
+                }
+
+                if (!info.deepLink) { row.style.display = 'none'; return; }
+                row.style.display = '';
+                row.innerHTML = '<div class="info-note" style="border-color:rgba(179,161,125,0.45);display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;"><span><i class="fab fa-telegram"></i> Connect Telegram once so we can deliver your signals and manage access.</span><a href="' + info.deepLink + '" target="_blank" rel="noopener" style="background:linear-gradient(135deg,var(--primary-gold),var(--secondary-gold));color:var(--darker-bg);padding:0.5rem 0.95rem;border-radius:999px;font-weight:600;font-size:0.8rem;text-decoration:none;white-space:nowrap;"><i class="fab fa-telegram"></i> Connect Telegram</a></div>';
+            } catch (_) {
+                row.style.display = 'none';
+            }
         }
 
         function applyPlanRestrictions(allowedTicker, state = {}) {

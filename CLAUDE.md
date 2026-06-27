@@ -38,8 +38,10 @@ DATABASE (Supabase)
 EDGE FUNCTIONS (Supabase / Deno)
   supabase/functions/ — TypeScript/Deno, deployed via Supabase CLI
   Handles: member onboarding, admin-create-member, admin-delete-member,
-           CRM email, Stripe checkout fulfillment (stripe-checkout-fulfillment)
-  Shared utilities: supabase/functions/_shared/ (cors.ts, stripe.ts, crm-email.ts)
+           CRM email, Stripe checkout fulfillment (stripe-checkout-fulfillment),
+           Stripe subscription lifecycle / access revocation (stripe-lifecycle),
+           Telegram identity linking + auto-kick (telegram-bot)
+  Shared utilities: supabase/functions/_shared/ (cors.ts, stripe.ts, crm-email.ts, telegram.ts)
   Deploy: supabase functions deploy <name>  ← NOT auto-deployed, manual only
 ```
 
