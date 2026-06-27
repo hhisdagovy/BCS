@@ -9,6 +9,7 @@
     var MAX_TRANSLATE_X = 8;
     var MAX_TRANSLATE_Y = 5;
     var MAGNETIC_SCALE = 1.03;
+    var HOVER_CLOSE_DELAY = 240;
 
     function isMobile() {
         return window.innerWidth <= MOBILE_BREAKPOINT;
@@ -196,6 +197,31 @@
                 trigger.focus();
             }
         });
+
+        if (isFinePointer()) {
+            var closeTimer = null;
+
+            function cancelClose() {
+                if (closeTimer) {
+                    clearTimeout(closeTimer);
+                    closeTimer = null;
+                }
+                openDropdown(dropdown);
+            }
+
+            function scheduleClose() {
+                closeTimer = setTimeout(function () {
+                    closeDropdown(dropdown);
+                }, HOVER_CLOSE_DELAY);
+            }
+
+            /* Menu is absolutely positioned below the li box — bind trigger + menu
+               separately so the cursor path never collapses the menu mid-travel. */
+            trigger.addEventListener('mouseenter', cancelClose);
+            menu.addEventListener('mouseenter', cancelClose);
+            trigger.addEventListener('mouseleave', scheduleClose);
+            menu.addEventListener('mouseleave', scheduleClose);
+        }
     }
 
     function initGlobalListeners(root) {
@@ -203,7 +229,7 @@
         global.__bcsNavDropdownListenersBound = true;
 
         document.addEventListener('click', function (event) {
-            if (!event.target.closest('.magnetic-dropdown, .nav-stocks-item, .nav-about-item')) {
+            if (isMobile() && !event.target.closest('.magnetic-dropdown, .nav-stocks-item, .nav-about-item')) {
                 closeAllDropdowns(null, root);
             }
         });
