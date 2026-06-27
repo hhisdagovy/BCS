@@ -56,10 +56,12 @@ async function main() {
   const hasSwitcher = /data-bcs-view-switcher="bottom"/.test(js);
   const hasTabs = /data-bcs-v2-nav/.test(html) || /data-bcs-v2-nav/.test(js);
   const hasHandler = /setActiveView/.test(html) || /setActiveView/.test(js);
-  const detached = /document\.body\.appendChild\(v2Bar\)/.test(js);
+  const detached = /mountV2Bar|insertBefore\(v2Bar|document\.body\.appendChild\(v2Bar\)/.test(js);
   const cssOnlyShell = /nav\.bcs-v2-nav-shell\s*\{/.test(html) && !/nav\.bcs-v2-nav-shell\s*\*/.test(html);
-  const barFixed = /\.bcs-v2-bottom-nav\s*\{[^}]*position:\s*fixed/.test(html);
-  const structuralOk = hasBar && hasTabs && hasHandler && detached && cssOnlyShell && barFixed && hasSwitcher;
+  const barInFlow = /\.bcs-v2-bottom-nav\s*\{[^}]*position:\s*static/.test(html);
+  const bodyLocked = /body\s*\{[^}]*overflow-y:\s*clip/.test(html);
+  const panelScroll = /\.v2-view\.active\s*\{[^}]*overflow-y:\s*auto/.test(html);
+  const structuralOk = hasBar && hasTabs && hasHandler && detached && cssOnlyShell && barInFlow && bodyLocked && panelScroll && hasSwitcher;
   result.structuralOk = structuralOk;
   log('structuralOk=' + structuralOk);
 
