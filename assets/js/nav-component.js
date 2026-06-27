@@ -46,6 +46,24 @@
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);
 
+    (function loadMagneticDropdowns() {
+        var scriptId = 'bcs-nav-dropdown-js';
+        function boot() {
+            if (typeof window.initBcsMagneticDropdowns === 'function') {
+                window.initBcsMagneticDropdowns(nav);
+            }
+        }
+        if (document.getElementById(scriptId)) {
+            boot();
+            return;
+        }
+        var dropdownScript = document.createElement('script');
+        dropdownScript.id = scriptId;
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js';
+        dropdownScript.onload = boot;
+        document.head.appendChild(dropdownScript);
+    })();
+
     // v2: detach bottom bar and mount after .v2-app once DOM is ready (script runs before <main> parses)
     if (type === 'member-v2') {
         try {
@@ -228,16 +246,14 @@
         ];
 
         var desktopDropdownItems = stocks.map(function(s) {
-            return '<li><a href="' + base + s.path + '">' +
+            return '<li role="none"><a href="' + base + s.path + '" class="magnetic-dropdown__link" role="menuitem">' +
                 '<span class="sd-ticker">' + s.sym + '</span>' +
-                '<span class="sd-name">'   + s.name + '</span>' +
             '</a></li>';
         }).join('');
 
         var mobileSubPanelItems = stocks.map(function(s) {
-            return '<li><a href="' + base + s.path + '">' +
+            return '<li role="none"><a href="' + base + s.path + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' +
                 '<span class="sd-ticker">' + s.sym + '</span>' +
-                '<span class="sd-name">'   + s.name + '</span>' +
             '</a></li>';
         }).join('');
 
@@ -251,21 +267,21 @@
                 '<span class="bar"></span>' +
             '</button>' +
             '<ul class="nav-links">' +
-                '<li class="nav-stocks-item">' +
-                    '<a href="#" class="nav-stocks-trigger">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-stocks-dropdown">' + desktopDropdownItems + '</ul>' +
+                '<li class="nav-stocks-item magnetic-dropdown">' +
+                    '<a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
+                    '<ul class="nav-stocks-dropdown magnetic-dropdown__menu" role="menu">' + desktopDropdownItems + '</ul>' +
                 '</li>' +
                 '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
                 '<li><a href="' + base + 'briefings">BRIEFINGS</a></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                '<li class="nav-about-item">' +
-                    '<a href="#" class="nav-about-trigger">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-about-dropdown">' +
-                        '<li><a href="' + base + 'about">Our Story</a></li>' +
-                        '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                        '<li><a href="' + base + 'faq">FAQ</a></li>' +
-                        '<li><a href="' + base + 'contact">Contact</a></li>' +
+                '<li class="nav-about-item magnetic-dropdown">' +
+                    '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
+                    '<ul class="nav-about-dropdown magnetic-dropdown__menu" role="menu">' +
+                        '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link" role="menuitem">Our Story</a></li>' +
+                        '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li>' +
+                        '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li>' +
+                        '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li>' +
                     '</ul>' +
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
@@ -280,10 +296,10 @@
             '<div class="nav-sub-panel nav-about-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' +
-                    '<li><a href="' + base + 'about">Our Story</a></li>' +
-                    '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                    '<li><a href="' + base + 'faq">FAQ</a></li>' +
-                    '<li><a href="' + base + 'contact">Contact</a></li>' +
+                    '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Our Story</a></li>' +
+                    '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li>' +
+                    '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li>' +
+                    '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li>' +
                 '</ul>' +
             '</div>' +
         '</div>';
