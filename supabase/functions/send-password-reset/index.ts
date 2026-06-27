@@ -47,11 +47,11 @@ function getFromEmail() {
 function getRedirectTo(bodyRedirect: unknown) {
   const fromBody = String(bodyRedirect ?? "").trim();
   if (fromBody && /^https?:\/\//i.test(fromBody)) return fromBody;
-  return (
-    getOptionalEnv("APP_SET_PASSWORD_REDIRECT_URL") ||
-    getOptionalEnv("APP_LOGIN_URL")?.replace(/\/login\.html?$/i, "/reset-password.html") ||
-    "https://bluechipsignals.online/reset-password.html"
-  );
+  const loginUrl = getOptionalEnv("APP_LOGIN_URL");
+  if (loginUrl) {
+    return loginUrl.replace(/\/login\.html?$/i, "/reset-password.html");
+  }
+  return "https://bluechipsignals.online/reset-password.html";
 }
 
 async function generateRecoveryLink(email: string, redirectTo: string) {
