@@ -631,10 +631,8 @@
     </script>
 
     <script type="module">
-        import {
-            getSupabase,
-            setSupabaseRememberPreference
-        } from './src/lib/supabase-browser.js';
+        import { getSupabase, setSupabaseRememberPreference } from './src/lib/supabase-browser.js';
+        import { parseFunctionsHttpError } from './src/lib/parse-functions-http-error.js';
 
         const loginForm = document.getElementById('loginForm');
         const errorMessage = document.getElementById('errorMessage');
@@ -836,11 +834,17 @@
             try {
                 const supabase = await getSupabase();
                 const redirectTo = `${window.location.origin}/reset-password.html`;
-                const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+                const { data, error } = await supabase.functions.invoke('send-password-reset', {
+                    body: { email, redirectTo },
+                });
 
-                if (error) throw error;
+                if (error) {
+                    const detail = await parseFunctionsHttpError(error);
+                    throw new Error(detail || error.message || 'Unable to send reset email.');
+                }
+                if (data && data.error) throw new Error(data.error);
 
-                fpFeedback.textContent = 'If an account exists for that email, a reset link has been sent.';
+                fpFeedback.textContent = data?.message || 'If an account exists for that email, a reset link has been sent.';
                 fpFeedback.className = 'fp-feedback success';
                 fpFeedback.style.display = 'block';
                 fpSubmit.innerHTML = '<i class="fas fa-check"></i> Email Sent';

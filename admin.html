@@ -1474,6 +1474,9 @@
                         </select>
                     </div>
                 </div>
+                <button type="button" class="form-submit-btn" id="editSendResetBtn" style="margin-top:0.65rem;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.82);border:1px solid rgba(201,176,55,0.28);">
+                    <i class="fas fa-envelope"></i> Send Password Reset Email
+                </button>
                 <button type="submit" class="form-submit-btn modal-save-btn" id="editSubmitBtn">
                     <i class="fas fa-check"></i> Save Changes
                 </button>
@@ -2123,6 +2126,38 @@
 
         document.getElementById('editPlan').addEventListener('change', () => {
             syncTickerVisibility('editPlan', 'editTickerField');
+        });
+
+        document.getElementById('editSendResetBtn').addEventListener('click', async () => {
+            const email = String(document.getElementById('modalEmail').textContent || '').trim();
+            const btn = document.getElementById('editSendResetBtn');
+            if (!email || !email.includes('@')) {
+                showMsg('editMsg', 'No email on file for this user.', 'error');
+                return;
+            }
+            btn.disabled = true;
+            const label = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+            try {
+                await ensureSupabase();
+                const { data, error } = await supabase.functions.invoke('send-password-reset', {
+                    body: {
+                        email,
+                        redirectTo: `${window.location.origin}/reset-password.html`,
+                    },
+                });
+                if (error) {
+                    const detail = await parseFunctionsHttpError(error);
+                    throw new Error(detail || error.message || 'Edge function error');
+                }
+                if (data && data.error) throw new Error(data.error);
+                showMsg('editMsg', data?.message || 'Password reset email sent.', 'success');
+            } catch (err) {
+                showMsg('editMsg', 'Error: ' + (err.message || String(err)), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = label;
+            }
         });
 
         document.getElementById('editUserForm').addEventListener('submit', async e => {
