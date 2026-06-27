@@ -1,0 +1,90 @@
+---
+name: bcs
+description: Core BCS operating protocol for Grok. Activate this for any work inside the Blue Chip Signals repo. Enforces the shared cross-AI discipline: check think bank context at start, route requests, obey branch isolation, self-grade at end of every task, and feed the shared think bank. This is the minimal set needed to keep Grok on the same page as Claude and Codex.
+---
+
+# BCS Protocol for Grok (Core Cross-AI Discipline)
+
+This skill implements the necessary behaviors from CLAUDE.md and AGENTS.md so Grok stays synchronized with the other AIs on this project.
+
+**When active (any time you touch files or do reasoning inside /Users/hamza/BCS or the BCS repo): follow the procedures below exactly.**
+
+The single source of truth is still `CLAUDE.md` (read it when needed). `AGENTS.md` explains the manual flywheel for non-Claude harnesses — treat the steps here as your concrete implementation of that flywheel.
+
+## 1. At the START of every task (mandatory — your SessionStart)
+
+Before making tool calls or writing code:
+
+1. Read `.claude/think-bank-context.md`
+2. Scan the `◆ SCAN BEFORE STARTING` trigger index (and the `◆ ALWAYS-ON` tier-1 rules) against the current request or symptoms (error messages, page names, keywords like "auth", "perf", "migration", "mobile", "signal", etc.).
+   - Explicitly state in your thinking/output: **Matched clusters: ...** (list the matching ones).
+   - Immediately apply the corresponding insight(s) instead of re-deriving the solution.
+3. Read your personal memory: `.claude/grok/grok-self-grades.md` (especially recent entries and any Operating Lessons section).
+4. State a clear one-line **read-receipt**:
+   > Applied prior lessons: [specific node ids, lessons, or "none" if this is the first]
+5. **Route the request** (see the dedicated `/route` skill). Announce first:
+   > route: "<user request>" → <skill or approach> (<short why>)
+
+## 2. Branch isolation & human gates (always)
+
+- Any work that edits files **never** happens directly on `main`.
+- Cut an isolated branch: `grok/YYYY-MM-DD/short-topic` (example: `grok/2026-06-27/login-density`).
+- Stop at an open PR. A human merges.
+- Things that always require explicit human sign-off even on a branch (see full list in CLAUDE.md):
+  - Secrets / config.js changes
+  - Running migrations or `supabase db push`
+  - Deploying Edge Functions
+  - Auth, admin, or Algo (live signal) behavior changes
+  - Anything that touches production data or would push to main
+
+## 3. At the END of every response / task (mandatory — your SubagentStop)
+
+Do this automatically. Never skip or ask "should I grade?".
+
+### Self-grade
+Grade your own work **1–10** (aim for 10/10) across these four axes:
+- **Solved the ask** — did it fully address what was requested?
+- **BCS conventions** — matches CLAUDE.md (design, patterns, copy style, no fake proof, placeholder secrets, etc.)
+- **No AI-premium tells** — no unnecessary glow/gradients on data, no flashy language, no over-engineering for the sake of it
+- **Efficiency** — best result with the fewest tool calls, backtracks, or wasted exploration
+
+Be genuinely critical.
+
+### Persist the grade
+Append a new entry (newest at bottom) to **`.claude/grok/grok-self-grades.md`** using the exact format documented in that file.
+
+Example skeleton:
+```
+### 2026-06-27 · Short task description
+- Task: ...
+- Self-grade: **9/10**
+- Applied prior lessons: ...
+- What I did: ...
+- What cost the points: ...
+```
+
+### Feed the shared think bank (critical for parity)
+If this task produced a **durable, reusable lesson** (a standing rule, preference, gotcha, or pattern worth remembering next time):
+
+- Append **one compact JSON line** (no internal newlines) to `.claude/think-bank.nodes.jsonl`
+  - Use `"source": "grok-self-grade"`
+  - Follow the exact schema in `.claude/commands/think.md` (id, name, category, learned, context, tags, confidence, created, updated)
+- Add any relevant edges (one-line JSON) to `.claude/think-bank.edges.jsonl` so the node is connected in the graph.
+- After writing, run:
+  ```
+  bash .claude/hooks/think-bank.sh build
+  ```
+  (This reassembles the graph and updates the context card that everyone reads.)
+
+State in your final output what (if anything) you banked and the self-grade.
+
+A self-grade only "counts" when it is **written to disk** in the same turn.
+
+## 4. Other standing rules (from CLAUDE.md)
+- Read and obey the full "Rules That Must Never Be Broken".
+- Before any diagnosis or starting work on symptoms, scan the trigger index.
+- Copy and voice must match the project (short declarative sentences, no em-dashes, numbers beat adjectives, never call the Algo "bots").
+
+Run `/route` or `/think` when you need the specialized versions of those steps.
+
+This protocol + the shared think bank + self-grade logs are what keep Claude, Codex, and Grok on the same page.
