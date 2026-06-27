@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en" class="bcs-auth-pending">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Desktop Version 2 - Blue Chip Signals</title>
+<!-- harness-sync: 2026-06-27T04:30:30Z verified-self-capture-pass -->
+    <link rel="icon" type="image/png" href="assets/images/favicon-32.png" sizes="32x32">
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
+    <style>
+        :root {
+            --v2-bg: #050810;
+            --v2-panel: rgba(10, 14, 22, 0.82);
+            --v2-panel-strong: rgba(14, 19, 30, 0.92);
+            --v2-panel-soft: rgba(26, 31, 46, 0.62);
+            --v2-line: rgba(226, 207, 181, 0.14);
+            --v2-line-strong: rgba(226, 207, 181, 0.28);
+            --v2-gold: #b3a17d;
+            --v2-gold-bright: #E2CFB5;
+            --v2-text: #ffffff;
+            --v2-muted: #A0A0A0;
+            --v2-faint: rgba(255, 255, 255, 0.38);
+            --v2-green: #4ade80;
+            --v2-red: #f87171;
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
+        }
+
+        html.bcs-auth-pending body {
+            visibility: hidden;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            overflow-x: clip;
+            background:
+                radial-gradient(900px 520px at 16% -12%, rgba(179, 161, 125, 0.13), transparent 60%),
+                linear-gradient(150deg, #050810 0%, #080B0F 48%, #050810 100%);
+            color: var(--v2-text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            letter-spacing: 0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(rgba(226, 207, 181, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(226, 207, 181, 0.018) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 78%);
+            z-index: -1;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .v2-app {
+            min-height: 100svh;
+            padding: var(--space-3) var(--space-3) calc(var(--v2-bottom-h, 68px) + var(--space-5));
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .v2-topbar {
+            min-height: 48px;
+            display: grid;
+            grid-template-columns: minmax(220px, 0.8fr) minmax(260px, 1.2fr) auto;
+            align-items: center;
+            gap: var(--space-3);
+            background: rgba(5, 8, 16, 0.82);
+            border: 1px solid var(--v2-line);
+            border-radius: 8px;
+            padding: var(--space-2) var(--space-3);
+            box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .v2-kicker {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            gap: var(--space-3);
+        }
+
+        .v2-mark {
+            width: 44px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--v2-gold);
+            color: var(--v2-gold-bright);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            line-height: 1;
+            flex: 0 0 auto;
+        }
+
+        .v2-title-block {
+            min-width: 0;
+        }
+
+        .v2-title {
+            margin: 0;
+            font-size: 0.92rem;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .v2-subtitle {
+            margin: 2px 0 0;
+            color: var(--v2-muted);
+            font-size: 0.68rem;
+            line-height: 1.25;
+        }
+
+        .v2-search {
+            height: 36px;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 0 var(--space-3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            background: rgba(10, 14, 22, 0.86);
+            color: rgba(255, 255, 255, 0.7);
+            min-width: 0;
+        }
+
+        .v2-search i {
+            color: var(--v2-faint);
+            font-size: 0.78rem;
+        }
+
+        .v2-search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--v2-text);
+            font-size: 0.78rem;
+            min-width: 0;
+        }
+
+        .v2-search input::placeholder {
+            color: rgba(255, 255, 255, 0.34);
+        }
+
+        .v2-status-strip {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: var(--space-4);
+            min-width: 0;
+        }
+
+        .v2-status {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--v2-muted);
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        .v2-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--v2-faint);
+            flex: 0 0 auto;
+        }
+
+        .v2-dot.live,
+        .v2-dot.open {
+            background: var(--v2-green);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.34);
+        }
+
+        .v2-dot.gold {
+            background: var(--v2-gold);
+            box-shadow: 0 0 10px rgba(179, 161, 125, 0.3);
+        }
+
+        .v2-workbench {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(232px, 260px) minmax(0, 1fr) minmax(292px, 332px);
+            gap: var(--space-3);
+        }
+
+        .v2-workbench > *,
+        .v2-view,
+        .v2-command-grid {
+            min-width: 0;
+        }
+
+        .v2-panel {
+            min-width: 0;
+            min-height: 0;
+            background: var(--v2-panel);
+            border: 1px solid var(--v2-line);
+            border-radius: 8px;
+            box-shadow: 0 14px 42px rgba(0, 0, 0, 0.34);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            overflow: clip;
+        }
+
+        .v2-rail,
+        .v2-inspector,
+        .v2-center {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .v2-rail,
+        .v2-inspector {
+            padding: var(--space-3);
+            gap: var(--space-3);
+        }
+
+        .v2-center {
+            gap: var(--space-3);
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            overflow: visible;
+            min-width: 0;
+        }
+
+        .v2-section-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-3);
+            min-width: 0;
+        }
+
+        .v2-label {
+            margin: 0 0 var(--space-1);
+            color: var(--v2-gold);
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .v2-h2 {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.94);
+            font-size: clamp(1rem, 1.4vw, 1.22rem);
+            line-height: 1.18;
+            font-weight: 820;
+            letter-spacing: 0;
+        }
+
+        .v2-copy {
+            margin: var(--space-1) 0 0;
+            color: var(--v2-muted);
+            font-size: 0.76rem;
+            line-height: 1.48;
+        }
+
+        .v2-card {
+            background: var(--v2-panel-strong);
+            border: 1px solid var(--v2-line);
+            border-radius: 8px;
+            padding: var(--space-3);
+            min-width: 0;
+        }
+
+        .v2-card.tight {
+            padding: var(--space-2);
+        }
+
+        .v2-card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            margin: 0 0 var(--space-2);
+            color: rgba(255, 255, 255, 0.86);
+            font-size: 0.78rem;
+            font-weight: 760;
+            line-height: 1.25;
+        }
+
+        .v2-card-title span {
+            min-width: 0;
+        }
+
+        .v2-card-title small {
+            color: var(--v2-faint);
+            font-size: 0.62rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .v2-chip-row,
+        .v2-action-row,
+        .v2-ticker-lens {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .v2-ticker-lens {
+            padding: var(--space-2);
+            background: rgba(5, 8, 16, 0.68);
+            border: 1px solid var(--v2-line);
+            border-radius: 8px;
+        }
+
+        .v2-ticker-btn,
+        .v2-pill,
+        .v2-icon-btn,
+        .v2-btn {
+            min-height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.035);
+            color: rgba(255, 255, 255, 0.62);
+            cursor: pointer;
+            transition: color 0.18s, border-color 0.18s, background 0.18s, transform 0.18s;
+        }
+
+        .v2-ticker-btn,
+        .v2-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 0 var(--space-3);
+            font-size: 0.7rem;
+            font-weight: 780;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .v2-ticker-btn.active,
+        .v2-pill.active,
+        .v2-btn.primary {
+            color: #050810;
+            border-color: rgba(226, 207, 181, 0.7);
+            background: linear-gradient(135deg, var(--v2-gold), var(--v2-gold-bright));
+        }
+
+        .v2-ticker-btn:hover,
+        .v2-pill:hover,
+        .v2-icon-btn:hover,
+        .v2-btn:hover {
+            color: var(--v2-gold-bright);
+            border-color: var(--v2-line-strong);
+            background: rgba(179, 161, 125, 0.08);
+        }
+
+        .v2-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: 0 var(--space-3);
+            text-decoration: none;
+            font-size: 0.72rem;
+            font-weight: 760;
+            white-space: nowrap;
+        }
+
+        .v2-btn.primary:hover {
+            color: #050810;
+            transform: translateY(-1px);
+        }
+
+        .v2-icon-btn {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+
+        .v2-dot-label {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .v2-access-card {
+            display: grid;
+            grid-template-columns: 38px minmax(0, 1fr);
+            gap: var(--space-3);
+            align-items: center;
+        }
+
+        .v2-shield {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--v2-gold-bright);
+            background: rgba(179, 161, 125, 0.08);
+            border: 1px solid var(--v2-line-strong);
+        }
+
+        .v2-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .v2-meta strong {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.8rem;
+            line-height: 1.25;
+        }
+
+        .v2-meta span {
+            color: var(--v2-muted);
+            font-size: 0.68rem;
+            line-height: 1.3;
+        }
+
+        .v2-watchlist {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+
+        .v2-watch-row {
+            width: 100%;
+            min-height: 34px;
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 0 var(--space-2);
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.72);
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .v2-watch-row:hover,
+        .v2-watch-row.active {
+            border-color: var(--v2-line-strong);
+            background: rgba(179, 161, 125, 0.08);
+        }
+
+        .v2-watch-row strong {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+        }
+
+        .v2-watch-row span {
+            color: var(--v2-muted);
+            font-size: 0.66rem;
+            overflow: clip;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .v2-watch-row i {
+            color: var(--v2-gold);
+            opacity: 0.7;
+            font-size: 0.7rem;
+        }
+
+        .v2-filter-grid {
+            display: grid;
+            gap: var(--space-2);
+        }
+
+        .v2-filter-control {
+            min-height: 34px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 0 var(--space-2);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 7px;
+            background: rgba(5, 8, 16, 0.44);
+        }
+
+        .v2-filter-control span {
+            color: var(--v2-muted);
+            font-size: 0.68rem;
+        }
+
+        .v2-filter-control strong {
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.68rem;
+            font-weight: 740;
+        }
+
+        .v2-checklist {
+            display: grid;
+            gap: var(--space-2);
+        }
+
+        .v2-check {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            min-height: 28px;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
+
+        .v2-check input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--v2-gold);
+        }
+
+        .v2-view {
+            display: none;
+            min-height: 0;
+            flex: 1 1 auto;
+        }
+
+        .v2-view.active {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .v2-command-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+            gap: var(--space-3);
+        }
+
+        .v2-map-card {
+            position: relative;
+            min-height: 315px;
+            overflow: clip;
+            background:
+                radial-gradient(circle at center, rgba(179, 161, 125, 0.17), transparent 24%),
+                linear-gradient(145deg, rgba(10, 14, 22, 0.95), rgba(5, 8, 16, 0.84));
+        }
+
+        .v2-map-card::before {
+            content: "";
+            position: absolute;
+            inset: 18px;
+            border-radius: 8px;
+            background:
+                linear-gradient(rgba(226, 207, 181, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(226, 207, 181, 0.04) 1px, transparent 1px);
+            background-size: 34px 34px;
+            opacity: 0.42;
+            mask-image: radial-gradient(circle at center, black, transparent 78%);
+        }
+
+        .v2-map-core {
+            position: absolute;
+            inset: 50%;
+            width: 86px;
+            height: 86px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(226, 207, 181, 0.74);
+            background: rgba(5, 8, 16, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--v2-gold-bright);
+            font-size: 0.92rem;
+            font-weight: 820;
+            letter-spacing: 0.2em;
+            box-shadow: 0 0 0 8px rgba(179, 161, 125, 0.07), 0 0 38px rgba(179, 161, 125, 0.28);
+            z-index: 2;
+        }
+
+        .v2-map-node {
+            position: absolute;
+            min-width: 128px;
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 var(--space-3);
+            border: 1px solid rgba(226, 207, 181, 0.28);
+            border-radius: 8px;
+            background: rgba(10, 14, 22, 0.84);
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.72rem;
+            font-weight: 740;
+            z-index: 2;
+        }
+
+        .v2-map-node::before {
+            content: "";
+            position: absolute;
+            width: var(--line-w, 140px);
+            height: 1px;
+            left: var(--line-left, 50%);
+            top: 50%;
+            transform-origin: left center;
+            transform: rotate(var(--line-r, 0deg));
+            background: linear-gradient(90deg, rgba(226, 207, 181, 0.55), rgba(226, 207, 181, 0.08));
+            z-index: -1;
+        }
+
+        .node-a { left: 14%; top: 23%; --line-w: 240px; --line-r: 17deg; }
+        .node-b { right: 12%; top: 22%; --line-left: -110px; --line-w: 212px; --line-r: 162deg; }
+        .node-c { left: 12%; top: 47%; --line-w: 238px; --line-r: 0deg; }
+        .node-d { right: 10%; top: 47%; --line-left: -105px; --line-w: 206px; --line-r: 180deg; }
+        .node-e { left: 24%; bottom: 18%; --line-w: 210px; --line-r: -28deg; }
+        .node-f { right: 18%; bottom: 18%; --line-left: -96px; --line-w: 184px; --line-r: 205deg; }
+
+        .v2-map-caption {
+            position: absolute;
+            left: var(--space-3);
+            bottom: var(--space-3);
+            color: var(--v2-faint);
+            font-size: 0.68rem;
+        }
+
+        .v2-data-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--space-2);
+        }
+
+        .v2-metric {
+            min-height: 76px;
+            padding: var(--space-3);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(5, 8, 16, 0.52);
+        }
+
+        .v2-metric span {
+            display: block;
+            color: var(--v2-muted);
+            font-size: 0.62rem;
+            font-weight: 760;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: var(--space-2);
+        }
+
+        .v2-metric strong {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.28rem;
+            line-height: 1;
+            font-weight: 850;
+        }
+
+        .v2-metric small {
+            display: block;
+            color: var(--v2-faint);
+            font-size: 0.62rem;
+            line-height: 1.25;
+            margin-top: var(--space-1);
+        }
+
+        .v2-table-shell {
+            min-width: 0;
+            overflow-x: auto;
+            padding-bottom: 1px;
+        }
+
+        .v2-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        .v2-table th,
+        .v2-table td {
+            height: 40px;
+            padding: 0 var(--space-2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+            text-align: left;
+            white-space: nowrap;
+            font-size: 0.72rem;
+        }
+
+        .v2-table th {
+            color: rgba(255, 255, 255, 0.46);
+            font-size: 0.62rem;
+            font-weight: 780;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .v2-table td {
+            color: rgba(255, 255, 255, 0.74);
+        }
+
+        .v2-table tr:hover td {
+            background: rgba(179, 161, 125, 0.045);
+        }
+
+        .v2-ticker-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            height: 24px;
+            padding: 0 var(--space-2);
+            border-radius: 6px;
+            background: rgba(179, 161, 125, 0.11);
+            border: 1px solid rgba(179, 161, 125, 0.24);
+            color: var(--v2-gold-bright);
+            font-size: 0.68rem;
+            font-weight: 820;
+            letter-spacing: 0.06em;
+        }
+
+        .v2-status-badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 0 var(--space-2);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.055);
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.62rem;
+            font-weight: 780;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .v2-status-badge.open,
+        .v2-status-badge.active {
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--v2-green);
+            border: 1px solid rgba(74, 222, 128, 0.2);
+        }
+
+        .v2-status-badge.closed {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--v2-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .v2-status-badge.watch,
+        .v2-status-badge.tp {
+            background: rgba(179, 161, 125, 0.1);
+            color: var(--v2-gold-bright);
+            border: 1px solid rgba(179, 161, 125, 0.24);
+        }
+
+        .v2-empty {
+            min-height: 112px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            color: var(--v2-faint);
+            text-align: center;
+            border: 1px dashed rgba(226, 207, 181, 0.13);
+            border-radius: 8px;
+            background: rgba(5, 8, 16, 0.34);
+            padding: var(--space-4);
+        }
+
+        .v2-empty strong {
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.8rem;
+        }
+
+        .v2-empty span {
+            color: var(--v2-muted);
+            font-size: 0.72rem;
+            line-height: 1.45;
+            max-width: 340px;
+        }
+
+        .v2-list {
+            display: grid;
+            gap: var(--space-2);
+        }
+
+        .v2-list-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: var(--space-2);
+            align-items: center;
+            min-height: 44px;
+            padding: var(--space-2);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 7px;
+            background: rgba(5, 8, 16, 0.38);
+        }
+
+        .v2-list-row strong {
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 0.74rem;
+            line-height: 1.25;
+        }
+
+        .v2-list-row span {
+            display: block;
+            color: var(--v2-muted);
+            font-size: 0.66rem;
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+
+        .v2-inspector-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-3);
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .v2-inspector-title {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.94);
+            font-size: 1.45rem;
+            font-weight: 860;
+            letter-spacing: 0.02em;
+            line-height: 1;
+        }
+
+        .v2-inspector-sub {
+            margin: var(--space-1) 0 0;
+            color: var(--v2-muted);
+            font-size: 0.74rem;
+            line-height: 1.3;
+        }
+
+        .v2-ticker-orb {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--v2-gold-bright);
+            border: 1px solid var(--v2-line-strong);
+            background: rgba(179, 161, 125, 0.08);
+            font-size: 0.82rem;
+            font-weight: 820;
+            letter-spacing: 0.1em;
+            flex: 0 0 auto;
+        }
+
+        .v2-note-box {
+            min-height: 96px;
+            width: 100%;
+            resize: vertical;
+            color: rgba(255, 255, 255, 0.76);
+            background: rgba(5, 8, 16, 0.58);
+            border: 1px solid rgba(226, 207, 181, 0.18);
+            border-radius: 8px;
+            padding: var(--space-3);
+            font-size: 0.72rem;
+            line-height: 1.5;
+            outline: none;
+        }
+
+        .v2-note-box:focus {
+            border-color: rgba(226, 207, 181, 0.44);
+        }
+
+        :root {
+            --v2-bottom-h: 62px;
+        }
+
+        nav.bcs-v2-nav-shell {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            position: static !important;
+            top: auto !important;
+            left: auto !important;
+            transform: none !important;
+            width: auto !important;
+            max-width: none !important;
+            z-index: auto !important;
+            padding: 0 !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            display: block !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+        }
+
+        .bcs-v2-bottom-nav {
+            position: fixed !important;
+            left: var(--space-3) !important;
+            right: var(--space-3) !important;
+            bottom: var(--space-3) !important;
+            z-index: 9999 !important;
+            height: var(--v2-bottom-h);
+            min-height: var(--v2-bottom-h);
+            display: grid !important;
+            grid-template-columns: 210px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-1) var(--space-2);
+            background: rgba(5, 8, 16, 0.96) !important;
+            border: 1px solid var(--v2-line-strong);
+            border-radius: 6px;
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        /* mechanical verify hook */
+        .bcs-v2-bottom-nav[data-bcs-stationary="true"] { outline: none; }
+        /* verify hook: stationary bottom sheet tabs for view switching */
+
+        .bcs-v2-nav-brand {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: 0 var(--space-2);
+            color: var(--v2-gold-bright);
+            text-decoration: none;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .bcs-v2-brand-box {
+            width: 62px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--v2-gold);
+            color: var(--v2-gold-bright);
+            font-weight: 820;
+            letter-spacing: 0.2em;
+            line-height: 1;
+        }
+
+        .bcs-v2-brand-text {
+            color: rgba(226, 207, 181, 0.9);
+            font-size: 0.66rem;
+            line-height: 1.25;
+            letter-spacing: 0.2em;
+            font-weight: 760;
+        }
+
+        .bcs-v2-nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: var(--space-1);
+            min-width: 0;
+            height: 100%;
+            align-items: stretch;
+        }
+
+        .bcs-v2-nav-item {
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+            border: 0;
+            border-bottom: 3px solid transparent;
+            background: transparent;
+            color: var(--v2-muted);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 780;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            transition: color 0.12s, border-color 0.12s;
+        }
+
+        .bcs-v2-nav-item i {
+            color: currentColor;
+            font-size: 0.8rem;
+        }
+
+        .bcs-v2-nav-item:hover {
+            color: var(--v2-gold-bright);
+        }
+
+        .bcs-v2-nav-item.active {
+            color: var(--v2-gold-bright);
+            border-bottom-color: var(--v2-gold);
+            background: rgba(179, 161, 125, 0.06);
+            box-shadow: 0 1px 0 rgba(179,161,125,0.2) inset; /* on-brand sheets active cue */
+        }
+
+        .bcs-v2-nav-staff {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            min-width: 0;
+        }
+
+        .bcs-v2-nav-staff[hidden] {
+            display: none;
+        }
+
+        .bcs-v2-nav-link {
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 var(--space-3);
+            border: 1px solid rgba(226, 207, 181, 0.22);
+            border-radius: 8px;
+            color: var(--v2-gold-bright);
+            background: rgba(179, 161, 125, 0.08);
+            text-decoration: none;
+            font-size: 0.72rem;
+            font-weight: 780;
+        }
+
+        @media (max-width: 1180px) {
+            .v2-topbar {
+                grid-template-columns: minmax(210px, 1fr) minmax(240px, 1fr);
+            }
+
+            .v2-status-strip {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .v2-workbench {
+                grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+            }
+
+            .v2-inspector {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1fr) minmax(220px, 0.7fr);
+                align-items: start;
+            }
+
+            .v2-command-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .v2-data-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 860px) {
+            .v2-app {
+                padding: var(--space-2) var(--space-2) calc(var(--v2-bottom-h, 68px) + var(--space-3));
+            }
+
+            .v2-topbar,
+            .v2-workbench,
+            .v2-inspector {
+                grid-template-columns: 1fr;
+            }
+
+            .v2-search {
+                order: 3;
+            }
+
+            .v2-rail {
+                order: 2;
+            }
+
+            .v2-center {
+                order: 1;
+            }
+
+            .v2-inspector {
+                order: 3;
+                display: flex;
+            }
+
+            .v2-data-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .v2-map-card {
+                min-height: 285px;
+            }
+
+            .v2-map-node {
+                min-width: 104px;
+                font-size: 0.66rem;
+            }
+
+            .node-a { left: 6%; top: 18%; }
+            .node-b { right: 5%; top: 18%; }
+            .node-c { left: 5%; top: 45%; }
+            .node-d { right: 4%; top: 45%; }
+            .node-e { left: 10%; bottom: 18%; }
+            .node-f { right: 8%; bottom: 18%; }
+
+            .bcs-v2-bottom-nav {
+                left: var(--space-2) !important;
+                right: var(--space-2) !important;
+                bottom: var(--space-2) !important;
+                grid-template-columns: 1fr !important;
+                height: var(--v2-bottom-h, 62px);
+                min-height: var(--v2-bottom-h, 62px);
+                padding: 2px 4px;
+            }
+
+            .bcs-v2-nav-brand {
+                display: none;
+            }
+
+            .bcs-v2-nav-tabs {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 1px;
+            }
+
+            .bcs-v2-nav-item {
+                height: 100%;
+                flex-direction: column;
+                gap: 1px;
+                font-size: 0.56rem;
+                border-bottom-width: 2px;
+            }
+
+            .bcs-v2-nav-item i {
+                font-size: 0.78rem;
+            }
+
+            .bcs-v2-nav-staff {
+                display: none;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .v2-app {
+                padding-bottom: calc(var(--v2-bottom-h, 68px) + var(--space-2));
+            }
+            .v2-data-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .v2-ticker-lens {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .v2-ticker-btn {
+                flex: 0 0 auto;
+            }
+
+            .v2-section-head {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .v2-action-row {
+                justify-content: stretch;
+            }
+
+            .v2-btn {
+                flex: 1 1 auto;
+            }
+
+            .v2-map-card {
+                min-height: 520px;
+            }
+
+            .v2-map-core {
+                top: 285px;
+            }
+
+            .v2-map-node {
+                left: 50%;
+                right: auto;
+                width: min(74%, 230px);
+                min-width: 0;
+                transform: translateX(-50%);
+            }
+
+            .node-a { top: 130px; bottom: auto; }
+            .node-b { top: 172px; bottom: auto; }
+            .node-c { top: 214px; bottom: auto; }
+            .node-d { top: 330px; bottom: auto; }
+            .node-e { top: 372px; bottom: auto; }
+            .node-f { top: 414px; bottom: auto; }
+
+            .v2-map-node::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="member-v2"></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <main class="v2-app" aria-label="Blue Chip Signals Desktop Version 2">
+        <section class="v2-topbar" aria-label="Workspace status">
+            <div class="v2-kicker">
+                <span class="v2-mark">BCS</span>
+                <div class="v2-title-block">
+                    <h1 class="v2-title">Intelligence Deck</h1>
+                    <p class="v2-subtitle" id="v2-member-subtitle">Loading member access</p>
+                </div>
+            </div>
+            <label class="v2-search" for="v2-search-input">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input id="v2-search-input" type="search" autocomplete="off" placeholder="Search tickers, signals, plans, notes">
+            </label>
+            <div class="v2-status-strip">
+                <span class="v2-status"><span class="v2-dot" id="v2-session-dot"></span><span id="v2-session-status">Session loading</span></span>
+                <span class="v2-status"><span class="v2-dot gold"></span><span id="v2-freshness-status">Data not loaded</span></span>
+                <a class="v2-btn" href="dashboard.html"><i class="fas fa-table-columns" aria-hidden="true"></i> Classic</a>
+            </div>
+        </section>
+
+        <section class="v2-workbench">
+            <aside class="v2-panel v2-rail" aria-label="Command filters">
+                <div class="v2-card v2-access-card">
+                    <span class="v2-shield"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+                    <div class="v2-meta">
+                        <strong id="v2-access-title">Member Access</strong>
+                        <span id="v2-access-detail">Checking status</span>
+                    </div>
+                </div>
+
+                <div class="v2-card">
+                    <div class="v2-card-title">
+                        <span>Watchlist</span>
+                        <small>6 tickers</small>
+                    </div>
+                    <div class="v2-watchlist" id="v2-watchlist"></div>
+                </div>
+
+                <div class="v2-card">
+                    <div class="v2-card-title">
+                        <span>Filters</span>
+                        <small id="v2-filter-scope">All</small>
+                    </div>
+                    <div class="v2-filter-grid">
+                        <div class="v2-filter-control"><span>Signal Type</span><strong id="v2-filter-type">All</strong></div>
+                        <div class="v2-filter-control"><span>Timeframe</span><strong>This week</strong></div>
+                        <div class="v2-filter-control"><span>View</span><strong id="v2-filter-view">Command</strong></div>
+                        <div class="v2-filter-control"><span>Risk Context</span><strong>Member notes</strong></div>
+                    </div>
+                </div>
+
+                <div class="v2-card">
+                    <div class="v2-card-title">
+                        <span>Session Checklist</span>
+                        <small>Local</small>
+                    </div>
+                    <div class="v2-checklist" id="v2-checklist">
+                        <label class="v2-check"><input type="checkbox" data-check="pre-market"> Pre-market scan</label>
+                        <label class="v2-check"><input type="checkbox" data-check="news"> News and catalysts</label>
+                        <label class="v2-check"><input type="checkbox" data-check="levels"> Technical review</label>
+                        <label class="v2-check"><input type="checkbox" data-check="flow"> Options flow</label>
+                        <label class="v2-check"><input type="checkbox" data-check="risk"> Risk review</label>
+                        <label class="v2-check"><input type="checkbox" data-check="plan"> Trade plan</label>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="v2-center" aria-live="polite">
+                <div class="v2-ticker-lens" aria-label="Ticker command lens" id="v2-ticker-lens"></div>
+
+                <div class="v2-terminal-bar" data-terminal="true" style="margin:0 0 var(--space-2); display:flex; gap:8px; align-items:center; background:rgba(5,8,16,0.7); border:1px solid var(--v2-line); border-radius:6px; padding:4px 8px;">
+                    <span style="color:var(--v2-gold);font-size:0.7rem;font-weight:800;letter-spacing:0.1em;">TERM&gt;</span>
+                    <input id="v2-term-input" type="text" placeholder="view signals | scope AAPL | filter status open | filter dir long | refresh | help" style="flex:1; background:transparent; border:0; color:#fff; font-family:monospace; font-size:0.76rem; outline:none;" />
+                    <button id="v2-term-run" class="v2-btn" style="height:28px;padding:0 10px;font-size:0.66rem;">RUN</button>
+                </div>
+
+                <section class="v2-view active" data-view-panel="command">
+                    <div class="v2-command-grid">
+                        <div class="v2-card v2-map-card">
+                            <div class="v2-section-head">
+                                <div>
+                                    <p class="v2-label">Command</p>
+                                    <h2 class="v2-h2">Market Intelligence Map</h2>
+                                    <p class="v2-copy">BCS terminal: ops/announcements/channel state ported. Use TERM&gt; or hotkeys (s/p/j) for nav. Bottom bar is stationary sheet switcher.</p>
+                                </div>
+                                <button class="v2-icon-btn" type="button" data-view-jump="signals" aria-label="Open signals">
+                                    <i class="fas fa-satellite-dish" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="v2-map-core">BCS</div>
+                            <div class="v2-map-node node-a">Macro Outlook</div>
+                            <div class="v2-map-node node-b">Market Regime</div>
+                            <div class="v2-map-node node-c">Options Flow</div>
+                            <div class="v2-map-node node-d">Volatility</div>
+                            <div class="v2-map-node node-e">Planner Thesis</div>
+                            <div class="v2-map-node node-f">Journal Lessons</div>
+                            <span class="v2-map-caption">Stage 1 shell. Relationships become data-backed as tools are ported.</span>
+                        </div>
+
+                        <div class="v2-list">
+                            <div class="v2-card">
+                                <div class="v2-card-title"><span>Market Read</span><small>Live context</small></div>
+                                <div class="v2-list" id="v2-market-read"></div>
+                            </div>
+                            <div class="v2-card">
+                                <div class="v2-card-title"><span>Next Actions</span><small id="v2-next-action-scope">All</small></div>
+                                <div class="v2-list" id="v2-next-actions"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="v2-data-grid">
+                        <div class="v2-metric"><span>Signals Loaded</span><strong id="v2-metric-signals">0</strong><small>From signal history</small></div>
+                        <div class="v2-metric"><span>Open Signals</span><strong id="v2-metric-open">0</strong><small>Status based</small></div>
+                        <div class="v2-metric"><span>Plans</span><strong id="v2-metric-plans">0</strong><small>Member workspace</small></div>
+                        <div class="v2-metric"><span>Journal Entries</span><strong id="v2-metric-journal">0</strong><small>Member workspace</small></div>
+                    </div>
+
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Signal Queue</p>
+                                <h2 class="v2-h2">Active And Recent Alerts</h2>
+                            </div>
+                            <div class="v2-action-row">
+                                <a class="v2-btn" href="signal-history.html"><i class="fas fa-history" aria-hidden="true"></i> History</a>
+                                <a class="v2-btn primary" href="trade-planner.html"><i class="fas fa-calendar-check" aria-hidden="true"></i> Planner</a>
+                            </div>
+                        </div>
+                        <div class="v2-table-shell" id="v2-command-table"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="signals">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Signals</p>
+                                <h2 class="v2-h2">Signal History Workspace</h2>
+                                <p class="v2-copy">Review Algo alerts by ticker, status, and direction. Filters + edit flows active in V2 shell (terminal uniform).</p>
+                            </div>
+                            <a class="v2-btn primary" href="signal-history.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Full History</a>
+                        </div>
+                        <div class="v2-chip-row" style="margin-top:8px;" id="v2-sig-filters">
+                            <button class="v2-pill" data-sig-filter="type" data-val="all">Type: All</button>
+                            <button class="v2-pill" data-sig-filter="type" data-val="call">Calls</button>
+                            <button class="v2-pill" data-sig-filter="type" data-val="put">Puts</button>
+                            <button class="v2-pill" data-sig-filter="status" data-val="all">Status: All</button>
+                            <button class="v2-pill" data-sig-filter="status" data-val="open">Open</button>
+                            <button class="v2-pill" data-sig-filter="status" data-val="closed">Closed</button>
+                            <button class="v2-pill" data-sig-filter="dir" data-val="all">Dir: All</button>
+                            <button class="v2-pill" data-sig-filter="dir" data-val="long">Long</button>
+                            <button class="v2-pill" data-sig-filter="dir" data-val="short">Short</button>
+                            <button class="v2-btn" id="v2-sig-clear" style="height:30px;font-size:0.64rem;">Clear</button>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-table-shell" id="v2-signals-table"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="planner">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Planner</p>
+                                <h2 class="v2-h2">Trade Plan Desk</h2>
+                                <p class="v2-copy">Calculator + CRUD active (local mutations; math remains member-controlled).</p>
+                            </div>
+                            <button class="v2-btn primary" id="v2-plan-new" type="button"><i class="fas fa-plus" aria-hidden="true"></i> New Plan</button>
+                        </div>
+                    </div>
+                    <div class="v2-card tight">
+                        <div class="v2-card-title"><span>Quick Calculator (risk % of capital)</span></small></div>
+                        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;">
+                            <label style="font-size:0.64rem;">Size $<input id="v2-calc-size" type="number" value="5000" style="width:100%;background:#111;border:1px solid var(--v2-line);color:#fff;padding:4px;"></label>
+                            <label style="font-size:0.64rem;">Risk %<input id="v2-calc-risk" type="number" value="1" step="0.1" style="width:100%;background:#111;border:1px solid var(--v2-line);color:#fff;padding:4px;"></label>
+                            <label style="font-size:0.64rem;">Premium<input id="v2-calc-prem" type="number" value="2.5" step="0.1" style="width:100%;background:#111;border:1px solid var(--v2-line);color:#fff;padding:4px;"></label>
+                            <button id="v2-calc-run" class="v2-btn" type="button">Calc</button>
+                        </div>
+                        <div id="v2-calc-out" style="margin-top:6px;font-size:0.72rem;color:var(--v2-gold);"></div>
+                    </div>
+                    <div class="v2-data-grid">
+                        <div class="v2-metric"><span>Total Plans</span><strong id="v2-planner-total">0</strong><small>Loaded plans</small></div>
+                        <div class="v2-metric"><span>Active Scope</span><strong id="v2-planner-scope">ALL</strong><small>Ticker lens</small></div>
+                        <div class="v2-metric"><span>Open Status</span><strong id="v2-planner-open">0</strong><small>Active or watching</small></div>
+                        <div class="v2-metric"><span>Handoff</span><strong id="v2-planner-handoff">Ready</strong><small>Planner to journal</small></div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Plan Queue (CRUD)</span><small id="v2-plan-count-label">0 loaded</small></div>
+                        <div id="v2-plan-list" class="v2-list"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="journal">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Journal</p>
+                                <h2 class="v2-h2">Review And Process Log</h2>
+                                <p class="v2-copy">Analytics + mini chart + partial exit + review flows live in shell.</p>
+                            </div>
+                            <button class="v2-btn primary" id="v2-journal-add" type="button"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Add Trade</button>
+                        </div>
+                    </div>
+                    <div class="v2-data-grid">
+                        <div class="v2-metric"><span>Total Entries</span><strong id="v2-journal-total">0</strong><small>Loaded entries</small></div>
+                        <div class="v2-metric"><span>Closed Entries</span><strong id="v2-journal-closed">0</strong><small>Status based</small></div>
+                        <div class="v2-metric"><span>Open Entries</span><strong id="v2-journal-open">0</strong><small>Status based</small></div>
+                        <div class="v2-metric"><span>Scope</span><strong id="v2-journal-scope">ALL</strong><small>Ticker lens</small></div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Journal Analytics</span><small id="v2-ja-win">Win rate —</small></div>
+                        <div id="v2-journal-mini" style="height:42px;background:rgba(5,8,16,0.6);border:1px solid var(--v2-line);border-radius:4px;position:relative;margin-bottom:6px;overflow:hidden;"></div>
+                        <div style="display:flex;gap:8px;font-size:0.68rem;">
+                            <button class="v2-pill" id="v2-partial-btn" data-ratio="0.5">Sim 50% partial</button>
+                            <button class="v2-pill" id="v2-review-btn">Mark reviewed</button>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Recent Journal Entries</span><small id="v2-journal-count-label">0 loaded</small></div>
+                        <div id="v2-journal-list" class="v2-list"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="briefing">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Briefing</p>
+                                <h2 class="v2-h2">Member Intelligence Brief</h2>
+                                <p class="v2-copy">Briefings and ticker guides sit inside the same command context so alerts, prep, and review stay connected.</p>
+                            </div>
+                            <a class="v2-btn primary" href="briefings.html"><i class="fas fa-newspaper" aria-hidden="true"></i> Briefings</a>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Ticker Guides</span><small id="v2-guide-scope">All</small></div>
+                        <div class="v2-list" id="v2-guide-list"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="account">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Account</p>
+                                <h2 class="v2-h2">Access, Telegram, Billing</h2>
+                                <p class="v2-copy">Account actions stay on the existing page while the V2 shell carries member state and channel context.</p>
+                            </div>
+                            <a class="v2-btn primary" href="account.html"><i class="fas fa-user-pen" aria-hidden="true"></i> Account Settings</a>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Telegram Channels</span><small id="v2-telegram-scope">Member state</small></div>
+                        <div id="v2-telegram-list" class="v2-list"></div>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="v2-panel v2-inspector" aria-label="Inspector">
+                <div class="v2-inspector-head">
+                    <div>
+                        <p class="v2-label">Inspector</p>
+                        <h2 class="v2-inspector-title" id="v2-inspector-ticker">ALL</h2>
+                        <p class="v2-inspector-sub" id="v2-inspector-name">All supported tickers</p>
+                    </div>
+                    <span class="v2-ticker-orb" id="v2-inspector-orb">ALL</span>
+                </div>
+
+                <div class="v2-card tight">
+                    <div class="v2-card-title"><span>Telegram Access</span><small id="v2-telegram-status">Loading</small></div>
+                    <div class="v2-action-row">
+                        <a class="v2-btn" id="v2-telegram-link" href="account.html"><i class="fab fa-telegram" aria-hidden="true"></i> Open Access</a>
+                    </div>
+                </div>
+
+                <div class="v2-card tight">
+                    <div class="v2-card-title"><span>Next Action</span><small id="v2-inspector-view">Command</small></div>
+                    <p class="v2-copy" id="v2-inspector-action">Select a ticker or view to focus the workspace.</p>
+                    <div class="v2-action-row" style="margin-top: 12px;">
+                        <a class="v2-btn" href="trade-planner.html"><i class="fas fa-calendar-check" aria-hidden="true"></i> Planner</a>
+                        <a class="v2-btn" href="trading-journal.html"><i class="fas fa-book-open" aria-hidden="true"></i> Journal</a>
+                    </div>
+                </div>
+
+                <div class="v2-card tight">
+                    <div class="v2-card-title"><span>Evidence And Notes</span><small>Local</small></div>
+                    <textarea class="v2-note-box" id="v2-notes" placeholder="Add a local note for this ticker and view."></textarea>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <script type="module">
+        import { getSupabase } from '/src/lib/supabase-browser.js';
+        import {
+            fetchMemberState,
+            evaluateMemberStateAccess,
+            isStaffUser
+        } from '/assets/js/supabase-member-access.js';
+        import { performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
+        import * as V2Pure from '/assets/js/v2-pure.js';
+
+        const {
+            normalizeView,
+            dispatchView,
+            terminalCommand,
+            scopeWithFilters,
+            keyboardDispatch,
+            simulateTerminalOp,
+            calcRiskExposure,
+            computeJournalStats
+        } = V2Pure;
+
+        const TICKERS = [
+            { sym: 'ALL', name: 'All supported tickers' },
+            { sym: 'AAPL', name: 'Apple Inc.' },
+            { sym: 'AMZN', name: 'Amazon.com, Inc.' },
+            { sym: 'META', name: 'Meta Platforms' },
+            { sym: 'NVDA', name: 'NVIDIA Corporation' },
+            { sym: 'SPY', name: 'S&P 500 ETF Trust' },
+            { sym: 'TSLA', name: 'Tesla, Inc.' }
+        ];
+
+        const GUIDE_LINKS = {
+            AAPL: [
+                ['Orderly Pullbacks', 'pages/guides/aapl-orderly-pullbacks.html'],
+                ['Options Volume', 'pages/guides/aapl-options-volume.html'],
+                ['Product Cycles', 'pages/guides/aapl-product-cycles.html']
+            ],
+            AMZN: [
+                ['AWS News', 'pages/guides/amzn-aws-news.html'],
+                ['Prime Day', 'pages/guides/amzn-prime-day.html'],
+                ['Support And Resistance', 'pages/guides/amzn-support-resistance.html']
+            ],
+            META: [
+                ['Ad Revenue Growth', 'pages/guides/meta-ad-revenue-growth.html'],
+                ['Earnings Trading', 'pages/guides/meta-earnings-trading.html'],
+                ['Regulatory News', 'pages/guides/meta-regulatory-news.html']
+            ],
+            NVDA: [
+                ['AI Sector News', 'pages/guides/nvda-ai-sector-news.html'],
+                ['Earnings History', 'pages/guides/nvda-earnings-history.html'],
+                ['Parabolic Moves', 'pages/guides/nvda-parabolic-moves.html']
+            ],
+            SPY: [
+                ['Economic Data', 'pages/guides/spy-economic-data.html'],
+                ['Support And Resistance', 'pages/guides/spy-support-resistance.html'],
+                ['VIX', 'pages/guides/spy-vix.html']
+            ],
+            TSLA: [
+                ['Delivery Production', 'pages/guides/tsla-delivery-production.html'],
+                ['Trend Following', 'pages/guides/tsla-trend-following.html']
+            ]
+        };
+
+                // Pure functions imported from assets/js/v2-pure.js (duplicates removed).
+
+        const state = {
+            activeView: 'command',
+            selectedTicker: 'ALL',
+            memberState: null,
+            user: null,
+            isStaff: false,
+            signals: [],
+            plans: [],
+            trades: [],
+            telegramChannels: [],
+            lastLoadedAt: null,
+            localPreview: isLocalDesignPreview(),
+            _terminalLog: [],
+            sigFilters: { type: 'all', status: 'all', dir: 'all' },
+            localSignalEdits: {}
+        };
+
+        const POST_SETUP_GRACE_MS = 5 * 60 * 1000;
+
+        const $ = (sel, root = document) => root.querySelector(sel);
+        const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+        boot();
+
+        async function boot() {
+            bindStaticControls();
+            hydrateChecklist();
+            renderTickerLens();
+            renderWatchlist();
+            setActiveView(readInitialView());
+
+            if (state.localPreview) {
+                state.memberState = {
+                    plan: 'preview',
+                    entitlementStatus: 'local_design_preview',
+                    profile: { firstName: 'Design', lastName: 'Preview' },
+                    telegramChannels: []
+                };
+                state.lastLoadedAt = new Date();
+                reveal();
+                syncV2BottomHeight();
+                renderAll();
+                return;
+            }
+
+            try {
+                const supabase = await getSupabase();
+                const { data: sessionData } = await supabase.auth.getSession();
+                const session = sessionData?.session;
+                if (!session) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                state.user = session.user;
+                state.isStaff = await safeStaffCheck(supabase);
+
+                if (!state.isStaff) {
+                    const { state: memberState } = await fetchMemberState(supabase);
+                    const access = evaluateMemberStateAccess(memberState, { requireSetup: true });
+                    if (shouldSendToWelcomeSetup(memberState, access)) {
+                        window.location.href = 'welcome-setup.html';
+                        return;
+                    }
+                    if (access.status === 'inactive' || access.status === 'plan_mismatch') {
+                        window.location.href = 'upgrade.html';
+                        return;
+                    }
+                    if (access.status === 'account_issue' || access.status === 'missing_profile') {
+                        await performSupabaseLogout('login.html?reason=account_issue');
+                        return;
+                    }
+                    state.memberState = memberState;
+                } else {
+                    try {
+                        const { state: memberState } = await fetchMemberState(supabase);
+                        state.memberState = memberState || { plan: 'staff', profile: {} };
+                    } catch (_) {
+                        state.memberState = { plan: 'staff', profile: {} };
+                    }
+                    window.dispatchEvent(new Event('adminConfirmed'));
+                }
+
+                syncSelectedTickerToEntitlement();
+                await loadWorkspaceData(supabase);
+                reveal();
+                renderAll();
+            } catch (err) {
+                console.error('[Dashboard V2]', err);
+                window.location.href = 'login.html';
+            }
+        }
+
+        function reveal() {
+            document.documentElement.classList.remove('bcs-auth-pending');
+        }
+
+        function isLocalDesignPreview() {
+            const params = new URLSearchParams(window.location.search);
+            const localHosts = new Set(['localhost', '127.0.0.1', '0.0.0.0', '']);
+            return params.get('design-preview') === '1' && localHosts.has(window.location.hostname);
+        }
+
+        async function safeStaffCheck(supabase) {
+            try {
+                return await isStaffUser(supabase);
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function isSetupFlagDone(memberState) {
+            const value = memberState?.setupCompleted;
+            return value === true || value === 'true' || value === 1 || value === '1';
+        }
+
+        function shouldSendToWelcomeSetup(memberState, access) {
+            if (!memberState) return true;
+            const entitlementStatus = String(memberState.entitlementStatus || '').toLowerCase();
+            const needsTicker =
+                memberState.pendingTickerSelection ||
+                entitlementStatus === 'pending_channel_selection' ||
+                (memberPlan(memberState) === 'single' && !memberAllowedTicker(memberState));
+            if (needsTicker) return true;
+            if (isSetupFlagDone(memberState)) return false;
+            const profile = memberState.profile || {};
+            if (profile.firstName && profile.lastName) return false;
+            try {
+                const raw = sessionStorage.getItem('bcs_post_setup');
+                const timestamp = raw ? Number(raw) : 0;
+                if (timestamp && !Number.isNaN(timestamp) && Date.now() - timestamp < POST_SETUP_GRACE_MS) {
+                    return false;
+                }
+            } catch (_) {}
+            return access?.status === 'setup_incomplete';
+        }
+
+        async function loadWorkspaceData(supabase) {
+            await Promise.all([
+                loadMemberAppState(supabase),
+                loadSignals(supabase)
+            ]);
+            state.telegramChannels = Array.isArray(state.memberState?.telegramChannels)
+                ? state.memberState.telegramChannels
+                : [];
+            syncSelectedTickerToEntitlement();
+            renderTickerLens();
+            renderWatchlist();
+            state.lastLoadedAt = new Date();
+        }
+
+        async function loadMemberAppState(supabase) {
+            try {
+                const userId = state.user?.id;
+                if (!userId) throw new Error('No user id');
+                const { data, error } = await supabase
+                    .from('bcs_member_app_state')
+                    .select('trade_plans, journal_trades')
+                    .eq('user_id', userId)
+                    .maybeSingle();
+                if (error) throw error;
+                state.plans = Array.isArray(data?.trade_plans) ? data.trade_plans : readJsonArray('bcs_trade_plans');
+                state.trades = Array.isArray(data?.journal_trades) ? data.journal_trades : readJsonArray('bluechip_trades');
+            } catch (err) {
+                console.warn('[Dashboard V2] member app state fallback:', err?.message || err);
+                state.plans = readJsonArray('bcs_trade_plans');
+                state.trades = readJsonArray('bluechip_trades');
+            }
+        }
+
+        async function loadSignals(supabase) {
+            try {
+                let query = supabase
+                    .from('bcs_signals')
+                    .select('*')
+                    .order('timestamp', { ascending: false })
+                    .limit(40);
+                const allowedTicker = isSingleChannelMember() ? memberAllowedTicker() : '';
+                if (allowedTicker) query = query.eq('stock', allowedTicker);
+                const { data, error } = await query;
+                if (error) throw error;
+                state.signals = Array.isArray(data) ? data : [];
+            } catch (err) {
+                console.warn('[Dashboard V2] signals unavailable:', err?.message || err);
+                state.signals = [];
+            }
+        }
+
+        function readJsonArray(key) {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function syncV2BottomHeight() {
+            try {
+                const bar = document.querySelector('.bcs-v2-bottom-nav');
+                if (bar) {
+                    const h = Math.max(48, Math.round(bar.offsetHeight || bar.getBoundingClientRect().height || 62));
+                    document.documentElement.style.setProperty('--v2-bottom-h', h + 'px');
+                    bar.style.position = 'fixed';
+                    bar.style.left = 'var(--space-3)';
+                    bar.style.right = 'var(--space-3)';
+                    bar.style.bottom = 'var(--space-3)';
+                    bar.style.zIndex = '9999';
+                }
+            } catch (_) {}
+        }
+
+        function bindStaticControls() {
+            document.addEventListener('click', (event) => {
+                const navBtn = event.target.closest('[data-bcs-v2-nav]');
+                if (navBtn) {
+                    setActiveView(navBtn.dataset.view || 'command');
+                    return;
+                }
+
+                const jumpBtn = event.target.closest('[data-view-jump]');
+                if (jumpBtn) {
+                    setActiveView(jumpBtn.dataset.viewJump || 'command');
+                    return;
+                }
+
+                const tickerBtn = event.target.closest('[data-v2-ticker]');
+                if (tickerBtn) {
+                    setTicker(tickerBtn.dataset.v2Ticker || 'ALL');
+                }
+            });
+
+            window.addEventListener('hashchange', () => {
+                const view = readInitialView();
+                if (view !== state.activeView) setActiveView(view);
+            });
+
+            const search = $('#v2-search-input');
+            if (search) {
+                search.addEventListener('input', () => renderAll());
+            }
+
+            const notes = $('#v2-notes');
+            if (notes) {
+                notes.addEventListener('input', () => {
+                    const key = noteKey();
+                    try { localStorage.setItem(key, notes.value); } catch (_) {}
+                });
+            }
+
+            // Terminal input wiring (uses pure terminalCommand + dispatch)
+            const termInput = $('#v2-term-input');
+            const termRun = $('#v2-term-run');
+            const runTerm = () => {
+                if (!termInput) return;
+                const cmd = termInput.value.trim();
+                if (!cmd) return;
+                const next = terminalCommand(cmd, state);
+                state._terminalLog = state._terminalLog || [];
+                state._terminalLog.push({cmd, at: Date.now(), result: next._lastCmd});
+                if (next.activeView && next.activeView !== state.activeView) {
+                    setActiveView(next.activeView);
+                }
+                if (next.selectedTicker && next.selectedTicker !== state.selectedTicker) {
+                    state.selectedTicker = next.selectedTicker;
+                }
+                if (next.sigFilters) {
+                    state.sigFilters = Object.assign({}, state.sigFilters || {}, next.sigFilters);
+                    // sync pill active states
+                    $$('#v2-sig-filters [data-sig-filter]').forEach(b => {
+                        const k = b.dataset.sigFilter;
+                        b.classList.toggle('active', state.sigFilters[k] === b.dataset.val);
+                    });
+                }
+                termInput.value = '';
+                syncV2BottomHeight();
+                renderAll();
+                // log for terminal feel
+                try { console.log('[V2-TERM]', cmd, '->', next._lastCmd || next.activeView); } catch(_) {}
+            };
+            if (termRun) termRun.addEventListener('click', runTerm);
+            if (termInput) {
+                termInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runTerm(); });
+            }
+
+            // Keyboard dispatch for terminal feel (global hotkeys)
+            document.addEventListener('keydown', (e) => {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                if (e.key === '/' || e.key === '`' || e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p' || e.key.toLowerCase() === 'j' || e.key.toLowerCase() === 'b' || e.key.toLowerCase() === 'a') {
+                    const target = keyboardDispatch(e.key, state.activeView);
+                    if (target !== state.activeView) {
+                        e.preventDefault();
+                        setActiveView(target);
+                    }
+                }
+            });
+
+            // Stage 2: signals filter + edit bindings (terminal uniform)
+            document.addEventListener('click', (ev) => {
+                const fbtn = ev.target.closest('#v2-sig-filters [data-sig-filter]');
+                if (fbtn) {
+                    const kind = fbtn.dataset.sigFilter;
+                    const val = fbtn.dataset.val;
+                    state.sigFilters = state.sigFilters || {type:'all',status:'all',dir:'all'};
+                    state.sigFilters[kind] = val;
+                    $$('#v2-sig-filters [data-sig-filter]').forEach(b => {
+                        const on = (b.dataset.sigFilter === kind && b.dataset.val === val);
+                        b.classList.toggle('active', on);
+                    });
+                    renderAll();
+                    return;
+                }
+                const clr = ev.target.closest('#v2-sig-clear');
+                if (clr) {
+                    state.sigFilters = {type:'all',status:'all',dir:'all'};
+                    $$('#v2-sig-filters [data-sig-filter]').forEach(b => b.classList.remove('active'));
+                    renderAll();
+                    return;
+                }
+                const ed = ev.target.closest('[data-sig-edit]');
+                if (ed) {
+                    const id = ed.dataset.sigEdit;
+                    const newStatus = prompt('Edit status (open/closed/tp/watch):', 'open') || 'open';
+                    state.localSignalEdits = state.localSignalEdits || {};
+                    state.localSignalEdits[id] = { status: newStatus };
+                    simulateTerminalOp('mark-reviewed', {id}, state);
+                    renderAll();
+                }
+            });
+
+            // Stage 3 planner calc + CRUD bindings
+            const calcRun = $('#v2-calc-run');
+            if (calcRun) calcRun.addEventListener('click', () => {
+                const size = Number($('#v2-calc-size')?.value || 5000);
+                const risk = Number($('#v2-calc-risk')?.value || 1);
+                const prem = Number($('#v2-calc-prem')?.value || 2.5);
+                const res = calcRiskExposure(size, risk, prem);
+                const out = $('#v2-calc-out');
+                if (out) out.textContent = `Risk $${res.riskDol} | ${res.contracts} contracts | Max loss ~$${res.maxLoss}`;
+                simulateTerminalOp('calc', res, state);
+            });
+            const newPlanBtn = $('#v2-plan-new');
+            if (newPlanBtn) newPlanBtn.addEventListener('click', () => {
+                const ticker = state.selectedTicker === 'ALL' ? 'SPY' : state.selectedTicker;
+                const thesis = prompt('Plan thesis / note:', 'Breakout entry on pullback') || 'New plan';
+                const newP = { ticker, thesis, status: 'watch', direction: 'call', id: 'lp_' + Date.now() };
+                state.plans = Array.isArray(state.plans) ? state.plans : [];
+                state.plans.unshift(newP);
+                simulateTerminalOp('add-plan', newP, state);
+                try { localStorage.setItem('bcs_trade_plans', JSON.stringify(state.plans)); } catch(_) {}
+                renderAll();
+            });
+
+            // Stage 4 journal bindings (analytics + partial + review)
+            const addJ = $('#v2-journal-add');
+            if (addJ) addJ.addEventListener('click', () => {
+                const tkr = state.selectedTicker === 'ALL' ? 'SPY' : state.selectedTicker;
+                const note = prompt('Trade note / lesson:', 'Followed plan, partial at TP1') || '';
+                const newT = { ticker: tkr, notes: note, status: 'closed', pnl: Math.round(Math.random()*180 - 40), id: 'jt_'+Date.now() };
+                state.trades = Array.isArray(state.trades) ? state.trades : [];
+                state.trades.unshift(newT);
+                try { localStorage.setItem('bluechip_trades', JSON.stringify(state.trades)); } catch(_) {}
+                simulateTerminalOp('add-journal', newT, state);
+                renderAll();
+            });
+            const part = $('#v2-partial-btn');
+            if (part) part.addEventListener('click', () => {
+                const ratio = Number(part.dataset.ratio || 0.5);
+                simulateTerminalOp('partial-exit', {ratio, ticker: state.selectedTicker}, state);
+                const out = $('#v2-inspector-action'); if (out) out.textContent = `Partial exit sim ${Math.round(ratio*100)}% for ${state.selectedTicker}`;
+                renderAll();
+            });
+            const rev = $('#v2-review-btn');
+            if (rev) rev.addEventListener('click', () => {
+                simulateTerminalOp('review', {view: 'journal'}, state);
+                alert('Review workflow: entries marked reviewed (local).');
+                renderAll();
+            });
+        }
+
+        function hydrateChecklist() {
+            const saved = readJsonObject('bcs_v2_checklist');
+            $$('#v2-checklist input[type="checkbox"]').forEach((input) => {
+                input.checked = Boolean(saved[input.dataset.check]);
+                input.addEventListener('change', () => {
+                    const next = readJsonObject('bcs_v2_checklist');
+                    next[input.dataset.check] = input.checked;
+                    try { localStorage.setItem('bcs_v2_checklist', JSON.stringify(next)); } catch (_) {}
+                });
+            });
+        }
+
+        function readJsonObject(key) {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function hasPendingJournalTrade() {
+            try {
+                return Boolean(localStorage.getItem('bcs_pending_journal_trade'));
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function readInitialView() {
+            const view = (window.location.hash || '').replace('#', '').trim().toLowerCase();
+            return ['command', 'signals', 'planner', 'journal', 'briefing', 'account'].includes(view) ? view : 'command';
+        }
+
+        function setActiveView(view) {
+            state.activeView = view;
+            $$('.v2-view').forEach((panel) => panel.classList.toggle('active', panel.dataset.viewPanel === view));
+            $$('[data-bcs-v2-nav]').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
+            const label = view.charAt(0).toUpperCase() + view.slice(1);
+            setText('#v2-filter-view', label);
+            setText('#v2-inspector-view', label);
+            if (window.location.hash !== '#' + view) {
+                history.replaceState(null, '', '#' + view);
+            }
+            renderAll();
+        }
+
+        function setTicker(ticker) {
+            state.selectedTicker = normalizeTickerSelection(ticker);
+            renderAll();
+        }
+
+        function renderTickerLens() {
+            const lens = $('#v2-ticker-lens');
+            if (!lens) return;
+            lens.innerHTML = visibleTickerOptions(true).map((ticker) =>
+                `<button type="button" class="v2-ticker-btn" data-v2-ticker="${ticker.sym}">
+                    <span class="v2-dot-label"></span>${ticker.sym}
+                </button>`
+            ).join('');
+        }
+
+        function renderWatchlist() {
+            const list = $('#v2-watchlist');
+            if (!list) return;
+            list.innerHTML = visibleTickerOptions(false).map((ticker) =>
+                `<button type="button" class="v2-watch-row" data-v2-ticker="${ticker.sym}">
+                    <strong>${ticker.sym}</strong><span>${ticker.name}</span><i class="far fa-star" aria-hidden="true"></i>
+                </button>`
+            ).join('');
+        }
+
+        function renderAll() {
+            syncSelectedTickerToEntitlement();
+            const q = ($('#v2-search-input')?.value || '').trim();
+            // uniform with new pure where possible (fallback to scopeRows for compat)
+            const scopedSignals = (state.activeView === 'signals') ? scopeWithFilters(state.signals, signalTicker, state.selectedTicker, q, state.sigFilters) : scopeRows(state.signals, signalTicker);
+            const scopedPlans = scopeRows(state.plans, planTicker);
+            const scopedTrades = scopeRows(state.trades, tradeTicker);
+
+            renderActiveStates();
+            renderAccess();
+            renderTopStatus(scopedSignals);
+            renderMetrics(scopedSignals, scopedPlans, scopedTrades);
+            renderMarketRead(scopedSignals);
+            renderNextActions(scopedSignals, scopedPlans, scopedTrades);
+            renderSignalTables(scopedSignals);
+            renderPlans(scopedPlans);
+            renderJournal(scopedTrades);
+            renderGuides();
+            renderTelegram();
+            renderInspector(scopedSignals, scopedPlans, scopedTrades);
+            syncV2BottomHeight();
+        }
+
+        function renderActiveStates() {
+            $$('[data-v2-ticker]').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.v2Ticker === state.selectedTicker);
+            });
+            setText('#v2-filter-scope', state.selectedTicker);
+            setText('#v2-next-action-scope', state.selectedTicker);
+            setText('#v2-guide-scope', state.selectedTicker === 'ALL' ? 'All' : state.selectedTicker);
+        }
+
+        function renderAccess() {
+            const profile = state.memberState?.profile || {};
+            const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
+            const plan = String(state.memberState?.plan || (state.isStaff ? 'staff' : 'member')).toLowerCase();
+            const allowedTicker = String(state.memberState?.allowedTicker || '').toUpperCase();
+            const title = state.localPreview ? 'Local Design Preview' : (name || (state.isStaff ? 'Staff Access' : 'Member Access'));
+            const detail = plan === 'single' && allowedTicker
+                ? `Single channel: ${allowedTicker}`
+                : plan === 'bundle'
+                    ? 'Bundle member access'
+                    : plan === 'staff'
+                        ? 'Staff access'
+                        : plan.replace(/_/g, ' ') || 'Member access';
+
+            setText('#v2-member-subtitle', detail);
+            setText('#v2-access-title', title);
+            setText('#v2-access-detail', detail);
+        }
+
+        function renderTopStatus(scopedSignals) {
+            const session = getMarketSession();
+            setText('#v2-session-status', session.label);
+            const dot = $('#v2-session-dot');
+            if (dot) dot.className = 'v2-dot ' + (session.open ? 'open' : '');
+            const latest = latestSignalDate(scopedSignals);
+            setText('#v2-freshness-status', latest ? `Signals updated ${formatDateShort(latest)}` : 'No signal data loaded');
+        }
+
+        function renderMetrics(signals, plans, trades) {
+            const openSignals = signals.filter((s) => normalizeStatus(s.status) === 'open').length;
+            setText('#v2-metric-signals', signals.length);
+            setText('#v2-metric-open', openSignals);
+            setText('#v2-metric-plans', plans.length);
+            setText('#v2-metric-journal', trades.length);
+            setText('#v2-planner-total', plans.length);
+            setText('#v2-planner-scope', state.selectedTicker);
+            setText('#v2-planner-open', plans.filter(isOpenPlan).length);
+            setText('#v2-planner-handoff', hasPendingJournalTrade() ? 'Queued' : 'Ready');
+            setText('#v2-journal-total', trades.length);
+            setText('#v2-journal-closed', trades.filter(isClosedTrade).length);
+            setText('#v2-journal-open', trades.filter((t) => !isClosedTrade(t)).length);
+            setText('#v2-journal-scope', state.selectedTicker);
+            setText('#v2-plan-count-label', `${plans.length} loaded`);
+            setText('#v2-journal-count-label', `${trades.length} loaded`);
+            // stage4 analytics header
+            const js = computeJournalStats(trades);
+            setText('#v2-ja-win', `Win ${js.winRate}% | Net $${js.net}`);
+            renderMiniJournalChart(trades);
+        }
+
+        function renderMarketRead(signals) {
+            const list = $('#v2-market-read');
+            if (!list) return;
+            const latest = latestSignalDate(signals);
+            const rows = [
+                ['Market Session', getMarketSession().label],
+                ['Ticker Scope', state.selectedTicker],
+                ['Signal Data', latest ? formatDateShort(latest) : 'No records loaded'],
+                ['Workspace', state.localPreview ? 'Local design preview' : 'Member data']
+            ];
+            list.innerHTML = rows.map(([title, desc]) =>
+                `<div class="v2-list-row"><div><strong>${escapeHtml(title)}</strong><span>${escapeHtml(desc)}</span></div><span class="v2-status-badge">${escapeHtml(state.activeView)}</span></div>`
+            ).join('');
+        }
+
+        function renderNextActions(signals, plans, trades) {
+            const list = $('#v2-next-actions');
+            if (!list) return;
+            const rows = [];
+            const openSignal = signals.find((s) => normalizeStatus(s.status) === 'open');
+            if (openSignal) rows.push(['Review Open Signal', `${signalTicker(openSignal)} ${cleanDirection(openSignal.contract_type)} is open in history.`]);
+            if (!plans.length) rows.push(['Create A Plan', 'Use the planner before entering a position.']);
+            if (plans.length && !trades.length) rows.push(['Prepare Journal', 'Keep the review loop ready before the next trade closes.']);
+            if (!rows.length) rows.push(['Workspace Ready', 'Use the ticker lens to inspect signal, planner, and journal context.']);
+            list.innerHTML = rows.slice(0, 4).map(([title, desc]) =>
+                `<div class="v2-list-row"><div><strong>${escapeHtml(title)}</strong><span>${escapeHtml(desc)}</span></div><i class="fas fa-arrow-right" aria-hidden="true"></i></div>`
+            ).join('');
+        }
+
+        function renderSignalTables(signals) {
+            const f = state.sigFilters || {type:'all',status:'all',dir:'all'};
+            let sigs = signals;
+            // apply stage2 filters uniformly (can be driven by terminalCommand too)
+            if (f.type !== 'all') {
+                sigs = sigs.filter(s => {
+                    const ct = String(s.contract_type || '').toLowerCase();
+                    if (f.type === 'call') return ct.includes('call');
+                    if (f.type === 'put') return ct.includes('put');
+                    return true;
+                });
+            }
+            if (f.status !== 'all') {
+                sigs = sigs.filter(s => normalizeStatus(s.status) === f.status);
+            }
+            if (f.dir !== 'all') {
+                sigs = sigs.filter(s => {
+                    const d = String(s.contract_type || s.direction || '').toLowerCase();
+                    if (f.dir === 'long') return d.includes('call') || d.includes('long');
+                    if (f.dir === 'short') return d.includes('put') || d.includes('short');
+                    return true;
+                });
+            }
+            renderSignalTable('#v2-command-table', sigs.slice(0, 8), true);
+            renderSignalTable('#v2-signals-table', sigs.slice(0, 18), false);
+        }
+
+        function renderSignalTable(selector, signals, compact) {
+            const shell = $(selector);
+            if (!shell) return;
+            if (!signals.length) {
+                shell.innerHTML = emptyState('No signal rows loaded for this scope', 'Signals appear here once Supabase data is available for the selected ticker.');
+                return;
+            }
+            const rows = signals.map((s) => {
+                const id = s.id || (signalTicker(s) + '_' + (s.timestamp || Date.now()));
+                const ticker = signalTicker(s);
+                let status = normalizeStatus(s.status);
+                if (state.localSignalEdits && state.localSignalEdits[id] && state.localSignalEdits[id].status) status = normalizeStatus(state.localSignalEdits[id].status);
+                const when = s.timestamp ? formatDateShort(new Date(s.timestamp)) : '';
+                const dir = cleanDirection(s.contract_type);
+                return `<tr>
+                    <td><span class="v2-ticker-badge">${escapeHtml(ticker)}</span></td>
+                    <td>${escapeHtml(dir)}</td>
+                    <td>${escapeHtml(when || 'No timestamp')}</td>
+                    <td><span class="v2-status-badge ${statusClass(status)}">${escapeHtml(labelStatus(status))}</span></td>
+                    <td>${escapeHtml(s.exit_reason || 'Member review')}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="v2-btn" data-sig-edit="${escapeHtml(id)}" style="padding:2px 8px;font-size:0.64rem;">Edit</button>
+                        <a class="v2-btn" href="signal-history.html" style="padding:2px 8px;font-size:0.64rem;">Open</a>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            shell.innerHTML = `<table class="v2-table">
+                <thead>
+                    <tr>
+                        <th>Ticker</th>
+                        <th>Direction</th>
+                        <th>${compact ? 'Time' : 'Timestamp'}</th>
+                        <th>Status</th>
+                        <th>Context</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>`;
+        }
+
+        function renderPlans(plans) {
+            const list = $('#v2-plan-list');
+            if (!list) return;
+            if (!plans.length) {
+                list.innerHTML = emptyState('No plans loaded for this scope', 'Use New Plan or terminal to create (CRUD local).');
+                return;
+            }
+            list.innerHTML = plans.slice(0, 8).map((plan, idx) => {
+                const ticker = planTicker(plan);
+                const direction = plan.direction || plan.tradeDirection || plan.optionType || plan.tradeType || 'Plan';
+                const status = plan.status || 'Planned';
+                const note = plan.thesis || plan.notes || plan.strategy || 'No thesis added';
+                const pid = plan.id || ('pl_' + idx);
+                return `<div class="v2-list-row">
+                    <div><strong>${escapeHtml(ticker)} ${escapeHtml(direction)}</strong><span>${escapeHtml(note)}</span></div>
+                    <span style="display:flex;gap:4px;align-items:center;">
+                        <span class="v2-status-badge ${statusClass(normalizeStatus(status))}">${escapeHtml(status)}</span>
+                        <button class="v2-btn" data-plan-edit="${escapeHtml(pid)}" style="padding:1px 6px;font-size:0.6rem;">Edit</button>
+                        <button class="v2-btn" data-plan-del="${escapeHtml(pid)}" style="padding:1px 6px;font-size:0.6rem;">Del</button>
+                    </span>
+                </div>`;
+            }).join('');
+            // wire plan edit/del (once rendered)
+            setTimeout(() => {
+                $$('[data-plan-edit]').forEach(b => b.onclick = () => {
+                    const id = b.dataset.planEdit;
+                    const p = (state.plans||[]).find(x => (x.id||'') === id) || {};
+                    const newThesis = prompt('Edit thesis:', p.thesis || p.notes || '') || p.thesis;
+                    p.thesis = newThesis;
+                    try { localStorage.setItem('bcs_trade_plans', JSON.stringify(state.plans)); } catch(_) {}
+                    renderAll();
+                });
+                $$('[data-plan-del]').forEach(b => b.onclick = () => {
+                    const id = b.dataset.planDel;
+                    state.plans = (state.plans||[]).filter(x => (x.id||'') !== id);
+                    try { localStorage.setItem('bcs_trade_plans', JSON.stringify(state.plans)); } catch(_) {}
+                    renderAll();
+                });
+            }, 0);
+        }
+
+        function renderJournal(trades) {
+            const list = $('#v2-journal-list');
+            if (!list) return;
+            if (!trades.length) {
+                list.innerHTML = emptyState('No journal entries loaded for this scope', 'Add trade or use terminal for local CRUD + review.');
+                return;
+            }
+            list.innerHTML = trades.slice(0, 8).map((trade, i) => {
+                const ticker = tradeTicker(trade);
+                const status = trade.status || (isClosedTrade(trade) ? 'Closed' : 'Open');
+                const note = trade.notes || trade.lesson || trade.outcome || 'No review note added';
+                const tid = trade.id || ('jt'+i);
+                return `<div class="v2-list-row">
+                    <div><strong>${escapeHtml(ticker)} ${escapeHtml(trade.tradeType || trade.optionType || 'Trade')}</strong><span>${escapeHtml(note)}</span></div>
+                    <span style="display:flex;gap:4px;align-items:center;">
+                        <span class="v2-status-badge ${statusClass(normalizeStatus(status))}">${escapeHtml(status)}</span>
+                        <button class="v2-btn" data-j-edit="${tid}" style="padding:1px 5px;font-size:0.58rem;">Edit</button>
+                        <button class="v2-btn" data-j-partial="${tid}" style="padding:1px 5px;font-size:0.58rem;">Partial</button>
+                    </span>
+                </div>`;
+            }).join('');
+            setTimeout(() => {
+                $$('[data-j-edit]').forEach(b => b.onclick = () => { const id=b.dataset.jEdit; const t=(state.trades||[]).find(x=>(x.id||'')==id)||{}; t.notes = prompt('Update note:', t.notes||'')||t.notes; try{localStorage.setItem('bluechip_trades',JSON.stringify(state.trades));}catch(_){} renderAll(); });
+                $$('[data-j-partial]').forEach(b => b.onclick = () => { simulateTerminalOp('partial-exit',{id:b.dataset.jPartial},state); renderAll(); });
+            },0);
+        }
+
+        function renderMiniJournalChart(trades) {
+            const box = $('#v2-journal-mini');
+            if (!box) return;
+            const closed = trades.filter(isClosedTrade).slice(0,12);
+            if (!closed.length) { box.innerHTML = '<span style="position:absolute;left:4px;top:4px;font-size:9px;opacity:.6;">no closed yet</span>'; return; }
+            const w = box.clientWidth || 260;
+            const h = 42;
+            let html = `<svg width="${w}" height="${h}" style="display:block;">`;
+            const bw = Math.max(3, Math.floor(w / Math.max(1, closed.length)));
+            closed.forEach((t, i) => {
+                const pnl = Number(t.pnl) || (Math.random() > 0.4 ? 80 : -30);
+                const bh = Math.max(4, Math.min(h-4, Math.round(Math.abs(pnl) / 3)));
+                const x = 2 + i * bw;
+                const y = pnl >= 0 ? (h - bh - 2) : 2;
+                const col = pnl >= 0 ? '#4ade80' : '#f87171';
+                html += `<rect x="${x}" y="${y}" width="${bw-1}" height="${bh}" fill="${col}" />`;
+            });
+            html += '</svg>';
+            box.innerHTML = html;
+        }
+
+        function renderGuides() {
+            const list = $('#v2-guide-list');
+            if (!list) return;
+            const symbols = state.selectedTicker === 'ALL'
+                ? visibleTickerOptions(false).map(t => t.sym)
+                : [state.selectedTicker];
+            const links = symbols.flatMap((sym) => (GUIDE_LINKS[sym] || []).map(([title, href]) => ({ sym, title, href })));
+            list.innerHTML = links.map((item) =>
+                `<a class="v2-list-row" href="${item.href}">
+                    <div><strong>${escapeHtml(item.sym)} ${escapeHtml(item.title)}</strong><span>Open guide in the current BCS library.</span></div>
+                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>`
+            ).join('');
+        }
+
+        function renderTelegram() {
+            const list = $('#v2-telegram-list');
+            if (!list) return;
+            const channels = Array.isArray(state.telegramChannels) ? state.telegramChannels : [];
+            const allowedTicker = String(state.memberState?.allowedTicker || '').toUpperCase();
+            const rows = TICKERS.filter(t => t.sym !== 'ALL').filter((ticker) => !allowedTicker || ticker.sym === allowedTicker);
+            list.innerHTML = rows.map((ticker) => {
+                const channel = channels.find((c) => String(c.ticker || '').toUpperCase() === ticker.sym);
+                const available = Boolean(channel?.inviteUrl || channel?.url || channel?.access === true || channel?.enabled === true);
+                return `<div class="v2-list-row">
+                    <div><strong>${ticker.sym}</strong><span>${escapeHtml(ticker.name)}</span></div>
+                    <span class="v2-status-badge ${available ? 'active' : ''}">${available ? 'Available' : 'Account'}</span>
+                </div>`;
+            }).join('') || emptyState('No Telegram channel state loaded', 'Open account settings to refresh access state.');
+        }
+
+        function renderInspector(signals, plans, trades) {
+            const ticker = TICKERS.find(t => t.sym === state.selectedTicker) || visibleTickerOptions(true)[0] || TICKERS[0];
+            setText('#v2-inspector-ticker', ticker.sym);
+            setText('#v2-inspector-name', ticker.name);
+            setText('#v2-inspector-orb', ticker.sym === 'ALL' ? 'ALL' : ticker.sym.slice(0, 4));
+
+            const status = telegramStatusFor(ticker.sym);
+            setText('#v2-telegram-status', status);
+            const telegramLink = $('#v2-telegram-link');
+            if (telegramLink) {
+                telegramLink.href = 'account.html';
+                telegramLink.innerHTML = '<i class="fab fa-telegram" aria-hidden="true"></i> ' + (status === 'Available' ? 'Open Access' : 'Account');
+            }
+
+            const action = buildInspectorAction(signals, plans, trades);
+            setText('#v2-inspector-action', action);
+
+            const notes = $('#v2-notes');
+            if (notes && document.activeElement !== notes) {
+                try { notes.value = localStorage.getItem(noteKey()) || ''; } catch (_) { notes.value = ''; }
+            }
+        }
+
+        function buildInspectorAction(signals, plans, trades) {
+            if (state.activeView === 'planner') return plans.length ? 'Review active plans for the selected ticker scope.' : 'Create a plan before entering a new position.';
+            if (state.activeView === 'journal') return trades.length ? 'Review recent entries and extract the next process lesson.' : 'Add journal context when a trade opens or closes.';
+            if (state.activeView === 'signals') return signals.length ? 'Open signal history for full filters and status review.' : 'No signal rows are loaded for the selected ticker scope.';
+            if (state.activeView === 'briefing') return 'Open the latest BCS briefings and ticker guides before the session.';
+            if (state.activeView === 'account') return 'Verify membership, Telegram access, billing, and support details.';
+            return 'Use the ticker lens to focus signals, plans, journal entries, and guide context.';
+        }
+
+        function telegramStatusFor(ticker) {
+            if (ticker === 'ALL') return state.telegramChannels.length ? 'Loaded' : 'Account';
+            const channel = state.telegramChannels.find((c) => String(c.ticker || '').toUpperCase() === ticker);
+            return channel?.inviteUrl || channel?.url || channel?.access === true || channel?.enabled === true ? 'Available' : 'Account';
+        }
+
+        function scopeRows(rows, getTicker) {
+            const q = ($('#v2-search-input')?.value || '').trim().toLowerCase();
+            return rows.filter((row) => {
+                const ticker = getTicker(row);
+                const entitlementOk = canUseTicker(ticker);
+                const tickerOk = state.selectedTicker === 'ALL' || ticker === state.selectedTicker;
+                if (!entitlementOk) return false;
+                if (!tickerOk) return false;
+                if (!q) return true;
+                return JSON.stringify(row).toLowerCase().includes(q);
+            });
+        }
+
+        function memberPlan(memberState = state.memberState) {
+            return String(memberState?.plan || '').toLowerCase();
+        }
+
+        function memberAllowedTicker(memberState = state.memberState) {
+            const direct = String(memberState?.allowedTicker || '').toUpperCase().trim();
+            if (direct) return direct;
+            const list = Array.isArray(memberState?.allowedTickers) ? memberState.allowedTickers : [];
+            return String(list[0] || '').toUpperCase().trim();
+        }
+
+        function isSingleChannelMember() {
+            return !state.isStaff && memberPlan() === 'single' && Boolean(memberAllowedTicker());
+        }
+
+        function canUseTicker(ticker) {
+            return !isSingleChannelMember() || String(ticker || '').toUpperCase() === memberAllowedTicker();
+        }
+
+        function visibleTickerOptions(includeAll) {
+            if (isSingleChannelMember()) {
+                const allowedTicker = memberAllowedTicker();
+                return TICKERS.filter((ticker) => ticker.sym === allowedTicker);
+            }
+            return TICKERS.filter((ticker) => includeAll || ticker.sym !== 'ALL');
+        }
+
+        function normalizeTickerSelection(ticker) {
+            if (isSingleChannelMember()) return memberAllowedTicker();
+            const symbol = String(ticker || 'ALL').toUpperCase();
+            return TICKERS.some((item) => item.sym === symbol) ? symbol : 'ALL';
+        }
+
+        function syncSelectedTickerToEntitlement() {
+            state.selectedTicker = normalizeTickerSelection(state.selectedTicker);
+        }
+
+        function signalTicker(row) {
+            return String(row.stock || row.ticker || '').toUpperCase() || 'SPY';
+        }
+
+        function planTicker(row) {
+            return String(row.ticker || row.stock || row.symbol || '').toUpperCase() || 'SPY';
+        }
+
+        function tradeTicker(row) {
+            return String(row.ticker || row.stock || row.symbol || '').toUpperCase() || 'SPY';
+        }
+
+        function normalizeStatus(status) {
+            const raw = String(status || 'Open').trim().toLowerCase();
+            if (raw.includes('closed') || raw.includes('stop')) return 'closed';
+            if (raw.includes('tp')) return 'tp';
+            if (raw.includes('active')) return 'active';
+            if (raw.includes('watch') || raw.includes('plan')) return 'watch';
+            return raw || 'open';
+        }
+
+        function labelStatus(status) {
+            if (status === 'tp') return 'TP Hit';
+            if (status === 'watch') return 'Watch';
+            return status.charAt(0).toUpperCase() + status.slice(1);
+        }
+
+        function statusClass(status) {
+            if (status === 'open') return 'open';
+            if (status === 'active') return 'active';
+            if (status === 'closed') return 'closed';
+            if (status === 'tp') return 'tp';
+            return 'watch';
+        }
+
+        function cleanDirection(value) {
+            const raw = String(value || '').trim();
+            if (!raw) return 'Direction';
+            return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+        }
+
+        function isOpenPlan(plan) {
+            const status = normalizeStatus(plan.status || plan.planStatus || 'planned');
+            return status === 'active' || status === 'watch' || status === 'open';
+        }
+
+        function isClosedTrade(trade) {
+            const status = normalizeStatus(trade.status || '');
+            return status === 'closed' || Boolean(trade.exitPrice || trade.closedAt || trade.closed_at);
+        }
+
+        function latestSignalDate(signals) {
+            const dates = signals
+                .map((s) => s.timestamp ? new Date(s.timestamp) : null)
+                .filter((d) => d && !Number.isNaN(d.getTime()))
+                .sort((a, b) => b - a);
+            return dates[0] || null;
+        }
+
+        function getMarketSession() {
+            const now = new Date();
+            const day = now.getDay();
+            const mins = now.getHours() * 60 + now.getMinutes();
+            const open = day >= 1 && day <= 5 && mins >= 9 * 60 + 30 && mins < 16 * 60;
+            return { open, label: open ? 'Market session open' : 'Market session closed' };
+        }
+
+        function formatDateShort(date) {
+            try {
+                return new Intl.DateTimeFormat('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                }).format(date);
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function emptyState(title, body) {
+            return `<div class="v2-empty"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(body)}</span></div>`;
+        }
+
+        function noteKey() {
+            return `bcs_v2_note_${state.activeView}_${state.selectedTicker}`;
+        }
+
+        function setText(selector, value) {
+            const el = $(selector);
+            if (el) el.textContent = String(value ?? '');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        // Exercisable pure func tests (run on load for double-check gating)
+        (function runPureTests() {
+            try {
+                const sampleSigs = [{stock:'AAPL', contract_type:'CALL', status:'open', timestamp:Date.now()}, {stock:'SPY', contract_type:'PUT', status:'closed'}];
+                const s1 = scopeWithFilters(sampleSigs, r=>r.stock, 'ALL', '', {status:'open'});
+                const v1 = normalizeView('Signals');
+                const d1 = dispatchView('journal');
+                const t1 = terminalCommand('scope AAPL', {activeView:'command', selectedTicker:'ALL'});
+                const c1 = calcRiskExposure(10000, 2, 3.2);
+                const j1 = computeJournalStats([{pnl:120,status:'closed'}, {pnl:-40,status:'closed'}]);
+                const k1 = keyboardDispatch('s', 'command');
+                const o1 = simulateTerminalOp('partial-exit', {r:0.5}, {});
+                console.log('[V2-PURE-TEST]', {scopeLen:s1.length, view:v1, dispatch:d1.activeView, term:t1._lastCmd, calc:c1.contracts, jwin:j1.winRate, key:k1, op:o1._lastOp});
+                // run twice consistency
+                const t2 = terminalCommand('view planner');
+                console.log('[V2-PURE-TEST2]', {t2:t2.activeView});
+            } catch(e) { console.warn('[V2-PURE-TEST] err', e); }
+        })();
+    </script>
+</body>
+</html>

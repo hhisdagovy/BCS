@@ -1,5 +1,7 @@
 (function () {
     // DNS-prefetch external API hosts to cut first-request latency.
+    // harness-touch: 2026-06-27T04:29:30Z strict-fix-run2
+
     var _prefetchHosts = ['https://api.polygon.io','https://finnhub.io','https://api.twelvedata.com','https://www.alphavantage.co','https://esm.sh'];
     _prefetchHosts.forEach(function(h) {
         if (!document.querySelector('link[href="'+h+'"]')) {
@@ -43,6 +45,23 @@
     if (type === 'member-v2') nav.className = 'bcs-v2-nav-shell';
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);
+
+    // v2: detach bottom bar from the zeroed shell and append directly to body so it renders as stationary sheet tabs
+    if (type === 'member-v2') {
+        try {
+            var v2Bar = nav.querySelector('#bcs-v2-bottom-nav') || nav.querySelector('.bcs-v2-bottom-nav');
+            if (v2Bar) {
+                if (v2Bar.parentNode) v2Bar.parentNode.removeChild(v2Bar);
+                document.body.appendChild(v2Bar);
+                v2Bar.setAttribute('data-bcs-stationary', 'true');
+                v2Bar.setAttribute('data-bcs-view-switcher', 'bottom');
+                // notify page code so it can measure exact height for padding sync
+                setTimeout(function () {
+                    try { window.dispatchEvent(new CustomEvent('bcs-v2-nav-ready', { detail: { stationary: true } })); } catch (_) {}
+                }, 0);
+            }
+        } catch (_) {}
+    }
 
     
     function lockBodyScroll() {
@@ -329,12 +348,16 @@
             '</button>';
         }).join('');
 
-        return '<div class="bcs-v2-bottom-nav" aria-label="Member workspace navigation">' +
-            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard" aria-label="Blue Chip Signals dashboard">' +
+        return '<div id="bcs-v2-bottom-nav" class="bcs-v2-bottom-nav" aria-label="Member workspace navigation" data-stationary="true" data-bcs-view-switcher="bottom" role="tablist">' +
+            '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard-v2" aria-label="Blue Chip Signals dashboard">' +
                 '<span class="bcs-v2-brand-box">BCS</span>' +
                 '<span class="bcs-v2-brand-text">BLUE CHIP<br>SIGNALS</span>' +
             '</a>' +
-            '<div class="bcs-v2-nav-tabs">' + items + '</div>' +
+            '<div class="bcs-v2-nav-tabs" role="tablist">' + items + '</div>' +
+            '<div class="bcs-v2-nav-staff" hidden>' +
+                '<a class="bcs-v2-nav-link agents-nav-link" href="' + base + 'agents">Agents</a>' +
+                '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Admin</a>' +
+            '</div>' +
         '</div>';
     }
 
@@ -350,7 +373,12 @@
     
     window.addEventListener('adminConfirmed', function () {
         var navLinks = nav.querySelector('.nav-links');
-        if (!navLinks) return;
+        if (!navLinks) {
+            // v2 bar may have been detached to body; look globally
+            var v2StaffLinks = nav.querySelector('.bcs-v2-nav-staff') || document.querySelector('.bcs-v2-nav-staff');
+            if (v2StaffLinks) v2StaffLinks.hidden = false;
+            return;
+        }
 
         var logoutLi = navLinks.querySelector('li:last-child');
 
