@@ -28,8 +28,8 @@
            PRICING PAGE CONTENT
         ================================================================ */
         .pricing-hero {
-            padding: 9rem 2rem 4.5rem;
-            max-width: 1100px;
+            padding: 9rem 2rem 3.5rem;
+            max-width: 880px;
             margin: 0 auto;
             position: relative;
             text-align: center;
@@ -47,27 +47,37 @@
 
         .pricing-hero-inner { position: relative; z-index: 1; }
 
-        .pricing-hero-label {
-            display: inline-block;
-            font-size: 0.75rem;
+        .pricing-hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
             color: var(--primary-gold);
             background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.2);
+            border: 1px solid rgba(201,176,55,0.22);
             border-radius: 50px;
-            padding: 0.3rem 0.9rem;
-            margin-bottom: 1.5rem;
+            padding: 0.32rem 0.95rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .pricing-hero-eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary-gold);
+            flex-shrink: 0;
         }
 
         .pricing-hero h1 {
-            font-size: clamp(2.4rem, 5.5vw, 4rem);
+            font-size: clamp(2.35rem, 5.2vw, 3.65rem);
             font-weight: 900;
             color: var(--light-text);
-            line-height: 1.07;
-            letter-spacing: -0.025em;
-            margin-bottom: 1.1rem;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin: 0 0 0.85rem;
         }
 
         .pricing-hero h1 em {
@@ -78,12 +88,137 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .pricing-hero-desc {
+        .pricing-hero-lead {
             color: var(--gray-text);
+            font-size: 0.98rem;
+            line-height: 1.65;
+            max-width: 480px;
+            margin: 0 auto 2rem;
+        }
+
+        .pricing-hero-offer {
+            text-align: left;
+            background: rgba(10,14,22,0.72);
+            border: 1px solid rgba(201,176,55,0.22);
+            border-top: 3px solid var(--primary-gold);
+            border-radius: 16px;
+            padding: 1.35rem 1.5rem 1.25rem;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+
+        .pricing-hero-offer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.95rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .pricing-hero-offer-kicker {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.42);
+        }
+
+        .pricing-hero-offer-status {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #7adf85;
+            background: rgba(34,197,94,0.1);
+            border: 1px solid rgba(34,197,94,0.22);
+            border-radius: 999px;
+            padding: 0.22rem 0.65rem;
+        }
+
+        .pricing-hero-offer-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) 1px minmax(0, 1.15fr) 1px minmax(0, 1.15fr);
+            gap: 0 1.25rem;
+            align-items: start;
+        }
+
+        .pricing-hero-offer-vrule {
+            width: 1px;
+            background: rgba(255,255,255,0.07);
+            align-self: stretch;
+            min-height: 4.5rem;
+        }
+
+        .pricing-hero-slot-val {
+            font-size: clamp(2.4rem, 6vw, 3.1rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            color: var(--light-text);
+            margin-bottom: 0.35rem;
+        }
+
+        .pricing-hero-slot-lbl {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.45;
+        }
+
+        .pricing-hero-tier-kicker {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(201,176,55,0.75);
+            margin-bottom: 0.65rem;
+        }
+
+        .pricing-hero-tier-kicker--muted {
+            color: rgba(255,255,255,0.38);
+        }
+
+        .pricing-hero-price-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .pricing-hero-price-item {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .pricing-hero-price-item strong {
             font-size: 1.05rem;
-            line-height: 1.7;
-            max-width: 520px;
-            margin: 0 auto;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--light-text);
+            letter-spacing: -0.02em;
+        }
+
+        .pricing-hero-tier--muted .pricing-hero-price-item strong {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.72);
+        }
+
+        .pricing-hero-offer-foot {
+            margin-top: 1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.76rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.42);
+            text-align: center;
         }
 
         /* ---- Divider ---- */
@@ -400,7 +535,14 @@
                 grid-template-columns: 1fr;
                 padding: 3rem 1.25rem;
             }
-            .pricing-hero { padding: 7rem 1.25rem 3.5rem; }
+            .pricing-hero { padding: 7rem 1.25rem 3rem; }
+            .pricing-hero-offer-grid {
+                grid-template-columns: 1fr;
+                gap: 1.1rem 0;
+            }
+            .pricing-hero-offer-vrule { display: none; }
+            .pricing-hero-slot-val { font-size: 2.2rem; }
+            .pricing-hero-price-item strong { font-size: 1rem; }
             .pricing-compare, .pricing-faq { padding-left: 1.25rem; padding-right: 1.25rem; }
             .card-current-price { font-size: 2rem; }
         }
@@ -416,11 +558,58 @@
         <!-- Hero -->
         <section class="pricing-hero">
             <div class="pricing-hero-inner">
-                <div class="pricing-hero-label"><i class="fas fa-tag"></i> &nbsp;Pricing</div>
+                <div class="pricing-hero-eyebrow">
+                    <span class="pricing-hero-eyebrow-dot" aria-hidden="true"></span>
+                    Founding lifetime offer open
+                </div>
                 <h1>Simple pricing you <em>can trust</em></h1>
-                <p class="pricing-hero-desc">
-                    Get access to institutional-grade signals for the stocks that move markets. We are accepting up to <strong>100 founding lifetime members</strong> at the current $1,995 and $4,995 prices. After those slots are filled, both plans move to <strong>annual subscriptions</strong> at the standard $2,995 and $9,995 rates.
+                <p class="pricing-hero-lead">
+                    Institutional-grade signals for the tickers that move markets — SPY, AAPL, NVDA, TSLA, META, and AMZN.
                 </p>
+
+                <div class="pricing-hero-offer">
+                    <div class="pricing-hero-offer-head">
+                        <span class="pricing-hero-offer-kicker">Membership window</span>
+                        <span class="pricing-hero-offer-status">Slots available</span>
+                    </div>
+                    <div class="pricing-hero-offer-grid">
+                        <div class="pricing-hero-slot">
+                            <div class="pricing-hero-slot-val">100</div>
+                            <div class="pricing-hero-slot-lbl">Founding lifetime<br>members total</div>
+                        </div>
+                        <div class="pricing-hero-offer-vrule" aria-hidden="true"></div>
+                        <div class="pricing-hero-tier">
+                            <div class="pricing-hero-tier-kicker">Now — lifetime</div>
+                            <div class="pricing-hero-price-row">
+                                <div class="pricing-hero-price-item">
+                                    <span>Single Channel</span>
+                                    <strong>$1,995</strong>
+                                </div>
+                                <div class="pricing-hero-price-item">
+                                    <span>Full Bundle</span>
+                                    <strong>$4,995</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pricing-hero-offer-vrule" aria-hidden="true"></div>
+                        <div class="pricing-hero-tier pricing-hero-tier--muted">
+                            <div class="pricing-hero-tier-kicker pricing-hero-tier-kicker--muted">After cohort fills — annual</div>
+                            <div class="pricing-hero-price-row">
+                                <div class="pricing-hero-price-item">
+                                    <span>Single Channel</span>
+                                    <strong>$2,995/yr</strong>
+                                </div>
+                                <div class="pricing-hero-price-item">
+                                    <span>Full Bundle</span>
+                                    <strong>$9,995/yr</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="pricing-hero-offer-foot">
+                        One-time payment while founding slots remain. No annual renewal at the current prices. Standard annual subscriptions begin once all 100 memberships are claimed.
+                    </p>
+                </div>
             </div>
         </section>
 
