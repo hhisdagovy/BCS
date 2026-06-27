@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-27  |  117 nodes / 166 edges
+BCS CONTEXT CARD  2026-06-27  |  118 nodes / 167 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -66,6 +66,7 @@ See CLAUDE.md.
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
   [password reset / recovery link / PASSWORD_RECOVERY] → Password reset links are single-use PKCE codes. (recovery-pkce-landing-redirect)
+  [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
