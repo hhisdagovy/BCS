@@ -82,13 +82,18 @@ async function handleStart(supabase: Supa, token: string, from: Record<string, a
   }
 
   const now = new Date().toISOString();
+  const username = typeof from.username === "string" && from.username.trim()
+    ? from.username.trim()
+    : null;
+
+  // Always refresh identity on connect/relink — usernames can change on Telegram.
   await supabase
     .from("bcs_telegram_links")
     .update({
       telegram_user_id: from.id,
-      telegram_username: from.username ?? null,
+      telegram_username: username,
       status: "linked",
-      linked_at: now,
+      linked_at: link.linked_at || now,
       updated_at: now,
     })
     .eq("id", link.id);
@@ -126,6 +131,21 @@ async function handleJoinRequest(supabase: Supa, joinRequest: Record<string, any
     .select("*")
     .eq("telegram_user_id", fromId)
     .maybeSingle();
+
+  if (link) {
+    const joinUsername = typeof joinRequest.from?.username === "string" && joinRequest.from.username.trim()
+      ? joinRequest.from.username.trim()
+      : null;
+    if (joinUsername !== (link.telegram_username || null)) {
+      await supabase
+        .from("bcs_telegram_links")
+        .update({
+          telegram_username: joinUsername,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", link.id);
+    }
+  }
 
   const entitlement = link ? await loadEntitlement(supabase, link.user_id, link.email) : null;
   const allowed = entitledTickers(entitlement).length > 0;

@@ -356,6 +356,25 @@
         .status-active  { background: rgba(42,87,31,0.15); color: #81c784; }
         .status-inactive { background: rgba(211,47,47,0.1); color: #e57373; }
 
+        .tg-admin-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.45);
+        }
+        .tg-admin-chip.tg-linked { color: #64b5f6; }
+        .tg-admin-chip.tg-pending { color: #ffb74d; }
+        .tg-admin-chip.tg-none { color: rgba(255,255,255,0.32); }
+        .tg-admin-sub {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.28);
+            margin-top: 0.15rem;
+        }
+
         /* ── Row actions ── */
         .row-actions { display: flex; gap: 0.4rem; }
 
@@ -974,6 +993,9 @@
             <button class="admin-tab active" data-tab="users">
                 <i class="fas fa-users"></i> Users
             </button>
+            <button class="admin-tab" data-tab="telegram">
+                <i class="fab fa-telegram"></i> Telegram
+            </button>
             <button class="admin-tab" data-tab="add">
                 <i class="fas fa-user-plus"></i> Add User
             </button>
@@ -1028,6 +1050,7 @@
                                 <th>Plan</th>
                                 <th>Ticker</th>
                                 <th>Status</th>
+                                <th>Telegram</th>
                                 <th>Joined</th>
                                 <th>Actions</th>
                             </tr>
@@ -1036,6 +1059,58 @@
                     </table>
                     <div id="usersLoadMoreWrap" style="display:none;text-align:center;padding:0.9rem 0;">
                         <button id="usersLoadMoreBtn" class="filter-pill" type="button">
+                            <i class="fas fa-angles-down"></i> Load more
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telegram Links Panel (staff view of bcs_telegram_links) -->
+        <div class="admin-panel" id="panel-telegram">
+            <div class="admin-card">
+                <div class="admin-card-title"><i class="fab fa-telegram"></i> Telegram identity links</div>
+                <p class="form-hint" style="margin-bottom:1rem;">
+                    Rows from <code>bcs_telegram_links</code>. Populated when a member taps <strong>Connect Telegram</strong> on the dashboard and completes the bot flow.
+                </p>
+                <div class="admin-controls">
+                    <div class="admin-search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="telegramSearchInput" class="admin-search-input" placeholder="Search by email, username, or user id…">
+                    </div>
+                    <div class="filter-pills">
+                        <button class="filter-pill active" data-tg-filter="all">All</button>
+                        <button class="filter-pill" data-tg-filter="linked">Linked</button>
+                        <button class="filter-pill" data-tg-filter="pending">Pending</button>
+                    </div>
+                </div>
+
+                <div id="telegramTableLoading" class="admin-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <div>Loading Telegram links…</div>
+                </div>
+
+                <div id="telegramTableEmpty" class="admin-empty" style="display:none;">
+                    <i class="fab fa-telegram"></i>
+                    <div>No Telegram links found</div>
+                </div>
+
+                <div class="admin-table-wrap" id="telegramTableWrap" style="display:none;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Status</th>
+                                <th>Username</th>
+                                <th>Telegram user ID</th>
+                                <th>Linked</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="telegramTableBody"></tbody>
+                    </table>
+                    <div id="telegramLoadMoreWrap" style="display:none;text-align:center;padding:0.9rem 0;">
+                        <button id="telegramLoadMoreBtn" class="filter-pill" type="button">
                             <i class="fas fa-angles-down"></i> Load more
                         </button>
                     </div>
@@ -1428,6 +1503,7 @@
                 <div>
                     <div class="modal-user-name" id="modalName">-</div>
                     <div class="modal-user-email" id="modalEmail">-</div>
+                    <div class="modal-user-email" id="modalTelegram" style="margin-top:0.35rem;"></div>
                 </div>
             </div>
 
@@ -1616,6 +1692,17 @@
         // and update paths read, plus the primary key. Kept deliberately wider than
         // strictly proven (created_at/updated_at) since the render reads a joined date.
         const USERS_SELECT_COLS = 'id,user_id,email,plan,plan_key,allowed_ticker,entitlement_status,fulfillment_status,created_at,updated_at';
+        const TELEGRAM_LINKS_SELECT_COLS = 'id,user_id,email,telegram_user_id,telegram_username,status,linked_at,created_at,updated_at';
+        const TELEGRAM_PAGE_SIZE = 50;
+
+        let telegramLinkByUserId = new Map();
+        let telegramLinkByEmail = new Map();
+        let allTelegramLinks = [];
+        let telegramPageOffset = 0;
+        let telegramHasMore = true;
+        let telegramLoadingMore = false;
+        let telegramFilter = 'all';
+        let telegramLinksLoaded = false;
 
         async function ensureSupabase() {
             if (!supabase) supabase = await getSupabase();
@@ -1881,6 +1968,9 @@
                 document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
                 btn.classList.add('active');
                 document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'telegram' && !telegramLinksLoaded) {
+                    loadTelegramLinks();
+                }
             });
         });
 
@@ -1899,6 +1989,94 @@
             if (raw.includes('active')) return 'active';
             if (raw.includes('pend')) return 'pending_channel_selection';
             return 'revoked';
+        }
+
+        function normalizeAdminEmail(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function formatTelegramAdminDisplay(link) {
+            if (!link) {
+                return {
+                    label: 'Not connected',
+                    chipClass: 'tg-none',
+                    sub: '',
+                };
+            }
+            const status = String(link.status || '').toLowerCase();
+            const hasId = link.telegram_user_id != null && link.telegram_user_id !== '';
+            const username = String(link.telegram_username || '').trim();
+
+            if (status === 'linked' && hasId) {
+                if (username) {
+                    return {
+                        label: '@' + username,
+                        chipClass: 'tg-linked',
+                        sub: 'Linked',
+                    };
+                }
+                return {
+                    label: 'Linked, no username',
+                    chipClass: 'tg-linked',
+                    sub: 'ID ' + String(link.telegram_user_id),
+                };
+            }
+            if (status === 'pending' || !hasId) {
+                return {
+                    label: 'Pending',
+                    chipClass: 'tg-pending',
+                    sub: 'Awaiting Connect Telegram',
+                };
+            }
+            return {
+                label: 'Not connected',
+                chipClass: 'tg-none',
+                sub: '',
+            };
+        }
+
+        function resolveTelegramLinkForUser(user) {
+            if (!user) return null;
+            if (user.userId && telegramLinkByUserId.has(user.userId)) {
+                return telegramLinkByUserId.get(user.userId);
+            }
+            const email = normalizeAdminEmail(user.email);
+            if (email && telegramLinkByEmail.has(email)) {
+                return telegramLinkByEmail.get(email);
+            }
+            return null;
+        }
+
+        function rebuildTelegramLinkIndex(rows) {
+            telegramLinkByUserId = new Map();
+            telegramLinkByEmail = new Map();
+            (rows || []).forEach((row) => {
+                if (row.user_id) telegramLinkByUserId.set(row.user_id, row);
+                const email = normalizeAdminEmail(row.email);
+                if (email) telegramLinkByEmail.set(email, row);
+            });
+        }
+
+        async function fetchTelegramLinksPage(offset) {
+            await ensureSupabase();
+            const { data: rows, error } = await supabase
+                .from('bcs_telegram_links')
+                .select(TELEGRAM_LINKS_SELECT_COLS)
+                .order('updated_at', { ascending: false })
+                .range(offset, offset + TELEGRAM_PAGE_SIZE - 1);
+            if (error) throw error;
+            return rows || [];
+        }
+
+        async function refreshTelegramLinkIndex() {
+            await ensureSupabase();
+            const { data: rows, error } = await supabase
+                .from('bcs_telegram_links')
+                .select(TELEGRAM_LINKS_SELECT_COLS)
+                .order('updated_at', { ascending: false });
+            if (error) throw error;
+            rebuildTelegramLinkIndex(rows || []);
+            return rows || [];
         }
 
         function mapEntitlementRow(r) {
@@ -1956,8 +2134,10 @@
                 fetchUsersTotal()
                     .then(c => { usersTotalCount = c; computeStats(); })
                     .catch(() => {});
+                refreshTelegramLinkIndex()
+                    .then(() => renderTable())
+                    .catch(() => renderTable());
                 computeStats();
-                renderTable();
             } catch (e) {
                 console.error('loadUsers error:', e);
                 setTableState('empty');
@@ -2001,10 +2181,13 @@
         function renderTable() {
             const query    = document.getElementById('searchInput').value.toLowerCase().trim();
             const filtered = allUsers.filter(u => {
+                const tgLink = resolveTelegramLinkForUser(u);
+                const tgHay = String(tgLink?.telegram_username || '').toLowerCase();
                 const matchSearch = !query ||
                     (u.email       || '').toLowerCase().includes(query) ||
                     (u.firstName   || '').toLowerCase().includes(query) ||
-                    (u.displayName || '').toLowerCase().includes(query);
+                    (u.displayName || '').toLowerCase().includes(query) ||
+                    tgHay.includes(query);
                 const plan = (u.plan || '').toLowerCase();
                 const matchFilter =
                     currentFilter === 'all'    ||
@@ -2039,6 +2222,10 @@
                     <i class="fas fa-circle" style="font-size:0.42rem;"></i> ${isActive ? 'Active' : status}
                 </span>`;
 
+                const tg = formatTelegramAdminDisplay(resolveTelegramLinkForUser(u));
+                const telegramBadge = `<span class="tg-admin-chip ${tg.chipClass}"><i class="fab fa-telegram"></i> ${esc(tg.label)}</span>`
+                    + (tg.sub ? `<span class="tg-admin-sub">${esc(tg.sub)}</span>` : '');
+
                 return `<tr>
                     <td>
                         <div class="user-cell">
@@ -2052,6 +2239,7 @@
                     <td>${planBadge}</td>
                     <td style="font-size:0.8rem;color:rgba(255,255,255,0.5);font-weight:600;">${ticker || '-'}</td>
                     <td>${statusBadge}</td>
+                    <td>${telegramBadge}</td>
                     <td style="font-size:0.77rem;color:rgba(255,255,255,0.38);">${joined}</td>
                     <td>
                         <div class="row-actions">
@@ -2081,16 +2269,127 @@
             wrap.style.display = (usersHasMore && tableVisible) ? 'block' : 'none';
         }
 
+        function setTelegramTableState(state) {
+            document.getElementById('telegramTableLoading').style.display = state === 'loading' ? 'block' : 'none';
+            document.getElementById('telegramTableEmpty').style.display   = state === 'empty'   ? 'block' : 'none';
+            document.getElementById('telegramTableWrap').style.display    = state === 'table'   ? 'block' : 'none';
+            updateTelegramLoadMore();
+        }
+
+        function updateTelegramLoadMore() {
+            const wrap = document.getElementById('telegramLoadMoreWrap');
+            if (!wrap) return;
+            const tableVisible = document.getElementById('telegramTableWrap').style.display !== 'none';
+            wrap.style.display = (telegramHasMore && tableVisible) ? 'block' : 'none';
+        }
+
+        function renderTelegramTable() {
+            const query = document.getElementById('telegramSearchInput').value.toLowerCase().trim();
+            const filtered = allTelegramLinks.filter((row) => {
+                const status = String(row.status || '').toLowerCase();
+                const matchFilter =
+                    telegramFilter === 'all' ||
+                    (telegramFilter === 'linked' && status === 'linked') ||
+                    (telegramFilter === 'pending' && status !== 'linked');
+                if (!matchFilter) return false;
+                if (!query) return true;
+                const hay = [
+                    row.email,
+                    row.telegram_username,
+                    row.user_id,
+                    row.telegram_user_id,
+                ].map(v => String(v || '').toLowerCase()).join(' ');
+                return hay.includes(query);
+            });
+
+            if (filtered.length === 0 && !telegramHasMore) {
+                setTelegramTableState('empty');
+                return;
+            }
+
+            setTelegramTableState('table');
+            document.getElementById('telegramTableBody').innerHTML = filtered.map((row) => {
+                const tg = formatTelegramAdminDisplay(row);
+                const email = row.email || '-';
+                const userId = row.user_id || '-';
+                const usernameCell = esc(tg.label);
+                const isLinked = String(row.status || '').toLowerCase() === 'linked' && row.telegram_user_id != null;
+                const statusBadge = `<span class="tg-admin-chip ${isLinked ? 'tg-linked' : 'tg-pending'}">${isLinked ? 'Linked' : 'Pending'}</span>`;
+
+                return `<tr>
+                    <td>
+                        <div class="user-name">${esc(email)}</div>
+                        <div class="user-email-sub">${esc(String(userId).slice(0, 8))}${userId !== '-' ? '…' : ''}</div>
+                    </td>
+                    <td>${statusBadge}</td>
+                    <td style="font-size:0.8rem;font-weight:600;">${usernameCell}</td>
+                    <td style="font-size:0.77rem;color:rgba(255,255,255,0.45);">${row.telegram_user_id != null ? esc(String(row.telegram_user_id)) : '-'}</td>
+                    <td style="font-size:0.77rem;color:rgba(255,255,255,0.38);">${formatDate(row.linked_at)}</td>
+                    <td style="font-size:0.77rem;color:rgba(255,255,255,0.38);">${formatDate(row.updated_at)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function loadTelegramLinks() {
+            setTelegramTableState('loading');
+            allTelegramLinks = [];
+            telegramPageOffset = 0;
+            telegramHasMore = true;
+            try {
+                const rows = await fetchTelegramLinksPage(0);
+                allTelegramLinks = rows;
+                telegramPageOffset = rows.length;
+                telegramHasMore = rows.length === TELEGRAM_PAGE_SIZE;
+                telegramLinksLoaded = true;
+                await refreshTelegramLinkIndex();
+                renderTelegramTable();
+            } catch (e) {
+                console.error('loadTelegramLinks error:', e);
+                setTelegramTableState('empty');
+            }
+        }
+
+        async function loadMoreTelegramLinks() {
+            if (telegramLoadingMore || !telegramHasMore) return;
+            telegramLoadingMore = true;
+            const btn = document.getElementById('telegramLoadMoreBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…'; }
+            try {
+                const rows = await fetchTelegramLinksPage(telegramPageOffset);
+                allTelegramLinks = allTelegramLinks.concat(rows);
+                telegramPageOffset += rows.length;
+                telegramHasMore = rows.length === TELEGRAM_PAGE_SIZE;
+                await refreshTelegramLinkIndex();
+                renderTelegramTable();
+            } catch (e) {
+                console.error('loadMoreTelegramLinks error:', e);
+            } finally {
+                telegramLoadingMore = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-angles-down"></i> Load more'; }
+            }
+        }
+
         /* ── Search & filter ── */
         document.getElementById('searchInput').addEventListener('input', renderTable);
         document.getElementById('usersLoadMoreBtn').addEventListener('click', loadMoreUsers);
+        document.getElementById('telegramSearchInput').addEventListener('input', renderTelegramTable);
+        document.getElementById('telegramLoadMoreBtn').addEventListener('click', loadMoreTelegramLinks);
 
-        document.querySelectorAll('.filter-pill').forEach(pill => {
+        document.querySelectorAll('#panel-users .filter-pill[data-filter]').forEach(pill => {
             pill.addEventListener('click', () => {
-                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('#panel-users .filter-pill[data-filter]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 currentFilter = pill.dataset.filter;
                 renderTable();
+            });
+        });
+
+        document.querySelectorAll('#panel-telegram .filter-pill[data-tg-filter]').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('#panel-telegram .filter-pill[data-tg-filter]').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                telegramFilter = pill.dataset.tgFilter;
+                renderTelegramTable();
             });
         });
 
@@ -2111,6 +2410,10 @@
             document.getElementById('modalAvatar').textContent = (u.firstName || u.displayName || '?').charAt(0).toUpperCase();
             document.getElementById('modalName').textContent   = u.firstName || u.displayName || '-';
             document.getElementById('modalEmail').textContent  = u.email || '-';
+            const modalTg = formatTelegramAdminDisplay(resolveTelegramLinkForUser(u));
+            document.getElementById('modalTelegram').innerHTML =
+                '<span class="tg-admin-chip ' + modalTg.chipClass + '"><i class="fab fa-telegram"></i> '
+                + esc(modalTg.label) + (modalTg.sub ? ' · ' + esc(modalTg.sub) : '') + '</span>';
 
             syncTickerVisibility('editPlan', 'editTickerField');
             clearMsg('editMsg');
