@@ -290,7 +290,7 @@
             We'll be back shortly — thank you for your patience.
         </p>
 
-        <a href="dashboard.html" class="maint-dashboard-btn" id="goToDashboardBtn">
+        <a href="dashboard-v2.html" class="maint-dashboard-btn" id="goToDashboardBtn">
             <i class="fas fa-home"></i> Go to Dashboard
         </a>
 
@@ -337,7 +337,7 @@
                     if (pageMaintenanceOff) window.location.href = pageParam + '.html';
                 } else {
                     /* Site-wide maintenance: redirect to dashboard when lifted */
-                    if (siteWideOff) window.location.href = 'dashboard.html';
+                    if (siteWideOff) window.location.href = 'dashboard-v2.html';
                 }
             } catch (_) { /* fail silently */ }
         }

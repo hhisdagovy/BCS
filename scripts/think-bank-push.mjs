@@ -99,9 +99,17 @@ const nodes = (data.nodes || []).map(n => ({
 console.log(`  nodes: ${nodes.length}`);
 await upsert('think_bank_nodes', nodes);
 
-// Edges — push in small batches to avoid hitting the unique-constraint error on
-// duplicates when the table already has data (merge-duplicates handles it).
-const edges = (data.edges || []).map(e => ({ from_node: e.from, to_node: e.to, rel: e.rel || e.label || 'relates-to' }));
+// Edges must point at nodes present in this assembled graph. Older append-only
+// files can contain orphan edges after a node is superseded or stripped.
+const nodeIds = new Set((data.nodes || []).map(n => n.id));
+const rawEdges = data.edges || [];
+const orphanEdges = rawEdges.filter(e => !nodeIds.has(e.from) || !nodeIds.has(e.to));
+if (orphanEdges.length) {
+  console.warn(`  skipping ${orphanEdges.length} orphan edge${orphanEdges.length === 1 ? '' : 's'}`);
+}
+const edges = rawEdges
+  .filter(e => nodeIds.has(e.from) && nodeIds.has(e.to))
+  .map(e => ({ from_node: e.from, to_node: e.to, rel: e.rel || e.label || 'relates-to' }));
 console.log(`  edges: ${edges.length}`);
 await upsert('think_bank_edges', edges, 'from_node,to_node,rel');
 

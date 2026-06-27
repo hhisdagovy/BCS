@@ -1,0 +1,28 @@
+{
+  "date": "2026-06-27",
+  "section": "signal-meta",
+  "method": "lighthouse",
+  "urls_tested": ["https://bluechipsignals.online/pages/signals/meta-signal"],
+  "runs": 3,
+  "aggregation": "median",
+  "results": {
+    "meta-signal": {
+      "perf_score": 100,
+      "fcp_ms": 307,
+      "lcp_ms": 326,
+      "tbt_ms": 0,
+      "cls": 0.0001,
+      "ttfb_ms": 33,
+      "total_bytes": 88606,
+      "request_count": 14,
+      "passes_all_targets": true,
+      "raw_runs": [
+        {"run": 1, "perf": 100, "fcp_ms": 310, "lcp_ms": 328, "tbt_ms": 0, "cls": 0.0001, "ttfb_ms": 28, "bytes": 88638, "requests": 14},
+        {"run": 2, "perf": 100, "fcp_ms": 285, "lcp_ms": 305, "tbt_ms": 0, "cls": 0.0001, "ttfb_ms": 52, "bytes": 88601, "requests": 14},
+        {"run": 3, "perf": 100, "fcp_ms": 307, "lcp_ms": 326, "tbt_ms": 0, "cls": 0.0008, "ttfb_ms": 33, "bytes": 88606, "requests": 14}
+      ]
+    }
+  },
+  "verdict": "CLEAN — all targets met, no changes made",
+  "notes": "88KB/14 requests — identical lean profile to signal-aapl and signal-amzn. FA subset + optimized assets (PR #333) active."
+}
