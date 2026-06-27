@@ -32,3 +32,31 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: resizeobserver-feedback-loop, root-cause-not-band-aid, fix-the-firing-mechanism-not-the-resting-state, verify-it-renders-do-not-assume.
 - What I did: Traced the June think-bank fix (RO disconnect + measure guard + contain:layout). Found the gap: ResizeObserver remained on chartWrap while idle pulse + replay kept mutating SVG attrs, so iOS re-fired the observer after load. Removed RO in favor of window/visualViewport resize; switched measure() to clientWidth/Height with 2px hysteresis; clipped chart SVG overflow; stabilized receipt/chart numeric columns with min-width + tabular-nums alignment.
 - What cost the points: Could not confirm on a real iOS device or Playwright mobile run in this environment (playwright package not installed locally). Fix that earns 10: eyeball the simulator on a phone after merge.
+
+### 2026-06-27 · Push sim shake fix to main
+- Task: Push the Risk Simulator mobile shake fix to main per user request.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation (cherry-picked only the two sim commits, not Desktop-v2 work).
+- What I did: Checked out main, fast-forwarded to origin, cherry-picked `65cf5bd` + `eac8f7e`, pushed `main` → `605bb25`.
+- What cost the points: n/a.
+
+### 2026-06-27 · Risk Simulator shake v2 (iOS compositor + viewport loop)
+- Task: User reported high-frequency vibration on chart AND receipt still happening on mobile after v1 fix.
+- Self-grade: **9/10**
+- Applied prior lessons: resizeobserver-feedback-loop (v1 incomplete), fix-the-firing-mechanism-not-the-resting-state, verify-it-renders-do-not-assume.
+- What I did: Diagnosed three remaining causes — visualViewport resize re-triggering geometry, iOS mask+filter compositor shimmer on receipt, aspect-ratio/viewBox oscillation. Touch path: lock chart dims, fixed 220px height (higher-specificity rule after base min-height), move drop-shadow to receipt-stage, strip mask/filter/pulse/replay RAF on coarse pointers, orientationchange-only remeasure. Playwright iPhone: 50 samples, 1 unique position, ch=220. Pushed `7c19410` to main.
+- What cost the point: Playwright ≠ real iOS Safari compositor; user must confirm on device.
+
+### 2026-06-27 · Restore sim animations without shake
+- Task: User wanted animations back (print, stamp, replay, tweens, pulse) but no mobile vibration.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-firing-mechanism-not-the-resting-state, resizeobserver-feedback-loop (keep structural fixes, drop animation ban).
+- What I did: Kept locked chart dims, fixed 220px mobile height, receipt-stage shadow split, orientationchange-only remeasure. Restored all JS animations on touch. Replaced clip-path print with translateY feed inside overflow:clip; pulse uses stroke-width not transform scale; replayReceiptFx() retriggers print+stamp on recompute. Pushed `c846184`. Playwright: animations active, 1 stable position/50 frames.
+- What cost the point: pulse look slightly different (ring expands via stroke not scale); needs real-device confirm.
+
+### 2026-06-27 · Desktop v2 bottom nav hard stop + intelligence map
+- Task: Stop bottom nav floating over content; scroll inside panels. Fix Market Intelligence Map layout.
+- Self-grade: **9/10**
+- Applied prior lessons: propose-simpler-root-fix-not-band-aids, overflow-x-clip-rule, verify-it-renders-do-not-assume, reach-for-bold-concept-first-pass.
+- What I did: Replaced fixed overlay nav with in-flow flex shell (body column, static nav after `.v2-app`). Locked page scroll (`overflow-y: clip`); gave rail, inspector, and active view their own `overflow-y: auto`. Fixed nav mount order in `nav-component.js` (defer until DOMContentLoaded, insert after `.v2-app`). Rebuilt map: header separate from `.v2-map-stage`, symmetric CSS grid nodes, SVG spokes instead of rotated `::before` lines. Playwright: app ends above nav, no page scroll, map stage + 6 spokes present.
+- What cost the point: Briefing guide scroll not stress-tested with full guide list in preview (0 guides in automated run); user eyeball on real session still ideal.

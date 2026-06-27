@@ -46,19 +46,30 @@
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);
 
-    // v2: detach bottom bar from the zeroed shell and append directly to body so it renders as stationary sheet tabs
+    // v2: detach bottom bar and mount after .v2-app once DOM is ready (script runs before <main> parses)
     if (type === 'member-v2') {
         try {
             var v2Bar = nav.querySelector('#bcs-v2-bottom-nav') || nav.querySelector('.bcs-v2-bottom-nav');
             if (v2Bar) {
                 if (v2Bar.parentNode) v2Bar.parentNode.removeChild(v2Bar);
-                document.body.appendChild(v2Bar);
-                v2Bar.setAttribute('data-bcs-stationary', 'true');
-                v2Bar.setAttribute('data-bcs-view-switcher', 'bottom');
-                // notify page code so it can measure exact height for padding sync
-                setTimeout(function () {
-                    try { window.dispatchEvent(new CustomEvent('bcs-v2-nav-ready', { detail: { stationary: true } })); } catch (_) {}
-                }, 0);
+                function mountV2Bar() {
+                    var anchor = document.querySelector('.v2-app');
+                    if (anchor && anchor.parentNode) {
+                        anchor.parentNode.insertBefore(v2Bar, anchor.nextSibling);
+                    } else {
+                        document.body.appendChild(v2Bar);
+                    }
+                    v2Bar.setAttribute('data-bcs-stationary', 'true');
+                    v2Bar.setAttribute('data-bcs-view-switcher', 'bottom');
+                    setTimeout(function () {
+                        try { window.dispatchEvent(new CustomEvent('bcs-v2-nav-ready', { detail: { stationary: true } })); } catch (_) {}
+                    }, 0);
+                }
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', mountV2Bar);
+                } else {
+                    mountV2Bar();
+                }
             }
         } catch (_) {}
     }
