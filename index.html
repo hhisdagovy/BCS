@@ -2965,6 +2965,7 @@
             gap: 1.4rem 2rem;
             align-items: start;
             overflow-x: clip;
+            contain: layout style;
         }
         .idx-sim-receipt-col { grid-area: receipt; }
         .chart-panel { grid-area: chart; }
@@ -2977,6 +2978,7 @@
                 grid-template-areas: "controls" "chart" "receipt";
                 gap: 2.2rem;
             }
+            /* fixed chart box — aspect-ratio + dynamic viewBox oscillated on iOS */
         }
         @media (max-width: 560px) {
             .idx-sim-section { padding: 3.4rem 1.05rem 4rem; }
@@ -2986,12 +2988,28 @@
             .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
             .sim-slider { width: 100%; padding-top: 1.4rem; }
             .chart-panel { padding: 1.15rem 1rem 0.95rem; border-radius: 14px; }
-            /* taller chart box on phones; the SVG re-measures so nothing distorts */
-            .chart-svg-wrap { aspect-ratio: 3 / 2; min-height: 200px; }
             .chart-head { gap: 0.6rem; }
             .chart-end .v { font-size: 1.28rem; }
             /* the two control groups stack full-width (flex-basis wrap handles it) */
             .sim-controls { gap: 0.7rem; padding-top: 0.7rem; }
+        }
+        /* Touch phones: drop compositor-heavy effects that shimmer on iOS (mask+filter, pulse, blend) */
+        @media (hover: none) and (pointer: coarse) {
+            .receipt-stage {
+                filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55));
+                transform: translateZ(0);
+                isolation: isolate;
+            }
+            .receipt {
+                -webkit-mask: none;
+                mask: none;
+                filter: none;
+                border-radius: 3px;
+                animation: none;
+            }
+            .receipt .r-stamp { mix-blend-mode: normal; animation: none; opacity: 0.78; }
+            .chart-panel { transform: translateZ(0); contain: layout style paint; }
+            .chart-panel .pulsing { animation: none; opacity: 0.35; }
         }
         @media (max-width: 380px) {
             .receipt { padding: 1.7rem 1.25rem 1.9rem; }
@@ -3009,7 +3027,11 @@
             position: relative; z-index: 3;
         }
         .printer::after { content: ''; position: absolute; left: 8%; right: 8%; top: 6px; height: 3px; border-radius: 3px; background: #04060a; box-shadow: inset 0 1px 2px #000; }
-        .receipt-stage { display: flex; justify-content: center; margin-top: -1px; width: 100%; }
+        .receipt-stage {
+            display: flex; justify-content: center; margin-top: -1px; width: 100%;
+            /* shadow on the stage, not the masked receipt — iOS flickers when both are on one layer */
+            filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55));
+        }
         .receipt {
             position: relative; width: 380px; max-width: 94%;
             background: var(--paper); color: var(--ink);
@@ -3024,7 +3046,6 @@
                 linear-gradient(#000 0 0) center/100% calc(100% - 2*var(--tooth)) no-repeat,
                 conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--tooth) var(--tooth) repeat-x,
                 conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--tooth) var(--tooth) repeat-x;
-            filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55));
             animation: sim-print 1.05s cubic-bezier(0.12,1,0.28,1) both;
         }
         .receipt::before {
@@ -3113,6 +3134,9 @@
         /* GUARANTEED height: aspect-ratio box, svg fills it. Contained within the
            card padding so the curve and edge markers never spill out of frame. */
         .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; contain: layout; overflow: hidden; }
+        @media (max-width: 820px) {
+            .chart-panel .chart-svg-wrap { aspect-ratio: unset; height: 220px; min-height: 220px; max-height: 220px; }
+        }
         .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
 
         .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
@@ -4914,6 +4938,7 @@
         let _lastAccount = 10000;
 
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isTouchSim = matchMedia('(hover: none) and (pointer: coarse)').matches;
         const simEl  = id => document.getElementById(id);
         const money  = n => '$' + Math.round(n).toLocaleString();
         const setText = (sel, t) => simReceipt.querySelectorAll(sel).forEach(e => e.textContent = t);
@@ -4922,10 +4947,16 @@
         const simReceipt = simEl('simReceipt');
         const BARN = 18;
         const asciiBar = r => { const f = Math.max(0, Math.min(BARN, Math.round(r * BARN))); return '█'.repeat(f) + '░'.repeat(BARN - f); };
+        let _recRaf = null;
         function tween(dur, f) {
-            if (reduce) { f(1); return; }
+            if (_recRaf) { cancelAnimationFrame(_recRaf); _recRaf = null; }
+            if (reduce || isTouchSim) { f(1); return; }
             const t0 = performance.now();
-            (function s(n) { let p = Math.min(1, (n - t0) / dur); p = 1 - Math.pow(1 - p, 5); f(p); if (p < 1) requestAnimationFrame(s); })(t0);
+            (function s(n) {
+                let p = Math.min(1, (n - t0) / dur); p = 1 - Math.pow(1 - p, 5);
+                f(p);
+                if (p < 1) { _recRaf = requestAnimationFrame(s); } else { _recRaf = null; }
+            })(t0);
         }
         let _recCur = { end: 0, ret: 0, gain: 0, ddv: 0 };
 
@@ -4960,7 +4991,7 @@
         // W/H track the chart box in CSS pixels and the SVG viewBox is kept in
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
-        let W = 640, H = 300, _measW = 0, _measH = 0;
+        let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
         const padT = 18, padB = 24;
         const chartWrap = simEl('simChartWrap');
         const svgEl = simEl('simChart');
@@ -4976,11 +5007,13 @@
         // Match the SVG coordinate space to the rendered box so scaling is 1:1.
         // clientWidth/Height are integer layout pixels; a 2px hysteresis stops
         // iOS Safari from flip-flopping the viewBox on subpixel drift.
-        function measure() {
+        function measure({ force = false } = {}) {
+            if (isTouchSim && _chartLocked && !force) return false;
             const w = Math.max(220, chartWrap.clientWidth);
             const h = Math.max(150, chartWrap.clientHeight);
-            if (Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
+            if (!force && Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
             W = w; H = h; _measW = w; _measH = h;
+            if (isTouchSim) _chartLocked = true;
             svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
             crossEl.setAttribute('y1', 6); crossEl.setAttribute('y2', H - 22);
             return true;
@@ -5230,7 +5263,7 @@
             renderReceipt(account, result.summary);
             EQ = buildEquity(account, result);
             syncChartPaint(account);
-            if (animate) {
+            if (animate && !isTouchSim && !reduce) {
                 requestAnimationFrame(() => requestAnimationFrame(replay));
             } else {
                 finalState();
@@ -5276,20 +5309,22 @@
             bindSeg('simTfSeg', 'tf', v => { _timeframe = v; });
             bindSeg('simExitSeg', 'exit', v => { _exitMode = v; });
 
-            // Re-measure on real viewport changes only. ResizeObserver on the chart
-            // box re-fired on iOS when replay, pulse, and geometry() touched SVG
-            // attrs — the June fix disconnected during writes but idle pulse still
-            // looped. Window/visualViewport resize covers rotation + address bar.
+            // Desktop: re-measure on window resize. Touch: lock chart dims after first
+            // paint and only unlock on orientationchange — visualViewport resize on iOS
+            // fired continuously and geometry() + viewBox writes restarted the loop.
             let _rsz = null;
             const onResize = () => {
                 clearTimeout(_rsz);
                 _rsz = setTimeout(() => {
                     if (!N) return;
                     if (measure()) { geometry(_lastAccount); finalState(); }
-                }, 150);
+                }, 200);
             };
-            window.addEventListener('resize', onResize, { passive: true });
-            if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize, { passive: true });
+            if (isTouchSim) {
+                window.addEventListener('orientationchange', () => { _chartLocked = false; onResize(); }, { passive: true });
+            } else {
+                window.addEventListener('resize', onResize, { passive: true });
+            }
         }
 
         /* Fetch ONLY resolved signals: status=Closed AND exit_reason is not null/empty.
