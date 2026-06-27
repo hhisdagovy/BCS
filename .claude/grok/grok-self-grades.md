@@ -74,3 +74,10 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: inspect-data-model-before-query, fix-the-firing-mechanism-not-the-resting-state, dual-admin-check.
 - What I did: Found admin save could silently update 0 rows when user_id was null (UI showed inactive, DB stayed active). Fixed save with user_id/id/email fallbacks + row verify + channel_access revoke. Centralized isEntitlementBlocked(); sign out inactive users on login, dashboard, welcome-setup, requirePlan, member tools, and index redirectIfLoggedIn. Server block on member-onboarding complete_setup. Pushed main `22f205a`.
 - What cost the point: member-onboarding edge deploy still manual; existing sessions until next page load.
+
+### 2026-06-27 · Admin Telegram links view + privacy policy
+- Task: Update privacy for Telegram username storage; admin column + staff bcs_telegram_links view; refresh username on relink.
+- Self-grade: **9/10**
+- Applied prior lessons: inspect-data-model-before-query, dual-admin-check, edge-functions-never-auto.
+- What I did: privacy.html effective June 27, 2026 + Telegram identity bullet; admin Users Telegram column; Telegram tab with paginated staff table; edit modal shows link status; telegram-bot refreshes username on /start relink and join-request; scoped filter pills per panel. Pushed main `d6565af`.
+- What cost the point: telegram-bot edge redeploy manual; full telegram index fetch on users load may scale later.
