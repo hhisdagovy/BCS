@@ -583,77 +583,78 @@ footer {
         transform: rotate(180deg);
     }
 
-    .nav-stocks-dropdown {
+    .nav-stocks-dropdown,
+    .nav-about-dropdown {
         position: absolute;
-        top: 100%;
+        top: calc(100% + 0.35rem);
         left: 50%;
         transform: translateX(-50%);
-        min-width: 230px;
-        background: rgba(5, 8, 16, 0.98);
-        border: 1px solid rgba(201, 176, 55, 0.25);
-        border-radius: 12px;
-        padding: 10px 0 0.5rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        min-width: max-content;
+        margin: 0;
+        padding: 0.5rem 0 0;
         list-style: none;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
         z-index: 2000;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.15rem;
     }
 
     .nav-stocks-item:hover .nav-stocks-dropdown,
-    .nav-about-item:hover .nav-about-dropdown {
-        display: block;
-    }
-
-    .nav-about-dropdown {
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        min-width: 230px;
-        background: rgba(5, 8, 16, 0.98);
-        border: 1px solid rgba(201, 176, 55, 0.25);
-        border-radius: 12px;
-        padding: 10px 0 0.5rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-        list-style: none;
-        z-index: 2000;
-    }
-
-    .nav-stocks-dropdown li a {
+    .nav-about-item:hover .nav-about-dropdown,
+    .nav-stocks-item:focus-within .nav-stocks-dropdown,
+    .nav-about-item:focus-within .nav-about-dropdown,
+    .magnetic-dropdown.is-open .magnetic-dropdown__menu {
         display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.6rem 1.2rem;
-        color: var(--light-text);
-        text-transform: none;
-        font-size: 0.9rem;
-        transition: background 0.2s;
     }
 
-    .nav-stocks-dropdown li a::after {
-        display: none;
-    }
-
-    .nav-stocks-dropdown li a:hover {
-        background: rgba(201, 176, 55, 0.08);
-    }
-
+    .magnetic-dropdown__link,
+    .nav-stocks-dropdown li a,
     .nav-about-dropdown li a {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.6rem 1.2rem;
+        display: inline-block;
+        padding: 0.4rem 0.15rem;
         color: var(--light-text);
         text-transform: none;
         font-size: 0.9rem;
-        transition: background 0.2s;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        white-space: nowrap;
+        background: transparent;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+            color 0.3s ease,
+            transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            text-shadow 0.3s ease;
+        will-change: transform;
+        outline: none;
     }
 
+    .nav-stocks-dropdown li a::after,
     .nav-about-dropdown li a::after {
         display: none;
     }
 
-    .nav-about-dropdown li a:hover {
-        background: rgba(201, 176, 55, 0.08);
+    .magnetic-dropdown__link:hover,
+    .magnetic-dropdown__link:focus-visible,
+    .magnetic-dropdown__link.is-magnetic,
+    .nav-stocks-dropdown li a:hover,
+    .nav-stocks-dropdown li a:focus-visible,
+    .nav-about-dropdown li a:hover,
+    .nav-about-dropdown li a:focus-visible {
+        background: transparent;
+        color: var(--primary-gold);
+        text-shadow: 0 0 14px rgba(179, 161, 125, 0.42);
+    }
+
+    .magnetic-dropdown__link:focus-visible,
+    .nav-stocks-dropdown li a:focus-visible,
+    .nav-about-dropdown li a:focus-visible {
+        outline: 1px solid rgba(179, 161, 125, 0.55);
+        outline-offset: 3px;
     }
 
 }
@@ -782,16 +783,22 @@ footer {
 }
 
 .sd-ticker {
-    color: var(--primary-gold);
-    font-weight: 700;
-    font-size: 0.95rem;
-    min-width: 46px;
-    letter-spacing: 0.03em;
+    color: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
 }
 
 .sd-name {
-    color: var(--gray-text);
-    font-size: 0.85rem;
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .magnetic-dropdown__link,
+    .nav-stocks-dropdown li a,
+    .nav-about-dropdown li a {
+        transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
 }
 
 #bcs-pt-iris {
