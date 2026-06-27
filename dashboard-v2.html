@@ -43,8 +43,12 @@
 
         body {
             margin: 0;
+            height: 100svh;
             min-height: 100svh;
             overflow-x: clip;
+            overflow-y: clip;
+            display: flex;
+            flex-direction: column;
             background:
                 radial-gradient(900px 520px at 16% -12%, rgba(179, 161, 125, 0.13), transparent 60%),
                 linear-gradient(150deg, #050810 0%, #080B0F 48%, #050810 100%);
@@ -78,14 +82,17 @@
         }
 
         .v2-app {
-            min-height: 100svh;
-            padding: var(--space-3) var(--space-3) calc(var(--v2-bottom-h, 68px) + var(--space-5));
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: var(--space-3) var(--space-3) 0;
             display: flex;
             flex-direction: column;
             gap: var(--space-3);
+            overflow: clip;
         }
 
         .v2-topbar {
+            flex-shrink: 0;
             min-height: 48px;
             display: grid;
             grid-template-columns: minmax(220px, 0.8fr) minmax(260px, 1.2fr) auto;
@@ -214,6 +221,7 @@
         .v2-workbench {
             flex: 1 1 auto;
             min-height: 0;
+            overflow: clip;
             display: grid;
             grid-template-columns: minmax(232px, 260px) minmax(0, 1fr) minmax(292px, 332px);
             gap: var(--space-3);
@@ -248,6 +256,8 @@
         .v2-inspector {
             padding: var(--space-3);
             gap: var(--space-3);
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .v2-center {
@@ -255,8 +265,14 @@
             background: transparent;
             border: 0;
             box-shadow: none;
-            overflow: visible;
+            overflow: clip;
             min-width: 0;
+            min-height: 0;
+        }
+
+        .v2-ticker-lens,
+        .v2-terminal-bar {
+            flex-shrink: 0;
         }
 
         .v2-section-head {
@@ -565,6 +581,10 @@
             display: flex;
             flex-direction: column;
             gap: var(--space-3);
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .v2-command-grid {
@@ -576,18 +596,33 @@
         }
 
         .v2-map-card {
-            position: relative;
-            min-height: 315px;
+            display: flex;
+            flex-direction: column;
+            min-height: 340px;
             overflow: clip;
             background:
                 radial-gradient(circle at center, rgba(179, 161, 125, 0.17), transparent 24%),
                 linear-gradient(145deg, rgba(10, 14, 22, 0.95), rgba(5, 8, 16, 0.84));
         }
 
-        .v2-map-card::before {
+        .v2-map-stage {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 248px;
+            margin-top: var(--space-2);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+            justify-items: center;
+            gap: var(--space-2) var(--space-3);
+            padding: var(--space-2) var(--space-1) var(--space-5);
+        }
+
+        .v2-map-stage::before {
             content: "";
             position: absolute;
-            inset: 18px;
+            inset: 10px 12px 28px;
             border-radius: 8px;
             background:
                 linear-gradient(rgba(226, 207, 181, 0.06) 1px, transparent 1px),
@@ -595,14 +630,28 @@
             background-size: 34px 34px;
             opacity: 0.42;
             mask-image: radial-gradient(circle at center, black, transparent 78%);
+            pointer-events: none;
+        }
+
+        .v2-map-spokes {
+            grid-area: 1 / 1 / 4 / 4;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .v2-map-spokes line {
+            stroke: rgba(226, 207, 181, 0.34);
+            stroke-width: 0.55;
+            stroke-linecap: round;
         }
 
         .v2-map-core {
-            position: absolute;
-            inset: 50%;
+            position: relative;
+            grid-area: 2 / 2;
             width: 86px;
             height: 86px;
-            transform: translate(-50%, -50%);
             border-radius: 50%;
             border: 1px solid rgba(226, 207, 181, 0.74);
             background: rgba(5, 8, 16, 0.92);
@@ -614,12 +663,13 @@
             font-weight: 820;
             letter-spacing: 0.2em;
             box-shadow: 0 0 0 8px rgba(179, 161, 125, 0.07), 0 0 38px rgba(179, 161, 125, 0.28);
-            z-index: 2;
+            z-index: 3;
         }
 
         .v2-map-node {
-            position: absolute;
-            min-width: 128px;
+            position: relative;
+            min-width: 118px;
+            max-width: 100%;
             min-height: 34px;
             display: inline-flex;
             align-items: center;
@@ -627,39 +677,30 @@
             padding: 0 var(--space-3);
             border: 1px solid rgba(226, 207, 181, 0.28);
             border-radius: 8px;
-            background: rgba(10, 14, 22, 0.84);
+            background: rgba(10, 14, 22, 0.9);
             color: rgba(255, 255, 255, 0.82);
             font-size: 0.72rem;
             font-weight: 740;
+            text-align: center;
             z-index: 2;
         }
 
-        .v2-map-node::before {
-            content: "";
-            position: absolute;
-            width: var(--line-w, 140px);
-            height: 1px;
-            left: var(--line-left, 50%);
-            top: 50%;
-            transform-origin: left center;
-            transform: rotate(var(--line-r, 0deg));
-            background: linear-gradient(90deg, rgba(226, 207, 181, 0.55), rgba(226, 207, 181, 0.08));
-            z-index: -1;
-        }
-
-        .node-a { left: 14%; top: 23%; --line-w: 240px; --line-r: 17deg; }
-        .node-b { right: 12%; top: 22%; --line-left: -110px; --line-w: 212px; --line-r: 162deg; }
-        .node-c { left: 12%; top: 47%; --line-w: 238px; --line-r: 0deg; }
-        .node-d { right: 10%; top: 47%; --line-left: -105px; --line-w: 206px; --line-r: 180deg; }
-        .node-e { left: 24%; bottom: 18%; --line-w: 210px; --line-r: -28deg; }
-        .node-f { right: 18%; bottom: 18%; --line-left: -96px; --line-w: 184px; --line-r: 205deg; }
+        .node-a { grid-area: 1 / 1; justify-self: end; align-self: end; }
+        .node-b { grid-area: 1 / 3; justify-self: start; align-self: end; }
+        .node-c { grid-area: 2 / 1; justify-self: end; align-self: center; }
+        .node-d { grid-area: 2 / 3; justify-self: start; align-self: center; }
+        .node-e { grid-area: 3 / 1; justify-self: end; align-self: start; }
+        .node-f { grid-area: 3 / 3; justify-self: start; align-self: start; }
 
         .v2-map-caption {
             position: absolute;
             left: var(--space-3);
-            bottom: var(--space-3);
+            right: var(--space-3);
+            bottom: var(--space-2);
             color: var(--v2-faint);
             font-size: 0.68rem;
+            text-align: center;
+            z-index: 2;
         }
 
         .v2-data-grid {
@@ -933,11 +974,10 @@
         }
 
         .bcs-v2-bottom-nav {
-            position: fixed !important;
-            left: var(--space-3) !important;
-            right: var(--space-3) !important;
-            bottom: var(--space-3) !important;
-            z-index: 9999 !important;
+            position: static !important;
+            flex-shrink: 0;
+            width: auto !important;
+            margin: var(--space-2) var(--space-3) var(--space-3);
             height: var(--v2-bottom-h);
             min-height: var(--v2-bottom-h);
             display: grid !important;
@@ -948,7 +988,7 @@
             background: rgba(5, 8, 16, 0.96) !important;
             border: 1px solid var(--v2-line-strong);
             border-radius: 6px;
-            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
@@ -1090,7 +1130,7 @@
 
         @media (max-width: 860px) {
             .v2-app {
-                padding: var(--space-2) var(--space-2) calc(var(--v2-bottom-h, 68px) + var(--space-3));
+                padding: var(--space-2) var(--space-2) 0;
             }
 
             .v2-topbar,
@@ -1121,25 +1161,20 @@
             }
 
             .v2-map-card {
-                min-height: 285px;
+                min-height: 300px;
+            }
+
+            .v2-map-stage {
+                min-height: 220px;
             }
 
             .v2-map-node {
-                min-width: 104px;
+                min-width: 96px;
                 font-size: 0.66rem;
             }
 
-            .node-a { left: 6%; top: 18%; }
-            .node-b { right: 5%; top: 18%; }
-            .node-c { left: 5%; top: 45%; }
-            .node-d { right: 4%; top: 45%; }
-            .node-e { left: 10%; bottom: 18%; }
-            .node-f { right: 8%; bottom: 18%; }
-
             .bcs-v2-bottom-nav {
-                left: var(--space-2) !important;
-                right: var(--space-2) !important;
-                bottom: var(--space-2) !important;
+                margin: var(--space-2);
                 grid-template-columns: 1fr !important;
                 height: var(--v2-bottom-h, 62px);
                 min-height: var(--v2-bottom-h, 62px);
@@ -1174,7 +1209,7 @@
 
         @media (max-width: 560px) {
             .v2-app {
-                padding-bottom: calc(var(--v2-bottom-h, 68px) + var(--space-2));
+                padding-bottom: 0;
             }
             .v2-data-grid {
                 grid-template-columns: 1fr;
@@ -1203,30 +1238,41 @@
             }
 
             .v2-map-card {
-                min-height: 520px;
+                min-height: 0;
+            }
+
+            .v2-map-stage {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(7, auto);
+                gap: var(--space-2);
+                min-height: 0;
+                padding-bottom: var(--space-6);
+            }
+
+            .v2-map-spokes {
+                display: none;
             }
 
             .v2-map-core {
-                top: 285px;
+                grid-area: auto;
+                margin: var(--space-1) 0;
             }
 
             .v2-map-node {
-                left: 50%;
-                right: auto;
-                width: min(74%, 230px);
+                width: min(100%, 240px);
                 min-width: 0;
-                transform: translateX(-50%);
+                justify-self: center;
             }
 
-            .node-a { top: 130px; bottom: auto; }
-            .node-b { top: 172px; bottom: auto; }
-            .node-c { top: 214px; bottom: auto; }
-            .node-d { top: 330px; bottom: auto; }
-            .node-e { top: 372px; bottom: auto; }
-            .node-f { top: 414px; bottom: auto; }
-
-            .v2-map-node::before {
-                display: none;
+            .node-a,
+            .node-b,
+            .node-c,
+            .node-d,
+            .node-e,
+            .node-f {
+                grid-area: auto;
+                justify-self: center;
+                align-self: center;
             }
         }
     </style>
@@ -1318,20 +1364,30 @@
                                 <div>
                                     <p class="v2-label">Command</p>
                                     <h2 class="v2-h2">Market Intelligence Map</h2>
-                                    <p class="v2-copy">BCS terminal: ops/announcements/channel state ported. Use TERM&gt; or hotkeys (s/p/j) for nav. Bottom bar is stationary sheet switcher.</p>
+                                    <p class="v2-copy">BCS terminal: ops/announcements/channel state ported. Use TERM&gt; or hotkeys (s/p/j) for nav. Workspace tabs anchor the bottom edge.</p>
                                 </div>
                                 <button class="v2-icon-btn" type="button" data-view-jump="signals" aria-label="Open signals">
                                     <i class="fas fa-satellite-dish" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            <div class="v2-map-core">BCS</div>
-                            <div class="v2-map-node node-a">Macro Outlook</div>
-                            <div class="v2-map-node node-b">Market Regime</div>
-                            <div class="v2-map-node node-c">Options Flow</div>
-                            <div class="v2-map-node node-d">Volatility</div>
-                            <div class="v2-map-node node-e">Planner Thesis</div>
-                            <div class="v2-map-node node-f">Journal Lessons</div>
-                            <span class="v2-map-caption">Stage 1 shell. Relationships become data-backed as tools are ported.</span>
+                            <div class="v2-map-stage" aria-label="Intelligence map">
+                                <svg class="v2-map-spokes" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <line x1="50" y1="50" x2="18" y2="18" />
+                                    <line x1="50" y1="50" x2="82" y2="18" />
+                                    <line x1="50" y1="50" x2="12" y2="50" />
+                                    <line x1="50" y1="50" x2="88" y2="50" />
+                                    <line x1="50" y1="50" x2="22" y2="82" />
+                                    <line x1="50" y1="50" x2="78" y2="82" />
+                                </svg>
+                                <div class="v2-map-core">BCS</div>
+                                <div class="v2-map-node node-a">Macro Outlook</div>
+                                <div class="v2-map-node node-b">Market Regime</div>
+                                <div class="v2-map-node node-c">Options Flow</div>
+                                <div class="v2-map-node node-d">Volatility</div>
+                                <div class="v2-map-node node-e">Planner Thesis</div>
+                                <div class="v2-map-node node-f">Journal Lessons</div>
+                                <span class="v2-map-caption">Stage 1 shell. Relationships become data-backed as tools are ported.</span>
+                            </div>
                         </div>
 
                         <div class="v2-list">
@@ -1797,11 +1853,6 @@
                 if (bar) {
                     const h = Math.max(48, Math.round(bar.offsetHeight || bar.getBoundingClientRect().height || 62));
                     document.documentElement.style.setProperty('--v2-bottom-h', h + 'px');
-                    bar.style.position = 'fixed';
-                    bar.style.left = 'var(--space-3)';
-                    bar.style.right = 'var(--space-3)';
-                    bar.style.bottom = 'var(--space-3)';
-                    bar.style.zIndex = '9999';
                 }
             } catch (_) {}
         }
