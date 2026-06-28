@@ -9,6 +9,7 @@ export function buildBrandLockup(href, base) {
             '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
             '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="50" height="50">' +
         '</picture>' +
+        '<span class="nav-brand-divider" aria-hidden="true"></span>' +
         '<span class="nav-brand-wordmark">' +
             '<span class="nav-brand-line-1">BLUE CHIP</span>' +
             '<span class="nav-brand-rule" aria-hidden="true"></span>' +
@@ -19,13 +20,13 @@ export function buildBrandLockup(href, base) {
 
 export function buildAuthChipLogin(base) {
     return '<a href="' + base + 'login" class="nav-auth-chip">' +
-        '<i class="fas fa-user" aria-hidden="true"></i><span>Login</span>' +
+        '<i class="fas fa-key" aria-hidden="true"></i><span>Login</span>' +
     '</a>';
 }
 
 export function buildAuthChipLogout() {
     return '<button type="button" class="nav-auth-chip" onclick="logout()">' +
-        '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>' +
+        '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>' +
     '</button>';
 }
 

@@ -1,4 +1,4 @@
-/* Premium command bar: shimmer ring, brand lockup, auth chip */
+/* Premium command bar: perimeter shimmer, brand lockup, auth chip */
 
 nav.nav-premium {
     background: transparent;
@@ -14,25 +14,35 @@ nav.nav-premium {
     height: 100%;
     border-radius: 60px;
     overflow: visible;
+    isolation: isolate;
 }
 
 .nav-shimmer-ring {
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    padding: 1px;
     pointer-events: none;
     z-index: 0;
     background: conic-gradient(
         from 0deg,
-        transparent 0deg,
-        transparent 285deg,
-        rgba(179, 161, 125, 0.08) 300deg,
-        rgba(179, 161, 125, 0.42) 318deg,
-        rgba(226, 207, 181, 0.62) 332deg,
-        rgba(179, 161, 125, 0.42) 346deg,
-        rgba(179, 161, 125, 0.08) 360deg
+        rgba(179, 161, 125, 0.28) 0deg,
+        rgba(179, 161, 125, 0.28) 255deg,
+        rgba(179, 161, 125, 0.42) 278deg,
+        rgba(226, 207, 181, 0.92) 296deg,
+        rgba(179, 161, 125, 0.5) 314deg,
+        rgba(179, 161, 125, 0.28) 336deg,
+        rgba(179, 161, 125, 0.28) 360deg
     );
-    animation: nav-shimmer-spin 16s linear infinite;
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: nav-shimmer-spin 14s linear infinite;
     will-change: transform;
 }
 
@@ -46,12 +56,10 @@ nav.nav-premium {
     margin: 1px;
     height: calc(100% - 2px);
     border-radius: 58px;
-    background: rgba(5, 8, 16, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--darker-bg);
     box-shadow:
-        0 8px 32px rgba(0, 0, 0, 0.4),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        0 8px 32px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(179, 161, 125, 0.28);
     display: flex;
     align-items: center;
     padding: 0.3rem 1.25rem;
@@ -62,7 +70,7 @@ nav.nav-premium {
 .nav-brand-lockup {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.75rem;
     text-decoration: none;
     color: inherit;
     flex-shrink: 0;
@@ -82,57 +90,68 @@ nav.nav-premium {
     transition: transform 0.3s ease;
 }
 
+.nav-brand-divider {
+    display: block;
+    width: 1px;
+    height: 2.35rem;
+    flex-shrink: 0;
+    background: rgba(179, 161, 125, 0.55);
+    box-shadow: 0 0 6px rgba(179, 161, 125, 0.18);
+}
+
 .nav-brand-wordmark {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.12rem;
+    gap: 0.14rem;
     line-height: 1;
 }
 
 .nav-brand-line-1 {
-    color: var(--light-text);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    color: var(--secondary-gold);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
 .nav-brand-rule {
     display: block;
     width: 100%;
-    max-width: 5.5rem;
+    min-width: 4.75rem;
     height: 1px;
-    background: rgba(179, 161, 125, 0.55);
+    background: rgba(179, 161, 125, 0.62);
 }
 
 .nav-brand-line-2 {
     color: var(--primary-gold);
-    font-size: 0.66rem;
+    font-size: 0.58rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
 }
 
 .nav-auth-chip,
 .login-btn,
 .logout-btn {
-    background: rgba(5, 8, 16, 0.55);
+    background: rgba(5, 8, 16, 0.82);
     color: var(--primary-gold) !important;
-    min-height: 36px;
-    padding: 0 0.95rem;
+    min-height: 34px;
+    padding: 0 1rem;
     border-radius: 50px;
     font-weight: 600;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, background 0.25s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    border: 1px solid rgba(179, 161, 125, 0.5);
-    box-shadow: 0 0 10px rgba(179, 161, 125, 0.12);
+    gap: 0.45rem;
+    border: 1px solid rgba(179, 161, 125, 0.58);
+    box-shadow:
+        0 0 14px rgba(179, 161, 125, 0.28),
+        0 0 4px rgba(179, 161, 125, 0.12);
     cursor: pointer;
     font-family: inherit;
     text-decoration: none;
@@ -143,17 +162,19 @@ nav.nav-premium {
 .nav-auth-chip i,
 .login-btn i,
 .logout-btn i {
-    color: var(--light-text);
-    font-size: 0.78rem;
+    color: var(--primary-gold);
+    font-size: 0.68rem;
     line-height: 1;
 }
 
 .nav-auth-chip:hover,
 .login-btn:hover,
 .logout-btn:hover {
-    background: rgba(8, 12, 18, 0.72);
-    border-color: rgba(179, 161, 125, 0.68);
-    box-shadow: 0 0 14px rgba(179, 161, 125, 0.2);
+    background: rgba(8, 12, 18, 0.9);
+    border-color: rgba(226, 207, 181, 0.72);
+    box-shadow:
+        0 0 18px rgba(179, 161, 125, 0.38),
+        0 0 6px rgba(179, 161, 125, 0.2);
     color: var(--secondary-gold) !important;
 }
 
@@ -161,15 +182,21 @@ nav.nav-premium {
     .nav-shimmer-ring {
         animation: none;
         background: transparent;
-        box-shadow: inset 0 0 0 1px rgba(179, 161, 125, 0.28);
+    }
+
+    .nav-shell-inner {
+        box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.45),
+            inset 0 0 0 1px rgba(179, 161, 125, 0.38);
     }
 }
 
 @media screen and (max-width: 768px) {
     .nav-shimmer-ring {
-        animation-duration: 24s;
+        animation-duration: 22s;
     }
 
+    .nav-brand-divider,
     .nav-brand-wordmark {
         display: none;
     }
