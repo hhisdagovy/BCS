@@ -652,7 +652,9 @@ footer {
     /* Nav dropdowns — deck fan below the bar (no card chrome; magnetic hover on links) */
     .nav-stocks-dropdown.magnetic-dropdown--deck,
     .nav-about-dropdown.magnetic-dropdown--deck {
+        position: absolute;
         top: calc(100% + var(--nav-dropdown-drop));
+        left: 0;
         padding-top: 0.25rem;
     }
 
@@ -665,7 +667,6 @@ footer {
     .magnetic-dropdown--deck {
         --deck-step: 2.15rem;
         --deck-total: 5;
-        position: relative;
         gap: 0;
         min-height: 0;
         overflow: visible;
