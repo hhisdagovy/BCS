@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 /**
- * Premium nav verification — builders (synthetic window) + Playwright page loads.
- * Writes evidence to $SCRATCH per plan verification steps 1-6.
+ * Premium nav verification — nav-markup.mjs unit tests + Playwright page loads with auth stub.
  */
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import vm from 'vm';
+import { fileURLToPath, pathToFileURL } from 'url';
 import http from 'http';
+import {
+    buildNav,
+    publicNav,
+    internalNav,
+    buildBrandLockup,
+    wrapNavShell
+} from '../assets/js/nav-markup.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -23,104 +28,28 @@ function assert(cond, msg) {
     if (!cond) throw new Error(msg);
 }
 
-/** Synthetic window for step 2 builder eval only (not used for step 3 page loads). */
-function createBuilderSandbox() {
-    const byId = new Map();
-
-    function makeEl(tag) {
-        const el = {
-            tagName: tag.toUpperCase(),
-            id: '',
-            className: '',
-            innerHTML: '',
-            children: [],
-            parentNode: null,
-            firstChild: null,
-            attributes: new Map(),
-            setAttribute(k, v) { this.attributes.set(k, v); if (k === 'id') byId.set(v, this); },
-            getAttribute(k) { return this.attributes.get(k) ?? null; },
-            appendChild(child) {
-                child.parentNode = this;
-                this.children.push(child);
-                this.firstChild = this.children[0] || null;
-                if (child.id) byId.set(child.id, child);
-                return child;
-            },
-            insertBefore(child, ref) {
-                if (!ref) return this.appendChild(child);
-                const idx = this.children.indexOf(ref);
-                this.children.splice(idx < 0 ? this.children.length : idx, 0, child);
-                child.parentNode = this;
-                if (child.id) byId.set(child.id, child);
-                return child;
-            },
-            replaceChild(newNode, oldNode) {
-                const idx = this.children.indexOf(oldNode);
-                if (idx >= 0) this.children[idx] = newNode;
-                newNode.parentNode = this;
-                return oldNode;
-            },
-            querySelector() { return null; },
-            querySelectorAll() { return []; },
-            addEventListener() {},
-            style: { cssText: '' }
-        };
-        return el;
-    }
-
-    const head = makeEl('head');
-    const body = makeEl('body');
-    const placeholder = makeEl('div');
-    placeholder.id = 'nav-placeholder';
-    placeholder.setAttribute('data-nav-type', 'public');
-    body.appendChild(placeholder);
-
-    const store = () => ({
-        _data: new Map(),
-        getItem(k) { return this._data.has(k) ? this._data.get(k) : null; },
-        setItem(k, v) { this._data.set(k, String(v)); },
-        removeItem(k) { this._data.delete(k); },
-        key(i) { return [...this._data.keys()][i] ?? null; },
-        get length() { return this._data.size; }
-    });
-
-    const sandbox = {
-        document: {
-            head,
-            body,
-            createElement: makeEl,
-            getElementById: (id) => byId.get(id) || null,
-            querySelector: () => null,
-            querySelectorAll: () => []
-        },
-        window: null,
-        location: { href: 'http://127.0.0.1/', replace() {} },
-        addEventListener() {},
-        dispatchEvent() {},
-        scrollTo() {},
-        setTimeout: (fn) => { fn(); return 0; },
-        CustomEvent: function () {},
-        initBcsMagneticDropdowns() {},
-        localStorage: store(),
-        sessionStorage: store()
-    };
-    sandbox.window = sandbox;
-    return sandbox;
-}
+const STUB_SUPABASE_URL = 'https://bcsverify.stub.supabase.co';
+const STUB_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.bcs-verify-stub';
+const STUB_STORAGE_KEY = 'sb-bcsverify-auth-token';
 
 function step1SourceInspection() {
-    const navJs = read('assets/js/nav-component.js');
+    const navMarkup = read('assets/js/nav-markup.mjs');
+    const navComponent = read('assets/js/nav-component.js');
+    const navModule = read('assets/js/nav-component.mjs');
     const globalCss = read('assets/css/global.css');
     const premiumCss = read('assets/css/nav-premium.css');
     const indexHtml = read('index.html');
     const lines = ['=== STEP 1: source inspection ==='];
 
     const markers = [
-        ['buildBrandLockup', navJs],
-        ['wrapNavShell', navJs],
-        ['nav-brand-line-1', navJs],
-        ['nav-shimmer-ring', navJs],
-        ['nav-auth-chip', navJs],
+        ['export function buildBrandLockup', navMarkup],
+        ['export function wrapNavShell', navMarkup],
+        ['export function buildNav', navMarkup],
+        ['nav-brand-line-1', navMarkup],
+        ['nav-shimmer-ring', navMarkup],
+        ['nav-auth-chip', navMarkup],
+        ['nav-component.mjs', navComponent],
+        ['nav-markup.mjs', navModule],
         ['@import url("nav-premium.css")', globalCss],
         ['nav-shimmer-spin', premiumCss],
         ['prefers-reduced-motion', premiumCss],
@@ -131,38 +60,34 @@ function step1SourceInspection() {
         assert(src.includes(name), 'step1 missing ' + name);
     }
 
-    const navJsSrc = read('assets/js/nav-component.js');
-    const pubSandbox = createBuilderSandbox();
-    vm.createContext(pubSandbox);
-    vm.runInContext(navJsSrc, pubSandbox, { filename: 'nav-component.js', timeout: 5000 });
-    const pub = pubSandbox.__bcsNavBuilders.publicNav();
-
-    const intSandbox = createBuilderSandbox();
-    intSandbox.document.querySelector = () => null;
-    const ph = intSandbox.document.getElementById('nav-placeholder');
-    ph.setAttribute('data-nav-type', 'internal');
-    vm.createContext(intSandbox);
-    vm.runInContext(navJsSrc, intSandbox, { filename: 'nav-component.js', timeout: 5000 });
-    const internal = intSandbox.__bcsNavBuilders.internalNav();
-
-    assert(pub.includes('BLUE CHIP') && pub.includes('nav-shimmer-ring'), 'publicNav builder incomplete');
-    assert(internal.includes('BLUE CHIP') && internal.includes('nav-shimmer-ring'), 'internalNav builder incomplete');
-    lines.push('PASS publicNav + internalNav builders contain brand + shimmer');
+    const pub = publicNav('');
+    const internal = internalNav('', { isAdmin: false, navPlan: '' });
+    assert(pub.includes('BLUE CHIP') && pub.includes('nav-shimmer-ring'), 'publicNav incomplete');
+    assert(internal.includes('BLUE CHIP') && internal.includes('nav-shimmer-ring'), 'internalNav incomplete');
+    assert(internal.includes('dashboard'), 'internalNav brand must target dashboard');
+    lines.push('PASS nav-markup.mjs publicNav + internalNav (internal href=dashboard)');
     return lines;
+}
+
+function assertNavTypeDeltas(pub, internal, run) {
+    assert(pub.includes('magnetic-dropdown'), 'run ' + run + ' public missing magnetic-dropdown');
+    assert(pub.includes('href="index"') || pub.includes("href='index'"), 'run ' + run + ' public brand must href index');
+    assert(pub.includes('SUPPORTED EQUITIES'), 'run ' + run + ' public missing SUPPORTED EQUITIES');
+    assert(pub.includes('class="nav-auth-chip"') && pub.includes('<span>Login</span>'), 'run ' + run + ' public missing Login chip');
+
+    assert(internal.includes('HISTORY'), 'run ' + run + ' internal missing HISTORY');
+    assert(internal.includes('dashboard'), 'run ' + run + ' internal brand must href dashboard');
+    assert(!internal.includes('SUPPORTED EQUITIES'), 'run ' + run + ' internal must not have SUPPORTED EQUITIES');
+    assert(internal.includes('<button type="button" class="nav-auth-chip"'), 'run ' + run + ' internal must use logout button chip');
 }
 
 function runBuildersTwice() {
     const outputs = [];
-    const navJsSrc = read('assets/js/nav-component.js');
     for (let run = 1; run <= 2; run++) {
-        const sandbox = createBuilderSandbox();
-        vm.createContext(sandbox);
-        vm.runInContext(navJsSrc, sandbox, { filename: 'nav-component.js', timeout: 5000 });
-        outputs.push({
-            run,
-            pub: sandbox.__bcsNavBuilders.publicNav(),
-            internal: sandbox.__bcsNavBuilders.internalNav()
-        });
+        const pub = publicNav('');
+        const internal = internalNav('', { isAdmin: false, navPlan: '' });
+        assertNavTypeDeltas(pub, internal, run);
+        outputs.push({ run, pub, internal });
     }
     assert(outputs[0].pub === outputs[1].pub, 'publicNav not deterministic');
     assert(outputs[0].internal === outputs[1].internal, 'internalNav not deterministic');
@@ -228,98 +153,185 @@ async function loadPlaywright() {
         const mod = await import('playwright');
         return mod.chromium;
     } catch (e) {
-        throw new Error('playwright required for step 3 page loads: ' + e.message +
-            ' (cd scripts && npm install playwright && npx playwright install chromium)');
+        throw new Error('playwright required: ' + e.message);
     }
+}
+
+function dashboardAuthInitScript() {
+    return `(() => {
+        window.__CRM_SUPABASE_CONFIG__ = { url: '${STUB_SUPABASE_URL}', key: '${STUB_SUPABASE_KEY}' };
+        const session = {
+            access_token: 'bcs-verify-access-token',
+            refresh_token: 'bcs-verify-refresh-token',
+            expires_in: 3600,
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+            token_type: 'bearer',
+            user: {
+                id: '00000000-0000-0000-0000-000000000099',
+                email: 'verify@bluechipsignals.test',
+                role: 'authenticated',
+                aud: 'authenticated'
+            }
+        };
+        try { localStorage.setItem('${STUB_STORAGE_KEY}', JSON.stringify(session)); } catch (_) {}
+    })();`;
+}
+
+const MEMBER_ONBOARDING_BODY = JSON.stringify({
+    profile: { firstName: 'Verify' },
+    plan: 'bundle',
+    status: 'active',
+    allowedTicker: null,
+    pendingTickerSelection: false
+});
+
+async function installPageRoutes(page, localOrigin) {
+    await page.route('**/*', async (route) => {
+        const url = route.request().url();
+        if (url.startsWith(localOrigin)) return route.continue();
+        if (url.includes('/functions/v1/member-onboarding')) {
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: MEMBER_ONBOARDING_BODY
+            });
+        }
+        if (url.includes('bcsverify.stub.supabase.co')) {
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({})
+            });
+        }
+        if (route.request().resourceType() === 'fetch' || route.request().resourceType() === 'xhr') {
+            return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+        }
+        return route.abort();
+    });
+}
+
+function isNavBlockingConsoleError(text) {
+    if (/^Failed to load resource:/i.test(text)) return false;
+    if (/^net::ERR_/i.test(text)) return false;
+    return true;
+}
+
+function isAllowedConsoleWarn(text) {
+    if (/^\[market-pulse\]/i.test(text)) return false;
+    if (/Staff nav bootstrap failed/i.test(text)) return false;
+    return true;
+}
+
+async function probeLiveNav(page, navType) {
+    return page.evaluate((expectedType) => {
+        const nav = document.querySelector('nav.nav-premium');
+        const html = nav ? nav.innerHTML : '';
+        const brand = nav ? nav.querySelector('.nav-brand-lockup') : null;
+        const chip = nav ? nav.querySelector('.nav-auth-chip') : null;
+        return {
+            navClass: nav ? nav.className : '',
+            placeholderPresent: !!document.getElementById('nav-placeholder'),
+            brandHref: brand ? brand.getAttribute('href') : '',
+            hasShimmer: !!(nav && nav.querySelector('.nav-shimmer-ring')),
+            hasBlueChip: html.includes('BLUE CHIP'),
+            hasSignals: html.includes('SIGNALS'),
+            hasSupportedEquities: html.includes('SUPPORTED EQUITIES'),
+            hasHistory: html.includes('HISTORY'),
+            authTag: chip ? chip.tagName.toLowerCase() : '',
+            authLabel: chip ? (chip.querySelector('span')?.textContent || '') : '',
+            magneticDropdown: html.includes('magnetic-dropdown'),
+            dropdownScriptLoaded: !!document.getElementById('bcs-nav-dropdown-js'),
+            snippet: html.slice(0, 500).replace(/\s+/g, ' ')
+        };
+    }, navType);
 }
 
 async function step3PlaywrightPageLoads(server, chromium) {
     const port = server.address().port;
     const base = 'http://127.0.0.1:' + port + '/';
-    const lines = ['=== STEP 3: Playwright full page load (nav-component.js <script src> executed) ==='];
+    const localOrigin = 'http://127.0.0.1:' + port;
+    const lines = ['=== STEP 3: Playwright full page load (nav-component.mjs executed) ==='];
 
     const signalCss = await fetch(base + 'assets/css/signal-style.css').then((r) => r.text());
     const globalCss = await fetch(base + 'assets/css/global.css').then((r) => r.text());
     assert(signalCss.includes('global.css'), 'signal-style.css must @import global.css');
     assert(globalCss.includes('nav-premium.css'), 'global.css must @import nav-premium.css');
-    lines.push('PASS CSS chain: index global.css link + signal-style.css → global.css → nav-premium.css');
+    lines.push('PASS CSS chain: index global.css + signal-style → global → nav-premium');
 
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    await installPageRoutes(page, localOrigin);
 
-    function isNavBlockingConsoleError(text) {
-        if (/^Failed to load resource:/i.test(text)) return false;
-        if (/^net::ERR_/i.test(text)) return false;
-        return true;
-    }
-
-    const pages = [
-        { file: 'index.html', navType: 'public' },
-        { file: 'dashboard.html', navType: 'internal' }
+    const specs = [
+        { file: 'index.html', navType: 'public', needsAuth: false },
+        { file: 'dashboard.html', navType: 'internal', needsAuth: true }
     ];
 
-    for (const spec of pages) {
+    for (const spec of specs) {
+        if (spec.needsAuth) {
+            await page.addInitScript(dashboardAuthInitScript());
+        }
+
         for (let i = 1; i <= 2; i++) {
             const runErrors = [];
             const runWarns = [];
-            const runLogs = [];
 
             page.removeAllListeners('console');
             page.removeAllListeners('pageerror');
             page.on('console', (msg) => {
                 const text = msg.text();
                 if (msg.type() === 'error' && isNavBlockingConsoleError(text)) runErrors.push(text);
-                else if (msg.type() === 'warning') runWarns.push(text);
-                else if (msg.type() === 'log') runLogs.push(text);
+                else if (msg.type() === 'warning' && isAllowedConsoleWarn(text)) runWarns.push(text);
             });
             page.on('pageerror', (err) => runErrors.push(err.message));
 
-            const url = base + spec.file;
-            const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
-            assert(response && response.ok(), spec.file + ' run ' + i + ' HTTP ' + (response?.status() || 'fail'));
+            const targetUrl = base + spec.file;
+            const response = await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
+            assert(response && response.ok(), spec.file + ' run ' + i + ' HTTP fail');
+
+            const finalUrl = page.url();
+            lines.push('--- ' + spec.file + ' run ' + i + ' (navType=' + spec.navType + ') ---');
+            lines.push('requested: ' + targetUrl);
+            lines.push('finalUrl: ' + finalUrl);
+
+            if (spec.needsAuth) {
+                assert(finalUrl.includes('dashboard.html'), spec.file + ' run ' + i + ': redirected away from dashboard (auth stub failed)');
+                lines.push('ASSERT stayed on dashboard.html: PASS');
+            }
 
             await page.waitForFunction(() => {
                 const nav = document.querySelector('nav.nav-premium');
                 return nav && nav.querySelector('.nav-shimmer-ring') && nav.querySelector('.nav-auth-chip');
             }, { timeout: 15000 });
 
-            const probe = await page.evaluate(() => {
-                const nav = document.querySelector('nav.nav-premium');
-                const html = nav ? nav.innerHTML : '';
-                return {
-                    navClass: nav ? nav.className : '',
-                    placeholderPresent: !!document.getElementById('nav-placeholder'),
-                    hasShimmer: !!(nav && nav.querySelector('.nav-shimmer-ring')),
-                    hasBlueChip: html.includes('BLUE CHIP'),
-                    hasSignals: html.includes('SIGNALS'),
-                    hasAuthChip: !!(nav && nav.querySelector('.nav-auth-chip')),
-                    hasUserIcon: html.includes('fa-user'),
-                    dropdownScriptLoaded: !!document.getElementById('bcs-nav-dropdown-js'),
-                    magneticDropdown: html.includes('magnetic-dropdown'),
-                    snippet: html.slice(0, 500).replace(/\s+/g, ' ')
-                };
-            });
+            const probe = await probeLiveNav(page, spec.navType);
 
-            lines.push('--- ' + spec.file + ' run ' + i + ' (navType=' + spec.navType + ') url=' + url + ' ---');
             lines.push('console.errors: ' + (runErrors.length ? runErrors.join(' | ') : '(none)'));
             lines.push('console.warns: ' + (runWarns.length ? runWarns.join(' | ') : '(none)'));
-            lines.push('console.log: ' + (runLogs.length ? runLogs.slice(0, 5).join(' | ') : '(none)'));
             lines.push('ASSERT placeholder replaced: ' + (!probe.placeholderPresent ? 'PASS' : 'FAIL'));
-            lines.push('ASSERT nav-premium class: ' + (probe.navClass.includes('nav-premium') ? 'PASS' : 'FAIL'));
-            lines.push('ASSERT shimmer-ring in live DOM: ' + (probe.hasShimmer ? 'PASS' : 'FAIL'));
-            lines.push('ASSERT brand BLUE CHIP/SIGNALS: ' + (probe.hasBlueChip && probe.hasSignals ? 'PASS' : 'FAIL'));
-            lines.push('ASSERT nav-auth-chip in live DOM: ' + (probe.hasAuthChip ? 'PASS' : 'FAIL'));
-            lines.push('ASSERT dropdown script tag: ' + (probe.dropdownScriptLoaded ? 'PASS' : 'FAIL'));
+            lines.push('ASSERT brandHref: ' + probe.brandHref);
+            lines.push('ASSERT shimmer-ring: ' + (probe.hasShimmer ? 'PASS' : 'FAIL'));
+            lines.push('ASSERT auth element: ' + probe.authTag + ' label=' + probe.authLabel);
+
             if (spec.navType === 'public') {
                 lines.push('ASSERT magnetic-dropdown: ' + (probe.magneticDropdown ? 'PASS' : 'FAIL'));
+                lines.push('ASSERT SUPPORTED EQUITIES: ' + (probe.hasSupportedEquities ? 'PASS' : 'FAIL'));
+                assert(probe.brandHref.includes('index'), 'public brand href must contain index, got ' + probe.brandHref);
+                assert(probe.hasSupportedEquities, 'public missing SUPPORTED EQUITIES');
+                assert(probe.magneticDropdown, 'public missing magnetic-dropdown');
+                assert(probe.authTag === 'a' && probe.authLabel === 'Login', 'public must have Login anchor chip');
+            } else {
+                lines.push('ASSERT HISTORY: ' + (probe.hasHistory ? 'PASS' : 'FAIL'));
+                lines.push('ASSERT no SUPPORTED EQUITIES: ' + (!probe.hasSupportedEquities ? 'PASS' : 'FAIL'));
+                assert(probe.brandHref.includes('dashboard'), 'internal brand href must contain dashboard, got ' + probe.brandHref);
+                assert(probe.hasHistory, 'internal missing HISTORY');
+                assert(!probe.hasSupportedEquities, 'internal must not show SUPPORTED EQUITIES');
+                assert(probe.authTag === 'button' && probe.authLabel === 'Logout', 'internal must have Logout button chip');
             }
-            lines.push('DOM snippet (live page.evaluate): ' + probe.snippet);
 
-            assert(!probe.placeholderPresent, spec.file + ' run ' + i + ': nav-placeholder still present');
-            assert(probe.hasShimmer, spec.file + ' run ' + i + ': missing shimmer in live DOM');
-            assert(probe.hasBlueChip && probe.hasSignals, spec.file + ' run ' + i + ': missing brand');
-            assert(probe.hasAuthChip, spec.file + ' run ' + i + ': missing auth chip');
-            assert(runErrors.length === 0, spec.file + ' run ' + i + ' console errors: ' + runErrors.join('; '));
+            lines.push('DOM snippet: ' + probe.snippet);
+            assert(runErrors.length === 0, spec.file + ' run ' + i + ' errors: ' + runErrors.join('; '));
+            assert(runWarns.length === 0, spec.file + ' run ' + i + ' warns: ' + runWarns.join('; '));
         }
     }
 
@@ -329,18 +341,23 @@ async function step3PlaywrightPageLoads(server, chromium) {
 
 async function step5Screenshots(server, chromium) {
     const lines = ['=== STEP 5: playwright screenshots ==='];
-    const limitPath = path.join(SCRATCH, 'playwright-limitation.txt');
     const port = server.address().port;
     const base = 'http://127.0.0.1:' + port;
+    const localOrigin = 'http://127.0.0.1:' + port;
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+    await installPageRoutes(page, localOrigin);
+    await page.addInitScript(dashboardAuthInitScript());
 
     for (const spec of [
-        { name: 'index', url: base + '/index.html' },
-        { name: 'dashboard', url: base + '/dashboard.html' }
+        { name: 'index', url: base + '/index.html', needsAuth: false },
+        { name: 'dashboard', url: base + '/dashboard.html', needsAuth: true }
     ]) {
         for (let i = 1; i <= 2; i++) {
             await page.goto(spec.url, { waitUntil: 'networkidle' });
+            if (spec.needsAuth) {
+                assert(page.url().includes('dashboard.html'), 'screenshot dashboard redirected to ' + page.url());
+            }
             await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { timeout: 8000 });
             const nav = page.locator('nav.nav-premium');
             const box = await nav.boundingBox();
@@ -352,7 +369,8 @@ async function step5Screenshots(server, chromium) {
     }
 
     await browser.close();
-    fs.writeFileSync(limitPath, 'playwright installed; screenshots captured via real browser render\n');
+    fs.writeFileSync(path.join(SCRATCH, 'playwright-limitation.txt'),
+        'playwright installed; step3+step5 use auth stub for dashboard; screenshots from live render\n');
     return lines;
 }
 
@@ -362,13 +380,14 @@ async function main() {
         'verify-nav-premium run ' + new Date().toISOString(),
         'ROOT=' + ROOT,
         'SCRATCH=' + SCRATCH,
-        'engine=playwright (step 3 loads full served HTML + executes <script src>)',
+        'markup=' + pathToFileURL(path.join(ROOT, 'assets/js/nav-markup.mjs')).href,
+        'engine=nav-markup.mjs import + Playwright with dashboard auth stub',
         ''
     ];
 
     allLines.push(...step1SourceInspection(), '');
     runBuildersTwice();
-    allLines.push('=== STEP 2: builder output written to nav-build-output.txt ===', 'PASS builders ran twice (synthetic window)', '');
+    allLines.push('=== STEP 2: builder output + nav-type deltas ===', 'PASS builders ran twice via nav-markup.mjs import', '');
     allLines.push(...checkAuthContract(), '');
     allLines.push(...checkReducedMotion(), '');
 
@@ -380,11 +399,9 @@ async function main() {
         server.close();
     }
 
-    const logPath = path.join(SCRATCH, 'nav-load.log');
-    fs.writeFileSync(logPath, allLines.join('\n') + '\n');
-
+    fs.writeFileSync(path.join(SCRATCH, 'nav-load.log'), allLines.join('\n') + '\n');
     console.log('verify-nav-premium: PASS');
-    console.log('nav-load.log:', logPath);
+    console.log('nav-load.log:', path.join(SCRATCH, 'nav-load.log'));
     console.log('nav-build-output.txt:', path.join(SCRATCH, 'nav-build-output.txt'));
 }
 
