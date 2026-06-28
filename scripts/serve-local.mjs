@@ -117,6 +117,55 @@ const BLOCKED_BASENAMES = new Set([
 ]);
 
 let cachedPublicEnv = null;
+let cachedEnvMap = null;
+
+const CONFIG_PLACEHOLDERS = [
+  'POLYGON_API_KEY',
+  'BLS_API_KEY',
+  'ALPHA_VANTAGE_KEY',
+  'TWELVE_DATA_API',
+  'FINNHUB_API'
+];
+
+async function loadEnvMap() {
+  if (cachedEnvMap != null) return cachedEnvMap;
+  const envPath = join(repoRoot, '.env');
+  const map = new Map();
+  if (!(await fileExists(envPath))) {
+    cachedEnvMap = map;
+    return cachedEnvMap;
+  }
+  const raw = await readFile(envPath, 'utf8');
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let value = trimmed.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    map.set(key, value);
+  }
+  cachedEnvMap = map;
+  return cachedEnvMap;
+}
+
+async function injectConfigJs(templateText) {
+  const env = await loadEnvMap();
+  let out = templateText;
+  for (const key of CONFIG_PLACEHOLDERS) {
+    const token = `%%${key}%%`;
+    const value = env.get(key) || token;
+    out = out.split(token).join(value);
+  }
+  return out;
+}
+
+function missingConfigKeys(env) {
+  return CONFIG_PLACEHOLDERS.filter((key) => !env.get(key));
+}
 
 async function loadPublicEnvText() {
   if (cachedPublicEnv != null) return cachedPublicEnv;
@@ -174,6 +223,22 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    const relPath = relative(repoRoot, filePath).split(sep).join('/');
+    if (relPath === 'assets/js/config.js') {
+      const templateText = await readFile(filePath, 'utf8');
+      const body = await injectConfigJs(templateText);
+      res.writeHead(200, {
+        'content-type': 'text/javascript; charset=utf-8',
+        'cache-control': 'no-store'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(body);
+      return;
+    }
+
     const fileStat = await stat(filePath);
     res.writeHead(200, {
       'content-type': mimeTypes.get(extname(filePath).toLowerCase()) || 'application/octet-stream',
@@ -203,7 +268,7 @@ function listen(port, attemptsLeft = maxPortAttempts) {
     process.exit(1);
   });
 
-  server.listen(port, host, () => {
+  server.listen(port, host, async () => {
     const address = server.address();
     const origin = `http://${host}:${address.port}`;
     console.log(`BCS local server running at ${origin}`);
@@ -211,6 +276,16 @@ function listen(port, attemptsLeft = maxPortAttempts) {
     console.log('Local Supabase: keep this exact origin in the Supabase dashboard redirect allow-list.');
     console.log(`  Site URL (optional): ${origin}`);
     console.log(`  Redirect URL: ${origin}/**`);
+
+    const env = await loadEnvMap();
+    const missing = missingConfigKeys(env);
+    if (missing.length) {
+      console.warn('');
+      console.warn('Market data APIs will 401 until these keys exist in .env:');
+      for (const key of missing) console.warn(`  - ${key}`);
+      console.warn('Copy values from GitHub repo Secrets (Settings → Secrets → Actions), then restart.');
+      console.warn('serve-local injects assets/js/config.js from .env — do not use python -m http.server for dashboard.');
+    }
   });
 }
 
