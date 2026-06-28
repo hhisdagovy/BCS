@@ -359,16 +359,28 @@
     background: rgba(255, 255, 255, 0.025);
 }
 
-/* Grid view — vertical accordion list */
-.card-stocks.sc2-panel.sc2-grid-mode .sc2-carousel-shell,
-.card-stocks.sc2-panel.sc2-grid-mode .sc2-dots {
+/* Grid view — vertical accordion list (keep shell visible; rows live inside it) */
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-nav-btn,
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-dots,
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-detail-slot {
     display: none;
 }
 
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-carousel-shell {
+    display: block;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-carousel-viewport {
+    overflow: visible;
+    padding: 0;
+}
+
 .card-stocks.sc2-panel.sc2-grid-mode .sc2-carousel-track {
+    display: flex;
     flex-direction: column;
     width: 100%;
     gap: 0;
+    grid-template-columns: none;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row {
@@ -382,10 +394,15 @@
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row-main {
     display: flex;
+    padding: 0.75rem 0.55rem;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row {
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-main {
+    background: rgba(255, 255, 255, 0.025);
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail {

@@ -4465,14 +4465,13 @@
                 var price = q.price  != null ? '$' + q.price.toFixed(2)         : '—';
                 var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
 
-                var quoteEl = row.querySelector('[data-quote]');
-                if (quoteEl) {
+                row.querySelectorAll('[data-quote]').forEach(function (quoteEl) {
                     quoteEl.classList.remove('loading');
                     var pEl = quoteEl.querySelector('.sc-price');
                     var cEl = quoteEl.querySelector('.sc-change');
                     if (pEl) pEl.textContent = price;
                     if (cEl) { cEl.textContent = chg; cEl.className = 'sc-change ' + dir; }
-                }
+                });
                 /* Mirror into the expanded detail "Day Change" stat */
                 var dayChg = row.querySelector('[data-daychg]');
                 if (dayChg) { dayChg.textContent = chg; dayChg.className = 'sc-stat-val ' + (dir === 'up' ? 'pos' : 'neg'); }

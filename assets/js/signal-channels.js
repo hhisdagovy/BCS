@@ -182,17 +182,16 @@ import { TWELVE_DATA_API } from './config.js';
             var price = q.price != null ? '$' + q.price.toFixed(2) : '—';
             var chg = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
 
-            var faceQuote = row.querySelector('.sc2-card-face [data-quote]');
-            if (faceQuote) {
-                faceQuote.classList.remove('loading');
-                var pEl = faceQuote.querySelector('.sc-price');
-                var cEl = faceQuote.querySelector('.sc-change');
+            row.querySelectorAll('[data-quote]').forEach(function (quoteEl) {
+                quoteEl.classList.remove('loading');
+                var pEl = quoteEl.querySelector('.sc-price');
+                var cEl = quoteEl.querySelector('.sc-change');
                 if (pEl) pEl.textContent = price;
                 if (cEl) {
                     cEl.textContent = chg;
                     cEl.className = 'sc-change ' + dir;
                 }
-            }
+            });
 
             var sent = row.querySelector('[data-sentiment]');
             if (sent) {
@@ -331,6 +330,9 @@ import { TWELVE_DATA_API } from './config.js';
                     : '<i class="fas fa-table-cells"></i> Grid View';
                 if (on) {
                     restoreDetailsToRows(panel);
+                    panel.querySelectorAll('.stock-row').forEach(function (r) {
+                        r.classList.remove('sc2-selected', 'expanded');
+                    });
                     var slot = panel.querySelector('.sc2-detail-slot');
                     if (slot) slot.innerHTML = '';
                 } else if (first) {
