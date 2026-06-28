@@ -287,8 +287,9 @@
 
 .sc2-sparkline {
     width: 100%;
-    height: 1.75rem;
+    height: 2rem;
     display: block;
+    overflow: visible;
 }
 
 .sc2-sparkline .sc2-spark-line {
@@ -328,8 +329,8 @@
     text-transform: uppercase;
 }
 
-.sc2-sentiment.up { color: #4ade80; }
-.sc2-sentiment.down { color: #f87171; }
+.sc2-sentiment.up { color: #4ade80 !important; }
+.sc2-sentiment.down { color: #f87171 !important; }
 
 .sc2-sentiment i {
     font-size: 0.58rem;

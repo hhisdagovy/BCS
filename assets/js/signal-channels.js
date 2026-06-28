@@ -26,7 +26,9 @@ import { TWELVE_DATA_API } from './config.js';
     };
 
     var sparkCache = {};
+    var quoteDirCache = {};
     var sparkBatchInflight = null;
+    var SPARK_BARS = 8;
 
     function sentimentLabel(change) {
         return (change == null || change >= 0) ? 'Bullish' : 'Bearish';
@@ -34,17 +36,14 @@ import { TWELVE_DATA_API } from './config.js';
 
     function closesToSparkPath(closes, width, height, pad) {
         if (!closes || !closes.length) return '';
-        var slice = closes.slice(-Math.min(closes.length, 16));
+        var slice = closes.slice(-Math.min(closes.length, SPARK_BARS));
         var min = Math.min.apply(null, slice);
         var max = Math.max.apply(null, slice);
-        var mid = (max + min) / 2;
         var range = max - min;
-        var minRange = Math.max(mid * 0.006, 0.01);
-        if (range < minRange) {
-            min = mid - minRange / 2;
-            max = mid + minRange / 2;
-            range = minRange;
-        }
+        var padY = Math.max(range * 0.12, min * 0.0015, 0.01);
+        min -= padY;
+        max += padY;
+        range = max - min;
         var innerW = width - pad * 2;
         var innerH = height - pad * 2;
         return slice.map(function (v, i) {
@@ -54,16 +53,30 @@ import { TWELVE_DATA_API } from './config.js';
         }).join(' ');
     }
 
+    function sparkDirection(sym, closes) {
+        if (quoteDirCache[sym]) return quoteDirCache[sym];
+        if (!closes || closes.length < 2) return 'up';
+        return closes[closes.length - 1] >= closes[closes.length - 2] ? 'up' : 'down';
+    }
+
     function renderSparkline(row, closes, dir) {
         var spark = row.querySelector('.sc2-sparkline');
         if (!spark) return;
+        var tone = dir === 'down' ? 'down' : 'up';
+        var stroke = tone === 'down' ? '#f87171' : '#4ade80';
         spark.classList.remove('up', 'down', 'loading');
-        spark.classList.add(dir || 'up');
+        spark.classList.add(tone);
         var path = spark.querySelector('.sc2-spark-line');
         var area = spark.querySelector('.sc2-spark-area');
         var d = closesToSparkPath(closes, 76, 28, 2);
-        if (path) path.setAttribute('d', d || 'M2,14 L74,14');
-        if (area && d) area.setAttribute('d', d + ' L74,28 L2,28 Z');
+        if (path) {
+            path.setAttribute('d', d || 'M2,14 L74,14');
+            path.setAttribute('stroke', stroke);
+        }
+        if (area) {
+            if (d) area.setAttribute('d', d + ' L74,28 L2,28 Z');
+            area.setAttribute('fill', stroke);
+        }
     }
 
     function parseTwelveCloses(entry) {
@@ -75,7 +88,7 @@ import { TWELVE_DATA_API } from './config.js';
     }
 
     async function fetchSparkBatch() {
-        var key = 'sc2_spark_batch_' + new Date().toISOString().slice(0, 10);
+        var key = 'sc2_spark8_' + new Date().toISOString().slice(0, 10);
         try {
             var cached = sessionStorage.getItem(key);
             if (cached) return JSON.parse(cached);
@@ -93,7 +106,7 @@ import { TWELVE_DATA_API } from './config.js';
         var url = 'https://api.twelvedata.com/time_series'
             + '?symbol=' + CHANNELS.join(',')
             + '&interval=1day'
-            + '&outputsize=16'
+            + '&outputsize=' + SPARK_BARS
             + '&apikey=' + TWELVE_DATA_API;
 
         sparkBatchInflight = fetch(url)
@@ -138,10 +151,7 @@ import { TWELVE_DATA_API } from './config.js';
                 if (spark) spark.classList.remove('loading');
                 return;
             }
-            var oldest = closes[0];
-            var newest = closes[closes.length - 1];
-            var dir = newest >= oldest ? 'up' : 'down';
-            renderSparkline(row, closes, dir);
+            renderSparkline(row, closes, sparkDirection(sym, closes));
         });
     }
 
@@ -178,6 +188,7 @@ import { TWELVE_DATA_API } from './config.js';
             var row = document.querySelector('.stock-row[data-ticker="' + q.sym + '"]');
             if (!row) return;
             var dir = (q.change == null || q.change >= 0) ? 'up' : 'down';
+            if (CHANNELS.indexOf(q.sym) !== -1) quoteDirCache[q.sym] = dir;
             var sign = (q.change != null && q.change >= 0) ? '+' : '';
             var price = q.price != null ? '$' + q.price.toFixed(2) : '—';
             var chg = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
