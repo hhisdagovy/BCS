@@ -1,4 +1,10 @@
-/* Premium command bar: perimeter shimmer, brand lockup, auth chip */
+/* Premium command bar: traveling border glow, brand lockup, auth chip */
+
+@property --nav-border-glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
 
 nav.nav-premium {
     background: transparent;
@@ -18,6 +24,7 @@ nav.nav-premium {
 }
 
 .nav-shimmer-ring {
+    --nav-border-glow-angle: 0deg;
     position: absolute;
     inset: 0;
     border-radius: inherit;
@@ -25,14 +32,13 @@ nav.nav-premium {
     pointer-events: none;
     z-index: 0;
     background: conic-gradient(
-        from 0deg,
-        rgba(179, 161, 125, 0.28) 0deg,
-        rgba(179, 161, 125, 0.28) 255deg,
-        rgba(179, 161, 125, 0.42) 278deg,
-        rgba(226, 207, 181, 0.92) 296deg,
-        rgba(179, 161, 125, 0.5) 314deg,
-        rgba(179, 161, 125, 0.28) 336deg,
-        rgba(179, 161, 125, 0.28) 360deg
+        from var(--nav-border-glow-angle),
+        rgba(179, 161, 125, 0.24) 0deg,
+        rgba(179, 161, 125, 0.24) 302deg,
+        rgba(179, 161, 125, 0.38) 316deg,
+        rgba(226, 207, 181, 0.72) 326deg,
+        rgba(179, 161, 125, 0.38) 336deg,
+        rgba(179, 161, 125, 0.24) 360deg
     );
     -webkit-mask:
         linear-gradient(#fff 0 0) content-box,
@@ -42,12 +48,11 @@ nav.nav-premium {
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
     mask-composite: exclude;
-    animation: nav-shimmer-spin 14s linear infinite;
-    will-change: transform;
+    animation: nav-border-glow-travel 14s linear infinite;
 }
 
-@keyframes nav-shimmer-spin {
-    to { transform: rotate(360deg); }
+@keyframes nav-border-glow-travel {
+    to { --nav-border-glow-angle: 360deg; }
 }
 
 .nav-shell-inner {
@@ -59,7 +64,7 @@ nav.nav-premium {
     background: var(--darker-bg);
     box-shadow:
         0 8px 32px rgba(0, 0, 0, 0.45),
-        inset 0 0 0 1px rgba(179, 161, 125, 0.28);
+        inset 0 0 0 1px rgba(179, 161, 125, 0.26);
     display: flex;
     align-items: center;
     padding: 0.3rem 1.25rem;
@@ -102,13 +107,13 @@ nav.nav-premium {
 .nav-brand-wordmark {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.14rem;
     line-height: 1;
 }
 
 .nav-brand-line-1 {
-    color: var(--secondary-gold);
+    color: var(--light-text);
     font-size: 0.88rem;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -118,17 +123,29 @@ nav.nav-premium {
 .nav-brand-rule {
     display: block;
     width: 100%;
-    min-width: 4.75rem;
+    min-width: 4.5rem;
     height: 1px;
     background: rgba(179, 161, 125, 0.62);
 }
 
 .nav-brand-line-2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
     color: var(--primary-gold);
     font-size: 0.58rem;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
+}
+
+.nav-brand-dash {
+    display: block;
+    width: 0.42rem;
+    height: 1px;
+    background: rgba(179, 161, 125, 0.72);
+    flex-shrink: 0;
 }
 
 .nav-auth-chip,
@@ -193,7 +210,7 @@ nav.nav-premium {
 
 @media screen and (max-width: 768px) {
     .nav-shimmer-ring {
-        animation-duration: 22s;
+        animation-duration: 20s;
     }
 
     .nav-brand-divider,

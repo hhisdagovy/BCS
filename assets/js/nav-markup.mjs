@@ -13,7 +13,11 @@ export function buildBrandLockup(href, base) {
         '<span class="nav-brand-wordmark">' +
             '<span class="nav-brand-line-1">BLUE CHIP</span>' +
             '<span class="nav-brand-rule" aria-hidden="true"></span>' +
-            '<span class="nav-brand-line-2">SIGNALS</span>' +
+            '<span class="nav-brand-line-2">' +
+                '<span class="nav-brand-dash" aria-hidden="true"></span>' +
+                '<span>SIGNALS</span>' +
+                '<span class="nav-brand-dash" aria-hidden="true"></span>' +
+            '</span>' +
         '</span>' +
     '</a>';
 }
