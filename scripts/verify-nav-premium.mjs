@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Premium nav verification — runs against goal/shipped/BCS (ROOT = parent of scripts/).
- * Step 2c: isolated runtime loader test via loader-test.html + await __bcsNavLoadPromise.
+ * Premium nav verification — two gates: nav-markup.mjs builders + Playwright DOM probe.
+ * Runs against goal/shipped/BCS when SHIPPED_ROOT is set; otherwise BCS repo root.
  */
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 import { fileURLToPath, pathToFileURL } from 'url';
 import http from 'http';
 import {
@@ -31,34 +32,36 @@ const STUB_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.bcs-verify-stub'
 const STUB_STORAGE_KEY = 'sb-bcsverify-auth-token';
 
 function step1SourceInspection() {
-    const navMarkup = read('assets/js/nav-markup.mjs');
     const navComponent = read('assets/js/nav-component.js');
-    const navModule = read('assets/js/nav-component.mjs');
     const globalCss = read('assets/css/global.css');
     const premiumCss = read('assets/css/nav-premium.css');
-    const indexHtml = read('index.html');
-    const loaderTest = read('loader-test.html');
-    const lines = ['=== STEP 1: source inspection (shipped ROOT) ==='];
+    const lines = ['=== STEP 1: source inspection ==='];
     lines.push('ROOT=' + ROOT);
 
     const markers = [
-        ['export function buildBrandLockup', navMarkup],
-        ['export function buildNav', navMarkup],
-        ['nav-shimmer-ring', navMarkup],
-        ['data-bcs-nav-loader', navComponent],
-        ['__bcsNavLoadPromise', navComponent],
-        ['__bcsNavLoaderClassicEnd', navComponent],
-        ['from \'./nav-markup.mjs\'', navModule],
+        ['function buildBrandLockup', navComponent],
+        ['function buildNav', navComponent],
+        ['nav-shimmer-ring', navComponent],
+        ["nav.className = 'nav-premium'", navComponent],
+        ['window.__bcsNavBuilders', navComponent],
         ['@import url("nav-premium.css")', globalCss],
-        ['prefers-reduced-motion', premiumCss],
-        ['assets/css/global.css', indexHtml],
-        ['assets/js/nav-component.js', loaderTest]
+        ['prefers-reduced-motion', premiumCss]
     ];
+    const forbidden = [
+        ['__bcsNavLoadPromise', navComponent],
+        ['nav-component.mjs', navComponent],
+        ['__bcsNavInjected', navComponent]
+    ];
+
     for (const [name, src] of markers) {
         lines.push((src.includes(name) ? 'PASS' : 'FAIL') + ' ' + name);
         assert(src.includes(name), 'step1 missing ' + name);
     }
-    lines.push('PASS shipped sources contain brand + shimmer + loader chain markers');
+    for (const [name, src] of forbidden) {
+        lines.push((!src.includes(name) ? 'PASS absent' : 'FAIL present') + ' ' + name);
+        assert(!src.includes(name), 'step1 must not contain ' + name);
+    }
+    lines.push('PASS sync classic nav-component.js markers');
     return lines;
 }
 
@@ -71,8 +74,10 @@ function assertNavTypeDeltas(pub, internal, run) {
     assert(internal.includes('<button type="button" class="nav-auth-chip"'), 'run ' + run + ' internal logout button');
 }
 
-function runBuildersTwice() {
+function step2BuilderGate() {
+    const lines = ['=== STEP 2: nav-markup.mjs import + runtime parity ==='];
     const outputs = [];
+
     for (let run = 1; run <= 2; run++) {
         const pub = publicNav('');
         const internal = internalNav('', { isAdmin: false, navPlan: '' });
@@ -81,90 +86,81 @@ function runBuildersTwice() {
     }
     assert(outputs[0].pub === outputs[1].pub, 'publicNav not deterministic');
     assert(outputs[0].internal === outputs[1].internal, 'internalNav not deterministic');
+
+    const navSrc = read('assets/js/nav-component.js');
+    const sandbox = createNavVmSandbox();
+    vm.runInContext(navSrc, sandbox);
+
+    assert(sandbox.window.__bcsNavBuilders, 'vm: missing __bcsNavBuilders');
+    const vmPub = sandbox.window.__bcsNavBuilders.publicNav();
+    const vmInternal = sandbox.window.__bcsNavBuilders.internalNav();
+    assert(vmPub === outputs[0].pub, 'runtime publicNav drift from nav-markup.mjs');
+    assert(vmInternal === outputs[0].internal, 'runtime internalNav drift from nav-markup.mjs');
+    lines.push('PASS nav-markup.mjs import deterministic (2 runs)');
+    lines.push('PASS vm.runInContext __bcsNavBuilders matches nav-markup.mjs');
+
     fs.writeFileSync(path.join(SCRATCH, 'nav-build-output.txt'),
         outputs.map((o) => '=== run ' + o.run + ' public ===\n' + o.pub + '\n\n=== run ' + o.run + ' internal ===\n' + o.internal).join('\n\n'));
-    return outputs;
-}
-
-function step2bLoaderChainStatic() {
-    const loader = read('assets/js/nav-component.js');
-    const moduleSrc = read('assets/js/nav-component.mjs');
-    const lines = ['=== STEP 2b: loader chain static (shipped files on disk) ==='];
-    assert(loader.includes('nav-component.mjs'), 'loader must reference nav-component.mjs');
-    assert(loader.includes('__bcsNavLoadPromise'), 'loader must expose promise');
-    assert(!loader.includes('import('), 'loader must not use dynamic import()');
-    assert(moduleSrc.includes("from './nav-markup.mjs'"), 'module must import nav-markup.mjs');
-    lines.push('PASS static chain markers present in shipped nav-component.js + .mjs');
-    lines.push('NOTE: runtime proof is step 2c (isolated loader-test.html)');
     return lines;
 }
 
-async function step2cRuntimeLoaderIsolated(server, chromium, timingLines) {
-    const port = server.address().port;
-    const base = 'http://127.0.0.1:' + port + '/';
-    const lines = ['=== STEP 2c: isolated runtime loader (loader-test.html + await __bcsNavLoadPromise) ==='];
-
-    const browser = await chromium.launch();
-
-    for (let run = 1; run <= 2; run++) {
-        const page = await browser.newPage();
-        const pageErrors = [];
-        page.on('pageerror', (e) => pageErrors.push(e.message));
-
-        const wallStart = Date.now();
-        const response = await page.goto(base + 'loader-test.html', { waitUntil: 'domcontentloaded', timeout: 15000 });
-        assert(response && response.ok(), 'loader-test run ' + run + ' HTTP fail');
-
-        const result = await page.evaluate(async () => {
-            if (!window.__bcsNavLoadPromise) {
-                return { error: 'missing __bcsNavLoadPromise' };
+function createNavVmSandbox() {
+    const placeholder = {
+        getAttribute: (name) => (name === 'data-nav-type' ? 'public' : name === 'data-base' ? '' : null),
+        parentNode: {
+            replaceChild: function (nav) {
+                sandbox._injectedNav = nav;
             }
-            const promiseResult = await window.__bcsNavLoadPromise;
-            return {
-                promiseResult,
-                loaderTestStart: window.__loaderTestStart || 0,
-                classicEnd: window.__bcsNavLoaderClassicEnd || 0,
-                navPresent: !!document.querySelector('nav.nav-premium'),
-                placeholderGone: !document.getElementById('nav-placeholder'),
-                loaderTag: !!document.querySelector('script[data-bcs-nav-loader="classic"]'),
-                loaderSrc: document.querySelector('script[data-bcs-nav-loader]')?.src || '',
-                classicScriptSrc: [...document.scripts].find((s) => s.src.includes('nav-component.js'))?.src || ''
-            };
-        });
-        const wallMs = Date.now() - wallStart;
+        }
+    };
 
-        lines.push('--- loader-test.html run ' + run + ' ---');
-        lines.push('classic script src: ' + result.classicScriptSrc);
-        lines.push('module loader src: ' + result.loaderSrc);
-        lines.push('await __bcsNavLoadPromise: ' + (result.promiseResult?.injected ? 'PASS' : 'FAIL'));
-        lines.push('chain: ' + (result.promiseResult?.chain || '(missing)'));
-        lines.push('timing classicToInjectedMs: ' + (result.promiseResult?.classicToInjectedMs ?? 'n/a'));
-        lines.push('timing moduleToInjectedMs: ' + (result.promiseResult?.moduleToInjectedMs ?? 'n/a'));
-        lines.push('timing wallMs: ' + wallMs);
-        lines.push('navPresent: ' + result.navPresent + ' placeholderGone: ' + result.placeholderGone);
-
-        timingLines.push(
-            'step2c run ' + run + ': classicToInjectedMs=' + result.promiseResult?.classicToInjectedMs +
-            ' moduleToInjectedMs=' + result.promiseResult?.moduleToInjectedMs +
-            ' wallMs=' + wallMs
-        );
-
-        assert(!result.error, 'run ' + run + ': ' + result.error);
-        assert(result.promiseResult?.injected, 'run ' + run + ': promise not injected');
-        assert(result.promiseResult?.chain?.includes('nav-markup.mjs'), 'run ' + run + ': chain broken');
-        assert(result.navPresent, 'run ' + run + ': nav missing after promise');
-        assert(result.placeholderGone, 'run ' + run + ': placeholder still present');
-        assert(result.loaderSrc.includes('nav-component.mjs'), 'run ' + run + ': module src wrong');
-        assert(result.classicScriptSrc.includes('nav-component.js'), 'run ' + run + ': classic src wrong');
-        assert(pageErrors.length === 0, 'run ' + run + ' page errors: ' + pageErrors.join('; '));
-        assert(typeof result.promiseResult.classicToInjectedMs === 'number', 'run ' + run + ': missing timing');
-
-        await page.close();
-    }
-
-    await browser.close();
-    lines.push('PASS step2c: classic <script src=nav-component.js> executed; promise awaited twice');
-    return lines;
+    const sandbox = {
+        _injectedNav: null,
+        window: {},
+        document: {
+            getElementById: (id) => {
+                if (id === 'nav-placeholder') return placeholder;
+                if (id === 'bcs-pt-iris') return { id: 'bcs-pt-iris' };
+                if (id === 'bcs-nav-dropdown-js') return null;
+                return null;
+            },
+            querySelector: () => null,
+            createElement: (tag) => {
+                const el = {
+                    tagName: tag.toUpperCase(),
+                    className: '',
+                    innerHTML: '',
+                    style: {},
+                    setAttribute: function () {},
+                    addEventListener: function () {},
+                    appendChild: function () {},
+                    insertBefore: function () {},
+                    querySelector: function () { return null; },
+                    querySelectorAll: function () { return []; },
+                    parentNode: { removeChild: function () {}, insertBefore: function () {} }
+                };
+                if (tag === 'nav') {
+                    el.classList = { add: function () {}, remove: function () {}, toggle: function () { return false; }, contains: function () { return false; } };
+                }
+                return el;
+            },
+            head: { appendChild: function () {} },
+            body: { insertBefore: function () {}, style: {}, dataset: {} },
+            scripts: []
+        },
+        localStorage: { getItem: () => null, setItem: function () {}, removeItem: function () {}, key: () => null, length: 0 },
+        sessionStorage: { getItem: () => null, setItem: function () {}, removeItem: function () {}, key: () => null, length: 0 },
+        setTimeout: function (fn) { fn(); },
+        requestAnimationFrame: function (fn) { fn(); },
+        addEventListener: function () {},
+        location: { href: 'http://127.0.0.1/index.html', replace: function () {} },
+        scrollY: 0,
+        scrollTo: function () {},
+        innerWidth: 1400,
+        import: function () { return Promise.resolve({}); }
+    };
+    sandbox.window = sandbox;
+    return vm.createContext(sandbox);
 }
 
 function checkAuthContract() {
@@ -269,34 +265,29 @@ function isAllowedConsoleWarn(text) {
 }
 
 async function probeLiveNav(page) {
-    return page.evaluate(async () => {
-        let promiseTiming = null;
-        if (window.__bcsNavLoadPromise) {
-            try { promiseTiming = await window.__bcsNavLoadPromise; } catch (e) { promiseTiming = { error: String(e) }; }
-        }
+    return page.evaluate(() => {
         const nav = document.querySelector('nav.nav-premium');
         const brand = nav ? nav.querySelector('.nav-brand-lockup') : null;
         const chip = nav ? nav.querySelector('.nav-auth-chip') : null;
         return {
+            navPresent: !!nav,
+            placeholderGone: !document.getElementById('nav-placeholder'),
             brandHref: brand ? brand.getAttribute('href') : '',
             hasShimmer: !!(nav && nav.querySelector('.nav-shimmer-ring')),
             hasSupportedEquities: nav ? nav.innerHTML.includes('SUPPORTED EQUITIES') : false,
             hasHistory: nav ? nav.innerHTML.includes('HISTORY') : false,
             authTag: chip ? chip.tagName.toLowerCase() : '',
             authLabel: chip ? (chip.querySelector('span')?.textContent || '') : '',
-            magneticDropdown: nav ? nav.innerHTML.includes('magnetic-dropdown') : false,
-            promiseTiming,
-            injected: !!window.__bcsNavInjected,
-            loaderChain: window.__bcsNavLoaderChain || ''
+            magneticDropdown: nav ? nav.innerHTML.includes('magnetic-dropdown') : false
         };
     });
 }
 
-async function step3PlaywrightPageLoads(server, chromium, timingLines) {
+async function step3PlaywrightPageLoads(server, chromium) {
     const port = server.address().port;
     const base = 'http://127.0.0.1:' + port + '/';
     const localOrigin = 'http://127.0.0.1:' + port;
-    const lines = ['=== STEP 3: full pages via shipped loader (index + dashboard) ==='];
+    const lines = ['=== STEP 3: Playwright DOM probe (sync nav-component.js) ==='];
 
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
@@ -322,6 +313,7 @@ async function step3PlaywrightPageLoads(server, chromium, timingLines) {
 
             const targetUrl = base + spec.file;
             await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
+            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { timeout: 8000 });
             const finalUrl = page.url();
 
             lines.push('--- ' + spec.file + ' run ' + i + ' ---');
@@ -332,14 +324,14 @@ async function step3PlaywrightPageLoads(server, chromium, timingLines) {
             }
 
             const probe = await probeLiveNav(page);
-            lines.push('await __bcsNavLoadPromise: ' + (probe.promiseTiming?.injected ? 'PASS' : 'FAIL'));
-            lines.push('timing classicToInjectedMs: ' + (probe.promiseTiming?.classicToInjectedMs ?? 'n/a'));
+            lines.push('ASSERT navPresent: ' + probe.navPresent);
+            lines.push('ASSERT placeholderGone: ' + probe.placeholderGone);
             lines.push('ASSERT brandHref: ' + probe.brandHref);
             lines.push('ASSERT auth: ' + probe.authTag + ' ' + probe.authLabel);
 
-            timingLines.push('step3 ' + spec.file + ' run ' + i + ': classicToInjectedMs=' + probe.promiseTiming?.classicToInjectedMs);
-
-            assert(probe.promiseTiming?.injected, spec.file + ' run ' + i + ': promise not injected');
+            assert(probe.navPresent, spec.file + ' run ' + i + ': nav missing');
+            assert(probe.placeholderGone, spec.file + ' run ' + i + ': placeholder still present');
+            assert(probe.hasShimmer, spec.file + ' run ' + i + ': shimmer missing');
             if (spec.navType === 'public') {
                 assert(probe.brandHref.includes('index'), 'public brand href');
                 assert(probe.hasSupportedEquities, 'public missing equities');
@@ -381,31 +373,26 @@ async function step5Screenshots(server, chromium) {
         }
     }
     await browser.close();
-    fs.writeFileSync(path.join(SCRATCH, 'playwright-limitation.txt'), 'playwright OK; screenshots from shipped ROOT\n');
+    fs.writeFileSync(path.join(SCRATCH, 'playwright-limitation.txt'), 'playwright OK; sync nav-component.js\n');
     return lines;
 }
 
 async function main() {
     const chromium = await loadPlaywright();
-    const timingLines = ['nav-loader-timing ' + new Date().toISOString(), 'SHIPPED_ROOT=' + ROOT, ''];
     const allLines = [
         'verify-nav-premium run ' + new Date().toISOString(),
-        'SHIPPED_ROOT=' + ROOT,
+        'ROOT=' + ROOT,
         'SCRATCH=' + SCRATCH,
-        'markup=' + pathToFileURL(path.join(ROOT, 'assets/js/nav-markup.mjs')).href,
-        'verify_script=' + pathToFileURL(import.meta.url).href,
+        'engine=step2 nav-markup import + vm parity + step3 Playwright DOM probe',
         ''
     ];
 
     allLines.push(...step1SourceInspection(), '');
-    runBuildersTwice();
-    allLines.push('=== STEP 2: builder output (nav-markup.mjs import) ===', 'PASS', '');
-    allLines.push(...step2bLoaderChainStatic(), '');
+    allLines.push(...step2BuilderGate(), '');
 
     const server = await startServer();
     try {
-        allLines.push(...await step2cRuntimeLoaderIsolated(server, chromium, timingLines), '');
-        allLines.push(...await step3PlaywrightPageLoads(server, chromium, timingLines), '');
+        allLines.push(...await step3PlaywrightPageLoads(server, chromium), '');
         allLines.push(...checkAuthContract(), '');
         allLines.push(...checkReducedMotion(), '');
         allLines.push(...await step5Screenshots(server, chromium), '');
@@ -413,16 +400,14 @@ async function main() {
         server.close();
     }
 
-    fs.writeFileSync(path.join(SCRATCH, 'nav-loader-timing.log'), timingLines.join('\n') + '\n');
     fs.writeFileSync(path.join(SCRATCH, 'nav-load.log'), allLines.join('\n') + '\n');
     fs.writeFileSync(path.join(SCRATCH, 'shipped-sources.txt'),
-        ['assets/js/nav-markup.mjs', 'assets/js/nav-component.mjs', 'assets/js/nav-component.js',
-            'scripts/verify-nav-premium.mjs', 'loader-test.html', 'index.html', 'dashboard.html'].map((f) => path.join(ROOT, f)).join('\n') + '\n');
+        ['assets/js/nav-markup.mjs', 'assets/js/nav-component.js', 'scripts/verify-nav-premium.mjs',
+            'index.html', 'dashboard.html'].map((f) => path.join(ROOT, f)).join('\n') + '\n');
 
     console.log('verify-nav-premium: PASS');
-    console.log('SHIPPED_ROOT=' + ROOT);
+    console.log('ROOT=' + ROOT);
     console.log('nav-load.log:', path.join(SCRATCH, 'nav-load.log'));
-    console.log('nav-loader-timing.log:', path.join(SCRATCH, 'nav-loader-timing.log'));
 }
 
 main().catch((err) => {

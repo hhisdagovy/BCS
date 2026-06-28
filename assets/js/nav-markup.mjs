@@ -1,5 +1,5 @@
 /**
- * Pure nav markup builders — no DOM, no storage. Used by nav-component.mjs and verify harness.
+ * Pure nav markup builders — verify-only (Node import). Runtime uses sync nav-component.js.
  * harness-touch: 2026-06-28 goal/shipped mirror
  */
 
