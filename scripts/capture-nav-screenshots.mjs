@@ -21,7 +21,7 @@ function startServer() {
                 res.writeHead(404); res.end('not found'); return;
             }
             const ext = path.extname(full);
-            const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
+            const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
             res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
             res.end(fs.readFileSync(full));
         });

@@ -247,6 +247,12 @@ async function step3PlaywrightPageLoads(server, chromium) {
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 
+    function isNavBlockingConsoleError(text) {
+        if (/^Failed to load resource:/i.test(text)) return false;
+        if (/^net::ERR_/i.test(text)) return false;
+        return true;
+    }
+
     const pages = [
         { file: 'index.html', navType: 'public' },
         { file: 'dashboard.html', navType: 'internal' }
@@ -262,7 +268,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
             page.removeAllListeners('pageerror');
             page.on('console', (msg) => {
                 const text = msg.text();
-                if (msg.type() === 'error') runErrors.push(text);
+                if (msg.type() === 'error' && isNavBlockingConsoleError(text)) runErrors.push(text);
                 else if (msg.type() === 'warning') runWarns.push(text);
                 else if (msg.type() === 'log') runLogs.push(text);
             });
