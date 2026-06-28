@@ -74,7 +74,7 @@ function publicNav(base) {
             '<ul class="nav-links">' +
                 '<li class="nav-stocks-item magnetic-dropdown">' +
                     '<a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-stocks-dropdown magnetic-dropdown__menu" role="menu">' + desktopDropdownItems + '</ul>' +
+                    '<ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopDropdownItems + '</ul>' +
                 '</li>' +
                 '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
@@ -272,7 +272,7 @@ function buildNav(navType, base, opts) {
         }
         var dropdownScript = document.createElement('script');
         dropdownScript.id = scriptId;
-        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=2';
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=3';
         dropdownScript.onload = boot;
         document.head.appendChild(dropdownScript);
     })();

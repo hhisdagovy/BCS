@@ -51,6 +51,12 @@
 
     function openDropdown(dropdown) {
         setExpanded(dropdown, true);
+        var menu = getMenu(dropdown);
+        if (menu && menu.classList.contains('magnetic-dropdown--deck')) {
+            menu.classList.remove('is-dealing');
+            void menu.offsetWidth;
+            menu.classList.add('is-dealing');
+        }
     }
 
     function closeAllDropdowns(except, root) {
