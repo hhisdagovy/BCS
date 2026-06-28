@@ -1,0 +1,392 @@
+/* Signal Channels — horizontal card carousel (dashboard bento) */
+
+.card-stocks.sc2-panel {
+    padding: 1.15rem 1.2rem 1.25rem;
+}
+
+.sc2-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.sc2-header .bento-card-title {
+    margin-bottom: 0.35rem;
+}
+
+.sc2-head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+.sc2-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.sc2-user-chip i {
+    font-size: 0.55rem;
+    opacity: 0.6;
+}
+
+.sc2-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.55rem;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sc2-tag-pill.soon {
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.32);
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.sc2-grid-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, color 0.18s;
+    flex-shrink: 0;
+}
+
+.sc2-grid-toggle:hover,
+.sc2-grid-toggle.is-active {
+    border-color: rgba(201, 176, 55, 0.38);
+    background: rgba(201, 176, 55, 0.1);
+    color: var(--primary-gold);
+}
+
+.card-stocks.sc2-panel .earnings-row {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+.card-stocks.sc2-panel .ticker-strip {
+    margin-bottom: 0.85rem;
+}
+
+/* Carousel shell */
+.sc2-carousel-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sc2-carousel-viewport {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.35rem 0.15rem 0.5rem;
+}
+
+.sc2-carousel-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.sc2-carousel-track {
+    display: flex;
+    gap: 0.72rem;
+    width: max-content;
+}
+
+.sc2-nav-btn {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.sc2-nav-btn:hover:not(:disabled) {
+    border-color: rgba(201, 176, 55, 0.35);
+    color: var(--primary-gold);
+    background: rgba(201, 176, 55, 0.08);
+}
+
+.sc2-nav-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+
+/* Channel card */
+.card-stocks.sc2-panel .stock-row {
+    flex: 0 0 auto;
+    width: 11.5rem;
+    border: none;
+    scroll-snap-align: start;
+}
+
+.card-stocks.sc2-panel .stock-row-main {
+    display: none;
+}
+
+.sc2-card-face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-height: 10.5rem;
+    padding: 0.85rem 0.8rem 0.75rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(160deg, rgba(14, 19, 31, 0.96), rgba(7, 10, 17, 0.98));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    transition: border-color 0.22s, box-shadow 0.22s, transform 0.22s;
+}
+
+.sc2-card-face:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.stock-row.sc2-selected .sc2-card-face {
+    border-color: rgba(201, 176, 55, 0.55);
+    box-shadow:
+        0 0 0 1px rgba(201, 176, 55, 0.22),
+        0 0 22px rgba(201, 176, 55, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.sc2-fav-btn {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.28);
+    font-size: 0.72rem;
+    cursor: pointer;
+    padding: 0.15rem;
+    transition: color 0.18s;
+}
+
+.sc2-fav-btn:hover,
+.sc2-fav-btn.is-on {
+    color: var(--primary-gold);
+}
+
+.sc2-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-right: 1rem;
+}
+
+.sc2-card-head .stock-ticker-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.sc2-card-sym {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--light-text);
+    line-height: 1.1;
+}
+
+.sc2-card-name {
+    font-size: 0.62rem;
+    color: rgba(255, 255, 255, 0.42);
+    line-height: 1.2;
+    max-width: 7.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sc2-quote-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+}
+
+.sc2-quote-block .sc-price {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.sc2-quote-block .sc-change {
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.sc2-sparkline {
+    width: 100%;
+    height: 1.75rem;
+    display: block;
+}
+
+.sc2-sparkline path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sc2-sparkline.up path { stroke: #4ade80; }
+.sc2-sparkline.down path { stroke: #f87171; }
+
+.sc2-sentiment {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.sc2-sentiment.up { color: #4ade80; }
+.sc2-sentiment.down { color: #f87171; }
+
+.sc2-sentiment i {
+    font-size: 0.58rem;
+}
+
+.sc2-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+}
+
+.sc2-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    transition: background 0.18s, transform 0.18s;
+}
+
+.sc2-dot.active {
+    background: var(--primary-gold);
+    transform: scale(1.15);
+}
+
+.sc2-detail-slot {
+    margin-top: 0.85rem;
+}
+
+.card-stocks.sc2-panel .stock-row-detail {
+    max-height: none;
+    overflow: visible;
+}
+
+.card-stocks.sc2-panel .stock-row:not(.expanded) .stock-row-detail {
+    display: none;
+}
+
+.card-stocks.sc2-panel .stock-row.expanded .stock-row-detail {
+    display: block;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.025);
+}
+
+/* Grid view — vertical accordion list */
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-carousel-shell,
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-dots {
+    display: none;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-carousel-track {
+    flex-direction: column;
+    width: 100%;
+    gap: 0;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row {
+    width: 100%;
+    scroll-snap-align: none;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .sc2-card-face {
+    display: none;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-main {
+    display: flex;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-detail {
+    max-height: 460px;
+}
+
+@media (max-width: 768px) {
+    .sc2-nav-btn {
+        display: none;
+    }
+
+    .card-stocks.sc2-panel .stock-row {
+        width: 10.25rem;
+    }
+}

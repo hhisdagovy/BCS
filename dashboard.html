@@ -8,6 +8,7 @@
     <link rel="icon" type="image/png" href="assets/images/favicon-32.png" sizes="32x32">
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="assets/css/signal-channels.css">
     <style>
         body { overflow-x: hidden; }
 
@@ -3924,15 +3925,25 @@
         <!-- Bento Grid -->
         <div class="bento-grid">
 
-            <!-- Stock Channels Table -->
-            <div class="bento-card card-stocks">
-                <div class="bento-card-title section-title-premium">Signal Channels</div>
+            <!-- Signal Channels — card carousel -->
+            <div class="bento-card card-stocks sc2-panel">
+                <div class="sc2-header">
+                    <div>
+                        <div class="bento-card-title section-title-premium">Signal Channels</div>
+                        <div class="sc2-head-meta">
+                            <span class="sc2-user-chip" id="sc2-user-chip"><i class="fas fa-chevron-down"></i> @member</span>
+                            <span class="sc2-tag-pill">Earnings</span>
+                            <span class="sc2-tag-pill soon" id="sc2-earnings-soon" hidden>—</span>
+                        </div>
+                    </div>
+                    <button type="button" class="sc2-grid-toggle" id="sc2-grid-toggle"><i class="fas fa-table-cells"></i> Grid View</button>
+                </div>
 
                 <!-- Telegram connect / access state (populated by renderTelegramConnect) -->
                 <div id="tgConnectRow" style="display:none;margin-bottom:0.85rem;"></div>
 
-                <!-- Upcoming Earnings -->
-                <div class="earnings-row" id="earnings-row">
+                <!-- Upcoming Earnings (chips mirrored to sc2-earnings-soon) -->
+                <div class="earnings-row" id="earnings-row" aria-hidden="true">
                     <span class="earnings-row-label">Earnings</span>
                     <span style="font-size:0.62rem;color:rgba(255,255,255,0.2);align-self:center;">Loading…</span>
                 </div>
@@ -3946,6 +3957,11 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="sc2-carousel-shell">
+                    <button type="button" class="sc2-nav-btn sc2-nav-prev" aria-label="Previous channels"><i class="fas fa-chevron-left"></i></button>
+                    <div class="sc2-carousel-viewport">
+                        <div class="sc2-carousel-track" id="sc2-carousel-track">
 
                 <div class="stock-row" data-ticker="SPY">
                     <div class="stock-row-main">
@@ -4072,6 +4088,13 @@
                         </div>
                     </div></div>
                 </div>
+
+                        </div>
+                    </div>
+                    <button type="button" class="sc2-nav-btn sc2-nav-next" aria-label="Next channels"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="sc2-dots" id="sc2-dots" aria-label="Channel pages"></div>
+                <div class="sc2-detail-slot" id="sc2-detail-slot"></div>
             </div>
 
             <!-- Key Economic Indicators -->
@@ -4267,6 +4290,7 @@
     <!-- Backend signals -->
     <script src="assets/js/signal-detail.js" defer></script>
     <script src="assets/js/signal-chart.js" defer></script>
+    <script src="assets/js/signal-channels.js" defer></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
     <script src="assets/js/demo-data.js" defer></script>
@@ -4462,6 +4486,7 @@
             var track  = document.getElementById('tickerTrack');
             if (track) track.innerHTML = buildHTML(quotes);
             updateChannelQuotes(quotes);
+            if (typeof window.sc2OnQuotesUpdate === 'function') window.sc2OnQuotesUpdate(quotes);
         }
 
         document.addEventListener('DOMContentLoaded', function () {
