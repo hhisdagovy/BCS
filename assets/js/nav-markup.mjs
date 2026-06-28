@@ -7,7 +7,7 @@ export function buildBrandLockup(href, base) {
     return '<a class="nav-brand-lockup" href="' + href + '">' +
         '<picture class="nav-brand-crest">' +
             '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
-            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="44" height="44">' +
+            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="52" height="52">' +
         '</picture>' +
         '<span class="nav-brand-divider" aria-hidden="true"></span>' +
         '<span class="nav-brand-wordmark">' +
@@ -88,6 +88,7 @@ export function publicNav(base) {
                     '</ul>' +
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
+                '<li class="nav-auth-gap" aria-hidden="true"></li>' +
                 '<li>' + buildAuthChipLogin(base) + '</li>' +
             '</ul>' +
             '<div class="nav-sub-panel">' +
@@ -137,6 +138,7 @@ export function internalNav(base, opts) {
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 agentsLink +
                 adminLink +
+                '<li class="nav-auth-gap" aria-hidden="true"></li>' +
                 '<li>' + buildAuthChipLogout() + '</li>' +
             '</ul>' +
         '</div>'
