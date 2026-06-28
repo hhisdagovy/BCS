@@ -3961,13 +3961,13 @@
         initTradingJournal();
 
         function updateAuthButton() {
-            const authButton = document.getElementById('authButton');
-            if (authButton && authButton.parentElement) {
+            const authChip = document.querySelector('.nav-auth-chip') || document.getElementById('authButton');
+            if (authChip && authChip.parentElement) {
                 const logoutBtn = document.createElement('button');
                 logoutBtn.className = 'nav-auth-chip';
                 logoutBtn.innerHTML = '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>';
                 logoutBtn.onclick = window.logout;
-                authButton.parentElement.replaceChild(logoutBtn, authButton);
+                authChip.parentElement.replaceChild(logoutBtn, authChip);
             }
         }
     </script>
