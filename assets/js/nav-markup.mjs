@@ -7,7 +7,7 @@ export function buildBrandLockup(href, base) {
     return '<a class="nav-brand-lockup" href="' + href + '">' +
         '<picture class="nav-brand-crest">' +
             '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
-            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="40" height="40">' +
+            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="44" height="44">' +
         '</picture>' +
         '<span class="nav-brand-divider" aria-hidden="true"></span>' +
         '<span class="nav-brand-wordmark">' +
