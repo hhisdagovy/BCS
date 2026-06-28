@@ -165,3 +165,5 @@
 {"from":"v2-nav-in-flow-not-fixed-overlay","to":"v2-map-grid-svg-spokes","rel":"relates-to"}
 {"from":"pkce-reset-password-await-password-recovery-event","to":"recovery-pkce-landing-redirect","relation":"extends"}
 {"from":"no-gold-outline-panel-borders","to":"reach-for-bold-concept-first-pass","relation":"refines"}
+{"from":"nav-runtime-dom-verify","to":"nav-footer-injection","rel":"refines"}
+{"from":"nav-runtime-dom-verify","to":"verify-in-a-real-browser","rel":"supports"}
