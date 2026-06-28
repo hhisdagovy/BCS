@@ -239,6 +239,9 @@ import {
         internalNav: function () { return internalNav(base, readNavContext()); }
     };
 
+    window.__bcsNavInjected = true;
+    window.__bcsNavLoaderChain = 'classic-script→nav-component.mjs→nav-markup.mjs';
+
     if (type === 'internal' || (type === 'public' && readNavContext().isLoggedIn)) {
         setTimeout(function () {
             try {

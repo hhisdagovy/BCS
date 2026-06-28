@@ -49,7 +49,9 @@ function step1SourceInspection() {
         ['nav-shimmer-ring', navMarkup],
         ['nav-auth-chip', navMarkup],
         ['nav-component.mjs', navComponent],
-        ['nav-markup.mjs', navModule],
+        ['data-bcs-nav-loader', navComponent],
+        ['__bcsNavLoadPromise', navComponent],
+        ['from \'./nav-markup.mjs\'', navModule],
         ['@import url("nav-premium.css")', globalCss],
         ['nav-shimmer-spin', premiumCss],
         ['prefers-reduced-motion', premiumCss],
@@ -79,6 +81,22 @@ function assertNavTypeDeltas(pub, internal, run) {
     assert(internal.includes('dashboard'), 'run ' + run + ' internal brand must href dashboard');
     assert(!internal.includes('SUPPORTED EQUITIES'), 'run ' + run + ' internal must not have SUPPORTED EQUITIES');
     assert(internal.includes('<button type="button" class="nav-auth-chip"'), 'run ' + run + ' internal must use logout button chip');
+}
+
+function step2bLoaderChain() {
+    const loader = read('assets/js/nav-component.js');
+    const moduleSrc = read('assets/js/nav-component.mjs');
+    const lines = ['=== STEP 2b: classic loader chain (pages use <script src=nav-component.js>) ==='];
+
+    assert(loader.includes('data-bcs-nav-loader'), 'loader must tag module script');
+    assert(loader.includes('nav-component.mjs'), 'loader must point at nav-component.mjs');
+    assert(loader.includes('__bcsNavLoadPromise'), 'loader must expose awaitable promise');
+    assert(!loader.includes('import('), 'loader must not use dynamic import()');
+    assert(moduleSrc.includes("from './nav-markup.mjs'"), 'nav-component.mjs must import nav-markup.mjs');
+    assert(moduleSrc.includes('__bcsNavInjected'), 'nav-component.mjs must set injection marker');
+    lines.push('PASS chain: nav-component.js → <script type=module> → nav-component.mjs → nav-markup.mjs');
+    lines.push('NOTE: step 3 Playwright loads index/dashboard via this shipped loader path (not direct markup import)');
+    return lines;
 }
 
 function runBuildersTwice() {
@@ -222,12 +240,13 @@ function isAllowedConsoleWarn(text) {
     return true;
 }
 
-async function probeLiveNav(page, navType) {
-    return page.evaluate((expectedType) => {
+async function probeLiveNav(page) {
+    return page.evaluate(() => {
         const nav = document.querySelector('nav.nav-premium');
         const html = nav ? nav.innerHTML : '';
         const brand = nav ? nav.querySelector('.nav-brand-lockup') : null;
         const chip = nav ? nav.querySelector('.nav-auth-chip') : null;
+        const loaderScript = document.querySelector('script[data-bcs-nav-loader="classic"]');
         return {
             navClass: nav ? nav.className : '',
             placeholderPresent: !!document.getElementById('nav-placeholder'),
@@ -241,16 +260,21 @@ async function probeLiveNav(page, navType) {
             authLabel: chip ? (chip.querySelector('span')?.textContent || '') : '',
             magneticDropdown: html.includes('magnetic-dropdown'),
             dropdownScriptLoaded: !!document.getElementById('bcs-nav-dropdown-js'),
+            injected: !!window.__bcsNavInjected,
+            loaderChain: window.__bcsNavLoaderChain || '',
+            loaderTagPresent: !!loaderScript,
+            loaderSrc: loaderScript ? loaderScript.src : '',
             snippet: html.slice(0, 500).replace(/\s+/g, ' ')
         };
-    }, navType);
+    });
 }
 
 async function step3PlaywrightPageLoads(server, chromium) {
     const port = server.address().port;
     const base = 'http://127.0.0.1:' + port + '/';
     const localOrigin = 'http://127.0.0.1:' + port;
-    const lines = ['=== STEP 3: Playwright full page load (nav-component.mjs executed) ==='];
+    const lines = ['=== STEP 3: Playwright page load via shipped loader (nav-component.js → .mjs → nav-markup.mjs) ==='];
+    const timingLines = ['nav-loader-timing ' + new Date().toISOString(), ''];
 
     const signalCss = await fetch(base + 'assets/css/signal-style.css').then((r) => r.text());
     const globalCss = await fetch(base + 'assets/css/global.css').then((r) => r.text());
@@ -304,11 +328,20 @@ async function step3PlaywrightPageLoads(server, chromium) {
                 return nav && nav.querySelector('.nav-shimmer-ring') && nav.querySelector('.nav-auth-chip');
             }, { timeout: 15000 });
 
-            const probe = await probeLiveNav(page, spec.navType);
+            const probe = await probeLiveNav(page);
 
             lines.push('console.errors: ' + (runErrors.length ? runErrors.join(' | ') : '(none)'));
             lines.push('console.warns: ' + (runWarns.length ? runWarns.join(' | ') : '(none)'));
+            lines.push('ASSERT __bcsNavInjected: ' + (probe.injected ? 'PASS' : 'FAIL'));
+            lines.push('ASSERT loaderChain: ' + (probe.loaderChain || '(missing)'));
+            lines.push('ASSERT loader script tag: ' + (probe.loaderTagPresent ? 'PASS' : 'FAIL') + ' src=' + probe.loaderSrc);
             lines.push('ASSERT placeholder replaced: ' + (!probe.placeholderPresent ? 'PASS' : 'FAIL'));
+            timingLines.push(spec.file + ' run ' + i + ': injected=' + probe.injected + ' chain=' + probe.loaderChain);
+
+            assert(probe.injected, spec.file + ' run ' + i + ': __bcsNavInjected false (loader chain broken)');
+            assert(probe.loaderTagPresent, spec.file + ' run ' + i + ': missing data-bcs-nav-loader script');
+            assert(probe.loaderSrc.includes('nav-component.mjs'), spec.file + ' run ' + i + ': loader src wrong');
+            assert(probe.loaderChain.includes('nav-markup.mjs'), spec.file + ' run ' + i + ': chain missing nav-markup.mjs');
             lines.push('ASSERT brandHref: ' + probe.brandHref);
             lines.push('ASSERT shimmer-ring: ' + (probe.hasShimmer ? 'PASS' : 'FAIL'));
             lines.push('ASSERT auth element: ' + probe.authTag + ' label=' + probe.authLabel);
@@ -336,6 +369,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
     }
 
     await browser.close();
+    fs.writeFileSync(path.join(SCRATCH, 'nav-loader-timing.log'), timingLines.join('\n') + '\n');
     return lines;
 }
 
@@ -381,13 +415,14 @@ async function main() {
         'ROOT=' + ROOT,
         'SCRATCH=' + SCRATCH,
         'markup=' + pathToFileURL(path.join(ROOT, 'assets/js/nav-markup.mjs')).href,
-        'engine=nav-markup.mjs import + Playwright with dashboard auth stub',
+        'engine=step2 markup unit + step2b loader chain + step3 Playwright (shipped loader path)',
         ''
     ];
 
     allLines.push(...step1SourceInspection(), '');
     runBuildersTwice();
-    allLines.push('=== STEP 2: builder output + nav-type deltas ===', 'PASS builders ran twice via nav-markup.mjs import', '');
+    allLines.push('=== STEP 2: builder output + nav-type deltas (nav-markup.mjs direct import) ===', 'PASS builders ran twice', '');
+    allLines.push(...step2bLoaderChain(), '');
     allLines.push(...checkAuthContract(), '');
     allLines.push(...checkReducedMotion(), '');
 
