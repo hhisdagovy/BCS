@@ -230,10 +230,9 @@ nav.nav-premium .logo img,
     color: var(--secondary-gold) !important;
 }
 
-/* Keep hero scrubber pill clear of the fixed premium nav (index tape-hero). */
-body:has(nav.nav-premium) .tape-hero {
-    padding-top: 7.25rem;
-    box-sizing: border-box;
+/* Index tape-hero: gap from fixed nav bottom to With/Without pill (desktop labels). */
+body:has(nav.nav-premium) .tape-pane-label {
+    top: calc(20px + 88px + 0.7rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -266,10 +265,6 @@ body:has(nav.nav-premium) .tape-hero {
         justify-content: center;
         gap: 0;
         font-size: inherit;
-    }
-
-    body:has(nav.nav-premium) .tape-hero {
-        padding-top: 0;
     }
 
     nav.nav-premium .nav-auth-gap {
