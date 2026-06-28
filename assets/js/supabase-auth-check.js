@@ -221,12 +221,11 @@ export function updateAuthButton(loginPath) {
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        const authButton = document.getElementById('authButton');
-        if (data?.session && authButton) {
-            authButton.removeAttribute('href');
-            authButton.innerHTML = '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>';
-            authButton.style.cursor = 'pointer';
-            authButton.onclick = function (e) {
+        const authChip = document.querySelector('.nav-auth-chip');
+        if (data?.session && authChip) {
+            authChip.removeAttribute('href');
+            authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+            authChip.onclick = function (e) {
                 e.preventDefault();
                 performSupabaseLogout(loginPath);
                 return false;

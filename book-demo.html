@@ -216,24 +216,21 @@
             }
 
             function updateAuthButton() {
-                const authButton = document.getElementById('authButton');
+                const authChip = document.querySelector('.nav-auth-chip');
+                if (!authChip) return;
 
-                if (authButton) {
-                    authButton.removeAttribute('href');
-                    authButton.innerHTML = '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>';
-                    authButton.style.cursor = 'pointer';
-
-                    authButton.onclick = function(e) {
-                        e.preventDefault();
-                        localStorage.removeItem('bluechip_logged_in');
-                        localStorage.removeItem('bluechip_user_email');
-                        localStorage.removeItem('bluechip_is_admin');
-                        sessionStorage.removeItem('bluechip_logged_in');
-                        sessionStorage.removeItem('bluechip_user_email');
-                        window.location.href = 'login.html';
-                        return false;
-                    };
-                }
+                authChip.removeAttribute('href');
+                authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+                authChip.onclick = function(e) {
+                    e.preventDefault();
+                    localStorage.removeItem('bluechip_logged_in');
+                    localStorage.removeItem('bluechip_user_email');
+                    localStorage.removeItem('bluechip_is_admin');
+                    sessionStorage.removeItem('bluechip_logged_in');
+                    sessionStorage.removeItem('bluechip_user_email');
+                    window.location.href = 'login.html';
+                    return false;
+                };
             }
         })();
     </script>

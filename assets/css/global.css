@@ -1,5 +1,7 @@
 
 
+@import url("nav-premium.css");
+
 * {
     margin: 0;
     padding: 0;
@@ -30,9 +32,6 @@ body {
 }
 
 nav {
-    background: rgba(5, 8, 16, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     position: fixed;
     top: 20px;
     left: 50%;
@@ -40,13 +39,10 @@ nav {
     width: calc(100% - 2rem);
     max-width: 1060px;
     z-index: 1000;
-    padding: 0.3rem 1.5rem;
     height: 74px;
     display: flex;
     align-items: center;
-    border: 1px solid rgba(201, 176, 55, 0.18);
     border-radius: 60px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03) inset;
     box-sizing: border-box;
     overflow: visible;
 }
@@ -125,6 +121,7 @@ nav {
     width: 100%;
 }
 
+.nav-links .nav-auth-chip::after,
 .nav-links .login-btn::after,
 .nav-links .logout-btn::after {
     display: none;
@@ -135,49 +132,7 @@ nav {
     font-weight: 600;
 }
 
-.login-btn,
-.logout-btn {
-    background: rgba(5, 8, 16, 0.82);
-    color: var(--primary-gold) !important;
-    padding: 0.45rem 1.15rem;
-    border-radius: 50px;
-    font-weight: 600;
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, background 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    border: 1px solid rgba(179, 161, 125, 0.48);
-    box-shadow:
-        0 0 14px rgba(179, 161, 125, 0.14),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-    cursor: pointer;
-    font-family: inherit;
-    text-decoration: none;
-    line-height: 1;
-    white-space: nowrap;
-}
-
-.login-btn i,
-.logout-btn i {
-    color: var(--light-text);
-    font-size: 0.82rem;
-    line-height: 1;
-}
-
-.login-btn:hover,
-.logout-btn:hover {
-    transform: translateY(-1px);
-    background: rgba(8, 12, 18, 0.92);
-    border-color: rgba(179, 161, 125, 0.72);
-    box-shadow:
-        0 0 18px rgba(179, 161, 125, 0.28),
-        inset 0 0 0 1px rgba(179, 161, 125, 0.12);
-    color: var(--secondary-gold) !important;
-}
+/* Auth chip styles live in nav-premium.css (.nav-auth-chip) */
 
 .hamburger-menu {
     display: none;
@@ -325,6 +280,7 @@ nav {
         margin-top: 1.8rem;
     }
 
+    .nav-links > li:last-child .nav-auth-chip,
     .nav-links > li:last-child .login-btn,
     .nav-links > li:last-child .logout-btn {
         display: inline-block;
