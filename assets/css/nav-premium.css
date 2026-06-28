@@ -38,9 +38,7 @@ nav.nav-premium .nav-links > li:not(.nav-auth-gap):not(:last-child) {
     margin-right: 2rem;
 }
 
-nav.nav-premium .nav-links > li:nth-last-child(3) {
-    margin-right: 0;
-}
+
 
 nav.nav-premium .nav-links > li > a,
 nav.nav-premium .nav-links > li > button.nav-stocks-trigger,
@@ -54,25 +52,18 @@ nav.nav-premium .nav-links > li > button.nav-about-mobile-btn {
 nav.nav-premium .nav-links > li:last-child {
     margin-left: 0;
     flex-shrink: 0;
-    order: 8;
 }
 
 nav.nav-premium .nav-auth-gap {
-    flex: 0 0 var(--nav-zone-gap);
-    width: var(--nav-zone-gap);
-    min-width: var(--nav-zone-gap);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-    pointer-events: none;
-    order: 6;
+    display: none;
 }
 
-nav.nav-premium .nav-links::after {
-    content: '';
-    flex: 1 1 auto;
-    min-width: 0;
-    order: 7;
+nav.nav-premium .nav-links > li:has(+ .nav-auth-gap) {
+    margin-right: 0;
+}
+
+nav.nav-premium .nav-auth-gap + li {
+    margin-left: 1.35rem;
 }
 
 .nav-shimmer-shell {
@@ -162,8 +153,8 @@ nav.nav-premium .logo img,
     width: 1px;
     height: 2.5rem;
     flex-shrink: 0;
-    background: rgba(179, 161, 125, 0.55);
-    box-shadow: 0 0 6px rgba(179, 161, 125, 0.18);
+    background: rgba(179, 161, 125, 0.14);
+    box-shadow: none;
 }
 
 .nav-brand-wordmark {
@@ -184,11 +175,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-brand-rule {
-    display: block;
-    width: 100%;
-    min-width: 4.5rem;
-    height: 1px;
-    background: rgba(179, 161, 125, 0.62);
+    display: none;
 }
 
 .nav-brand-line-2 {
@@ -258,6 +245,12 @@ nav.nav-premium .logo img,
     color: var(--secondary-gold) !important;
 }
 
+/* Keep hero scrubber pill clear of the fixed premium nav (index tape-hero). */
+body:has(nav.nav-premium) .tape-hero {
+    padding-top: 7.25rem;
+    box-sizing: border-box;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nav-shimmer-ring {
         animation: none;
@@ -290,8 +283,8 @@ nav.nav-premium .logo img,
         font-size: inherit;
     }
 
-    nav.nav-premium .nav-links::after {
-        content: none;
+    body:has(nav.nav-premium) .tape-hero {
+        padding-top: 0;
     }
 
     nav.nav-premium .nav-auth-gap {
