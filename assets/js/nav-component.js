@@ -42,7 +42,11 @@
     
 
     var nav = document.createElement('nav');
-    if (type === 'member-v2') nav.className = 'bcs-v2-nav-shell';
+    if (type === 'member-v2') {
+        nav.className = 'bcs-v2-nav-shell';
+    } else if (type !== 'minimal') {
+        nav.className = 'nav-premium';
+    }
     nav.innerHTML = buildNav(type);
     placeholder.parentNode.replaceChild(nav, placeholder);
 
@@ -239,7 +243,39 @@
         };
     }
 
-    
+    function buildBrandLockup(href) {
+        return '<a class="nav-brand-lockup" href="' + href + '">' +
+            '<picture class="nav-brand-crest">' +
+                '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
+                '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="50" height="50">' +
+            '</picture>' +
+            '<span class="nav-brand-wordmark">' +
+                '<span class="nav-brand-line-1">BLUE CHIP</span>' +
+                '<span class="nav-brand-rule" aria-hidden="true"></span>' +
+                '<span class="nav-brand-line-2">SIGNALS</span>' +
+            '</span>' +
+        '</a>';
+    }
+
+    function buildAuthChipLogin() {
+        return '<a href="' + base + 'login" class="nav-auth-chip" id="authButton">' +
+            '<i class="fas fa-user" aria-hidden="true"></i><span>Login</span>' +
+        '</a>';
+    }
+
+    function buildAuthChipLogout() {
+        return '<button type="button" class="nav-auth-chip" onclick="logout()">' +
+            '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>' +
+        '</button>';
+    }
+
+    function wrapNavShell(innerHtml) {
+        return '<div class="nav-shimmer-shell">' +
+            '<div class="nav-shimmer-ring" aria-hidden="true"></div>' +
+            '<div class="nav-shell-inner">' + innerHtml + '</div>' +
+        '</div>';
+    }
+
     function publicNav() {
         var stocks = [
             { sym: 'SPY',  name: 'S&amp;P 500 ETF',   path: 'pages/signals/spy-signal'  },
@@ -262,52 +298,50 @@
             '</a></li>';
         }).join('');
 
-        return '<div class="nav-container">' +
-            '<div class="logo">' +
-                '<a href="' + base + 'index"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
-            '</div>' +
-            '<button class="hamburger-menu" aria-label="Toggle menu">' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-            '</button>' +
-            '<ul class="nav-links">' +
-                '<li class="nav-stocks-item magnetic-dropdown">' +
-                    '<a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-stocks-dropdown magnetic-dropdown__menu" role="menu">' + desktopDropdownItems + '</ul>' +
-                '</li>' +
-                '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
-                '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
-                '<li><a href="' + base + 'briefings">BRIEFINGS</a></li>' +
-                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                '<li class="nav-about-item magnetic-dropdown">' +
-                    '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-about-dropdown magnetic-dropdown__menu" role="menu">' +
-                        '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link" role="menuitem">Our Story</a></li>' +
-                        '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li>' +
-                        '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li>' +
-                        '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li>' +
-                    '</ul>' +
-                '</li>' +
-                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
-                '<li><a href="' + base + 'login" class="login-btn" id="authButton">' +
-                    '<i class="fas fa-user" aria-hidden="true"></i><span>Login</span>' +
-                '</a></li>' +
-            '</ul>' +
-            '<div class="nav-sub-panel">' +
-                '<button class="sub-panel-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
-            '</div>' +
-            '<div class="nav-sub-panel nav-about-sub-panel">' +
-                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' +
-                    '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Our Story</a></li>' +
-                    '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li>' +
-                    '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li>' +
-                    '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li>' +
+        return wrapNavShell(
+            '<div class="nav-container">' +
+                '<div class="logo">' + buildBrandLockup(base + 'index') + '</div>' +
+                '<button class="hamburger-menu" aria-label="Toggle menu">' +
+                    '<span class="bar"></span>' +
+                    '<span class="bar"></span>' +
+                    '<span class="bar"></span>' +
+                '</button>' +
+                '<ul class="nav-links">' +
+                    '<li class="nav-stocks-item magnetic-dropdown">' +
+                        '<a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
+                        '<ul class="nav-stocks-dropdown magnetic-dropdown__menu" role="menu">' + desktopDropdownItems + '</ul>' +
+                    '</li>' +
+                    '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
+                    '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
+                    '<li><a href="' + base + 'briefings">BRIEFINGS</a></li>' +
+                    '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
+                    '<li class="nav-about-item magnetic-dropdown">' +
+                        '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
+                        '<ul class="nav-about-dropdown magnetic-dropdown__menu" role="menu">' +
+                            '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link" role="menuitem">Our Story</a></li>' +
+                            '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li>' +
+                            '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li>' +
+                            '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li>' +
+                        '</ul>' +
+                    '</li>' +
+                    '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
+                    '<li>' + buildAuthChipLogin() + '</li>' +
                 '</ul>' +
-            '</div>' +
-        '</div>';
+                '<div class="nav-sub-panel">' +
+                    '<button class="sub-panel-back">&#8592; Back</button>' +
+                    '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
+                '</div>' +
+                '<div class="nav-sub-panel nav-about-sub-panel">' +
+                    '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                    '<ul class="sub-panel-list">' +
+                        '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Our Story</a></li>' +
+                        '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li>' +
+                        '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li>' +
+                        '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li>' +
+                    '</ul>' +
+                '</div>' +
+            '</div>'
+        );
     }
 
     
@@ -338,29 +372,25 @@
               'AGENTS</a></li>'
             : '';
 
-        return '<div class="nav-container">' +
-            '<div class="logo">' +
-                '<a href="' + base + 'dashboard"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
-            '</div>' +
-            '<button class="hamburger-menu" aria-label="Toggle menu">' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-            '</button>' +
-            '<ul class="nav-links">' +
-                historyLi +
-                '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
-                '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
-                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                agentsLink +
-                adminLink +
-                '<li>' +
-                    '<button type="button" class="logout-btn" onclick="logout()">' +
-                        '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>' +
-                    '</button>' +
-                '</li>' +
-            '</ul>' +
-        '</div>';
+        return wrapNavShell(
+            '<div class="nav-container">' +
+                '<div class="logo">' + buildBrandLockup(base + 'dashboard') + '</div>' +
+                '<button class="hamburger-menu" aria-label="Toggle menu">' +
+                    '<span class="bar"></span>' +
+                    '<span class="bar"></span>' +
+                    '<span class="bar"></span>' +
+                '</button>' +
+                '<ul class="nav-links">' +
+                    historyLi +
+                    '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
+                    '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
+                    '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
+                    agentsLink +
+                    adminLink +
+                    '<li>' + buildAuthChipLogout() + '</li>' +
+                '</ul>' +
+            '</div>'
+        );
     }
 
     function memberV2Nav() {
@@ -434,6 +464,15 @@
     });
 
     
+    window.__bcsNavBuilders = {
+        buildBrandLockup: buildBrandLockup,
+        buildAuthChipLogin: buildAuthChipLogin,
+        buildAuthChipLogout: buildAuthChipLogout,
+        wrapNavShell: wrapNavShell,
+        publicNav: publicNav,
+        internalNav: internalNav
+    };
+
     if (type === 'internal' || (type === 'public' && isUserLoggedIn())) {
         setTimeout(function () {
             try {
