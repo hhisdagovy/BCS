@@ -1,6 +1,6 @@
 import { getSupabase } from '/src/lib/supabase-browser.js';
-import { fetchMemberState, evaluateMemberStateAccess, isStaffUser } from '/assets/js/supabase-member-access.js';
-import { performSupabaseLogout, redirectToInactiveAccount } from '/assets/js/supabase-auth-check.js';
+import { fetchMemberState, isStaffUser } from '/assets/js/supabase-member-access.js';
+import { performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 import * as V2Pure from '/assets/js/v2-pure.js';
 import * as Workspace from '/assets/js/v2-workspace.mjs';
 
@@ -86,8 +86,6 @@ const state = {
     localSignalEdits: {}
 };
 
-const POST_SETUP_GRACE_MS = 5 * 60 * 1000;
-
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -129,34 +127,17 @@ async function boot() {
         state.isStaff = await safeStaffCheck(supabase);
 
         if (!state.isStaff) {
-            const { state: memberState } = await fetchMemberState(supabase);
-            const access = evaluateMemberStateAccess(memberState, { requireSetup: true });
-            if (shouldSendToWelcomeSetup(memberState, access)) {
-                window.location.href = 'welcome-setup.html';
-                return;
-            }
-            if (access.status === 'inactive') {
-                await redirectToInactiveAccount('login.html');
-                return;
-            }
-            if (access.status === 'plan_mismatch') {
-                window.location.href = 'upgrade.html';
-                return;
-            }
-            if (access.status === 'account_issue' || access.status === 'missing_profile') {
-                await performSupabaseLogout('login.html?reason=account_issue');
-                return;
-            }
-            state.memberState = memberState;
-        } else {
-            try {
-                const { state: memberState } = await fetchMemberState(supabase);
-                state.memberState = memberState || { plan: 'staff', profile: {} };
-            } catch (_) {
-                state.memberState = { plan: 'staff', profile: {} };
-            }
-            window.dispatchEvent(new Event('adminConfirmed'));
+            window.location.href = 'dashboard.html';
+            return;
         }
+
+        try {
+            const { state: memberState } = await fetchMemberState(supabase);
+            state.memberState = memberState || { plan: 'staff', profile: {} };
+        } catch (_) {
+            state.memberState = { plan: 'staff', profile: {} };
+        }
+        window.dispatchEvent(new Event('adminConfirmed'));
 
         syncSelectedTickerToEntitlement();
         state.supabase = supabase;
@@ -186,32 +167,6 @@ async function safeStaffCheck(supabase) {
     } catch (_) {
         return false;
     }
-}
-
-function isSetupFlagDone(memberState) {
-    const value = memberState?.setupCompleted;
-    return value === true || value === 'true' || value === 1 || value === '1';
-}
-
-function shouldSendToWelcomeSetup(memberState, access) {
-    if (!memberState) return true;
-    const entitlementStatus = String(memberState.entitlementStatus || '').toLowerCase();
-    const needsTicker =
-        memberState.pendingTickerSelection ||
-        entitlementStatus === 'pending_channel_selection' ||
-        (memberPlan(memberState) === 'single' && !memberAllowedTicker(memberState));
-    if (needsTicker) return true;
-    if (isSetupFlagDone(memberState)) return false;
-    const profile = memberState.profile || {};
-    if (profile.firstName && profile.lastName) return false;
-    try {
-        const raw = sessionStorage.getItem('bcs_post_setup');
-        const timestamp = raw ? Number(raw) : 0;
-        if (timestamp && !Number.isNaN(timestamp) && Date.now() - timestamp < POST_SETUP_GRACE_MS) {
-            return false;
-        }
-    } catch (_) {}
-    return access?.status === 'setup_incomplete';
 }
 
 async function loadWorkspaceData(supabase, { resetSignals = true } = {}) {
