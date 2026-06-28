@@ -667,7 +667,7 @@ footer {
     .magnetic-dropdown--deck li {
         opacity: 0;
         pointer-events: none;
-        transform: translate3d(0, -5px, 0);
+        transform: translate3d(0, -8px, 0);
     }
 
     .magnetic-dropdown--deck li:nth-child(1) { --deck-slot: 0; }
@@ -677,17 +677,15 @@ footer {
     .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; }
     .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; }
 
-    .magnetic-dropdown--deck.is-dealing li {
+    .nav-stocks-item:hover .magnetic-dropdown--deck li,
+    .nav-stocks-item:focus-within .magnetic-dropdown--deck li,
+    .nav-stocks-item.is-open .magnetic-dropdown--deck li,
+    .nav-about-item:hover .magnetic-dropdown--deck li,
+    .nav-about-item:focus-within .magnetic-dropdown--deck li,
+    .nav-about-item.is-open .magnetic-dropdown--deck li {
         pointer-events: auto;
         animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
         animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
-    }
-
-    .magnetic-dropdown--deck.is-dealt li {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translate3d(0, 0, 0);
-        animation: none;
     }
 
     @keyframes bcs-deck-reveal {

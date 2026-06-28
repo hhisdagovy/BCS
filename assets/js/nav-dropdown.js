@@ -45,38 +45,12 @@
         dropdown.classList.toggle('is-open', expanded);
     }
 
-    function resetDeckMenu(menu) {
-        if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) return;
-        menu.classList.remove('is-dealing', 'is-dealt');
-    }
-
-    function dealDeckMenu(menu) {
-        if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) return;
-        if (menu.classList.contains('is-dealt')) {
-            menu.classList.add('is-dealing');
-            return;
-        }
-        if (prefersReducedMotion()) {
-            menu.classList.add('is-dealing', 'is-dealt');
-            return;
-        }
-        menu.classList.remove('is-dealing');
-        menu.classList.add('is-dealt');
-        requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-                menu.classList.add('is-dealing');
-            });
-        });
-    }
-
     function closeDropdown(dropdown) {
-        resetDeckMenu(getMenu(dropdown));
         setExpanded(dropdown, false);
     }
 
     function openDropdown(dropdown) {
         setExpanded(dropdown, true);
-        dealDeckMenu(getMenu(dropdown));
     }
 
     function closeAllDropdowns(except, root) {
