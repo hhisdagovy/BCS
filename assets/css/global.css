@@ -648,75 +648,67 @@ footer {
         outline-offset: 3px;
     }
 
-    /* Supported Equities — deck-of-cards drop (magnetic hover stays on each link) */
+    /* Supported Equities — deck fan (stacked tickers, no card chrome; magnetic hover on links) */
     .magnetic-dropdown--deck {
-        gap: 0.38rem;
-        padding-top: 0.65rem;
-        perspective: 720px;
+        --deck-step: 2.15rem;
+        --deck-total: 5;
+        position: relative;
+        gap: 0;
+        padding-top: 0.45rem;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .nav-stocks-item:hover .magnetic-dropdown--deck,
+    .nav-stocks-item:focus-within .magnetic-dropdown--deck,
+    .nav-stocks-item.is-open .magnetic-dropdown--deck {
+        min-height: calc(var(--deck-total) * var(--deck-step) + 1.65rem);
     }
 
     .magnetic-dropdown--deck li {
+        position: absolute;
+        top: 0.45rem;
+        left: 0;
         opacity: 0;
-        transform: translate3d(0, -1.65rem, 0) scale(0.9) rotate(-2deg);
-        transform-origin: top center;
-        transition:
-            opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-            transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: 0s;
+        pointer-events: none;
+        transform-origin: top left;
+        will-change: transform, opacity;
     }
 
-    .nav-stocks-item:hover .magnetic-dropdown--deck li,
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li,
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li {
+    .magnetic-dropdown--deck li:nth-child(1) { --deck-slot: 0; --deck-peek: 0; z-index: 6; }
+    .magnetic-dropdown--deck li:nth-child(2) { --deck-slot: 1; --deck-peek: 1; z-index: 5; }
+    .magnetic-dropdown--deck li:nth-child(3) { --deck-slot: 2; --deck-peek: 2; z-index: 4; }
+    .magnetic-dropdown--deck li:nth-child(4) { --deck-slot: 3; --deck-peek: 3; z-index: 3; }
+    .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; --deck-peek: 4; z-index: 2; }
+    .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; --deck-peek: 5; z-index: 1; }
+
+    .magnetic-dropdown--deck.is-dealing li {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        pointer-events: auto;
+        animation: bcs-deck-fan 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--deck-slot) * 0.06s);
     }
 
-    .nav-stocks-item:hover .magnetic-dropdown--deck li:nth-child(1),
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li:nth-child(1),
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li:nth-child(1) {
-        transition-delay: 0.03s;
+    .nav-stocks-item:hover .magnetic-dropdown--deck:not(.is-dealing) li,
+    .nav-stocks-item:focus-within .magnetic-dropdown--deck:not(.is-dealing) li,
+    .nav-stocks-item.is-open .magnetic-dropdown--deck:not(.is-dealing) li {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1);
     }
 
-    .nav-stocks-item:hover .magnetic-dropdown--deck li:nth-child(2),
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li:nth-child(2),
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li:nth-child(2) {
-        transition-delay: 0.08s;
-    }
-
-    .nav-stocks-item:hover .magnetic-dropdown--deck li:nth-child(3),
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li:nth-child(3),
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li:nth-child(3) {
-        transition-delay: 0.13s;
-    }
-
-    .nav-stocks-item:hover .magnetic-dropdown--deck li:nth-child(4),
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li:nth-child(4),
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li:nth-child(4) {
-        transition-delay: 0.18s;
-    }
-
-    .nav-stocks-item:hover .magnetic-dropdown--deck li:nth-child(5),
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li:nth-child(5),
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li:nth-child(5) {
-        transition-delay: 0.23s;
-    }
-
-    .nav-stocks-item:hover .magnetic-dropdown--deck li:nth-child(6),
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li:nth-child(6),
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li:nth-child(6) {
-        transition-delay: 0.28s;
-    }
-
-    .magnetic-dropdown--deck .magnetic-dropdown__link {
-        display: block;
-        padding: 0.48rem 0.95rem;
-        border-radius: 10px;
-        border: 1px solid rgba(179, 161, 125, 0.22);
-        background: rgba(5, 8, 16, 0.9);
-        box-shadow:
-            0 8px 20px rgba(0, 0, 0, 0.42),
-            inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    @keyframes bcs-deck-fan {
+        0% {
+            opacity: 1;
+            transform:
+                translate3d(calc(var(--deck-peek) * 2px), calc(var(--deck-peek) * -3px), 0)
+                scale(calc(1 - var(--deck-peek) * 0.018))
+                rotate(calc(var(--deck-peek) * -0.35deg));
+        }
+        100% {
+            opacity: 1;
+            transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1) rotate(0deg);
+        }
     }
 
 }
@@ -864,8 +856,9 @@ footer {
 
     .magnetic-dropdown--deck li {
         opacity: 1;
-        transform: none;
-        transition: none;
+        pointer-events: auto;
+        animation: none !important;
+        transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1);
     }
 }
 
