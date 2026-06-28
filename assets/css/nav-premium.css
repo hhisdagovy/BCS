@@ -28,17 +28,11 @@ nav.nav-premium .nav-container {
 
 nav.nav-premium .nav-links {
     flex: 1;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 0;
     min-width: 0;
     font-size: 0.78rem;
 }
-
-nav.nav-premium .nav-links > li:not(.nav-auth-gap):not(:last-child) {
-    margin-right: 2rem;
-}
-
-
 
 nav.nav-premium .nav-links > li > a,
 nav.nav-premium .nav-links > li > button.nav-stocks-trigger,
@@ -50,20 +44,11 @@ nav.nav-premium .nav-links > li > button.nav-about-mobile-btn {
 }
 
 nav.nav-premium .nav-links > li:last-child {
-    margin-left: 0;
     flex-shrink: 0;
 }
 
 nav.nav-premium .nav-auth-gap {
     display: none;
-}
-
-nav.nav-premium .nav-links > li:has(+ .nav-auth-gap) {
-    margin-right: 0;
-}
-
-nav.nav-premium .nav-auth-gap + li {
-    margin-left: 1.35rem;
 }
 
 .nav-shimmer-shell {
