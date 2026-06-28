@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -110,6 +110,32 @@ function sendText(res, statusCode, text) {
   res.end(text);
 }
 
+const BLOCKED_BASENAMES = new Set([
+  '.env',
+  '.env.local',
+  'service-account.json'
+]);
+
+let cachedPublicEnv = null;
+
+async function loadPublicEnvText() {
+  if (cachedPublicEnv != null) return cachedPublicEnv;
+  const envPath = join(repoRoot, '.env');
+  if (!(await fileExists(envPath))) {
+    cachedPublicEnv = '';
+    return cachedPublicEnv;
+  }
+  const raw = await readFile(envPath, 'utf8');
+  cachedPublicEnv = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .filter((line) => /^VITE_SUPABASE_(URL|PUBLISHABLE_KEY)=/.test(line))
+    .join('\n')
+    .concat('\n');
+  return cachedPublicEnv;
+}
+
 const server = createServer(async (req, res) => {
   if (!['GET', 'HEAD'].includes(req.method || '')) {
     sendText(res, 405, 'Method not allowed');
@@ -117,6 +143,31 @@ const server = createServer(async (req, res) => {
   }
 
   try {
+    const safePath = getSafeRequestPath(req.url || '/');
+    if (safePath === '.env') {
+      const body = await loadPublicEnvText();
+      if (!body.trim()) {
+        sendText(res, 404, 'Missing .env with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY');
+        return;
+      }
+      res.writeHead(200, {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(body);
+      return;
+    }
+
+    const baseName = safePath.split('/').pop() || '';
+    if (BLOCKED_BASENAMES.has(baseName) || baseName.startsWith('.env.')) {
+      sendText(res, 404, 'Not found');
+      return;
+    }
+
     const filePath = await resolveRequestPath(req.url || '/');
     if (!filePath) {
       sendText(res, 404, 'Not found');
@@ -154,8 +205,12 @@ function listen(port, attemptsLeft = maxPortAttempts) {
 
   server.listen(port, host, () => {
     const address = server.address();
-    console.log(`BCS local server running at http://${host}:${address.port}`);
+    const origin = `http://${host}:${address.port}`;
+    console.log(`BCS local server running at ${origin}`);
     console.log('Extensionless routes are enabled, e.g. /track-record -> /track-record.html');
+    console.log('Local Supabase: keep this exact origin in the Supabase dashboard redirect allow-list.');
+    console.log(`  Site URL (optional): ${origin}`);
+    console.log(`  Redirect URL: ${origin}/**`);
   });
 }
 
