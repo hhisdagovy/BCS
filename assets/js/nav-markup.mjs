@@ -1,6 +1,6 @@
 /**
  * Pure nav markup builders — verify-only (Node import). Runtime uses sync nav-component.js.
- * harness-touch: 2026-06-28 goal/shipped mirror
+ * harness-touch: 2026-06-28 verify-only — runtime parity checked via vm.runInContext(nav-component.js)
  */
 
 export function buildBrandLockup(href, base) {

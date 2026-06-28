@@ -1,6 +1,7 @@
 /**
  * Synchronous nav injector — when this classic script returns, nav.nav-premium is in the DOM.
  * Pure builders live at top level; nav-markup.mjs mirrors them for Node verify-only imports.
+ * harness-touch: 2026-06-28 sync collapse — single classic script, no module loader chain
  */
 
 function buildBrandLockup(href, base) {
