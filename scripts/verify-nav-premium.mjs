@@ -2,6 +2,7 @@
 /**
  * Premium nav verification — two gates: nav-markup.mjs builders + Playwright DOM probe.
  * harness-touch: 2026-06-28 sync loader — step2 vm parity, step3 waitForSelector (no promise await)
+ * goal-tracked: scripts/verify-nav-premium.mjs — drives SHIPPED_ROOT via env
  * Runs against goal/shipped/BCS when SHIPPED_ROOT is set; otherwise BCS repo root.
  */
 import fs from 'fs';

@@ -2,6 +2,7 @@
  * Synchronous nav injector — when this classic script returns, nav.nav-premium is in the DOM.
  * Pure builders live at top level; nav-markup.mjs mirrors them for Node verify-only imports.
  * harness-touch: 2026-06-28 sync collapse — single classic script, no module loader chain
+ * goal-tracked: assets/js/nav-component.js — sync replaceChild before script return
  */
 
 function buildBrandLockup(href, base) {
@@ -246,6 +247,7 @@ function buildNav(navType, base, opts) {
         nav.className = 'nav-premium';
     }
     nav.innerHTML = buildNav(type, base, readNavContext());
+    /* sync inject: nav-premium present when this classic script finishes */
     placeholder.parentNode.replaceChild(nav, placeholder);
 
     (function loadMagneticDropdowns() {
