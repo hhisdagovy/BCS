@@ -32,6 +32,7 @@ body {
 }
 
 nav {
+    --nav-dropdown-drop: 1.65rem;
     position: fixed;
     top: 20px;
     left: 50%;
@@ -648,20 +649,38 @@ footer {
         outline-offset: 3px;
     }
 
-    /* Supported Equities — deck fan (stacked tickers, no card chrome; magnetic hover on links) */
+    /* Nav dropdowns — deck fan below the bar (no card chrome; magnetic hover on links) */
+    .nav-stocks-dropdown.magnetic-dropdown--deck,
+    .nav-about-dropdown.magnetic-dropdown--deck {
+        top: calc(100% + var(--nav-dropdown-drop));
+        padding-top: 0.25rem;
+    }
+
+    .nav-stocks-dropdown.magnetic-dropdown--deck::before,
+    .nav-about-dropdown.magnetic-dropdown--deck::before {
+        top: calc(-1 * var(--nav-dropdown-drop) - 12px);
+        height: calc(var(--nav-dropdown-drop) + 18px);
+    }
+
     .magnetic-dropdown--deck {
         --deck-step: 2.15rem;
         --deck-total: 5;
         position: relative;
         gap: 0;
-        padding-top: 0.45rem;
         min-height: 0;
         overflow: visible;
     }
 
+    .nav-about-dropdown.magnetic-dropdown--deck {
+        --deck-total: 3;
+    }
+
     .nav-stocks-item:hover .magnetic-dropdown--deck,
     .nav-stocks-item:focus-within .magnetic-dropdown--deck,
-    .nav-stocks-item.is-open .magnetic-dropdown--deck {
+    .nav-stocks-item.is-open .magnetic-dropdown--deck,
+    .nav-about-item:hover .magnetic-dropdown--deck,
+    .nav-about-item:focus-within .magnetic-dropdown--deck,
+    .nav-about-item.is-open .magnetic-dropdown--deck {
         min-height: calc(var(--deck-total) * var(--deck-step) + 1.65rem);
     }
 
@@ -691,7 +710,10 @@ footer {
 
     .nav-stocks-item:hover .magnetic-dropdown--deck:not(.is-dealing) li,
     .nav-stocks-item:focus-within .magnetic-dropdown--deck:not(.is-dealing) li,
-    .nav-stocks-item.is-open .magnetic-dropdown--deck:not(.is-dealing) li {
+    .nav-stocks-item.is-open .magnetic-dropdown--deck:not(.is-dealing) li,
+    .nav-about-item:hover .magnetic-dropdown--deck:not(.is-dealing) li,
+    .nav-about-item:focus-within .magnetic-dropdown--deck:not(.is-dealing) li,
+    .nav-about-item.is-open .magnetic-dropdown--deck:not(.is-dealing) li {
         opacity: 1;
         pointer-events: auto;
         transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1);
