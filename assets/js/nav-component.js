@@ -1,6 +1,6 @@
 (function () {
     // DNS-prefetch external API hosts to cut first-request latency.
-    // harness-touch: 2026-06-27T04:29:30Z strict-fix-run2
+    // harness-touch: 2026-06-28T00:28:30Z nav-premium-shell
 
     var _prefetchHosts = ['https://api.polygon.io','https://finnhub.io','https://api.twelvedata.com','https://www.alphavantage.co','https://esm.sh'];
     _prefetchHosts.forEach(function(h) {
@@ -258,7 +258,7 @@
     }
 
     function buildAuthChipLogin() {
-        return '<a href="' + base + 'login" class="nav-auth-chip" id="authButton">' +
+        return '<a href="' + base + 'login" class="nav-auth-chip">' +
             '<i class="fas fa-user" aria-hidden="true"></i><span>Login</span>' +
         '</a>';
     }
