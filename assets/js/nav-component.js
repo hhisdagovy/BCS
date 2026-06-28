@@ -53,13 +53,18 @@
                 window.initBcsMagneticDropdowns(nav);
             }
         }
-        if (document.getElementById(scriptId)) {
-            boot();
+        var existing = document.getElementById(scriptId);
+        if (existing) {
+            if (typeof window.initBcsMagneticDropdowns === 'function') {
+                boot();
+            } else {
+                existing.addEventListener('load', boot, { once: true });
+            }
             return;
         }
         var dropdownScript = document.createElement('script');
         dropdownScript.id = scriptId;
-        dropdownScript.src = base + 'assets/js/nav-dropdown.js';
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=2';
         dropdownScript.onload = boot;
         document.head.appendChild(dropdownScript);
     })();

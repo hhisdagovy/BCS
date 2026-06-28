@@ -8,7 +8,7 @@
     var MOBILE_BREAKPOINT = 768;
     var MAX_TRANSLATE_X = 8;
     var MAX_TRANSLATE_Y = 5;
-    var MAGNETIC_SCALE = 1.03;
+    var MAGNETIC_SCALE = 1.04;
     var HOVER_CLOSE_DELAY = 240;
 
     function isMobile() {
@@ -63,6 +63,7 @@
     }
 
     function resetMagneticLink(link) {
+        if (!link) return;
         link.style.transform = '';
         link.classList.remove('is-magnetic');
     }
@@ -82,22 +83,40 @@
     }
 
     function initMagneticLinks(root) {
-        if (prefersReducedMotion() || !isFinePointer()) {
+        if (prefersReducedMotion() || !isFinePointer() || !root) {
             return;
         }
 
-        var scope = root || document;
-        scope.querySelectorAll('.magnetic-dropdown__link').forEach(function (link) {
-            if (link.dataset.bcsMagneticBound === '1') return;
-            link.dataset.bcsMagneticBound = '1';
+        if (root.dataset.bcsMagneticDelegate === '1') {
+            return;
+        }
+        root.dataset.bcsMagneticDelegate = '1';
 
-            link.addEventListener('mousemove', function (event) {
-                applyMagneticTransform(link, event);
-            });
+        var activeLink = null;
 
-            link.addEventListener('mouseleave', function () {
-                resetMagneticLink(link);
-            });
+        root.addEventListener('mousemove', function (event) {
+            var link = event.target.closest('.magnetic-dropdown__link');
+            if (!link || !root.contains(link)) {
+                if (activeLink) {
+                    resetMagneticLink(activeLink);
+                    activeLink = null;
+                }
+                return;
+            }
+
+            if (activeLink && activeLink !== link) {
+                resetMagneticLink(activeLink);
+            }
+
+            activeLink = link;
+            applyMagneticTransform(link, event);
+        });
+
+        root.addEventListener('mouseleave', function () {
+            if (activeLink) {
+                resetMagneticLink(activeLink);
+                activeLink = null;
+            }
         });
     }
 
@@ -215,8 +234,6 @@
                 }, HOVER_CLOSE_DELAY);
             }
 
-            /* Menu is absolutely positioned below the li box — bind trigger + menu
-               separately so the cursor path never collapses the menu mid-travel. */
             trigger.addEventListener('mouseenter', cancelClose);
             menu.addEventListener('mouseenter', cancelClose);
             trigger.addEventListener('mouseleave', scheduleClose);
@@ -224,39 +241,32 @@
         }
     }
 
-    function initGlobalListeners(root) {
+    function initGlobalListeners() {
         if (global.__bcsNavDropdownListenersBound) return;
         global.__bcsNavDropdownListenersBound = true;
 
         document.addEventListener('click', function (event) {
             if (isMobile() && !event.target.closest('.magnetic-dropdown, .nav-stocks-item, .nav-about-item')) {
-                closeAllDropdowns(null, root);
+                closeAllDropdowns();
             }
         });
 
         window.addEventListener('resize', function () {
             if (!isMobile()) {
-                closeAllDropdowns(null, root);
+                closeAllDropdowns();
             }
         });
     }
 
     function initBcsMagneticDropdowns(root) {
-        var scope = root || document;
-        scope.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item').forEach(function (dropdown) {
-            initDropdown(dropdown, scope);
+        if (!root) return;
+
+        root.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item').forEach(function (dropdown) {
+            initDropdown(dropdown, root);
         });
-        initMagneticLinks(scope);
-        initGlobalListeners(scope);
+        initMagneticLinks(root);
+        initGlobalListeners();
     }
 
     global.initBcsMagneticDropdowns = initBcsMagneticDropdowns;
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            initBcsMagneticDropdowns(document);
-        });
-    } else {
-        initBcsMagneticDropdowns(document);
-    }
 })(window);
