@@ -9,7 +9,7 @@
     var MAX_TRANSLATE_X = 8;
     var MAX_TRANSLATE_Y = 5;
     var MAGNETIC_SCALE = 1.04;
-    var HOVER_CLOSE_DELAY = 240;
+    var HOVER_CLOSE_DELAY = 380;
 
     function isMobile() {
         return window.innerWidth <= MOBILE_BREAKPOINT;
@@ -47,16 +47,21 @@
 
     function resetDeckMenu(menu) {
         if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) return;
-        menu.classList.remove('is-dealing');
+        menu.classList.remove('is-dealing', 'is-dealt');
     }
 
     function dealDeckMenu(menu) {
         if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) return;
-        if (prefersReducedMotion()) {
+        if (menu.classList.contains('is-dealt')) {
             menu.classList.add('is-dealing');
             return;
         }
+        if (prefersReducedMotion()) {
+            menu.classList.add('is-dealing', 'is-dealt');
+            return;
+        }
         menu.classList.remove('is-dealing');
+        menu.classList.add('is-dealt');
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 menu.classList.add('is-dealing');
@@ -249,15 +254,23 @@
                 openDropdown(dropdown);
             }
 
-            function scheduleClose() {
+            function isMovingWithinDropdown(event) {
+                var related = event.relatedTarget;
+                return related && (dropdown === related || dropdown.contains(related));
+            }
+
+            function scheduleClose(event) {
+                if (event && isMovingWithinDropdown(event)) {
+                    return;
+                }
                 closeTimer = setTimeout(function () {
                     closeDropdown(dropdown);
                 }, HOVER_CLOSE_DELAY);
             }
 
-            trigger.addEventListener('mouseenter', cancelClose);
+            dropdown.addEventListener('mouseenter', cancelClose);
+            dropdown.addEventListener('mouseleave', scheduleClose);
             menu.addEventListener('mouseenter', cancelClose);
-            trigger.addEventListener('mouseleave', scheduleClose);
             menu.addEventListener('mouseleave', scheduleClose);
         }
     }

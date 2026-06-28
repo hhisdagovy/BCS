@@ -649,88 +649,54 @@ footer {
         outline-offset: 3px;
     }
 
-    /* Nav dropdowns — deck fan below the bar (no card chrome; magnetic hover on links) */
+    /* Nav dropdowns — sequential reveal (SPY first, then next; no stack overlap) */
     .nav-stocks-dropdown.magnetic-dropdown--deck,
     .nav-about-dropdown.magnetic-dropdown--deck {
         position: absolute;
-        top: calc(100% + var(--nav-dropdown-drop));
+        top: calc(100% + 0.12rem);
         left: 0;
-        padding-top: 0.25rem;
-    }
-
-    .nav-stocks-dropdown.magnetic-dropdown--deck::before,
-    .nav-about-dropdown.magnetic-dropdown--deck::before {
-        top: calc(-1 * var(--nav-dropdown-drop) - 12px);
-        height: calc(var(--nav-dropdown-drop) + 18px);
+        padding-top: 0;
+        gap: 0.08rem;
     }
 
     .magnetic-dropdown--deck {
-        --deck-step: 2.15rem;
-        --deck-total: 5;
-        gap: 0;
-        min-height: 0;
-        overflow: visible;
-    }
-
-    .nav-about-dropdown.magnetic-dropdown--deck {
-        --deck-total: 3;
-    }
-
-    .nav-stocks-item:hover .magnetic-dropdown--deck,
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck,
-    .nav-stocks-item.is-open .magnetic-dropdown--deck,
-    .nav-about-item:hover .magnetic-dropdown--deck,
-    .nav-about-item:focus-within .magnetic-dropdown--deck,
-    .nav-about-item.is-open .magnetic-dropdown--deck {
-        min-height: calc(var(--deck-total) * var(--deck-step) + 1.65rem);
+        --deck-reveal-step: 0.07s;
     }
 
     .magnetic-dropdown--deck li {
-        position: absolute;
-        top: 0.45rem;
-        left: 0;
         opacity: 0;
         pointer-events: none;
-        transform-origin: top left;
-        will-change: transform, opacity;
+        transform: translate3d(0, -5px, 0);
     }
 
-    .magnetic-dropdown--deck li:nth-child(1) { --deck-slot: 0; --deck-peek: 0; z-index: 6; }
-    .magnetic-dropdown--deck li:nth-child(2) { --deck-slot: 1; --deck-peek: 1; z-index: 5; }
-    .magnetic-dropdown--deck li:nth-child(3) { --deck-slot: 2; --deck-peek: 2; z-index: 4; }
-    .magnetic-dropdown--deck li:nth-child(4) { --deck-slot: 3; --deck-peek: 3; z-index: 3; }
-    .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; --deck-peek: 4; z-index: 2; }
-    .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; --deck-peek: 5; z-index: 1; }
+    .magnetic-dropdown--deck li:nth-child(1) { --deck-slot: 0; }
+    .magnetic-dropdown--deck li:nth-child(2) { --deck-slot: 1; }
+    .magnetic-dropdown--deck li:nth-child(3) { --deck-slot: 2; }
+    .magnetic-dropdown--deck li:nth-child(4) { --deck-slot: 3; }
+    .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; }
+    .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; }
 
     .magnetic-dropdown--deck.is-dealing li {
-        opacity: 1;
         pointer-events: auto;
-        animation: bcs-deck-fan 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
-        animation-delay: calc(var(--deck-slot) * 0.06s);
+        animation: bcs-deck-reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
     }
 
-    .nav-stocks-item:hover .magnetic-dropdown--deck:not(.is-dealing) li,
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck:not(.is-dealing) li,
-    .nav-stocks-item.is-open .magnetic-dropdown--deck:not(.is-dealing) li,
-    .nav-about-item:hover .magnetic-dropdown--deck:not(.is-dealing) li,
-    .nav-about-item:focus-within .magnetic-dropdown--deck:not(.is-dealing) li,
-    .nav-about-item.is-open .magnetic-dropdown--deck:not(.is-dealing) li {
+    .magnetic-dropdown--deck.is-dealt li {
         opacity: 1;
         pointer-events: auto;
-        transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1);
+        transform: translate3d(0, 0, 0);
+        animation: none;
     }
 
-    @keyframes bcs-deck-fan {
+    @keyframes bcs-deck-reveal {
         0% {
-            opacity: 1;
-            transform:
-                translate3d(calc(var(--deck-peek) * 2px), calc(var(--deck-peek) * -3px), 0)
-                scale(calc(1 - var(--deck-peek) * 0.018))
-                rotate(calc(var(--deck-peek) * -0.35deg));
+            opacity: 0;
+            transform: translate3d(0, -5px, 0);
         }
         100% {
             opacity: 1;
-            transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1) rotate(0deg);
+            transform: translate3d(0, 0, 0);
         }
     }
 
@@ -881,7 +847,7 @@ footer {
         opacity: 1;
         pointer-events: auto;
         animation: none !important;
-        transform: translate3d(0, calc(var(--deck-slot) * var(--deck-step)), 0) scale(1);
+        transform: none;
     }
 }
 
