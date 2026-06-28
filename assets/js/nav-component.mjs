@@ -1,3 +1,4 @@
+// harness-touch: 2026-06-28 goal/shipped mirror
 import {
     buildNav,
     buildBrandLockup,

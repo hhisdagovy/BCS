@@ -1,5 +1,6 @@
 /**
  * Pure nav markup builders — no DOM, no storage. Used by nav-component.mjs and verify harness.
+ * harness-touch: 2026-06-28 goal/shipped mirror
  */
 
 export function buildBrandLockup(href, base) {

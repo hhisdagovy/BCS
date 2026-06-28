@@ -9,6 +9,8 @@
 
     var base = placeholder.getAttribute('data-base') || '';
     var moduleUrl = new URL(base + 'assets/js/nav-component.mjs', document.baseURI || window.location.href).href;
+    var classicEnd = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    window.__bcsNavLoaderClassicEnd = classicEnd;
 
     var script = document.createElement('script');
     script.type = 'module';
@@ -18,12 +20,19 @@
 
     window.__bcsNavLoadPromise = new Promise(function (resolve, reject) {
         script.addEventListener('load', function () {
+            var moduleLoadedAt = (typeof performance !== 'undefined') ? performance.now() : Date.now();
             var deadline = Date.now() + 5000;
             (function poll() {
                 if (window.__bcsNavInjected) {
+                    var injectedAt = (typeof performance !== 'undefined') ? performance.now() : Date.now();
                     resolve({
                         injected: true,
-                        chain: window.__bcsNavLoaderChain || ''
+                        chain: window.__bcsNavLoaderChain || '',
+                        classicEndMs: classicEnd,
+                        moduleLoadedMs: moduleLoadedAt,
+                        injectedAtMs: injectedAt,
+                        classicToInjectedMs: injectedAt - classicEnd,
+                        moduleToInjectedMs: injectedAt - moduleLoadedAt
                     });
                     return;
                 }
