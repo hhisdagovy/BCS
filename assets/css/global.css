@@ -32,6 +32,7 @@ body {
 }
 
 nav {
+    --nav-dropdown-drop: 1.65rem;
     position: fixed;
     top: 20px;
     left: 50%;
@@ -648,6 +649,56 @@ footer {
         outline-offset: 3px;
     }
 
+    /* Nav dropdowns — sequential reveal (SPY first, then next; no stack overlap) */
+    .nav-stocks-dropdown.magnetic-dropdown--deck,
+    .nav-about-dropdown.magnetic-dropdown--deck {
+        position: absolute;
+        top: calc(100% + 0.12rem);
+        left: 0;
+        padding-top: 0;
+        gap: 0.08rem;
+    }
+
+    .magnetic-dropdown--deck {
+        --deck-reveal-duration: 0.62s;
+        --deck-reveal-step: 0.14s;
+    }
+
+    .magnetic-dropdown--deck li {
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(0, -8px, 0);
+    }
+
+    .magnetic-dropdown--deck li:nth-child(1) { --deck-slot: 0; }
+    .magnetic-dropdown--deck li:nth-child(2) { --deck-slot: 1; }
+    .magnetic-dropdown--deck li:nth-child(3) { --deck-slot: 2; }
+    .magnetic-dropdown--deck li:nth-child(4) { --deck-slot: 3; }
+    .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; }
+    .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; }
+
+    .nav-stocks-item:hover .magnetic-dropdown--deck li,
+    .nav-stocks-item:focus-within .magnetic-dropdown--deck li,
+    .nav-stocks-item.is-open .magnetic-dropdown--deck li,
+    .nav-about-item:hover .magnetic-dropdown--deck li,
+    .nav-about-item:focus-within .magnetic-dropdown--deck li,
+    .nav-about-item.is-open .magnetic-dropdown--deck li {
+        pointer-events: auto;
+        animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
+    }
+
+    @keyframes bcs-deck-reveal {
+        0% {
+            opacity: 0;
+            transform: translate3d(0, -8px, 0);
+        }
+        100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
 }
 
 @media screen and (max-width: 768px) {
@@ -789,6 +840,13 @@ footer {
     .nav-stocks-dropdown li a,
     .nav-about-dropdown li a {
         transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .magnetic-dropdown--deck li {
+        opacity: 1;
+        pointer-events: auto;
+        animation: none !important;
+        transform: none;
     }
 }
 

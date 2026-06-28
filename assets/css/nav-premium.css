@@ -10,6 +10,7 @@
 
 nav.nav-premium {
     --nav-zone-gap: 2.25rem;
+    --nav-dropdown-drop: 2.45rem;
     background: transparent;
     border: none;
     box-shadow: none;
