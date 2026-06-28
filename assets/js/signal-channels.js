@@ -1,7 +1,8 @@
 /**
  * Signal Channels card carousel v2 — live sparklines, tight 6-up grid, single TG handle.
+ * Sparklines use Twelve Data (Finnhub candle is not on our plan).
  */
-import { FINNHUB_API } from './config.js';
+import { TWELVE_DATA_API } from './config.js';
 
 (function (global) {
     'use strict';
@@ -25,7 +26,7 @@ import { FINNHUB_API } from './config.js';
     };
 
     var sparkCache = {};
-    var sparkInflight = {};
+    var sparkBatchInflight = null;
 
     function sentimentLabel(change) {
         return (change == null || change >= 0) ? 'Bullish' : 'Bearish';
@@ -36,7 +37,14 @@ import { FINNHUB_API } from './config.js';
         var slice = closes.slice(-Math.min(closes.length, 16));
         var min = Math.min.apply(null, slice);
         var max = Math.max.apply(null, slice);
-        var range = max - min || 1;
+        var mid = (max + min) / 2;
+        var range = max - min;
+        var minRange = Math.max(mid * 0.006, 0.01);
+        if (range < minRange) {
+            min = mid - minRange / 2;
+            max = mid + minRange / 2;
+            range = minRange;
+        }
         var innerW = width - pad * 2;
         var innerH = height - pad * 2;
         return slice.map(function (v, i) {
@@ -58,58 +66,83 @@ import { FINNHUB_API } from './config.js';
         if (area && d) area.setAttribute('d', d + ' L74,28 L2,28 Z');
     }
 
-    async function fetchSparkCloses(sym) {
-        var key = 'sc2_spark_' + sym + '_' + new Date().toISOString().slice(0, 10);
+    function parseTwelveCloses(entry) {
+        if (!entry || !entry.values || !entry.values.length) return null;
+        var closes = entry.values.slice().reverse().map(function (v) {
+            return parseFloat(v.close);
+        }).filter(function (n) { return !isNaN(n); });
+        return closes.length ? closes : null;
+    }
+
+    async function fetchSparkBatch() {
+        var key = 'sc2_spark_batch_' + new Date().toISOString().slice(0, 10);
         try {
             var cached = sessionStorage.getItem(key);
             if (cached) return JSON.parse(cached);
         } catch (_) {}
 
-        if (sparkCache[sym]) return sparkCache[sym];
+        if (Object.keys(sparkCache).length === CHANNELS.length) {
+            var fromMem = {};
+            CHANNELS.forEach(function (sym) { fromMem[sym] = sparkCache[sym]; });
+            return fromMem;
+        }
 
-        if (!FINNHUB_API || String(FINNHUB_API).indexOf('%%') !== -1) return null;
+        if (!TWELVE_DATA_API || String(TWELVE_DATA_API).indexOf('%%') !== -1) return null;
+        if (sparkBatchInflight) return sparkBatchInflight;
 
-        if (sparkInflight[sym]) return sparkInflight[sym];
+        var url = 'https://api.twelvedata.com/time_series'
+            + '?symbol=' + CHANNELS.join(',')
+            + '&interval=1day'
+            + '&outputsize=16'
+            + '&apikey=' + TWELVE_DATA_API;
 
-        var now = Math.floor(Date.now() / 1000);
-        var from = now - 21 * 86400;
-        var url = 'https://finnhub.io/api/v1/stock/candle?symbol=' + encodeURIComponent(sym)
-            + '&resolution=D&from=' + from + '&to=' + now + '&token=' + FINNHUB_API;
-
-        sparkInflight[sym] = fetch(url)
+        sparkBatchInflight = fetch(url)
             .then(function (r) { return r.json(); })
             .then(function (data) {
-                delete sparkInflight[sym];
-                if (!data || data.s !== 'ok' || !data.c || !data.c.length) return null;
-                sparkCache[sym] = data.c;
-                try { sessionStorage.setItem(key, JSON.stringify(data.c)); } catch (_) {}
-                return data.c;
+                sparkBatchInflight = null;
+                if (!data || typeof data !== 'object') return null;
+                var out = {};
+                CHANNELS.forEach(function (sym) {
+                    var closes = parseTwelveCloses(data[sym]);
+                    if (closes) {
+                        out[sym] = closes;
+                        sparkCache[sym] = closes;
+                    }
+                });
+                if (!Object.keys(out).length) return null;
+                try { sessionStorage.setItem(key, JSON.stringify(out)); } catch (_) {}
+                return out;
             })
             .catch(function () {
-                delete sparkInflight[sym];
+                sparkBatchInflight = null;
                 return null;
             });
 
-        return sparkInflight[sym];
+        return sparkBatchInflight;
     }
 
     async function loadSparklines() {
-        for (var i = 0; i < CHANNELS.length; i++) {
-            var sym = CHANNELS[i];
+        CHANNELS.forEach(function (sym) {
             var row = document.querySelector('.stock-row[data-ticker="' + sym + '"]');
-            if (!row) continue;
-            var spark = row.querySelector('.sc2-sparkline');
+            var spark = row && row.querySelector('.sc2-sparkline');
             if (spark) spark.classList.add('loading');
-            var closes = await fetchSparkCloses(sym);
+        });
+
+        var batch = await fetchSparkBatch();
+        CHANNELS.forEach(function (sym) {
+            var row = document.querySelector('.stock-row[data-ticker="' + sym + '"]');
+            if (!row) return;
+            var spark = row.querySelector('.sc2-sparkline');
+            var closes = batch && batch[sym];
             if (!closes) {
                 if (spark) spark.classList.remove('loading');
-                continue;
+                return;
             }
             var oldest = closes[0];
             var newest = closes[closes.length - 1];
             var dir = newest >= oldest ? 'up' : 'down';
             renderSparkline(row, closes, dir);
-        }
+        });
     }
 
     function buildCardFace(sym) {
