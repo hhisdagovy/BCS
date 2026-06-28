@@ -3965,7 +3965,7 @@
             if (authButton && authButton.parentElement) {
                 const logoutBtn = document.createElement('button');
                 logoutBtn.className = 'logout-btn';
-                logoutBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
+                logoutBtn.innerHTML = '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>';
                 logoutBtn.onclick = window.logout;
                 authButton.parentElement.replaceChild(logoutBtn, authButton);
             }

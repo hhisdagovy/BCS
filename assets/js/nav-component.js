@@ -291,7 +291,7 @@
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'login" class="login-btn" id="authButton">' +
-                    '<i class="fas fa-sign-in-alt"></i> Login' +
+                    '<i class="fas fa-user" aria-hidden="true"></i><span>Login</span>' +
                 '</a></li>' +
             '</ul>' +
             '<div class="nav-sub-panel">' +
@@ -355,8 +355,8 @@
                 agentsLink +
                 adminLink +
                 '<li>' +
-                    '<button class="logout-btn" onclick="logout()">' +
-                        '<i class="fas fa-sign-out-alt"></i> Logout' +
+                    '<button type="button" class="logout-btn" onclick="logout()">' +
+                        '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>' +
                     '</button>' +
                 '</li>' +
             '</ul>' +

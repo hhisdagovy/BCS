@@ -224,7 +224,7 @@ export function updateAuthButton(loginPath) {
         const authButton = document.getElementById('authButton');
         if (data?.session && authButton) {
             authButton.removeAttribute('href');
-            authButton.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
+            authButton.innerHTML = '<i class="fas fa-user" aria-hidden="true"></i><span>Logout</span>';
             authButton.style.cursor = 'pointer';
             authButton.onclick = function (e) {
                 e.preventDefault();
