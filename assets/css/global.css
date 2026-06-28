@@ -660,7 +660,8 @@ footer {
     }
 
     .magnetic-dropdown--deck {
-        --deck-reveal-step: 0.07s;
+        --deck-reveal-duration: 0.62s;
+        --deck-reveal-step: 0.14s;
     }
 
     .magnetic-dropdown--deck li {
@@ -678,7 +679,7 @@ footer {
 
     .magnetic-dropdown--deck.is-dealing li {
         pointer-events: auto;
-        animation: bcs-deck-reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
         animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
     }
 
@@ -692,7 +693,7 @@ footer {
     @keyframes bcs-deck-reveal {
         0% {
             opacity: 0;
-            transform: translate3d(0, -5px, 0);
+            transform: translate3d(0, -8px, 0);
         }
         100% {
             opacity: 1;
