@@ -1,6 +1,8 @@
 /**
- * Signal Channels card carousel — dashboard bento redesign.
+ * Signal Channels card carousel v2 — live sparklines, tight 6-up grid, single TG handle.
  */
+import { FINNHUB_API } from './config.js';
+
 (function (global) {
     'use strict';
 
@@ -22,15 +24,92 @@
         AMZN: 'Amazon.com, Inc.'
     };
 
-    function sparkPoints(change) {
-        var up = change == null || change >= 0;
-        return up
-            ? '2,24 14,20 26,16 38,12 50,9 62,7 74,5'
-            : '2,6 14,9 26,12 38,14 50,16 62,18 74,22';
-    }
+    var sparkCache = {};
+    var sparkInflight = {};
 
     function sentimentLabel(change) {
         return (change == null || change >= 0) ? 'Bullish' : 'Bearish';
+    }
+
+    function closesToSparkPath(closes, width, height, pad) {
+        if (!closes || !closes.length) return '';
+        var slice = closes.slice(-Math.min(closes.length, 16));
+        var min = Math.min.apply(null, slice);
+        var max = Math.max.apply(null, slice);
+        var range = max - min || 1;
+        var innerW = width - pad * 2;
+        var innerH = height - pad * 2;
+        return slice.map(function (v, i) {
+            var x = pad + (i / Math.max(slice.length - 1, 1)) * innerW;
+            var y = pad + innerH - ((v - min) / range) * innerH;
+            return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+        }).join(' ');
+    }
+
+    function renderSparkline(row, closes, dir) {
+        var spark = row.querySelector('.sc2-sparkline');
+        if (!spark) return;
+        spark.classList.remove('up', 'down', 'loading');
+        spark.classList.add(dir || 'up');
+        var path = spark.querySelector('.sc2-spark-line');
+        var area = spark.querySelector('.sc2-spark-area');
+        var d = closesToSparkPath(closes, 76, 28, 2);
+        if (path) path.setAttribute('d', d || 'M2,14 L74,14');
+        if (area && d) area.setAttribute('d', d + ' L74,28 L2,28 Z');
+    }
+
+    async function fetchSparkCloses(sym) {
+        var key = 'sc2_spark_' + sym + '_' + new Date().toISOString().slice(0, 10);
+        try {
+            var cached = sessionStorage.getItem(key);
+            if (cached) return JSON.parse(cached);
+        } catch (_) {}
+
+        if (sparkCache[sym]) return sparkCache[sym];
+
+        if (!FINNHUB_API || String(FINNHUB_API).indexOf('%%') !== -1) return null;
+
+        if (sparkInflight[sym]) return sparkInflight[sym];
+
+        var now = Math.floor(Date.now() / 1000);
+        var from = now - 21 * 86400;
+        var url = 'https://finnhub.io/api/v1/stock/candle?symbol=' + encodeURIComponent(sym)
+            + '&resolution=D&from=' + from + '&to=' + now + '&token=' + FINNHUB_API;
+
+        sparkInflight[sym] = fetch(url)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                delete sparkInflight[sym];
+                if (!data || data.s !== 'ok' || !data.c || !data.c.length) return null;
+                sparkCache[sym] = data.c;
+                try { sessionStorage.setItem(key, JSON.stringify(data.c)); } catch (_) {}
+                return data.c;
+            })
+            .catch(function () {
+                delete sparkInflight[sym];
+                return null;
+            });
+
+        return sparkInflight[sym];
+    }
+
+    async function loadSparklines() {
+        for (var i = 0; i < CHANNELS.length; i++) {
+            var sym = CHANNELS[i];
+            var row = document.querySelector('.stock-row[data-ticker="' + sym + '"]');
+            if (!row) continue;
+            var spark = row.querySelector('.sc2-sparkline');
+            if (spark) spark.classList.add('loading');
+            var closes = await fetchSparkCloses(sym);
+            if (!closes) {
+                if (spark) spark.classList.remove('loading');
+                continue;
+            }
+            var oldest = closes[0];
+            var newest = closes[closes.length - 1];
+            var dir = newest >= oldest ? 'up' : 'down';
+            renderSparkline(row, closes, dir);
+        }
     }
 
     function buildCardFace(sym) {
@@ -44,8 +123,9 @@
                 '<span class="sc-price">—</span>' +
                 '<span class="sc-change">—</span>' +
             '</div>' +
-            '<svg class="sc2-sparkline up" viewBox="0 0 76 28" aria-hidden="true">' +
-                '<path d="M' + sparkPoints(1) + '"></path>' +
+            '<svg class="sc2-sparkline up loading" viewBox="0 0 76 28" preserveAspectRatio="none" aria-hidden="true">' +
+                '<path class="sc2-spark-area" d=""></path>' +
+                '<path class="sc2-spark-line" d="M2,14 L74,14"></path>' +
             '</svg>' +
             '<div class="sc2-sentiment up" data-sentiment><i class="fas fa-heart"></i><span>Bullish</span></div>' +
         '</div>';
@@ -81,20 +161,16 @@
                 }
             }
 
-            var spark = row.querySelector('.sc2-sparkline');
-            if (spark) {
-                spark.classList.remove('up', 'down');
-                spark.classList.add(dir);
-                var path = spark.querySelector('path');
-                if (path) path.setAttribute('d', 'M' + sparkPoints(q.change));
-            }
-
             var sent = row.querySelector('[data-sentiment]');
             if (sent) {
                 sent.classList.remove('up', 'down');
                 sent.classList.add(dir);
                 var span = sent.querySelector('span');
                 if (span) span.textContent = sentimentLabel(q.change);
+            }
+
+            if (CHANNELS.indexOf(q.sym) !== -1 && sparkCache[q.sym]) {
+                renderSparkline(row, sparkCache[q.sym], dir);
             }
         });
     }
@@ -129,52 +205,26 @@
         }
     }
 
-    function syncDots(panel, viewport, dotsEl) {
-        if (!dotsEl || !viewport) return;
-        var rows = panel.querySelectorAll('.stock-row[data-ticker]');
-        var pageCount = Math.max(1, Math.ceil(rows.length / 3));
-        dotsEl.innerHTML = '';
-        for (var i = 0; i < pageCount; i++) {
-            var dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'sc2-dot' + (i === 0 ? ' active' : '');
-            dot.setAttribute('aria-label', 'Page ' + (i + 1));
-            dot.dataset.page = String(i);
-            dotsEl.appendChild(dot);
-        }
-    }
-
-    function scrollToPage(viewport, page, panel) {
-        var rows = panel.querySelectorAll('.stock-row[data-ticker]');
-        var idx = page * 3;
-        var target = rows[idx];
-        if (!target || !viewport) return;
-        viewport.scrollTo({ left: target.offsetLeft - 8, behavior: 'smooth' });
-    }
-
-    function updateDotsFromScroll(viewport, dotsEl) {
-        if (!viewport || !dotsEl) return;
-        var scrollLeft = viewport.scrollLeft;
-        var max = viewport.scrollWidth - viewport.clientWidth || 1;
-        var ratio = scrollLeft / max;
-        var dots = dotsEl.querySelectorAll('.sc2-dot');
-        var active = Math.round(ratio * Math.max(0, dots.length - 1));
-        dots.forEach(function (d, i) {
-            d.classList.toggle('active', i === active);
-        });
-    }
-
-    function syncUserChip() {
+    function paintUserChip(opts) {
         var chip = document.getElementById('sc2-user-chip');
         if (!chip) return;
-        var tg = document.querySelector('.tg-status-chip.tg-linked');
-        if (tg && tg.textContent.indexOf('@') !== -1) {
-            chip.textContent = tg.textContent.trim().split('\n')[0];
+        opts = opts || {};
+        if (opts.telegram) {
+            chip.classList.add('is-linked');
+            chip.innerHTML = '<i class="fab fa-telegram"></i> @' + opts.telegram + '<span class="sc2-tg-dot"></span>';
             return;
         }
+        chip.classList.remove('is-linked');
         var name = document.getElementById('welcomeName');
-        chip.textContent = name && name.textContent ? '@' + name.textContent.toLowerCase().replace(/\s+/g, '') : '@member';
+        var handle = name && name.textContent && name.textContent !== 'there'
+            ? '@' + name.textContent.toLowerCase().replace(/\s+/g, '')
+            : '@member';
+        chip.innerHTML = '<i class="fas fa-chevron-down"></i> ' + handle;
     }
+
+    global.sc2SetTelegramUser = function (username) {
+        if (username) paintUserChip({ telegram: String(username).replace(/^@/, '') });
+    };
 
     function syncEarningsTag() {
         var tag = document.getElementById('sc2-earnings-soon');
@@ -189,23 +239,35 @@
         }
     }
 
+    function bindCarousel(panel) {
+        var viewport = panel.querySelector('.sc2-carousel-viewport');
+        var prevBtn = panel.querySelector('.sc2-nav-prev');
+        var nextBtn = panel.querySelector('.sc2-nav-next');
+
+        if (prevBtn && viewport) {
+            prevBtn.addEventListener('click', function () {
+                viewport.scrollBy({ left: -viewport.clientWidth * 0.9, behavior: 'smooth' });
+            });
+        }
+        if (nextBtn && viewport) {
+            nextBtn.addEventListener('click', function () {
+                viewport.scrollBy({ left: viewport.clientWidth * 0.9, behavior: 'smooth' });
+            });
+        }
+    }
+
     function initSignalChannels() {
         var panel = document.querySelector('.card-stocks.sc2-panel');
         if (!panel) return;
 
         injectCardFaces(panel);
+        bindCarousel(panel);
 
-        var viewport = panel.querySelector('.sc2-carousel-viewport');
-        var prevBtn = panel.querySelector('.sc2-nav-prev');
-        var nextBtn = panel.querySelector('.sc2-nav-next');
-        var dotsEl = panel.querySelector('.sc2-dots');
-        var gridBtn = panel.querySelector('.sc2-grid-toggle');
         var first = panel.querySelector('.stock-row[data-ticker]');
-
-        syncDots(panel, viewport, dotsEl);
         if (first) selectChannel(first, panel);
-        syncUserChip();
+        paintUserChip();
         syncEarningsTag();
+        loadSparklines();
 
         panel.addEventListener('click', function (e) {
             var fav = e.target.closest('.sc2-fav-btn');
@@ -223,31 +285,10 @@
             var face = e.target.closest('.sc2-card-face');
             if (face && !panel.classList.contains('sc2-grid-mode')) {
                 selectChannel(face.closest('.stock-row'), panel);
-                return;
-            }
-
-            if (e.target.closest('.sc2-dot')) {
-                var page = parseInt(e.target.closest('.sc2-dot').dataset.page, 10) || 0;
-                scrollToPage(viewport, page, panel);
             }
         });
 
-        if (prevBtn && viewport) {
-            prevBtn.addEventListener('click', function () {
-                viewport.scrollBy({ left: -viewport.clientWidth * 0.85, behavior: 'smooth' });
-            });
-        }
-        if (nextBtn && viewport) {
-            nextBtn.addEventListener('click', function () {
-                viewport.scrollBy({ left: viewport.clientWidth * 0.85, behavior: 'smooth' });
-            });
-        }
-        if (viewport) {
-            viewport.addEventListener('scroll', function () {
-                updateDotsFromScroll(viewport, dotsEl);
-            }, { passive: true });
-        }
-
+        var gridBtn = panel.querySelector('.sc2-grid-toggle');
         if (gridBtn) {
             gridBtn.addEventListener('click', function () {
                 var on = panel.classList.toggle('sc2-grid-mode');
@@ -257,7 +298,8 @@
                     : '<i class="fas fa-table-cells"></i> Grid View';
                 if (on) {
                     restoreDetailsToRows(panel);
-                    panel.querySelector('.sc2-detail-slot').innerHTML = '';
+                    var slot = panel.querySelector('.sc2-detail-slot');
+                    if (slot) slot.innerHTML = '';
                 } else if (first) {
                     selectChannel(panel.querySelector('.sc2-selected') || first, panel);
                 }
@@ -268,8 +310,6 @@
         if (earnRow && typeof MutationObserver !== 'undefined') {
             new MutationObserver(syncEarningsTag).observe(earnRow, { childList: true, subtree: true });
         }
-
-        setInterval(syncUserChip, 5000);
     }
 
     global.sc2OnQuotesUpdate = updateCardQuotes;

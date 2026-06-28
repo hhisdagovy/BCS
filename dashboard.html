@@ -4290,7 +4290,7 @@
     <!-- Backend signals -->
     <script src="assets/js/signal-detail.js" defer></script>
     <script src="assets/js/signal-chart.js" defer></script>
-    <script src="assets/js/signal-channels.js" defer></script>
+    <script type="module" src="assets/js/signal-channels.js"></script>
     <script src="assets/js/backend-signals.js" defer></script>
     <!-- Demo mode data -->
     <script src="assets/js/demo-data.js" defer></script>
@@ -4800,30 +4800,47 @@
             if (!row) return;
 
             if (state.accessRevoked) {
+                row.classList.add('is-visible');
                 row.style.display = '';
                 row.innerHTML = '<span class="tg-status-chip tg-revoked"><i class="fas fa-circle-exclamation"></i> Access revoked — <a href="mailto:support@bluechipsignals.online" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
                 return;
             }
 
-            if (state.pendingTickerSelection || !state.plan) { row.style.display = 'none'; return; }
+            if (state.pendingTickerSelection || !state.plan) {
+                row.classList.remove('is-visible');
+                row.style.display = 'none';
+                return;
+            }
 
             try {
                 const info = extractTelegramConnect(await invokeMember('get_telegram_link'));
-                if (!info) { row.style.display = 'none'; return; }
-
-                if (info.linked) {
-                    row.style.display = '';
-                    row.innerHTML = '<span class="tg-status-chip tg-linked"><i class="fab fa-telegram"></i>'
-                        + (info.username ? '@' + info.username : 'Telegram')
-                        + '<span class="tg-dot"></span></span>';
+                if (!info) {
+                    row.classList.remove('is-visible');
+                    row.style.display = 'none';
                     return;
                 }
 
-                if (!info.deepLink) { row.style.display = 'none'; return; }
+                if (info.linked) {
+                    if (typeof window.sc2SetTelegramUser === 'function') {
+                        window.sc2SetTelegramUser(info.username);
+                    }
+                    row.classList.remove('is-visible');
+                    row.style.display = 'none';
+                    row.innerHTML = '';
+                    return;
+                }
+
+                if (!info.deepLink) {
+                    row.classList.remove('is-visible');
+                    row.style.display = 'none';
+                    return;
+                }
+                row.classList.add('is-visible');
                 row.style.display = '';
                 row.innerHTML = '<div class="tg-connect-bar"><span class="tg-connect-bar-text"><i class="fab fa-telegram"></i>Connect Telegram to receive signals and manage your channel access.</span>'
                     + '<a class="tg-connect-btn" href="' + info.deepLink + '" target="_blank" rel="noopener"><i class="fab fa-telegram"></i> Connect</a></div>';
             } catch (_) {
+                row.classList.remove('is-visible');
                 row.style.display = 'none';
             }
         }

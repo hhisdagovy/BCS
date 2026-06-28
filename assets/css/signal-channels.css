@@ -39,8 +39,23 @@
 }
 
 .sc2-user-chip i {
-    font-size: 0.55rem;
-    opacity: 0.6;
+    font-size: 0.72rem;
+    opacity: 0.85;
+}
+
+.sc2-user-chip.is-linked {
+    border-color: rgba(74, 222, 128, 0.28);
+    background: rgba(74, 222, 128, 0.08);
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.sc2-tg-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    background: #4ade80;
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.55);
+    flex-shrink: 0;
 }
 
 .sc2-tag-pill {
@@ -100,15 +115,19 @@
     border: 0;
 }
 
+.card-stocks.sc2-panel #tgConnectRow:not(.is-visible) {
+    display: none !important;
+}
+
 .card-stocks.sc2-panel .ticker-strip {
     margin-bottom: 0.85rem;
 }
 
-/* Carousel shell */
+/* Carousel shell — 6 cards fill width on desktop */
 .sc2-carousel-shell {
     position: relative;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: 0.35rem;
 }
 
@@ -117,11 +136,10 @@
     min-width: 0;
     overflow-x: auto;
     overflow-y: visible;
-    scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 0.35rem 0.15rem 0.5rem;
+    padding: 0.35rem 0 0.5rem;
 }
 
 .sc2-carousel-viewport::-webkit-scrollbar {
@@ -129,9 +147,11 @@
 }
 
 .sc2-carousel-track {
-    display: flex;
-    gap: 0.72rem;
-    width: max-content;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.65rem;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .sc2-nav-btn {
@@ -162,10 +182,9 @@
 
 /* Channel card */
 .card-stocks.sc2-panel .stock-row {
-    flex: 0 0 auto;
-    width: 11.5rem;
+    width: auto;
+    min-width: 0;
     border: none;
-    scroll-snap-align: start;
 }
 
 .card-stocks.sc2-panel .stock-row-main {
@@ -272,15 +291,32 @@
     display: block;
 }
 
-.sc2-sparkline path {
+.sc2-sparkline .sc2-spark-line {
     fill: none;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-.sc2-sparkline.up path { stroke: #4ade80; }
-.sc2-sparkline.down path { stroke: #f87171; }
+.sc2-sparkline .sc2-spark-area {
+    stroke: none;
+    opacity: 0.14;
+}
+
+.sc2-sparkline.up .sc2-spark-line { stroke: #4ade80; }
+.sc2-sparkline.up .sc2-spark-area { fill: #4ade80; }
+.sc2-sparkline.down .sc2-spark-line { stroke: #f87171; }
+.sc2-sparkline.down .sc2-spark-area { fill: #f87171; }
+
+.sc2-sparkline.loading .sc2-spark-line {
+    stroke: rgba(255, 255, 255, 0.12);
+    animation: sc2-spark-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sc2-spark-pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.85; }
+}
 
 .sc2-sentiment {
     display: inline-flex;
@@ -300,26 +336,7 @@
 }
 
 .sc2-dots {
-    display: flex;
-    justify-content: center;
-    gap: 0.4rem;
-    margin-top: 0.55rem;
-}
-
-.sc2-dot {
-    width: 0.38rem;
-    height: 0.38rem;
-    border-radius: 999px;
-    border: 0;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.18);
-    cursor: pointer;
-    transition: background 0.18s, transform 0.18s;
-}
-
-.sc2-dot.active {
-    background: var(--primary-gold);
-    transform: scale(1.15);
+    display: none;
 }
 
 .sc2-detail-slot {
@@ -381,12 +398,48 @@
     max-height: 460px;
 }
 
+@media (min-width: 1201px) {
+    .sc2-carousel-shell .sc2-nav-btn {
+        display: none;
+    }
+
+    .sc2-carousel-viewport {
+        overflow-x: hidden;
+    }
+
+    .card-stocks.sc2-panel .stock-row {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sc2-card-face {
+        height: 100%;
+    }
+}
+
+@media (max-width: 1200px) {
+    .sc2-carousel-viewport {
+        scroll-snap-type: x mandatory;
+    }
+
+    .sc2-carousel-track {
+        display: flex;
+        width: max-content;
+        gap: 0.65rem;
+    }
+
+    .card-stocks.sc2-panel .stock-row {
+        flex: 0 0 10.5rem;
+        scroll-snap-align: start;
+    }
+}
+
 @media (max-width: 768px) {
     .sc2-nav-btn {
         display: none;
     }
 
     .card-stocks.sc2-panel .stock-row {
-        width: 10.25rem;
+        flex: 0 0 9.5rem;
     }
 }
