@@ -12,7 +12,7 @@
 
 | Phase | PR slice | Status | Notes |
 |-------|----------|--------|-------|
-| 1a | `core/state-defaults.js` — factory functions | **DONE** | Commit pending — ~140 lines extracted, app.js 13,541 |
+| 1a | `core/state-defaults.js` — factory functions | **DONE** | `5a3bed9` — app.js now 13,541 lines |
 | 1b | `core/workspace-cache.js` — page cache + visibleClients cache | NOT STARTED | |
 | 1c | `core/workspace-ui.js` — persist/restore sessionStorage | NOT STARTED | |
 | 1d | `core/state.js` — `state` object init | NOT STARTED | Depends on 1a–1c |
@@ -40,7 +40,7 @@
 **Done this session:**
 - [x] Created `crm/scripts/core/state-defaults.js` (163 lines) — all `createDefault*` + `createEmpty*` + `getDateKey` + `getMonthCursorValue` + `ADMIN_TABS`
 - [x] Wired imports in `app.js`; removed duplicate definitions (~140 lines)
-- [ ] Commit + push checkpoint ← **do this next if session ends**
+- [x] Committed + pushed: `5a3bed9`
 
 **Doing next (1b):**
 - [ ] Create `crm/scripts/core/workspace-cache.js`
@@ -64,7 +64,7 @@
 - Hard refresh — session restore (filters/view persist)
 - Logout
 
-**Line-count target:** `app.js` currently ~13,681 lines. Phase 1 complete → expect ~13,200. Phase 2 complete → <4,000.
+**Line-count target:** `app.js` now **13,541** lines (was ~13,681). Phase 1 complete → expect ~13,200. Phase 2 complete → <4,000.
 
 ---
 
