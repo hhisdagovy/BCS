@@ -50,6 +50,10 @@ import {
     getMonthCursorValue,
     getValidAdminTab
 } from './core/state-defaults.js';
+import {
+    createWorkspaceCache,
+    visibleClientsCache
+} from './core/workspace-cache.js';
 
 const authService = new SupabaseAuthService();
 const dataService = new SupabaseCrmDataService();
@@ -136,8 +140,6 @@ const LEAD_COLUMN_KEYS = LEAD_COLUMNS.map((column) => column.key);
 const DEFAULT_LEAD_COLUMNS = ['fullName', 'email', 'phone', 'tags', 'status', 'updatedAt'];
 const NAME_COLUMN_KEYS = ['fullName', 'firstName', 'lastName'];
 const WORKSPACE_UI_STATE_STORAGE_KEY = 'crm:workspace-ui-state';
-const WORKSPACE_PAGE_CACHE_TTL_MS = 2 * 60 * 1000;
-const WORKSPACE_PAGE_CACHE_MAX_ENTRIES = 24;
 const SEARCH_SUGGESTION_DEBOUNCE_MS = 180;
 const WORKSPACE_VIEWS = new Set(['overview', 'calendar', 'email', 'clients', 'assigned-leads', 'members', 'admin', 'lead-detail', 'imports', 'settings']);
 const WORKSPACE_PAGE_SIZES = [25, 50, 100, 250];
@@ -150,13 +152,6 @@ const CALL_PREFERENCE_OPTIONS = Object.freeze([
 ]);
 const GOOGLE_VOICE_HELP_URL = 'https://support.google.com/voice/answer/3379129?hl=en';
 const GOOGLE_VOICE_WEB_CALL_BASE_URL = 'https://voice.google.com/u/0/calls?a=nc,';
-const visibleClientsCache = {
-    clientsRef: null,
-    filtersKey: '',
-    sortKey: '',
-    result: []
-};
-const workspacePageCache = new Map();
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let lastOverviewMetricsCountUpSignature = '';
 
@@ -356,21 +351,6 @@ function persistWorkspaceUiState() {
     }
 }
 
-function buildWorkspacePageCacheKey(scope) {
-    return JSON.stringify({
-        scope: scope === 'members' ? 'members' : 'leads',
-        assignmentState: getLeadAssignmentStateForScope(scope),
-        page: state.page,
-        pageSize: state.pageSize,
-        search: normalizeWhitespace(state.workspaceSearch),
-        filters: normalizeFilterState(state.filters),
-        sort: {
-            field: state.sort.field,
-            direction: state.sort.direction
-        }
-    });
-}
-
 function shouldUseLocalWorkspaceFiltering(filters = state.filters) {
     return Array.isArray(filters?.multi?.timeZones) && filters.multi.timeZones.length > 0;
 }
@@ -407,88 +387,23 @@ function getLeadAssignmentStateForScope(scope = getDefaultScopeForView()) {
     return getWorkspaceContextView(scope) === 'assigned-leads' ? 'assigned' : 'unassigned';
 }
 
-function getCachedWorkspacePage(cacheKey) {
-    const cachedEntry = workspacePageCache.get(cacheKey);
-
-    if (!cachedEntry) {
-        return null;
-    }
-
-    if ((Date.now() - cachedEntry.cachedAt) > WORKSPACE_PAGE_CACHE_TTL_MS) {
-        workspacePageCache.delete(cacheKey);
-        return null;
-    }
-
-    return cachedEntry.value;
-}
-
-function setCachedWorkspacePage(cacheKey, value) {
-    workspacePageCache.set(cacheKey, {
-        cachedAt: Date.now(),
-        value
-    });
-
-    while (workspacePageCache.size > WORKSPACE_PAGE_CACHE_MAX_ENTRIES) {
-        const oldestKey = workspacePageCache.keys().next().value;
-        workspacePageCache.delete(oldestKey);
-    }
-}
-
-function clearVisibleClientsCache() {
-    visibleClientsCache.clientsRef = null;
-    visibleClientsCache.filtersKey = '';
-    visibleClientsCache.sortKey = '';
-    visibleClientsCache.result = [];
-}
-
-function pruneClientCache() {
-    const keepIds = new Set([
-        state.detailClientId,
-        state.drawerClientId,
-        ...state.workspaceResults.leads.rows.map((client) => client.id),
-        ...state.workspaceResults.members.rows.map((client) => client.id)
-    ].filter(Boolean));
-
-    if (!keepIds.size) {
-        state.clients = [];
-        return;
-    }
-
-    state.clients = state.clients.filter((client) => keepIds.has(client.id));
-}
-
-function invalidateWorkspacePageCache() {
-    workspacePageCache.clear();
-    state.workspaceResults = {
-        leads: createEmptyWorkspaceResult(),
-        members: createEmptyWorkspaceResult()
-    };
-    state.clientCacheMode = 'partial';
-    pruneClientCache();
-    clearVisibleClientsCache();
-}
-
-function getWorkspaceSummaryCount(scope = 'leads') {
-    return scope === 'members'
-        ? (state.workspaceSummary.memberCount || 0)
-        : (state.workspaceSummary.leadCount || 0);
-}
-
-function updateWorkspaceSummaryCount(scope, totalCount) {
-    if (scope === 'members') {
-        state.workspaceSummary.memberCount = totalCount;
-        return;
-    }
-
-    state.workspaceSummary.leadCount = totalCount;
-}
-
-function canUpdateWorkspaceSummaryFromActivePage() {
-    return !normalizeWhitespace(state.workspaceSearch)
-        && state.filters.status === 'all'
-        && state.filters.tag === 'all'
-        && Object.values(state.filters.multi).every((values) => values.length === 0);
-}
+const {
+    buildWorkspacePageCacheKey,
+    getCachedWorkspacePage,
+    setCachedWorkspacePage,
+    clearVisibleClientsCache,
+    pruneClientCache,
+    clearWorkspacePageCache,
+    invalidateWorkspacePageCache,
+    getWorkspaceSummaryCount,
+    updateWorkspaceSummaryCount,
+    canUpdateWorkspaceSummaryFromActivePage
+} = createWorkspaceCache({
+    getState: () => state,
+    getLeadAssignmentStateForScope,
+    normalizeWhitespace,
+    normalizeFilterState
+});
 
 function getPublicAuthMessage(message, fallback) {
     const normalized = String(message ?? '').trim();
@@ -10066,7 +9981,7 @@ async function openSearchPreviewDrawer(clientId) {
 }
 
 function resetAuthenticatedCrmState() {
-    workspacePageCache.clear();
+    clearWorkspacePageCache();
     clearVisibleClientsCache();
     window.clearTimeout(emailWorkspaceAutoRefreshTimer);
     emailWorkspaceAutoRefreshTimer = null;
