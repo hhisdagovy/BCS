@@ -2,7 +2,7 @@
 
 **Branch:** `grok/2026-06-28/crm-core-state`  
 **Plan doc:** `agents/shared/CRM_DECOMPOSITION_PLAN.md`  
-**Monolith:** `crm/scripts/app.js` (~13,450 lines after 1b)
+**Monolith:** `crm/scripts/app.js` (~6,125 lines — thin orchestrator)
 
 > Update this file at the end of every session so the next agent can resume without re-reading the whole monolith.
 
@@ -13,43 +13,54 @@
 | Phase | PR slice | Status | Notes |
 |-------|----------|--------|-------|
 | 1a | `core/state-defaults.js` — factory functions | **DONE** | `5a3bed9` |
-| 1b | `core/workspace-cache.js` — page cache + visibleClients cache | **DONE** | app.js 13,455 lines |
-| 1c | `core/workspace-ui.js` — persist/restore sessionStorage | NOT STARTED | Next |
-| 1d | `core/state.js` — `state` object init | NOT STARTED | Depends on 1a–1c |
-| 2 | `core/auth-bootstrap.js` + `core/shell.js` | NOT STARTED | PR 2 in plan |
-| 3 | `panels/overview.js` | NOT STARTED | |
-| 4 | `panels/settings.js` | NOT STARTED | |
-| 5 | `panels/imports.js` | NOT STARTED | |
-| 6 | `panels/admin.js` | NOT STARTED | |
-| 7 | `panels/clients.js` | NOT STARTED | May split into 2 PRs |
-| 8 | `panels/lead-detail.js` | NOT STARTED | |
-| 9 | `panels/email.js` | NOT STARTED | |
-| 10 | `panels/calendar.js` | NOT STARTED | Last — most coupled |
-| 11 | `events/delegation.js` + domain handlers | NOT STARTED | Phase 3 |
+| 1b | `core/workspace-cache.js` — page cache + visibleClients cache | **DONE** | |
+| 1c | `core/workspace-ui.js` — persist/restore sessionStorage | **DONE** | + `core/constants.js` |
+| 1d | `core/state.js` — `state` object init | **DONE** | `createCrmState(authService, normalizeFilterState)` |
+| 2 | `core/bootstrap.js` + `core/shell.js` | **DONE** | Factory/deps pattern; wired at app.js EOF |
+| 3 | `panels/overview.js` | **DONE** | `getOverviewPanelRenderer()` |
+| 4 | `panels/settings.js` | **DONE** | `getSettingsPanelRenderer()` |
+| 5 | `panels/imports.js` | **DONE** | |
+| 6 | `panels/admin.js` | **DONE** | |
+| 7 | `panels/clients.js` | **DONE** | |
+| 8 | `panels/lead-detail.js` | **DONE** | |
+| 9 | `panels/email.js` | **DONE** | Workspace + signature builders; compose drawer stays in app.js |
+| 10 | `panels/calendar.js` | **DONE** | Page + drawer helpers |
+| 11 | `events/delegation.js` + `render/shared.js` | **DONE** | Click delegation + shell/drawer/modal render |
+| 12 | `render/primitives.js` | **DONE** | loading/empty/stat tiles (breaks circular deps) |
 
 ---
 
 ## Session log
 
-### 2026-06-28 — Session 2 (1b)
+### 2026-06-28 — Session 4 (phases 3–11 complete)
 
-**Route:** Phase 1b → `core/workspace-cache.js`
+**Route:** Complete monolith decomposition → all panel modules, events, shared render
 
 **Done:**
-- [x] Created `crm/scripts/core/workspace-cache.js` (147 lines)
-- [x] `createWorkspaceCache(deps)` factory — page cache, visibleClients memo, summary counts
-- [x] Exported `visibleClientsCache` for `getVisibleClients()` direct reads in app.js
-- [x] Wired in app.js after `getLeadAssignmentStateForScope`; removed ~86 lines
-- [x] `resetAuthenticatedCrmState` uses `clearWorkspacePageCache()` instead of direct Map access
+- [x] Wired `core/constants.js`, `createCrmState`, `createWorkspaceUi` in app.js (removed duplicates)
+- [x] Wired `createBootstrap` / `createShell` at EOF; removed inline bootstrap/render/syncShellState
+- [x] Wired `panels/overview.js` + `panels/settings.js` via lazy renderers
+- [x] Created `panels/calendar.js` (1,183 lines) — page render + drawer helpers
+- [x] Created `panels/email.js` (1,448 lines) — workspace + signature UI (kept `renderEmailComposeDrawer` + `renderLeadEmailHistoryCard` in app.js)
+- [x] Created `events/delegation.js` (1,581 lines) — `createClickDelegation(deps)`
+- [x] Created `render/shared.js` (779 lines) — sidebar, topbar, drawer, modal
+- [x] Created `render/primitives.js` — loading/empty/stat tiles
+- [x] app.js **6,125 lines** (down from ~13,091)
+- [x] `node --check` on all modified `.js` files
 
-**Next (1c):** Extract `getSessionStorage`, `restorePersistedWorkspaceUiState`, `persistWorkspaceUiState` → `core/workspace-ui.js`
+**Smoke test:** staff login → overview → clients → calendar → email → settings → hard refresh → logout
 
-**Resume instructions:**
-1. `git checkout grok/2026-06-28/crm-core-state`
-2. Read this file
-3. Start **1c** — workspace-ui.js (constants: `WORKSPACE_UI_STATE_STORAGE_KEY`, `WORKSPACE_VIEWS`, `WORKSPACE_PAGE_SIZES`, `LEAD_COLUMN_KEYS`, `MULTI_FILTER_LOOKUP`)
+---
 
-**Smoke test:** staff login → overview → clients → settings → hard refresh → logout
+### 2026-06-28 — Session 3 (1c, 1d, phase 2)
+
+**Done:** `core/constants.js`, `workspace-ui.js`, `state.js`, `bootstrap.js`, `shell.js`
+
+---
+
+### 2026-06-28 — Session 2 (1b)
+
+**Done:** `core/workspace-cache.js`
 
 ---
 
@@ -59,13 +70,33 @@
 
 ---
 
-## Dependencies map (for 1c)
+## Module map
 
-Still in app.js, needed by workspace-ui extraction:
-- `restorePersistedWorkspaceUiState()` ~272
-- `persistWorkspaceUiState()` ~332
-- `getSessionStorage()` ~264
-- `normalizeFilterState` (~9655 after 1b line shift)
-- Constants: `WORKSPACE_UI_STATE_STORAGE_KEY`, `WORKSPACE_VIEWS`, `WORKSPACE_PAGE_SIZES`, `LEAD_COLUMN_KEYS`, `MULTI_FILTER_LOOKUP`
+```
+crm/scripts/
+├── app.js                 # orchestrator (~6,125 lines)
+├── core/
+│   ├── bootstrap.js
+│   ├── constants.js
+│   ├── shell.js
+│   ├── state.js
+│   ├── state-defaults.js
+│   └── workspace-cache.js
+│   └── workspace-ui.js
+├── events/
+│   └── delegation.js
+├── panels/
+│   ├── admin.js
+│   ├── calendar.js
+│   ├── clients.js
+│   ├── email.js
+│   ├── imports.js
+│   ├── lead-detail.js
+│   ├── overview.js
+│   └── settings.js
+└── render/
+    ├── primitives.js
+    └── shared.js
+```
 
 **Do not delete:** `crm/scripts/services/crm-data-service.js`
