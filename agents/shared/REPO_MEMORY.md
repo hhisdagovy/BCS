@@ -329,23 +329,16 @@ Shared: `_shared/cors.ts`, `stripe.ts`, `crm-email.ts`, `telegram.ts`
 
 ---
 
-## Ponytail Opportunities
+## Ponytail Opportunities (Round 2 complete — 2026-06-28)
 
-1. **CRM `app.js` (13.7k lines)** — Split into route-level modules without adding a framework; use native ES modules already established elsewhere.
-2. **Dashboard widget loading** — IntersectionObserver lazy-init already partially done; extend to all below-fold widgets instead of custom loaders.
-3. **`demo-data.js`** — Gate behind a query flag or staff-only instead of loading on every member page.
-4. **Email templates** — Single source HTML partial included at edge function build time instead of duplicating `emails/` and `supabase/functions/`.
-5. **`dashboard-v2` CSS tokens** — Map `--v2-*` to existing `--primary-gold` / `--dark-bg` variables instead of parallel token set.
-6. **Staff check** — One shared `isStaffUser` is already exported; audit pages that reimplement partial checks.
-7. **CRM permissions** — RLS already encodes rules; client `permissions.js` could be generated from a single capability matrix file.
-8. **Think bank build** — Already uses Node scripts; could be a `package.json` script at repo root instead of inline deploy.yml steps.
-9. **Font Awesome** — Subset build already exists (`build-fa-subset.mjs`); audit pages still linking cdnjs (guide pages).
-10. **Agent seed data** — `SEED_AGENTS` in `agents/index.html` duplicates `agent_registry` migration; rely on DB-only with empty-state UI.
-11. **Config injection** — `serve-local.mjs` and `deploy.yml` share sed logic; extract one `inject-config.mjs` script.
-12. **Thought web** — Mock extraction service could be replaced by edge function when ready (Supabase already has graph tables).
-13. **Navigation** — Static nav links could be data-driven from one JSON manifest instead of string concat in `nav-component.js`.
-14. **Signal pages** — 6 nearly identical ticker pages; template generation from one manifest (HTML, not React).
-15. **Hygiene snapshots** — `platform-snapshot` edge function + Flask scan; consolidate trigger path.
+Round 1 (#1–10) and Round 2 (#11–20) implemented on `grok/2026-06-28/ponytail-round-2`. See `agents/shared/PONYTAIL_ROUND_2_PROGRESS.md`.
+
+**Still open (Round 3+):**
+1. **Staff check audit** — Pages that reimplement partial staff checks vs shared `isStaffUser`.
+2. **Signal pages** — Template generation from manifest (`build-signal-pages.mjs --write` not yet default).
+3. **Thought web extraction** — Mock `extractMockGraph` remains; edge extraction TBD.
+4. **Flask → platform-snapshot edge** — Score formula unified; Flask still direct-inserts to Supabase (edge function path optional).
+5. **Agent seed data** — DB-only empty states (Round 1 removed `SEED_*` from agents CC).
 
 ---
 

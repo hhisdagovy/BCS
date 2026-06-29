@@ -43,15 +43,41 @@ function wrapNavShell(innerHtml) {
     '</div>';
 }
 
+function getNavManifest() {
+    if (typeof window !== 'undefined' && window.BCS_NAV_MANIFEST) {
+        return window.BCS_NAV_MANIFEST;
+    }
+    return {
+        stocks: [
+            { sym: 'SPY',  path: 'pages/signals/spy-signal'  },
+            { sym: 'META', path: 'pages/signals/meta-signal' },
+            { sym: 'AAPL', path: 'pages/signals/aapl-signal' },
+            { sym: 'TSLA', path: 'pages/signals/tsla-signal' },
+            { sym: 'NVDA', path: 'pages/signals/nvda-signal' },
+            { sym: 'AMZN', path: 'pages/signals/amzn-signal' }
+        ],
+        publicLinks: [
+            { label: 'TRACK RECORD', href: 'track-record' },
+            { label: 'BRIEFINGS', href: 'briefings' },
+            { label: 'ROADMAP', href: 'roadmap' }
+        ],
+        aboutLinks: [
+            { label: 'Our Story', href: 'about' },
+            { label: 'Due Diligence', href: 'about/due-diligence' },
+            { label: 'FAQ', href: 'faq' },
+            { label: 'Contact', href: 'contact' }
+        ],
+        memberLinks: [
+            { label: 'HISTORY', href: 'signal-history', hideWhenPlan: 'single' },
+            { label: 'JOURNAL', href: 'trading-journal' },
+            { label: 'PLANNER', href: 'trade-planner' }
+        ]
+    };
+}
+
 function publicNav(base) {
-    var stocks = [
-        { sym: 'SPY',  path: 'pages/signals/spy-signal'  },
-        { sym: 'META', path: 'pages/signals/meta-signal' },
-        { sym: 'AAPL', path: 'pages/signals/aapl-signal' },
-        { sym: 'TSLA', path: 'pages/signals/tsla-signal' },
-        { sym: 'NVDA', path: 'pages/signals/nvda-signal' },
-        { sym: 'AMZN', path: 'pages/signals/amzn-signal' }
-    ];
+    var manifest = getNavManifest();
+    var stocks = manifest.stocks || [];
 
     var desktopDropdownItems = stocks.map(function (s) {
         return '<li role="none"><a href="' + base + s.path + '" class="magnetic-dropdown__link" role="menuitem">' +
@@ -77,16 +103,15 @@ function publicNav(base) {
                     '<ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopDropdownItems + '</ul>' +
                 '</li>' +
                 '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
-                '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
-                '<li><a href="' + base + 'briefings">BRIEFINGS</a></li>' +
-                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
+                (manifest.publicLinks || []).map(function (link) {
+                    return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+                }).join('') +
                 '<li class="nav-about-item magnetic-dropdown">' +
                     '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
                     '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' +
-                        '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link" role="menuitem">Our Story</a></li>' +
-                        '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li>' +
-                        '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li>' +
-                        '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li>' +
+                        (manifest.aboutLinks || []).map(function (link) {
+                            return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link" role="menuitem">' + link.label + '</a></li>';
+                        }).join('') +
                     '</ul>' +
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
@@ -100,10 +125,9 @@ function publicNav(base) {
             '<div class="nav-sub-panel nav-about-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' +
-                    '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Our Story</a></li>' +
-                    '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li>' +
-                    '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li>' +
-                    '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li>' +
+                    (manifest.aboutLinks || []).map(function (link) {
+                        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
+                    }).join('') +
                 '</ul>' +
             '</div>' +
         '</div>'
@@ -114,10 +138,13 @@ function internalNav(base, opts) {
     opts = opts || {};
     var isAdmin = !!opts.isAdmin;
     var navPlan = String(opts.navPlan || '').toLowerCase();
+    var manifest = getNavManifest();
 
-    var historyLi = navPlan === 'single'
-        ? ''
-        : '<li><a href="' + base + 'signal-history">HISTORY</a></li>';
+    var memberLinks = (manifest.memberLinks || []).filter(function (link) {
+        return !(link.hideWhenPlan && link.hideWhenPlan === navPlan);
+    }).map(function (link) {
+        return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+    }).join('');
 
     var adminLink = isAdmin
         ? '<li><a href="' + base + 'admin" class="admin-nav-link" style="color:var(--primary-gold);font-weight:700;">ADMIN</a></li>'
@@ -134,9 +161,7 @@ function internalNav(base, opts) {
                 '<span class="bar"></span><span class="bar"></span><span class="bar"></span>' +
             '</button>' +
             '<ul class="nav-links">' +
-                historyLi +
-                '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
-                '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
+                memberLinks +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 agentsLink +
                 adminLink +
@@ -216,6 +241,17 @@ function buildNav(navType, base, opts) {
 
     var type = placeholder.getAttribute('data-nav-type') || 'public';
     var base = placeholder.getAttribute('data-base') || '';
+
+    if (!window.BCS_NAV_MANIFEST) {
+        try {
+            var manifestXhr = new XMLHttpRequest();
+            manifestXhr.open('GET', base + 'assets/data/nav-manifest.json', false);
+            manifestXhr.send(null);
+            if (manifestXhr.status >= 200 && manifestXhr.status < 300) {
+                window.BCS_NAV_MANIFEST = JSON.parse(manifestXhr.responseText);
+            }
+        } catch (_) {}
+    }
 
     if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');

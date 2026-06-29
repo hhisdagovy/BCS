@@ -66,7 +66,8 @@ textarea:focus-visible,
   height: 1px !important;
   padding: 0 !important;
   margin: -1px !important;
-  overflow: hidden !important;
+  overflow-x: clip !important;
+  overflow-y: clip !important;
   clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important;
   border: 0 !important;
@@ -482,7 +483,8 @@ textarea:focus-visible,
   max-width: 100%;
   min-width: 0;
   gap: 8px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   color: #8e969f;
   font-size: 12px;
 }
@@ -490,7 +492,8 @@ textarea:focus-visible,
 .tw-page-feedback > span:nth-child(2) {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1062,7 +1065,8 @@ textarea:focus-visible,
 }
 
 .tw-connected-list__heading strong {
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   font-size: 12px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -1088,7 +1092,8 @@ textarea:focus-visible,
 .tw-connected-list__summary {
   display: -webkit-box;
   margin: 6px 0 0 14px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   color: #aeb5bd;
   font-size: 11px;
   line-height: 1.4;

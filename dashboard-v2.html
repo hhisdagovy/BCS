@@ -11,16 +11,17 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <style>
         :root {
-            --v2-bg: #050810;
+            /* v2 aliases — map to site tokens from global.css where possible */
+            --v2-bg: var(--dark-bg, #050810);
             --v2-panel: rgba(10, 14, 22, 0.82);
             --v2-panel-strong: rgba(14, 19, 30, 0.92);
             --v2-panel-soft: rgba(26, 31, 46, 0.62);
-            --v2-line: rgba(226, 207, 181, 0.14);
-            --v2-line-strong: rgba(226, 207, 181, 0.28);
-            --v2-gold: #b3a17d;
-            --v2-gold-bright: #E2CFB5;
-            --v2-text: #ffffff;
-            --v2-muted: #A0A0A0;
+            --v2-line: rgba(179, 161, 125, 0.14);
+            --v2-line-strong: rgba(179, 161, 125, 0.28);
+            --v2-gold: var(--primary-gold);
+            --v2-gold-bright: var(--secondary-gold);
+            --v2-text: var(--text-white, #ffffff);
+            --v2-muted: var(--text-muted, #A0A0A0);
             --v2-faint: rgba(255, 255, 255, 0.38);
             --v2-green: #4ade80;
             --v2-red: #f87171;

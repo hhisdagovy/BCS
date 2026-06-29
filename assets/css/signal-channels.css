@@ -110,7 +110,8 @@
     height: 1px;
     margin: -1px;
     padding: 0;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: clip;
     clip: rect(0, 0, 0, 0);
     border: 0;
 }
@@ -263,7 +264,8 @@
     color: rgba(255, 255, 255, 0.42);
     line-height: 1.2;
     max-width: 7.5rem;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -409,7 +411,8 @@
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail {
     display: block;
     max-height: 0;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: hidden;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-detail {

@@ -85,6 +85,9 @@ jobs:
       # newly-added icon is picked up on deploy. Needs fonttools (pyftsubset)
       # + brotli for woff2 output.
       # ─────────────────────────────────────────────────────────────
+      - name: Sync nav manifest embed
+        run: node scripts/sync-nav-manifest.mjs
+
       - name: Build Font Awesome subset
         run: |
           python3 -m pip install --quiet --upgrade fonttools brotli
