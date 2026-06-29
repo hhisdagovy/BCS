@@ -158,6 +158,16 @@ export const WELCOME_INVOICE_EMAIL_HTML = `<!DOCTYPE html PUBLIC "-//W3C//DTD XH
                   <p class="ink-soft" style="margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:12px; color:#8A8579;">{{ACTIVATE_NOTE}}</p>
                 </td>
               </tr>
+              <tr>
+                <td class="bcs-pad" style="padding:14px 44px 0 44px;">
+                  <p class="ink-soft" style="margin:0 0 6px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:12px; color:#8A8579; line-height:1.5;">
+                    Button not working? Paste this link into your browser:
+                  </p>
+                  <p style="margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:12px; color:#9C8A5F; line-height:1.5; word-break:break-all;">
+                    {{ACTIVATE_HREF}}
+                  </p>
+                </td>
+              </tr>
 
               <!-- Diamond divider -->
               <tr>
