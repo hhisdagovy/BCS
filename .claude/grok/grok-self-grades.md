@@ -7,7 +7,7 @@ This file is Grok's alone.
 - Codex grades in `.claude/codex/codex-self-grades.md`
 - Subagents use their per-agent memory files
 
-**The think bank is shared**: every meaningful self-grade here must also produce a node in `.claude/think-bank.nodes.jsonl` (and edges) tagged with `"source": "grok-self-grade"`. This keeps one brain across all AIs.
+**The think bank is shared (mandatory)**: every self-grade here must also produce ≥1 node in `.claude/think-bank.nodes.jsonl` (and edges) tagged with `"source": "grok-self-grade"` in the **same turn** — see tier-1 node `always-bank-every-self-grade` and Grok-specific `grok-bank-on-every-grade`. Skip only when grade is 10/10, cost is n/a, and nothing new was learned. Then run `bash .claude/hooks/think-bank.sh build`. A grade without banking (when required) is incomplete.
 
 Entry format (match the style of the other logs exactly):
 
@@ -18,6 +18,7 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: <think-bank nodes or Operating Lessons used this run>
 - What I did: <the substance of the work>
 - What cost the points: <the gap + the exact fix that would reach 10>
+- Banked: <node-id>[, <node-id>...] or n/a (only if 10/10 + nothing new learned)
 ```
 
 ## Operating Lessons (Grok-specific)
@@ -179,3 +180,26 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: crm-internal, branch-isolation, EOF factory wiring, progress journal for resume.
 - What I did: `477760a` on `grok/2026-06-28/crm-core-state` — app.js **13,455 → 6,125 lines**; 16 new modules under `core/`, `panels/`, `events/`, `render/`; PR #366. Progress journal all DONE.
 - What cost the point: app.js still 6k (handlers/logic remain); no live CRM browser smoke test.
+
+### 2026-06-28 · Ponytail round 2 (items 11–20)
+- Task: Implement all Ponytail round 2 items on `grok/2026-06-28/ponytail-round-2` — CRM DOM handlers, lazy dashboard, nav manifest, hygiene score unification, permissions matrix, thought web Supabase load, overflow clip, root package.json.
+- Self-grade: **9/10**
+- Applied prior lessons: crm-internal, branch-isolation, overflow-x-clip-rule, verify-it-renders-do-not-assume, edge-functions-never-auto.
+- What I did: PR #367 — `dom-handlers.js` extraction (app.js 6,125 → 4,925); extended `lazy-widget-loader.js` with signal-stack/econ/fear-greed chains + `initBcsSignals` defer; nav manifest JSON; hygiene score in Python/JS/edge; permissions matrix; dashboard-v2 token aliases; thought web Supabase empty-state; removed `_BCS_DEMO_SIGNALS`; `test-replay.mjs` 54/54 PASS.
+- What cost the point: No live browser pass on lazy widgets or CRM form handlers; thought web still uses mock extraction (only persistence/load path improved).
+
+### 2026-06-28 · CRM blank page hotfix (backfillLeadTimeZones)
+- Task: Fix production CRM crash — `ReferenceError: backfillLeadTimeZones is not defined` at app.js:4809.
+- Self-grade: **10/10**
+- Applied prior lessons: verify-it-renders-do-not-assume, fix-firing-mechanism-not-resting-state.
+- What I did: Removed orphan `backfillLeadTimeZones` from `createClickDelegation` deps in app.js and delegation.js; handler already uses `dataService.backfillLeadTimeZones()`. Pushed to PR #367.
+- What cost the points: n/a — user-reported bug, root cause clear, one-line fix.
+- Banked: n/a (should have banked crm-factory-orphan-deps retroactively on 2026-06-29)
+
+### 2026-06-29 · Grok think-bank protocol + Ponytail lesson backfill
+- Task: User asked whether Grok was banking to the think bank during Ponytail work; make comprehensive banking a Grok protocol.
+- Self-grade: **9/10**
+- Applied prior lessons: always-bank-every-self-grade, cross-ai-parity-shared-brain.
+- What I did: Audited think-bank.nodes.jsonl — Grok had banked 7 nodes from June 27–28 work but missed all Ponytail hotfix lessons. Backfilled 6 nodes (crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps, lazy-script-missed-domcontentloaded, carousel-dom-scope-moves, grok-bank-on-every-grade) with 8 edges. Hardened `.grok/skills/bcs/SKILL.md`, `.grok/skills/think/SKILL.md`, and `grok-self-grades.md` with mandatory same-turn banking + `Banked:` field.
+- What cost the point: Retroactive banking only — live Ponytail sessions should have banked as they went. Fix that earns 10: follow `grok-bank-on-every-grade` on every future task without backfill.
+- Banked: grok-bank-on-every-grade, crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps, lazy-script-missed-domcontentloaded, carousel-dom-scope-moves

@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-28  |  119 nodes / 169 edges
+BCS CONTEXT CARD  2026-06-29  |  126 nodes / 178 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -25,6 +25,7 @@ See CLAUDE.md.
   • Stop hook: git-based prod detection must check all worktrees: CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions.
   • PKCE reset-password: await PASSWORD_RECOVERY event, never manual exchangeCodeForSession: With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE code on …
   • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
+  • Grok: bank before ending turn, no exceptions: Grok must append at least one think-bank node in the same turn as every self-grade unless…
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -46,7 +47,7 @@ See CLAUDE.md.
   [migration / supabase / database] → Files in supabase/migrations/ are the schema history. (migrations-append-only)
   [css / overflow / sticky] → overflow:hidden creates a new containing block that breaks position:sticky in all… (overflow-x-clip-rule)
   [dashboard / journal / planner] → The member portal has five pages, each auth + membership gated: (1) dashboard.htm… (member-portal-features)
-  [crm / email / staff] → The CRM (crm/index.html, crm/scripts/app.js, crm/styles.css) is internal-only, st… (crm-internal)
+  [crm / email / staff] → The CRM (crm/index.html, crm/scripts/app.js, crm/styles.css) is internal-only, st… (crm-internal; +3: crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps)
   [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection)
   [hygiene / scan / report] → Code hygiene runs as a monthly sequential scan across sections (root-html → js → … (hygiene-scan-pipeline)
   [legal / hygiene / schedule] → Three recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [n… (weekly-ops-cadence)
@@ -67,6 +68,8 @@ See CLAUDE.md.
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
   [password reset / recovery link / PASSWORD_RECOVERY] → Password reset links are single-use PKCE codes. (recovery-pkce-landing-redirect)
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
+  [lazy / loading forever / DOMContentLoaded] → Modules injected by lazy-widget-loader.js (defer/dynamic script append) load afte… (lazy-script-missed-domcontentloaded)
+  [carousel / loading / SPY] → signal-channels carousel auto-selects SPY and reparents the detail panel into .sc… (carousel-dom-scope-moves)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
@@ -76,7 +79,7 @@ See CLAUDE.md.
   • SIGNAL pages (6): pages/signals/ — aapl-signal, amzn-signal, meta-signal, nvda-signal, spy-signal, tsla-signal
   • GUIDE pages (17): pages/guides/ — aapl-options-volume, aapl-orderly-pullbacks, aapl-product-cycles, amzn-aws-news, amzn-prime-day, amzn-support-resistance, meta-ad-revenue-growth, meta-earnings-trading, meta-regulatory-news, nvda-ai-sector-news, nvda-earnings-history, nvda-parabolic-moves, spy-economic-data, spy-support-resistance, spy-vix, tsla-delivery-production, tsla-trend-following
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
-  • EDGE FUNCTIONS (18): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot
+  • EDGE FUNCTIONS (19): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, send-test-welcome-email, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
   • BACKEND: backend/main_flask.py (Railway/Python Flask), 33 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)

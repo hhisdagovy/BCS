@@ -49,7 +49,7 @@ After writing nodes/edges you must run `bash .claude/hooks/think-bank.sh build` 
    ```
 6. Report back the id of what was banked and any links.
 
-Self-grades should almost always produce a think-bank node when they surface a lesson (see the `bcs` protocol).
+Self-grades **must** produce ≥1 think-bank node in the same turn unless grade is 10/10 with n/a cost and zero new gotchas (see `bcs` protocol + nodes `always-bank-every-self-grade`, `grok-bank-on-every-grade`).
 
 ## Example (what you would actually run)
 

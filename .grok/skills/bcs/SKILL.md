@@ -63,22 +63,24 @@ Example skeleton:
 - What cost the points: ...
 ```
 
-### Feed the shared think bank (critical for parity)
-If this task produced a **durable, reusable lesson** (a standing rule, preference, gotcha, or pattern worth remembering next time):
+### Feed the shared think bank (mandatory — same turn as self-grade)
+**Tier-1 rule:** `always-bank-every-self-grade` — banking is not optional and you never ask the user.
 
-- Append **one compact JSON line** (no internal newlines) to `.claude/think-bank.nodes.jsonl`
-  - Use `"source": "grok-self-grade"`
-  - Follow the exact schema in `.claude/commands/think.md` (id, name, category, learned, context, tags, confidence, created, updated)
-- Add any relevant edges (one-line JSON) to `.claude/think-bank.edges.jsonl` so the node is connected in the graph.
-- After writing, run:
-  ```
-  bash .claude/hooks/think-bank.sh build
-  ```
-  (This reassembles the graph and updates the context card that everyone reads.)
+Append **≥1 compact JSON line** (no internal newlines) to `.claude/think-bank.nodes.jsonl` in the **same turn** as the self-grade unless **all** of these are true:
+- Self-grade is **10/10**
+- "What cost the points" is **n/a** (nothing new learned)
+- No new gotcha, bug pattern, or reusable fix surfaced
 
-State in your final output what (if anything) you banked and the self-grade.
+If grade **< 10**, you fixed a **production bug**, or you discovered a **reusable gotcha**: you **must** bank it before ending the turn.
 
-A self-grade only "counts" when it is **written to disk** in the same turn.
+Steps:
+1. Append node(s) with `"source": "grok-self-grade"` — follow schema in `.claude/commands/think.md` (id, name, category, learned, context, tags, confidence, created, updated). Sharpen an existing `id` instead of duplicating.
+2. Append edges (one-line JSON each) to `.claude/think-bank.edges.jsonl` so nodes are connected (`refines`, `example-of`, `supports`, etc.).
+3. Run `bash .claude/hooks/think-bank.sh build` (reassembles graph + updates `.claude/think-bank-context.md`).
+4. In the self-grade entry, add `- Banked: <node-id>[, <node-id>...]` (or `- Banked: n/a` only when the skip criteria above are all met).
+5. In your final output, state banked node ids and the self-grade.
+
+A self-grade only "counts" when **both** the grade **and** the bank step are **written to disk** in the same turn.
 
 ## 4. Other standing rules (from CLAUDE.md)
 - Read and obey the full "Rules That Must Never Be Broken".

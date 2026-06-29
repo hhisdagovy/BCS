@@ -167,3 +167,12 @@
 {"from":"no-gold-outline-panel-borders","to":"reach-for-bold-concept-first-pass","relation":"refines"}
 {"from":"nav-runtime-dom-verify","to":"nav-footer-injection","rel":"refines"}
 {"from":"nav-runtime-dom-verify","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"crm-dom-handlers-factory","to":"crm-internal","rel":"refines"}
+{"from":"crm-factory-orphan-deps","to":"crm-dom-handlers-factory","rel":"refines"}
+{"from":"crm-shell-before-bootstrap","to":"crm-dom-handlers-factory","rel":"refines"}
+{"from":"crm-panel-explicit-deps","to":"crm-dom-handlers-factory","rel":"refines"}
+{"from":"crm-factory-orphan-deps","to":"crm-panel-explicit-deps","rel":"sibling"}
+{"from":"lazy-script-missed-domcontentloaded","to":"defer-cdnscripts-trading-journal","rel":"refines"}
+{"from":"carousel-dom-scope-moves","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"grok-bank-on-every-grade","to":"always-bank-every-self-grade","rel":"refines"}
+{"from":"grok-bank-on-every-grade","to":"cross-ai-parity-shared-brain","rel":"supports"}
