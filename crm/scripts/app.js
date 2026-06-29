@@ -4751,6 +4751,25 @@ async function handleImportConfirm() {
 }));
 
 ({
+    render,
+    syncShellState,
+    setSidebarOpen
+} = createShell({
+    getState: () => state,
+    refs,
+    persistWorkspaceUiState,
+    isMobileNavViewport,
+    isDrawerOpen,
+    renderAuthGate,
+    renderSidebar,
+    renderTopbar,
+    renderPanels,
+    renderDrawer,
+    renderModal,
+    queueEmailComposePreviewUpdate
+}));
+
+({
     bootstrap,
     refreshData
 } = createBootstrap({
@@ -4778,25 +4797,6 @@ async function handleImportConfirm() {
     canAccessClient,
     loadLeadCalendarEvents,
     getAccessibleClientById
-}));
-
-({
-    render,
-    syncShellState,
-    setSidebarOpen
-} = createShell({
-    getState: () => state,
-    refs,
-    persistWorkspaceUiState,
-    isMobileNavViewport,
-    isDrawerOpen,
-    renderAuthGate,
-    renderSidebar,
-    renderTopbar,
-    renderPanels,
-    renderDrawer,
-    renderModal,
-    queueEmailComposePreviewUpdate
 }));
 
 createClickDelegation({
