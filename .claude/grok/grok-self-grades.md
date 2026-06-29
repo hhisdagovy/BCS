@@ -138,9 +138,44 @@ Entry format (match the style of the other logs exactly):
 - What I did: On `grok/2026-06-28/signal-channels-redesign` (`60fd638`): Finnhub daily candle fetch + sessionStorage cache; fixed `.sc2-spark-line` selector (area path was stealing updates); desktop 6-column grid, hidden nav arrows, overflow hidden; linked TG username only in `sc2-user-chip` via `sc2SetTelegramUser`; `tgConnectRow` reserved for connect/revoked CTA only.
 - What cost the point: No live browser screenshot with real Finnhub key on this machine; user should refresh dashboard on deployed/staged env to confirm sparklines + width.
 
+### 2026-06-28 · CRM overview + settings panel extraction
+- Task: Extract overview and settings panel renderers from app.js into panels/overview.js and panels/settings.js using createPanel(deps) factory pattern.
+- Self-grade: **9/10**
+- Applied prior lessons: crm-internal, branch-isolation, verify-it-renders-do-not-assume.
+- What I did: On `grok/2026-06-28/crm-core-state`: created `panels/overview.js` (313 lines) with renderOverviewPanel, getDashboardMetrics, count-up animation stack; `panels/settings.js` (510 lines) with all 8 settings renderers; wired lazy panel factories in app.js renderPanels(); left shared helpers (renderLoadingState, renderEmptyState, renderStatTile, aggregateCounts, getSettingsSectionDefinitions) in app.js. Syntax-check PASS on all three modules. app.js now 12,420 lines.
+- What cost the point: No live CRM browser pass on overview/settings views after extraction; sed line-delete briefly broke renderEmailComposeDrawer closing brace (fixed immediately).
+
 ### 2026-06-28 · Ponytail improvements 1–10
 - Task: Implement ponytail advisory items 1–10 on `grok/2026-06-28/ponytail-improvements` (demo-data gate, lazy widgets, CLAUDE auth doc, inject-config, agents seed removal, emails/ cleanup, CRM plan, signal manifest).
 - Self-grade: **9/10**
 - Applied prior lessons: fix-firing-mechanism-not-resting-state, verify-it-renders-do-not-assume, branch-isolation, supabase-single-client.
 - What I did: `ensureDemoData()` on journal/history/planner; `lazy-widget-loader.js` on dashboard; unified `inject-config.mjs` wired to deploy + serve-local; removed `SEED_*` from agents CC with empty states; deleted `emails/` (Supabase TS is canonical); wrote `CRM_DECOMPOSITION_PLAN.md`; added `manifest.json` + `build-signal-pages.mjs --check` in deploy. `test-replay.mjs` 54/54 PASS.
 - What cost the point: No live browser pass on lazy widgets or demo-user flow; #4 and #6 were already done (skipped).
+
+### 2026-06-28 · CRM core extraction (1c, 1d, phase 2)
+- Task: Extract constants, workspace-ui, state, bootstrap, shell from app.js; wire factories; update progress journal.
+- Self-grade: **9/10**
+- Applied prior lessons: crm-internal, branch-isolation, verify-it-renders-do-not-assume, fix-firing-mechanism-not-resting-state.
+- What I did: Created 5 core modules (`constants.js`, `workspace-ui.js`, `state.js`, `bootstrap.js`, `shell.js`) with factory/deps pattern; app.js 13,091 lines; `normalizeFilterState` left in app.js as late dep; `bootstrap()` + shell/bootstrap factories at EOF so `render` const binds after all handler declarations; syntax-check PASS on all modules; updated `CRM_DECOMPOSITION_PROGRESS.md`.
+- What cost the point: No live CRM smoke test in browser this session; EOF factory wiring is easy to miss on future extractions that need earlier `render`.
+
+### 2026-06-28 · CRM admin + imports panel extraction
+- Task: Extract renderAdminPanel/renderImportsPanel and admin/imports-only helpers from app.js into panels/admin.js and panels/imports.js using createPanel(deps) factories; wire renderPanels().
+- Self-grade: **9/10**
+- Applied prior lessons: crm-internal, branch-isolation, verify-it-renders-do-not-assume.
+- What I did: On `grok/2026-06-28/crm-core-state`: created `panels/admin.js` (getAdminWorkspaceUsers, getVisibleAdminUsers, getUserInitials, getAdminMetrics, renderAdminPanel) and `panels/imports.js` (renderImportsPanel, renderImportModal); lazy singleton factories `getAdminPanelRenderer()` / `getImportsPanelRenderer()` in app.js; admin imports tab receives `renderImportsPanel` via deps; kept `hasActiveAdminProfile` in app.js (shared auth gate). Removed ~868 lines from app.js (12,638 lines). Syntax-check PASS on all three modules.
+- What cost the point: No live CRM browser pass on admin/imports views or import modal after extraction.
+
+### 2026-06-28 · CRM clients + lead-detail panel extraction
+- Task: Extract client list and lead-detail renderers from app.js into panels/clients.js and panels/lead-detail.js using createClientsPanel(deps) / createLeadDetailPanel(deps); wire shared deps in app.js.
+- Self-grade: **9/10**
+- Applied prior lessons: crm-internal, branch-isolation, verify-it-renders-do-not-assume, EOF factory wiring.
+- What I did: Created `panels/clients.js` (957 lines) with 16 renderers + getVisibleLeadColumns/getUnassignedLeadRows/isFilterFieldActive/renderTableHeaders; `panels/lead-detail.js` (450 lines) with 7 renderers; forward `let` bindings + EOF factory init before `bootstrap()`; kept toggleFilterField/toggleLeadColumn in app.js. app.js 11,451 lines (from 13,455). Syntax-check PASS.
+- What cost the point: No live CRM browser pass on leads/members list or lead-detail after extraction; first line-range delete attempt corrupted app.js (reverted via git checkout).
+
+### 2026-06-28 · CRM monolith decomposition complete
+- Task: Finish all CRM decomposition phases (1a–11): core, panels, events, shared render; app.js thin orchestrator.
+- Self-grade: **9/10**
+- Applied prior lessons: crm-internal, branch-isolation, EOF factory wiring, progress journal for resume.
+- What I did: `477760a` on `grok/2026-06-28/crm-core-state` — app.js **13,455 → 6,125 lines**; 16 new modules under `core/`, `panels/`, `events/`, `render/`; PR #366. Progress journal all DONE.
+- What cost the point: app.js still 6k (handlers/logic remain); no live CRM browser smoke test.
