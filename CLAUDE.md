@@ -164,9 +164,18 @@ import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-c
 // Member-only page (redirect to login if not logged in)
 import { requireAuth } from '/assets/js/supabase-auth-check.js';
 
-// Paid member page (redirect if not a paying member)
-import { requireMember } from '/assets/js/supabase-member-access.js';
+// Paid member / plan gating (fetch state, then evaluate access)
+import { fetchMemberState, evaluateMemberStateAccess } from '/assets/js/supabase-member-access.js';
+
+const { session, state } = await fetchMemberState(supabase);
+const access = evaluateMemberStateAccess(state, { requireSetup: true });
+if (access.status !== 'ok') {
+  // redirect using access.code: account_issue | setup_incomplete | inactive | plan_required
+}
 ```
+
+There is no `requireMember` export. Use `fetchMemberState` + `evaluateMemberStateAccess`
+(or `requirePlan` from `supabase-auth-check.js` for ticker/plan pages).
 
 Auth scripts must load before any member-gated content renders.
 Use `type="module"` on script tags that use ES imports.

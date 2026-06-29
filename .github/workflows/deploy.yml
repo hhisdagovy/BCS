@@ -43,23 +43,7 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           TWELVE_DATA_API:              ${{ secrets.TWELVE_DATA_API }}
           FINNHUB_API:                  ${{ secrets.FINNHUB_API }}
-        run: |
-          # Polygon API key -  central config only
-          sed -i "s|%%POLYGON_API_KEY%%|${POLYGON_API_KEY}|g"     assets/js/config.js
-          # Dedicated charting key -  separate rate-limit budget
-          sed -i "s|%%POLYGON_API_KEY_2%%|${POLYGON_API_KEY_2}|g" assets/js/signal-chart.js
-
-          # Alpha Vantage and BLS keys -  central config only (TSLA financials imports from config.js)
-          sed -i "s|%%ALPHA_VANTAGE_KEY%%|${ALPHA_VANTAGE_KEY}|g" assets/js/config.js
-          sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g" assets/js/config.js
-
-          # Supabase CRM config -  browser runtime reads injected values first in production
-          sed -i "s|%%VITE_SUPABASE_URL%%|${VITE_SUPABASE_URL}|g" src/lib/supabase-browser.js
-          sed -i "s|%%VITE_SUPABASE_PUBLISHABLE_KEY%%|${VITE_SUPABASE_PUBLISHABLE_KEY}|g" src/lib/supabase-browser.js
-          
-          # Twelve Data (Market Pulse) and Finnhub (Earnings Calendar)
-          sed -i "s|%%TWELVE_DATA_API%%|${TWELVE_DATA_API}|g"     assets/js/config.js
-          sed -i "s|%%FINNHUB_API%%|${FINNHUB_API}|g"             assets/js/config.js
+        run: node scripts/inject-config.mjs --write
 
       # ─────────────────────────────────────────────────────────────
       # Build the staff-gated /think-bank page fresh from its JSON source.
@@ -105,6 +89,9 @@ jobs:
         run: |
           python3 -m pip install --quiet --upgrade fonttools brotli
           node scripts/build-fa-subset.mjs
+
+      - name: Verify signal pages match manifest
+        run: node scripts/build-signal-pages.mjs --check
 
       - name: Prepare Pages artifact
         run: |

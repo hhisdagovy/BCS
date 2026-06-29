@@ -4,6 +4,7 @@ import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { injectFile } from './inject-config.mjs';
 
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = new Map();
@@ -119,52 +120,22 @@ const BLOCKED_BASENAMES = new Set([
 let cachedPublicEnv = null;
 let cachedEnvMap = null;
 
-const CONFIG_PLACEHOLDERS = [
-  'POLYGON_API_KEY',
-  'BLS_API_KEY',
-  'ALPHA_VANTAGE_KEY',
-  'TWELVE_DATA_API',
-  'FINNHUB_API'
-];
+const INJECTED_JS_PATHS = new Set([
+  'assets/js/config.js',
+  'assets/js/signal-chart.js',
+  'src/lib/supabase-browser.js'
+]);
 
 async function loadEnvMap() {
   if (cachedEnvMap != null) return cachedEnvMap;
-  const envPath = join(repoRoot, '.env');
-  const map = new Map();
-  if (!(await fileExists(envPath))) {
-    cachedEnvMap = map;
-    return cachedEnvMap;
-  }
-  const raw = await readFile(envPath, 'utf8');
-  for (const line of raw.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq <= 0) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let value = trimmed.slice(eq + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
-    }
-    map.set(key, value);
-  }
-  cachedEnvMap = map;
+  const { loadEnvMap: loadInjectEnv } = await import('./inject-config.mjs');
+  cachedEnvMap = await loadInjectEnv();
   return cachedEnvMap;
 }
 
-async function injectConfigJs(templateText) {
-  const env = await loadEnvMap();
-  let out = templateText;
-  for (const key of CONFIG_PLACEHOLDERS) {
-    const token = `%%${key}%%`;
-    const value = env.get(key) || token;
-    out = out.split(token).join(value);
-  }
-  return out;
-}
-
 function missingConfigKeys(env) {
-  return CONFIG_PLACEHOLDERS.filter((key) => !env.get(key));
+  return ['POLYGON_API_KEY', 'BLS_API_KEY', 'ALPHA_VANTAGE_KEY', 'TWELVE_DATA_API', 'FINNHUB_API']
+    .filter((key) => !env.get(key));
 }
 
 async function loadPublicEnvText() {
@@ -224,9 +195,9 @@ const server = createServer(async (req, res) => {
     }
 
     const relPath = relative(repoRoot, filePath).split(sep).join('/');
-    if (relPath === 'assets/js/config.js') {
-      const templateText = await readFile(filePath, 'utf8');
-      const body = await injectConfigJs(templateText);
+    if (INJECTED_JS_PATHS.has(relPath)) {
+      const env = await loadEnvMap();
+      const body = await injectFile(relPath, env);
       res.writeHead(200, {
         'content-type': 'text/javascript; charset=utf-8',
         'cache-control': 'no-store'
