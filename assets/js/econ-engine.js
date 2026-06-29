@@ -58,14 +58,21 @@ export function initEconMonitor(profile = {}) {
     cacheKey:    `bcs_econ_${profile.ticker || 'spy'}_${CACHE_VERSION}`,
   };
 
-  document.addEventListener('DOMContentLoaded', async () => {
+  const boot = async () => {
     const cached = getCache(config.cacheKey);
     if (cached) { renderAll(cached, true, config); return; }
 
     const data = await fetchAll();
     if (data) { setCache(config.cacheKey, data); renderAll(data, false, config); }
     else       { renderError(config); }
-  });
+  };
+
+  // Lazy-loaded modules may run after DOMContentLoaded — run immediately when ready.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { void boot(); });
+  } else {
+    void boot();
+  }
 }
 
 /* ── Fetch ──────────────────────────────────────────────────── */

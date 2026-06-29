@@ -4617,6 +4617,17 @@
             return { terminal: terminal, win: win, label: label, cls: cls };
         }
 
+        /* Detail panel for the selected carousel channel lives in .sc2-detail-slot, not inside .stock-row */
+        function scChannelDetailScope(tk) {
+            var row = document.querySelector('.stock-row[data-ticker="' + tk + '"]');
+            if (!row) return null;
+            if (row.classList.contains('sc2-selected')) {
+                var slot = document.querySelector('.sc2-detail-slot');
+                if (slot && slot.firstElementChild) return slot;
+            }
+            return row.querySelector('.stock-row-detail') || row;
+        }
+
         /* Called by backend-signals.js on every signal refresh (window.renderHeroSignals hook) */
         window.renderHeroSignals = function (signals) {
             signals = signals || [];
@@ -4626,8 +4637,8 @@
             weekStart.setHours(0, 0, 0, 0);
 
             SC_CHANNELS.forEach(function (tk) {
-                var row = document.querySelector('.stock-row[data-ticker="' + tk + '"]');
-                if (!row) return;
+                var scope = scChannelDetailScope(tk);
+                if (!scope) return;
                 var mine = signals.filter(function (s) { return String(s.stock || '').toUpperCase() === tk; });
 
                 var week = mine.filter(function (s) { var d = scParseTs(s.timestamp); return d && d >= weekStart; }).length;
@@ -4644,18 +4655,18 @@
                     return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
                 }).slice(0, 3);
 
-                var weekEl = row.querySelector('[data-week]');
+                var weekEl = scope.querySelector('[data-week]');
                 if (weekEl) weekEl.textContent = week;
 
-                var wrEl  = row.querySelector('[data-winrate]');
-                var wrSub = row.querySelector('[data-winsub]');
+                var wrEl  = scope.querySelector('[data-winrate]');
+                var wrSub = scope.querySelector('[data-winsub]');
                 if (wrEl) {
                     wrEl.textContent = wr != null ? wr + '%' : '—';
                     wrEl.className = 'sc-stat-val' + (wr != null ? (wr >= 50 ? ' pos' : ' neg') : '');
                 }
                 if (wrSub) wrSub.textContent = terminal ? (wins + ' / ' + terminal + ' closed') : 'No closed trades';
 
-                var recentEl = row.querySelector('[data-recent]');
+                var recentEl = scope.querySelector('[data-recent]');
                 if (recentEl) {
                     if (!recent.length) {
                         recentEl.innerHTML = '<div class="sc-recent-empty">No signals yet for ' + tk + '</div>';
