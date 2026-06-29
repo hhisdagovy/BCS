@@ -1069,6 +1069,13 @@
             if (opts && opts.ticker)    _activeTicker    = opts.ticker.toUpperCase();
             if (opts && opts.direction) _activeDirection = opts.direction.toUpperCase();
             renderSignals(_allSignals);
+        },
+
+        /* Re-paint channel detail stats after carousel moves DOM nodes */
+        rerenderHero: function () {
+            if (typeof window.renderHeroSignals === 'function') {
+                window.renderHeroSignals(_allSignals);
+            }
         }
     };
 })();

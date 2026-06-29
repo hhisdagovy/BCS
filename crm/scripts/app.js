@@ -4806,7 +4806,6 @@ createClickDelegation({
     applyCalendarClientSuggestionSelection,
     applySavedFilter,
     authService,
-    backfillLeadTimeZones,
     buildTimeZoneBackfillSummary,
     canEditNoteEntry,
     canEnterLeadEditMode,

@@ -246,6 +246,11 @@ import { TWELVE_DATA_API } from './config.js';
             slot.innerHTML = '';
             slot.appendChild(detail);
         }
+
+        if (typeof global.renderHeroSignals === 'function' && global.BCSSignals
+            && typeof global.BCSSignals.rerenderHero === 'function') {
+            global.BCSSignals.rerenderHero();
+        }
     }
 
     function paintUserChip(opts) {

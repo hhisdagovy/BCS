@@ -6,7 +6,6 @@ export function createClickDelegation(deps) {
         applyCalendarClientSuggestionSelection,
         applySavedFilter,
         authService,
-        backfillLeadTimeZones,
         buildTimeZoneBackfillSummary,
         canEditNoteEntry,
         canEnterLeadEditMode,
