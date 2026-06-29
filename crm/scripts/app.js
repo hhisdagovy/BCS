@@ -34,6 +34,22 @@ import {
     titleCase,
     truncate
 } from './utils/formatters.js';
+import {
+    ADMIN_TABS,
+    createDefaultCalendarClientPickerState,
+    createDefaultCalendarState,
+    createDefaultEmailComposerState,
+    createDefaultEmailWorkspaceState,
+    createDefaultFilterAccordionState,
+    createDefaultFilters,
+    createDefaultMailboxSignatureDraftState,
+    createDefaultSettingsUiState,
+    createEmptyWorkspaceResult,
+    createEmptyWorkspaceSummary,
+    getDateKey,
+    getMonthCursorValue,
+    getValidAdminTab
+} from './core/state-defaults.js';
 
 const authService = new SupabaseAuthService();
 const dataService = new SupabaseCrmDataService();
@@ -128,13 +144,6 @@ const WORKSPACE_PAGE_SIZES = [25, 50, 100, 250];
 const CALENDAR_EVENT_STATUS_OPTIONS = ['scheduled', 'completed', 'canceled', 'missed'];
 const CALENDAR_EVENT_VISIBILITY_OPTIONS = ['private', 'shared'];
 const CALENDAR_DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const ADMIN_TABS = Object.freeze([
-    { id: 'team', icon: 'fa-users', label: 'Team' },
-    { id: 'tags', icon: 'fa-tags', label: 'Tags' },
-    { id: 'dispositions', icon: 'fa-list-check', label: 'Dispositions' },
-    { id: 'activity', icon: 'fa-chart-column', label: 'Activity' },
-    { id: 'imports', icon: 'fa-file-arrow-up', label: 'Imports' }
-]);
 const CALL_PREFERENCE_OPTIONS = Object.freeze([
     { value: 'system_default', label: 'System default' },
     { value: 'google_voice', label: 'Google Voice' }
@@ -150,137 +159,6 @@ const visibleClientsCache = {
 const workspacePageCache = new Map();
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let lastOverviewMetricsCountUpSignature = '';
-
-function createDefaultMultiFilters() {
-    return {
-        areaCodes: [],
-        firstNames: [],
-        lastNames: [],
-        subscriptionTypes: [],
-        timeZones: []
-    };
-}
-
-function createDefaultFilterAccordionState() {
-    return Object.fromEntries([
-        ...MULTI_FILTER_CONFIG.map((config) => [config.key, false]),
-        ['savedViews', false]
-    ]);
-}
-
-function createDefaultFilters() {
-    return {
-        status: 'all',
-        tag: 'all',
-        multi: createDefaultMultiFilters()
-    };
-}
-
-function createEmptyWorkspaceResult() {
-    return {
-        rows: [],
-        totalCount: 0,
-        isLoading: false,
-        loaded: false,
-        requestId: 0,
-        cacheKey: ''
-    };
-}
-
-function createEmptyWorkspaceSummary() {
-    return {
-        leadCount: 0,
-        memberCount: 0
-    };
-}
-
-function createDefaultCalendarClientPickerState() {
-    return {
-        query: '',
-        selectedLeadId: '',
-        selectedLeadName: '',
-        selectedLeadMeta: '',
-        suggestions: [],
-        isOpen: false,
-        isLoading: false,
-        activeIndex: -1,
-        lastQuery: ''
-    };
-}
-
-function createDefaultCalendarState() {
-    return {
-        monthCursor: getMonthCursorValue(new Date()),
-        selectedDate: getDateKey(new Date()),
-        view: 'week',
-        filter: 'mine',
-        events: [],
-        leadEventsByLeadId: {},
-        isLoading: false,
-        rangeStart: '',
-        rangeEnd: '',
-        clientPicker: createDefaultCalendarClientPickerState(),
-        formDraft: null
-    };
-}
-
-function createDefaultEmailComposerState() {
-    return {
-        leadId: '',
-        threadId: '',
-        inReplyTo: '',
-        references: '',
-        composeMode: 'new',
-        recipientEmail: '',
-        recipientName: '',
-        senderMode: 'personal',
-        subject: '',
-        bodyText: '',
-        bodyHtml: '',
-        emailFormat: 'plain'
-    };
-}
-
-function createDefaultEmailWorkspaceState() {
-    return {
-        initialized: false,
-        isLoading: false,
-        isSyncing: false,
-        selectedMailboxId: '',
-        selectedFolder: 'INBOX',
-        selectedThreadId: '',
-        selectedThread: null,
-        threads: [],
-        mailboxes: [],
-        searchQuery: '',
-        previewMode: 'thread',
-        syncStatus: []
-    };
-}
-
-function createDefaultMailboxSignatureDraftState() {
-    return {
-        personal: null,
-        support: null
-    };
-}
-
-function shouldShowSignaturePreviewByDefault() {
-    return typeof window === 'undefined' ? true : window.innerWidth >= 1100;
-}
-
-function createDefaultSettingsUiState() {
-    return {
-        selectedSettingsSection: 'account',
-        expandedMailboxEditorKind: '',
-        expandedSignatureSubpanel: 'identity',
-        showSignaturePreview: shouldShowSignaturePreviewByDefault()
-    };
-}
-
-function getValidAdminTab(tabId) {
-    return ADMIN_TABS.some((tab) => tab.id === tabId) ? tabId : 'team';
-}
 
 const state = {
     session: authService.getSession(),
@@ -3215,25 +3093,6 @@ function getMonthCursorDate(value = state.calendar.monthCursor) {
     }
 
     return new Date(cursor.getFullYear(), cursor.getMonth(), 1, 12);
-}
-
-function getMonthCursorValue(value = new Date()) {
-    const monthDate = value instanceof Date ? value : new Date(value);
-    return new Date(monthDate.getFullYear(), monthDate.getMonth(), 1, 12).toISOString();
-}
-
-function getDateKey(value) {
-    const date = value instanceof Date ? value : new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-        return '';
-    }
-
-    return [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, '0'),
-        String(date.getDate()).padStart(2, '0')
-    ].join('-');
 }
 
 function parseDateKey(dateKey) {
