@@ -4580,7 +4580,8 @@ async function handleImportConfirm() {
     buildClientMetaLine,
     toDateTimeInputValue,
     PERMISSIONS,
-    hasPermission
+    hasPermission,
+    flashNotice
 }));
 
 ({
@@ -4627,7 +4628,12 @@ async function handleImportConfirm() {
     buildEmailTemplateControlsHtml,
     buildEmailComposeBodySection,
     sanitizeEmailPreviewHtml,
-    buildEmailComposePreviewSrcdoc
+    buildEmailComposePreviewSrcdoc,
+    formatMailboxSenderLabel,
+    getAccessibleClientById,
+    getEmailComposerLead,
+    getValidSignatureSubpanel,
+    normalizeEmailAddress
 }));
 
 ({
