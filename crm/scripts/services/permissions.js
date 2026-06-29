@@ -1,77 +1,13 @@
-export const PERMISSIONS = {
-    CREATE_LEADS: 'create_leads',
-    VIEW_ADMIN: 'view_admin',
-    VIEW_ALL_RECORDS: 'view_all_records',
-    IMPORT_LEADS: 'import_leads',
-    EXPORT_LEADS: 'export_leads',
-    MANAGE_SETTINGS: 'manage_settings',
-    MANAGE_USERS: 'manage_users',
-    MANAGE_TAGS: 'manage_tags',
-    MANAGE_DISPOSITIONS: 'manage_dispositions',
-    ASSIGN_LEADS: 'assign_leads',
-    MOVE_TO_MEMBERS: 'move_to_members',
-    DELETE_ANY_LEAD: 'delete_any_lead',
-    MANAGE_SAVED_FILTERS_ANY: 'manage_saved_filters_any',
-    EDIT_ADMIN_FIELDS: 'edit_admin_fields',
-    EDIT_MEMBERS: 'edit_members',
-    EDIT_ANY_NOTE: 'edit_any_note',
-    SEND_EMAIL: 'send_email'
-};
+import matrix from '../data/permissions-matrix.js';
 
-const ROLE_PERMISSIONS = {
-    admin: new Set([
-        PERMISSIONS.CREATE_LEADS,
-        PERMISSIONS.VIEW_ADMIN,
-        PERMISSIONS.VIEW_ALL_RECORDS,
-        PERMISSIONS.IMPORT_LEADS,
-        PERMISSIONS.EXPORT_LEADS,
-        PERMISSIONS.MANAGE_SETTINGS,
-        PERMISSIONS.MANAGE_USERS,
-        PERMISSIONS.MANAGE_TAGS,
-        PERMISSIONS.MANAGE_DISPOSITIONS,
-        PERMISSIONS.ASSIGN_LEADS,
-        PERMISSIONS.MOVE_TO_MEMBERS,
-        PERMISSIONS.DELETE_ANY_LEAD,
-        PERMISSIONS.MANAGE_SAVED_FILTERS_ANY,
-        PERMISSIONS.EDIT_ADMIN_FIELDS,
-        PERMISSIONS.EDIT_MEMBERS,
-        PERMISSIONS.EDIT_ANY_NOTE,
-        PERMISSIONS.SEND_EMAIL
-    ]),
-    sales: new Set([
-        PERMISSIONS.CREATE_LEADS,
-        PERMISSIONS.SEND_EMAIL
-    ]),
-    senior: new Set([
-        PERMISSIONS.CREATE_LEADS,
-        PERMISSIONS.SEND_EMAIL
-    ]),
-    support: new Set([
-        PERMISSIONS.VIEW_ALL_RECORDS,
-        PERMISSIONS.SEND_EMAIL
-    ])
-};
+export const PERMISSIONS = matrix.permissions;
 
-const DEFAULT_WORKFLOW_FIELDS = new Set([
-    'status',
-    'disposition',
-    'followUpAction',
-    'followUpAt',
-    'tags'
-]);
+const ROLE_PERMISSIONS = Object.fromEntries(
+    Object.entries(matrix.rolePermissions).map(([role, values]) => [role, new Set(values)])
+);
 
-const SALES_EDIT_FIELDS = new Set([
-    'firstName',
-    'lastName',
-    'email',
-    'phone',
-    'tags',
-    'timeZone',
-    'status',
-    'disposition',
-    'followUpAction',
-    'followUpAt'
-]);
+const DEFAULT_WORKFLOW_FIELDS = new Set(matrix.workflowFields);
+const SALES_EDIT_FIELDS = new Set(matrix.salesEditFields);
 
 export function isAdminSession(session) {
     return session?.role === 'admin';
@@ -176,4 +112,9 @@ export function isLeadActionAllowed(session, actionName) {
     ]);
 
     return allowedSalesActions.has(actionName);
+}
+
+/** Exported for admin docs and capability-matrix displays. */
+export function getPermissionsMatrix() {
+    return matrix;
 }

@@ -1052,18 +1052,6 @@
                 _channelEnabled = null;
             }
 
-            /* Demo mode: render mock signals, skip network fetch */
-            if (window._BCS_DEMO_SIGNALS) {
-                var demoSignals = window._BCS_DEMO_SIGNALS.map(function (s) {
-                    return normalizeFlatSignalDoc(s, s.id);
-                });
-                window._BCS_DEMO_SIGNALS = null;
-                _allSignals = demoSignals;
-                _startRefreshLabel();
-                renderSignals(demoSignals);
-                return;
-            }
-
             if (_supabaseClient) {
                 var startListen = function () { listenSupabase(); };
                 if (_channelEnabled && typeof _channelEnabled === 'object') {

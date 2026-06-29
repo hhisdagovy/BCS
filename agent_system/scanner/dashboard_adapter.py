@@ -11,25 +11,7 @@ REPORT_PATH = LATEST_DIR / "production_ready_report.json"
 FIX_PLAN_PATH = LATEST_DIR / "production_fix_plan.json"
 
 
-def grade_for(score: int | float) -> str:
-    s = float(score)
-    if s >= 97:
-        return "A+"
-    if s >= 93:
-        return "A"
-    if s >= 90:
-        return "A-"
-    if s >= 87:
-        return "B+"
-    if s >= 83:
-        return "B"
-    if s >= 80:
-        return "B-"
-    if s >= 70:
-        return "C"
-    if s >= 60:
-        return "D"
-    return "F"
+from agent_system.scanner.hygiene_score import compute_hygiene_score, grade_for
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -80,8 +62,11 @@ def build_platform_snapshot(report_path: str | Path = REPORT_PATH, fix_plan_path
     ready_items = report.get("ready_items") if isinstance(report.get("ready_items"), list) else []
     issues = [x for x in [*blockers, *warnings] if isinstance(x, dict)]
     counts = _severity_counts(issues)
-    score = int(report.get("score") if isinstance(report.get("score"), (int, float)) else fix_plan.get("score", 0) or 0)
-    score = max(0, min(100, score))
+    report_score = report.get("score") if isinstance(report.get("score"), (int, float)) else None
+    if report_score is not None:
+        score = max(0, min(100, int(report_score)))
+    else:
+        score = compute_hygiene_score(counts["critical"], counts["high"], counts["medium"])
 
     sections = report.get("checks_run") if isinstance(report.get("checks_run"), list) else []
     clean_sections = [str(item) for item in ready_items]

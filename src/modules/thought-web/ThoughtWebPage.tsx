@@ -298,12 +298,12 @@ export function ThoughtWebPage({
   }, [applyGraph, graphApi, hydrateSnapshot, refreshSnapshotDates])
 
   useEffect(() => {
-    void loadDate(initialDate, true)
+    void loadDate(initialDate, graphApi.mode === 'local')
 
     return () => {
       loadRequestRef.current += 1
     }
-  }, [initialDate, loadDate])
+  }, [graphApi.mode, initialDate, loadDate])
 
   const resetFilters = useCallback(() => {
     setActiveTopics(new Set(availableTopics))

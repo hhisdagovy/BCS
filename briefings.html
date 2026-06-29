@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
@@ -99,7 +99,7 @@
         /* ── Inbox preview ── */
         .bd-inbox {
             background: #0d1117; border: 1px solid rgba(179,161,125,0.2); border-radius: 14px;
-            overflow: hidden; box-shadow: 0 30px 60px -34px rgba(0,0,0,0.85);
+            overflow-x: clip; overflow-y: hidden; box-shadow: 0 30px 60px -34px rgba(0,0,0,0.85);
         }
         .bd-inbox-bar { display: flex; align-items: center; gap: 0.45rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.06); background: #0a0d12; }
         .bd-dot { width: 10px; height: 10px; border-radius: 50%; }

@@ -548,7 +548,8 @@
         /* Collapsible detail panel */
         .stock-row-detail {
             max-height: 0;
-            overflow: hidden; /* required: clips collapsed accordion content (max-height:0) */
+            overflow-x: clip;
+            overflow-y: hidden; /* clips collapsed accordion content (max-height:0) */
             transition: max-height 0.3s ease;
         }
         .stock-row.expanded .stock-row-detail { max-height: 460px; }
@@ -4285,15 +4286,8 @@
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
 
-    <!-- Live market data (below-fold widgets lazy-loaded) -->
-    <script src="assets/js/gauge.js"></script>
+    <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
     <script src="assets/js/lazy-widget-loader.js" defer></script>
-    <script type="module" src="assets/js/bls-data.js"></script>
-    <!-- Backend signals -->
-    <script src="assets/js/signal-detail.js" defer></script>
-    <script src="assets/js/signal-chart.js" defer></script>
-    <script type="module" src="assets/js/signal-channels.js"></script>
-    <script src="assets/js/backend-signals.js" defer></script>
 
     <!-- Guide Picker Modal Logic -->
     <script>
@@ -4737,6 +4731,19 @@
         }
 
 
+        function initBcsSignals(options) {
+            const run = function () {
+                if (window.BCSSignals) {
+                    window.BCSSignals.init(options);
+                }
+            };
+            if (typeof window.bcsWhenLazyWidgetReady === 'function') {
+                window.bcsWhenLazyWidgetReady('signal-stack', run);
+            } else {
+                run();
+            }
+        }
+
         function updateDashboard(state) {
             try {
                 const p = String(state?.plan || '').toLowerCase();
@@ -4758,22 +4765,22 @@
             if (plan === 'bundle') {
                 if (subBadge) subBadge.classList.remove('single-plan');
                 subscriptionStatus.textContent = 'Full Bundle';
-                if (window.BCSSignals) window.BCSSignals.init({ supabase, tickerFilter: null, channelEnabled: chMap });
+                initBcsSignals({ supabase, tickerFilter: null, channelEnabled: chMap });
             } else if (plan === 'single') {
                 if (subBadge) subBadge.classList.add('single-plan');
                 const ticker = (state.allowedTicker || '').toUpperCase();
                 if (state.pendingTickerSelection || !ticker) {
                     subscriptionStatus.textContent = 'Single Channel · Pending selection';
-                    if (window.BCSSignals) window.BCSSignals.init({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
+                    initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
                 } else {
                     subscriptionStatus.textContent = `Single Channel · ${ticker}`;
-                    if (window.BCSSignals) window.BCSSignals.init({ supabase, tickerFilter: ticker, channelEnabled: chMap });
+                    initBcsSignals({ supabase, tickerFilter: ticker, channelEnabled: chMap });
                     applyPlanRestrictions(ticker, state);
                 }
             } else {
                 if (subBadge) subBadge.classList.remove('single-plan');
                 subscriptionStatus.textContent = 'Membership review needed';
-                if (window.BCSSignals) window.BCSSignals.init({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
+                initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
             }
 
             /* qstatStatus and qstatSince are now owned by backend-signals.js (signal counts)

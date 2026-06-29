@@ -19,23 +19,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   })
 }
 
-// Deterministic score: start at 100, subtract weighted penalties, floor at 0.
-function computeScore(critical: number, high: number, medium: number): number {
-  const raw = 100 - (critical * 15 + high * 7 + medium * 2)
-  return Math.max(0, Math.min(100, raw))
-}
-
-function gradeFor(score: number): string {
-  if (score >= 97) return 'A+'
-  if (score >= 93) return 'A'
-  if (score >= 90) return 'A-'
-  if (score >= 87) return 'B+'
-  if (score >= 83) return 'B'
-  if (score >= 80) return 'B-'
-  if (score >= 70) return 'C'
-  if (score >= 60) return 'D'
-  return 'F'
-}
+import { computeHygieneScore, gradeForHygieneScore } from '../_shared/hygiene-score.ts'
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS })
@@ -66,8 +50,8 @@ Deno.serve(async (req: Request) => {
     const highOpen = Number(b.high ?? 0)
     const mediumOpen = Number(b.medium ?? 0)
     const fixedTotal = Number(b.fixed ?? 0)
-    const score = computeScore(criticalOpen, highOpen, mediumOpen)
-    const grade = gradeFor(score)
+    const score = computeHygieneScore(criticalOpen, highOpen, mediumOpen)
+    const grade = gradeForHygieneScore(score)
 
     const asStrArray = (v: unknown) => (Array.isArray(v) ? v.map(String) : [])
     const asJsonArray = (v: unknown) => (Array.isArray(v) ? v : [])
