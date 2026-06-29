@@ -1181,6 +1181,27 @@
                     </div>
                 </form>
             </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title"><i class="fas fa-envelope-open-text"></i> Test Welcome Email</div>
+                <div class="form-msg" id="testWelcomeMsg"></div>
+                <form id="testWelcomeForm" autocomplete="off">
+                    <div class="add-user-grid">
+                        <div class="form-field">
+                            <label class="form-label">Recipient Email <span class="req">*</span></label>
+                            <input type="email" class="form-input" id="testWelcomeEmail" placeholder="you@example.com" required autocomplete="off">
+                        </div>
+                        <div class="form-field full-width" style="margin-top: 0.5rem;">
+                            <button type="submit" class="form-submit-btn" id="testWelcomeSubmitBtn">
+                                <i class="fas fa-paper-plane"></i> Send Test Welcome Email
+                            </button>
+                            <span class="form-hint" style="margin-top:0.5rem;">
+                                Sends the current welcome template with sample data only. No user, entitlement, payment, password, or Telegram access is changed.
+                            </span>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <!-- Site Settings Panel -->
@@ -2702,6 +2723,47 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-user-plus"></i> Create User';
+            }
+        });
+
+        document.getElementById('testWelcomeForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('testWelcomeSubmitBtn');
+            const email = document.getElementById('testWelcomeEmail').value.trim();
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+            clearMsg('testWelcomeMsg');
+
+            try {
+                await ensureSupabase();
+                const { data: sess } = await supabase.auth.getSession();
+                if (!sess?.session?.access_token) {
+                    showMsg('testWelcomeMsg', 'Your session expired. Refresh and sign in again.', 'error');
+                    return;
+                }
+                const { data, error } = await supabase.functions.invoke('send-test-welcome-email', {
+                    headers: { Authorization: `Bearer ${sess.session.access_token}` },
+                    body: { email }
+                });
+                if (error) {
+                    const detail = await parseFunctionsHttpError(error);
+                    throw new Error(detail || error.message || 'Edge function error');
+                }
+                const payload = data && typeof data === 'object' ? data : {};
+                if (payload.error) throw new Error(payload.error);
+                showMsg('testWelcomeMsg', payload.message || 'Test welcome email sent.', 'success');
+            } catch (err) {
+                showMsg(
+                    'testWelcomeMsg',
+                    'Error: ' + (err.message || String(err)) +
+                        (String(err.message || '').includes('Failed to fetch') || String(err.message || '').includes('404')
+                            ? ' — Deploy `supabase/functions/send-test-welcome-email` and set verify_jwt false (see config.toml).'
+                            : ''),
+                    'error'
+                );
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Test Welcome Email';
             }
         });
 

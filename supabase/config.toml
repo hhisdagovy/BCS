@@ -190,6 +190,9 @@ verify_jwt = false
 [functions.send-password-reset]
 verify_jwt = false
 
+[functions.send-test-welcome-email]
+verify_jwt = false
+
 # Internal mailer — called by the morning-brief scheduled task with the legacy
 # service-role JWT as Bearer. verify_jwt = true (matches hygiene-notify): in this
 # mode the platform injects the legacy SUPABASE_SERVICE_ROLE_KEY (JWT) that the
