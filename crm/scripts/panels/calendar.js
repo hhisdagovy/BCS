@@ -19,7 +19,8 @@ export function createCalendarPanel(deps) {
         buildClientMetaLine,
         toDateTimeInputValue,
         PERMISSIONS,
-        hasPermission
+        hasPermission,
+        flashNotice
     } = deps;
 
 function renderCalendarPage() {

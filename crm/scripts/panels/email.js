@@ -26,7 +26,12 @@ export function createEmailPanel(deps) {
         buildEmailTemplateControlsHtml,
         buildEmailComposeBodySection,
         sanitizeEmailPreviewHtml,
-        buildEmailComposePreviewSrcdoc
+        buildEmailComposePreviewSrcdoc,
+        formatMailboxSenderLabel,
+        getAccessibleClientById,
+        getEmailComposerLead,
+        getValidSignatureSubpanel,
+        normalizeEmailAddress
     } = deps;
 
 function formatEmailThreadTimestamp(value) {
