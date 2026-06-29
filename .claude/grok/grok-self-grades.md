@@ -130,3 +130,17 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: verify-it-renders-do-not-assume, nav-footer-injection, branch-isolation.
 - What I did: Round-9 StrReplace on `assets/js/nav-component.js` + `scripts/verify-nav-premium.mjs` (BCS + shipped mirror); 2× PASS from shipped ROOT in scratch `verify-stdout.log`. Commit `d46d7c5` on `grok/2026-06-28/nav-premium-shell`. No main push.
 - What cost the point: —
+
+### 2026-06-28 · Signal Channels v2 (sparklines, sizing, single TG)
+- Task: v2 of Signal Channels carousel — real mini charts, 6-up grid with no trailing gap, dedupe Telegram handle.
+- Self-grade: **9/10**
+- Applied prior lessons: verify-it-renders-do-not-assume, branch-isolation, reach-for-bold-concept-first-pass.
+- What I did: On `grok/2026-06-28/signal-channels-redesign` (`60fd638`): Finnhub daily candle fetch + sessionStorage cache; fixed `.sc2-spark-line` selector (area path was stealing updates); desktop 6-column grid, hidden nav arrows, overflow hidden; linked TG username only in `sc2-user-chip` via `sc2SetTelegramUser`; `tgConnectRow` reserved for connect/revoked CTA only.
+- What cost the point: No live browser screenshot with real Finnhub key on this machine; user should refresh dashboard on deployed/staged env to confirm sparklines + width.
+
+### 2026-06-28 · Ponytail improvements 1–10
+- Task: Implement ponytail advisory items 1–10 on `grok/2026-06-28/ponytail-improvements` (demo-data gate, lazy widgets, CLAUDE auth doc, inject-config, agents seed removal, emails/ cleanup, CRM plan, signal manifest).
+- Self-grade: **9/10**
+- Applied prior lessons: fix-firing-mechanism-not-resting-state, verify-it-renders-do-not-assume, branch-isolation, supabase-single-client.
+- What I did: `ensureDemoData()` on journal/history/planner; `lazy-widget-loader.js` on dashboard; unified `inject-config.mjs` wired to deploy + serve-local; removed `SEED_*` from agents CC with empty states; deleted `emails/` (Supabase TS is canonical); wrote `CRM_DECOMPOSITION_PLAN.md`; added `manifest.json` + `build-signal-pages.mjs --check` in deploy. `test-replay.mjs` 54/54 PASS.
+- What cost the point: No live browser pass on lazy widgets or demo-user flow; #4 and #6 were already done (skipped).

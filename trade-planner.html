@@ -898,10 +898,9 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
-    <script src="assets/js/demo-data.js"></script>
-
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
+        import { ensureDemoData } from '/assets/js/load-demo-data.js';
         import {
             checkPageMaintenance,
             redirectToAccountIssue,
@@ -1411,6 +1410,7 @@
                 } catch (_) {}
 
                 if (user.user_metadata?.is_demo === true) {
+                    await ensureDemoData();
                     plans = window.BCS_DEMO.PLANS.slice();
                     renderAllPlans();
                     updateStats();
