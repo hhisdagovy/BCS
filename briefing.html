@@ -773,13 +773,17 @@
         }
 
         function findCitationsStart(text) {
-            /* Explicit "Sources & Context" block (common ingest shape) */
-            const headerM = text.match(/(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?Sources?\s*(?:&|and)\s*Context(?:\*\*)?\s*(?:\n|$)/i);
+            /* "Sources & Context", "Sources & Context:", "Sources & Context:**" */
+            const headerM = text.match(/(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?Sources?\s*(?:&|and)\s*Context(?:\*\*)?\s*:?\s*(?:\n|$)/i);
             if (headerM) return headerM.index;
+
+            /* Publisher (Date) — … — URL lines without bullet prefix */
+            const pubLine = text.match(/(?:^|\n)\s*[A-Z][A-Za-z\s./&]+\s*\([A-Za-z]+[\s,]*\d{1,2}[^)]*\)\s*[—–-]/);
+            if (pubLine && pubLine.index >= Math.floor(text.length * 0.35)) return pubLine.index;
 
             /* Inline or list citations: "- Publisher (Mon DD)" in the latter ~45% of text */
             const threshold = Math.floor(text.length * 0.45);
-            const re = /(?:^|\n)\s*-\s+[A-Z][A-Za-z\s.]+\s*\([A-Za-z]+ \d{1,2}|\s-\s+[A-Z][A-Za-z\s.]+\s*\([A-Za-z]+ \d{1,2}/g;
+            const re = /(?:^|\n)\s*-\s+[A-Z][A-Za-z\s./&]+\s*\([A-Za-z]+[\s,]*\d{1,2}|\s-\s+[A-Z][A-Za-z\s.]+\s*\([A-Za-z]+ \d{1,2}/g;
             let m;
             let best = -1;
             while ((m = re.exec(text)) !== null) {
@@ -807,7 +811,8 @@
             const lines = srcBlock.split('\n').map(l => l.trim()).filter(Boolean);
 
             for (const line of lines) {
-                if (/^sources?\s*(?:&|and)\s*context/i.test(line.replace(/^\*+|\*+$/g, '').replace(/^#+\s*/, ''))) continue;
+                const bareLine = line.replace(/^\*+|\*+$/g, '').replace(/^#+\s*/, '').replace(/:?\s*\*+$/, '').trim();
+                if (/^sources?\s*(?:&|and)\s*context\s*:?\s*$/i.test(bareLine)) continue;
 
                 const fullRe = /^[-•*]?\s*(.+?)\s*\(([^)]+)\)\s*[—–-]\s*(?:supports?\s+)?(.+?)\s*[—–-]\s*(https?:\/\/\S+)/i;
                 const medRe = /^[-•*]?\s*(.+?)\s*\(([^)]+)\)\s*[—–-]\s*(https?:\/\/\S+)/i;
@@ -917,8 +922,15 @@
         }
 
         function buildIntelBar(b, meta) {
-            /* Masthead already shows edition, date, issue, read time — only supplemental context here */
             const items = [];
+            const editionLabel = EDITION_LABEL[b.edition] || b.edition;
+            if (editionLabel) items.push({ label: 'Edition', value: editionLabel, cls: 'gold' });
+
+            const dateStr = fmtDate(b.published_at);
+            if (dateStr) items.push({ label: 'Date', value: dateStr });
+
+            if (b.read_minutes) items.push({ label: 'Read', value: b.read_minutes + ' min' });
+
             const tickers = b.tickers || [];
             if (tickers.length) items.push({ label: 'Tickers', value: tickers.length + ' covered' });
 
@@ -928,6 +940,10 @@
                 const cls = /bull/i.test(meta.marketBias) ? 'bull' : /bear/i.test(meta.marketBias) ? 'bear' : '';
                 items.push({ label: 'Bias', value: meta.marketBias, cls });
             }
+
+            const sessionLabel = b.edition === 'morning' ? 'Pre-Market Session'
+                : b.edition === 'postmarket' ? 'Post-Close Session' : '';
+            if (sessionLabel) items.push({ label: 'Session', value: sessionLabel });
 
             if (!items.length) return '';
 
