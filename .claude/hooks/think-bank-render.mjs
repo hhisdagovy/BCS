@@ -295,7 +295,7 @@ const deployHtml = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Think Bank — Blue Chip Signals</title>
-<link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+<link rel="icon" type="image/png" href="assets/images/favicon-32x32.png" sizes="32x32">
 <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
 <link rel="stylesheet" href="/assets/css/signal-style.css">
 <style>

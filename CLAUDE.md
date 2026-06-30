@@ -115,7 +115,7 @@ Every HTML page follows this structure:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>[Page Title] - Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="icon" type="image/png" href="assets/images/favicon-32x32.png" sizes="32x32">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <!-- For guide pages, add: <link rel="stylesheet" href="assets/css/guide-style.css"> -->
