@@ -26,7 +26,7 @@
         body { position: relative; min-height: 100vh; background: var(--darker-bg); }
 
         /* ── Futuristic backdrop ── */
-        .fx-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .fx-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow-x: clip; }
         .fx-bg::before {
             content: ''; position: absolute; inset: -20%;
             background:
@@ -103,7 +103,7 @@
             position: relative; background: var(--glass-bg);
             backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25);
             border: 1px solid var(--glass-border); border-radius: 20px;
-            box-shadow: 0 12px 44px rgba(0,0,0,0.45), inset 0 1px 0 var(--glass-hi); overflow: hidden;
+            box-shadow: 0 12px 44px rgba(0,0,0,0.45), inset 0 1px 0 var(--glass-hi); overflow-x: clip;
         }
         .glass::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); }
 
@@ -117,7 +117,7 @@
         .reveal.in { opacity: 1; transform: none; }
 
         /* ── Skeleton ── */
-        .sk { position: relative; overflow: hidden; background: rgba(255,255,255,0.05); border-radius: 8px; color: transparent !important; }
+        .sk { position: relative; overflow-x: clip; background: rgba(255,255,255,0.05); border-radius: 8px; color: transparent !important; }
         .sk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); animation: shimmer 1.3s infinite; }
         @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
@@ -157,7 +157,7 @@
         .cycle-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
         .cycle-head span:first-child { font-size: 0.8rem; font-weight: 700; }
         .cycle-head span:last-child { font-size: 0.74rem; color: var(--gray-text); }
-        .cycle-bar { height: 8px; border-radius: 100px; background: rgba(255,255,255,0.06); overflow: hidden; }
+        .cycle-bar { height: 8px; border-radius: 100px; background: rgba(255,255,255,0.06); overflow-x: clip; }
         .cycle-bar > div { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold)); box-shadow: 0 0 12px var(--gold-glow); transition: width 0.9s ease; }
 
         /* ── Quick actions ── */
@@ -210,7 +210,7 @@
         .state-badge.resolved { color: var(--sev-clean); border-color: rgba(74,222,128,0.4); }
         .state-badge.wont_fix { color: var(--gray-text); }
         .state-badge.snoozed { color: var(--sev-medium); border-color: rgba(255,209,102,0.4); }
-        .finding-file { font-size: 0.7rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .finding-file { font-size: 0.7rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 50%; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
         .finding-file:hover { text-decoration: underline; }
         .finding-sum { font-size: 0.8rem; color: var(--gray-text); line-height: 1.6; margin-bottom: 0.7rem; }
         .finding-action { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: rgba(179,161,125,0.07); border: 1px solid rgba(179,161,125,0.18); margin-bottom: 0.6rem; }
