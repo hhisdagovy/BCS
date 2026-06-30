@@ -14,22 +14,9 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [
-    "backend",
-    "edge",
-    "auth-js",
-    "admin-pages",
-    "member-pages",
-    "js",
-    "crm",
-    "css"
-  ],
-  "cycle_start": "2026-06-19",
-  "clean_log": [
-    "2026-06-23 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read in full; no credentials, no inline Supabase client, all exports live, guide-pages auth-pending fix confirmed resolved across all 17 pages",
-    "2026-06-25 js: clean — 25 files checked; carousel dead code confirmed removed; 4 new files (bcs-animations.js, page-transitions.js, signal-detail.js, bcs-options-pricing.mjs) all active; no credentials, no overflow:hidden, no rogue Supabase clients",
-    "2026-06-25 crm: clean — 3 overflow:hidden violations from 2026-06-17 confirmed resolved; only overflow-y:hidden in .calendar-week-shell (legitimate scroll container); all Supabase access via getSupabase(); no credentials"
-  ],
+  "visited": [],
+  "cycle_start": "2026-06-30",
+  "clean_log": [],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ — Edge Functions, payment, member auth",
@@ -43,6 +30,6 @@
     "signal-pages": "pages/signals/*.html — nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html — nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
-    "_reconciliation_2026-06-24": "auth-js and admin-pages added to visited via reconciliation — auth-js clean 2026-06-23; admin-pages findings fixed (PR merged 2026-06-23); state file not updated after those runs"
+    "_cycle2_complete": "2026-06-30: Cycle 2 finished. All 12 sections scanned. 2 HIGH fixes (index.html chart-svg-wrap overflow:hidden). Cycle 3 starts from backend."
   }
 }
