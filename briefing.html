@@ -225,6 +225,75 @@
         }
         .bd-body hr { border: none; border-top: 1px solid var(--bd-hair); margin: 2.2rem 0; }
 
+        /* ── Market Takeaway callout ── */
+        .bd-takeaway {
+            margin: 3rem 0 2.4rem;
+            padding-top: 0.2rem;
+        }
+        .bd-takeaway-label {
+            font-family: var(--bd-mono);
+            font-size: 0.63rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(201, 176, 55, 0.72);
+            margin: 0 0 1rem;
+        }
+        .bd-takeaway-intro { margin-bottom: 0; }
+        .bd-quote-card {
+            margin-top: 1.65rem;
+            background: rgba(10, 14, 22, 0.72);
+            border: 1px solid rgba(179, 161, 125, 0.16);
+            border-radius: 14px;
+            padding: 1.45rem 1.5rem 1.35rem 2.4rem;
+            position: relative;
+        }
+        .bd-quote-card::before {
+            content: '\201C';
+            font-family: var(--bd-serif);
+            font-size: 3.8rem;
+            line-height: 0;
+            color: rgba(179, 161, 125, 0.32);
+            position: absolute;
+            top: 1.75rem;
+            left: 0.85rem;
+        }
+        .bd-quote-text {
+            font-family: var(--bd-serif);
+            font-size: 1.14rem;
+            line-height: 1.68;
+            color: rgba(255, 255, 255, 0.86);
+            margin: 0 0 0.8rem;
+        }
+        .bd-quote-attr {
+            font-family: var(--bd-mono);
+            font-size: 0.58rem;
+            letter-spacing: 0.08em;
+            color: rgba(160, 160, 160, 0.78);
+        }
+
+        /* ── Scroll reveal (article body) ── */
+        @media (prefers-reduced-motion: no-preference) {
+            .bd-reveal {
+                opacity: 0;
+                transform: translateY(16px);
+                transition: opacity 0.52s ease, transform 0.52s ease;
+            }
+            .bd-reveal.bd-visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .bd-reveal--stagger > .bd-reveal-child {
+                opacity: 0;
+                transform: translateY(12px);
+                transition: opacity 0.46s ease, transform 0.46s ease;
+            }
+            .bd-reveal--stagger.bd-visible > .bd-reveal-child {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         /* ── Parsed: plain bullet list ── */
         .bd-bullets {
             list-style: none; padding: 0; margin: 0 0 1.5rem;
@@ -582,8 +651,140 @@
             }).join('');
         }
 
-        function formatParagraph(text) {
-            return '<p>' + formatInline(text.trim()) + '</p>\n';
+        function formatParagraph(text, cls) {
+            const extra = cls ? ' class="' + cls + '"' : '';
+            return '<p' + extra + '>' + formatInline(text.trim()) + '</p>\n';
+        }
+
+        /* Split prose on sentence boundaries without breaking decimals (-0.03%, $1.23, +1.28%). */
+        function splitSentences(text) {
+            const sentences = [];
+            let buf = '';
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                buf += ch;
+                if (ch !== '.' && ch !== '!' && ch !== '?') continue;
+
+                if (ch === '.' && /\d/.test(text[i - 1]) && /\d/.test(text[i + 1])) continue;
+                if (ch === '.' && /\d/.test(text[i - 1]) && text[i + 1] === '%') continue;
+
+                const tail = text.slice(i + 1);
+                if (tail.length && !/^\s*['"]?\s*(?:[A-Z"(]|$)/.test(tail)) continue;
+                if (ch === '.' && /\b(?:U\.S|vs|etc|approx|Q[1-4]|No|St|Dr|Mr|Mrs|Ms)\.$/i.test(buf.trim())) continue;
+
+                sentences.push(buf.trim());
+                buf = '';
+            }
+            const rest = buf.trim();
+            if (rest) sentences.push(rest);
+            return sentences.length ? sentences : [text.trim()];
+        }
+
+        function groupSentencesIntoParagraphs(sentences, targetSize) {
+            targetSize = targetSize || 3;
+            const groups = [];
+            let batch = [];
+            let chars = 0;
+            sentences.forEach(s => {
+                batch.push(s);
+                chars += s.length;
+                if (batch.length >= targetSize || chars >= 420) {
+                    groups.push(batch.join(' ').trim());
+                    batch = [];
+                    chars = 0;
+                }
+            });
+            if (batch.length) groups.push(batch.join(' ').trim());
+            return groups;
+        }
+
+        function isTakeawayHeader(label) {
+            return /^market\s+takeaway$/i.test(String(label || '').trim());
+        }
+
+        function parseQuotedPassage(text) {
+            const trimmed = String(text || '').trim();
+            if (!trimmed) return null;
+
+            const inline = trimmed.match(/^(.*?)[\u201C\u201D"']([^\u201C\u201D"']+)[\u201C\u201D"']\s*(?:[—–-]\s*(.+?))?\s*$/s);
+            if (inline) {
+                return {
+                    intro: inline[1].trim(),
+                    quote: inline[2].trim(),
+                    attr: (inline[3] || 'Blue Chip Signals').replace(/^[—–-]\s*/, '').trim()
+                };
+            }
+
+            const block = trimmed.match(/^(.*?)\n+[\u201C\u201D"']([^\u201C\u201D"']+)[\u201C\u201D"']\s*(?:\n+\s*[—–-]\s*(.+?))?\s*$/s);
+            if (block) {
+                return {
+                    intro: block[1].trim(),
+                    quote: block[2].trim(),
+                    attr: (block[3] || 'Blue Chip Signals').replace(/^[—–-]\s*/, '').trim()
+                };
+            }
+            return null;
+        }
+
+        function renderQuoteCard(quote, attr, animate) {
+            if (!quote) return '';
+            const who = attr || 'Blue Chip Signals';
+            const animCls = animate !== false ? ' bd-reveal' : '';
+            return '<figure class="bd-quote-card' + animCls + '" aria-label="Editorial quote">'
+                + '<blockquote class="bd-quote-text">' + formatInline(quote) + '</blockquote>'
+                + '<figcaption class="bd-quote-attr">\u2014 ' + esc(who) + '</figcaption>'
+                + '</figure>\n';
+        }
+
+        function renderTakeawaySection(body) {
+            const parsed = parseQuotedPassage(body);
+            let html = '<section class="bd-takeaway bd-reveal bd-reveal--stagger" aria-label="Market takeaway">\n'
+                + '<div class="bd-takeaway-label bd-reveal-child">Market Takeaway</div>\n';
+
+            if (parsed && parsed.intro) {
+                html += formatParagraph(parsed.intro, 'bd-takeaway-intro bd-reveal-child');
+            } else if (parsed && parsed.quote) {
+                /* quote-only body */
+            } else {
+                html += renderProse(body, 'bd-takeaway-intro bd-reveal-child');
+            }
+
+            const quoteText = parsed ? parsed.quote : '';
+            const quoteAttr = parsed ? parsed.attr : '';
+            if (quoteText) {
+                html += '<div class="bd-reveal-child">' + renderQuoteCard(quoteText, quoteAttr, false) + '</div>';
+            } else {
+                html += '<div class="bd-reveal-child">' + renderQuoteCard(
+                    'The best traders don\u2019t predict. They prepare. We prepare so you can execute.',
+                    'Blue Chip Signals',
+                    false
+                ) + '</div>';
+            }
+            html += '</section>\n';
+            return html;
+        }
+
+        function renderProse(text, paraCls) {
+            const trimmed = text.trim();
+            if (!trimmed) return '';
+
+            const quoted = parseQuotedPassage(trimmed);
+            if (quoted && quoted.intro && quoted.quote) {
+                let html = formatParagraph(quoted.intro, paraCls || 'bd-reveal');
+                html += renderQuoteCard(quoted.quote, quoted.attr);
+                return html;
+            }
+
+            const blocks = trimmed.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+            if (blocks.length > 1) {
+                return blocks.map(b => renderProse(b, paraCls)).join('');
+            }
+
+            const sentences = splitSentences(trimmed);
+            if (sentences.length < 2) return formatParagraph(trimmed, paraCls || 'bd-reveal');
+
+            const cls = paraCls || 'bd-reveal';
+            return groupSentencesIntoParagraphs(sentences).map(p => formatParagraph(p, cls)).join('');
         }
 
         function peelMarkdownHeader(text) {
@@ -658,20 +859,42 @@
 
             let html = '';
             for (let i = 0; i < peeled.headers.length && !segments[0]?.header; i++) {
-                html += '<h2>' + esc(peeled.headers[i]) + '</h2>\n';
+                const h = peeled.headers[i];
+                if (isTakeawayHeader(h)) continue;
+                html += '<h2 class="bd-reveal">' + esc(h) + '</h2>\n';
             }
             for (const { header, body } of segments) {
-                if (header) html += '<h2>' + esc(header) + '</h2>\n';
+                if (header) {
+                    if (isTakeawayHeader(header)) {
+                        if (body) html += renderTakeawaySection(body);
+                        continue;
+                    }
+                    html += '<h2 class="bd-reveal">' + esc(header) + '</h2>\n';
+                }
                 if (body) {
                     let segBody = body;
                     const inlineHdr = segBody.match(/^\*\*([^*]+)\*\*\s*:?\s*/);
                     if (inlineHdr) {
-                        html += '<h3>' + esc(inlineHdr[1]) + '</h3>\n';
+                        if (isTakeawayHeader(inlineHdr[1])) {
+                            segBody = segBody.slice(inlineHdr[0].length);
+                            if (segBody.trim()) html += renderTakeawaySection(segBody);
+                            continue;
+                        }
+                        html += '<h3 class="bd-reveal">' + esc(inlineHdr[1]) + '</h3>\n';
                         segBody = segBody.slice(inlineHdr[0].length);
                     }
                     const sub = peelMarkdownHeader(segBody);
-                    for (const h of sub.headers) html += '<h3>' + esc(h) + '</h3>\n';
-                    if (sub.text) html += renderSegment(sub.text);
+                    for (const h of sub.headers) {
+                        if (isTakeawayHeader(h)) continue;
+                        html += '<h3 class="bd-reveal">' + esc(h) + '</h3>\n';
+                    }
+                    if (sub.text) {
+                        if (isTakeawayHeader(sub.headers[sub.headers.length - 1])) {
+                            html += renderTakeawaySection(sub.text);
+                        } else {
+                            html += renderSegment(sub.text);
+                        }
+                    }
                 }
             }
 
@@ -698,7 +921,7 @@
                 let html = '';
                 const nonBullet = text.split('\n').filter(l => !/^\s*[-*•]\s+/.test(l)).join(' ').trim();
                 if (nonBullet.length > 20) html += formatParagraph(nonBullet);
-                html += '<ul class="bd-bullets">\n';
+                html += '<ul class="bd-bullets bd-reveal">\n';
                 mdBullets.forEach(item => {
                     const clean = item.replace(/^\s*[-*•]\s+/, '').trim();
                     if (clean) html += '<li>' + formatInline(clean) + '</li>\n';
@@ -713,7 +936,7 @@
                 let html = '';
                 const intro = genericBullets[0].trim();
                 if (intro.length > 20) html += formatParagraph(intro);
-                html += '<ul class="bd-bullets">\n';
+                html += '<ul class="bd-bullets bd-reveal">\n';
                 genericBullets.slice(1).forEach(item => {
                     const clean = item.replace(/^-\s+/, '').trim();
                     if (clean) html += '<li>' + formatInline(clean) + '</li>\n';
@@ -722,17 +945,7 @@
                 return html;
             }
 
-            /* Normal prose: group into paragraphs of ~3 sentences */
-            const sentences = text.match(/[^.!?]*(?:[.!?]+['"]?\s*)/g) || [text];
-            if (sentences.length < 2) return formatParagraph(text.trim());
-
-            const PARA = 3;
-            let html = '';
-            for (let i = 0; i < sentences.length; i += PARA) {
-                const para = sentences.slice(i, i + PARA).join('').trim();
-                if (para) html += formatParagraph(para);
-            }
-            return html;
+            return renderProse(text);
         }
 
         function renderBiasGrid(text) {
@@ -748,11 +961,11 @@
             }
             if (!items.length) return html || formatParagraph(text);
 
-            html += '<div class="bd-bias-grid">\n';
+            html += '<div class="bd-bias-grid bd-reveal bd-reveal--stagger">\n';
             items.forEach(item => {
                 const colonIdx = item.search(/[: ]/);
                 if (colonIdx === -1) {
-                    html += '<div class="bd-bias-card"><p class="bd-bias-note">' + formatInline(item) + '</p></div>\n';
+                    html += '<div class="bd-bias-card bd-reveal-child"><p class="bd-bias-note">' + formatInline(item) + '</p></div>\n';
                     return;
                 }
                 const ticker = item.slice(0, colonIdx).replace(/[-:]$/, '').trim();
@@ -763,7 +976,7 @@
                 const note = direction ? rest.slice(direction.length).replace(/^\s*[—\-–]\s*/, '') : rest;
                 const dirClass = /bull/i.test(direction) ? 'bullish' : /bear/i.test(direction) ? 'bearish' : 'neutral';
 
-                html += '<div class="bd-bias-card">\n'
+                html += '<div class="bd-bias-card bd-reveal-child">\n'
                     + '  <div class="bd-bias-ticker">' + esc(ticker) + '</div>\n'
                     + (direction ? '  <div class="bd-bias-dir ' + dirClass + '">' + esc(direction) + '</div>\n' : '')
                     + '  <div class="bd-bias-note">' + formatInline(note.trim()) + '</div>\n'
@@ -887,7 +1100,7 @@
                     + '</article>';
             }).join('');
             const gridClass = compact ? 'bd-sources-grid' : 'bd-sources-grid';
-            return '<div class="bd-sources-section">'
+            return '<div class="bd-sources-section bd-reveal">'
                 + '<div class="bd-sources-hd">' + title + '</div>'
                 + '<div class="' + gridClass + '">' + cards + '</div></div>';
         }
@@ -1104,6 +1317,7 @@
                 const related = await fetchRelatedFn(supabase, slug);
                 setTitle(data.title + ' - The Briefing Desk - Blue Chip Signals');
                 setHtml(composeBriefingHtml(data, related));
+                initBriefingReveals(wrap);
                 showCta();
                 return { ok: true, data, related };
             } catch (_) {
@@ -1113,9 +1327,39 @@
         }
         /* BD_PURE_END */
 
+        function initBriefingReveals(root) {
+            root = root || wrap;
+            if (!root || !window.IntersectionObserver) {
+                if (root) root.querySelectorAll('.bd-reveal').forEach(el => el.classList.add('bd-visible'));
+                return;
+            }
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                root.querySelectorAll('.bd-reveal, .bd-reveal-child').forEach(el => el.classList.add('bd-visible'));
+                return;
+            }
+
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    el.classList.add('bd-visible');
+                    if (el.classList.contains('bd-reveal--stagger')) {
+                        Array.from(el.querySelectorAll(':scope > .bd-reveal-child')).forEach((child, i) => {
+                            child.style.transitionDelay = (i * 90) + 'ms';
+                            child.classList.add('bd-visible');
+                        });
+                    }
+                    io.unobserve(el);
+                });
+            }, { threshold: 0.07, rootMargin: '0px 0px -3% 0px' });
+
+            root.querySelectorAll('.bd-reveal').forEach(el => io.observe(el));
+        }
+
         function render(b, related = []) {
             document.title = b.title + ' - The Briefing Desk - Blue Chip Signals';
             wrap.innerHTML = composeBriefingHtml(b, related);
+            initBriefingReveals(wrap);
             document.getElementById('bd-end-cta').style.display = '';
         }
 
