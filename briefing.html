@@ -36,19 +36,20 @@
         .bd-main { min-width: 0; flex: 1; }
         .bd-main .bd-body { max-width: 49rem; }
         .bd-rail {
-            display: flex;
+            display: none;
             flex-direction: column;
             gap: 1.25rem;
             min-width: 0;
         }
         @media (min-width: 1024px) {
-            .bd-layout {
+            .bd-layout--has-rail {
                 flex-direction: row;
                 align-items: flex-start;
                 gap: 2.75rem;
             }
-            .bd-main { flex: 1 1 0; }
+            .bd-layout--has-rail .bd-main { flex: 1 1 0; }
             .bd-rail {
+                display: flex;
                 flex: 0 0 17.5rem;
                 width: 17.5rem;
                 position: sticky;
@@ -437,10 +438,6 @@
         .bd-mobile-sources { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bd-hair); }
         @media (min-width: 1024px) {
             .bd-mobile-sources { display: none; }
-            .bd-rail-sources { display: block; }
-        }
-        @media (max-width: 1023px) {
-            .bd-rail-sources { display: none; }
         }
         .bd-article-divider {
             border: none;
@@ -776,16 +773,23 @@
         }
 
         function findCitationsStart(text) {
-            /* Citations follow the pattern " - Source (Month DD)" in the latter 55% of text.
-               Walk backwards from the first such match to a sentence boundary. */
-            const threshold = Math.floor(text.length * 0.55);
-            const re = / - [A-Z][A-Za-z\s.]+\s*\([A-Z][a-z]+ \d{1,2}/g;
-            re.lastIndex = threshold;
-            const m = re.exec(text);
-            if (!m) return -1;
-            /* Step back to nearest ". " before the match */
-            const boundary = text.lastIndexOf('. ', m.index);
-            return boundary > Math.floor(threshold / 2) ? boundary + 2 : m.index;
+            /* Explicit "Sources & Context" block (common ingest shape) */
+            const headerM = text.match(/(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?Sources?\s*(?:&|and)\s*Context(?:\*\*)?\s*(?:\n|$)/i);
+            if (headerM) return headerM.index;
+
+            /* Inline or list citations: "- Publisher (Mon DD)" in the latter ~45% of text */
+            const threshold = Math.floor(text.length * 0.45);
+            const re = /(?:^|\n)\s*-\s+[A-Z][A-Za-z\s.]+\s*\([A-Za-z]+ \d{1,2}|\s-\s+[A-Z][A-Za-z\s.]+\s*\([A-Za-z]+ \d{1,2}/g;
+            let m;
+            let best = -1;
+            while ((m = re.exec(text)) !== null) {
+                if (m.index >= threshold) {
+                    const boundary = text.lastIndexOf('. ', m.index);
+                    best = boundary > Math.floor(threshold / 2) ? boundary + 2 : m.index;
+                    break;
+                }
+            }
+            return best;
         }
 
         function inferSourceType(name, supports, url) {
@@ -913,15 +917,8 @@
         }
 
         function buildIntelBar(b, meta) {
+            /* Masthead already shows edition, date, issue, read time — only supplemental context here */
             const items = [];
-            const editionLabel = EDITION_LABEL[b.edition] || b.edition;
-            if (editionLabel) items.push({ label: 'Edition', value: editionLabel, cls: 'gold' });
-
-            const dateStr = fmtDate(b.published_at);
-            if (dateStr) items.push({ label: 'Date', value: dateStr });
-
-            if (b.read_minutes) items.push({ label: 'Read', value: b.read_minutes + ' min' });
-
             const tickers = b.tickers || [];
             if (tickers.length) items.push({ label: 'Tickers', value: tickers.length + ' covered' });
 
@@ -931,10 +928,6 @@
                 const cls = /bull/i.test(meta.marketBias) ? 'bull' : /bear/i.test(meta.marketBias) ? 'bear' : '';
                 items.push({ label: 'Bias', value: meta.marketBias, cls });
             }
-
-            const sessionLabel = b.edition === 'morning' ? 'Pre-Market Session'
-                : b.edition === 'postmarket' ? 'Post-Close Session' : '';
-            if (sessionLabel) items.push({ label: 'Session', value: sessionLabel });
 
             if (!items.length) return '';
 
@@ -1065,6 +1058,10 @@
             const railHtml = buildRailHtml(b, fullMeta, parsed.sources, related);
             const mobileSources = parsed.sources.length
                 ? '<div class="bd-mobile-sources">' + renderSourceCards(parsed.sources) + '</div>' : '';
+            const hasRail = Boolean(railHtml && railHtml.trim());
+            const layoutClass = 'bd-layout' + (hasRail ? ' bd-layout--has-rail' : '');
+            const railAside = hasRail
+                ? '<aside class="bd-rail" aria-label="Briefing context">' + railHtml + '</aside>' : '';
 
             wrap.innerHTML = `
                 <a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>
@@ -1085,7 +1082,7 @@
                     <hr class="bd-article-divider" aria-hidden="true">
                     ${tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : ''}
 
-                    <div class="bd-layout">
+                    <div class="${layoutClass}">
                         <div class="bd-main">
                             <div class="bd-body">${parsed.html}</div>
                             ${mobileSources}
@@ -1093,7 +1090,7 @@
                                 The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.
                             </div>
                         </div>
-                        <aside class="bd-rail" aria-label="Briefing context">${railHtml}</aside>
+                        ${railAside}
                     </div>
                 </article>`;
 
