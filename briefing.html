@@ -526,9 +526,10 @@
     <script type="module">
         import { getSupabase } from '/src/lib/supabase-browser.js';
 
-        const EDITION_LABEL = { morning: 'Morning Edition', postmarket: 'Post-Market Edition' };
         const wrap = document.getElementById('bd-wrap');
 
+        /* BD_PURE_START */
+        const EDITION_LABEL = { morning: 'Morning Edition', postmarket: 'Post-Market Edition' };
         /* ── HTML escape ── */
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
@@ -921,7 +922,7 @@
             return meta;
         }
 
-        function buildIntelBar(b, meta) {
+        function buildIntelBarItems(b, meta) {
             const items = [];
             const editionLabel = EDITION_LABEL[b.edition] || b.edition;
             if (editionLabel) items.push({ label: 'Edition', value: editionLabel, cls: 'gold' });
@@ -945,8 +946,11 @@
                 : b.edition === 'postmarket' ? 'Post-Close Session' : '';
             if (sessionLabel) items.push({ label: 'Session', value: sessionLabel });
 
-            if (!items.length) return '';
+            return items;
+        }
 
+        function buildIntelBarHtml(items) {
+            if (!items.length) return '';
             return '<div class="bd-intel-bar" role="group" aria-label="Briefing metadata">'
                 + items.map((it, i) => {
                     const sep = i > 0 ? '<span class="bd-intel-sep" aria-hidden="true"></span>' : '';
@@ -955,6 +959,19 @@
                         + '<span class="' + cls.trim() + '">' + esc(it.value) + '</span></span>';
                 }).join('')
                 + '</div>';
+        }
+
+        /* Single metadata planner — masthead vs intel bar ownership is fixed here */
+        function planBriefingChrome(b, meta) {
+            const issueChip = b.issue_no
+                ? '<span class="bd-edition-pill">Issue ' + esc(b.issue_no) + '</span>' : '';
+            const mastheadHtml = '<div class="bd-masthead" role="banner">'
+                + '<div class="bd-mast-rules"><span></span><span></span></div>'
+                + '<div class="bd-mast-nameplate">The Briefing Desk</div>'
+                + (issueChip ? '<div class="bd-mast-dateline">' + issueChip + '</div>' : '')
+                + '</div>';
+            const intelBarHtml = buildIntelBarHtml(buildIntelBarItems(b, meta));
+            return { mastheadHtml, intelBarHtml };
         }
 
         function buildRailHtml(b, meta, sources, related) {
@@ -1011,9 +1028,37 @@
             return panels.join('');
         }
 
-        /* ══════════════════════════════════════════════════════════════════
-           DATA LOADING
-        ══════════════════════════════════════════════════════════════════ */
+        function composeBriefingHtml(b, related = []) {
+            const tickers = (b.tickers || []);
+            const parsed = parseBody(b.body);
+            const fullMeta = { ...parsed.meta, ...extractMeta(b.body, parsed.sources) };
+            const chrome = planBriefingChrome(b, fullMeta);
+            const railHtml = buildRailHtml(b, fullMeta, parsed.sources, related);
+            const mobileSources = parsed.sources.length
+                ? '<div class="bd-mobile-sources">' + renderSourceCards(parsed.sources) + '</div>' : '';
+            const hasRail = Boolean(railHtml && railHtml.trim());
+            const layoutClass = 'bd-layout' + (hasRail ? ' bd-layout--has-rail' : '');
+            const railAside = hasRail
+                ? '<aside class="bd-rail" aria-label="Briefing context">' + railHtml + '</aside>' : '';
+
+            return '<a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>'
+                + chrome.mastheadHtml
+                + '<article>'
+                + '<h1 class="bd-art-title">' + esc(b.title) + '</h1>'
+                + (b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : '')
+                + chrome.intelBarHtml
+                + '<hr class="bd-article-divider" aria-hidden="true">'
+                + (tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : '')
+                + '<div class="' + layoutClass + '">'
+                + '<div class="bd-main">'
+                + '<div class="bd-body">' + parsed.html + '</div>'
+                + mobileSources
+                + '<div class="bd-disclaimer">'
+                + 'The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.'
+                + '</div></div>'
+                + railAside
+                + '</div></article>';
+        }
 
         async function fetchRelated(supabase, slug) {
             try {
@@ -1028,14 +1073,23 @@
             } catch (_) { return []; }
         }
 
-        async function load() {
-            const slug = new URLSearchParams(location.search).get('slug');
+        async function loadBriefing(slug, deps) {
+            deps = deps || {};
+            const setHtml = deps.setHtml || function(h) { wrap.innerHTML = h; };
+            const setTitle = deps.setTitle || function(t) { document.title = t; };
+            const showCta = deps.showCta || function() {
+                const el = document.getElementById('bd-end-cta');
+                if (el) el.style.display = '';
+            };
+            const getSupabaseFn = deps.getSupabase;
+            const fetchRelatedFn = deps.fetchRelated || fetchRelated;
+
             if (!slug) {
-                wrap.innerHTML = '<div class="bd-state">No briefing specified. <a href="/briefings">Back to The Briefing Desk</a></div>';
-                return;
+                setHtml('<div class="bd-state">No briefing specified. <a href="/briefings">Back to The Briefing Desk</a></div>');
+                return { ok: false, reason: 'no-slug' };
             }
             try {
-                const supabase = await getSupabase();
+                const supabase = await getSupabaseFn();
                 const { data, error } = await supabase
                     .from('editorial_briefings')
                     .select('slug, edition, issue_no, title, dek, body, tickers, read_minutes, published_at')
@@ -1044,73 +1098,30 @@
                     .maybeSingle();
                 if (error) throw error;
                 if (!data) {
-                    wrap.innerHTML = '<div class="bd-state">This briefing was not found. <a href="/briefings">Back to The Briefing Desk</a></div>';
-                    return;
+                    setHtml('<div class="bd-state">This briefing was not found. <a href="/briefings">Back to The Briefing Desk</a></div>');
+                    return { ok: false, reason: 'not-found' };
                 }
-                const related = await fetchRelated(supabase, slug);
-                render(data, related);
+                const related = await fetchRelatedFn(supabase, slug);
+                setTitle(data.title + ' - The Briefing Desk - Blue Chip Signals');
+                setHtml(composeBriefingHtml(data, related));
+                showCta();
+                return { ok: true, data, related };
             } catch (_) {
-                wrap.innerHTML = '<div class="bd-state">Could not load this briefing. <a href="/briefings">Back to The Briefing Desk</a></div>';
+                setHtml('<div class="bd-state">Could not load this briefing. <a href="/briefings">Back to The Briefing Desk</a></div>');
+                return { ok: false, reason: 'error' };
             }
         }
+        /* BD_PURE_END */
 
         function render(b, related = []) {
             document.title = b.title + ' - The Briefing Desk - Blue Chip Signals';
-            const editionLabel = EDITION_LABEL[b.edition] || b.edition;
-            const tickers = (b.tickers || []);
-            const dateStr = fmtDate(b.published_at);
-            const issue = b.issue_no ? 'Issue No. ' + esc(b.issue_no) : '';
-            const mins = b.read_minutes ? esc(b.read_minutes) + ' min read' : '';
-
-            const dateParts = [dateStr ? esc(dateStr) : '', issue, mins].filter(Boolean);
-            const datelineHtml = dateParts.map((p, i) =>
-                i === 0 ? '<span>' + p + '</span>'
-                        : '<span class="bd-mast-sep">&middot;</span><span>' + p + '</span>'
-            ).join('');
-
-            const parsed = parseBody(b.body);
-            const fullMeta = { ...parsed.meta, ...extractMeta(b.body, parsed.sources) };
-            const intelBar = buildIntelBar(b, fullMeta);
-            const railHtml = buildRailHtml(b, fullMeta, parsed.sources, related);
-            const mobileSources = parsed.sources.length
-                ? '<div class="bd-mobile-sources">' + renderSourceCards(parsed.sources) + '</div>' : '';
-            const hasRail = Boolean(railHtml && railHtml.trim());
-            const layoutClass = 'bd-layout' + (hasRail ? ' bd-layout--has-rail' : '');
-            const railAside = hasRail
-                ? '<aside class="bd-rail" aria-label="Briefing context">' + railHtml + '</aside>' : '';
-
-            wrap.innerHTML = `
-                <a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>
-
-                <div class="bd-masthead" role="banner">
-                    <div class="bd-mast-rules"><span></span><span></span></div>
-                    <div class="bd-mast-nameplate">The Briefing Desk</div>
-                    <div class="bd-mast-dateline">
-                        <span class="bd-edition-pill">${esc(editionLabel)}</span>
-                        ${datelineHtml}
-                    </div>
-                </div>
-
-                <article>
-                    <h1 class="bd-art-title">${esc(b.title)}</h1>
-                    ${b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : ''}
-                    ${intelBar}
-                    <hr class="bd-article-divider" aria-hidden="true">
-                    ${tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : ''}
-
-                    <div class="${layoutClass}">
-                        <div class="bd-main">
-                            <div class="bd-body">${parsed.html}</div>
-                            ${mobileSources}
-                            <div class="bd-disclaimer">
-                                The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.
-                            </div>
-                        </div>
-                        ${railAside}
-                    </div>
-                </article>`;
-
+            wrap.innerHTML = composeBriefingHtml(b, related);
             document.getElementById('bd-end-cta').style.display = '';
+        }
+
+        async function load() {
+            const slug = new URLSearchParams(location.search).get('slug');
+            await loadBriefing(slug, { getSupabase: getSupabase });
         }
 
         load();
