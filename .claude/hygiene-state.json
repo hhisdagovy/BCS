@@ -14,9 +14,13 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [],
+  "visited": ["backend", "edge", "auth-js", "admin-pages"],
   "cycle_start": "2026-06-30",
-  "clean_log": [],
+  "clean_log": [
+    "2026-06-30 backend: clean — main_flask.py read in full (2782 lines), admin routes + dual staff check intact, fail-closed secrets confirmed, no regressions",
+    "2026-06-30 edge: clean — all 19 edge functions + _shared/ read, prior MEDIUM-001 (hygiene-notify/platform-snapshot JWT check) confirmed resolved on main",
+    "2026-06-30 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read, prior FOUC fix (bcs-auth-pending gate) confirmed live on all 17 guide pages"
+  ],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ — Edge Functions, payment, member auth",
