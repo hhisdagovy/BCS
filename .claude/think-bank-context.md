@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-30  |  128 nodes / 178 edges
+BCS CONTEXT CARD  2026-06-30  |  129 nodes / 179 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -71,6 +71,7 @@ See CLAUDE.md.
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
   [lazy / loading forever / DOMContentLoaded] → Modules injected by lazy-widget-loader.js (defer/dynamic script append) load afte… (lazy-script-missed-domcontentloaded)
   [carousel / loading / SPY] → signal-channels carousel auto-selects SPY and reparents the detail panel into .sc… (carousel-dom-scope-moves)
+  [briefing / paragraph / sentence] → briefing.html renderSegment used a naive sentence regex that treated the period i… (briefing-decimal-sentence-split)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record

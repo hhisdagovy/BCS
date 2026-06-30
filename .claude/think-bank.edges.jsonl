@@ -176,3 +176,4 @@
 {"from":"carousel-dom-scope-moves","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"grok-bank-on-every-grade","to":"always-bank-every-self-grade","rel":"refines"}
 {"from":"grok-bank-on-every-grade","to":"cross-ai-parity-shared-brain","rel":"supports"}
+{"from":"briefing-decimal-sentence-split","to":"verify-it-renders-do-not-assume","type":"supports"}

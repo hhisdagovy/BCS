@@ -196,6 +196,14 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a — user-reported bug, root cause clear, one-line fix.
 - Banked: n/a (should have banked crm-factory-orphan-deps retroactively on 2026-06-29)
 
+### 2026-06-30 · Briefing paragraph breaks, takeaway callouts, scroll reveals
+- Task: Fix awkward paragraph splits (e.g. ending with "-0."), add MARKET TAKEAWAY quote-card styling like user mock, animate article sections on scroll.
+- Self-grade: **9/10**
+- Applied prior lessons: verify-it-renders-do-not-assume, reach-for-bold-concept-first-pass, overflow-x-clip-rule, grok-bank-on-every-grade.
+- What I did: On `grok/2026-06-30/briefing-paragraphs-animations`, replaced naive sentence regex with `splitSentences()` (skips decimal boundaries), added `renderTakeawaySection()` + `bd-quote-card` CSS, `initBriefingReveals()` IntersectionObserver for `.bd-reveal` elements. Node script integration test PASS on sample post-market prose + takeaway block. Commit `af7604d`.
+- What cost the point: No live browser pass against Supabase briefing `bcs-postmarket-2026-06-30` (server running but not visually confirmed this turn).
+- Banked: briefing-decimal-sentence-split
+
 ### 2026-06-29 · Grok think-bank protocol + Ponytail lesson backfill
 - Task: User asked whether Grok was banking to the think bank during Ponytail work; make comprehensive banking a Grok protocol.
 - Self-grade: **9/10**
