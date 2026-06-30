@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Generate crisp, transparent favicons from crest-logo.webp."""
+"""Generate high-contrast BCS favicons for browser tabs.
+
+Light gold crest on transparent backgrounds vanishes on light tab chrome.
+These render a dark circular badge (brand #080B0F) with a brightened crest
+centered inside — visible like Grok/Z.ai, without the harsh black square.
+"""
 
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "assets" / "images" / "crest-logo.webp"
 OUT = ROOT / "assets" / "images"
 ROOT_ICO = ROOT / "favicon.ico"
 
-# Icon occupies this fraction of the canvas (padding keeps tabs from feeling cramped).
-FILL = 0.82
-# Upscale before downscale for cleaner small sizes.
+# BCS dark surface — matches site chrome.
+BADGE_RGB = (8, 11, 15)
 MASTER = 256
 
 
@@ -24,17 +28,36 @@ def load_crest() -> Image.Image:
     return img
 
 
-def render_icon(crest: Image.Image, size: int, *, fill: float = FILL, boost: float = 1.0) -> Image.Image:
+def brighten_crest(crest: Image.Image, *, size: int) -> Image.Image:
+    """Lift gold crest so it reads on the dark badge at tiny sizes."""
+    factor = 1.45 if size <= 16 else 1.28 if size <= 32 else 1.12
+    out = ImageEnhance.Brightness(crest).enhance(factor)
+    out = ImageEnhance.Contrast(out).enhance(1.22)
+    out = ImageEnhance.Color(out).enhance(1.08)
+    return out
+
+
+def circle_badge(size: int) -> Image.Image:
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    # Slight inset = soft round icon on tab bar (not a full square tile).
+    inset = max(0, round(size * 0.06))
+    draw.ellipse(
+        (inset, inset, size - inset - 1, size - inset - 1),
+        fill=(*BADGE_RGB, 255),
+    )
+    return canvas
+
+
+def render_icon(crest: Image.Image, size: int) -> Image.Image:
+    canvas = circle_badge(size)
+    fill = 0.9 if size <= 16 else 0.84 if size <= 32 else 0.78
     target = max(1, int(size * fill))
     ratio = min(target / crest.width, target / crest.height)
     w = max(1, int(crest.width * ratio))
     h = max(1, int(crest.height * ratio))
 
-    work = crest.resize((w, h), Image.Resampling.LANCZOS)
-    if boost != 1.0:
-        work = ImageEnhance.Contrast(work).enhance(boost)
-
+    work = brighten_crest(crest, size=size).resize((w, h), Image.Resampling.LANCZOS)
     x = (size - w) // 2
     y = (size - h) // 2
     canvas.alpha_composite(work, (x, y))
@@ -42,13 +65,8 @@ def render_icon(crest: Image.Image, size: int, *, fill: float = FILL, boost: flo
 
 
 def master_render(crest: Image.Image, size: int) -> Image.Image:
-    big = render_icon(crest, MASTER, fill=FILL, boost=1.08)
-    # Extra contrast on the smallest tab size.
-    boost = 1.18 if size <= 16 else 1.0
-    out = big.resize((size, size), Image.Resampling.LANCZOS)
-    if boost != 1.0:
-        out = ImageEnhance.Contrast(out).enhance(boost)
-    return out
+    big = render_icon(crest, MASTER)
+    return big.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def main() -> None:
@@ -72,12 +90,11 @@ def main() -> None:
         icons[px] = icon
         print(f"wrote {path} ({px}x{px})")
 
+    ico_layers = [icons[px] for px in (16, 32, 48) if px in icons]
+    if 48 not in icons:
+        ico_layers.append(master_render(crest, 48))
+
     ico_path = OUT / "favicon.ico"
-    ico_img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    ico_layers = []
-    for px in (16, 32, 48):
-        layer = icons.get(px) or master_render(crest, px)
-        ico_layers.append(layer.convert("RGBA"))
     ico_layers[0].save(
         ico_path,
         format="ICO",
@@ -86,8 +103,12 @@ def main() -> None:
     )
     print(f"wrote {ico_path}")
 
-    # Browsers often request /favicon.ico at site root.
-    ico_layers[1].save(ROOT_ICO, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[ico_layers[0], ico_layers[2]])
+    ico_layers[1].save(
+        ROOT_ICO,
+        format="ICO",
+        sizes=[(s.width, s.height) for s in ico_layers],
+        append_images=[ico_layers[0], ico_layers[2]],
+    )
     print(f"wrote {ROOT_ICO}")
 
 
