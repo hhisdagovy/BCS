@@ -476,3 +476,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the points: (1) Didn't verify `git show HEAD:.claude/perf-state.json` before starting work — a prior midnight session had already updated the state with signal-meta (visited, baseline, clean_log). Checking HEAD state first would have revealed this immediately and avoided redundant Lighthouse runs. (2) The stash-pop after switching to main tangled my perf-only edits with unrelated uncommitted user work from another branch, requiring careful cleanup.
 - The fix that earns 10: always reconcile on-disk state with `git show HEAD:.claude/perf-state.json` at step 1 (as the memory lesson documents for hygiene-state.json). Then create the feature branch first, make edits on the branch, never stash cross-branch.
 - Durable lesson: **for state files, always diff on-disk vs HEAD before acting** — the on-disk file can reflect a prior session's staging area left on a different branch. `python3 -c "import json; ..." && git show HEAD:.claude/perf-state.json | python3 -c "..."` takes 5 seconds and prevents duplicate work.
+
+### 2026-06-30 · Perf cycle — signal-nvda (scheduled task)
+- Task: run the daily perf-optimize cycle for section signal-nvda; measure, decide, ship or record.
+- Applied from bank: perf-routine-staged-sweep (one section, one fix max, exit); github-pages-cdn-cold-cache-ttfb (TTFB variance is environmental).
+- Self-grade: **8/10**
+- What cost the points: repo was on `chore/reports` branch at session start, not `main`. The signal-meta run (2026-06-27) already documented this exact failure mode as a durable lesson ("for state files, always diff on-disk vs HEAD before acting"). Not applying a 3-day-old documented lesson cost extra turns to diagnose. The lesson was in self-grades but not checked at session start.
+- The fix that earns 10: run `git branch --show-current` as the very first command of every perf session, before any Read calls — if not on main, checkout main immediately, then proceed. This is already in the lesson bank; applying it would have saved 4-5 turns.
+- Durable lesson (reinforced): **perf cycle step 0 is always `git branch --show-current && git checkout main`** — automated sessions inherit whatever branch the previous job left the repo on.
