@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-06-29  |  126 nodes / 178 edges
+BCS CONTEXT CARD  2026-06-30  |  128 nodes / 178 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -26,6 +26,7 @@ See CLAUDE.md.
   • PKCE reset-password: await PASSWORD_RECOVERY event, never manual exchangeCodeForSession: With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE code on …
   • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
   • Grok: bank before ending turn, no exceptions: Grok must append at least one think-bank node in the same turn as every self-grade unless…
+  • Perf cycle step 0: git branch --show-current before anything: Automated perf sessions inherit whatever branch the previous job left the repo on.
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -62,7 +63,7 @@ See CLAUDE.md.
   [worktree / CLAUDE_PROJECT_DIR / stop hook] → When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree p… (hook-worktree-project-dir)
   [deploy / JSON.parse / build step] → A single malformed .claude/think-bank.json crashed think-bank-render.mjs (unguard… (deploy-resilient-to-bad-memory-json)
   [ttfb spike / lighthouse variance / perf score drop] → Lighthouse runs on GitHub Pages pages show wide TTFB variance between run 1 (cold… (github-pages-cdn-cold-cache-ttfb)
-  [overflow / hidden / css scan] → CLAUDE.md rule 8 prohibits overflow:hidden (the shorthand). (overflow-single-axis-scan)
+  [overflow / hidden / css scan] → CLAUDE.md rule 8 prohibits overflow:hidden (the shorthand). (overflow-single-axis-scan; +1: hygiene-cycle2-complete-overflow-chart)
   [briefing_type / post-market / conditional branch] → A handler branch gated on today_row (or any prerequisite DB state) is invisible t… (conditional-branch-prerequisite-test)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)

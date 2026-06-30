@@ -1,0 +1,36 @@
+{
+  "date": "2026-06-30",
+  "section": "signal-nvda",
+  "method": "lighthouse",
+  "urls_tested": ["https://bluechipsignals.online/pages/signals/nvda-signal"],
+  "runs": 3,
+  "aggregation": "median",
+  "results": {
+    "nvda-signal": {
+      "url": "https://bluechipsignals.online/pages/signals/nvda-signal",
+      "perf_score": 99,
+      "fcp_ms": 817,
+      "lcp_ms": 817,
+      "tbt_ms": 0,
+      "cls": 0.0006,
+      "ttfb_ms": 10,
+      "total_bytes": 134838,
+      "request_count": 19,
+      "all_runs": [
+        {"perf": 99, "fcp_ms": 833, "lcp_ms": 833, "tbt_ms": 0, "cls": 0.0006, "ttfb_ms": 57, "total_bytes": 134866, "req_count": 19},
+        {"perf": 99, "fcp_ms": 817, "lcp_ms": 817, "tbt_ms": 0, "cls": 0.0006, "ttfb_ms": 10, "total_bytes": 134838, "req_count": 19},
+        {"perf": 99, "fcp_ms": 819, "lcp_ms": 819, "tbt_ms": 0, "cls": 0.0006, "ttfb_ms": 35, "total_bytes": 134886, "req_count": 19}
+      ],
+      "verdict": "PASS",
+      "targets_met": {
+        "perf_score_gte_95": true,
+        "fcp_lte_1000ms": true,
+        "lcp_lte_1500ms": true,
+        "tbt_lte_150ms": true,
+        "ttfb_lte_200ms": true
+      }
+    }
+  },
+  "overall": "CLEAN",
+  "note": "All targets met. 135KB/19 requests — slightly heavier than aapl/amzn/meta (88KB/14) due to NVDA-specific assets. Perf score 99, no fix needed."
+}
