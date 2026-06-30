@@ -3125,11 +3125,11 @@
 
         /* GUARANTEED height: aspect-ratio box, svg fills it. Contained within the
            card padding so the curve and edge markers never spill out of frame. */
-        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; contain: layout; overflow: hidden; }
+        .chart-svg-wrap { position: relative; width: 100%; aspect-ratio: 640/300; min-height: 230px; margin-top: 0.6rem; contain: layout; overflow: clip; }
         @media (max-width: 820px) {
             .chart-panel .chart-svg-wrap { aspect-ratio: unset; height: 220px; min-height: 220px; max-height: 220px; }
         }
-        .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+        .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: clip; }
 
         .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
         .chart-panel .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
