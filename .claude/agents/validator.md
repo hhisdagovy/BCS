@@ -41,7 +41,7 @@ Run every item. Mark ✓ (pass) or ✗ (fail). For every fail: exact file, line 
 ### Page Boilerplate
 - [ ] Every new page has `<meta charset="UTF-8">` and `<meta name="viewport"...>`
 - [ ] Every new page has `<title>[Page Title] - Blue Chip Signals</title>`
-- [ ] Every new page has `<link rel="icon" type="image/png" href="assets/images/favicon-32x32.png" sizes="32x32">`
+- [ ] Every new page has the full favicon stack (`favicon.ico`, 16×16, 32×32 PNG, `apple-touch-icon`)
 - [ ] Font Awesome CDN link is present
 - [ ] Correct stylesheet(s) loaded (signal-style.css for most pages; guide-style.css added for guide pages)
 - [ ] Signal pages do NOT load global.css separately (signal-style.css already @imports it)
