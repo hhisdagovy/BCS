@@ -21,8 +21,11 @@
   "memberLinks": [
     { "label": "DASHBOARD", "href": "dashboard" },
     { "label": "HISTORY", "href": "signal-history", "hideWhenPlan": "single" },
-    { "label": "JOURNAL", "href": "trading-journal" },
-    { "label": "PLANNER", "href": "trade-planner" },
+    { "label": "BRIEFINGS", "href": "briefings" },
     { "label": "ACCOUNT", "href": "account" }
+  ],
+  "toolsLinks": [
+    { "label": "Journal", "href": "trading-journal" },
+    { "label": "Planner", "href": "trade-planner" }
   ]
 }

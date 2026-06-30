@@ -1852,8 +1852,10 @@ def _derive_editorial_dek(raw_text):
     """Extract a ~180-char standfirst from the first substantive sentence."""
     for line in raw_text.splitlines():
         line = line.strip()
-        # Skip the heading line (starts with "BCS Briefing")
-        if not line or line.startswith('BCS Briefing') or line.startswith('#'):
+        # Skip the heading line (starts with "BCS Briefing"), even when the
+        # source wrapped it in markdown bold ("**BCS Briefing ...**").
+        bare = line.strip('*').strip()
+        if not line or bare.startswith('BCS Briefing') or line.startswith('#'):
             continue
         # Strip markdown bold markers
         line = re.sub(r'\*\*[^*]+\*\*:\s*', '', line).strip()
@@ -1865,6 +1867,23 @@ def _derive_editorial_dek(raw_text):
 def _estimate_read_minutes(raw_text):
     words = len(raw_text.split())
     return max(1, round(words / 200))
+
+
+def _editorial_title(title, edition):
+    """Edition-correct title for the public editorial_briefings row.
+
+    The internal `title` carried through ingest can be the morning brief's
+    title reused for continuity (see the post-market `existing_title`
+    fallback above) or a stray markdown-bold wrapper from the source text.
+    Neither should leak onto the public Briefing Desk: force the
+    Pre-Market/Post-Market tag to match `edition` and strip a "**...**" wrap.
+    """
+    t = (title or '').strip()
+    if t.startswith('**') and t.endswith('**') and len(t) > 4:
+        t = t[2:-2].strip()
+    label = 'Post-Market' if edition == 'postmarket' else 'Pre-Market'
+    t = re.sub(r'\(Pre-Market\)|\(Post-Market\)', f'({label})', t, flags=re.IGNORECASE)
+    return t[:240]
 
 
 @app.route('/api/morning-brief/ingest', methods=['POST'])
@@ -1983,7 +2002,7 @@ def morning_brief_ingest():
         _supabase.table('editorial_briefings').upsert({
             'slug': slug,
             'edition': edition,
-            'title': title,
+            'title': _editorial_title(title, edition),
             'dek': _derive_editorial_dek(raw_text),
             'body': raw_text,
             'tickers': ['AAPL', 'AMZN', 'META', 'NVDA', 'SPY', 'TSLA'],

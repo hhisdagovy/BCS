@@ -24,11 +24,11 @@ site is measured over a ~2-week cycle and no single run is unbounded.
 - NEVER push to `main`. Branch + PR only, never auto-merge.
 
 ## Targets (a page PASSES when it meets ALL)
-- Network / TTFB ≤ 200 ms
-- First Contentful Paint ≤ 1.0 s
-- Largest Contentful Paint ≤ 1.5 s
-- Total Blocking Time ≤ 150 ms
-- Lighthouse Performance score ≥ 95
+- Network / TTFB ≤ 200 ms — **Response**
+- First Contentful Paint ≤ 1.0 s — **Visible**
+- Largest Contentful Paint ≤ 1.5 s — **Loading**
+- Total Blocking Time ≤ 150 ms — **Smoothness**
+- Lighthouse Performance score ≥ 95 — **Quality**
 
 If every page in the section passes, mark it clean, advance to the next section, and exit with no changes.
 
