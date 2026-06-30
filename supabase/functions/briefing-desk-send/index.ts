@@ -32,6 +32,14 @@ const EDITION_LABEL: Record<string, string> = {
 };
 const STAFF_ROLES = ["admin", "staff", "owner", "super_admin", "superadmin"];
 
+// Force a staff-typed title's Pre-Market/Post-Market tag to match the row's
+// actual edition, so a copy-pasted heading from the wrong edition never
+// reaches the subject line or the email/page body.
+function editionCorrectTitle(title: string, edition: string): string {
+  const label = edition === "postmarket" ? "Post-Market" : "Pre-Market";
+  return (title || "").replace(/\(Pre-Market\)|\(Post-Market\)/i, `(${label})`);
+}
+
 interface Subscriber {
   email: string;
   confirm_token: string;
@@ -214,6 +222,7 @@ Deno.serve(async (req: Request) => {
     if (bErr) throw bErr;
     const briefing = (Array.isArray(rows) ? rows[0] : rows) as Briefing | undefined;
     if (!briefing) return json({ error: "No matching published briefing found." }, 404);
+    briefing.title = editionCorrectTitle(briefing.title, briefing.edition);
 
     if (briefing.sent_at && !force) {
       return json({ ok: true, skipped: true, reason: "already_sent", slug: briefing.slug, sent_at: briefing.sent_at });
