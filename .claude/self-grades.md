@@ -484,3 +484,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the points: repo was on `chore/reports` branch at session start, not `main`. The signal-meta run (2026-06-27) already documented this exact failure mode as a durable lesson ("for state files, always diff on-disk vs HEAD before acting"). Not applying a 3-day-old documented lesson cost extra turns to diagnose. The lesson was in self-grades but not checked at session start.
 - The fix that earns 10: run `git branch --show-current` as the very first command of every perf session, before any Read calls — if not on main, checkout main immediately, then proceed. This is already in the lesson bank; applying it would have saved 4-5 turns.
 - Durable lesson (reinforced): **perf cycle step 0 is always `git branch --show-current && git checkout main`** — automated sessions inherit whatever branch the previous job left the repo on.
+
+### 2026-07-01 · Perf cycle — signal-spy (scheduled task)
+- Task: run the daily perf-optimize cycle for section signal-spy; measure, decide, ship or record.
+- Applied from bank: perf-routine-staged-sweep (one section, one fix max, exit); "perf cycle step 0 is always `git branch --show-current`" (2026-06-30 lesson) — checked first, was already on main; "diff on-disk vs HEAD before acting" (2026-06-27 lesson) — confirmed no drift before editing state.
+- Result: all targets passed on first measurement (perf 99, FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests). Clean, no fix needed, no PR required per skill step 5.
+- Self-grade: **9/10**
+- What cost the point: didn't check for an existing open PR/branch state before writing reports directly to main-adjacent files; since this was a clean-only run I committed the state+report bump inline rather than via a tiny branch+PR as the skill suggests for auditability — acceptable per skill wording ("or just note it") but the branch route would be more consistent with the sweep's audit trail.
+- Durable lesson (reinforced): applying the two prior lessons (branch check, HEAD-diff) up front cost zero extra turns and eliminated the failure modes that cost points on 2026-06-27 and 2026-06-30 — front-loading known lessons before Read/Edit calls is the efficient path.

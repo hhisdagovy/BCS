@@ -15,3 +15,9 @@
 {"id":"css","name":"CSS","color":"#818cf8"}
 {"id":"workflow","name":"Workflow","color":"#a3e635"}
 {"id":"operator","name":"Operator Model","color":"#facc15"}
+{"id":"backend","name":"Backend","color":"#10b981"}
+{"id":"bug","name":"Bugs & Debugging","color":"#ef4444"}
+{"id":"crm","name":"CRM","color":"#14b8a6"}
+{"id":"frontend","name":"Frontend","color":"#60a5fa"}
+{"id":"hygiene","name":"Code Hygiene","color":"#84cc16"}
+{"id":"perf","name":"Performance Ops","color":"#06b6d4"}

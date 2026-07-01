@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-01  |  133 nodes / 185 edges
+BCS CONTEXT CARD  2026-07-01  |  136 nodes / 189 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -75,6 +75,8 @@ See CLAUDE.md.
   [favicon / shield / tab icon] → BCS Favicon Shield PNG is a thin white outline on black with ~64% dead canvas mar… (favicon-shield-tab-bold-pipeline; +1: favicon-opaque-png-brightness-mask)
   [ico / favicon / pillow] → Pillow IcoImagePlugin._save skips any size larger than im.size of the primary ima… (pillow-ico-largest-first)
   [economic dashboard / CPI loading / BLS] → econ-engine fetchAll returned partial results when BLS failed (invalid browser BL… (econ-partial-cache-invalid-bls-key)
+  [codex / AGENTS.md / session start] → For Codex sessions in BCS, when the trigger scan itself requires reading .claude/… (codex-first-tool-context-loading)
+  [casual / greeting / how are you] → Even a casual conversational turn in BCS still needs the lightest valid route, no… (codex-casual-turns-still-route)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
