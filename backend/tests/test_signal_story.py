@@ -143,6 +143,21 @@ def test_build_context_payload_includes_situation():
     assert "ITM call" in payload["story_draft"]
 
 
+def test_validator_allows_expiry_year_in_polished_copy():
+    facts = {
+        "contract": {"strike": 617.5, "expiry": "2026-07-02", "premium": 8.35},
+        "frame": {"vs_prior_session_pct": 9.59},
+        "tape": {"price": 618.71, "vwap": 613.42, "mfi": 56.15},
+    }
+    draft = "META fired a call momentum on Wednesday. ITM call expiring 2026-07-02."
+    polished = (
+        "META triggered call momentum on Wednesday with the ITM call expiring July 2, 2026 "
+        "at the 617.5 strike. Shares were up 9.59% versus yesterday's close with healthy participation."
+    )
+    ok, reason = validate_polished_story(polished, draft=draft, facts=facts)
+    assert ok, reason
+
+
 def test_parse_ticker_biases_from_body():
     body = (
         "<p>Today:</p> - NVDA: Bullish — Semis firm; holding breakout. "

@@ -223,6 +223,23 @@ def compose_story_draft(
     return " ".join(parts).strip()
 
 
+def _allow_number(allowed: set[str], value: int | float) -> None:
+    allowed.add(f"{float(value):g}")
+    allowed.add(f"{float(value):.2f}")
+    if abs(value) >= 1:
+        allowed.add(str(int(round(value))))
+
+
+def _allow_iso_date_parts(raw: str, allowed: set[str]) -> None:
+    """Allow YYYY, MM, DD components when Gemini writes human expiry dates."""
+    text = _safe_str(raw)
+    match = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", text)
+    if not match:
+        return
+    year, month, day = match.groups()
+    allowed.update({year, month, str(int(month)), day, str(int(day))})
+
+
 def collect_allowed_numbers(facts: dict) -> set[str]:
     allowed: set[str] = set()
 
@@ -234,10 +251,9 @@ def collect_allowed_numbers(facts: dict) -> set[str]:
             for v in obj:
                 walk(v)
         elif isinstance(obj, (int, float)):
-            allowed.add(f"{float(obj):g}")
-            allowed.add(f"{float(obj):.2f}")
-            if abs(obj) >= 1:
-                allowed.add(str(int(round(obj))))
+            _allow_number(allowed, obj)
+        elif isinstance(obj, str):
+            _allow_iso_date_parts(obj, allowed)
 
     walk(facts)
     return allowed
@@ -268,7 +284,8 @@ def validate_polished_story(
         if abs(val) <= 6 and "." not in match:
             continue
         return False, f"unexpected_number:{match}"
-    if draft and len(text) < max(40, int(len(draft) * 0.55)):
+    # Gemini condenses long drafts — require substance, not 55% of draft length.
+    if draft and len(text.split()) < 28:
         return False, "too_short"
     return True, "ok"
 
