@@ -143,6 +143,46 @@ def test_build_context_payload_includes_situation():
     assert "ITM call" in payload["story_draft"]
 
 
+def test_validator_allows_expiry_year_in_polished_copy():
+    facts = {
+        "contract": {"strike": 617.5, "expiry": "2026-07-02", "premium": 8.35},
+        "frame": {"vs_prior_session_pct": 9.59},
+        "tape": {"price": 618.71, "vwap": 613.42, "mfi": 56.15},
+    }
+    draft = "META fired a call momentum on Wednesday. ITM call expiring 2026-07-02."
+    polished = (
+        "META triggered call momentum on Wednesday with the ITM call expiring July 2, 2026 "
+        "at the 617.5 strike. Shares were up 9.59% versus yesterday's close with healthy participation."
+    )
+    ok, reason = validate_polished_story(polished, draft=draft, facts=facts)
+    assert ok, reason
+
+
+def test_build_context_payload_includes_situation():
+    payload = build_context_payload(
+        vps_facts={
+            "ticker": "META",
+            "direction": "CALL",
+            "setup": {"type": "call_momentum", "label": "Call Momentum"},
+            "frame": {"frame_type": "week", "weekday_label": "Wednesday", "vs_prior_session_pct": 0.86},
+            "tape": {"price": 618.71, "vwap": 613.42, "mfi": 56.15},
+            "technical": {"weekly_bull_aligned": True},
+            "contract": {"strike": 617.5, "expiry": "2026-07-02", "premium": 8.35},
+        },
+        briefing_note="Social names firm into the close.",
+        briefing_bias="Bullish",
+        signals_this_week=1,
+        last_outcome=None,
+        polish_enabled=False,
+        gemini_api_key="",
+        gemini_model="gemini-2.5-flash-lite",
+    )
+    assert payload["v"] == 2
+    assert payload["situation"]["lines"]
+    assert "Social names firm" in payload["story_draft"]
+    assert "ITM call" in payload["story_draft"]
+
+
 def test_parse_ticker_biases_from_body():
     body = (
         "<p>Today:</p> - NVDA: Bullish — Semis firm; holding breakout. "
