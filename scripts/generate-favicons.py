@@ -1,47 +1,64 @@
 #!/usr/bin/env python3
-"""Generate BCS favicon.ico and apple-touch-icon — shield only, no wreath.
+"""Generate BCS favicon.ico and apple-touch-icon from the vector shield.
 
-Site nav and branding still use crest-logo.webp / Crest logo.png unchanged.
+Uses assets/images/favicon-shield.svg geometry (standalone heater shield).
+Site nav/branding still uses crest-logo.webp and Crest logo.png unchanged.
 """
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "assets" / "images" / "crest-logo.webp"
+SVG_SOURCE = ROOT / "assets" / "images" / "favicon-shield.svg"
 OUT = ROOT / "assets" / "images"
 ROOT_ICO = ROOT / "favicon.ico"
 
 BADGE_RGB = (0, 0, 0)
 MASTER = 256
 
+# Normalized shield outline (matches favicon-shield.svg viewBox 0-1 x 0-1.2 y).
+SHIELD_POLY = [
+    (0.500, 0.020),
+    (0.595, 0.028),
+    (0.685, 0.055),
+    (0.755, 0.095),
+    (0.800, 0.150),
+    (0.820, 0.220),
+    (0.815, 0.320),
+    (0.790, 0.430),
+    (0.740, 0.540),
+    (0.650, 0.650),
+    (0.500, 0.980),
+    (0.350, 0.650),
+    (0.260, 0.540),
+    (0.210, 0.430),
+    (0.185, 0.320),
+    (0.180, 0.220),
+    (0.200, 0.150),
+    (0.245, 0.095),
+    (0.315, 0.055),
+    (0.405, 0.028),
+]
 
-def load_crest() -> Image.Image:
-    img = Image.open(SRC).convert("RGBA")
-    bbox = img.getbbox()
-    if bbox:
-        img = img.crop(bbox)
-    return img
 
+def render_shield(size: int, *, supersample: int = 12) -> Image.Image:
+    """Rasterize the vector shield at high quality."""
+    S = size * supersample
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
 
-def shield_only(crest: Image.Image) -> Image.Image:
-    """Center crop: shield without laurel wreath."""
-    w, h = crest.size
-    cw = int(w * 0.46)
-    ch = int(h * 0.9)
-    left = (w - cw) // 2
-    top = int(h * 0.05)
-    return crest.crop((left, top, left + cw, top + ch))
+    pad_x = S * 0.14
+    pad_y = S * 0.06
+    bw = S - pad_x * 2
+    bh = int(S * 0.92) - pad_y
 
+    pts = [(pad_x + x * bw, pad_y + y * bh) for x, y in SHIELD_POLY]
+    draw.polygon(pts, fill=(255, 255, 255, 255))
 
-def white_bold_shield(shield: Image.Image, *, size: int) -> Image.Image:
-    _, _, _, alpha = shield.split()
-    filt = 7 if size <= 16 else 5 if size <= 48 else 3
-    alpha = alpha.filter(ImageFilter.MaxFilter(filt))
-    alpha = alpha.point(lambda p: min(255, int(p * 1.12)))
-    white = Image.new("RGB", shield.size, (255, 255, 255))
-    return Image.merge("RGBA", (*white.split(), alpha))
+    out = img.resize((size, size), Image.Resampling.LANCZOS)
+    bbox = out.getbbox()
+    return out.crop(bbox) if bbox else out
 
 
 def circle_badge(size: int) -> Image.Image:
@@ -55,24 +72,25 @@ def circle_badge(size: int) -> Image.Image:
     return canvas
 
 
-def render_icon(crest: Image.Image, size: int) -> Image.Image:
+def render_icon(size: int) -> Image.Image:
     canvas = circle_badge(size)
-    fill = 0.94 if size <= 16 else 0.9 if size <= 32 else 0.86 if size <= 48 else 0.82
-    mark = white_bold_shield(shield_only(crest), size=size)
-    target = max(1, int(size * fill))
-    ratio = min(target / mark.width, target / mark.height)
-    w = max(1, int(mark.width * ratio))
-    h = max(1, int(mark.height * ratio))
+    fill = 0.9 if size <= 16 else 0.88 if size <= 32 else 0.86 if size <= 48 else 0.82
+    shield = render_shield(size, supersample=14 if size <= 32 else 12)
 
-    work = mark.resize((w, h), Image.Resampling.LANCZOS)
+    target = max(1, int(size * fill))
+    ratio = min(target / shield.width, target / shield.height)
+    w = max(1, int(shield.width * ratio))
+    h = max(1, int(shield.height * ratio))
+    work = shield.resize((w, h), Image.Resampling.LANCZOS)
+
     x = (size - w) // 2
     y = (size - h) // 2
     canvas.alpha_composite(work, (x, y))
     return canvas
 
 
-def master_render(crest: Image.Image, size: int) -> Image.Image:
-    return render_icon(crest, MASTER).resize((size, size), Image.Resampling.LANCZOS)
+def master_render(size: int) -> Image.Image:
+    return render_icon(MASTER).resize((size, size), Image.Resampling.LANCZOS)
 
 
 def write_ico(path: Path, layers: list[Image.Image]) -> None:
@@ -85,12 +103,11 @@ def write_ico(path: Path, layers: list[Image.Image]) -> None:
 
 
 def main() -> None:
-    if not SRC.exists():
-        raise SystemExit(f"Missing source: {SRC}")
+    if not SVG_SOURCE.exists():
+        raise SystemExit(f"Missing shield source: {SVG_SOURCE}")
 
-    crest = load_crest()
     tab_sizes = (16, 32, 48)
-    tab_icons = [master_render(crest, px) for px in tab_sizes]
+    tab_icons = [master_render(px) for px in tab_sizes]
 
     ico_path = OUT / "favicon.ico"
     write_ico(ico_path, tab_icons)
@@ -99,7 +116,7 @@ def main() -> None:
     write_ico(ROOT_ICO, tab_icons)
     print(f"wrote {ROOT_ICO}")
 
-    touch = master_render(crest, 180)
+    touch = master_render(180)
     touch_path = OUT / "apple-touch-icon.png"
     touch.save(touch_path, format="PNG", optimize=True)
     print(f"wrote {touch_path}")
