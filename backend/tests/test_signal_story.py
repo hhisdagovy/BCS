@@ -205,6 +205,22 @@ def test_build_context_payload_includes_situation():
     assert "ITM call" in payload["story_draft"]
 
 
+def test_validator_ignores_iso_date_hyphen_segments():
+    facts = {
+        "contract": {"strike": 292.5, "expiry": "2026-07-02", "premium": 4.04},
+        "frame": {"vs_prior_session_pct": 1.90},
+        "tape": {"price": 295.34, "vwap": 293.31, "mfi": 63.07, "price_vs_vwap_pct": 0.69},
+    }
+    draft = "AAPL fired on Wednesday expiring 2026-07-02."
+    polished = (
+        "AAPL triggered call momentum on Wednesday with weekly structure aligned bullish. "
+        "The ITM call used the 292.5 strike expiring 2026-07-02 while shares were up 1.90% "
+        "versus yesterday's close and price held 0.69% above the session average."
+    )
+    ok, reason = validate_polished_story(polished, draft=draft, facts=facts)
+    assert ok, reason
+
+
 def test_parse_ticker_biases_from_body():
     body = (
         "<p>Today:</p> - NVDA: Bullish — Semis firm; holding breakout. "
