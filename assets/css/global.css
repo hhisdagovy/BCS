@@ -631,8 +631,9 @@ footer {
         transition:
             color 0.3s ease,
             transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-            text-shadow 0.3s ease;
-        will-change: transform;
+            text-shadow 0.3s ease,
+            filter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform, filter;
         outline: none;
     }
 
@@ -662,6 +663,20 @@ footer {
     .nav-admin-dropdown li a:focus-visible {
         outline: 1px solid rgba(179, 161, 125, 0.55);
         outline-offset: 3px;
+    }
+
+    .magnetic-dropdown__link.is-magnetic,
+    .nav-stocks-dropdown li a.is-magnetic,
+    .nav-about-dropdown li a.is-magnetic,
+    .nav-admin-dropdown li a.is-magnetic {
+        filter:
+            drop-shadow(
+                var(--magnetic-shadow-x, 0px)
+                var(--magnetic-shadow-y, 6px)
+                6px
+                rgba(0, 0, 0, 0.52)
+            )
+            drop-shadow(0 2px 10px rgba(179, 161, 125, 0.32));
     }
 
     /* Nav dropdowns — sequential reveal (SPY first, then next; no stack overlap) */
@@ -866,6 +881,7 @@ footer {
     .nav-about-dropdown li a,
     .nav-admin-dropdown li a {
         transition: color 0.2s ease, text-shadow 0.2s ease;
+        filter: none;
     }
 
     .magnetic-dropdown--deck li {
