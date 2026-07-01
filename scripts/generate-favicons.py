@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "assets" / "images" / "crest-logo.webp"
@@ -22,12 +22,11 @@ def load_crest() -> Image.Image:
     return img
 
 
-def brighten_crest(crest: Image.Image, *, size: int) -> Image.Image:
-    factor = 1.45 if size <= 16 else 1.28 if size <= 32 else 1.12
-    out = ImageEnhance.Brightness(crest).enhance(factor)
-    out = ImageEnhance.Contrast(out).enhance(1.22)
-    out = ImageEnhance.Color(out).enhance(1.08)
-    return out
+def white_crest(crest: Image.Image) -> Image.Image:
+    """Favicon mark: white shield + wreath on dark badge (max tab contrast)."""
+    _, _, _, alpha = crest.split()
+    white = Image.new("RGB", crest.size, (255, 255, 255))
+    return Image.merge("RGBA", (*white.split(), alpha))
 
 
 def circle_badge(size: int) -> Image.Image:
@@ -49,7 +48,7 @@ def render_icon(crest: Image.Image, size: int) -> Image.Image:
     w = max(1, int(crest.width * ratio))
     h = max(1, int(crest.height * ratio))
 
-    work = brighten_crest(crest, size=size).resize((w, h), Image.Resampling.LANCZOS)
+    work = white_crest(crest).resize((w, h), Image.Resampling.LANCZOS)
     x = (size - w) // 2
     y = (size - h) // 2
     canvas.alpha_composite(work, (x, y))
