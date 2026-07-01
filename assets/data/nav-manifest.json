@@ -27,5 +27,9 @@
   "toolsLinks": [
     { "label": "Journal", "href": "trading-journal" },
     { "label": "Planner", "href": "trade-planner" }
+  ],
+  "adminLinks": [
+    { "label": "Admin Panel", "href": "admin" },
+    { "label": "Agents", "href": "agents" }
   ]
 }

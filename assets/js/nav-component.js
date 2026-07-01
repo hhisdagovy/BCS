@@ -74,7 +74,51 @@ function getNavManifest() {
         toolsLinks: [
             { label: 'Journal', href: 'trading-journal' },
             { label: 'Planner', href: 'trade-planner' }
+        ],
+        adminLinks: [
+            { label: 'Admin Panel', href: 'admin' },
+            { label: 'Agents', href: 'agents' }
         ]
+    };
+}
+
+function adminLinkClass(href) {
+    if (href === 'agents') return 'agents-nav-link';
+    if (href === 'admin') return 'admin-nav-link';
+    return '';
+}
+
+function buildAdminNavBlock(base, manifest) {
+    var links = manifest.adminLinks || [
+        { label: 'Admin Panel', href: 'admin' },
+        { label: 'Agents', href: 'agents' }
+    ];
+    var gold = 'color:var(--primary-gold);font-weight:700;';
+
+    var desktopItems = links.map(function (link) {
+        var cls = adminLinkClass(link.href);
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link' +
+            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+
+    var mobileItems = links.map(function (link) {
+        var cls = adminLinkClass(link.href);
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link' +
+            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+
+    return {
+        navItems:
+            '<li class="nav-admin-item magnetic-dropdown">' +
+                '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
+                '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopItems + '</ul>' +
+            '</li>' +
+            '<li class="nav-admin-mobile-li"><button class="nav-admin-mobile-btn" style="' + gold + '">ADMIN <span>&#8250;</span></button></li>',
+        subPanel:
+            '<div class="nav-sub-panel nav-admin-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' + mobileItems + '</ul>' +
+            '</div>'
     };
 }
 
@@ -157,13 +201,7 @@ function internalNav(base, opts) {
         return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
     }).join('');
 
-    var adminLink = isAdmin
-        ? '<li><a href="' + base + 'admin" class="admin-nav-link" style="color:var(--primary-gold);font-weight:700;">ADMIN</a></li>'
-        : '';
-
-    var agentsLink = isAdmin
-        ? '<li><a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">AGENTS</a></li>'
-        : '';
+    var adminBlock = isAdmin ? buildAdminNavBlock(base, manifest) : null;
 
     return wrapNavShell(
         '<div class="nav-container">' +
@@ -179,8 +217,7 @@ function internalNav(base, opts) {
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                agentsLink +
-                adminLink +
+                (adminBlock ? adminBlock.navItems : '') +
                 '<li class="nav-auth-gap" aria-hidden="true"></li>' +
                 '<li>' + buildAuthChipLogout() + '</li>' +
             '</ul>' +
@@ -188,6 +225,7 @@ function internalNav(base, opts) {
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
             '</div>' +
+            (adminBlock ? adminBlock.subPanel : '') +
         '</div>'
     );
 }
@@ -216,8 +254,9 @@ function memberV2Nav(base) {
         '</a>' +
         '<div class="bcs-v2-nav-tabs" role="tablist">' + items + '</div>' +
         '<div class="bcs-v2-nav-staff" hidden>' +
-            '<a class="bcs-v2-nav-link agents-nav-link" href="' + base + 'agents">Agents</a>' +
-            '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Admin</a>' +
+            '<span class="bcs-v2-nav-staff-label">Admin</span>' +
+            '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Panel</a>' +
+            '<a class="bcs-v2-nav-link agents-nav-link bcs-v2-nav-sublink" href="' + base + 'agents">Agents</a>' +
         '</div>' +
     '</div>';
 }
@@ -375,16 +414,19 @@ function buildNav(navType, base, opts) {
     var navLinks = nav.querySelector('.nav-links');
     var subPanelEl = nav.querySelector('.nav-sub-panel');
     var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
+    var adminSubPanelEl = nav.querySelector('.nav-admin-sub-panel');
 
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
             navLinks.classList.remove('stocks-open');
             navLinks.classList.remove('about-open');
+            navLinks.classList.remove('admin-open');
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
+            if (adminSubPanelEl) adminSubPanelEl.classList.remove('active');
             unlockBodyScroll();
         }
     }
@@ -398,8 +440,10 @@ function buildNav(navType, base, opts) {
             else {
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
+                if (adminSubPanelEl) adminSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
                 navLinks.classList.remove('about-open');
+                navLinks.classList.remove('admin-open');
                 unlockBodyScroll();
             }
         });
@@ -438,6 +482,21 @@ function buildNav(navType, base, opts) {
         });
     }
 
+    var mobileAdminBtn = nav.querySelector('.nav-admin-mobile-btn');
+    var subPanelAdminBack = nav.querySelector('.sub-panel-admin-back');
+    if (mobileAdminBtn && adminSubPanelEl) {
+        mobileAdminBtn.addEventListener('click', function () {
+            adminSubPanelEl.classList.add('active');
+            navLinks.classList.add('admin-open');
+        });
+    }
+    if (subPanelAdminBack && adminSubPanelEl) {
+        subPanelAdminBack.addEventListener('click', function () {
+            adminSubPanelEl.classList.remove('active');
+            navLinks.classList.remove('admin-open');
+        });
+    }
+
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
@@ -466,16 +525,38 @@ function buildNav(navType, base, opts) {
             if (v2StaffLinks) v2StaffLinks.hidden = false;
             return;
         }
-        var logoutLi = links.querySelector('li:last-child');
-        if (!links.querySelector('.agents-nav-link')) {
-            var agentsLi = document.createElement('li');
-            agentsLi.innerHTML = '<a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">AGENTS</a>';
-            links.insertBefore(agentsLi, logoutLi);
-        }
-        if (!links.querySelector('.admin-nav-link')) {
-            var adminLi = document.createElement('li');
-            adminLi.innerHTML = '<a href="' + base + 'admin" class="admin-nav-link" style="color:var(--primary-gold);font-weight:700;">ADMIN</a>';
-            links.insertBefore(adminLi, logoutLi);
+        if (!links.querySelector('.nav-admin-item')) {
+            var manifest = getNavManifest();
+            var adminBlock = buildAdminNavBlock(base, manifest);
+            var authGap = links.querySelector('.nav-auth-gap');
+            var insertBefore = authGap || links.lastElementChild;
+            var wrapper = document.createElement('div');
+            wrapper.innerHTML = adminBlock.navItems;
+            while (wrapper.firstChild) {
+                links.insertBefore(wrapper.firstChild, insertBefore);
+            }
+            var container = nav.querySelector('.nav-container');
+            if (container && !nav.querySelector('.nav-admin-sub-panel')) {
+                container.insertAdjacentHTML('beforeend', adminBlock.subPanel);
+                var mobileAdminBtn = nav.querySelector('.nav-admin-mobile-btn');
+                var adminSubPanelEl = nav.querySelector('.nav-admin-sub-panel');
+                var subPanelAdminBack = nav.querySelector('.sub-panel-admin-back');
+                if (mobileAdminBtn && adminSubPanelEl) {
+                    mobileAdminBtn.addEventListener('click', function () {
+                        adminSubPanelEl.classList.add('active');
+                        links.classList.add('admin-open');
+                    });
+                }
+                if (subPanelAdminBack && adminSubPanelEl) {
+                    subPanelAdminBack.addEventListener('click', function () {
+                        adminSubPanelEl.classList.remove('active');
+                        links.classList.remove('admin-open');
+                    });
+                }
+            }
+            if (typeof window.initBcsMagneticDropdowns === 'function') {
+                window.initBcsMagneticDropdowns(nav);
+            }
         }
     });
 

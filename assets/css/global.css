@@ -517,7 +517,8 @@ footer {
 }
 
 .nav-stocks-dropdown,
-.nav-about-dropdown {
+.nav-about-dropdown,
+.nav-admin-dropdown {
     display: none;
 }
 
@@ -527,13 +528,15 @@ footer {
 
 @media screen and (min-width: 769px) {
     .nav-stocks-item,
-    .nav-about-item {
+    .nav-about-item,
+    .nav-admin-item {
         position: relative;
     }
 
 
     .nav-stocks-mobile-li,
-    .nav-about-mobile-li {
+    .nav-about-mobile-li,
+    .nav-admin-mobile-li {
         display: none;
     }
 
@@ -542,7 +545,8 @@ footer {
     }
 
     .nav-stocks-trigger,
-    .nav-about-trigger {
+    .nav-about-trigger,
+    .nav-admin-trigger {
         display: flex;
         align-items: center;
         gap: 0.3rem;
@@ -556,12 +560,14 @@ footer {
     }
 
     .nav-stocks-item:hover .stocks-caret,
-    .nav-about-item:hover .stocks-caret {
+    .nav-about-item:hover .stocks-caret,
+    .nav-admin-item:hover .stocks-caret {
         transform: rotate(180deg);
     }
 
     .nav-stocks-dropdown,
-    .nav-about-dropdown {
+    .nav-about-dropdown,
+    .nav-admin-dropdown {
         position: absolute;
         top: 100%;
         left: 0;
@@ -583,7 +589,8 @@ footer {
 
     /* Invisible bridge so the cursor path from trigger to menu never breaks hover */
     .nav-stocks-dropdown::before,
-    .nav-about-dropdown::before {
+    .nav-about-dropdown::before,
+    .nav-admin-dropdown::before {
         content: '';
         position: absolute;
         top: -14px;
@@ -594,10 +601,13 @@ footer {
 
     .nav-stocks-item:hover .nav-stocks-dropdown,
     .nav-about-item:hover .nav-about-dropdown,
+    .nav-admin-item:hover .nav-admin-dropdown,
     .nav-stocks-item:focus-within .nav-stocks-dropdown,
     .nav-about-item:focus-within .nav-about-dropdown,
+    .nav-admin-item:focus-within .nav-admin-dropdown,
     .nav-stocks-item.is-open .nav-stocks-dropdown,
     .nav-about-item.is-open .nav-about-dropdown,
+    .nav-admin-item.is-open .nav-admin-dropdown,
     .magnetic-dropdown.is-open .magnetic-dropdown__menu {
         display: flex;
         pointer-events: auto;
@@ -605,7 +615,8 @@ footer {
 
     .magnetic-dropdown__link,
     .nav-stocks-dropdown li a,
-    .nav-about-dropdown li a {
+    .nav-about-dropdown li a,
+    .nav-admin-dropdown li a {
         display: inline-block;
         padding: 0.42rem 0.2rem;
         color: var(--light-text);
@@ -626,7 +637,8 @@ footer {
     }
 
     .nav-stocks-dropdown li a::after,
-    .nav-about-dropdown li a::after {
+    .nav-about-dropdown li a::after,
+    .nav-admin-dropdown li a::after {
         display: none;
     }
 
@@ -636,7 +648,9 @@ footer {
     .nav-stocks-dropdown li a:hover,
     .nav-stocks-dropdown li a:focus-visible,
     .nav-about-dropdown li a:hover,
-    .nav-about-dropdown li a:focus-visible {
+    .nav-about-dropdown li a:focus-visible,
+    .nav-admin-dropdown li a:hover,
+    .nav-admin-dropdown li a:focus-visible {
         background: transparent;
         color: var(--primary-gold);
         text-shadow: 0 0 14px rgba(179, 161, 125, 0.42);
@@ -644,14 +658,16 @@ footer {
 
     .magnetic-dropdown__link:focus-visible,
     .nav-stocks-dropdown li a:focus-visible,
-    .nav-about-dropdown li a:focus-visible {
+    .nav-about-dropdown li a:focus-visible,
+    .nav-admin-dropdown li a:focus-visible {
         outline: 1px solid rgba(179, 161, 125, 0.55);
         outline-offset: 3px;
     }
 
     /* Nav dropdowns — sequential reveal (SPY first, then next; no stack overlap) */
     .nav-stocks-dropdown.magnetic-dropdown--deck,
-    .nav-about-dropdown.magnetic-dropdown--deck {
+    .nav-about-dropdown.magnetic-dropdown--deck,
+    .nav-admin-dropdown.magnetic-dropdown--deck {
         position: absolute;
         top: calc(100% + 0.12rem);
         left: 0;
@@ -682,7 +698,10 @@ footer {
     .nav-stocks-item.is-open .magnetic-dropdown--deck li,
     .nav-about-item:hover .magnetic-dropdown--deck li,
     .nav-about-item:focus-within .magnetic-dropdown--deck li,
-    .nav-about-item.is-open .magnetic-dropdown--deck li {
+    .nav-about-item.is-open .magnetic-dropdown--deck li,
+    .nav-admin-item:hover .magnetic-dropdown--deck li,
+    .nav-admin-item:focus-within .magnetic-dropdown--deck li,
+    .nav-admin-item.is-open .magnetic-dropdown--deck li {
         pointer-events: auto;
         animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
         animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
@@ -704,11 +723,13 @@ footer {
 @media screen and (max-width: 768px) {
 
     .nav-stocks-item,
-    .nav-about-item {
+    .nav-about-item,
+    .nav-admin-item {
         display: none;
     }
 
-    .nav-about-mobile-li {
+    .nav-about-mobile-li,
+    .nav-admin-mobile-li {
         display: list-item;
     }
 
@@ -733,7 +754,8 @@ footer {
         line-height: 1;
     }
 
-    .nav-about-mobile-btn {
+    .nav-about-mobile-btn,
+    .nav-admin-mobile-btn {
         background: none;
         border: none;
         cursor: pointer;
@@ -748,7 +770,8 @@ footer {
         font-family: inherit;
     }
 
-    .nav-about-mobile-btn span {
+    .nav-about-mobile-btn span,
+    .nav-admin-mobile-btn span {
         font-size: 1.4rem;
         color: var(--primary-gold);
         line-height: 1;
@@ -758,7 +781,9 @@ footer {
     .nav-links.stocks-open > li,
     .nav-links.active.stocks-open > li,
     .nav-links.about-open > li,
-    .nav-links.active.about-open > li {
+    .nav-links.active.about-open > li,
+    .nav-links.admin-open > li,
+    .nav-links.active.admin-open > li {
         opacity: 0 !important;
         pointer-events: none;
         transition: opacity 0.2s ease;
@@ -838,7 +863,8 @@ footer {
 @media (prefers-reduced-motion: reduce) {
     .magnetic-dropdown__link,
     .nav-stocks-dropdown li a,
-    .nav-about-dropdown li a {
+    .nav-about-dropdown li a,
+    .nav-admin-dropdown li a {
         transition: color 0.2s ease, text-shadow 0.2s ease;
     }
 

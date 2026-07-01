@@ -69,16 +69,32 @@ window.BCS_NAV_MANIFEST = {
             "hideWhenPlan": "single"
         },
         {
-            "label": "JOURNAL",
-            "href": "trading-journal"
-        },
-        {
-            "label": "PLANNER",
-            "href": "trade-planner"
+            "label": "BRIEFINGS",
+            "href": "briefings"
         },
         {
             "label": "ACCOUNT",
             "href": "account"
+        }
+    ],
+    "toolsLinks": [
+        {
+            "label": "Journal",
+            "href": "trading-journal"
+        },
+        {
+            "label": "Planner",
+            "href": "trade-planner"
+        }
+    ],
+    "adminLinks": [
+        {
+            "label": "Admin Panel",
+            "href": "admin"
+        },
+        {
+            "label": "Agents",
+            "href": "agents"
         }
     ]
 };

@@ -55,7 +55,7 @@
 
     function closeAllDropdowns(except, root) {
         var scope = root || document;
-        scope.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item').forEach(function (dropdown) {
+        scope.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item, .nav-admin-item').forEach(function (dropdown) {
             if (dropdown !== except) {
                 closeDropdown(dropdown);
             }
@@ -254,7 +254,7 @@
         global.__bcsNavDropdownListenersBound = true;
 
         document.addEventListener('click', function (event) {
-            if (isMobile() && !event.target.closest('.magnetic-dropdown, .nav-stocks-item, .nav-about-item')) {
+            if (isMobile() && !event.target.closest('.magnetic-dropdown, .nav-stocks-item, .nav-about-item, .nav-admin-item')) {
                 closeAllDropdowns();
             }
         });
@@ -269,7 +269,7 @@
     function initBcsMagneticDropdowns(root) {
         if (!root) return;
 
-        root.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item').forEach(function (dropdown) {
+        root.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item, .nav-admin-item').forEach(function (dropdown) {
             initDropdown(dropdown, root);
         });
         initMagneticLinks(root);

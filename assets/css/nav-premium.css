@@ -38,8 +38,10 @@ nav.nav-premium .nav-links {
 nav.nav-premium .nav-links > li > a,
 nav.nav-premium .nav-links > li > button.nav-stocks-trigger,
 nav.nav-premium .nav-links > li > button.nav-about-trigger,
+nav.nav-premium .nav-links > li > button.nav-admin-trigger,
 nav.nav-premium .nav-links > li > button.nav-stocks-mobile-btn,
-nav.nav-premium .nav-links > li > button.nav-about-mobile-btn {
+nav.nav-premium .nav-links > li > button.nav-about-mobile-btn,
+nav.nav-premium .nav-links > li > button.nav-admin-mobile-btn {
     font-size: 0.78rem;
     letter-spacing: 0.05em;
 }

@@ -117,12 +117,33 @@ export function internalNav(base, opts) {
         ? ''
         : '<li><a href="' + base + 'signal-history">HISTORY</a></li>';
 
-    var adminLink = isAdmin
-        ? '<li><a href="' + base + 'admin" class="admin-nav-link" style="color:var(--primary-gold);font-weight:700;">ADMIN</a></li>'
+    var adminLinks = isAdmin
+        ? [
+            { label: 'Admin Panel', href: 'admin' },
+            { label: 'Agents', href: 'agents' }
+        ]
+        : [];
+    var gold = 'color:var(--primary-gold);font-weight:700;';
+    var adminDesktopItems = adminLinks.map(function (link) {
+        var cls = link.href === 'agents' ? 'agents-nav-link' : 'admin-nav-link';
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link ' + cls + '" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+    var adminMobileItems = adminLinks.map(function (link) {
+        var cls = link.href === 'agents' ? 'agents-nav-link' : 'admin-nav-link';
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link ' + cls + '" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+    var adminBlock = adminLinks.length
+        ? '<li class="nav-admin-item magnetic-dropdown">' +
+            '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
+            '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + adminDesktopItems + '</ul>' +
+          '</li>' +
+          '<li class="nav-admin-mobile-li"><button class="nav-admin-mobile-btn" style="' + gold + '">ADMIN <span>&#8250;</span></button></li>'
         : '';
-
-    var agentsLink = isAdmin
-        ? '<li><a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">AGENTS</a></li>'
+    var adminSubPanel = adminLinks.length
+        ? '<div class="nav-sub-panel nav-admin-sub-panel">' +
+            '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
+            '<ul class="sub-panel-list">' + adminMobileItems + '</ul>' +
+          '</div>'
         : '';
 
     return wrapNavShell(
@@ -136,11 +157,11 @@ export function internalNav(base, opts) {
                 '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
                 '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                agentsLink +
-                adminLink +
+                adminBlock +
                 '<li class="nav-auth-gap" aria-hidden="true"></li>' +
                 '<li>' + buildAuthChipLogout() + '</li>' +
             '</ul>' +
+            adminSubPanel +
         '</div>'
     );
 }
@@ -169,8 +190,9 @@ export function memberV2Nav(base) {
         '</a>' +
         '<div class="bcs-v2-nav-tabs" role="tablist">' + items + '</div>' +
         '<div class="bcs-v2-nav-staff" hidden>' +
-            '<a class="bcs-v2-nav-link agents-nav-link" href="' + base + 'agents">Agents</a>' +
-            '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Admin</a>' +
+            '<span class="bcs-v2-nav-staff-label">Admin</span>' +
+            '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Panel</a>' +
+            '<a class="bcs-v2-nav-link agents-nav-link bcs-v2-nav-sublink" href="' + base + 'agents">Agents</a>' +
         '</div>' +
     '</div>';
 }
