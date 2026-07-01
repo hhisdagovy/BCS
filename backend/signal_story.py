@@ -59,13 +59,25 @@ def enrich_frame_with_db_counts(frame: dict, *, signals_this_week: int, last_out
     return out
 
 
+def enrich_tape_with_derived(tape: dict | None) -> dict:
+    """Add derived tape metrics used in copy + Gemini validator allow-list."""
+    out = dict(tape or {})
+    price = out.get("price")
+    vwap = out.get("vwap")
+    if price is not None and vwap is not None and vwap:
+        out["price_vs_vwap_pct"] = round((float(price) - float(vwap)) / float(vwap) * 100, 2)
+    return out
+
+
 def _price_vs_vwap_line(tape: dict | None) -> str | None:
-    tape = tape or {}
+    tape = enrich_tape_with_derived(tape)
     price = tape.get("price")
     vwap = tape.get("vwap")
     if price is None or vwap is None or not vwap:
         return None
-    pct = round((float(price) - float(vwap)) / float(vwap) * 100, 2)
+    pct = tape.get("price_vs_vwap_pct")
+    if pct is None:
+        pct = round((float(price) - float(vwap)) / float(vwap) * 100, 2)
     if pct > 0.15:
         return f"Price was trading {pct:+.2f}% above the session average — buyers were in control at the trigger."
     if pct < -0.15:
@@ -363,7 +375,7 @@ def build_context_payload(
         last_outcome=last_outcome,
     )
     setup = vps_facts.get("setup") or {}
-    tape = vps_facts.get("tape") or {}
+    tape = enrich_tape_with_derived(vps_facts.get("tape") or {})
     technical = vps_facts.get("technical") or {}
     contract = vps_facts.get("contract") or {
         "strike": vps_facts.get("strike"),
