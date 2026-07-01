@@ -65,6 +65,8 @@
     function resetMagneticLink(link) {
         if (!link) return;
         link.style.transform = '';
+        link.style.removeProperty('--magnetic-shadow-x');
+        link.style.removeProperty('--magnetic-shadow-y');
         link.classList.remove('is-magnetic');
     }
 
@@ -77,6 +79,8 @@
         var translateX = Math.max(-MAX_TRANSLATE_X, Math.min(MAX_TRANSLATE_X, ratioX * MAX_TRANSLATE_X));
         var translateY = Math.max(-MAX_TRANSLATE_Y, Math.min(MAX_TRANSLATE_Y, ratioY * MAX_TRANSLATE_Y));
 
+        link.style.setProperty('--magnetic-shadow-x', (-translateX * 0.7).toFixed(2) + 'px');
+        link.style.setProperty('--magnetic-shadow-y', (6 + translateY * 0.45).toFixed(2) + 'px');
         link.style.transform =
             'translate3d(' + translateX + 'px, ' + (-2 + translateY) + 'px, 0) scale(' + MAGNETIC_SCALE + ')';
         link.classList.add('is-magnetic');
