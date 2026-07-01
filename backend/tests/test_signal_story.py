@@ -143,11 +143,33 @@ def test_build_context_payload_includes_situation():
     assert "ITM call" in payload["story_draft"]
 
 
+def test_enrich_tape_adds_price_vs_vwap_pct():
+    from signal_story import enrich_tape_with_derived
+
+    tape = enrich_tape_with_derived({"price": 243.32, "vwap": 240.63, "mfi": 73.12})
+    assert tape["price_vs_vwap_pct"] == 1.12
+
+
+def test_validator_allows_price_vs_vwap_pct():
+    facts = {
+        "tape": {"price": 243.32, "vwap": 240.63, "mfi": 73.12, "price_vs_vwap_pct": 1.12},
+        "frame": {"vs_prior_session_pct": 2.41},
+    }
+    draft = "AMZN fired on Wednesday. Price was +1.12% above the session average."
+    polished = (
+        "AMZN triggered call momentum on Wednesday with weekly structure aligned bullish. "
+        "Price was trading 1.12% above the session average while shares were up 2.41% "
+        "versus yesterday's close, with elevated participation into the move."
+    )
+    ok, reason = validate_polished_story(polished, draft=draft, facts=facts)
+    assert ok, reason
+
+
 def test_validator_allows_expiry_year_in_polished_copy():
     facts = {
         "contract": {"strike": 617.5, "expiry": "2026-07-02", "premium": 8.35},
         "frame": {"vs_prior_session_pct": 9.59},
-        "tape": {"price": 618.71, "vwap": 613.42, "mfi": 56.15},
+        "tape": {"price": 618.71, "vwap": 613.42, "mfi": 56.15, "price_vs_vwap_pct": 0.86},
     }
     draft = "META fired a call momentum on Wednesday. ITM call expiring 2026-07-02."
     polished = (

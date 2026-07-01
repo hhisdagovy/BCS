@@ -326,9 +326,26 @@ def _find_signal_row_for_context(stock, strike, expiration, trade_id=None, *, wi
     if not stock_u or strike_val is None:
         return None, 'missing_match_keys'
 
+    # Backfill/manual POST with trade_id: match open contract without a tight time window.
+    lookup_window = window_minutes if not trade_id else 60 * 24 * 14
+    trade_key = str(trade_id or '').strip()
+
     if _supabase:
         try:
-            since = (datetime.now(timezone.utc) - timedelta(minutes=window_minutes)).isoformat()
+            if trade_key:
+                ext_res = (
+                    _supabase.table('bcs_signals')
+                    .select('id, stock, strike, expiration, status, timestamp, context_json')
+                    .eq('external_id', trade_key)
+                    .limit(1)
+                    .execute()
+                )
+                ext_rows = getattr(ext_res, 'data', None) or []
+                if ext_rows:
+                    row = ext_rows[0]
+                    if _row_matches_contract(row, strike_val=strike_val, exp=exp, stock_u=stock_u):
+                        return row, 'matched_external_id'
+            since = (datetime.now(timezone.utc) - timedelta(minutes=lookup_window)).isoformat()
             res = (
                 _supabase.table('bcs_signals')
                 .select('id, stock, strike, expiration, status, timestamp, context_json')
