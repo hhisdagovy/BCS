@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate BCS favicon.ico and apple-touch-icon from the official shield PNG.
 
-Crops tight to the shield, scales to fill the canvas, and boldens the outline
-at tab sizes so it reads like Grok (big + high contrast at 16px).
+Tab icons: tight crop, thicken outline into a solid white shield on a black circle
+(Grok-style — big and readable at 16px). Apple-touch: same shield art, larger,
+outline preserved on a black square.
 """
 
 from pathlib import Path
@@ -23,7 +24,7 @@ def load_shield() -> Image.Image:
     return Image.open(SHIELD_SRC).convert("RGBA")
 
 
-def crop_to_shield(img: Image.Image, *, pad_ratio: float = 0.02) -> Image.Image:
+def crop_to_shield(img: Image.Image, *, pad_ratio: float = 0.04) -> Image.Image:
     """Tight crop — source PNG only uses ~36% of width for the shield art."""
     px = img.load()
     w, h = img.size
@@ -48,23 +49,30 @@ def crop_to_shield(img: Image.Image, *, pad_ratio: float = 0.02) -> Image.Image:
     ))
 
 
-def bolden_outline(img: Image.Image, *, size: int) -> Image.Image:
-    """Tab sizes: thicken until solid white shield. Large: keep outline."""
-    mask = img.split()[3].point(lambda p: 255 if p > 24 else 0)
+def shield_mask(img: Image.Image) -> Image.Image:
+    """Mask from white outline pixels — source has full alpha everywhere."""
+    gray = img.convert("L")
+    return gray.point(lambda p: 255 if p > 160 else 0)
+
+
+def bolden_mask(mask: Image.Image, *, size: int) -> Image.Image:
+    """Tab sizes: thicken until solid shield. Large: keep recognizable outline."""
     if size <= 16:
-        filt = 17
+        filt, extra = 17, 5
     elif size <= 32:
-        filt = 15
+        filt, extra = 15, 5
     elif size <= 48:
-        filt = 11
-    elif size <= 180:
-        filt = 9
+        filt, extra = 9, 0
     else:
-        filt = 7
+        filt, extra = 7, 0
     mask = mask.filter(ImageFilter.MaxFilter(filt))
-    if size <= 32:
-        mask = mask.filter(ImageFilter.MaxFilter(5))
-    white = Image.new("RGB", img.size, (255, 255, 255))
+    if extra:
+        mask = mask.filter(ImageFilter.MaxFilter(extra))
+    return mask
+
+
+def mask_to_white_rgba(mask: Image.Image) -> Image.Image:
+    white = Image.new("RGB", mask.size, (255, 255, 255))
     return Image.merge("RGBA", (*white.split(), mask))
 
 
@@ -75,23 +83,49 @@ def circle_badge(edge: int) -> Image.Image:
     return canvas
 
 
-def render_icon(cropped: Image.Image, size: int) -> Image.Image:
-    fill = 0.98 if size <= 16 else 0.96 if size <= 32 else 0.94 if size <= 48 else 0.90
-    ss = 24 if size <= 16 else 20 if size <= 32 else 12
-    work = bolden_outline(cropped, size=size)
+def square_badge(edge: int) -> Image.Image:
+    return Image.new("RGBA", (edge, edge), (*BADGE_RGB, 255))
 
-    S = size * ss
+
+def composite_shield(
+    cropped: Image.Image,
+    size: int,
+    *,
+    badge_fn,
+    fill: float,
+    supersample: int,
+) -> Image.Image:
+    mask = bolden_mask(shield_mask(cropped), size=size)
+    work = mask_to_white_rgba(mask)
+
+    S = size * supersample
     target = max(1, int(S * fill))
     ratio = min(target / work.width, target / work.height)
     nw = max(1, int(work.width * ratio))
     nh = max(1, int(work.height * ratio))
     scaled = work.resize((nw, nh), Image.Resampling.LANCZOS)
 
-    canvas = circle_badge(S)
+    canvas = badge_fn(S)
     x = (S - nw) // 2
     y = (S - nh) // 2
     canvas.alpha_composite(scaled, (x, y))
     return canvas.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def render_tab_icon(cropped: Image.Image, size: int) -> Image.Image:
+    """Black circle + bold solid white shield for browser tabs."""
+    fill = 0.98 if size <= 16 else 0.96 if size <= 32 else 0.94
+    ss = 24 if size <= 16 else 20 if size <= 32 else 12
+    return composite_shield(
+        cropped, size, badge_fn=circle_badge, fill=fill, supersample=ss
+    )
+
+
+def render_touch_icon(cropped: Image.Image, size: int) -> Image.Image:
+    """Black square + large outline shield (matches source artwork)."""
+    return composite_shield(
+        cropped, size, badge_fn=square_badge, fill=0.90, supersample=8
+    )
 
 
 def write_ico(path: Path, layers: list[Image.Image]) -> None:
@@ -109,7 +143,7 @@ def write_ico(path: Path, layers: list[Image.Image]) -> None:
 def main() -> None:
     cropped = crop_to_shield(load_shield())
     tab_sizes = (16, 32, 48)
-    tab_icons = [render_icon(cropped, px) for px in tab_sizes]
+    tab_icons = [render_tab_icon(cropped, px) for px in tab_sizes]
 
     ico_path = OUT / "favicon.ico"
     write_ico(ico_path, tab_icons)
@@ -118,7 +152,7 @@ def main() -> None:
     write_ico(ROOT_ICO, tab_icons)
     print(f"wrote {ROOT_ICO}")
 
-    touch = render_icon(cropped, 180)
+    touch = render_touch_icon(cropped, 180)
     touch_path = OUT / "apple-touch-icon.png"
     touch.save(touch_path, format="PNG", optimize=True)
     print(f"wrote {touch_path}")
