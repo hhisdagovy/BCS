@@ -7,13 +7,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from signal_story import (  # noqa: E402
+    build_context_payload,
     compose_story_draft,
     parse_ticker_biases_from_body,
     validate_polished_story,
 )
 
 
-def test_compose_story_draft_week_with_briefing():
+def test_compose_story_draft_week_with_briefing_and_tape():
     draft = compose_story_draft(
         ticker="NVDA",
         direction="CALL",
@@ -23,17 +24,25 @@ def test_compose_story_draft_week_with_briefing():
             "frame_type": "week",
             "weekday_label": "Wednesday",
             "week_return_pct": 1.8,
+            "session_phase": "midday session",
             "signals_this_week": 2,
             "last_outcome": "the prior TP1 hit",
         },
         briefing_note="Semis firm; holding the breakout zone.",
         briefing_bias="Bullish",
+        tape={"price": 148.25, "vwap": 147.0, "mfi": 62.0},
+        technical={"weekly_bull_aligned": True, "reason": "weekly_bull_aligned_30m_timing_ready"},
+        contract={"strike": 150.0, "expiry": "2026-07-04", "premium": 3.2},
     )
     assert "NVDA" in draft
     assert "Wednesday" in draft
     assert "1.8" in draft
-    assert "Morning read" in draft
+    assert "Morning desk read" in draft
+    assert "ITM call" in draft
+    assert "daily and 4-hour" in draft
+    assert "alert #2" in draft
     assert "VWAP" not in draft
+    assert "MFI" not in draft
 
 
 def test_compose_story_draft_spy_day_frame():
@@ -50,10 +59,29 @@ def test_compose_story_draft_spy_day_frame():
         },
         briefing_note=None,
         briefing_bias=None,
+        tape={"price": 581.0, "vwap": 580.5, "mfi": 65.0},
+        technical={"weekly_bull_aligned": True},
     )
     assert "SPY" in draft
     assert "0.35" in draft
     assert "gap" in draft.lower()
+    assert "first hour" in draft
+
+
+def test_compose_uses_prior_session_not_week_label():
+    draft = compose_story_draft(
+        ticker="META",
+        direction="CALL",
+        setup_name="call_momentum",
+        signal_title="Call Momentum",
+        frame={"frame_type": "week", "weekday_label": "Wednesday", "vs_prior_session_pct": 0.86},
+        briefing_note=None,
+        briefing_bias=None,
+        tape={"price": 618.71, "vwap": 613.42, "mfi": 56.15},
+        technical={"weekly_bull_aligned": True},
+    )
+    assert "yesterday's close" in draft
+    assert "week-to-date" not in draft
 
 
 def test_validator_rejects_invented_number():
@@ -68,22 +96,51 @@ def test_validator_rejects_invented_number():
     assert reason.startswith("unexpected_number")
 
 
-def test_validator_accepts_clean_rewrite():
+def test_validator_accepts_richer_rewrite():
     facts = {
         "frame": {"week_return_pct": 1.8, "weekday_label": "Wednesday"},
-        "tape": {"price": 148.25},
+        "tape": {"price": 148.25, "vwap": 147.0, "mfi": 62.0},
+        "technical": {"weekly_bull_aligned": True},
         "briefing": {"note": "Semis firm."},
+        "contract": {"strike": 150.0, "expiry": "2026-07-04", "premium": 3.2},
     }
     draft = (
-        'NVDA opened a call momentum continuation on Wednesday. '
-        'The stock is +1.8% on the week so far. Morning read: "Semis firm."'
+        "NVDA fired a call momentum setup on Wednesday. Weekly structure was bullish. "
+        "Shares were +1.8% week-to-date at the trigger. "
+        'Morning desk read for NVDA: "Semis firm."'
     )
     polished = (
-        "NVDA opened a call momentum continuation on Wednesday, up 1.8% on the week. "
-        'Morning read: "Semis firm."'
+        "On Wednesday, NVDA triggered a call momentum entry with weekly structure aligned bullish. "
+        "Shares were up 1.8% week-to-date, with healthy participation into the move. "
+        'The morning desk read was: "Semis firm."'
     )
     ok, reason = validate_polished_story(polished, draft=draft, facts=facts)
     assert ok, reason
+
+
+def test_build_context_payload_includes_situation():
+    payload = build_context_payload(
+        vps_facts={
+            "ticker": "META",
+            "direction": "CALL",
+            "setup": {"type": "call_momentum", "label": "Call Momentum"},
+            "frame": {"frame_type": "week", "weekday_label": "Wednesday", "vs_prior_session_pct": 0.86},
+            "tape": {"price": 618.71, "vwap": 613.42, "mfi": 56.15},
+            "technical": {"weekly_bull_aligned": True},
+            "contract": {"strike": 617.5, "expiry": "2026-07-02", "premium": 8.35},
+        },
+        briefing_note="Social names firm into the close.",
+        briefing_bias="Bullish",
+        signals_this_week=1,
+        last_outcome=None,
+        polish_enabled=False,
+        gemini_api_key="",
+        gemini_model="gemini-2.5-flash-lite",
+    )
+    assert payload["v"] == 2
+    assert payload["situation"]["lines"]
+    assert "Social names firm" in payload["story_draft"]
+    assert "ITM call" in payload["story_draft"]
 
 
 def test_parse_ticker_biases_from_body():

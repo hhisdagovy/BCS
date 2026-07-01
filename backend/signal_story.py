@@ -18,14 +18,11 @@ SETUP_PLAIN = {
     "put_reversal_confirmed": "confirmed rollover from an extension",
 }
 
-WEEKDAY_LABELS = {
-    0: "Monday",
-    1: "Tuesday",
-    2: "Wednesday",
-    3: "Thursday",
-    4: "Friday",
-    5: "Saturday",
-    6: "Sunday",
+SETUP_MEMBER = {
+    "call_momentum": "call momentum — price and timing aligned for a continuation entry",
+    "call_reversal_confirmed": "confirmed reversal — a washout found support and flipped back up",
+    "put_momentum": "put momentum — downside acceleration met the desk's short-side timing rules",
+    "put_reversal_confirmed": "confirmed rollover — an extended move lost steam and rolled over",
 }
 
 ADVICE_PATTERNS = re.compile(
@@ -54,18 +51,113 @@ def _setup_key(setup_name: str | None, signal_title: str | None) -> str:
     return "call_momentum"
 
 
-def _pct_change(current: float | None, base: float | None) -> float | None:
-    if current is None or base is None or base == 0:
-        return None
-    return round((float(current) - float(base)) / float(base) * 100, 2)
-
-
 def enrich_frame_with_db_counts(frame: dict, *, signals_this_week: int, last_outcome: str | None) -> dict:
     out = dict(frame or {})
     out["signals_this_week"] = int(signals_this_week or 0)
     if last_outcome:
         out["last_outcome"] = last_outcome
     return out
+
+
+def _price_vs_vwap_line(tape: dict | None) -> str | None:
+    tape = tape or {}
+    price = tape.get("price")
+    vwap = tape.get("vwap")
+    if price is None or vwap is None or not vwap:
+        return None
+    pct = round((float(price) - float(vwap)) / float(vwap) * 100, 2)
+    if pct > 0.15:
+        return f"Price was trading {pct:+.2f}% above the session average — buyers were in control at the trigger."
+    if pct < -0.15:
+        return f"Price was {abs(pct):.2f}% below the session average, but the setup still cleared the desk's reversal/momentum rules."
+    return "Price was hugging the session average — a balanced tape before the trigger fired."
+
+
+def _flow_line(tape: dict | None) -> str | None:
+    tape = tape or {}
+    mfi = tape.get("mfi")
+    if mfi is None:
+        return None
+    mfi = float(mfi)
+    if mfi >= 70:
+        return "Participation was elevated — flow leaned aggressive into the move."
+    if mfi >= 55:
+        return "Participation was healthy — enough flow to support a momentum-style entry."
+    if mfi >= 40:
+        return "Participation was moderate — not overheated, but sufficient for the setup."
+    return "Participation was light — the desk still took the signal because structure and timing aligned."
+
+
+def _regime_line(technical: dict | None) -> str | None:
+    technical = technical or {}
+    if technical.get("weekly_bull_aligned"):
+        return (
+            "Weekly structure was bullish — daily and 4-hour trends aligned, "
+            "which is the backdrop the desk wants for call-side momentum."
+        )
+    if technical.get("weekly_bear_aligned"):
+        return (
+            "Weekly structure was bearish — daily and 4-hour trends aligned lower, "
+            "the backdrop the desk uses for put-side momentum."
+        )
+    reason = _safe_str(technical.get("reason"))
+    if reason and "waiting" in reason:
+        return "Higher-timeframe structure was aligned, but the desk waited for the 30-minute timing window to confirm."
+    if reason:
+        return "Structure was mixed on higher timeframes — the desk still took the signal because timing and tape cleared the gate."
+    return None
+
+
+def _contract_line(contract: dict | None, direction: str) -> str | None:
+    contract = contract or {}
+    strike = contract.get("strike")
+    expiry = contract.get("expiry")
+    premium = contract.get("premium")
+    if strike is None or not expiry:
+        return None
+    side = "call" if str(direction).upper() == "CALL" else "put"
+    line = f"The live alert used an ITM {side} at the ${float(strike):g} strike expiring {expiry}."
+    if premium is not None:
+        line += f" Entry premium was ${float(premium):.2f}."
+    return line
+
+
+def _move_line(frame: dict | None) -> str | None:
+    frame = frame or {}
+    if frame.get("frame_type") == "day":
+        gap = frame.get("gap_pct")
+        if gap is not None:
+            return f"The session opened with a {float(gap):+.2f}% gap versus yesterday's close."
+        return None
+    week_pct = frame.get("week_return_pct")
+    if week_pct is not None:
+        return f"Shares were {float(week_pct):+.2f}% week-to-date at the trigger."
+    session_pct = frame.get("vs_prior_session_pct")
+    if session_pct is not None:
+        return f"Shares were {float(session_pct):+.2f}% versus yesterday's close at the trigger."
+    return None
+
+
+def build_situation_facts(
+    *,
+    tape: dict | None,
+    technical: dict | None,
+    contract: dict | None,
+    frame: dict | None,
+    direction: str,
+) -> dict:
+    lines = [
+        line
+        for line in (
+            _regime_line(technical),
+            _move_line(frame),
+            _price_vs_vwap_line(tape),
+            _flow_line(tape),
+            _contract_line(contract, direction),
+        )
+        if line
+    ]
+    return {"lines": lines}
 
 
 def compose_story_draft(
@@ -77,48 +169,56 @@ def compose_story_draft(
     frame: dict | None,
     briefing_note: str | None,
     briefing_bias: str | None,
+    tape: dict | None = None,
+    technical: dict | None = None,
+    contract: dict | None = None,
+    situation: dict | None = None,
 ) -> str:
     tk = _safe_str(ticker).upper()
     dir_label = _safe_str(direction).upper() or "CALL"
     setup_key = _setup_key(setup_name, signal_title)
-    setup_plain = SETUP_PLAIN.get(setup_key, "setup")
+    setup_member = SETUP_MEMBER.get(setup_key, SETUP_PLAIN.get(setup_key, "setup"))
     frame = frame or {}
     frame_type = frame.get("frame_type") or ("day" if tk == "SPY" else "week")
+    weekday = frame.get("weekday_label")
+    session_phase = frame.get("session_phase")
+
+    if not situation or not situation.get("lines"):
+        situation = build_situation_facts(
+            tape=tape,
+            technical=technical,
+            contract=contract,
+            frame=frame,
+            direction=dir_label,
+        )
 
     parts: list[str] = []
-    weekday = frame.get("weekday_label")
-    if frame_type == "day":
-        lead = f"{tk} opened a {dir_label.lower()} {setup_plain}"
-        if weekday:
-            lead += f" during the {frame.get('session_phase') or 'session'}"
-        parts.append(lead + ".")
-        gap = frame.get("gap_pct")
-        if gap is not None:
-            parts.append(f"The session started with a {gap:+.2f}% gap vs the prior close.")
-    else:
-        lead = f"{tk} opened a {dir_label.lower()} {setup_plain}"
-        if weekday:
-            lead += f" on {weekday}"
-        parts.append(lead + ".")
-        week_pct = frame.get("week_return_pct")
-        if week_pct is None:
-            week_pct = frame.get("vs_prior_session_pct")
-        if week_pct is not None:
-            parts.append(f"The stock is {week_pct:+.2f}% on the week so far.")
-        seq = frame.get("signals_this_week")
-        if seq and int(seq) > 1:
-            outcome = frame.get("last_outcome")
-            tail = f"this is alert #{int(seq)} on {tk} this week"
-            if outcome:
-                tail += f" after {outcome}"
-            parts.append(f"For context, {tail}.")
+
+    when = []
+    if weekday:
+        when.append(f"on {weekday}")
+    if session_phase:
+        when.append(f"during the {session_phase}")
+    when_clause = f" {' '.join(when)}" if when else ""
+
+    parts.append(f"{tk} fired a {setup_member}{when_clause}.")
+
+    for line in (situation or {}).get("lines") or []:
+        parts.append(line)
+
+    seq = frame.get("signals_this_week")
+    if seq and int(seq) > 1:
+        outcome = frame.get("last_outcome")
+        tail = f"This was alert #{int(seq)} on {tk} this week"
+        if outcome:
+            tail += f", coming {outcome}"
+        parts.append(f"{tail}.")
 
     note = _safe_str(briefing_note)
     if note:
-        parts.append(f'Morning read: "{note}"')
-
-    if briefing_bias and not note:
-        parts.append(f"Morning bias for {tk}: {briefing_bias}.")
+        parts.append(f'Morning desk read for {tk}: "{note}"')
+    elif briefing_bias:
+        parts.append(f"Morning bias on {tk} was {briefing_bias}.")
 
     return " ".join(parts).strip()
 
@@ -148,7 +248,7 @@ def validate_polished_story(
     *,
     draft: str,
     facts: dict,
-    max_words: int = 80,
+    max_words: int = 120,
 ) -> tuple[bool, str]:
     text = _safe_str(polished)
     if not text:
@@ -168,7 +268,7 @@ def validate_polished_story(
         if abs(val) <= 6 and "." not in match:
             continue
         return False, f"unexpected_number:{match}"
-    if draft and len(text) < max(20, len(draft) // 4):
+    if draft and len(text) < max(40, int(len(draft) * 0.55)):
         return False, "too_short"
     return True, "ok"
 
@@ -179,7 +279,7 @@ def polish_story_with_gemini(
     draft: str,
     api_key: str,
     model: str,
-    timeout_s: float = 20.0,
+    timeout_s: float = 25.0,
 ) -> tuple[str | None, str]:
     if not api_key:
         return None, "missing_api_key"
@@ -188,11 +288,16 @@ def polish_story_with_gemini(
         f"?key={api_key}"
     )
     system = (
-        "You are a copy editor for an educational options trading site. "
-        "Rewrite DRAFT into 2-3 clear sentences for members. "
-        "Do NOT add facts, numbers, events, or catalysts not present in FACTS or DRAFT. "
-        "Do NOT give advice. Plain English only. No indicator jargon (VWAP, MFI, regime). "
-        "If DRAFT is already clear, change minimally."
+        "You write member-facing 'why this position opened' copy for Blue Chip Signals — "
+        "an educational options site. Your job is to help a member who missed the Telegram "
+        "alert understand the situation in plain English.\n\n"
+        "Rules:\n"
+        "- Use ONLY facts present in FACTS JSON (including situation.lines, briefing, tape, technical, contract, frame).\n"
+        "- Write 3-4 substantive sentences. Connect structure, tape, timing, and morning desk voice when available.\n"
+        "- Sound like a concise desk note — specific and situational, not generic.\n"
+        "- Do NOT invent news, earnings, macro headlines, or numbers not in FACTS.\n"
+        "- Do NOT give trade advice. No indicator acronyms (VWAP, MFI, RSI, MACD).\n"
+        "- Rewrite meaningfully. Do NOT merely swap synonyms on DRAFT."
     )
     payload = {
         "contents": [
@@ -201,13 +306,13 @@ def polish_story_with_gemini(
                     {
                         "text": (
                             f"{system}\n\nFACTS:\n{json.dumps(facts, default=str)}\n\n"
-                            f"DRAFT:\n{draft}"
+                            f"DRAFT (expand and improve, do not copy verbatim):\n{draft}"
                         )
                     }
                 ]
             }
         ],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 220},
+        "generationConfig": {"temperature": 0.35, "maxOutputTokens": 320},
     }
     try:
         resp = requests.post(url, json=payload, timeout=timeout_s)
@@ -241,21 +346,43 @@ def build_context_payload(
         last_outcome=last_outcome,
     )
     setup = vps_facts.get("setup") or {}
+    tape = vps_facts.get("tape") or {}
+    technical = vps_facts.get("technical") or {}
+    contract = vps_facts.get("contract") or {
+        "strike": vps_facts.get("strike"),
+        "expiry": vps_facts.get("expiry"),
+        "premium": vps_facts.get("premium"),
+    }
+    direction = vps_facts.get("direction") or setup.get("direction") or ""
+    situation = vps_facts.get("situation") or build_situation_facts(
+        tape=tape,
+        technical=technical,
+        contract=contract,
+        frame=frame,
+        direction=direction,
+    )
     draft = compose_story_draft(
         ticker=vps_facts.get("ticker") or vps_facts.get("stock") or "",
-        direction=vps_facts.get("direction") or setup.get("direction") or "",
+        direction=direction,
         setup_name=setup.get("type") or setup.get("name"),
         signal_title=vps_facts.get("signal_title"),
         frame=frame,
         briefing_note=briefing_note,
         briefing_bias=briefing_bias,
+        tape=tape,
+        technical=technical,
+        contract=contract,
+        situation=situation,
     )
     facts = {
         "ticker": vps_facts.get("ticker") or vps_facts.get("stock"),
-        "direction": vps_facts.get("direction"),
+        "direction": direction,
         "setup": setup,
         "frame": frame,
-        "tape": vps_facts.get("tape") or {},
+        "tape": tape,
+        "technical": technical,
+        "contract": contract,
+        "situation": situation,
         "briefing": {"bias": briefing_bias, "note": briefing_note},
         "trade_id": vps_facts.get("trade_id"),
     }
@@ -277,14 +404,16 @@ def build_context_payload(
             else:
                 polish_meta["status"] = f"rejected:{reason}"
     return {
-        "v": 1,
+        "v": 2,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "story_draft": draft,
         "story_member": story_member,
         "frame": frame,
-        "tape": vps_facts.get("tape") or {},
+        "tape": tape,
         "setup": setup,
-        "technical": vps_facts.get("technical") or {},
+        "technical": technical,
+        "contract": contract,
+        "situation": situation,
         "briefing": {
             "bias": briefing_bias,
             "note": briefing_note,
