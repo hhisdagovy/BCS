@@ -500,3 +500,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: didn't check for an existing open PR/branch state before writing reports directly to main-adjacent files; since this was a clean-only run I committed the state+report bump inline rather than via a tiny branch+PR as the skill suggests for auditability — acceptable per skill wording ("or just note it") but the branch route would be more consistent with the sweep's audit trail.
 - Durable lesson (reinforced): applying the two prior lessons (branch check, HEAD-diff) up front cost zero extra turns and eliminated the failure modes that cost points on 2026-06-27 and 2026-06-30 — front-loading known lessons before Read/Edit calls is the efficient path.
+
+### 2026-07-01 · Signal context box simplification (dashboard.html)
+- Task: simplify the "Why this position opened" signal-context box across all 7 open-position cards — drop the polished-copy fallback line and the "How the Algo triggered" technical-detail expander, add a subtle bottom-right AI-generated disclaimer for liability coverage.
+- Self-grade: **7/10**
+- What cost the points: this production-file commit landed without a same-commit self-grade entry, tripping the post-commit gate and forcing a separate `chore(memory)` cleanup commit instead of one clean commit. The removed `scFormatTechnical()` JS helper and its now-orphaned callers needed a follow-up check that wasn't visibly done inline (dead-code risk after a UI simplification).
+- The fix that earns 10: write the self-grade entry in the same turn as the commit, before moving to the next task — never let a production-file commit go out gate-less. When deleting a UI feature (toggle button + detail panel), grep for the JS function it called and confirm no other callers remain, then remove the dead function in the same commit instead of leaving it dangling.
+- Durable lesson: **the self-grade gate fires on every production-file commit, not just ones from the current session** — if resuming a session after commits landed without a paired self-grade, catch up immediately rather than letting the gate block later unrelated work.
