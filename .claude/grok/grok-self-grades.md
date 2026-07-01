@@ -211,3 +211,27 @@ Entry format (match the style of the other logs exactly):
 - What I did: Audited think-bank.nodes.jsonl — Grok had banked 7 nodes from June 27–28 work but missed all Ponytail hotfix lessons. Backfilled 6 nodes (crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps, lazy-script-missed-domcontentloaded, carousel-dom-scope-moves, grok-bank-on-every-grade) with 8 edges. Hardened `.grok/skills/bcs/SKILL.md`, `.grok/skills/think/SKILL.md`, and `grok-self-grades.md` with mandatory same-turn banking + `Banked:` field.
 - What cost the point: Retroactive banking only — live Ponytail sessions should have banked as they went. Fix that earns 10: follow `grok-bank-on-every-grade` on every future task without backfill.
 - Banked: grok-bank-on-every-grade, crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps, lazy-script-missed-domcontentloaded, carousel-dom-scope-moves
+
+### 2026-06-30 · Bold Grok-style BCS favicon
+- Task: Favicon still tiny/faint in browser tab vs Grok — user screenshot showed near-invisible shield.
+- Self-grade: **9/10**
+- Applied prior lessons: verify-it-renders-do-not-assume, reach-for-bold-concept-first-pass, grok-bank-on-every-grade.
+- What I did: Rewrote `generate-favicons.py` — tight crop (~36% canvas dead margin), MaxFilter bolden to solid white shield, full black circle badge at 98% fill; fixed Pillow ICO export (largest layer must be primary or only 16px embeds). Regenerated assets, pushed `97c33c3` to main.
+- What cost the point: No live browser tab screenshot after deploy — user must hard-refresh to bust favicon cache.
+- Banked: favicon-shield-tab-bold-pipeline, pillow-ico-largest-first
+
+### 2026-06-30 · Favicon shield mask regression fix
+- Task: User diff showed apple-touch lost shield — replaced by white blob; wanted shield more visible only.
+- Self-grade: **9/10**
+- Applied prior lessons: favicon-shield-tab-bold-pipeline, verify-it-renders-do-not-assume.
+- What I did: Root cause — `bolden_outline` used alpha channel but source PNG is fully opaque (alpha=255 everywhere); mask covered whole canvas → white rectangle. Fixed to `shield_mask()` on bright pixels; split tab (solid shield on circle) vs touch (outline shield on black square). Pushed follow-up commit.
+- What cost the point: Introduced the regression in prior turn by not validating mask source against opaque PNG.
+- Banked: favicon-opaque-png-brightness-mask
+
+### 2026-06-30 · Economic dashboard CPI/PPI stuck loading + think-bank commit
+- Task: Commit pending think-bank nodes; fix econ dashboard CPI/Core/PPI stuck on Loading while Fed shows from cache.
+- Self-grade: **9/10**
+- Applied prior lessons: lazy-script-missed-domcontentloaded, verify-it-renders-do-not-assume, grok-bank-on-every-grade.
+- What I did: Root cause — deployed BLS_API_KEY invalid (BLS returns REQUEST_NOT_PROCESSED); fetchAll cached partial `{fed}` only; boot returned early on incomplete cache leaving CPI cards in loading shimmer forever. Added Flask `/api/econ/inflation` (BLS try + FRED fallback), pointed econ-engine at proxy, `isComplete()` gate on cache (v7 bump), committed think-bank favicon nodes + self-grades, pushed to main.
+- What cost the point: Flask endpoint needs Railway redeploy before production dashboard shows live CPI — frontend-only deploy is not enough.
+- Banked: econ-partial-cache-invalid-bls-key

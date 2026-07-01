@@ -8,16 +8,15 @@
 // econ-calendar / econ-playbook / econ-bias-banner element IDs.
 // See pages/guides/spy-economic-data.html as the reference implementation.
 
-import { BLS_API_KEY } from './config.js';
-
-// FRED data is proxied through the Flask backend to avoid CORS.
+// Macro data is proxied through the Flask backend (BLS + FRED) to avoid CORS
+// and keep API keys server-side.
 // Rate: GET /api/fred/rate  → { range, since }
 // Calendar: GET /api/fred/calendar → { releases: [{name, icon, date}] }
 const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
 
 /* ── Constants ────────────────────────────────────────────────── */
 
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE_TTL     = 12 * 60 * 60 * 1000; // 12 hours
 
 const FED_FALLBACK = { range: '3.50–3.75%', since: null };
@@ -60,11 +59,20 @@ export function initEconMonitor(profile = {}) {
 
   const boot = async () => {
     const cached = getCache(config.cacheKey);
-    if (cached) { renderAll(cached, true, config); return; }
+    if (cached && isComplete(cached)) {
+      renderAll(cached, true, config);
+      return;
+    }
 
     const data = await fetchAll();
-    if (data) { setCache(config.cacheKey, data); renderAll(data, false, config); }
-    else       { renderError(config); }
+    if (data && isComplete(data)) {
+      setCache(config.cacheKey, data);
+      renderAll(data, false, config);
+    } else if (data) {
+      renderAll(data, false, config);
+    } else {
+      renderError(config);
+    }
   };
 
   // Lazy-loaded modules may run after DOMContentLoaded — run immediately when ready.
@@ -78,37 +86,15 @@ export function initEconMonitor(profile = {}) {
 /* ── Fetch ──────────────────────────────────────────────────── */
 
 async function fetchAll() {
-  const now       = new Date();
-  const endYear   = now.getFullYear();
-  const startYear = endYear - 2;
-  const results   = {};
+  const results = {};
 
   try {
-    for (const s of SERIES) {
-      const url = `https://api.bls.gov/publicAPI/v2/timeseries/data/${s.id}`
-        + `?startyear=${startYear}&endyear=${endYear}&registrationKey=${BLS_API_KEY}`;
-      const res  = await fetch(url);
-      if (!res.ok) continue;
+    const res = await fetch(`${FLASK_BASE}/api/econ/inflation`);
+    if (res.ok) {
       const json = await res.json();
-      if (json.status !== 'REQUEST_SUCCEEDED') continue;
-
-      const pts = json.Results.series[0].data;
-      if (pts.length < 13) continue;
-
-      const curr = parseFloat(pts[0].value);
-      const yr0  = parseFloat(pts[12].value);
-      const yoy  = ((curr - yr0) / yr0) * 100;
-
-      let delta = null;
-      if (pts.length >= 14) {
-        const prev = parseFloat(pts[1].value);
-        const yr1  = parseFloat(pts[13].value);
-        delta = yoy - ((prev - yr1) / yr1) * 100;
-      }
-
-      results[s.id] = { yoy: yoy.toFixed(1), delta: delta !== null ? delta.toFixed(2) : null, date: `${pts[0].periodName} ${pts[0].year}` };
+      if (json.series) Object.assign(results, json.series);
     }
-  } catch { /* BLS failed — continue to FRED */ }
+  } catch { /* inflation proxy failed — fed/calendar may still load */ }
 
   const fed = await fetchFedRate();
   if (fed) results.fed = fed;
@@ -230,12 +216,22 @@ function generatePlaybook(bias, calendar, ticker) {
 
 /* ── Render ─────────────────────────────────────────────────── */
 
+function isComplete(data) {
+  return SERIES.every(s => data[s.id]);
+}
+
 function renderAll(data, fromCache, config) {
   const signals = [];
 
   SERIES.forEach(s => {
     const d = data[s.id];
-    if (!d) return;
+    if (!d) {
+      const valEl  = document.getElementById(s.valueId);
+      const dateEl = document.getElementById(s.dateId);
+      if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = 'N/A'; }
+      if (dateEl) dateEl.textContent = 'Unavailable';
+      return;
+    }
 
     const valEl   = document.getElementById(s.valueId);
     const dateEl  = document.getElementById(s.dateId);

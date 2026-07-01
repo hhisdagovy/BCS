@@ -177,3 +177,9 @@
 {"from":"grok-bank-on-every-grade","to":"always-bank-every-self-grade","rel":"refines"}
 {"from":"grok-bank-on-every-grade","to":"cross-ai-parity-shared-brain","rel":"supports"}
 {"from":"briefing-decimal-sentence-split","to":"verify-it-renders-do-not-assume","type":"supports"}
+{"from":"favicon-shield-tab-bold-pipeline","to":"verify-it-renders-do-not-assume","rel":"supports"}
+{"from":"favicon-shield-tab-bold-pipeline","to":"reach-for-bold-concept-first-pass","rel":"example-of"}
+{"from":"pillow-ico-largest-first","to":"favicon-shield-tab-bold-pipeline","rel":"supports"}
+{"from":"favicon-opaque-png-brightness-mask","to":"favicon-shield-tab-bold-pipeline","rel":"refines"}
+{"from":"econ-partial-cache-invalid-bls-key","to":"lazy-script-missed-domcontentloaded","rel":"supports"}
+{"from":"econ-partial-cache-invalid-bls-key","to":"verify-it-renders-do-not-assume","rel":"supports"}
