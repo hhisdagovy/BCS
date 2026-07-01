@@ -934,7 +934,8 @@
                 premium: row.premium,
                 expiration: row.expiration,
                 volume: row.volume || 0
-            }
+            },
+            context_json: row.context_json || null
         };
     }
 
