@@ -1,4 +1,8 @@
-"""Flask test client smoke test for context patch route."""
+"""Flask test client smoke tests for POST /api/signals/context.
+
+Uses unique trade_id and isolated contract keys per test so polluted
+signals.db rows cannot steal row matches.
+"""
 
 import json
 import os
