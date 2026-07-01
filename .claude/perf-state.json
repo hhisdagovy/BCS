@@ -32,14 +32,15 @@
     "guides": ["__two_heaviest_of:pages/guides/*.html"],
     "legal": ["/disclaimer","/terms","/privacy","/refund","/cancellation","/legal"]
   },
-  "visited": ["home", "pricing", "track-record", "signal-aapl", "signal-amzn", "signal-meta", "signal-nvda"],
+  "visited": ["home", "pricing", "track-record", "signal-aapl", "signal-amzn", "signal-meta", "signal-nvda", "signal-spy"],
   "cycle_start": "2026-06-22",
   "clean_log": [
     "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
     "2026-06-25 signal-aapl: clean — perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
     "2026-06-26 signal-amzn: clean — perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
     "2026-06-27 signal-meta: clean — perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
-    "2026-06-30 signal-nvda: clean — perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests"
+    "2026-06-30 signal-nvda: clean — perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
+    "2026-07-01 signal-spy: clean — perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests"
   ],
   "baselines": {
     "home": {
@@ -131,6 +132,19 @@
       "request_count": 19,
       "fix_applied": null,
       "note": "All targets met. 135KB/19 requests — slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
+    },
+    "signal-spy": {
+      "date": "2026-07-01",
+      "perf_score": 99,
+      "fcp_ms": 773.145,
+      "lcp_ms": 773.145,
+      "tbt_ms": 0,
+      "cls": 0.0006336232381051298,
+      "ttfb_ms": 37.306,
+      "total_bytes": 138337,
+      "request_count": 19,
+      "fix_applied": null,
+      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests — same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
     }
   }
 }

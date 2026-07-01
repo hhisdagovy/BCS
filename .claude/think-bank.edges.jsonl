@@ -183,3 +183,7 @@
 {"from":"favicon-opaque-png-brightness-mask","to":"favicon-shield-tab-bold-pipeline","rel":"refines"}
 {"from":"econ-partial-cache-invalid-bls-key","to":"lazy-script-missed-domcontentloaded","rel":"supports"}
 {"from":"econ-partial-cache-invalid-bls-key","to":"verify-it-renders-do-not-assume","rel":"supports"}
+{"from":"codex-first-tool-context-loading","to":"scan-triggers-before-first-tool","rel":"refines"}
+{"from":"codex-first-tool-context-loading","to":"cross-ai-parity-shared-brain","rel":"supports"}
+{"from":"codex-casual-turns-still-route","to":"cross-ai-parity-shared-brain","rel":"supports"}
+{"from":"codex-casual-turns-still-route","to":"always-bank-every-self-grade","rel":"supports"}
