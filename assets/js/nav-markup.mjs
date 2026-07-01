@@ -120,7 +120,9 @@ export function internalNav(base, opts) {
     var adminLinks = isAdmin
         ? [
             { label: 'Admin Panel', href: 'admin' },
-            { label: 'Agents', href: 'agents' }
+            { label: 'Agents', href: 'agents' },
+            { label: 'Connections', href: 'agents/thought-web' },
+            { label: 'Think Bank', href: 'think-bank' }
         ]
         : [];
     var gold = 'color:var(--primary-gold);font-weight:700;';

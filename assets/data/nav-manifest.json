@@ -30,6 +30,8 @@
   ],
   "adminLinks": [
     { "label": "Admin Panel", "href": "admin" },
-    { "label": "Agents", "href": "agents" }
+    { "label": "Agents", "href": "agents" },
+    { "label": "Connections", "href": "agents/thought-web" },
+    { "label": "Think Bank", "href": "think-bank" }
   ]
 }

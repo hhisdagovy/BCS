@@ -95,6 +95,14 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "Agents",
             "href": "agents"
+        },
+        {
+            "label": "Connections",
+            "href": "agents/thought-web"
+        },
+        {
+            "label": "Think Bank",
+            "href": "think-bank"
         }
     ]
 };

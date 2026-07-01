@@ -77,7 +77,9 @@ function getNavManifest() {
         ],
         adminLinks: [
             { label: 'Admin Panel', href: 'admin' },
-            { label: 'Agents', href: 'agents' }
+            { label: 'Agents', href: 'agents' },
+            { label: 'Connections', href: 'agents/thought-web' },
+            { label: 'Think Bank', href: 'think-bank' }
         ]
     };
 }
@@ -91,7 +93,9 @@ function adminLinkClass(href) {
 function buildAdminNavBlock(base, manifest) {
     var links = manifest.adminLinks || [
         { label: 'Admin Panel', href: 'admin' },
-        { label: 'Agents', href: 'agents' }
+        { label: 'Agents', href: 'agents' },
+        { label: 'Connections', href: 'agents/thought-web' },
+        { label: 'Think Bank', href: 'think-bank' }
     ];
     var gold = 'color:var(--primary-gold);font-weight:700;';
 
