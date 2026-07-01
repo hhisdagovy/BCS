@@ -1,3 +1,4 @@
+<!-- harness-visible:2026-07-01T06:30:00Z -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -553,7 +554,7 @@
             overflow-y: hidden; /* clips collapsed accordion content (max-height:0) */
             transition: max-height 0.3s ease;
         }
-        .stock-row.expanded .stock-row-detail { max-height: 460px; }
+        .stock-row.expanded .stock-row-detail { max-height: 560px; }
 
         .sc-detail-inner { padding: 0.1rem 0.55rem 0.95rem; }
 
@@ -592,6 +593,35 @@
         .sc-recent-status.loss  { color: #f87171; }
         .sc-recent-date { margin-left: auto; color: rgba(255,255,255,0.3); font-size: 0.66rem; white-space: nowrap; }
         .sc-recent-empty { font-size: 0.72rem; color: rgba(255,255,255,0.25); padding: 0.2rem 0; }
+
+        .sc-context {
+            margin-bottom: 0.85rem;
+            padding: 0.65rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid rgba(179, 161, 125, 0.14);
+            background: rgba(8, 11, 15, 0.55);
+        }
+        .sc-context[hidden] { display: none !important; }
+        .sc-context-label {
+            font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em;
+            color: rgba(179, 161, 125, 0.85); font-weight: 700; margin-bottom: 0.45rem;
+        }
+        .sc-context-story {
+            font-size: 0.76rem; line-height: 1.55; color: rgba(220, 224, 230, 0.92);
+            margin: 0 0 0.5rem;
+        }
+        .sc-context-fallback {
+            font-size: 0.58rem; color: rgba(255,255,255,0.32); margin-bottom: 0.35rem;
+        }
+        .sc-context-tech-toggle {
+            font-size: 0.62rem; color: rgba(255,255,255,0.42); background: none; border: 0;
+            padding: 0; cursor: pointer; text-decoration: underline;
+        }
+        .sc-context-tech {
+            display: none; margin-top: 0.45rem; font-size: 0.64rem; line-height: 1.45;
+            color: rgba(255,255,255,0.45);
+        }
+        .sc-context-tech.open { display: block; }
 
         .sc-detail-actions {
             display: flex;
@@ -4045,6 +4075,13 @@
                             <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
                         </div>
+                        <div class="sc-context" data-context hidden>
+                            <div class="sc-context-label">Why this position opened</div>
+                            <div class="sc-context-fallback" data-context-fallback hidden></div>
+                            <p class="sc-context-story" data-context-story></p>
+                            <button type="button" class="sc-context-tech-toggle" data-context-tech-toggle hidden>How the Algo triggered</button>
+                            <div class="sc-context-tech" data-context-tech></div>
+                        </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
@@ -4065,6 +4102,13 @@
                             <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-context" data-context hidden>
+                            <div class="sc-context-label">Why this position opened</div>
+                            <div class="sc-context-fallback" data-context-fallback hidden></div>
+                            <p class="sc-context-story" data-context-story></p>
+                            <button type="button" class="sc-context-tech-toggle" data-context-tech-toggle hidden>How the Algo triggered</button>
+                            <div class="sc-context-tech" data-context-tech></div>
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
@@ -4087,6 +4131,13 @@
                             <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
                         </div>
+                        <div class="sc-context" data-context hidden>
+                            <div class="sc-context-label">Why this position opened</div>
+                            <div class="sc-context-fallback" data-context-fallback hidden></div>
+                            <p class="sc-context-story" data-context-story></p>
+                            <button type="button" class="sc-context-tech-toggle" data-context-tech-toggle hidden>How the Algo triggered</button>
+                            <div class="sc-context-tech" data-context-tech></div>
+                        </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
@@ -4107,6 +4158,13 @@
                             <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-context" data-context hidden>
+                            <div class="sc-context-label">Why this position opened</div>
+                            <div class="sc-context-fallback" data-context-fallback hidden></div>
+                            <p class="sc-context-story" data-context-story></p>
+                            <button type="button" class="sc-context-tech-toggle" data-context-tech-toggle hidden>How the Algo triggered</button>
+                            <div class="sc-context-tech" data-context-tech></div>
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
@@ -4129,6 +4187,13 @@
                             <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
                         </div>
+                        <div class="sc-context" data-context hidden>
+                            <div class="sc-context-label">Why this position opened</div>
+                            <div class="sc-context-fallback" data-context-fallback hidden></div>
+                            <p class="sc-context-story" data-context-story></p>
+                            <button type="button" class="sc-context-tech-toggle" data-context-tech-toggle hidden>How the Algo triggered</button>
+                            <div class="sc-context-tech" data-context-tech></div>
+                        </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
                         <div class="sc-detail-actions">
@@ -4149,6 +4214,13 @@
                             <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
                             <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
+                        </div>
+                        <div class="sc-context" data-context hidden>
+                            <div class="sc-context-label">Why this position opened</div>
+                            <div class="sc-context-fallback" data-context-fallback hidden></div>
+                            <p class="sc-context-story" data-context-story></p>
+                            <button type="button" class="sc-context-tech-toggle" data-context-tech-toggle hidden>How the Algo triggered</button>
+                            <div class="sc-context-tech" data-context-tech></div>
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
@@ -4681,6 +4753,78 @@
             return { terminal: terminal, win: win, label: label, cls: cls };
         }
 
+        function scPickOpenSignal(mine) {
+            var open = mine.filter(function (s) { return !scStatusInfo(s).terminal; });
+            open.sort(function (a, b) {
+                var da = scParseTs(a.timestamp), db = scParseTs(b.timestamp);
+                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+            });
+            return open[0] || null;
+        }
+
+        function scFormatTechnical(ctx) {
+            if (!ctx || !ctx.technical) return '';
+            var t = ctx.technical;
+            var bits = [];
+            if (t.final_regime) bits.push('Regime: ' + t.final_regime);
+            if (t.reason) bits.push('Reason: ' + String(t.reason).replace(/_/g, ' '));
+            if (t.weekly_bull_aligned) bits.push('Weekly bull aligned');
+            if (t.weekly_bear_aligned) bits.push('Weekly bear aligned');
+            return bits.join(' · ');
+        }
+
+        function scRenderContext(scope, signal) {
+            var block = scope.querySelector('[data-context]');
+            if (!block) return;
+            var storyEl = block.querySelector('[data-context-story]');
+            var fallbackEl = block.querySelector('[data-context-fallback]');
+            var techToggle = block.querySelector('[data-context-tech-toggle]');
+            var techEl = block.querySelector('[data-context-tech]');
+            var ctx = signal && signal.context_json ? signal.context_json : null;
+            var story = ctx && (ctx.story_member || ctx.story_draft) ? (ctx.story_member || ctx.story_draft) : '';
+            if (!story) {
+                block.hidden = true;
+                if (storyEl) storyEl.textContent = '';
+                if (fallbackEl) { fallbackEl.hidden = true; fallbackEl.textContent = ''; }
+                if (techToggle) techToggle.hidden = true;
+                if (techEl) { techEl.classList.remove('open'); techEl.textContent = ''; }
+                return;
+            }
+            block.hidden = false;
+            if (storyEl) storyEl.textContent = story;
+            var usedDraft = ctx && ctx.story_member && ctx.story_draft && ctx.story_member === ctx.story_draft;
+            if (fallbackEl) {
+                if (ctx && ctx.story_draft && ctx.story_member && ctx.story_member !== ctx.story_draft) {
+                    fallbackEl.hidden = false;
+                    fallbackEl.textContent = 'Showing polished copy (draft available on expand).';
+                } else if (usedDraft || !ctx.story_member) {
+                    fallbackEl.hidden = false;
+                    fallbackEl.textContent = 'Template draft (polish pending or disabled).';
+                } else {
+                    fallbackEl.hidden = true;
+                    fallbackEl.textContent = '';
+                }
+            }
+            var tech = scFormatTechnical(ctx);
+            if (techToggle && techEl) {
+                if (tech) {
+                    techToggle.hidden = false;
+                    techEl.textContent = tech;
+                } else {
+                    techToggle.hidden = true;
+                    techEl.classList.remove('open');
+                    techEl.textContent = '';
+                }
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-context-tech-toggle]');
+            if (!btn) return;
+            var tech = btn.parentElement && btn.parentElement.querySelector('[data-context-tech]');
+            if (tech) tech.classList.toggle('open');
+        });
+
         /* Detail panel for the selected carousel channel lives in .sc2-detail-slot, not inside .stock-row */
         function scChannelDetailScope(tk) {
             var row = document.querySelector('.stock-row[data-ticker="' + tk + '"]');
@@ -4729,6 +4873,8 @@
                     wrEl.className = 'sc-stat-val' + (wr != null ? (wr >= 50 ? ' pos' : ' neg') : '');
                 }
                 if (wrSub) wrSub.textContent = terminal ? (wins + ' / ' + terminal + ' closed') : 'No closed trades';
+
+                scRenderContext(scope, scPickOpenSignal(mine));
 
                 var recentEl = scope.querySelector('[data-recent]');
                 if (recentEl) {

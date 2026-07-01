@@ -187,3 +187,8 @@
 {"from":"codex-first-tool-context-loading","to":"cross-ai-parity-shared-brain","rel":"supports"}
 {"from":"codex-casual-turns-still-route","to":"cross-ai-parity-shared-brain","rel":"supports"}
 {"from":"codex-casual-turns-still-route","to":"always-bank-every-self-grade","rel":"supports"}
+{"from":"magnetic-dropdown-directional-shadow","to":"nav-footer-injection","rel":"refines"}
+{"from":"operator-net-positive-gate","to":"operator-prompt-style","rel":"refines"}
+{"from":"operator-net-positive-gate","to":"operator-reach-on-first-pass","rel":"complements"}
+{"from":"signal-context-trade-id-uniqueness","to":"telegram-signal-delivery","rel":"supports"}
+{"from":"signal-context-trade-id-uniqueness","to":"conditional-branch-prerequisite-test","rel":"example-of"}

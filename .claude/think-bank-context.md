@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-01  |  136 nodes / 189 edges
+BCS CONTEXT CARD  2026-07-01  |  139 nodes / 194 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -27,6 +27,7 @@ See CLAUDE.md.
   • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
   • Grok: bank before ending turn, no exceptions: Grok must append at least one think-bank node in the same turn as every self-grade unless…
   • Perf cycle step 0: git branch --show-current before anything: Automated perf sessions inherit whatever branch the previous job left the repo on.
+  • Net-positive gate before agreeing: Do not be a yes-man.
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -88,7 +89,7 @@ See CLAUDE.md.
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
   • EDGE FUNCTIONS (19): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, send-test-welcome-email, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
-  • BACKEND: backend/main_flask.py (Railway/Python Flask), 33 Supabase migrations
+  • BACKEND: backend/main_flask.py (Railway/Python Flask), 35 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
