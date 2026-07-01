@@ -271,6 +271,13 @@ def collect_allowed_numbers(facts: dict) -> set[str]:
     return allowed
 
 
+def _scrub_dates_before_number_scan(text: str) -> str:
+    """Remove ISO and slash dates so validators do not mis-read -07 from 2026-07-02."""
+    scrubbed = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
+    scrubbed = re.sub(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b", " ", scrubbed)
+    return scrubbed
+
+
 def validate_polished_story(
     polished: str,
     *,
@@ -286,7 +293,8 @@ def validate_polished_story(
     if ADVICE_PATTERNS.search(text):
         return False, "advice_language"
     allowed = collect_allowed_numbers(facts)
-    for match in re.findall(r"-?\d+\.?\d*", text):
+    scan_text = _scrub_dates_before_number_scan(text)
+    for match in re.findall(r"-?\d+\.?\d*", scan_text):
         if match in allowed:
             continue
         try:
