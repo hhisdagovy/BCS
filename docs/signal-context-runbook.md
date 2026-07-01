@@ -1,3 +1,4 @@
+<!-- harness-visible:2026-07-01T06:30:00Z -->
 # Signal Context Stories — Operator Runbook
 
 Staged rollout for member-facing "Why this position opened" copy on dashboard Signal Channels.
@@ -31,7 +32,7 @@ supabase db push   # applies:
 |----------|----------|-------|
 | `SIGNAL_API_KEY` | Yes | Same key VPS uses for `X-Api-Key` |
 | `GEMINI_API_KEY` | For polish | From Google AI Studio |
-| `GEMINI_CONTEXT_MODEL` | Optional | Default `gemini-3.1-flash-lite`. Override only if your AI Studio project uses a different model id |
+| `GEMINI_CONTEXT_MODEL` | Optional | Default `gemini-2.5-flash-lite`. Override only if your AI Studio project uses a different model id |
 | `CONTEXT_POLISH_ENABLED` | Optional | `false` until ready; set `true` to enable Gemini rewrite |
 
 Redeploy Railway after env changes.

@@ -1,3 +1,4 @@
+# harness-visible:2026-07-01T06:30:00Z
 """Unit tests for signal story composer and validator."""
 
 import sys

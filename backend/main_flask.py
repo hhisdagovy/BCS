@@ -1,3 +1,4 @@
+# harness-visible:2026-07-01T06:30:00Z
 """
 Blue Chip Signals Backend - Flask Version
 Simple and reliable backend for managing trading signals
@@ -180,7 +181,7 @@ def _context_polish_enabled() -> bool:
 
 
 def _gemini_context_model() -> str:
-    return os.environ.get('GEMINI_CONTEXT_MODEL', 'gemini-3.1-flash-lite').strip()
+    return os.environ.get('GEMINI_CONTEXT_MODEL', 'gemini-2.5-flash-lite').strip()
 
 
 def _normalize_strike(value):

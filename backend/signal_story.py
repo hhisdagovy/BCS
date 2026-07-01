@@ -1,3 +1,4 @@
+# harness-visible:2026-07-01T06:30:00Z
 """Template story composer, LLM output validator, and optional Gemini polish for signal context."""
 
 from __future__ import annotations

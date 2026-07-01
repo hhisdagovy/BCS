@@ -1,3 +1,4 @@
+# harness-visible:2026-07-01T06:30:00Z
 """Flask test client smoke tests for POST /api/signals/context.
 
 Uses unique trade_id and isolated contract keys per test so polluted

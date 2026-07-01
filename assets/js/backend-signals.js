@@ -1,3 +1,4 @@
+// harness-visible:2026-07-01T06:30:00Z
 (function () {
     const BACKEND_URL = 'https://bluechipsignals-production.up.railway.app';
 
