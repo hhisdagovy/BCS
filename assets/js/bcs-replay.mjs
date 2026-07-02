@@ -43,6 +43,10 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   //            forced-close range; losers keep their actual loss bucket.
   // Every non-'actual' mode is a hypothetical illustration, not a measured fill.
   exitMode: 'actual',
+  // When true, modeled returns are reduced for holds where theta erosion is
+  // material (overnight/forced/EOD closes, low-DTE multi-hour holds). Off by
+  // default so the locked workbook reference path stays frozen.
+  timeDecay: false,
 });
 
 const BUCKET_RANGE_KEY = {
@@ -55,12 +59,93 @@ const BUCKET_RANGE_KEY = {
 
 const midpoint = ([low, high]) => (low + high) / 2;
 
+const MS_PER_HOUR = 3600 * 1000;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+function expiryEpoch(expiration, closeHourUTC = 20) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(expiration || '').trim());
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), closeHourUTC, 0, 0);
+}
+
+function holdMs(trade) {
+  return Math.max(0, toEpoch(trade.closed_at) - toEpoch(trade.entry_at));
+}
+
+function dteAtEntryMs(trade) {
+  const exp = expiryEpoch(trade.expiration);
+  if (exp == null) return null;
+  return Math.max(0, exp - toEpoch(trade.entry_at));
+}
+
+function crossesCalendarDay(entryAt, closedAt) {
+  const e = new Date(toEpoch(entryAt));
+  const c = new Date(toEpoch(closedAt));
+  return e.getUTCFullYear() !== c.getUTCFullYear()
+    || e.getUTCMonth() !== c.getUTCMonth()
+    || e.getUTCDate() !== c.getUTCDate();
+}
+
+/**
+ * True when theta erosion should adjust the bucket midpoint (forced/EOD closes,
+ * overnight holds, low-DTE multi-hour holds). Same-day TP winners with short
+ * holds keep the raw midpoint.
+ */
+export function decayApplies(trade, bucket) {
+  const hold = holdMs(trade);
+  const dte = dteAtEntryMs(trade);
+  const level = reachedLevel(trade, bucket);
+
+  // Target-hit buckets already price a profitable exit; only erode when the hold
+  // crossed sessions without reaching TP3 (runner gave back time value).
+  if (level >= 1 && bucket !== 'Forced Close') {
+    if (level < 3 && crossesCalendarDay(trade.entry_at, trade.closed_at)) return true;
+    return false;
+  }
+
+  if (bucket === 'Forced Close') return true;
+
+  if (bucket === 'Hard Loss') {
+    if (crossesCalendarDay(trade.entry_at, trade.closed_at)) return true;
+    if (dte != null && dte < 2 * MS_PER_DAY && hold > 2 * MS_PER_HOUR) return true;
+  }
+
+  return false;
+}
+
+/** Multiplier in (0, 1] eroding modeled gains; losses worsen slightly. */
+export function timeDecayMultiplier(trade, bucket) {
+  const holdHours = holdMs(trade) / MS_PER_HOUR;
+  const dte = dteAtEntryMs(trade);
+  const dteDays = dte != null ? dte / MS_PER_DAY : 5;
+  const dteFactor = dteDays < 0.5 ? 1.5 : dteDays < 1 ? 1.25 : dteDays < 3 ? 1.0 : 0.6;
+  const overnight = crossesCalendarDay(trade.entry_at, trade.closed_at) ? 1.0 : 0;
+  const forced = bucket === 'Forced Close' ? 0.15 : 0;
+  const erosion = Math.min(0.55, 0.03 * holdHours * dteFactor + overnight * 0.12 + forced);
+  return 1 - erosion;
+}
+
+/**
+ * Apply time-decay adjustment to a bucket midpoint return. Pure and testable;
+ * no-op when assumptions.timeDecay is false.
+ */
+export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
+  if (!assumptions?.timeDecay) return modeledReturn;
+  if (!decayApplies(trade, bucket)) return modeledReturn;
+  const mult = timeDecayMultiplier(trade, bucket);
+  if (modeledReturn >= 0) return modeledReturn * mult;
+  const erosion = 1 - mult;
+  return modeledReturn * (1 + erosion * 0.4);
+}
+
 // Accepts Date, epoch ms, ISO strings, or "YYYY-MM-DD HH:MM:SS" (Supabase and
 // the workbook both appear). Only relative ordering matters to the replay.
 function toEpoch(value) {
   if (value instanceof Date) return value.getTime();
   if (typeof value === 'number') return value;
-  const parsed = Date.parse(String(value).trim().replace(' ', 'T'));
+  let s = String(value).trim().replace(' ', 'T');
+  s = s.replace(/([+-]\d{2})$/, '$1:00');
+  const parsed = Date.parse(s);
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
@@ -74,7 +159,7 @@ function deriveDirection(contractType) {
  * TP3/Final Target reason → TP3; else tp2_hit → TP2; else tp1_hit → TP1;
  * else Initial Stop / Continuation reason → Hard Loss; else → Forced Close.
  */
-function deriveBucket(trade) {
+export function deriveBucket(trade) {
   const reason = String(trade.exit_reason || '');
   if (reason.includes('TP3') || reason.includes('Final Target')) return 'TP3';
   if (trade.tp2_hit) return 'TP2';
@@ -160,6 +245,7 @@ export function normalizeSignals(rows) {
       exit_reason: r.exit_reason || '',
       tp1_hit: r.tp1_at != null,
       tp2_hit: r.tp2_at != null,
+      expiration: r.expiration || null,
     });
   }
   return trades;
@@ -199,7 +285,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const bucket = deriveBucket(trade);
     buckets[bucket] += 1;
 
-    const modeledReturn = modeledReturnFor(trade, bucket, a);
+    const modeledReturn = adjustModeledReturn(trade, bucket, modeledReturnFor(trade, bucket, a), a);
     const stressReturn = bucket === 'Hard Loss' ? midpoint(a.stressHardLoss) : modeledReturn;
     const contractCost = Number(trade.premium) * 100;
 
@@ -360,7 +446,7 @@ function runOneContract(orderedTrades, a) {
 
   orderedTrades.forEach((trade, i) => {
     const bucket = deriveBucket(trade);
-    const modeledReturn = modeledReturnFor(trade, bucket, a);
+    const modeledReturn = adjustModeledReturn(trade, bucket, modeledReturnFor(trade, bucket, a), a);
     const contractCost = Number(trade.premium) * 100;
     totalPnl += contractCost * modeledReturn;
     costSum += contractCost;
