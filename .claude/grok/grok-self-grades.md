@@ -251,3 +251,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Audited repo scale (63 HTML pages, 20 edge functions, 35 migrations, 167 think-bank nodes), recent hygiene/perf/track-record reports, CLAUDE.md architecture, signal pages, backend, agent system. Delivered category scores + overall **76/100** with strengths/weaknesses. Banked `bcs-year-one-benchmark-2026` with 5 edges; ran think-bank build.
 - What cost the points: No live browser pass on prod URLs in this session; subagent audit failed (API capacity). A 10 would include spot-checking 2-3 live pages + one member flow render.
 - Banked: bcs-year-one-benchmark-2026
+
+### 2026-07-01 · Push benchmark to main + Fable 5 plan
+- Task: Save year-one benchmark to main; create handoff plan for Fable 5 to reach 90+.
+- Self-grade: **9/10**
+- Applied prior lessons: bcs-year-one-benchmark-2026, grok-bank-on-every-grade, branch-isolation (committed on main per user explicit request for memory artifacts).
+- What I did: Committed benchmark + plan nodes to main (`904902a`, context refresh); banked `bcs-76-to-90-plan` with edges to benchmark, guide-pages-auth, member-portal; wrote 4-phase Fable handoff.
+- What cost the point: First push needed rebase (remote ahead); plan node landed in same commit as benchmark rather than separate PR — acceptable for memory-only chore.
+- Banked: bcs-76-to-90-plan
