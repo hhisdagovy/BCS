@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-02  |  151 nodes / 215 edges
+BCS CONTEXT CARD  2026-07-02  |  152 nodes / 217 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -79,6 +79,7 @@ See CLAUDE.md.
   [economic dashboard / CPI loading / BLS] → econ-engine fetchAll returned partial results when BLS failed (invalid browser BL… (econ-partial-cache-invalid-bls-key)
   [codex / AGENTS.md / session start] → For Codex sessions in BCS, when the trigger scan itself requires reading .claude/… (codex-first-tool-context-loading)
   [casual / greeting / how are you] → Even a casual conversational turn in BCS still needs the lightest valid route, no… (codex-casual-turns-still-route)
+  [simulator / equity curve / chart clip] → index.html Risk Simulator SVG maps data to a plot box, not the full viewBox. (sim-chart-plot-insets)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
