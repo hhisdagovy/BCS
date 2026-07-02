@@ -28,38 +28,107 @@
         }
         @media (max-width: 760px) { .bd-wrap { padding-top: 90px; padding-left: 1.1rem; padding-right: 1.1rem; } }
 
-        /* ── Article layout: main + right rail ── */
-        .bd-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 2.5rem;
+        /* ── Article layout: single column, Forbes-style ── */
+        .bd-layout { display: block; }
+        .bd-main { min-width: 0; }
+        .bd-article-col { max-width: 46rem; margin: 0 auto; }
+
+        /* ── Byline row ── */
+        .bd-byline {
+            display: flex; align-items: center; gap: 0.85rem;
+            padding: 1.1rem 0;
+            border-top: 1px solid var(--bd-hair);
+            border-bottom: 1px solid var(--bd-hair);
+            margin-bottom: 1.6rem;
         }
-        .bd-main { min-width: 0; flex: 1; }
-        .bd-main .bd-body { max-width: 49rem; }
-        .bd-rail {
-            display: none;
-            flex-direction: column;
-            gap: 1.25rem;
-            min-width: 0;
+        .bd-byline-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 1.5px solid rgba(179,161,125,0.5);
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--bd-serif); font-weight: 600;
+            color: var(--secondary-gold); font-size: 1rem;
+            flex-shrink: 0;
         }
-        @media (min-width: 1024px) {
-            .bd-layout--has-rail {
-                flex-direction: row;
-                align-items: flex-start;
-                gap: 2.75rem;
-            }
-            .bd-layout--has-rail .bd-main { flex: 1 1 0; }
-            .bd-rail {
-                display: flex;
-                flex: 0 0 17.5rem;
-                width: 17.5rem;
-                position: sticky;
-                top: 6.5rem;
-                max-height: calc(100vh - 7.5rem);
-                overflow-y: auto;
-                scrollbar-width: thin;
-                scrollbar-color: rgba(179,161,125,0.2) transparent;
-            }
+        .bd-byline-who {
+            font-size: 0.9rem; color: var(--light-text); font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .bd-byline-role { color: var(--gray-text); font-weight: 400; }
+        .bd-byline-when {
+            font-family: var(--bd-mono); font-size: 0.6rem;
+            letter-spacing: 0.06em; color: rgba(160,160,160,0.8);
+            margin-top: 0.25rem; text-transform: uppercase;
+        }
+
+        /* ── Generated hero art ── */
+        .bd-hero {
+            margin: 0 0 0.65rem; border-radius: 4px; overflow-x: clip;
+            line-height: 0; border: 1px solid rgba(179,161,125,0.14);
+        }
+        .bd-hero svg { width: 100%; height: auto; display: block; }
+        .bd-hero-caption {
+            font-family: var(--bd-mono); font-size: 0.56rem;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: rgba(160,160,160,0.55); margin: 0 0 2.2rem;
+        }
+
+        /* ── Compact source links (article footer) ── */
+        .bd-src-foot {
+            margin-top: 3rem; padding-top: 1.3rem;
+            border-top: 1px solid var(--bd-hair);
+        }
+        .bd-src-foot-hd {
+            font-family: var(--bd-mono); font-size: 0.58rem; font-weight: 700;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            color: rgba(255,255,255,0.38); margin: 0 0 0.7rem;
+        }
+        .bd-src-list {
+            list-style: none; padding: 0; margin: 0;
+            display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem;
+        }
+        .bd-src-list a {
+            display: inline-flex; align-items: baseline; gap: 0.4rem;
+            font-family: var(--bd-mono); font-size: 0.62rem;
+            letter-spacing: 0.04em; text-decoration: none;
+            color: rgba(196,200,208,0.85);
+            border: 1px solid rgba(179,161,125,0.18);
+            border-radius: 50px; padding: 4px 11px;
+            transition: color .2s, border-color .2s;
+        }
+        .bd-src-list a:hover { color: var(--secondary-gold); border-color: rgba(179,161,125,0.42); }
+        .bd-src-list .bd-src-when { font-size: 0.54rem; color: rgba(160,160,160,0.6); }
+
+        /* ── More From The Desk ── */
+        .bd-more {
+            max-width: 72rem; margin: 3.2rem auto 0; padding-top: 2rem;
+            border-top: 1px solid rgba(179,161,125,0.18);
+        }
+        .bd-more-hd {
+            font-family: var(--bd-serif); font-weight: 500; font-size: 1.5rem;
+            color: var(--light-text); margin: 0 0 1.4rem;
+        }
+        .bd-more-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 1.4rem;
+        }
+        .bd-more-card { text-decoration: none; display: block; }
+        .bd-more-art {
+            border-radius: 4px; overflow-x: clip; line-height: 0;
+            border: 1px solid rgba(179,161,125,0.14); margin-bottom: 0.7rem;
+            transition: border-color .2s;
+        }
+        .bd-more-art svg { width: 100%; height: auto; display: block; }
+        .bd-more-card:hover .bd-more-art { border-color: rgba(179,161,125,0.4); }
+        .bd-more-card:hover .bd-more-title { color: var(--secondary-gold); }
+        .bd-more-title {
+            font-family: var(--bd-serif); font-weight: 500; font-size: 1.02rem;
+            line-height: 1.3; color: var(--light-text); margin: 0 0 0.35rem;
+            transition: color .2s;
+        }
+        .bd-more-meta {
+            font-family: var(--bd-mono); font-size: 0.56rem;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: rgba(160,160,160,0.65);
         }
 
         /* ── Back link ── */
@@ -335,180 +404,6 @@
             color: rgba(196,200,208,0.82);
         }
 
-        /* ── Source cards (institutional appendix) ── */
-        .bd-sources-section { margin: 0; }
-        .bd-sources-hd {
-            font-family: var(--bd-mono); font-size: 0.58rem; font-weight: 700;
-            letter-spacing: 0.18em; text-transform: uppercase;
-            color: rgba(255,255,255,0.38); margin: 0 0 0.85rem;
-        }
-        .bd-sources-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.65rem;
-        }
-        @media (min-width: 640px) and (max-width: 1023px) {
-            .bd-sources-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        .bd-source-card {
-            background: rgba(5, 8, 16, 0.65);
-            border: 1px solid rgba(179, 161, 125, 0.14);
-            border-radius: 10px;
-            padding: 0.9rem 1rem;
-            transition: border-color 0.2s, background 0.2s;
-        }
-        .bd-source-card:hover {
-            border-color: rgba(179, 161, 125, 0.32);
-            background: rgba(8, 11, 15, 0.82);
-        }
-        .bd-source-card-hd {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.5rem;
-            margin-bottom: 0.45rem;
-        }
-        .bd-source-name {
-            font-family: var(--bd-serif);
-            font-size: 0.92rem;
-            font-weight: 500;
-            color: var(--light-text);
-            line-height: 1.3;
-            min-width: 0;
-            word-break: break-word;
-        }
-        .bd-source-badge {
-            flex-shrink: 0;
-            font-family: var(--bd-mono);
-            font-size: 0.5rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            border: 1px solid rgba(179, 161, 125, 0.22);
-            padding: 2px 6px;
-            border-radius: 4px;
-            white-space: nowrap;
-        }
-        .bd-source-date {
-            font-family: var(--bd-mono);
-            font-size: 0.56rem;
-            letter-spacing: 0.06em;
-            color: rgba(160, 160, 160, 0.75);
-            margin-bottom: 0.4rem;
-        }
-        .bd-source-supports {
-            font-family: var(--bd-serif);
-            font-size: 0.82rem;
-            line-height: 1.55;
-            color: rgba(196, 200, 208, 0.78);
-            margin: 0 0 0.65rem;
-        }
-        .bd-source-supports strong {
-            font-family: var(--bd-mono);
-            font-size: 0.54rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: rgba(160, 160, 160, 0.65);
-            margin-right: 0.35rem;
-        }
-        .bd-source-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-family: var(--bd-mono);
-            font-size: 0.58rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--secondary-gold);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        .bd-source-link:hover { color: var(--primary-gold); }
-        .bd-source-link i { font-size: 0.5rem; opacity: 0.7; }
-
-        /* ── Right rail panels ── */
-        .bd-rail-panel {
-            background: rgba(5, 8, 16, 0.55);
-            border: 1px solid rgba(179, 161, 125, 0.12);
-            border-radius: 10px;
-            padding: 1rem 1.05rem;
-        }
-        .bd-rail-hd {
-            font-family: var(--bd-mono);
-            font-size: 0.56rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.32);
-            margin: 0 0 0.75rem;
-            padding-bottom: 0.55rem;
-            border-bottom: 1px solid var(--bd-hair);
-        }
-        .bd-rail-snapshot {
-            font-family: var(--bd-serif);
-            font-size: 0.88rem;
-            line-height: 1.55;
-            color: rgba(196, 200, 208, 0.82);
-        }
-        .bd-rail-snapshot .bd-rail-edition {
-            display: block;
-            font-family: var(--bd-mono);
-            font-size: 0.58rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--secondary-gold);
-            margin-bottom: 0.35rem;
-        }
-        .bd-rail-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem;
-        }
-        .bd-rail-chip {
-            font-family: var(--bd-mono);
-            font-size: 0.58rem;
-            color: var(--primary-gold);
-            border: 1px solid rgba(179, 161, 125, 0.2);
-            padding: 3px 9px;
-            border-radius: 50px;
-        }
-        .bd-rail-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        .bd-rail-list li {
-            font-family: var(--bd-serif);
-            font-size: 0.84rem;
-            line-height: 1.45;
-            color: rgba(196, 200, 208, 0.78);
-            padding: 0.45rem 0;
-            border-bottom: 1px solid rgba(179, 161, 125, 0.08);
-        }
-        .bd-rail-list li:last-child { border-bottom: none; padding-bottom: 0; }
-        .bd-rail-related a {
-            color: rgba(255, 255, 255, 0.82);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        .bd-rail-related a:hover { color: var(--secondary-gold); }
-        .bd-rail-related .bd-related-meta {
-            display: block;
-            font-family: var(--bd-mono);
-            font-size: 0.52rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: rgba(160, 160, 160, 0.6);
-            margin-top: 0.2rem;
-        }
-        .bd-rail .bd-sources-grid { gap: 0.55rem; }
-        .bd-rail .bd-source-card { padding: 0.75rem 0.85rem; }
-        .bd-rail .bd-source-supports { font-size: 0.78rem; margin-bottom: 0.5rem; }
-        .bd-mobile-sources { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bd-hair); }
-        @media (min-width: 1024px) {
-            .bd-mobile-sources { display: none; }
-        }
         .bd-article-divider {
             border: none;
             border-top: 1px solid var(--bd-hair);
@@ -595,6 +490,7 @@
 
     <script type="module">
         import { getSupabase } from '/src/lib/supabase-browser.js';
+        import { heroSvg, leadTicker } from '/assets/js/bd-hero.mjs';
 
         const wrap = document.getElementById('bd-wrap');
 
@@ -788,6 +684,27 @@
             return groupSentencesIntoParagraphs(sentences).map(p => formatParagraph(p, cls)).join('');
         }
 
+        /* Split text into { header, body } sections at standalone **Header** or ## lines */
+        function splitMarkdownSections(text) {
+            const lines = String(text || '').split('\n');
+            const sections = [];
+            let current = { header: null, body: [] };
+            for (const line of lines) {
+                const trimmed = line.trim();
+                const m = trimmed.match(/^\*\*([^*]+)\*\*\s*:?\s*$/) || trimmed.match(/^#{1,3}\s+(.+)$/);
+                if (m) {
+                    if (current.header || current.body.join('').trim()) sections.push(current);
+                    current = { header: m[1].trim(), body: [] };
+                } else {
+                    current.body.push(line);
+                }
+            }
+            if (current.header || current.body.join('').trim()) sections.push(current);
+            return sections
+                .map(s => ({ header: s.header, body: s.body.join('\n').trim() }))
+                .filter(s => s.header || s.body);
+        }
+
         function peelMarkdownHeader(text) {
             const lines = text.split('\n');
             const headers = [];
@@ -831,6 +748,23 @@
             if (srcStart !== -1) {
                 sources = parseSources(text.slice(srcStart));
                 text = text.slice(0, srcStart).trim();
+            }
+
+            /* Clean markdown sections: standalone **Header** lines split the body */
+            const mdSections = splitMarkdownSections(text);
+            if (mdSections.length >= 2) {
+                let html = '';
+                for (const section of mdSections) {
+                    if (section.header) {
+                        if (isTakeawayHeader(section.header)) {
+                            if (section.body) html += renderTakeawaySection(section.body);
+                            continue;
+                        }
+                        html += '<h2 class="bd-reveal">' + esc(section.header) + '</h2>\n';
+                    }
+                    if (section.body) html += renderSegment(section.body);
+                }
+                return { html, sources, meta: extractMeta(text, sources) };
             }
 
             const peeled = peelMarkdownHeader(text);
@@ -916,6 +850,19 @@
                 return renderBiasGrid(text);
             }
 
+            /* Ticker bias as markdown bullets: "- AAPL: Neutral. ..." one per line */
+            const biasLines = text.split('\n').filter(l => /^\s*[-*•]\s+[A-Z]{2,6}\s*:/.test(l));
+            if (biasLines.length >= 3) {
+                const intro = text.split('\n').filter(l => !/^\s*[-*•]\s+/.test(l)).join(' ').trim();
+                let html = intro.length > 20 ? formatParagraph(intro) : '';
+                html += '<div class="bd-bias-grid bd-reveal bd-reveal--stagger">\n';
+                biasLines.forEach(item => {
+                    html += biasCardHtml(item.replace(/^\s*[-*•]\s+/, ''));
+                });
+                html += '</div>\n';
+                return html;
+            }
+
             /* Markdown bullet list */
             const mdBullets = text.split('\n').filter(l => /^\s*[-*•]\s+/.test(l));
             if (mdBullets.length >= 2) {
@@ -963,33 +910,35 @@
             if (!items.length) return html || formatParagraph(text);
 
             html += '<div class="bd-bias-grid bd-reveal bd-reveal--stagger">\n';
-            items.forEach(item => {
-                const colonIdx = item.search(/[: ]/);
-                if (colonIdx === -1) {
-                    html += '<div class="bd-bias-card bd-reveal-child"><p class="bd-bias-note">' + formatInline(item) + '</p></div>\n';
-                    return;
-                }
-                const ticker = item.slice(0, colonIdx).replace(/[-:]$/, '').trim();
-                const rest = item.slice(colonIdx + 1).replace(/^\s*/, '');
-
-                const dirM = rest.match(/^(Bullish|Bearish|Neutral(?:[- ]to[- ]Bearish)?)/i);
-                const direction = dirM ? dirM[1] : '';
-                const note = direction ? rest.slice(direction.length).replace(/^\s*[—\-–]\s*/, '') : rest;
-                const dirClass = /bull/i.test(direction) ? 'bullish' : /bear/i.test(direction) ? 'bearish' : 'neutral';
-
-                html += '<div class="bd-bias-card bd-reveal-child">\n'
-                    + '  <div class="bd-bias-ticker">' + esc(ticker) + '</div>\n'
-                    + (direction ? '  <div class="bd-bias-dir ' + dirClass + '">' + esc(direction) + '</div>\n' : '')
-                    + '  <div class="bd-bias-note">' + formatInline(note.trim()) + '</div>\n'
-                    + '</div>\n';
-            });
+            items.forEach(item => { html += biasCardHtml(item); });
             html += '</div>\n';
             return html;
         }
 
+        function biasCardHtml(item) {
+            const colonIdx = item.search(/[: ]/);
+            if (colonIdx === -1) {
+                return '<div class="bd-bias-card bd-reveal-child"><p class="bd-bias-note">' + formatInline(item) + '</p></div>\n';
+            }
+            const ticker = item.slice(0, colonIdx).replace(/[-:]$/, '').trim();
+            const rest = item.slice(colonIdx + 1).replace(/^\s*/, '');
+
+            const dirM = rest.match(/^((?:Lean\s+)?(?:Bullish|Bearish|Cautious|Constructive)(?:\s+lean)?|Neutral(?:[- ]to[- ](?:Bearish|Bullish))?)/i);
+            const direction = dirM ? dirM[1] : '';
+            const note = direction ? rest.slice(direction.length).replace(/^[.\s]*[—\-–]?\s*/, '') : rest;
+            const dirClass = /bull|constructive/i.test(direction) ? 'bullish'
+                : /bear|cautious/i.test(direction) ? 'bearish' : 'neutral';
+
+            return '<div class="bd-bias-card bd-reveal-child">\n'
+                + '  <div class="bd-bias-ticker">' + esc(ticker) + '</div>\n'
+                + (direction ? '  <div class="bd-bias-dir ' + dirClass + '">' + esc(direction) + '</div>\n' : '')
+                + '  <div class="bd-bias-note">' + formatInline(note.trim()) + '</div>\n'
+                + '</div>\n';
+        }
+
         function findCitationsStart(text) {
-            /* "Sources & Context", "Sources & Context:", "Sources & Context:**" */
-            const headerM = text.match(/(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?Sources?\s*(?:&|and)\s*Context(?:\*\*)?\s*:?\s*(?:\n|$)/i);
+            /* "Sources & Context", "Sources & Context:", "**Sources & Context:**" */
+            const headerM = text.match(/(?:^|\n)\s*(?:#+\s*)?(?:\*\*)?Sources?\s*(?:&|and)\s*Context\s*:?\s*(?:\*\*)?\s*:?\s*(?:\n|$)/i);
             if (headerM) return headerM.index;
 
             /* Publisher (Date) — … — URL lines without bullet prefix */
@@ -1081,29 +1030,19 @@
             return sources;
         }
 
-        function renderSourceCards(sources, opts = {}) {
+        /* Compact source links at the article footer — Forbes-style attribution */
+        function renderSourcesFooter(sources) {
             if (!sources.length) return '';
-            const compact = opts.compact;
-            const title = opts.title || 'Sources &amp; Context';
-            const cards = sources.map(src => {
-                const badge = src.type
-                    ? '<span class="bd-source-badge">' + esc(src.type) + '</span>' : '';
-                const date = src.date
-                    ? '<div class="bd-source-date">' + esc(src.date) + '</div>' : '';
-                const supports = src.supports
-                    ? '<p class="bd-source-supports"><strong>Supports</strong>' + formatInline(src.supports) + '</p>'
-                    : '';
-                return '<article class="bd-source-card">'
-                    + '<div class="bd-source-card-hd"><div class="bd-source-name">' + esc(src.name) + '</div>' + badge + '</div>'
-                    + date + supports
-                    + '<a class="bd-source-link" href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">'
-                    + 'View Source <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>'
-                    + '</article>';
+            const links = sources.map(src => {
+                const when = src.date
+                    ? '<span class="bd-src-when">' + esc(src.date) + '</span>' : '';
+                return '<li><a href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer"'
+                    + (src.supports ? ' title="' + esc(src.supports) + '"' : '') + '>'
+                    + esc(src.name) + when + '</a></li>';
             }).join('');
-            const gridClass = compact ? 'bd-sources-grid' : 'bd-sources-grid';
-            return '<div class="bd-sources-section bd-reveal">'
-                + '<div class="bd-sources-hd">' + title + '</div>'
-                + '<div class="' + gridClass + '">' + cards + '</div></div>';
+            return '<div class="bd-src-foot bd-reveal">'
+                + '<div class="bd-src-foot-hd">Sources</div>'
+                + '<ul class="bd-src-list">' + links + '</ul></div>';
         }
 
         function extractMeta(bodyText, sources) {
@@ -1188,58 +1127,47 @@
             return { mastheadHtml, intelBarHtml };
         }
 
-        function buildRailHtml(b, meta, sources, related) {
-            const panels = [];
-            const editionLabel = EDITION_LABEL[b.edition] || b.edition;
-            const dateStr = fmtShortDate(b.published_at);
-            if (editionLabel || dateStr) {
-                panels.push('<div class="bd-rail-panel">'
-                    + '<div class="bd-rail-hd">Session Snapshot</div>'
-                    + '<div class="bd-rail-snapshot">'
-                    + (editionLabel ? '<span class="bd-rail-edition">' + esc(editionLabel) + '</span>' : '')
-                    + (dateStr ? esc(dateStr) : '')
-                    + (b.issue_no ? ' · Issue ' + esc(b.issue_no) : '')
-                    + '</div></div>');
-            }
+        function fmtPublishedAt(iso) {
+            if (!iso) return '';
+            try {
+                const d = new Date(iso);
+                const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+                return 'Published ' + day + ', ' + time + ' ET';
+            } catch (_) { return ''; }
+        }
 
-            const tickers = b.tickers || [];
-            if (tickers.length) {
-                panels.push('<div class="bd-rail-panel">'
-                    + '<div class="bd-rail-hd">Tickers Covered</div>'
-                    + '<div class="bd-rail-chips">'
-                    + tickers.map(t => '<span class="bd-rail-chip">' + esc(t) + '</span>').join('')
-                    + '</div></div>');
-            }
+        function buildBylineHtml(b) {
+            const editionLabel = EDITION_LABEL[b.edition] || b.edition || '';
+            return '<div class="bd-byline">'
+                + '<div class="bd-byline-avatar" aria-hidden="true">B</div>'
+                + '<div><div class="bd-byline-who">The BCS Desk'
+                + '<span class="bd-byline-role"> &middot; ' + esc(editionLabel) + '</span></div>'
+                + '<div class="bd-byline-when">' + esc(fmtPublishedAt(b.published_at)) + '</div>'
+                + '</div></div>';
+        }
 
-            if (meta.alerts && meta.alerts.length) {
-                panels.push('<div class="bd-rail-panel">'
-                    + '<div class="bd-rail-hd">Alerts Mentioned</div>'
-                    + '<ul class="bd-rail-list">'
-                    + meta.alerts.map(a => '<li>' + formatInline(a) + '</li>').join('')
-                    + '</ul></div>');
-            }
+        function buildHeroHtml(b) {
+            const tk = leadTicker(b);
+            return '<figure class="bd-hero">' + heroSvg(b, { height: 400 }) + '</figure>'
+                + '<div class="bd-hero-caption">' + esc(tk)
+                + ' &middot; Desk artwork, generated per issue</div>';
+        }
 
-            if (sources.length) {
-                panels.push('<div class="bd-rail-panel bd-rail-sources">'
-                    + renderSourceCards(sources, { compact: true, title: 'Sources' })
-                    + '</div>');
-            }
-
-            if (related && related.length) {
-                panels.push('<div class="bd-rail-panel bd-rail-related">'
-                    + '<div class="bd-rail-hd">Related Briefings</div>'
-                    + '<ul class="bd-rail-list">'
-                    + related.map(r => {
-                        const ed = EDITION_LABEL[r.edition] || r.edition || '';
-                        const dt = fmtShortDate(r.published_at);
-                        return '<li><a href="/briefing?slug=' + encodeURIComponent(r.slug) + '">'
-                            + esc(r.title) + '<span class="bd-related-meta">'
-                            + esc([ed, dt].filter(Boolean).join(' · ')) + '</span></a></li>';
-                    }).join('')
-                    + '</ul></div>');
-            }
-
-            return panels.join('');
+        function renderMoreDesk(related) {
+            if (!related || !related.length) return '';
+            const cards = related.map(r => {
+                const ed = EDITION_LABEL[r.edition] || r.edition || '';
+                const dt = fmtShortDate(r.published_at);
+                return '<a class="bd-more-card" href="/briefing?slug=' + encodeURIComponent(r.slug) + '">'
+                    + '<div class="bd-more-art">' + heroSvg(r, { height: 300 }) + '</div>'
+                    + '<h3 class="bd-more-title">' + esc(r.title) + '</h3>'
+                    + '<div class="bd-more-meta">' + esc([ed, dt].filter(Boolean).join(' · ')) + '</div>'
+                    + '</a>';
+            }).join('');
+            return '<section class="bd-more" aria-label="More from The Briefing Desk">'
+                + '<h2 class="bd-more-hd">More From The Desk</h2>'
+                + '<div class="bd-more-grid">' + cards + '</div></section>';
         }
 
         function composeBriefingHtml(b, related = []) {
@@ -1247,31 +1175,24 @@
             const parsed = parseBody(b.body);
             const fullMeta = { ...parsed.meta, ...extractMeta(b.body, parsed.sources) };
             const chrome = planBriefingChrome(b, fullMeta);
-            const railHtml = buildRailHtml(b, fullMeta, parsed.sources, related);
-            const mobileSources = parsed.sources.length
-                ? '<div class="bd-mobile-sources">' + renderSourceCards(parsed.sources) + '</div>' : '';
-            const hasRail = Boolean(railHtml && railHtml.trim());
-            const layoutClass = 'bd-layout' + (hasRail ? ' bd-layout--has-rail' : '');
-            const railAside = hasRail
-                ? '<aside class="bd-rail" aria-label="Briefing context">' + railHtml + '</aside>' : '';
 
             return '<a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>'
                 + chrome.mastheadHtml
-                + '<article>'
+                + '<article><div class="bd-article-col">'
                 + '<h1 class="bd-art-title">' + esc(b.title) + '</h1>'
                 + (b.dek ? '<p class="bd-art-dek">' + esc(b.dek) + '</p>' : '')
+                + buildBylineHtml(b)
+                + buildHeroHtml(b)
                 + chrome.intelBarHtml
-                + '<hr class="bd-article-divider" aria-hidden="true">'
                 + (tickers.length ? '<div class="bd-art-tickers">' + tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('') + '</div>' : '')
-                + '<div class="' + layoutClass + '">'
-                + '<div class="bd-main">'
+                + '<div class="bd-layout"><div class="bd-main">'
                 + '<div class="bd-body">' + parsed.html + '</div>'
-                + mobileSources
+                + renderSourcesFooter(parsed.sources)
                 + '<div class="bd-disclaimer">'
                 + 'The Briefing Desk is educational market commentary from Blue Chip Signals. It is not personalized investment advice and not a recommendation to buy or sell any security or option. Options trading involves substantial risk, including possible total loss. Review our <a href="/disclaimer">Risk Disclaimer</a> and <a href="/terms">Terms</a>.'
-                + '</div></div>'
-                + railAside
-                + '</div></article>';
+                + '</div></div></div>'
+                + '</div></article>'
+                + renderMoreDesk(related);
         }
 
         async function fetchRelated(supabase, slug) {
