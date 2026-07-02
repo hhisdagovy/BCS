@@ -198,3 +198,4 @@
 {"from":"signal-context-gemini-validator-gotchas","to":"member-retention-value-stack","rel":"supports"}
 {"from":"signal-context-ai-disclaimer-ui","to":"modeled-disclaimer-outside-the-skin","rel":"example-of"}
 {"from":"signal-context-ai-disclaimer-ui","to":"operator-net-positive-gate","rel":"supports"}
+{"from": "briefings-ground-truth-prices", "to": "dont-hardcode-derived-data", "rel": "example-of"}
