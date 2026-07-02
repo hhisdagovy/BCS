@@ -198,6 +198,8 @@
 {"from":"signal-context-gemini-validator-gotchas","to":"member-retention-value-stack","rel":"supports"}
 {"from":"signal-context-ai-disclaimer-ui","to":"modeled-disclaimer-outside-the-skin","rel":"example-of"}
 {"from":"signal-context-ai-disclaimer-ui","to":"operator-net-positive-gate","rel":"supports"}
+{"from": "briefings-ground-truth-prices", "to": "dont-hardcode-derived-data", "rel": "example-of"}
+{"from": "spy-vs-spx-conflation", "to": "briefings-ground-truth-prices", "rel": "supports"}
 {"from":"bcs-year-one-benchmark-2026","to":"software-factory-goal","rel":"supports"}
 {"from":"bcs-year-one-benchmark-2026","to":"authenticity-refactor","rel":"supports"}
 {"from":"bcs-year-one-benchmark-2026","to":"member-portal-features","rel":"refines"}
