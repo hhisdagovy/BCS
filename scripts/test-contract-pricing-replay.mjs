@@ -8,12 +8,15 @@ import {
   DEFAULT_ASSUMPTIONS,
   contractReturnFromTrade,
   resolveModeledReturn,
+  hypotheticalBsReturn,
+  deriveBucket,
 } from '../assets/js/bcs-replay.mjs';
 
 const FIXTURE = [
   { stock: 'SPY', contract_type: 'Call', strike: 737, expiration: '2026-06-12', premium: 4.0,
-    price: 738.64, exit_price: 742.48, timestamp: '2026-06-12 14:05:14+00',
-    closed_at: '2026-06-12 14:55:17+00', exit_reason: 'TP3 Final Target', tp1_at: '2026-06-12 14:30:00+00', tp2_at: '2026-06-12 14:45:00+00' },
+    price: 738.64, tp1_price: 740.2, tp2_price: 741.5, exit_price: 742.48,
+    timestamp: '2026-06-12 14:05:14+00', closed_at: '2026-06-12 14:55:17+00',
+    exit_reason: 'TP3 Final Target', tp1_at: '2026-06-12 14:30:00+00', tp2_at: '2026-06-12 14:45:00+00' },
   { stock: 'META', contract_type: 'Put', strike: 595, expiration: '2026-06-18', premium: 11.82,
     price: 591.73, exit_price: 596.83, timestamp: '2026-06-15 14:20:36+00',
     closed_at: '2026-06-15 15:30:41+00', exit_reason: 'Initial Stop Hit' },
@@ -45,8 +48,12 @@ const bsRows = withBs.rows.filter((r) => r.returnSource === 'bs').length;
 ok('at least one BS row in replay', bsRows >= 1, `bs rows=${bsRows}`);
 ok('BS path changes total vs bucket', withBs.summary.endingEquity !== bucketOnly.summary.endingEquity);
 
+const tp1Trade = trades[0];
+const tp1Bs = hypotheticalBsReturn(tp1Trade, deriveBucket(tp1Trade), { ...DEFAULT_ASSUMPTIONS, exitMode: 'tp1' });
+ok('hypothetical tp1 BS return', tp1Bs != null && Number.isFinite(tp1Bs));
+
 const hypo = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true, exitMode: 'tp1' });
-ok('hypothetical exitMode skips BS', hypo.rows.every((r) => r.returnSource !== 'bs'));
+ok('hypothetical tp1 uses BS rows', hypo.rows.some((r) => r.returnSource === 'bs'));
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);
