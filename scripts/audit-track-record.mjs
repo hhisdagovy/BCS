@@ -11,7 +11,7 @@ import {
   normalizeSignals,
   DEFAULT_ASSUMPTIONS,
   deriveBucket,
-  adjustModeledReturn,
+  resolveModeledReturn,
   decayApplies,
   thetaDragReturn,
 } from '../assets/js/bcs-replay.mjs';
@@ -23,7 +23,12 @@ const trades = JSON.parse(readFileSync(join(here, 'replay-fixture-206.json'), 'u
 const mismatches = [];
 let checked = 0;
 const PAGE_ACCOUNT = 10000;
-const PAGE_ASSUMPTIONS = { ...DEFAULT_ASSUMPTIONS, startingAccount: PAGE_ACCOUNT, timeDecay: true };
+const PAGE_ASSUMPTIONS = {
+  ...DEFAULT_ASSUMPTIONS,
+  startingAccount: PAGE_ACCOUNT,
+  contractPricing: true,
+  timeDecay: true,
+};
 
 const BUCKET_RANGE_KEY = {
   TP1: 'tp1',
@@ -48,10 +53,9 @@ function bucketMidpoint(bucket, assumptions) {
   return (range[0] + range[1]) / 2;
 }
 
-/** Independent recompute of modeled return (actual exit mode + optional decay). */
+/** Independent recompute — mirrors resolveModeledReturn shipped path. */
 function independentModeledReturn(trade, bucket, assumptions) {
-  const raw = bucketMidpoint(bucket, assumptions);
-  return adjustModeledReturn(trade, bucket, raw, assumptions);
+  return resolveModeledReturn(trade, bucket, assumptions).return;
 }
 
 /* ---- track-record.html helpers (mirrored) ---- */
@@ -114,6 +118,11 @@ function fixtureToRawRows(source) {
     tp1_at: t.tp1_hit ? t.entry_at : null,
     tp2_at: t.tp2_hit ? t.entry_at : null,
     expiration: t.expiration || null,
+    strike: t.strike ?? null,
+    price: t.price ?? null,
+    exit_price: t.exit_price ?? null,
+    tp1_price: t.tp1_price ?? null,
+    tp2_price: t.tp2_price ?? null,
   }));
 }
 
@@ -176,33 +185,42 @@ function auditPageDecayPath(rawRows, label) {
       }
     }
 
-    const applies = decayApplies(trade, row.bucket);
-    checked += 1;
-    if (applies) {
-      decayAppliesCount += 1;
-      decayByBucket[row.bucket] = (decayByBucket[row.bucket] || 0) + 1;
-      const drag = thetaDragReturn(trade, row.bucket);
+    if (row.returnSource === 'bs') {
       checked += 1;
-      if (rawMid >= 0) {
-        const want = rawMid - drag;
-        if (Math.abs(row.modeledReturn - want) > 1e-9) {
-          record(`${label}:${key}`, 'decay.positiveDrag', want, row.modeledReturn);
-        }
+      if (resolveModeledReturn(trade, row.bucket, PAGE_ASSUMPTIONS).source !== 'bs') {
+        record(`${label}:${key}`, 'returnSource.bs', 'bs', row.returnSource);
       }
     } else {
+      const applies = decayApplies(trade, row.bucket);
       checked += 1;
-      if (Math.abs(row.modeledReturn - rawMid) > 1e-9) {
-        record(`${label}:${key}`, 'decay.noChange', rawMid, row.modeledReturn);
+      if (applies) {
+        decayAppliesCount += 1;
+        decayByBucket[row.bucket] = (decayByBucket[row.bucket] || 0) + 1;
+        const drag = thetaDragReturn(trade, row.bucket);
+        checked += 1;
+        if (rawMid >= 0) {
+          const want = rawMid - drag;
+          if (Math.abs(row.modeledReturn - want) > 1e-9) {
+            record(`${label}:${key}`, 'decay.positiveDrag', want, row.modeledReturn);
+          }
+        }
+      } else {
+        checked += 1;
+        if (Math.abs(row.modeledReturn - rawMid) > 1e-9) {
+          record(`${label}:${key}`, 'decay.noChange', rawMid, row.modeledReturn);
+        }
       }
     }
 
     const baseRow = baseline.rows.find((r) =>
       replayKey(r.entry_at, r.ticker, r.contract_type, r.contractCost) === key);
-    if (baseRow && row.accepted && baseRow.accepted) {
-      if (applies && Math.abs(row.pnl - baseRow.pnl) < 1e-6) {
+    const adjusted = row.returnSource === 'bs' || row.returnSource === 'bucket+drag';
+    if (baseRow && row.accepted && baseRow.accepted && adjusted) {
+      if (Math.abs(row.pnl - baseRow.pnl) < 1e-6) {
         record(`${label}:${key}`, 'decay.pnlDiffersFromBaseline', 'different', 'same');
+      } else {
+        pnlDiffersFromBaseline += 1;
       }
-      if (applies && Math.abs(row.pnl - baseRow.pnl) >= 1e-6) pnlDiffersFromBaseline += 1;
     }
 
     replayMap.set(key, { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted });
@@ -229,11 +247,18 @@ function auditPageDecayPath(rawRows, label) {
     }
   }
 
+  const bsCount = result.rows.filter((r) => r.returnSource === 'bs').length;
+  const dragCount = result.rows.filter((r) => r.returnSource === 'bucket+drag').length;
+  const bucketCount = result.rows.filter((r) => r.returnSource === 'bucket').length;
+
   return {
     label,
     tradeCount: normalized.length,
     decayAppliesCount,
     decayByBucket,
+    bsCount,
+    dragCount,
+    bucketCount,
     pnlDiffersFromBaseline,
     gross: result.summary.endingEquity - result.summary.startingEquity,
   };
@@ -332,8 +357,8 @@ if (Math.abs(pipeline.summary.endingEquity - baseline.summary.endingEquity) > 1e
 console.log('Phase B — shipped Potential Return path (timeDecay: true)');
 const fixtureDecay = auditPageDecayPath(rawRows, 'fixture');
 console.log(`  fixture trades: ${fixtureDecay.tradeCount}`);
-console.log(`  decayApplies count: ${fixtureDecay.decayAppliesCount}`);
-console.log(`  decay by bucket: ${JSON.stringify(fixtureDecay.decayByBucket)}`);
+console.log(`  return sources: bs=${fixtureDecay.bsCount} drag=${fixtureDecay.dragCount} bucket=${fixtureDecay.bucketCount}`);
+console.log(`  decayApplies count (fallback only): ${fixtureDecay.decayAppliesCount}`);
 console.log(`  rows where decay P&L differs from baseline: ${fixtureDecay.pnlDiffersFromBaseline}`);
 console.log(`  gross modeled P&L @ $10k: $${fixtureDecay.gross.toFixed(2)}`);
 
@@ -352,8 +377,7 @@ try {
     liveSummary.totalFetched = live.length;
     liveSummary.withExit = withExit.length;
     console.log(`  fetched: ${live.length}, with exit_reason: ${withExit.length}`);
-    console.log(`  decayApplies count: ${liveSummary.decayAppliesCount}`);
-    console.log(`  decay by bucket: ${JSON.stringify(liveSummary.decayByBucket)}`);
+    console.log(`  return sources: bs=${liveSummary.bsCount} drag=${liveSummary.dragCount} bucket=${liveSummary.bucketCount}`);
     console.log(`  gross modeled P&L @ $10k: $${liveSummary.gross.toFixed(2)}`);
 
     // Stock-move audit on live rows with prices

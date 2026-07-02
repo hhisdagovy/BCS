@@ -8,6 +8,8 @@
 // asserted in scripts/test-replay.mjs are the source of truth: change the
 // math here only if those numbers still reproduce exactly.
 //
+import { repriceSignal } from './bcs-options-pricing.mjs';
+
 // IMPORTANT — two return models live on this site, do not merge them:
 //   1. track-record.html headline stats: a historical delta-estimate of
 //      contract P&L from underlying price moves (bcs_signals_marketing_stats).
@@ -47,6 +49,10 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   // material (overnight/forced/EOD closes, low-DTE multi-hour holds). Off by
   // default so the locked workbook reference path stays frozen.
   timeDecay: false,
+  // When true, reprices each trade via Black-Scholes (constant entry IV) when
+  // strike, expiration, underlying entry/exit, and premium are present. Falls
+  // back to bucket midpoints + timeDecay drag when inputs are incomplete.
+  contractPricing: false,
 });
 
 const BUCKET_RANGE_KEY = {
@@ -154,6 +160,42 @@ export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
   const drag = thetaDragReturn(trade, bucket);
   if (modeledReturn >= 0) return modeledReturn - drag;
   return modeledReturn - drag * 0.35;
+}
+
+/** Try Black-Scholes contract return from replay trade shape. */
+export function contractReturnFromTrade(trade) {
+  return repriceSignal({
+    contract_type: trade.contract_type,
+    strike: trade.strike,
+    expiration: trade.expiration,
+    premium: trade.premium,
+    price: trade.price,
+    exit_price: trade.exit_price,
+    tp2_price: trade.tp2_price,
+    tp1_price: trade.tp1_price,
+    timestamp: trade.entry_at,
+    closed_at: trade.closed_at,
+    tp2_at: trade.tp2_hit ? trade.closed_at : null,
+    tp1_at: trade.tp1_hit ? trade.closed_at : null,
+  });
+}
+
+/**
+ * Best available modeled return: BS reprice when contractPricing + inputs allow,
+ * else bucket midpoint with optional theta-drag fallback.
+ * @returns {{ return: number, source: 'bs'|'bucket'|'bucket+drag' }}
+ */
+export function resolveModeledReturn(trade, bucket, assumptions) {
+  if (assumptions?.contractPricing) {
+    const bs = contractReturnFromTrade(trade);
+    if (bs.ok && bs.contractReturn != null && Number.isFinite(bs.contractReturn)) {
+      return { return: bs.contractReturn, source: 'bs' };
+    }
+  }
+  const bucketRet = modeledReturnFor(trade, bucket, assumptions);
+  const adjusted = adjustModeledReturn(trade, bucket, bucketRet, assumptions);
+  const dragged = assumptions?.timeDecay && decayApplies(trade, bucket) && adjusted !== bucketRet;
+  return { return: adjusted, source: dragged ? 'bucket+drag' : 'bucket' };
 }
 
 // Accepts Date, epoch ms, ISO strings, or "YYYY-MM-DD HH:MM:SS" (Supabase and
@@ -264,6 +306,13 @@ export function normalizeSignals(rows) {
       tp1_hit: r.tp1_at != null,
       tp2_hit: r.tp2_at != null,
       expiration: r.expiration || null,
+      strike: r.strike != null ? Number(r.strike) : null,
+      price: r.price != null ? Number(r.price) : null,
+      exit_price: r.exit_price != null ? Number(r.exit_price)
+        : r.tp2_price != null ? Number(r.tp2_price)
+          : r.tp1_price != null ? Number(r.tp1_price) : null,
+      tp1_price: r.tp1_price != null ? Number(r.tp1_price) : null,
+      tp2_price: r.tp2_price != null ? Number(r.tp2_price) : null,
     });
   }
   return trades;
@@ -303,7 +352,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const bucket = deriveBucket(trade);
     buckets[bucket] += 1;
 
-    const modeledReturn = adjustModeledReturn(trade, bucket, modeledReturnFor(trade, bucket, a), a);
+    const { return: modeledReturn, source: returnSource } = resolveModeledReturn(trade, bucket, a);
     const stressReturn = bucket === 'Hard Loss' ? midpoint(a.stressHardLoss) : modeledReturn;
     const contractCost = Number(trade.premium) * 100;
 
@@ -335,6 +384,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
       direction,
       bucket,
       modeledReturn,
+      returnSource,
       stressReturn,
       contractCost,
       equityBefore,
@@ -464,7 +514,7 @@ function runOneContract(orderedTrades, a) {
 
   orderedTrades.forEach((trade, i) => {
     const bucket = deriveBucket(trade);
-    const modeledReturn = adjustModeledReturn(trade, bucket, modeledReturnFor(trade, bucket, a), a);
+    const { return: modeledReturn } = resolveModeledReturn(trade, bucket, a);
     const contractCost = Number(trade.premium) * 100;
     totalPnl += contractCost * modeledReturn;
     costSum += contractCost;
