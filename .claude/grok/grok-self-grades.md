@@ -267,3 +267,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Branch `grok/2026-07-01/phase0-phase1-foundation` — `.env.example`, `test.yml` CI (pytest + deno), `requirements-dev.txt`, 4 Flask smoke tests, 11 Deno tests, extracted `_shared/entitlements.ts`, fixed pre-commit `.env.example` false positive. 30 tests green locally. Pushed branch for PR.
 - What cost the point: Edge function deploy not done (refactor only — Hamza must deploy telegram-bot + member-onboarding after merge); no Playwright yet; monolith splits deferred.
 - Banked: money-path-test-foundation
+
+### 2026-07-02 · Track record re-audit — chronology + fantasy-return guards
+- Task: Re-audit track record after LEAP/BS bugs; ensure no fantasy P&L rows remain.
+- Self-grade: **9/10**
+- Applied prior lessons: bcs-replay-engine, track-record-two-models, inspect-data-model-before-query, grok-bank-on-every-grade, branch-isolation.
+- What I did: Fixed `normalizeSignals` + `bsEligible` for corrupt `closed_at < entry` (year typos in live DB). Upgraded audit sanity to flag leverage outliers vs flat 250% cap. Added 4 chronology regression tests. Full audit: **4294 assertions, 0 mismatches**; live gross P&L corrected from ~$93k → ~$11.5k. Branch `grok/2026-07-02/track-record-chronology-fix` pushed.
+- What cost the point: Did not browser-render track-record.html post-fix (verify-it-renders); merge to main awaits human PR.
+- Banked: bs-chronology-closed-at-guard
