@@ -14,13 +14,15 @@
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
-# If running inside a git worktree, resolve to the main worktree so we read
-# the right branch's commits and the right .claude/self-grades.md.
-_git_common="$(git rev-parse --git-common-dir 2>/dev/null || true)"
-if [ -n "$_git_common" ] && [ "$_git_common" != ".git" ]; then
-  # --git-common-dir points to <main-repo>/.git — parent is the main worktree
-  cd "$(dirname "$_git_common")"
-fi
+# NOTE: BCS runs one branch per worktree (see CLAUDE.md front-door routing —
+# every mutating route gets its own <agent>/<date>/<topic> worktree+branch).
+# Each worktree has its own HEAD and its own working-tree .claude/self-grades.md,
+# even though the .git object store is shared. So this hook must stay scoped to
+# the CURRENT worktree's own branch — do NOT redirect to the main worktree
+# (a prior version of this script did `cd` to the dir containing
+# `git rev-parse --git-common-dir`, which silently re-checked main's HEAD from
+# every other worktree/session, causing this gate to block on production
+# commits made on completely unrelated branches. Fixed 2026-07-01.)
 
 # Last commit files
 last_msg="$(git log -1 --format='%s' 2>/dev/null || true)"
