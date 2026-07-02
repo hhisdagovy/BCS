@@ -20,6 +20,10 @@
             --bd-hair-mid: rgba(179, 161, 125, 0.28);
         }
 
+        /* The Desk is editorial: no ambient gold glow. Also prevents the glow
+           from reading as a half-gold page while the briefing data loads. */
+        main { background-image: none; }
+
         .bd-wrap {
             max-width: 72rem;
             margin: 0 auto;

@@ -20,6 +20,10 @@
             --bd-hair: rgba(179, 161, 125, 0.16);
         }
 
+        /* The Desk is editorial: no ambient gold glow. Also prevents the glow
+           from reading as a half-gold page while the issue list loads. */
+        main { background-image: none; }
+
         .bd-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
 
         /* ── Masthead ── */
