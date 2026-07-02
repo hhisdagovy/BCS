@@ -235,3 +235,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Root cause — deployed BLS_API_KEY invalid (BLS returns REQUEST_NOT_PROCESSED); fetchAll cached partial `{fed}` only; boot returned early on incomplete cache leaving CPI cards in loading shimmer forever. Added Flask `/api/econ/inflation` (BLS try + FRED fallback), pointed econ-engine at proxy, `isComplete()` gate on cache (v7 bump), committed think-bank favicon nodes + self-grades, pushed to main.
 - What cost the point: Flask endpoint needs Railway redeploy before production dashboard shows live CPI — frontend-only deploy is not enough.
 - Banked: econ-partial-cache-invalid-bls-key
+
+### 2026-07-02 · Signal context stories — full arc + protocol miss
+- Task: Staged signal context pipeline (BCS + VPS), Gemini polish, backfill curls, validator fixes, dashboard context-box UI (disclaimer, remove polish/tech labels). User asked why think-bank + self-grading were skipped.
+- Self-grade: **7/10**
+- Applied prior lessons: grok-bank-on-every-grade (violated), operator-net-positive-gate, telegram-signal-delivery, member-retention-value-stack, migrations-append-only, verify-it-renders-do-not-assume (partial — UI not browser-confirmed by Grok).
+- What I did: Shipped `grok/2026-07-01/signal-context-rich-copy` — template+situation composer, Gemini prompt rewrite, VPS bundle enrichment, validator fixes (2026 year, 1.12 vwap pct, ISO -07 date scrub), external_id backfill match, dashboard UI cleanup with AI disclaimer. User confirmed polished AMZN copy in prod.
+- What cost the points: **Did not run BCS SessionStart/SubagentStop protocol** on any turn in this arc — no read-receipt, no route announcement, no per-turn self-grade, no think-bank writes until user called it out. Fix that earns 10: activate `/bcs` on first BCS touch, bank + grade every coherent task end even during harness/ops/debug turns.
+- Banked: grok-bcs-protocol-every-turn, signal-context-gemini-validator-gotchas, signal-context-ai-disclaimer-ui
