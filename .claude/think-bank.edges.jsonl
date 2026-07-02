@@ -192,3 +192,9 @@
 {"from":"operator-net-positive-gate","to":"operator-reach-on-first-pass","rel":"complements"}
 {"from":"signal-context-trade-id-uniqueness","to":"telegram-signal-delivery","rel":"supports"}
 {"from":"signal-context-trade-id-uniqueness","to":"conditional-branch-prerequisite-test","rel":"example-of"}
+{"from":"grok-bcs-protocol-every-turn","to":"grok-bank-on-every-grade","rel":"refines"}
+{"from":"grok-bcs-protocol-every-turn","to":"always-bank-every-self-grade","rel":"supports"}
+{"from":"signal-context-gemini-validator-gotchas","to":"telegram-signal-delivery","rel":"complements"}
+{"from":"signal-context-gemini-validator-gotchas","to":"member-retention-value-stack","rel":"supports"}
+{"from":"signal-context-ai-disclaimer-ui","to":"modeled-disclaimer-outside-the-skin","rel":"example-of"}
+{"from":"signal-context-ai-disclaimer-ui","to":"operator-net-positive-gate","rel":"supports"}

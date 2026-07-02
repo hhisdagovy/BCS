@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-01  |  139 nodes / 194 edges
+BCS CONTEXT CARD  2026-07-01  |  143 nodes / 200 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -28,6 +28,7 @@ See CLAUDE.md.
   • Grok: bank before ending turn, no exceptions: Grok must append at least one think-bank node in the same turn as every self-grade unless…
   • Perf cycle step 0: git branch --show-current before anything: Automated perf sessions inherit whatever branch the previous job left the repo on.
   • Net-positive gate before agreeing: Do not be a yes-man.
+  • Grok: BCS protocol on every BCS touch, even ops/debug: On any work touching BCS (including dashboard, Flask, migrations, or cross-repo signal fe…
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
