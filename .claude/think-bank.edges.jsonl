@@ -217,3 +217,4 @@
 {"from":"bs-chronology-closed-at-guard","to":"modeled-replay-is-substantiated","rel":"refines"}
 {"from":"sim-chart-plot-insets","to":"bcs-replay-engine","rel":"supports"}
 {"from":"sim-chart-plot-insets","to":"track-record-two-models","rel":"supports"}
+{"from": "empty-state-inherits-ambience", "to": "dont-hardcode-derived-data", "rel": "related"}
