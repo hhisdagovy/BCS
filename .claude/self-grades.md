@@ -570,3 +570,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: the original redesign commit shipped the footer script without its placeholder — CLAUDE.md's boilerplate shows only the script tag, and I didn't verify the page bottom in the preview pass. A full-page scroll-through would have caught it before the founder did.
 - Durable lesson: sharpen existing node instead of a new one — footer-component requires `#footer-placeholder` in the DOM; the script tag alone renders nothing. When verifying a page, always scroll to the very bottom: the footer is part of the page contract.
+
+### 2026-07-02 · Half-gold flash on briefing pages during load
+- Task: founder reported half the page rendering gold for up to ~3s on load/refresh of the briefing pages.
+- Applied from bank: AI-premium tells (glow is a listed tell); diagnose before changing state.
+- Diagnosis: instrumented the live load window with an eval that sampled large elements with gold backgrounds mid-fetch — found signal-style.css paints a 2400px radial gold glow (rgba 201,176,55,.13) on `main`. Signal pages mask it with instant content; the briefing pages fetch from Supabase for 1-3s, and during that window the glow WAS the page. Fix: `main { background-image: none }` on both pages (editorial aesthetic drops the glow anyway); kept the faint body top-glow for brand consistency. Verified computed style and final render in preview.
+- Self-grade: **9/10**
+- What cost the point: three blind screenshot attempts trying to catch a 3s transient before switching to the right tool (computed-style sampling of the loading window) — instrument first, screenshot second for timing-dependent bugs.
+- Durable lesson: async-content pages inherit ambient styling designed for instant-content pages; audit what the EMPTY state looks like, not just the loaded one.
