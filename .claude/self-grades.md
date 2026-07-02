@@ -516,3 +516,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: tested Polygon endpoints one round-trip at a time (snapshot → prev → open-close) instead of batching the capability probe into one script; two extra turns.
 - Durable lesson: promoted to think bank as `briefings-ground-truth-prices` — "never fabricate" rules without an enforcement mechanism don't survive contact with an LLM writer; give the session a ground-truth table and a mandatory verification gate instead.
+
+### 2026-07-01 · Briefing audit + Forbes-style Briefing Desk redesign
+- Task: fact-check and rewrite all 8 published briefings (fabricated/stale prices, SPY vs S&P 500 conflation, run-on paragraphs), move sources to compact bottom links, redesign article + index pages after Forbes, per-issue market artwork.
+- Applied from bank: briefings-ground-truth-prices (Polygon as the only price source; grouped-daily endpoint = 1 request/date), dont-hardcode-derived-data (hero art + deks derived from row data at runtime).
+- Work: pulled ground truth for 7 tickers × 7 sessions + BTC (grouped-daily beat the 5/min rate limit), verified alert narratives against bcs_signals (accurate — fabrication was confined to market context), rewrote 8 bodies + deks and PATCHed them, mechanically scanned 165 dollar figures in the rewrites against the table before pushing. Rebuilt briefing.html (single column, byline, generated SVG hero, footer sources, More From The Desk) and briefings.html (Forbes section front), new shared bd-hero.mjs. Fixed a real parser bug (Sources & Context regex missing trailing colon-bold, swallowing sections). Both SKILL prompts got the SPY-vs-index house rule + format spec. PR #390.
+- Self-grade: **9/10**
+- What cost the point: burned ~10 requests and several turns on per-ticker open-close calls before reaching for the grouped-daily endpoint (1 call/date); the preview tab flapping between pages cost 3-4 redundant eval/screenshot rounds before I switched to deterministic DOM checks.
+- Durable lesson: promoted `spy-vs-spx-conflation`. Also: Polygon grouped-daily (/v2/aggs/grouped) fetches every US ticker for a date in one request — always prefer it for multi-ticker historical audits on rate-limited keys.
