@@ -1400,55 +1400,32 @@
             position: absolute;
             top: 50%;
             left: var(--split);
+            width: 30px;
+            height: 30px;
             transform: translate(-50%, -50%);
-            width: 44px;
-            height: 64px;
-            border-radius: 12px;
-            background: linear-gradient(150deg, rgba(20,20,30,0.95) 0%, rgba(10,12,18,0.98) 100%);
-            border: 1.5px solid var(--primary-gold);
-            box-shadow:
-                0 0 22px rgba(201,176,55,0.45),
-                inset 0 1px 0 rgba(255,255,255,0.08);
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 3px;
+            justify-content: space-between;
             z-index: 8;
             cursor: grab;
             touch-action: none;
+            filter: drop-shadow(0 0 10px rgba(201,176,55,0.45));
             animation: handle-pulse 2.6s ease-in-out infinite;
         }
         .tape-handle:active { cursor: grabbing; animation: none; }
-        .tape-handle .grip {
-            width: 2px;
-            height: 22px;
-            background: linear-gradient(to bottom, transparent, var(--primary-gold), transparent);
-            border-radius: 2px;
-        }
         .tape-handle::before,
         .tape-handle::after {
             content: '';
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            border-style: solid;
-            border-color: transparent;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--primary-gold);
+            border-right: 2px solid var(--primary-gold);
         }
-        .tape-handle::before {
-            left: -10px;
-            border-width: 5px 6px 5px 0;
-            border-right-color: var(--primary-gold);
-            opacity: 0.7;
-        }
-        .tape-handle::after {
-            right: -10px;
-            border-width: 5px 0 5px 6px;
-            border-left-color: var(--primary-gold);
-            opacity: 0.7;
-        }
+        .tape-handle::before { transform: rotate(-135deg); }
+        .tape-handle::after  { transform: rotate(45deg); }
         @keyframes handle-pulse {
-            0%, 100% { box-shadow: 0 0 22px rgba(201,176,55,0.45); }
-            50%      { box-shadow: 0 0 38px rgba(201,176,55,0.75); }
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(201,176,55,0.45)); }
+            50%      { filter: drop-shadow(0 0 16px rgba(201,176,55,0.75)); }
         }
 
         /* CTA block — sits over both panes, centered at bottom of hero */
@@ -3625,9 +3602,7 @@
         <div class="tape-handle" id="tapeHandle" role="slider"
              aria-label="Drag to compare noisy signal services with Blue Chip Signals"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
-             tabindex="0">
-            <span class="grip"></span><span class="grip"></span>
-        </div>
+             tabindex="0"></div>
 
         <!-- CTA -->
         <div class="tape-cta">
@@ -4011,6 +3986,13 @@
             const MIN = 0;
             const MAX = 100;
             const DEFAULT = 50;
+            const REST = 5; // resting split: mostly "with BCS", a sliver of chaos left as a reminder
+
+            /* Ease-in-out: ramps up from a standstill and settles back down, instead
+               of snapping to full speed instantly (which read as abrupt on load). */
+            function easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
 
             let dragging = false;
             let demoTimer = null;
@@ -4067,8 +4049,7 @@
                 const duration = 380;
                 function tick(now) {
                     const t = Math.min(1, (now - startTs) / duration);
-                    const eased = 1 - Math.pow(1 - t, 3);
-                    setSplit(startVal + (pct - startVal) * eased);
+                    setSplit(startVal + (pct - startVal) * easeInOutCubic(t));
                     if (t < 1) requestAnimationFrame(tick);
                 }
                 requestAnimationFrame(tick);
@@ -4083,19 +4064,30 @@
                 if (ev.key === 'End')        { setSplit(MAX); ev.preventDefault(); }
             });
 
-            /* Brief demo wiggle after load to teach the gesture */
+            /* Brief demo sweep after load to teach the gesture: start (50) → full
+               "without BCS" (100, held) → full "with BCS" (0) → settle at REST, a
+               thin sliver of chaos left showing on the left as a reminder of what
+               they're avoiding. */
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
                 !window.matchMedia('(max-width: 768px)').matches) {
                 demoTimer = setTimeout(function () {
-                    const startTs = performance.now();
+                    const stops = [
+                        { from: 50,  to: 100, dur: 850  },  // sweep right: life without BCS
+                        { from: 100, to: 100, dur: 550  },  // hold
+                        { from: 100, to: 0,   dur: 1100 },  // sweep left: life with BCS
+                        { from: 0,   to: REST, dur: 700  }  // settle at rest
+                    ];
+                    let i = 0;
+                    let startTs = performance.now();
                     function tick(now) {
                         if (dragging) return;
-                        const t = Math.min(1, (now - startTs) / 1700);
-                        /* sine wave: 50 → 35 → 50 */
-                        const split = 50 + Math.sin(t * Math.PI * 2) * (-12);
-                        setSplit(split);
-                        if (t < 1) requestAnimationFrame(tick);
-                        else      setSplit(50);
+                        const stop = stops[i];
+                        const t = Math.min(1, (now - startTs) / stop.dur);
+                        setSplit(stop.from + (stop.to - stop.from) * easeInOutCubic(t));
+                        if (t < 1) { requestAnimationFrame(tick); return; }
+                        i++;
+                        if (i < stops.length) { startTs = now; requestAnimationFrame(tick); }
+                        else setSplit(REST);
                     }
                     requestAnimationFrame(tick);
                 }, 1400);
