@@ -524,3 +524,33 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: burned ~10 requests and several turns on per-ticker open-close calls before reaching for the grouped-daily endpoint (1 call/date); the preview tab flapping between pages cost 3-4 redundant eval/screenshot rounds before I switched to deterministic DOM checks.
 - Durable lesson: promoted `spy-vs-spx-conflation`. Also: Polygon grouped-daily (/v2/aggs/grouped) fetches every US ticker for a date in one request — always prefer it for multi-ticker historical audits on rate-limited keys.
+### 2026-07-01 · HIGH-001 auth-pending sync gate (bed3a56, #388) — retroactive
+- Task: add the `bcs-auth-pending` synchronous head-gate to the six member pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade) that were still firing their auth guard from a deep `type="module"` body script, so unauthorized visitors briefly saw the page skeleton before redirect.
+- Applied from bank: self-grade-gate-catchup — this entry itself is the catch-up for a commit that landed without a paired grade.
+- Self-grade: **7/10**
+- What cost the points: the commit shipped clean (correct pattern match to admin.html/guide-pages precedent, `bcs-auth-pending` removed on every resolved branch and never in a redirect branch) but landed without a same-commit self-grade entry, tripping the post-commit gate a session later and costing a separate catch-up commit instead of one clean one.
+- The fix that earns 10: write the self-grade in the same turn the commit is made, whenever a production HTML/JS file changes — treat "did I just commit a production file" as the trigger to check, not "do I remember to self-grade."
+- Durable lesson: same as self-grade-gate-catchup — reinforced, not new.
+
+### 2026-07-01 · Comparison-slider intro sweep + handle redesign (index.html, uncommitted)
+- Task: rework the `.tape-hero` before/after divider's intro animation to sweep 50% → 100% ("without BCS", held ~500ms) → 0% ("with BCS") → rest at 50%, and simplify `.tape-handle` from a boxy gold pill with grip lines/arrow triangles down to two small chevron arrows on the divider line.
+- Self-grade: **8/10**
+- What cost the points: verifying the rAF-driven sweep timing in the headless preview browser wasted several round trips — `requestAnimationFrame` throttles/pauses in a backgrounded or slow-to-focus preview tab, so polling `--split` on a wall-clock timer gave inconsistent/misleading samples (stuck at 50%, or showing two overlapping cycles after a `location.reload()` raced with the poll script). Burned ~6 tool calls chasing a timing readout instead of switching strategy sooner.
+- The fix that earns 10: for rAF/CSS-transition-driven effects in this preview harness, skip wall-clock polling entirely — verify the *shape* of the effect by setting the CSS custom property directly (`style.setProperty('--split', '100%')` then screenshot, then `'0%'` then screenshot) to confirm the two end states render correctly, and trust the transition/easing code by inspection. Only reach for timed polling if the bug is specifically about timing, not about the end-state visuals.
+- Durable lesson: **headless preview tabs throttle `requestAnimationFrame`** — do not trust wall-clock polling of rAF-driven state in `preview_eval`; force the end states directly instead.
+
+### 2026-07-01 · Fix self-grade-check.sh worktree bug
+- Task: the self-grade Stop hook kept re-firing "last commit changed production files without a self-grade" even after a paired chore(memory) grade commit landed on this branch. Root cause: the hook's worktree-detection cd'd to the *main* worktree (via `git rev-parse --git-common-dir`'s parent dir) before running `git log -1` / `git diff-tree`, so it was always checking `main`'s HEAD (bed3a56, ungraded) instead of the current branch's own HEAD — a false positive that would have blocked every worktree session until main itself got a grade commit.
+- Applied from bank: self-grade-gate-catchup (recognized this as the same gate class, but diagnosed a hook bug instead of assuming another gate-less commit).
+- Self-grade: **9/10**
+- What cost the point: didn't immediately suspect worktree/HEAD mismatch on the first re-trigger; spent one turn re-verifying git status/log on the current branch (which was already clean) before checking whether the hook was even looking at the right repo.
+- The fix that earns 10: when a gate/hook re-fires immediately after its stated fix was applied and verified, the first suspicion should be "is this hook even checking the state I think it's checking" (wrong cwd, wrong branch, wrong worktree) rather than re-doing the same remediation again.
+- Durable lesson: **BCS runs one branch per worktree — any hook/script that shells out to git must stay scoped to `${CLAUDE_PROJECT_DIR:-.}` (the current worktree) and never redirect to the main worktree/branch**, since each worktree's HEAD and working-tree files are legitimately different from main's. User chose (2026-07-01) to fix the hook itself as a normal branch+PR change rather than patch around it by committing to main.
+
+### 2026-07-01 · Tape-hero comparison divider — sweep, handle, easing (index.html, committed 3bc8ed8)
+- Task: across three follow-up rounds, rework the `.tape-hero` before/after divider on index.html: (1) intro sweep 50% -> 100% held -> 0% -> rest, (2) simplify the handle from a boxy gold pill to two small chevrons, (3) move the rest position from 50% to a 5% sliver so "life with BCS" dominates the resting view, (4) smooth the easing from ease-out-cubic (snaps to max velocity instantly) to ease-in-out-cubic so motion ramps up and down instead of feeling abrupt on refresh.
+- Applied from bank: raf-throttled-in-preview-tabs — verified end states (100%, 0%, 5%) by forcing the CSS custom property directly and screenshotting, instead of re-burning turns on wall-clock polling of the rAF loop, which the same session had already found gives false-flat/misleading reads in this headless preview tab.
+- Self-grade: **9/10**
+- What cost the point: on the smoothing round, I still ran one polling check out of habit before remembering to apply the already-logged rAF lesson — cost a couple of extra tool calls before switching to the direct-property-force + inspection approach that actually confirmed correctness.
+- The fix that earns 10: when a task revisits an area with a logged lesson (rAF/preview-tab throttling here), state the applied lesson and skip straight to the verified approach — don't re-attempt the known-unreliable method "just to check" first.
+- Durable lesson: reinforced, not new — see raf-throttled-in-preview-tabs.

@@ -200,3 +200,11 @@
 {"from":"signal-context-ai-disclaimer-ui","to":"operator-net-positive-gate","rel":"supports"}
 {"from": "briefings-ground-truth-prices", "to": "dont-hardcode-derived-data", "rel": "example-of"}
 {"from": "spy-vs-spx-conflation", "to": "briefings-ground-truth-prices", "rel": "supports"}
+{"from":"bcs-year-one-benchmark-2026","to":"software-factory-goal","rel":"supports"}
+{"from":"bcs-year-one-benchmark-2026","to":"authenticity-refactor","rel":"supports"}
+{"from":"bcs-year-one-benchmark-2026","to":"member-portal-features","rel":"refines"}
+{"from":"bcs-year-one-benchmark-2026","to":"six-ticker-depth","rel":"supports"}
+{"from":"bcs-year-one-benchmark-2026","to":"perf-routine-staged-sweep","rel":"supports"}
+{"from":"bcs-76-to-90-plan","to":"bcs-year-one-benchmark-2026","rel":"leads-to"}
+{"from":"bcs-76-to-90-plan","to":"guide-pages-auth-loads-late","rel":"refines"}
+{"from":"bcs-76-to-90-plan","to":"member-portal-features","rel":"refines"}

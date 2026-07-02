@@ -7,6 +7,8 @@
     <title>Upgrade Required - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
@@ -306,7 +308,13 @@
 
     <script type="module">
         import { requireAuth } from '/assets/js/supabase-auth-check.js';
+        import { getSupabase } from './src/lib/supabase-browser.js';
         requireAuth('/login.html');
+        (async () => {
+            const supabase = await getSupabase();
+            const { data } = await supabase.auth.getSession();
+            if (data?.session) document.documentElement.classList.remove('bcs-auth-pending');
+        })();
     </script>
     <script src="assets/js/nav-component.js"></script>
     <script src="assets/js/footer-component.js"></script>
