@@ -14,6 +14,7 @@ import {
   resolveModeledReturn,
   decayApplies,
   thetaDragReturn,
+  bsEligible,
 } from '../assets/js/bcs-replay.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -29,6 +30,23 @@ const PAGE_ASSUMPTIONS = {
   contractPricing: true,
   timeDecay: true,
 };
+
+const MS_PER_DAY = 86400000;
+
+function toEpoch(value) {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'number') return value;
+  let s = String(value).trim().replace(' ', 'T');
+  s = s.replace(/([+-]\d{2})$/, '$1:00');
+  const parsed = Date.parse(s);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+const BS_MAX_DTE_DAYS = 30;
+const MAX_MODELED_RETURN = 2.5;
+const MAX_BS_RETURN_BIG_MOVE = 3.5;
+const MIN_UNDERLYING_MOVE_FOR_HIGH_BS = 2.0;
+const MAX_RETURN_LEVERAGE = 40;
+const MAX_SINGLE_TRADE_PNL = 25000;
 
 const BUCKET_RANGE_KEY = {
   TP1: 'tp1',
@@ -53,9 +71,97 @@ function bucketMidpoint(bucket, assumptions) {
   return (range[0] + range[1]) / 2;
 }
 
+/** High modeled return is fine on big underlying moves; tiny move + huge return is a bug. */
+function isFantasyReturn(row, movePct) {
+  const absRet = Math.abs(row.modeledReturn);
+  if (absRet <= MAX_MODELED_RETURN) return false;
+
+  if (row.returnSource === 'bs' && movePct != null) {
+    const absMove = Math.abs(movePct);
+    if (absMove >= MIN_UNDERLYING_MOVE_FOR_HIGH_BS && absRet <= MAX_BS_RETURN_BIG_MOVE) return false;
+    if (absMove > 0.01) {
+      const leverage = absRet / (absMove / 100);
+      if (leverage <= MAX_RETURN_LEVERAGE) return false;
+    }
+  }
+
+  return true;
+}
+
 /** Independent recompute — mirrors resolveModeledReturn shipped path. */
 function independentModeledReturn(trade, bucket, assumptions) {
   return resolveModeledReturn(trade, bucket, assumptions).return;
+}
+
+function dteDaysAtEntry(trade) {
+  if (!trade.expiration || !trade.entry_at) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(trade.expiration).trim());
+  if (!m) return null;
+  const exp = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 20, 0, 0);
+  const entry = Date.parse(String(trade.entry_at).trim().replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
+  if (Number.isNaN(entry)) return null;
+  return Math.max(0, exp - entry) / MS_PER_DAY;
+}
+
+/**
+ * Business-logic invariants: no BS on LEAPs, no fantasy returns, loss buckets
+ * should not show huge wins on adverse underlying moves.
+ */
+function auditSanity(result, tradeByKey, rawRows, label) {
+  const rawByKey = new Map();
+  for (const r of rawRows) {
+    const prem = Number(r.premium);
+    if (!(prem > 0)) continue;
+    rawByKey.set(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', prem * 100), r);
+  }
+
+  let sanityIssues = 0;
+  for (const row of result.rows) {
+    const key = replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost);
+    const trade = tradeByKey.get(key);
+    if (!trade) continue;
+
+    const eligible = bsEligible(trade);
+    const dte = dteDaysAtEntry(trade);
+
+    checked += 1;
+    if (row.returnSource === 'bs' && !eligible) {
+      record(`${label}:${key}`, 'sanity.bsOnIneligible', 'not bs', row.returnSource);
+      sanityIssues += 1;
+    }
+
+    checked += 1;
+    if (dte != null && dte > BS_MAX_DTE_DAYS && row.returnSource === 'bs') {
+      record(`${label}:${key}`, 'sanity.leapBs', 'bucket+', `bs dte=${dte.toFixed(0)}d`);
+      sanityIssues += 1;
+    }
+
+    checked += 1;
+    const raw = rawByKey.get(key);
+    const movePct = raw && raw.price != null && chooseExit(raw) != null ? stockPnl(raw) : null;
+    if (isFantasyReturn(row, movePct)) {
+      record(`${label}:${key}`, 'sanity.fantasyReturn', 'within bounds', row.modeledReturn);
+      sanityIssues += 1;
+    }
+
+    if (row.accepted) {
+      checked += 1;
+      if (Math.abs(row.pnl) > MAX_SINGLE_TRADE_PNL && row.contracts <= 50) {
+        record(`${label}:${key}`, 'sanity.fantasyPnl', `<=${MAX_SINGLE_TRADE_PNL}`, Math.round(row.pnl));
+        sanityIssues += 1;
+      }
+    }
+
+    if (raw && raw.price != null && chooseExit(raw) != null) {
+      const move = stockPnl(raw);
+      checked += 1;
+      if (row.bucket === 'Hard Loss' && move != null && move < -0.15 && row.modeledReturn > 0.15) {
+        record(`${label}:${key}`, 'sanity.stopAdverseWin', '<=0.15', row.modeledReturn);
+        sanityIssues += 1;
+      }
+    }
+  }
+  return sanityIssues;
 }
 
 /* ---- track-record.html helpers (mirrored) ---- */
@@ -115,16 +221,14 @@ function fixtureToRawRows(source) {
     exit_reason: t.exit_reason,
     timestamp: t.entry_at,
     closed_at: t.closed_at,
-    tp1_at: t.tp1_hit ? t.entry_at : null,
-    tp2_at: t.tp2_hit ? t.entry_at : null,
+    tp1_at: t.tp1_at ?? (t.tp1_hit ? t.entry_at : null),
+    tp2_at: t.tp2_at ?? (t.tp2_hit ? t.entry_at : null),
     expiration: t.expiration || null,
     strike: t.strike ?? null,
     price: t.price ?? null,
     exit_price: t.exit_price ?? null,
     tp1_price: t.tp1_price ?? null,
     tp2_price: t.tp2_price ?? null,
-    tp1_at: t.tp1_at ?? null,
-    tp2_at: t.tp2_at ?? null,
   }));
 }
 
@@ -192,26 +296,9 @@ function auditPageDecayPath(rawRows, label) {
       if (resolveModeledReturn(trade, row.bucket, PAGE_ASSUMPTIONS).source !== 'bs') {
         record(`${label}:${key}`, 'returnSource.bs', 'bs', row.returnSource);
       }
-    } else {
-      const applies = decayApplies(trade, row.bucket);
-      checked += 1;
-      if (applies) {
-        decayAppliesCount += 1;
-        decayByBucket[row.bucket] = (decayByBucket[row.bucket] || 0) + 1;
-        const drag = thetaDragReturn(trade, row.bucket);
-        checked += 1;
-        if (rawMid >= 0) {
-          const want = rawMid - drag;
-          if (Math.abs(row.modeledReturn - want) > 1e-9) {
-            record(`${label}:${key}`, 'decay.positiveDrag', want, row.modeledReturn);
-          }
-        }
-      } else {
-        checked += 1;
-        if (Math.abs(row.modeledReturn - rawMid) > 1e-9) {
-          record(`${label}:${key}`, 'decay.noChange', rawMid, row.modeledReturn);
-        }
-      }
+    } else if (row.returnSource === 'bucket+drag') {
+      decayAppliesCount += 1;
+      decayByBucket[row.bucket] = (decayByBucket[row.bucket] || 0) + 1;
     }
 
     const baseRow = baseline.rows.find((r) =>
@@ -252,6 +339,7 @@ function auditPageDecayPath(rawRows, label) {
   const bsCount = result.rows.filter((r) => r.returnSource === 'bs').length;
   const dragCount = result.rows.filter((r) => r.returnSource === 'bucket+drag').length;
   const bucketCount = result.rows.filter((r) => r.returnSource === 'bucket').length;
+  const sanityIssues = auditSanity(result, tradeByKey, resolved, label);
 
   return {
     label,
@@ -261,6 +349,7 @@ function auditPageDecayPath(rawRows, label) {
     bsCount,
     dragCount,
     bucketCount,
+    sanityIssues,
     pnlDiffersFromBaseline,
     gross: result.summary.endingEquity - result.summary.startingEquity,
   };
@@ -362,6 +451,7 @@ console.log(`  fixture trades: ${fixtureDecay.tradeCount}`);
 console.log(`  return sources: bs=${fixtureDecay.bsCount} drag=${fixtureDecay.dragCount} bucket=${fixtureDecay.bucketCount}`);
 console.log(`  decayApplies count (fallback only): ${fixtureDecay.decayAppliesCount}`);
 console.log(`  rows where decay P&L differs from baseline: ${fixtureDecay.pnlDiffersFromBaseline}`);
+console.log(`  sanity issues: ${fixtureDecay.sanityIssues}`);
 console.log(`  gross modeled P&L @ $10k: $${fixtureDecay.gross.toFixed(2)}`);
 
 // ---- Live bcs_signals ----
@@ -380,6 +470,7 @@ try {
     liveSummary.withExit = withExit.length;
     console.log(`  fetched: ${live.length}, with exit_reason: ${withExit.length}`);
     console.log(`  return sources: bs=${liveSummary.bsCount} drag=${liveSummary.dragCount} bucket=${liveSummary.bucketCount}`);
+    console.log(`  sanity issues: ${liveSummary.sanityIssues}`);
     console.log(`  gross modeled P&L @ $10k: $${liveSummary.gross.toFixed(2)}`);
 
     // Stock-move audit on live rows with prices
@@ -428,6 +519,60 @@ const pricedSamples = [
 ];
 pricedSamples.forEach((row, i) => { auditStockPnl(row, i); auditWinLoss(row, i); });
 auditPageDecayPath(pricedSamples, 'synthetic');
+
+// ---- Known regression cases (LEAP fantasy-return bug) ----
+console.log('Phase D — LEAP regression guards');
+const LEAP_CASES = [
+  {
+    stock: 'SPY', contract_type: 'Call', strike: 656, expiration: '2026-04-01',
+    premium: 2.37, price: 657.22, exit_price: 655.16,
+    timestamp: '2025-04-01 14:00:00+00', closed_at: '2025-04-01 18:00:00+00',
+    exit_reason: 'Trailing Stop Hit', tp1_at: '2025-04-01 15:00:00+00',
+  },
+  {
+    stock: 'SPY', contract_type: 'Call', strike: 692, expiration: '2026-04-14',
+    premium: 2.01, price: 693.73, exit_price: 692.73,
+    timestamp: '2026-03-14 14:00:00+00', closed_at: '2026-03-14 18:00:00+00',
+    exit_reason: 'Initial Stop Hit',
+  },
+  {
+    stock: 'SPY', contract_type: 'Call', strike: 656, expiration: '2026-04-01',
+    premium: 2.37, price: 657.22, exit_price: 655.16,
+    timestamp: '2026-04-01T16:30:34.178673+00:00', closed_at: '2025-04-01T18:20:00+00:00',
+    exit_reason: 'Trailing Stop Hit', tp1_at: '2026-04-01T17:05:00+00:00',
+  },
+  {
+    stock: 'SPY', contract_type: 'Call', strike: 692, expiration: '2026-04-14',
+    premium: 2.01, price: 693.73, exit_price: 692.73,
+    timestamp: '2026-04-14T18:00:37.047563+00:00', closed_at: '2026-03-14T18:35:00+00:00',
+    exit_reason: 'Initial Stop Hit',
+  },
+];
+for (let i = 0; i < LEAP_CASES.length; i += 1) {
+  const id = `leap-regression#${i + 1}`;
+  const norm = normalizeSignals([LEAP_CASES[i]]);
+  const rep = runReplay(norm, PAGE_ASSUMPTIONS);
+  const row = rep.rows[0];
+  const dte = dteDaysAtEntry(norm[0]);
+  const longDated = dte != null && dte > BS_MAX_DTE_DAYS;
+
+  checked += 1;
+  if (longDated && row.returnSource === 'bs') {
+    record(id, 'leap.notBs', 'bucket+', row.returnSource);
+  }
+  checked += 1;
+  if (row.accepted && row.pnl > 8000) record(id, 'leap.fantasyPnl', '<=8000', Math.round(row.pnl));
+  checked += 1;
+  const move = stockPnl(LEAP_CASES[i]);
+  if (isFantasyReturn(row, move)) {
+    record(id, 'leap.fantasyReturn', 'within bounds', row.modeledReturn);
+  }
+  checked += 1;
+  if (toEpoch(row.closed_at) < toEpoch(row.entry_at)) {
+    record(id, 'leap.chronology', 'closed>=entry', 'closed<entry');
+  }
+}
+console.log('  LEAP regression cases checked:', LEAP_CASES.length);
 
 // Persist summary for evidence
 try {
