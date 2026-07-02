@@ -5251,7 +5251,7 @@
 
             if (!trades.length) {
                 // Window with no resolved trades: flat line at the account, honest counts.
-                renderReceipt(account, runReplay([], { startingAccount: account, exitMode: _exitMode }).summary);
+                renderReceipt(account, runReplay([], { startingAccount: account, exitMode: _exitMode, contractPricing: true, timeDecay: true }).summary);
                 EQ = [account, account];
                 syncChartPaint(account);
                 finalState();
@@ -5261,7 +5261,12 @@
             }
             // exitMode='actual' = the locked workbook behavior; the other models
             // are the hypothetical exit strategies the toggles select.
-            const result = runReplay(trades, { startingAccount: account, exitMode: _exitMode });
+            const result = runReplay(trades, {
+                startingAccount: account,
+                exitMode: _exitMode,
+                contractPricing: true,
+                timeDecay: true,
+            });
             renderReceipt(account, result.summary);
             EQ = buildEquity(account, result);
             syncChartPaint(account);
@@ -5337,7 +5342,7 @@
                 const sb = await getSupabase();
                 const { data, error } = await sb
                     .from('bcs_signals')
-                    .select('stock, contract_type, premium, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
+                    .select('stock, contract_type, strike, expiration, premium, price, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
                     .eq('status', 'Closed')
                     .not('exit_reason', 'is', null)
                     .neq('exit_reason', '')

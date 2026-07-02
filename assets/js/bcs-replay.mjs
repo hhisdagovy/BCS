@@ -162,7 +162,27 @@ export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
   return modeledReturn - drag * 0.35;
 }
 
-/** Try Black-Scholes contract return from replay trade shape. */
+function repriceAt(trade, exitPrice, closedAt) {
+  if (!(Number(exitPrice) > 0) || !(Number(trade.price) > 0) || !(Number(trade.strike) > 0) || !closedAt) {
+    return null;
+  }
+  const res = repriceSignal({
+    contract_type: trade.contract_type,
+    strike: trade.strike,
+    expiration: trade.expiration,
+    premium: trade.premium,
+    price: trade.price,
+    exit_price: exitPrice,
+    timestamp: trade.entry_at,
+    closed_at: closedAt,
+  });
+  if (res.ok && res.contractReturn != null && Number.isFinite(res.contractReturn)) {
+    return res.contractReturn;
+  }
+  return null;
+}
+
+/** Try Black-Scholes contract return from replay trade shape (actual exit). */
 export function contractReturnFromTrade(trade) {
   return repriceSignal({
     contract_type: trade.contract_type,
@@ -175,9 +195,53 @@ export function contractReturnFromTrade(trade) {
     tp1_price: trade.tp1_price,
     timestamp: trade.entry_at,
     closed_at: trade.closed_at,
-    tp2_at: trade.tp2_hit ? trade.closed_at : null,
-    tp1_at: trade.tp1_hit ? trade.closed_at : null,
+    tp2_at: trade.tp2_at || null,
+    tp1_at: trade.tp1_at || null,
   });
+}
+
+/**
+ * BS return for hypothetical exit modes (tp1 / tp2 / scaled). Losers reprice at
+ * the actual exit. Winners reprice at the target underlying + timestamp for
+ * each leg; scaled blends legs by the workbook weights (50 / 25 / 25).
+ */
+export function hypotheticalBsReturn(trade, bucket, assumptions) {
+  const mode = assumptions?.exitMode;
+  if (!mode || mode === 'actual') return null;
+
+  const level = reachedLevel(trade, bucket);
+  const actual = () => repriceAt(trade, trade.exit_price, trade.closed_at);
+  const atTp1 = () => repriceAt(trade, trade.tp1_price, trade.tp1_at);
+  const atTp2 = () => repriceAt(trade, trade.tp2_price, trade.tp2_at);
+  const atFinal = () => repriceAt(trade, trade.exit_price, trade.closed_at);
+
+  if (level === 0) return actual();
+
+  if (mode === 'tp1') return atTp1();
+
+  if (mode === 'tp2') return level >= 2 ? atTp2() : actual();
+
+  if (mode === 'scaled') {
+    const r1 = atTp1();
+    if (r1 == null) return null;
+    if (level >= 3) {
+      const r2 = atTp2();
+      const r3 = atFinal();
+      if (r2 == null || r3 == null) return null;
+      return 0.50 * r1 + 0.25 * r2 + 0.25 * r3;
+    }
+    if (level === 2) {
+      const r2 = atTp2();
+      const ra = actual();
+      if (r2 == null || ra == null) return null;
+      return 0.50 * r1 + 0.25 * r2 + 0.25 * ra;
+    }
+    const ra = actual();
+    if (ra == null) return null;
+    return 0.50 * r1 + 0.50 * ra;
+  }
+
+  return null;
 }
 
 /**
@@ -187,9 +251,18 @@ export function contractReturnFromTrade(trade) {
  */
 export function resolveModeledReturn(trade, bucket, assumptions) {
   if (assumptions?.contractPricing) {
-    const bs = contractReturnFromTrade(trade);
-    if (bs.ok && bs.contractReturn != null && Number.isFinite(bs.contractReturn)) {
-      return { return: bs.contractReturn, source: 'bs' };
+    const mode = assumptions?.exitMode || 'actual';
+    let bsRet = null;
+    if (mode === 'actual') {
+      const bs = contractReturnFromTrade(trade);
+      if (bs.ok && bs.contractReturn != null && Number.isFinite(bs.contractReturn)) {
+        bsRet = bs.contractReturn;
+      }
+    } else {
+      bsRet = hypotheticalBsReturn(trade, bucket, assumptions);
+    }
+    if (bsRet != null && Number.isFinite(bsRet)) {
+      return { return: bsRet, source: 'bs' };
     }
   }
   const bucketRet = modeledReturnFor(trade, bucket, assumptions);
@@ -313,6 +386,8 @@ export function normalizeSignals(rows) {
           : r.tp1_price != null ? Number(r.tp1_price) : null,
       tp1_price: r.tp1_price != null ? Number(r.tp1_price) : null,
       tp2_price: r.tp2_price != null ? Number(r.tp2_price) : null,
+      tp1_at: r.tp1_at || null,
+      tp2_at: r.tp2_at || null,
     });
   }
   return trades;

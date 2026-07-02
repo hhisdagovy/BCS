@@ -123,6 +123,8 @@ function fixtureToRawRows(source) {
     exit_price: t.exit_price ?? null,
     tp1_price: t.tp1_price ?? null,
     tp2_price: t.tp2_price ?? null,
+    tp1_at: t.tp1_at ?? null,
+    tp2_at: t.tp2_at ?? null,
   }));
 }
 
