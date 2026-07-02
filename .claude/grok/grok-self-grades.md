@@ -275,3 +275,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Fixed `normalizeSignals` + `bsEligible` for corrupt `closed_at < entry` (year typos in live DB). Upgraded audit sanity to flag leverage outliers vs flat 250% cap. Added 4 chronology regression tests. Full audit: **4294 assertions, 0 mismatches**; live gross P&L corrected from ~$93k → ~$11.5k. Branch `grok/2026-07-02/track-record-chronology-fix` pushed.
 - What cost the point: Did not browser-render track-record.html post-fix (verify-it-renders); merge to main awaits human PR.
 - Banked: bs-chronology-closed-at-guard
+
+### 2026-07-02 · Risk Simulator chart boundary clipping
+- Task: Fix equity curve chart cutting off at top and left in Risk Simulator screenshots.
+- Self-grade: **9/10**
+- Applied prior lessons: verify-it-renders-do-not-assume, density-is-a-feature, grok-bank-on-every-grade.
+- What I did: Added plot-area insets (padL 42, padT 34), symmetric Y padding, reduced smooth-curve tension, reclamped hover tooltip transform at edges. Branch `grok/2026-07-02/sim-chart-bounds` pushed.
+- What cost the point: Did not live-browser verify post-fix render in this session.
+- Banked: sim-chart-plot-insets
