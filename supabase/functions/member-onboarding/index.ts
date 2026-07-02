@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+import { isEntitlementBlocked } from "../_shared/entitlements.ts";
 
 const ENTITLEMENT_STATUS = {
   ACTIVE: "active",
@@ -310,7 +311,7 @@ function buildStateResponse({
     allowedTickers = DEFAULT_BUNDLE_TICKERS;
   }
 
-  const accessRevoked = entitlementStatus === ENTITLEMENT_STATUS.REVOKED;
+  const accessRevoked = isEntitlementBlocked(entitlementStatus);
 
   // A revoked member keeps their plan record for history but loses all channel
   // access: no Telegram invite links are handed out by the dashboard.
@@ -349,12 +350,7 @@ async function handleAction(
   const channelAccess = entitlement ? await loadChannelAccess(supabase, entitlement.user_id || authUser.id) : null;
 
   if (action === "complete_setup") {
-    const blockedStatus = String(entitlement?.entitlement_status || "").toLowerCase();
-    if (
-      blockedStatus === ENTITLEMENT_STATUS.REVOKED ||
-      blockedStatus === "inactive" ||
-      blockedStatus === "provisioning_failed"
-    ) {
+    if (isEntitlementBlocked(entitlement?.entitlement_status)) {
       throw new Error("This account is inactive. Contact support@bluechipsignals.online if you need help.");
     }
 
