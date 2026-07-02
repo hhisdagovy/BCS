@@ -67,5 +67,26 @@ const leapReplay = runReplay(leap, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10
 ok('LEAP uses bucket fallback', leapReplay.rows[0].returnSource !== 'bs', leapReplay.rows[0].returnSource);
 ok('LEAP stop-hit not fantasy gain', leapReplay.rows[0].pnl < 5000, `pnl=${leapReplay.rows[0].pnl}`);
 
+const corruptClosed = normalizeSignals([{
+  stock: 'SPY', contract_type: 'Call', strike: 656, expiration: '2026-04-01',
+  premium: 2.37, price: 657.22, exit_price: 655.16,
+  timestamp: '2026-04-01T16:30:34.178673+00:00', closed_at: '2025-04-01T18:20:00+00:00',
+  exit_reason: 'Trailing Stop Hit', tp1_at: '2026-04-01T17:05:00+00:00',
+}]);
+ok('corrupt closed_at uses tp1_at', corruptClosed[0].closed_at === '2026-04-01T17:05:00+00:00');
+const corruptReplay = runReplay(corruptClosed, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true });
+ok('corrupt closed_at not fantasy return', Math.abs(corruptReplay.rows[0].modeledReturn) < 1, corruptReplay.rows[0].modeledReturn);
+ok('corrupt closed_at chronology valid', corruptReplay.rows[0].closed_at >= corruptReplay.rows[0].entry_at);
+
+const corruptNoTp = normalizeSignals([{
+  stock: 'SPY', contract_type: 'Call', strike: 692, expiration: '2026-04-14',
+  premium: 2.01, price: 693.73, exit_price: 692.73,
+  timestamp: '2026-04-14T18:00:37.047563+00:00', closed_at: '2026-03-14T18:35:00+00:00',
+  exit_reason: 'Initial Stop Hit',
+}]);
+ok('corrupt closed_at without tp pins to entry', corruptNoTp[0].closed_at === corruptNoTp[0].entry_at);
+const corruptNoTpReplay = runReplay(corruptNoTp, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true });
+ok('corrupt no-tp stop not fantasy', Math.abs(corruptNoTpReplay.rows[0].modeledReturn) < 1, corruptNoTpReplay.rows[0].modeledReturn);
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);

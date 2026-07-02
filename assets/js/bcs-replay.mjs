@@ -171,9 +171,28 @@ export function bsEligible(trade) {
   if (!(Number(trade.strike) > 0) || !(Number(trade.price) > 0) || !(Number(trade.premium) > 0)) {
     return false;
   }
-  if (!trade.expiration || !trade.entry_at) return false;
+  if (!trade.expiration || !trade.entry_at || !trade.closed_at) return false;
+  if (toEpoch(trade.closed_at) < toEpoch(trade.entry_at)) return false;
   const dte = dteAtEntryMs(trade);
   return dte != null && dte <= BS_MAX_DTE_DAYS * MS_PER_DAY;
+}
+
+/**
+ * Pick a chronologically valid exit instant. Live rows sometimes store closed_at
+ * before entry (year typo); prefer tp2/tp1 at or after entry, else pin to entry.
+ */
+function resolveClosedAt(r, entryAt) {
+  const entryEpoch = toEpoch(entryAt);
+  if (entryEpoch <= 0) return null;
+
+  if (r.closed_at && toEpoch(r.closed_at) >= entryEpoch) return r.closed_at;
+
+  const afterEntry = [r.tp2_at, r.tp1_at].filter((t) => t && toEpoch(t) >= entryEpoch);
+  if (afterEntry.length) {
+    return afterEntry.sort((a, b) => toEpoch(b) - toEpoch(a))[0];
+  }
+
+  return entryAt;
 }
 
 function repriceAt(trade, exitPrice, closedAt) {
@@ -385,8 +404,9 @@ export function normalizeSignals(rows) {
     const premium = r.premium == null ? null : Number(r.premium);
     if (premium == null || !(premium > 0)) continue;
     const entryAt = r.timestamp || null;
-    const closedAt = r.closed_at || r.tp2_at || r.tp1_at || r.timestamp || null;
-    if (!entryAt || !closedAt) continue;
+    if (!entryAt) continue;
+    const closedAt = resolveClosedAt(r, entryAt);
+    if (!closedAt) continue;
     trades.push({
       entry_at: entryAt,
       closed_at: closedAt,
