@@ -67,6 +67,10 @@ const midpoint = ([low, high]) => (low + high) / 2;
 
 const MS_PER_HOUR = 3600 * 1000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
+// BCS trades short-dated contracts. BS repricing on LEAPs (long DTE) pins IV to
+// the solver floor and produces fantasy returns — skip BS above this DTE.
+const BS_MAX_DTE_DAYS = 30;
+const BS_IV_FLOOR = 0.001;
 
 function expiryEpoch(expiration, closeHourUTC = 20) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(expiration || '').trim());
@@ -162,8 +166,18 @@ export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
   return modeledReturn - drag * 0.35;
 }
 
+/** True when BS repricing is appropriate for this contract (short DTE, full inputs). */
+export function bsEligible(trade) {
+  if (!(Number(trade.strike) > 0) || !(Number(trade.price) > 0) || !(Number(trade.premium) > 0)) {
+    return false;
+  }
+  if (!trade.expiration || !trade.entry_at) return false;
+  const dte = dteAtEntryMs(trade);
+  return dte != null && dte <= BS_MAX_DTE_DAYS * MS_PER_DAY;
+}
+
 function repriceAt(trade, exitPrice, closedAt) {
-  if (!(Number(exitPrice) > 0) || !(Number(trade.price) > 0) || !(Number(trade.strike) > 0) || !closedAt) {
+  if (!bsEligible(trade) || !(Number(exitPrice) > 0) || !closedAt) {
     return null;
   }
   const res = repriceSignal({
@@ -182,8 +196,15 @@ function repriceAt(trade, exitPrice, closedAt) {
   return null;
 }
 
+function validateBsResult(bs) {
+  if (!bs.ok || bs.contractReturn == null || !Number.isFinite(bs.contractReturn)) return null;
+  if (bs.entryIV != null && bs.entryIV <= BS_IV_FLOOR) return null;
+  return bs.contractReturn;
+}
+
 /** Try Black-Scholes contract return from replay trade shape (actual exit). */
 export function contractReturnFromTrade(trade) {
+  if (!bsEligible(trade)) return { ok: false, flag: 'dte-out-of-range' };
   return repriceSignal({
     contract_type: trade.contract_type,
     strike: trade.strike,
@@ -254,11 +275,8 @@ export function resolveModeledReturn(trade, bucket, assumptions) {
     const mode = assumptions?.exitMode || 'actual';
     let bsRet = null;
     if (mode === 'actual') {
-      const bs = contractReturnFromTrade(trade);
-      if (bs.ok && bs.contractReturn != null && Number.isFinite(bs.contractReturn)) {
-        bsRet = bs.contractReturn;
-      }
-    } else {
+      bsRet = validateBsResult(contractReturnFromTrade(trade));
+    } else if (bsEligible(trade)) {
       bsRet = hypotheticalBsReturn(trade, bucket, assumptions);
     }
     if (bsRet != null && Number.isFinite(bsRet)) {

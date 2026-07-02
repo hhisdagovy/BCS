@@ -10,6 +10,7 @@ import {
   resolveModeledReturn,
   hypotheticalBsReturn,
   deriveBucket,
+  bsEligible,
 } from '../assets/js/bcs-replay.mjs';
 
 const FIXTURE = [
@@ -54,6 +55,17 @@ ok('hypothetical tp1 BS return', tp1Bs != null && Number.isFinite(tp1Bs));
 
 const hypo = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true, exitMode: 'tp1' });
 ok('hypothetical tp1 uses BS rows', hypo.rows.some((r) => r.returnSource === 'bs'));
+
+const leap = normalizeSignals([{
+  stock: 'SPY', contract_type: 'Call', strike: 656, expiration: '2026-04-01',
+  premium: 2.37, price: 657.22, exit_price: 655.16,
+  timestamp: '2025-04-01 14:00:00+00', closed_at: '2025-04-01 18:00:00+00',
+  exit_reason: 'Trailing Stop Hit', tp1_at: '2025-04-01 15:00:00+00',
+}]);
+ok('LEAP excluded from BS', !bsEligible(leap[0]));
+const leapReplay = runReplay(leap, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true });
+ok('LEAP uses bucket fallback', leapReplay.rows[0].returnSource !== 'bs', leapReplay.rows[0].returnSource);
+ok('LEAP stop-hit not fantasy gain', leapReplay.rows[0].pnl < 5000, `pnl=${leapReplay.rows[0].pnl}`);
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);
