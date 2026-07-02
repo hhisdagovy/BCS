@@ -554,3 +554,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the point: on the smoothing round, I still ran one polling check out of habit before remembering to apply the already-logged rAF lesson — cost a couple of extra tool calls before switching to the direct-property-force + inspection approach that actually confirmed correctness.
 - The fix that earns 10: when a task revisits an area with a logged lesson (rAF/preview-tab throttling here), state the applied lesson and skip straight to the verified approach — don't re-attempt the known-unreliable method "just to check" first.
 - Durable lesson: reinforced, not new — see raf-throttled-in-preview-tabs.
+
+### 2026-07-02 · Haiku-proofing the briefing routine — deterministic template generator
+- Task: founder challenge — the scheduled briefings run on Haiku 4.5; how can it match hand-done quality, and how would it "upload images"? Proposed template; countered with template-with-numbers-pre-baked.
+- Applied from bank: briefings-ground-truth-prices (enforcement over exhortation), Polygon grouped-daily for rate-limited multi-ticker pulls.
+- Work: scripts/briefing-template.mjs (232 lines) — latest bars via /prev across both keys, prior closes via one grouped-daily call, BTC, today's bcs_signals; prints GROUND TRUTH + [WRITE:]-slot template matching the site parser format; post edition exits 2 until today's bar rolls. Tested live: pre edition output matched the audited ground truth exactly; post edition correctly refused pre-close; signalLine verified against yesterday's real rows. Both SKILL prompts rewired (Step 0 = run script, Step 2 = fill slots, legacy structure/curl blocks removed). Images: clarified no upload exists — bd-hero.mjs renders art client-side from row data.
+- Self-grade: **9/10**
+- What cost the point: first commit attempt raced a remote merge (push rejected, needed a rebase); checking `git fetch` state before committing on a shared branch would have avoided the retry. Also the initial script draft had the pre-edition header bug (**The Close** on morning) caught only on reread, not by a test.
+- Durable lesson: promoted `weak-model-strong-rails` — design scheduled prompts for the weakest model that will run them; compute numbers in code, let the LLM only write words.
