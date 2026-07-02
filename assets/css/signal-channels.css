@@ -425,7 +425,7 @@
     }
 
     .sc2-carousel-viewport {
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     .card-stocks.sc2-panel .stock-row {
