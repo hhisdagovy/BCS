@@ -113,16 +113,35 @@ export function decayApplies(trade, bucket) {
   return false;
 }
 
-/** Multiplier in (0, 1] eroding modeled gains; losses worsen slightly. */
-export function timeDecayMultiplier(trade, bucket) {
+/**
+ * Theta drag as return-points subtracted from the bucket midpoint.
+ *
+ * Uses lifeConsumed = holdHours / dteHours (capped) times an extrinsic share
+ * that depends on exit type. Subtractive, not multiplicative — a +25% TP1
+ * midpoint minus 3–6% drag stays a winner; the old multiplicative model
+ * could crush the same trade below breakeven.
+ *
+ * @returns {number} drag in return decimal (e.g. 0.04 = 4 percentage points)
+ */
+export function thetaDragReturn(trade, bucket) {
   const holdHours = holdMs(trade) / MS_PER_HOUR;
-  const dte = dteAtEntryMs(trade);
-  const dteDays = dte != null ? dte / MS_PER_DAY : 5;
-  const dteFactor = dteDays < 0.5 ? 1.5 : dteDays < 1 ? 1.25 : dteDays < 3 ? 1.0 : 0.6;
-  const overnight = crossesCalendarDay(trade.entry_at, trade.closed_at) ? 1.0 : 0;
-  const forced = bucket === 'Forced Close' ? 0.15 : 0;
-  const erosion = Math.min(0.55, 0.03 * holdHours * dteFactor + overnight * 0.12 + forced);
-  return 1 - erosion;
+  const dteHours = (dteAtEntryMs(trade) ?? 5 * MS_PER_DAY) / MS_PER_HOUR;
+
+  const lifeConsumed = Math.min(0.45, holdHours / Math.max(dteHours, 0.5));
+
+  const extrinsicShare = bucket === 'Forced Close' ? 0.55
+    : bucket === 'Hard Loss' ? 0.30
+    : 0.20;
+
+  const sessionDrag = crossesCalendarDay(trade.entry_at, trade.closed_at) ? 0.025 : 0;
+
+  return Math.min(0.10, lifeConsumed * extrinsicShare * 0.22 + sessionDrag);
+}
+
+/** @deprecated Use thetaDragReturn; kept for tests comparing relative DTE severity. */
+export function timeDecayMultiplier(trade, bucket) {
+  const drag = thetaDragReturn(trade, bucket);
+  return Math.max(0.5, 1 - drag * 2);
 }
 
 /**
@@ -132,10 +151,9 @@ export function timeDecayMultiplier(trade, bucket) {
 export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
   if (!assumptions?.timeDecay) return modeledReturn;
   if (!decayApplies(trade, bucket)) return modeledReturn;
-  const mult = timeDecayMultiplier(trade, bucket);
-  if (modeledReturn >= 0) return modeledReturn * mult;
-  const erosion = 1 - mult;
-  return modeledReturn * (1 + erosion * 0.4);
+  const drag = thetaDragReturn(trade, bucket);
+  if (modeledReturn >= 0) return modeledReturn - drag;
+  return modeledReturn - drag * 0.35;
 }
 
 // Accepts Date, epoch ms, ISO strings, or "YYYY-MM-DD HH:MM:SS" (Supabase and

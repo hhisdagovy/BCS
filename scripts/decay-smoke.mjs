@@ -54,4 +54,6 @@ console.log(`  decay by bucket: ${JSON.stringify(decayByBucket)}`);
 console.log(`  rows where on/off P&L differs (matched by replayKey): ${pnlDiffersCount}`);
 console.log(`  direction: on < off when decay applies: ${onGross < offGross}`);
 console.log(`  TP3 same-day no-decay candidates: ${tp3SameDayNoDecay}`);
-process.exit(onGross < offGross && decayAppliesCount > 0 ? 0 : 1);
+// Subtractive decay should trim returns, not flip a winning book negative.
+const stillPositive = onGross > 0;
+process.exit(onGross < offGross && decayAppliesCount > 0 && stillPositive ? 0 : 1);

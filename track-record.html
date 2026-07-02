@@ -1101,7 +1101,7 @@
                             <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−20 to −40%</span></span>
                         </div>
                         <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
-                        <p class="tr-fn-ratchet">Potential Return applies a time-decay adjustment on holds where premium erosion is material: overnight or multi-session holds, forced/EOD closes, and low-DTE contracts held several hours. Same-day target hits keep the bucket midpoint.</p>
+                        <p class="tr-fn-ratchet">Potential Return subtracts a small theta drag (hold time vs days to expiry) on forced/EOD closes, overnight partial targets, and low-DTE hard losses. Same-day target hits keep the bucket midpoint. Drag is capped at 10 return-points per trade.</p>
                     </div>
                 </details>
                 <p class="tr-fn-disclaimer">

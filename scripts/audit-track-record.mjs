@@ -13,7 +13,7 @@ import {
   deriveBucket,
   adjustModeledReturn,
   decayApplies,
-  timeDecayMultiplier,
+  thetaDragReturn,
 } from '../assets/js/bcs-replay.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -181,13 +181,12 @@ function auditPageDecayPath(rawRows, label) {
     if (applies) {
       decayAppliesCount += 1;
       decayByBucket[row.bucket] = (decayByBucket[row.bucket] || 0) + 1;
-      const mult = timeDecayMultiplier(trade, row.bucket);
+      const drag = thetaDragReturn(trade, row.bucket);
       checked += 1;
-      if (rawMid >= 0 && Math.abs(row.modeledReturn - rawMid * mult) > 1e-9 && row.modeledReturn >= 0) {
-        // positive decay path
-        const want = rawMid * mult;
+      if (rawMid >= 0) {
+        const want = rawMid - drag;
         if (Math.abs(row.modeledReturn - want) > 1e-9) {
-          record(`${label}:${key}`, 'decay.positiveMult', want, row.modeledReturn);
+          record(`${label}:${key}`, 'decay.positiveDrag', want, row.modeledReturn);
         }
       }
     } else {
