@@ -243,3 +243,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Shipped `grok/2026-07-01/signal-context-rich-copy` — template+situation composer, Gemini prompt rewrite, VPS bundle enrichment, validator fixes (2026 year, 1.12 vwap pct, ISO -07 date scrub), external_id backfill match, dashboard UI cleanup with AI disclaimer. User confirmed polished AMZN copy in prod.
 - What cost the points: **Did not run BCS SessionStart/SubagentStop protocol** on any turn in this arc — no read-receipt, no route announcement, no per-turn self-grade, no think-bank writes until user called it out. Fix that earns 10: activate `/bcs` on first BCS touch, bank + grade every coherent task end even during harness/ops/debug turns.
 - Banked: grok-bcs-protocol-every-turn, signal-context-gemini-validator-gotchas, signal-context-ai-disclaimer-ui
+
+### 2026-07-01 · Year-one honest BCS benchmark grade (0-100)
+- Task: User asked for honest top-to-bottom grade of entire BCS operation (signals, website, everything) at 1 year in; save as /think benchmark.
+- Self-grade: **8/10**
+- Applied prior lessons: software-factory-goal, authenticity-refactor, member-portal-features, six-ticker-depth, perf-routine-staged-sweep, grok-bank-on-every-grade.
+- What I did: Audited repo scale (63 HTML pages, 20 edge functions, 35 migrations, 167 think-bank nodes), recent hygiene/perf/track-record reports, CLAUDE.md architecture, signal pages, backend, agent system. Delivered category scores + overall **76/100** with strengths/weaknesses. Banked `bcs-year-one-benchmark-2026` with 5 edges; ran think-bank build.
+- What cost the points: No live browser pass on prod URLs in this session; subagent audit failed (API capacity). A 10 would include spot-checking 2-3 live pages + one member flow render.
+- Banked: bcs-year-one-benchmark-2026
