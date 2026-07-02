@@ -186,7 +186,8 @@ export function contractReturnFromTrade(trade) {
  * @returns {{ return: number, source: 'bs'|'bucket'|'bucket+drag' }}
  */
 export function resolveModeledReturn(trade, bucket, assumptions) {
-  if (assumptions?.contractPricing) {
+  const mode = assumptions?.exitMode || 'actual';
+  if (assumptions?.contractPricing && mode === 'actual') {
     const bs = contractReturnFromTrade(trade);
     if (bs.ok && bs.contractReturn != null && Number.isFinite(bs.contractReturn)) {
       return { return: bs.contractReturn, source: 'bs' };

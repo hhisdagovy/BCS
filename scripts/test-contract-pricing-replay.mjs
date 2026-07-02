@@ -45,5 +45,8 @@ const bsRows = withBs.rows.filter((r) => r.returnSource === 'bs').length;
 ok('at least one BS row in replay', bsRows >= 1, `bs rows=${bsRows}`);
 ok('BS path changes total vs bucket', withBs.summary.endingEquity !== bucketOnly.summary.endingEquity);
 
+const hypo = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true, exitMode: 'tp1' });
+ok('hypothetical exitMode skips BS', hypo.rows.every((r) => r.returnSource !== 'bs'));
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);
