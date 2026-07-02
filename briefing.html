@@ -45,9 +45,10 @@
             width: 40px; height: 40px; border-radius: 50%;
             border: 1.5px solid rgba(179,161,125,0.5);
             display: flex; align-items: center; justify-content: center;
-            font-family: var(--bd-serif); font-weight: 600;
-            color: var(--secondary-gold); font-size: 1rem;
-            flex-shrink: 0;
+            flex-shrink: 0; background: rgba(8, 11, 15, 0.8);
+        }
+        .bd-byline-avatar img {
+            width: 26px; height: 26px; object-fit: contain; display: block;
         }
         .bd-byline-who {
             font-size: 0.9rem; color: var(--light-text); font-weight: 600;
@@ -486,6 +487,7 @@
         </section>
     </main>
 
+    <div id="footer-placeholder"></div>
     <script src="assets/js/footer-component.js"></script>
 
     <script type="module">
@@ -1140,7 +1142,7 @@
         function buildBylineHtml(b) {
             const editionLabel = EDITION_LABEL[b.edition] || b.edition || '';
             return '<div class="bd-byline">'
-                + '<div class="bd-byline-avatar" aria-hidden="true">B</div>'
+                + '<div class="bd-byline-avatar" aria-hidden="true"><img src="assets/images/crest-logo.webp" alt="" loading="lazy"></div>'
                 + '<div><div class="bd-byline-who">The BCS Desk'
                 + '<span class="bd-byline-role"> &middot; ' + esc(editionLabel) + '</span></div>'
                 + '<div class="bd-byline-when">' + esc(fmtPublishedAt(b.published_at)) + '</div>'
@@ -1199,7 +1201,7 @@
             try {
                 const { data } = await supabase
                     .from('editorial_briefings')
-                    .select('slug, title, edition, published_at')
+                    .select('slug, title, edition, published_at, tickers')
                     .eq('status', 'published')
                     .neq('slug', slug)
                     .order('published_at', { ascending: false })
