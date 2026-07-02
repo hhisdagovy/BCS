@@ -208,6 +208,8 @@
 {"from":"bcs-76-to-90-plan","to":"bcs-year-one-benchmark-2026","rel":"leads-to"}
 {"from":"bcs-76-to-90-plan","to":"guide-pages-auth-loads-late","rel":"refines"}
 {"from":"bcs-76-to-90-plan","to":"member-portal-features","rel":"refines"}
+{"from": "weak-model-strong-rails", "to": "briefings-ground-truth-prices", "rel": "extends"}
+{"from": "weak-model-strong-rails", "to": "dont-hardcode-derived-data", "rel": "supports"}
 {"from":"money-path-test-foundation","to":"bcs-76-to-90-plan","rel":"refines"}
 {"from":"money-path-test-foundation","to":"backend-secrets-fail-open","rel":"supports"}
 {"from":"bs-chronology-closed-at-guard","to":"bcs-replay-engine","rel":"refines"}
