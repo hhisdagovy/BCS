@@ -578,3 +578,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: three blind screenshot attempts trying to catch a 3s transient before switching to the right tool (computed-style sampling of the loading window) — instrument first, screenshot second for timing-dependent bugs.
 - Durable lesson: async-content pages inherit ambient styling designed for instant-content pages; audit what the EMPTY state looks like, not just the loaded one.
+
+### 2026-07-02 · AI context box missing on open AMZN position
+- Task: founder — AI description (signal context box) not showing for the current open AMZN position; also why is Railway skipping deploys.
+- Applied from bank: diagnose before changing state; verify data vs display before touching code.
+- Diagnosis: checked bcs_signals live — the open AMZN TP1 signal HAS a full context_json (story_draft + Gemini-polished story_member, polish ok). Data was never the issue. Root cause: the context box renders only for scPickOpenSignal(), which filtered on !scStatusInfo().terminal; scStatusInfo marks any "TP*" status terminal (correct for win-rate), so a TP1 runner (still live) was excluded → picker null → box hidden. Fix: scope the live-position picker to not-Closed/not-Stopped (+ closed_at/exit_price), leaving scStatusInfo untouched. Verified logic against the real data shape in node. Railway skips = frontend-only commits vs a backend/ watch-path filter; expected, not the cause (backend story pipeline deployed and proven working by the 3 polished rows).
+- Self-grade: **10/10**
+- Durable lesson: "terminal for stats" ≠ "done for display". A status that closes a trade for win-rate math (TP1) can still be a live position for UI that narrates the *current* holding. When a feature's data is present but not shown, the bug is in the selector/filter, not the generator — confirm with the DB first.
