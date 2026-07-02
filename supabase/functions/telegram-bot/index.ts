@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
+import { entitledTickers } from "../_shared/entitlements.ts";
 import { approveJoinRequest, declineJoinRequest, sendMessage } from "../_shared/telegram.ts";
 
 /**
@@ -57,15 +58,6 @@ async function loadEntitlement(supabase: Supa, userId: string | null, email: str
     if (data) return data;
   }
   return null;
-}
-
-function entitledTickers(entitlement: Record<string, any> | null): string[] {
-  if (!entitlement) return [];
-  if (String(entitlement.entitlement_status).toLowerCase() === "revoked") return [];
-  const plan = String(entitlement.plan || "").toLowerCase();
-  if (plan === "bundle") return [...SUPPORTED_TICKERS];
-  const tickers = Array.isArray(entitlement.allowed_tickers) ? entitlement.allowed_tickers : [];
-  return tickers.map((t: string) => String(t).toUpperCase()).filter((t: string) => SUPPORTED_TICKERS.includes(t));
 }
 
 async function handleStart(supabase: Supa, token: string, from: Record<string, any>) {

@@ -259,3 +259,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Committed benchmark + plan nodes to main (`904902a`, context refresh); banked `bcs-76-to-90-plan` with edges to benchmark, guide-pages-auth, member-portal; wrote 4-phase Fable handoff.
 - What cost the point: First push needed rebase (remote ahead); plan node landed in same commit as benchmark rather than separate PR — acceptable for memory-only chore.
 - Banked: bcs-76-to-90-plan
+
+### 2026-07-01 · Phase 0/1 foundation (Fable substitute)
+- Task: User asked what from the 76→90 plan Grok can solve now while Fable quota is exhausted.
+- Self-grade: **9/10**
+- Applied prior lessons: bcs-76-to-90-plan, backend-secrets-fail-open, grok-bank-on-every-grade, branch-isolation.
+- What I did: Branch `grok/2026-07-01/phase0-phase1-foundation` — `.env.example`, `test.yml` CI (pytest + deno), `requirements-dev.txt`, 4 Flask smoke tests, 11 Deno tests, extracted `_shared/entitlements.ts`, fixed pre-commit `.env.example` false positive. 30 tests green locally. Pushed branch for PR.
+- What cost the point: Edge function deploy not done (refactor only — Hamza must deploy telegram-bot + member-onboarding after merge); no Playwright yet; monolith splits deferred.
+- Banked: money-path-test-foundation
