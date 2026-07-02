@@ -1,0 +1,49 @@
+// Contract-pricing path in runReplay (BS reprice with bucket fallback).
+//
+//   node scripts/test-contract-pricing-replay.mjs
+
+import {
+  runReplay,
+  normalizeSignals,
+  DEFAULT_ASSUMPTIONS,
+  contractReturnFromTrade,
+  resolveModeledReturn,
+} from '../assets/js/bcs-replay.mjs';
+
+const FIXTURE = [
+  { stock: 'SPY', contract_type: 'Call', strike: 737, expiration: '2026-06-12', premium: 4.0,
+    price: 738.64, exit_price: 742.48, timestamp: '2026-06-12 14:05:14+00',
+    closed_at: '2026-06-12 14:55:17+00', exit_reason: 'TP3 Final Target', tp1_at: '2026-06-12 14:30:00+00', tp2_at: '2026-06-12 14:45:00+00' },
+  { stock: 'META', contract_type: 'Put', strike: 595, expiration: '2026-06-18', premium: 11.82,
+    price: 591.73, exit_price: 596.83, timestamp: '2026-06-15 14:20:36+00',
+    closed_at: '2026-06-15 15:30:41+00', exit_reason: 'Initial Stop Hit' },
+];
+
+let passed = 0;
+let failed = 0;
+function ok(label, cond, detail = '') {
+  if (cond) { passed += 1; console.log(`  PASS  ${label}`); }
+  else { failed += 1; console.log(`  FAIL  ${label}${detail ? ` (${detail})` : ''}`); }
+}
+
+console.log('\nContract pricing replay\n');
+
+const trades = normalizeSignals(FIXTURE);
+ok('normalize keeps pricing fields', trades.every((t) => t.strike > 0 && t.price > 0 && t.exit_price > 0));
+
+const bs = contractReturnFromTrade(trades[0]);
+ok('SPY TP3 BS reprice ok', bs.ok === true, bs.flag || '');
+ok('SPY contract return finite', Number.isFinite(bs.contractReturn));
+
+const resolved = resolveModeledReturn(trades[0], 'TP3', { ...DEFAULT_ASSUMPTIONS, contractPricing: true });
+ok('resolve uses BS', resolved.source === 'bs', resolved.source);
+ok('resolve return matches BS', resolved.return === bs.contractReturn);
+
+const bucketOnly = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000 });
+const withBs = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true });
+const bsRows = withBs.rows.filter((r) => r.returnSource === 'bs').length;
+ok('at least one BS row in replay', bsRows >= 1, `bs rows=${bsRows}`);
+ok('BS path changes total vs bucket', withBs.summary.endingEquity !== bucketOnly.summary.endingEquity);
+
+console.log(`\n${passed} passed, ${failed} failed\n`);
+process.exit(failed > 0 ? 1 : 0);

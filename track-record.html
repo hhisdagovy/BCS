@@ -1101,7 +1101,7 @@
                             <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−20 to −40%</span></span>
                         </div>
                         <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
-                        <p class="tr-fn-ratchet">Potential Return applies a time-decay adjustment on holds where premium erosion is material: overnight or multi-session holds, forced/EOD closes, and low-DTE contracts held several hours. Same-day target hits keep the bucket midpoint.</p>
+                        <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to bucket midpoints with a small theta drag. Modeled, not measured fills.</p>
                     </div>
                 </details>
                 <p class="tr-fn-disclaimer">
@@ -1187,7 +1187,7 @@
                 </div>
                 <div class="tr-modeled-readout">
                     <div class="tr-modeled-amt" id="trModeledAmt">—</div>
-                    <div class="tr-modeled-cap">gross · 10% base risk · time-decay adjusted · before broker costs</div>
+                    <div class="tr-modeled-cap">gross · 10% base risk · BS repriced when data allows · before broker costs</div>
                     <div class="tr-modeled-net" id="trModeledNet">—</div>
                     <div class="tr-modeled-cap">after your assumed costs</div>
                 </div>
@@ -1669,6 +1669,7 @@
             if (!trades.length) { updateModeledReadout(); return; }
             const result = runReplay(trades, {
                 startingAccount: Math.max(1, _modelAccount),
+                contractPricing: true,
                 timeDecay: true,
             });
             _replaySummary = result.summary;

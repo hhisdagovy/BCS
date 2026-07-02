@@ -5,7 +5,8 @@
 import {
   adjustModeledReturn,
   decayApplies,
-  timeDecayMultiplier,
+  thetaDragReturn,
+  deriveBucket,
   runReplay,
   DEFAULT_ASSUMPTIONS,
 } from '../assets/js/bcs-replay.mjs';
@@ -43,7 +44,7 @@ console.log('\nTime-decay unit tests\n');
   ok('same-day TP: return unchanged', adj === tp1Mid, `got ${adj}`);
 }
 
-// Overnight forced close: decay reduces return
+// Overnight partial TP (TP1 bucket): decay reduces return
 {
   const trade = {
     entry_at: '2026-06-15 15:50:38+00',
@@ -53,11 +54,13 @@ console.log('\nTime-decay unit tests\n');
     tp2_hit: false,
     exit_reason: 'Trailing Stop Hit',
   };
-  ok('overnight trailing: decay applies', decayApplies(trade, 'Forced Close'));
-  const mult = timeDecayMultiplier(trade, 'Forced Close');
-  ok('overnight: multiplier < 1', mult < 1, `mult=${mult}`);
-  const adj = adjustModeledReturn(trade, 'Forced Close', fcMid, { timeDecay: true });
-  ok('overnight forced: return reduced', adj < fcMid, `got ${adj}, base ${fcMid}`);
+  const bucket = deriveBucket(trade);
+  const tpMid = (DEFAULT_ASSUMPTIONS.tp1[0] + DEFAULT_ASSUMPTIONS.tp1[1]) / 2;
+  ok('overnight trailing: decay applies', decayApplies(trade, bucket));
+  const drag = thetaDragReturn(trade, bucket);
+  ok('overnight: drag > 0', drag > 0, `drag=${drag}`);
+  const adj = adjustModeledReturn(trade, bucket, tpMid, { timeDecay: true });
+  ok('overnight partial TP: return reduced', adj < tpMid, `got ${adj}, base ${tpMid}`);
 }
 
 // Low-DTE multi-hour hold: stronger decay than high-DTE
@@ -78,9 +81,9 @@ console.log('\nTime-decay unit tests\n');
     tp2_hit: false,
     exit_reason: 'SPY End Of Day Close',
   };
-  const lowMult = timeDecayMultiplier(lowDte, 'Forced Close');
-  const highMult = timeDecayMultiplier(highDte, 'Forced Close');
-  ok('low-DTE decays more than high-DTE', lowMult < highMult, `low=${lowMult} high=${highMult}`);
+  const lowDrag = thetaDragReturn(lowDte, 'Forced Close');
+  const highDrag = thetaDragReturn(highDte, 'Forced Close');
+  ok('low-DTE decays more than high-DTE', lowDrag > highDrag, `low=${lowDrag} high=${highDrag}`);
 }
 
 // Locked path: timeDecay off leaves workbook numbers untouched
