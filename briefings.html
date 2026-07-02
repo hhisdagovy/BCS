@@ -65,11 +65,11 @@
             border-color: transparent; font-weight: 500;
         }
 
-        /* ── Lead story ── */
-        .bd-lead { display: grid; grid-template-columns: 1fr 1.05fr; gap: 2.4rem; align-items: center; padding: 1rem 0 0; }
+        /* ── Section front: lead story + secondary column (Forbes-style) ── */
+        .bd-front { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.6rem; padding: 1.2rem 0 0; align-items: start; }
         .bd-meta-line {
-            font-family: var(--bd-mono); font-size: 0.66rem; letter-spacing: 0.18em;
-            text-transform: uppercase; color: #7d828c; margin-bottom: 0.9rem;
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.16em;
+            text-transform: uppercase; color: #7d828c; margin: 0.9rem 0 0.7rem;
             display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
         }
         .bd-edition-tag {
@@ -77,54 +77,50 @@
             text-transform: uppercase; color: var(--secondary-gold);
             border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
         }
+        .bd-card { display: block; text-decoration: none; }
+        .bd-card-art {
+            border-radius: 4px; overflow-x: clip; line-height: 0;
+            border: 1px solid rgba(179,161,125,0.14); transition: border-color .2s;
+        }
+        .bd-card-art svg { width: 100%; height: auto; display: block; }
+        .bd-card:hover .bd-card-art { border-color: rgba(179,161,125,0.42); }
+        .bd-card:hover .bd-card-title { color: var(--secondary-gold); }
         .bd-lead-title {
-            margin: 0 0 0.9rem; font-family: var(--bd-serif); font-weight: 500;
-            font-size: clamp(1.7rem, 3.6vw, 2.25rem); letter-spacing: -0.01em;
-            line-height: 1.15; color: var(--light-text);
+            margin: 0 0 0.7rem; font-family: var(--bd-serif); font-weight: 500;
+            font-size: clamp(1.7rem, 3.6vw, 2.4rem); letter-spacing: -0.01em;
+            line-height: 1.12; color: var(--light-text); transition: color .2s;
         }
-        .bd-lead-dek { margin: 0 0 1.4rem; color: #a3a8b2; font-size: 0.98rem; line-height: 1.7; }
-        .bd-lead-rail {
-            border-top: 1px solid var(--bd-hair); border-bottom: 1px solid var(--bd-hair);
-            padding: 1rem 0; margin-bottom: 1.5rem; display: flex; gap: 1.6rem; flex-wrap: wrap;
+        .bd-card:hover .bd-lead-title { color: var(--secondary-gold); }
+        .bd-lead-dek { margin: 0 0 0.9rem; color: #a3a8b2; font-size: 1rem; line-height: 1.7; }
+        .bd-card-by {
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.08em;
+            color: #7d828c;
         }
-        .bd-rail-k { font-family: var(--bd-mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7d828c; margin-bottom: 0.25rem; }
-        .bd-rail-v { font-family: var(--bd-mono); font-size: 0.85rem; color: var(--secondary-gold); }
-        .bd-readlink {
-            display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;
-            color: var(--dark-bg); background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            font-weight: 700; font-size: 0.85rem; padding: 0.75rem 1.35rem; border-radius: 10px;
-            transition: transform .2s; width: fit-content;
-        }
-        .bd-readlink:hover { transform: translateY(-1px); }
+        .bd-card-by span { color: rgba(226,207,181,0.85); }
 
-        /* ── Inbox preview ── */
-        .bd-inbox {
-            background: #0d1117; border: 1px solid rgba(179,161,125,0.2); border-radius: 14px;
-            overflow-x: clip; overflow-y: hidden; box-shadow: 0 30px 60px -34px rgba(0,0,0,0.85);
+        /* Secondary column cards */
+        .bd-side { display: flex; flex-direction: column; gap: 1.8rem; }
+        .bd-side .bd-card-title {
+            margin: 0.7rem 0 0.4rem; font-family: var(--bd-serif); font-weight: 500;
+            font-size: 1.18rem; line-height: 1.25; color: var(--light-text); transition: color .2s;
         }
-        .bd-inbox-bar { display: flex; align-items: center; gap: 0.45rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.06); background: #0a0d12; }
-        .bd-dot { width: 10px; height: 10px; border-radius: 50%; }
-        .bd-inbox-name { margin-left: 0.6rem; font-family: var(--bd-mono); font-size: 0.7rem; color: #6c7180; }
-        .bd-inbox-body { padding: 1.1rem 1.25rem; }
-        .bd-inbox-from { display: flex; align-items: center; gap: 0.7rem; padding-bottom: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
-        .bd-inbox-avatar { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--primary-gold); display: flex; align-items: center; justify-content: center; color: var(--secondary-gold); font-weight: 600; }
-        .bd-inbox-issue { font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7d828c; margin: 0.9rem 0 0.5rem; }
-        .bd-inbox-title { margin: 0 0 0.6rem; font-family: var(--bd-serif); font-weight: 500; font-size: 1.1rem; color: #fff; line-height: 1.25; }
-        .bd-inbox-text { margin: 0 0 0.8rem; font-size: 0.78rem; color: var(--gray-text); line-height: 1.6; }
-        .bd-chip { font-family: var(--bd-mono); font-size: 0.62rem; color: var(--primary-gold); border: 1px solid rgba(179,161,125,0.22); padding: 3px 8px; border-radius: 4px; }
 
-        /* ── Archive ── */
+        /* ── Archive rows with thumbnails ── */
         .bd-archive { padding: 3.5rem 0 1rem; }
         .bd-archive-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid rgba(179,161,125,0.2); padding-bottom: 0.8rem; }
         .bd-archive-head h2 { font-family: var(--bd-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--secondary-gold); margin: 0; }
         .bd-archive-count { font-family: var(--bd-mono); font-size: 0.72rem; color: #7d828c; }
-        .bd-row { display: flex; gap: 1.4rem; padding: 1.15rem 0.15rem; border-bottom: 1px solid rgba(179,161,125,0.1); align-items: baseline; text-decoration: none; transition: padding-left .2s; }
+        .bd-row { display: flex; gap: 1.3rem; padding: 1.15rem 0.15rem; border-bottom: 1px solid rgba(179,161,125,0.1); align-items: center; text-decoration: none; transition: padding-left .2s; }
         .bd-row:hover { padding-left: 0.6rem; }
         .bd-row:hover .bd-row-title { color: var(--secondary-gold); }
-        .bd-row-date { font-family: var(--bd-mono); font-size: 0.74rem; color: #7d828c; white-space: nowrap; min-width: 3.7rem; }
-        .bd-row-mid { flex: 1; }
+        .bd-row-thumb {
+            flex: 0 0 108px; width: 108px; border-radius: 3px; overflow-x: clip;
+            line-height: 0; border: 1px solid rgba(179,161,125,0.14);
+        }
+        .bd-row-thumb svg { width: 100%; height: auto; display: block; }
+        .bd-row-mid { flex: 1; min-width: 0; }
         .bd-row-title { margin: 0; font-family: var(--bd-serif); font-weight: 500; font-size: 1.18rem; color: var(--light-text); line-height: 1.3; transition: color .2s; }
-        .bd-row-edition { font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7d828c; margin-top: 0.25rem; }
+        .bd-row-edition { font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7d828c; margin-top: 0.3rem; }
         .bd-row-read { font-family: var(--bd-mono); font-size: 0.7rem; color: #7d828c; white-space: nowrap; }
 
         /* ── Subscribe (single CTA) ── */
@@ -152,10 +148,11 @@
 
         .bd-state { text-align: center; padding: 3rem 0; color: var(--gray-text); font-family: var(--bd-mono); font-size: 0.82rem; letter-spacing: 0.05em; }
 
-        @media (max-width: 760px) {
-            .bd-lead { grid-template-columns: 1fr; gap: 1.8rem; }
+        @media (max-width: 860px) {
+            .bd-front { grid-template-columns: 1fr; gap: 2rem; }
             .bd-masthead { padding: 1.5rem 0 1.5rem; margin-top: 90px; }
             .bd-kicker::before, .bd-kicker::after { width: 24px; }
+            .bd-row-thumb { flex-basis: 84px; width: 84px; }
         }
     </style>
 </head>
@@ -206,6 +203,7 @@
 
     <script type="module">
         import { getSupabase } from '/src/lib/supabase-browser.js';
+        import { heroSvg } from '/assets/js/bd-hero.mjs';
 
         const EDITION_LABEL = { morning: 'Morning Edition', postmarket: 'Post-Market Edition' };
         const leadMount    = document.getElementById('bd-lead-mount');
@@ -224,53 +222,39 @@
             try { return new Date(iso).toLocaleDateString('en-US', opts); } catch (_) { return ''; }
         }
 
-        function renderLead(b) {
-            if (!b) { leadMount.innerHTML = ''; return; }
-            const issue = b.issue_no ? 'Issue No. ' + esc(b.issue_no) + ' &mdash; ' : '';
+        function cardMeta(b) {
             const date = fmtDate(b.published_at, { month: 'short', day: 'numeric', year: 'numeric' });
-            const tickers = (b.tickers || []).slice(0, 4);
-            const preview = (b.dek || '').slice(0, 90);
+            return '<div class="bd-meta-line">'
+                + '<span class="bd-edition-tag">' + esc(EDITION_LABEL[b.edition] || b.edition) + '</span>'
+                + '<span>' + esc(date) + '</span>'
+                + (b.read_minutes ? '<span>&middot; ' + esc(b.read_minutes) + ' min read</span>' : '')
+                + '</div>';
+        }
+
+        function renderFront(lead, side) {
+            if (!lead) { leadMount.innerHTML = ''; return; }
+            const sideCards = side.map(b => `
+                <a class="bd-card" href="/briefing?slug=${encodeURIComponent(b.slug)}">
+                    <div class="bd-card-art">${heroSvg(b, { height: 560 })}</div>
+                    <h3 class="bd-card-title">${esc(b.title)}</h3>
+                    <div class="bd-card-by">By <span>The BCS Desk</span> &middot; ${esc(EDITION_LABEL[b.edition] || b.edition)}</div>
+                </a>`).join('');
             leadMount.innerHTML = `
-                <div class="bd-lead">
-                    <div>
-                        <div class="bd-meta-line">
-                            <span class="bd-edition-tag">${esc(EDITION_LABEL[b.edition] || b.edition)}</span>
-                            <span>${issue}${esc(date)}</span>
-                            ${b.read_minutes ? '<span>&middot; ' + esc(b.read_minutes) + ' min read</span>' : ''}
-                        </div>
-                        <h2 class="bd-lead-title">${esc(b.title)}</h2>
-                        <p class="bd-lead-dek">${esc(b.dek || '')}</p>
-                        ${tickers.length ? `<div class="bd-lead-rail"><div><div class="bd-rail-k">On the radar</div><div class="bd-rail-v">${tickers.map(esc).join(' &middot; ')}</div></div></div>` : ''}
-                        <a class="bd-readlink" href="/briefing?slug=${encodeURIComponent(b.slug)}">Read this briefing <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                    <div class="bd-inbox" aria-hidden="true">
-                        <div class="bd-inbox-bar">
-                            <span class="bd-dot" style="background:#ff5f57"></span>
-                            <span class="bd-dot" style="background:#febc2e"></span>
-                            <span class="bd-dot" style="background:#28c840"></span>
-                            <span class="bd-inbox-name">Inbox &mdash; The Briefing Desk</span>
-                        </div>
-                        <div class="bd-inbox-body">
-                            <div class="bd-inbox-from">
-                                <div class="bd-inbox-avatar">B</div>
-                                <div style="flex:1">
-                                    <div style="font-size:0.82rem;color:#fff;font-weight:600">The Briefing Desk</div>
-                                    <div style="font-size:0.72rem;color:#7d828c">desk@bluechipsignals.online</div>
-                                </div>
-                                <span class="bd-edition-tag">${esc(b.edition === 'postmarket' ? 'PM' : 'AM')}</span>
-                            </div>
-                            <div class="bd-inbox-issue">${esc(date)}${b.issue_no ? ' &middot; Issue ' + esc(b.issue_no) : ''}</div>
-                            <h4 class="bd-inbox-title">${esc(b.title)}</h4>
-                            <p class="bd-inbox-text">${esc(preview)}${preview.length >= 90 ? '&hellip;' : ''}</p>
-                            <div style="display:flex;gap:0.4rem;flex-wrap:wrap">${tickers.map(t => '<span class="bd-chip">' + esc(t) + '</span>').join('')}</div>
-                        </div>
-                    </div>
+                <div class="bd-front">
+                    <a class="bd-card" href="/briefing?slug=${encodeURIComponent(lead.slug)}">
+                        <div class="bd-card-art">${heroSvg(lead, { height: 560 })}</div>
+                        ${cardMeta(lead)}
+                        <h2 class="bd-lead-title">${esc(lead.title)}</h2>
+                        <p class="bd-lead-dek">${esc(lead.dek || '')}</p>
+                        <div class="bd-card-by">By <span>The BCS Desk</span></div>
+                    </a>
+                    ${side.length ? '<div class="bd-side">' + sideCards + '</div>' : ''}
                 </div>`;
         }
 
         function renderArchive(rows) {
             if (!rows.length) {
-                archiveMount.innerHTML = '<div class="bd-state">No briefings in this edition yet.</div>';
+                archiveMount.innerHTML = '<div class="bd-state">No further briefings in this edition yet.</div>';
                 countEl.textContent = '';
                 return;
             }
@@ -278,10 +262,10 @@
             archiveMount.innerHTML = rows.map(b => {
                 const date = fmtDate(b.published_at, { month: 'short', day: 'numeric' });
                 return `<a class="bd-row" href="/briefing?slug=${encodeURIComponent(b.slug)}">
-                    <span class="bd-row-date">${esc(date)}</span>
+                    <span class="bd-row-thumb">${heroSvg(b, { height: 675 })}</span>
                     <span class="bd-row-mid">
                         <h3 class="bd-row-title">${esc(b.title)}</h3>
-                        <div class="bd-row-edition">${esc(EDITION_LABEL[b.edition] || b.edition)}</div>
+                        <div class="bd-row-edition">${esc(EDITION_LABEL[b.edition] || b.edition)} &middot; ${esc(date)}</div>
                     </span>
                     ${b.read_minutes ? '<span class="bd-row-read">' + esc(b.read_minutes) + ' min</span>' : ''}
                 </a>`;
@@ -290,8 +274,8 @@
 
         function render() {
             const filtered = _edition === 'all' ? _all : _all.filter(b => b.edition === _edition);
-            renderLead(filtered[0]);
-            renderArchive(filtered.slice(1));
+            renderFront(filtered[0], filtered.slice(1, 3));
+            renderArchive(filtered.slice(3));
             if (filtered.length === 0 && _edition !== 'all') {
                 leadMount.innerHTML = '<div class="bd-state">No ' + EDITION_LABEL[_edition] + ' briefings published yet.</div>';
             }
