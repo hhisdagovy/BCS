@@ -562,3 +562,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: first commit attempt raced a remote merge (push rejected, needed a rebase); checking `git fetch` state before committing on a shared branch would have avoided the retry. Also the initial script draft had the pre-edition header bug (**The Close** on morning) caught only on reread, not by a test.
 - Durable lesson: promoted `weak-model-strong-rails` — design scheduled prompts for the weakest model that will run them; compute numbers in code, let the LLM only write words.
+
+### 2026-07-02 · Briefing desk footer + crest avatar
+- Task: footer missing on briefings.html and briefing.html; use a real logo instead of the letter "B" byline avatar.
+- Applied from bank: nav-footer-injection (components are injected, never hardcoded).
+- Diagnosis: footer-component.js returns early without a `#footer-placeholder` div; both pages had only the script tag. Root cause found by reading the component, not guessing. Avatar swapped to crest-logo.webp (the same asset the nav uses, so the byline matches brand). Bonus catch from the verification screenshot: fetchRelated didn't select `tickers`, so every More From The Desk card fell back to SPY art — fixed in the same commit.
+- Self-grade: **9/10**
+- What cost the point: the original redesign commit shipped the footer script without its placeholder — CLAUDE.md's boilerplate shows only the script tag, and I didn't verify the page bottom in the preview pass. A full-page scroll-through would have caught it before the founder did.
+- Durable lesson: sharpen existing node instead of a new one — footer-component requires `#footer-placeholder` in the DOM; the script tag alone renders nothing. When verifying a page, always scroll to the very bottom: the footer is part of the page contract.
