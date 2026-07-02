@@ -7,6 +7,8 @@
     <title>Trade Planner - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <style>
@@ -1412,6 +1414,7 @@
 
                 if (user.user_metadata?.is_demo === true) {
                     await ensureDemoData();
+                    document.documentElement.classList.remove('bcs-auth-pending');
                     plans = window.BCS_DEMO.PLANS.slice();
                     renderAllPlans();
                     updateStats();
@@ -1422,6 +1425,7 @@
 
                 if (staff) {
                     if (await checkPageMaintenance('trade-planner', 'maintenance.html', true)) return;
+                    document.documentElement.classList.remove('bcs-auth-pending');
                     currentUserId = user.id;
                     await loadPlans();
                     return;
@@ -1456,6 +1460,7 @@
             } catch (e) {
                 console.error('Plan check error:', e);
             }
+            document.documentElement.classList.remove('bcs-auth-pending');
             currentUserId = user.id;
             await loadPlans();
         }
