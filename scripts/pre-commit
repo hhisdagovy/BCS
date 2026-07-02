@@ -59,7 +59,7 @@ done
 
 # ── 2. Check .env is not staged ─────────────────────────────────────────────
 
-if git diff --cached --name-only | grep -qE '^\.env'; then
+if git diff --cached --name-only | grep -qxF '.env'; then
   echo -e "${RED}❌ BLOCKED: .env file is staged for commit.${NC}"
   echo "   Add .env to .gitignore and remove it from staging: git rm --cached .env"
   FAILED=1

@@ -210,3 +210,10 @@
 {"from":"bcs-76-to-90-plan","to":"member-portal-features","rel":"refines"}
 {"from": "weak-model-strong-rails", "to": "briefings-ground-truth-prices", "rel": "extends"}
 {"from": "weak-model-strong-rails", "to": "dont-hardcode-derived-data", "rel": "supports"}
+{"from":"money-path-test-foundation","to":"bcs-76-to-90-plan","rel":"refines"}
+{"from":"money-path-test-foundation","to":"backend-secrets-fail-open","rel":"supports"}
+{"from":"bs-chronology-closed-at-guard","to":"bcs-replay-engine","rel":"refines"}
+{"from":"bs-chronology-closed-at-guard","to":"track-record-two-models","rel":"supports"}
+{"from":"bs-chronology-closed-at-guard","to":"modeled-replay-is-substantiated","rel":"refines"}
+{"from":"sim-chart-plot-insets","to":"bcs-replay-engine","rel":"supports"}
+{"from":"sim-chart-plot-insets","to":"track-record-two-models","rel":"supports"}

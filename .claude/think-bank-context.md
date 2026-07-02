@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-02  |  150 nodes / 212 edges
+BCS CONTEXT CARD  2026-07-02  |  152 nodes / 217 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -34,7 +34,7 @@ See CLAUDE.md.
   For features: match the task description. For issues/bugs: match the symptom keywords
   (error text, broken component, affected area). State which clusters apply, then proceed.
   [dates / data / labels] → Labels that come from data (dates, ranges, counts) must be derived at runtime, ne… (dont-hardcode-derived-data)
-  [track-record / simulator / legal] → A stylized or skinned disclaimer is not an adequate sole legal fence. (modeled-disclaimer-outside-the-skin; +4: performance-numbers-must-be-fenced, modeled-replay-is-substantiated, bcs-replay-engine, track-record-two-models)
+  [track-record / simulator / legal] → A stylized or skinned disclaimer is not an adequate sole legal fence. (modeled-disclaimer-outside-the-skin; +5: performance-numbers-must-be-fenced, modeled-replay-is-substantiated, bcs-replay-engine, track-record-two-models, bs-chronology-closed-at-guard)
   [guide / auth / member] → Member-gated guide pages place the auth check at the end of body; type=module def… (guide-pages-auth-loads-late; +1: seo-guide-page-strategy)
   [backend / flask / admin] → In main_flask.py, FLASK_SECRET_KEY, ADMIN_PASSWORD, and TELEGRAM_WEBHOOK_SECRET d… (backend-secrets-fail-open)
   [auth / gating / staff] → Client-side auth gating hides the rendered UI, not the page source. (client-gating-hides-ui-not-source)
@@ -79,6 +79,7 @@ See CLAUDE.md.
   [economic dashboard / CPI loading / BLS] → econ-engine fetchAll returned partial results when BLS failed (invalid browser BL… (econ-partial-cache-invalid-bls-key)
   [codex / AGENTS.md / session start] → For Codex sessions in BCS, when the trigger scan itself requires reading .claude/… (codex-first-tool-context-loading)
   [casual / greeting / how are you] → Even a casual conversational turn in BCS still needs the lightest valid route, no… (codex-casual-turns-still-route)
+  [simulator / equity curve / chart clip] → index.html Risk Simulator SVG maps data to a plot box, not the full viewBox. (sim-chart-plot-insets)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record

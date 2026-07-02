@@ -1094,13 +1094,14 @@
                     <summary class="tr-method-summary"><i class="fas fa-circle-info"></i> How outcomes are measured</summary>
                     <div class="tr-method-body">
                         <div class="tr-fn-method">
-                            <span class="tr-fn-label">Stock → contract (approx.)</span>
-                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+30–40%</span></span>
-                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+60–70%</span></span>
-                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+80%+</span></span>
-                            <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−25 to −30%</span></span>
+                            <span class="tr-fn-label">Modeled contract return ranges</span>
+                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+18–32%</span></span>
+                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+35–60%</span></span>
+                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+45–85%</span></span>
+                            <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−20 to −40%</span></span>
                         </div>
                         <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
+                        <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to bucket midpoints with a small theta drag. Modeled, not measured fills.</p>
                     </div>
                 </details>
                 <p class="tr-fn-disclaimer">
@@ -1186,7 +1187,7 @@
                 </div>
                 <div class="tr-modeled-readout">
                     <div class="tr-modeled-amt" id="trModeledAmt">—</div>
-                    <div class="tr-modeled-cap">gross · 10% base risk · before broker costs</div>
+                    <div class="tr-modeled-cap">gross · 10% base risk · BS repriced when data allows · before broker costs</div>
                     <div class="tr-modeled-net" id="trModeledNet">—</div>
                     <div class="tr-modeled-cap">after your assumed costs</div>
                 </div>
@@ -1666,7 +1667,11 @@
             const resolved = _allRows.filter(r => r.exit_reason != null && String(r.exit_reason).trim() !== '');
             const trades = normalizeSignals(resolved);
             if (!trades.length) { updateModeledReadout(); return; }
-            const result = runReplay(trades, { startingAccount: Math.max(1, _modelAccount) });
+            const result = runReplay(trades, {
+                startingAccount: Math.max(1, _modelAccount),
+                contractPricing: true,
+                timeDecay: true,
+            });
             _replaySummary = result.summary;
             _replayTotalCost = 0;
             for (const row of result.rows) {

@@ -3760,8 +3760,8 @@
                                 </linearGradient>
                             </defs>
                             <g id="simGrid"></g>
-                            <line class="baseline" id="simBaseline" x1="0" x2="640"/>
-                            <text class="base-tag" id="simBaseTag" x="4" y="0">Start</text>
+                            <line class="baseline" id="simBaseline" x1="42" x2="626"/>
+                            <text class="base-tag" id="simBaseTag" x="45" y="0">Start</text>
                             <path id="simArea" fill="url(#simAreaGrad)" stroke="none"></path>
                             <path id="simUwBand" class="uw-band"></path>
                             <path id="simLine" class="eq-line"></path>
@@ -3770,7 +3770,7 @@
                                 <rect class="tr-pill" id="simTrPill" rx="4" width="50" height="16"></rect>
                                 <text class="tr-text" id="simTrText" text-anchor="middle">0.0%</text>
                             </g>
-                            <line class="cross" id="simCross" y1="6" y2="278"></line>
+                            <line class="cross" id="simCross" y1="34" y2="272"></line>
                             <circle class="hover-dot" id="simHoverDot" r="4.5"></circle>
                             <circle class="pulse pulsing" id="simEndPulse" r="5"></circle>
                             <circle class="eq-dot" id="simEndDot" r="5"></circle>
@@ -4994,7 +4994,9 @@
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
         let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
-        const padT = 18, padB = 24;
+        const padT = 34, padB = 28, padL = 42, padR = 14;
+        const plotW = () => Math.max(1, W - padL - padR);
+        const plotH = () => Math.max(1, H - padT - padB);
         const chartWrap = simEl('simChartWrap');
         const svgEl = simEl('simChart');
         const lineEl = simEl('simLine'), areaEl = simEl('simArea'), gridEl = simEl('simGrid'),
@@ -5017,7 +5019,7 @@
             W = w; H = h; _measW = w; _measH = h;
             if (isTouchSim) _chartLocked = true;
             svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-            crossEl.setAttribute('y1', 6); crossEl.setAttribute('y2', H - 22);
+            crossEl.setAttribute('y1', padT); crossEl.setAttribute('y2', H - padB);
             return true;
         }
 
@@ -5080,19 +5082,25 @@
             return pts;
         }
 
-        function xAt(i) { return N > 1 ? (i / (N - 1)) * W : 0; }
+        function xAt(i) { return padL + (N > 1 ? (i / (N - 1)) * plotW() : 0); }
 
         function geometry(account) {
             N = EQ.length;
             let mn = Math.min(...EQ), mx = Math.max(...EQ);
-            const pad = (mx - mn) * 0.12 || 1; mn -= pad; mx += pad * 0.5;
-            yAt = v => padT + (1 - (v - mn) / (mx - mn)) * (H - padT - padB);
+            const span = mx - mn || account * 0.02 || 1;
+            const pad = span * 0.1;
+            mn -= pad;
+            mx += pad;
+            const ph = plotH();
+            yAt = v => padT + (1 - (v - mn) / (mx - mn)) * ph;
             PTS = EQ.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
             const d = smooth(PTS);
+            const floorY = H - padB;
+            const rightX = W - padR;
             lineEl.setAttribute('d', d);
-            areaEl.setAttribute('d', d + ' L ' + W + ' ' + (H - padB) + ' L 0 ' + (H - padB) + ' Z');
+            areaEl.setAttribute('d', d + ' L ' + rightX + ' ' + floorY + ' L ' + padL + ' ' + floorY + ' Z');
             // running-peak underwater band + worst drawdown
-            let peak = EQ[0], top = 'M 0 ' + yAt(EQ[0]).toFixed(1), worstI = 0, worstDD = 0;
+            let peak = EQ[0], top = 'M ' + padL + ' ' + yAt(EQ[0]).toFixed(1), worstI = 0, worstDD = 0;
             for (let i = 0; i < N; i++) {
                 if (EQ[i] > peak) peak = EQ[i];
                 top += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(peak).toFixed(1);
@@ -5103,20 +5111,20 @@
             // trough marker (dot + pill label)
             const tx = xAt(worstI), ty = yAt(EQ[worstI]);
             trDot.setAttribute('cx', tx); trDot.setAttribute('cy', ty);
-            const px = Math.min(Math.max(tx - 25, 2), W - 52), py = Math.min(ty + 10, H - 20);
+            const px = Math.min(Math.max(tx - 25, padL + 2), rightX - 52), py = Math.min(ty + 10, H - padB - 6);
             trPill.setAttribute('x', px); trPill.setAttribute('y', py);
             trText.setAttribute('x', px + 25); trText.setAttribute('y', py + 11.5);
             trText.textContent = (worstDD * 100).toFixed(1) + '%';
             // baseline + grid + y labels
             const by = yAt(account); baseEl.setAttribute('y1', by); baseEl.setAttribute('y2', by);
-            baseEl.setAttribute('x1', 0); baseEl.setAttribute('x2', W);
-            baseTag.setAttribute('y', by - 4);
+            baseEl.setAttribute('x1', padL); baseEl.setAttribute('x2', rightX);
+            baseTag.setAttribute('x', padL + 3); baseTag.setAttribute('y', by - 4);
             gridEl.innerHTML = '';
             for (let g = 1; g <= 3; g++) {
-                const gy = padT + (g / 4) * (H - padT - padB);
-                const val = mn + (1 - (gy - padT) / (H - padT - padB)) * (mx - mn);
-                gridEl.innerHTML += '<line class="grid-line" x1="0" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) + '"/>'
-                    + '<text class="y-label" x="' + (W - 3) + '" y="' + (gy - 3).toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
+                const gy = padT + (g / 4) * ph;
+                const val = mn + (1 - (gy - padT) / ph) * (mx - mn);
+                gridEl.innerHTML += '<line class="grid-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + rightX + '" y2="' + gy.toFixed(1) + '"/>'
+                    + '<text class="y-label" x="' + (rightX - 2) + '" y="' + (gy - 3).toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
             }
             simEl('simAcctTitle').textContent = money(account);
             simEl('simAxStart').textContent = 'Start ' + money(account) + (_rangeStartLabel ? ' · ' + _rangeStartLabel : '');
@@ -5127,7 +5135,7 @@
         function smooth(pts) {
             let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
             for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.16;
+                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.11;
                 d += ' C ' + (p1.x + (p2.x - p0.x) * t).toFixed(1) + ' ' + (p1.y + (p2.y - p0.y) * t).toFixed(1) + ' '
                     + (p2.x - (p3.x - p1.x) * t).toFixed(1) + ' ' + (p2.y - (p3.y - p1.y) * t).toFixed(1) + ' '
                     + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
@@ -5171,11 +5179,19 @@
             // Touch scroll on mobile fires pointermove; skip it — hover is mouse-only.
             if (!PTS.length || e.pointerType === 'touch') return;
             const r = chartWrap.getBoundingClientRect();
-            let i = Math.round((e.clientX - r.left) / r.width * (N - 1)); i = Math.max(0, Math.min(N - 1, i));
+            const plotLeft = padL / W * r.width;
+            const plotWidth = plotW() / W * r.width;
+            let i = Math.round((e.clientX - r.left - plotLeft) / plotWidth * (N - 1));
+            i = Math.max(0, Math.min(N - 1, i));
             const p = PTS[i];
             crossEl.setAttribute('x1', p.x); crossEl.setAttribute('x2', p.x); crossEl.style.opacity = 1;
             hoverDot.setAttribute('cx', p.x); hoverDot.setAttribute('cy', p.y); hoverDot.style.opacity = 1;
-            tip.style.opacity = 1; tip.style.left = (p.x / W * r.width) + 'px'; tip.style.top = (p.y / H * r.height) + 'px';
+            tip.style.opacity = 1;
+            const tipX = Math.max(plotLeft + 4, Math.min(p.x / W * r.width, r.width - 4));
+            tip.style.left = tipX + 'px';
+            tip.style.top = Math.max((padT / H) * r.height + 2, (p.y / H) * r.height) + 'px';
+            tip.style.transform = tipX < plotLeft + 70 ? 'translate(0,-135%)'
+                : tipX > r.width - 70 ? 'translate(-100%,-135%)' : 'translate(-50%,-135%)';
             tipEq.textContent = money(EQ[i]);
             tipI.textContent = i === 0 ? 'Starting balance' : 'After signal ' + i + ' of ' + (N - 1);
         });
@@ -5251,7 +5267,7 @@
 
             if (!trades.length) {
                 // Window with no resolved trades: flat line at the account, honest counts.
-                renderReceipt(account, runReplay([], { startingAccount: account, exitMode: _exitMode }).summary);
+                renderReceipt(account, runReplay([], { startingAccount: account, exitMode: _exitMode, contractPricing: true, timeDecay: true }).summary);
                 EQ = [account, account];
                 syncChartPaint(account);
                 finalState();
@@ -5261,7 +5277,12 @@
             }
             // exitMode='actual' = the locked workbook behavior; the other models
             // are the hypothetical exit strategies the toggles select.
-            const result = runReplay(trades, { startingAccount: account, exitMode: _exitMode });
+            const result = runReplay(trades, {
+                startingAccount: account,
+                exitMode: _exitMode,
+                contractPricing: true,
+                timeDecay: true,
+            });
             renderReceipt(account, result.summary);
             EQ = buildEquity(account, result);
             syncChartPaint(account);
@@ -5337,7 +5358,7 @@
                 const sb = await getSupabase();
                 const { data, error } = await sb
                     .from('bcs_signals')
-                    .select('stock, contract_type, premium, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
+                    .select('stock, contract_type, strike, expiration, premium, price, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
                     .eq('status', 'Closed')
                     .not('exit_reason', 'is', null)
                     .neq('exit_reason', '')
