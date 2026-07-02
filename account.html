@@ -7,6 +7,8 @@
     <title>Account Settings - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
@@ -908,6 +910,7 @@
                 const { checkPageMaintenance } = await import('/assets/js/supabase-auth-check.js');
                 if (await checkPageMaintenance('account', 'maintenance.html', false)) return;
 
+                document.documentElement.classList.remove('bcs-auth-pending');
                 const state = await invokeMember('fetch_state');
                 if (!state) return;
                 memberState = state;
@@ -921,6 +924,7 @@
                     hideAlert('profileError');
                 }
             } catch (err) {
+                document.documentElement.classList.remove('bcs-auth-pending');
                 console.error('Error loading account:', err);
                 showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
             }

@@ -7,6 +7,8 @@
     <title>Signal History - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <style>
@@ -3304,6 +3306,7 @@
 
                 if (user.user_metadata?.is_demo === true) {
                     await ensureDemoData();
+                    document.documentElement.classList.remove('bcs-auth-pending');
                     _demoMode = true;
                     _userPlan = 'bundle';
                     const badgeEl = document.getElementById('hist-plan-badge');
@@ -3320,6 +3323,7 @@
 
                 if (staff) {
                     if (await checkPageMaintenance('signal-history', 'maintenance.html', true)) return;
+                    document.documentElement.classList.remove('bcs-auth-pending');
                     const badgeEl = document.getElementById('hist-plan-badge');
                     _allowedTicker = null;
                     _userPlan = 'bundle';
@@ -3367,6 +3371,7 @@
 
                 if (await checkPageMaintenance('signal-history', 'maintenance.html', false)) return;
 
+                document.documentElement.classList.remove('bcs-auth-pending');
                 const plan = (accessResult.profile?.plan || '').toLowerCase();
                 _userPlan = plan;
                 const badgeEl = document.getElementById('hist-plan-badge');
@@ -3385,6 +3390,7 @@
                 fetchSignalHeatmap();
                 fetchStatsDataset();
             } catch (e) {
+                document.documentElement.classList.remove('bcs-auth-pending');
                 console.error('[BCS History] init error', e);
             }
         }
