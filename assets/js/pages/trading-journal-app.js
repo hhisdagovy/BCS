@@ -1,0 +1,1967 @@
+        import { getSupabase } from '/src/lib/supabase-browser.js';
+        import { ensureDemoData } from '/assets/js/load-demo-data.js';
+        import {
+            checkPageMaintenance,
+            redirectToAccountIssue,
+            redirectToInactiveAccount,
+            fetchMemberState,
+            evaluateMemberStateAccess,
+            isStaffUser
+        } from '/assets/js/supabase-auth-check.js';
+
+        // Trading Journal Application
+        let trades = [];
+        let editingTradeId = null;
+        let charts = {};
+        let currentUserId = null;
+        let fpTradeDate, fpClosedDate, fpExpirationDate, fpEquityDay;
+        let equityPeriod = 'ALL';
+        let equityDay    = new Date();
+
+        // ── Lazy library loaders ──────────────────────────────────────────────
+        // Heavy CDN libs are injected on first need instead of on page load, then
+        // cached as a single promise so every call site shares one fetch/parse.
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === '1') return resolve();
+                    existing.addEventListener('load', () => resolve());
+                    existing.addEventListener('error', () => reject(new Error('Failed to load ' + src)));
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = src;
+                s.dataset.lazySrc = src;
+                s.addEventListener('load', () => { s.dataset.loaded = '1'; resolve(); });
+                s.addEventListener('error', () => reject(new Error('Failed to load ' + src)));
+                document.head.appendChild(s);
+            });
+        }
+
+        function loadStyleOnce(href) {
+            if (document.querySelector(`link[data-lazy-href="${href}"]`)) return;
+            const l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = href;
+            l.dataset.lazyHref = href;
+            document.head.appendChild(l);
+        }
+
+        let _chartLibsPromise = null;
+        // chart.js + its date adapter (adapter depends on chart.js) and lightweight-charts.
+        function ensureChartLibs() {
+            if (_chartLibsPromise) return _chartLibsPromise;
+            _chartLibsPromise = (async () => {
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js');
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns');
+                await loadScriptOnce('https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js');
+            })();
+            return _chartLibsPromise;
+        }
+
+        let _flatpickrPromise = null;
+        function ensureFlatpickr() {
+            if (_flatpickrPromise) return _flatpickrPromise;
+            loadStyleOnce('https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css');
+            _flatpickrPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/flatpickr');
+            return _flatpickrPromise;
+        }
+
+        // Charts only render once their section is reached. Data-driven calls before
+        // that just mark the charts dirty; the trigger (scroll-into-view / analytics tab)
+        // does the first render and then every later data change re-renders normally.
+        let chartsActivated = false;
+        function requestChartRender() {
+            if (chartsActivated) { renderCharts(); return; }
+            // not yet revealed — first reveal will call renderCharts() against fresh data
+        }
+        function activateCharts() {
+            if (chartsActivated) return Promise.resolve();
+            chartsActivated = true;
+            return renderCharts();
+        }
+        function observeChartContainer() {
+            const target = document.querySelector('#tab-overview .chart-container');
+            if (!target || !('IntersectionObserver' in window)) { activateCharts(); return; }
+            const io = new IntersectionObserver((entries, obs) => {
+                if (entries.some(e => e.isIntersecting)) { obs.disconnect(); activateCharts(); }
+            }, { rootMargin: '200px' });
+            io.observe(target);
+        }
+
+        function formatTradeDateTime(iso) {
+            if (!iso) return '—';
+            try {
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '—';
+                return d.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+            } catch (_) {
+                return '—';
+            }
+        }
+
+        /** For charts: prefer exit time when set so P&L aligns with when the trade closed. */
+        function effectiveChartDate(trade) {
+            if (trade.status === 'Closed' && trade.exitPrice && trade.closedDate) {
+                return trade.closedDate;
+            }
+            return trade.date;
+        }
+
+        function normalizeExitRows(trade) {
+            const exits = Array.isArray(trade.exits) ? trade.exits : [];
+            const normalized = exits.map(exit => ({
+                qty: parseFloat(exit.qty),
+                price: parseFloat(exit.price)
+            })).filter(exit => exit.qty > 0 && exit.price > 0);
+
+            if (normalized.length > 0) return normalized;
+
+            const exitPrice = parseFloat(trade.exitPrice);
+            const qty = (trade.tradeType || 'Stock') === 'Option'
+                ? parseFloat(trade.contracts)
+                : parseFloat(trade.shares);
+
+            return qty > 0 && exitPrice > 0 ? [{ qty, price: exitPrice }] : [];
+        }
+
+        function getWeightedExitPrice(exits) {
+            const totalQty = exits.reduce((s, e) => s + e.qty, 0);
+            return totalQty > 0
+                ? exits.reduce((s, e) => s + e.price * e.qty, 0) / totalQty
+                : null;
+        }
+
+        function getPriceDiffForReturn(tradeType, direction, entryPrice, exitPrice) {
+            if (tradeType === 'Option') {
+                return exitPrice - entryPrice;
+            }
+
+            return direction === 'Short'
+                ? entryPrice - exitPrice
+                : exitPrice - entryPrice;
+        }
+
+        function calculateReturnPct(tradeType, direction, entryPrice, exits) {
+            const entry = parseFloat(entryPrice);
+            if (!entry || !exits || exits.length === 0) return null;
+
+            const weightedExit = getWeightedExitPrice(exits);
+            if (weightedExit == null) return null;
+
+            const priceDiff = getPriceDiffForReturn(tradeType, direction, entry, weightedExit);
+            return (priceDiff / entry) * 100;
+        }
+
+        function calculateTradePnl(tradeType, direction, entryPrice, exits) {
+            const entry = parseFloat(entryPrice);
+            if (!entry || !exits || exits.length === 0) return 0;
+
+            return exits.reduce((total, exit) => {
+                if (tradeType === 'Option') {
+                    return total + (exit.price - entry) * exit.qty * 100;
+                }
+
+                return direction === 'Short'
+                    ? total + (entry - exit.price) * exit.qty
+                    : total + (exit.price - entry) * exit.qty;
+            }, 0);
+        }
+
+        function initEquityPeriodBar() {
+            document.querySelectorAll('.equity-period-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.equity-period-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    equityPeriod = btn.dataset.period;
+                    const pickerWrap = document.getElementById('equityDayPickerWrap');
+                    if (pickerWrap) pickerWrap.style.display = equityPeriod === '1D' ? 'flex' : 'none';
+                    renderEquityCurve();
+                });
+            });
+
+        }
+
+        // Date pickers are attached lazily — flatpickr is only fetched on the first
+        // focus/click of a date field (or when prefill needs to set a date), not on load.
+        let _datePickersReady = null;
+        async function setupDatePickers() {
+            if (_datePickersReady) return _datePickersReady;
+            _datePickersReady = (async () => {
+                await ensureFlatpickr();
+                fpTradeDate = flatpickr('#tradeDate', {
+                    enableTime: true,
+                    altInput: true,
+                    altFormat: 'M j, Y \\a\\t h:i K',
+                    dateFormat: 'Y-m-dTH:i',
+                    defaultDate: 'today'
+                });
+                fpClosedDate = flatpickr('#closedDate', {
+                    enableTime: true,
+                    altInput: true,
+                    altFormat: 'M j, Y \\a\\t h:i K',
+                    dateFormat: 'Y-m-dTH:i'
+                });
+                fpExpirationDate = flatpickr('#expirationDate', {
+                    altInput: true,
+                    altFormat: 'M j, Y',
+                    dateFormat: 'Y-m-d'
+                });
+                fpEquityDay = flatpickr('#equityDayInput', {
+                    dateFormat: 'M j, Y',
+                    defaultDate: new Date(),
+                    maxDate: 'today',
+                    disableMobile: true,
+                    onChange([date]) {
+                        if (date) { equityDay = date; renderEquityCurve(); }
+                    }
+                });
+            })();
+            return _datePickersReady;
+        }
+
+        // First interaction with any date field triggers the flatpickr load, then opens
+        // the picker via its instance (altInput fields hide the original input, so refocus
+        // would not open it).
+        function bindLazyDatePickers() {
+            const instById = { tradeDate: () => fpTradeDate, closedDate: () => fpClosedDate,
+                expirationDate: () => fpExpirationDate, equityDayInput: () => fpEquityDay };
+            Object.keys(instById).forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const trigger = () => {
+                    setupDatePickers().then(() => {
+                        const inst = instById[id]();
+                        if (inst && typeof inst.open === 'function') { try { inst.open(); } catch (_) {} }
+                    });
+                };
+                el.addEventListener('focus', trigger, { once: true });
+                el.addEventListener('click', trigger, { once: true });
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initEquityPeriodBar();
+            bindLazyDatePickers();
+            renderExitRows(null);
+            renderTradesList();
+            updateStats();
+            renderHeatmap();
+            observeChartContainer();
+            prefillFromPlanner();
+        });
+
+        // Pre-fill trade form from Trade Planner "Push to Journal" flow
+        async function prefillFromPlanner() {
+            const raw = localStorage.getItem('bcs_pending_journal_trade');
+            if (!raw) return;
+            // Prefill programmatically sets dates on the flatpickr instances, so the
+            // pickers must be attached first (they are otherwise lazy on focus).
+            await setupDatePickers();
+            try {
+                const pending = JSON.parse(raw);
+                localStorage.removeItem('bcs_pending_journal_trade');
+
+                // Set trade type and direction
+                document.getElementById('tradeType').value = pending.tradeType || 'Stock';
+                toggleTradeTypeFields();
+                document.getElementById('ticker').value = (pending.ticker || '').toUpperCase();
+                // Only set direction for stock trades
+                if ((pending.tradeType || 'Stock') === 'Stock' && pending.direction) {
+                    document.getElementById('direction').value = pending.direction;
+                }
+
+                if (pending.tradeType === 'Option' && pending.optionType) {
+                    document.getElementById('optionType').value = pending.optionType;
+                }
+
+                if (pending.entryPrice) {
+                    document.getElementById('entryPrice').value = pending.entryPrice;
+                }
+
+                if (pending.notes) {
+                    document.getElementById('entryReason').value = pending.notes;
+                }
+
+                if (pending.strikePrice)    document.getElementById('strikePrice').value = pending.strikePrice;
+                if (pending.expirationDate) fpExpirationDate.setDate(pending.expirationDate, true);
+                if (pending.contracts)      document.getElementById('contracts').value = pending.contracts;
+                if (pending.date)           fpTradeDate.setDate(pending.date, true);
+
+                document.getElementById('modalTitle').textContent =
+                    pending.source === 'signal' ? 'Log Trade (from Signal)' : 'New Trade (from Planner)';
+                openTradeModal();
+
+                // Switch to the Trades tab so it's visible when the modal closes
+                const tradesTabBtn = document.querySelector('.tab-btn:nth-child(2)');
+                if (tradesTabBtn) switchTab('trades', tradesTabBtn);
+            } catch (err) {
+                console.error('Error prefilling from planner:', err);
+            }
+        }
+
+        // Exit level helpers
+        function updateLiveReturn() {
+            const el = document.getElementById('liveReturn');
+            if (!el) return;
+            const entryPrice = parseFloat(document.getElementById('entryPrice').value);
+            const tradeType = document.getElementById('tradeType').value;
+            const direction  = document.querySelector('[data-field="direction"] .toggle-btn.active')?.dataset.value || 'Long';
+            const exits = [...document.querySelectorAll('#exitRowsContainer .exit-row')].map(row => ({
+                price: parseFloat(row.querySelector('.exit-price').value) || 0,
+                qty:   parseFloat(row.querySelector('.exit-qty').value)   || 0
+            })).filter(e => e.price > 0 && e.qty > 0);
+
+            if (!entryPrice || exits.length === 0) {
+                el.textContent = '—';
+                el.className = 'live-return-val';
+                return;
+            }
+            const pct = calculateReturnPct(tradeType, direction, entryPrice, exits);
+            if (pct == null) {
+                el.textContent = '—';
+                el.className = 'live-return-val';
+                return;
+            }
+            el.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+            el.className = 'live-return-val ' + (pct > 0 ? 'positive' : pct < 0 ? 'negative' : '');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('entryPrice').addEventListener('input', updateLiveReturn);
+            document.getElementById('exitRowsContainer').addEventListener('input', updateLiveReturn);
+        });
+
+        window.addExitRow = function(qty = '', price = '') {
+            const qtyLabel = document.getElementById('tradeType').value === 'Option' ? 'Contracts' : 'Shares';
+            const row = document.createElement('div');
+            row.className = 'exit-row';
+            row.innerHTML = `
+                <input type="number" class="exit-qty"   placeholder="${qtyLabel}" step="1"    min="0" value="${qty}">
+                <input type="number" class="exit-price" placeholder="Price ($)"   step="0.01" min="0" value="${price}">
+                <button type="button" class="exit-remove-btn" onclick="removeExitRow(this)" title="Remove"><i class="fas fa-times"></i></button>`;
+            document.getElementById('exitRowsContainer').appendChild(row);
+            updateLiveReturn();
+        };
+
+        window.removeExitRow = function(btn) {
+            const rows = document.querySelectorAll('#exitRowsContainer .exit-row');
+            if (rows.length > 1) btn.closest('.exit-row').remove();
+        };
+
+        function renderExitRows(exits) {
+            document.getElementById('exitRowsContainer').innerHTML = '';
+            if (exits && exits.length > 0) {
+                exits.forEach(e => addExitRow(e.qty, e.price));
+            } else {
+                addExitRow();
+            }
+        }
+
+        // Toggle button helpers
+        window.setToggle = function(fieldId, value, btn) {
+            document.getElementById(fieldId).value = value;
+            btn.closest('.toggle-group').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateLiveReturn();
+        };
+
+        function syncToggle(fieldId, value) {
+            const group = document.querySelector(`.toggle-group[data-field="${fieldId}"]`);
+            if (!group) return;
+            group.querySelectorAll('.toggle-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.value === value);
+            });
+        }
+
+        // Toggle trade type fields
+        window.toggleTradeTypeFields = function() {
+            const tradeType = document.getElementById('tradeType').value;
+            const optionFields = document.querySelectorAll('.option-field');
+            const stockFields = document.querySelectorAll('.stock-field');
+            const directionField = document.querySelector('.direction-field');
+            const directionSelect = document.getElementById('direction');
+
+            if (tradeType === 'Option') {
+                optionFields.forEach(field => {
+                    field.style.display = 'flex';
+                    const input = field.querySelector('input, select');
+                    if (input) input.required = true;
+                });
+                stockFields.forEach(field => {
+                    field.style.display = 'none';
+                    const input = field.querySelector('input, select');
+                    if (input) input.required = false;
+                });
+                // Hide direction for options -  it's implied by Call/Put
+                if (directionField) directionField.style.display = 'none';
+                if (directionSelect) directionSelect.required = false;
+                document.getElementById('entryPriceLabel').textContent = 'Entry Premium ($)';
+            } else {
+                optionFields.forEach(field => {
+                    field.style.display = 'none';
+                    const input = field.querySelector('input, select');
+                    if (input) input.required = false;
+                });
+                stockFields.forEach(field => {
+                    field.style.display = 'flex';
+                    const input = field.querySelector('input, select');
+                    if (input) input.required = true;
+                });
+                // Show direction for stocks
+                if (directionField) directionField.style.display = 'flex';
+                if (directionSelect) directionSelect.required = true;
+                document.getElementById('entryPriceLabel').textContent = 'Entry Price ($)';
+            }
+            // Refresh exit qty placeholder to match trade type
+            const qtyLabel = tradeType === 'Option' ? 'Contracts' : 'Shares';
+            document.querySelectorAll('#exitRowsContainer .exit-qty').forEach(input => {
+                input.placeholder = qtyLabel;
+            });
+            updateLiveReturn();
+        };
+
+        // Form Submit
+        document.getElementById('tradeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const tradeType = document.getElementById('tradeType').value;
+
+            // For options, keep the badge direction as bullish/bearish: Call = Long, Put = Short.
+            const optType = tradeType === 'Option' ? document.getElementById('optionType').value : null;
+            const direction = tradeType === 'Option'
+                ? (optType === 'Call' ? 'Long' : optType === 'Put' ? 'Short' : '')
+                : document.getElementById('direction').value;
+
+            // Manual validation for toggle fields
+            if (tradeType === 'Stock' && !direction) {
+                alert('Please select a Direction (Long or Short).'); return;
+            }
+            if (tradeType === 'Option' && !optType) {
+                alert('Please select an Option Type (Call or Put).'); return;
+            }
+
+            const statusVal = document.getElementById('status').value;
+            const closedRaw = document.getElementById('closedDate').value;
+
+            // Collect exit levels
+            const exits = [];
+            document.querySelectorAll('#exitRowsContainer .exit-row').forEach(row => {
+                const qty   = parseFloat(row.querySelector('.exit-qty').value);
+                const price = parseFloat(row.querySelector('.exit-price').value);
+                if (!isNaN(qty) && qty > 0 && !isNaN(price) && price > 0) {
+                    exits.push({ qty, price });
+                }
+            });
+
+            // Weighted-average exit price for legacy compat
+            const weightedExitPrice = getWeightedExitPrice(exits);
+
+            const trade = {
+                id: editingTradeId || Date.now().toString(),
+                tradeType: tradeType,
+                date: document.getElementById('tradeDate').value,
+                closedDate: statusVal === 'Closed' && closedRaw ? closedRaw : null,
+                ticker: document.getElementById('ticker').value.trim().toUpperCase(),
+                direction: direction,
+                strategy: document.getElementById('strategy').value,
+                entryPrice: parseFloat(document.getElementById('entryPrice').value),
+                exitPrice: weightedExitPrice,
+                exits: exits,
+                status: statusVal,
+                entryReason: document.getElementById('entryReason').value,
+                exitReason: document.getElementById('exitReason').value,
+                notes: document.getElementById('notes').value
+            };
+
+            if (tradeType === 'Option') {
+                trade.optionType = document.getElementById('optionType').value;
+                trade.strikePrice = parseFloat(document.getElementById('strikePrice').value);
+                trade.expirationDate = document.getElementById('expirationDate').value;
+                trade.contracts = parseFloat(document.getElementById('contracts').value);
+            } else {
+                trade.shares = parseFloat(document.getElementById('shares').value);
+            }
+
+            // Calculate P&L across all exit levels
+            if (exits.length > 0) {
+                trade.pnl = calculateTradePnl(tradeType, trade.direction, trade.entryPrice, exits);
+                trade.returnPct = calculateReturnPct(tradeType, trade.direction, trade.entryPrice, exits);
+            } else {
+                trade.pnl = 0;
+                trade.returnPct = null;
+            }
+
+            if (editingTradeId) {
+                const index = trades.findIndex(t => t.id === editingTradeId);
+                trades[index] = trade;
+                editingTradeId = null;
+            } else {
+                trades.unshift(trade);
+            }
+
+            saveTrades();
+            resetForm();
+            closeTradeModal();
+            renderTradesList();
+            updateStats();
+            requestChartRender(); renderHeatmap();
+        });
+
+        async function saveTrades() {
+            if (!currentUserId) {
+                console.error('No user logged in');
+                return;
+            }
+            try {
+                const supabase = await getSupabase();
+                const { error } = await supabase.from('bcs_member_app_state').upsert(
+                    {
+                        user_id: currentUserId,
+                        journal_trades: trades,
+                        journal_last_updated: new Date().toISOString(),
+                        updated_at: new Date().toISOString()
+                    },
+                    { onConflict: 'user_id' }
+                );
+                if (error) throw error;
+            } catch (error) {
+                console.error('Error saving trades:', error);
+                localStorage.setItem('bluechip_trades', JSON.stringify(trades));
+            }
+        }
+
+        async function loadTrades() {
+            if (!currentUserId) return;
+            try {
+                const supabase = await getSupabase();
+                const { data, error } = await supabase
+                    .from('bcs_member_app_state')
+                    .select('journal_trades')
+                    .eq('user_id', currentUserId)
+                    .maybeSingle();
+
+                if (!error && data?.journal_trades && Array.isArray(data.journal_trades) && data.journal_trades.length) {
+                    trades = data.journal_trades;
+                } else {
+                    trades = [];
+                    const localTrades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
+                    if (localTrades.length > 0) {
+                        trades = localTrades;
+                        await saveTrades();
+                        localStorage.removeItem('bluechip_trades');
+                    }
+                }
+
+                backfillReturnPct();
+                renderTradesList();
+                updateStats();
+                requestChartRender(); renderHeatmap();
+            } catch (error) {
+                console.error('Error loading trades:', error);
+                trades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
+                backfillReturnPct();
+                renderTradesList();
+                updateStats();
+                requestChartRender(); renderHeatmap();
+            }
+        }
+
+        function backfillReturnPct() {
+            let dirty = false;
+            trades.forEach(trade => {
+                if (trade.status !== 'Closed') return;
+                const exits = normalizeExitRows(trade);
+                if (exits.length === 0) return;
+
+                const returnPct = calculateReturnPct(
+                    trade.tradeType || 'Stock',
+                    trade.direction || 'Long',
+                    trade.entryPrice,
+                    exits
+                );
+                if (returnPct == null) return;
+
+                const oldReturnPct = parseFloat(trade.returnPct);
+                if (trade.returnPct == null || isNaN(oldReturnPct) || Math.abs(oldReturnPct - returnPct) > 0.0001) {
+                    trade.returnPct = returnPct;
+                    dirty = true;
+                }
+
+                const oldPnl = parseFloat(trade.pnl);
+                if (trade.pnl == null || isNaN(oldPnl)) {
+                    trade.pnl = calculateTradePnl(
+                        trade.tradeType || 'Stock',
+                        trade.direction || 'Long',
+                        trade.entryPrice,
+                        exits
+                    );
+                    dirty = true;
+                }
+            });
+            if (dirty) saveTrades();
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('tradeForm').reset();
+            document.getElementById('ticker').value = '';
+            fpTradeDate.setDate(new Date(), true);
+            fpClosedDate.clear();
+            if (fpExpirationDate) fpExpirationDate.clear();
+            document.getElementById('tradeType').value = 'Stock';
+            // Reset hidden selects
+            document.getElementById('direction').value = '';
+            document.getElementById('status').value = 'Open';
+            document.getElementById('optionType').value = '';
+            // Sync toggle buttons
+            syncToggle('direction', '');
+            syncToggle('status', 'Open');
+            syncToggle('optionType', '');
+            toggleTradeTypeFields();
+            renderExitRows(null);
+            editingTradeId = null;
+            document.getElementById('submitBtnText').textContent = 'Save Trade';
+            document.getElementById('modalTitle').textContent = 'Add New Trade';
+        }
+
+        // Edit trade
+        window.editTrade = function(id) {
+            const trade = trades.find(t => t.id === id);
+            if (!trade) return;
+
+            document.getElementById('tradeType').value = trade.tradeType || 'Stock';
+            toggleTradeTypeFields();
+            fpTradeDate.setDate(trade.date || '', true);
+            fpClosedDate.setDate(trade.closedDate || '', true);
+            document.getElementById('ticker').value = trade.ticker || '';
+            // Only set direction for stock trades; options derive it from optionType
+            if ((trade.tradeType || 'Stock') === 'Stock') {
+                document.getElementById('direction').value = trade.direction || '';
+                syncToggle('direction', trade.direction || '');
+            }
+            document.getElementById('strategy').value = trade.strategy || '';
+            document.getElementById('entryPrice').value = trade.entryPrice;
+            document.getElementById('status').value = trade.status || 'Open';
+            syncToggle('status', trade.status || 'Open');
+            document.getElementById('entryReason').value = trade.entryReason || '';
+            document.getElementById('exitReason').value = trade.exitReason || '';
+            document.getElementById('notes').value = trade.notes || '';
+
+            if (trade.tradeType === 'Option') {
+                document.getElementById('optionType').value = trade.optionType || '';
+                syncToggle('optionType', trade.optionType || '');
+                document.getElementById('strikePrice').value = trade.strikePrice || '';
+                fpExpirationDate.setDate(trade.expirationDate || '', true);
+                document.getElementById('contracts').value = trade.contracts || '';
+            } else {
+                document.getElementById('shares').value = trade.shares || '';
+            }
+
+            // Populate exit rows — migrate legacy single-exit trades gracefully
+            if (trade.exits && trade.exits.length > 0) {
+                renderExitRows(trade.exits);
+            } else if (trade.exitPrice) {
+                const legacyQty = trade.tradeType === 'Option' ? trade.contracts : trade.shares;
+                renderExitRows([{ qty: legacyQty, price: trade.exitPrice }]);
+            } else {
+                renderExitRows(null);
+            }
+
+            editingTradeId = id;
+            document.getElementById('submitBtnText').textContent = 'Update Trade';
+            document.getElementById('modalTitle').textContent = 'Edit Trade';
+            openTradeModal();
+        };
+
+        // Delete trade
+        window.deleteTrade = async function(id) {
+            if (confirm('Are you sure you want to delete this trade?')) {
+                trades = trades.filter(t => t.id !== id);
+                await saveTrades();
+                renderTradesList();
+                updateStats();
+                requestChartRender(); renderHeatmap();
+            }
+        };
+
+        // Clear all trades
+        window.clearAllTrades = async function() {
+            if (confirm('Are you sure you want to delete ALL trades? This cannot be undone!')) {
+                trades = [];
+                await saveTrades();
+                renderTradesList();
+                updateStats();
+                requestChartRender(); renderHeatmap();
+            }
+        };
+
+        // Filter trades
+        window.filterTrades = function() {
+            const tradeType = document.getElementById('filterTradeType').value;
+            const ticker = document.getElementById('filterTicker').value;
+            const status = document.getElementById('filterStatus').value;
+            const strategy = document.getElementById('filterStrategy').value;
+
+            let filtered = [...trades];
+            if (tradeType) filtered = filtered.filter(t => (t.tradeType || 'Stock') === tradeType);
+            if (ticker) filtered = filtered.filter(t => t.ticker && t.ticker.toUpperCase().includes(ticker.toUpperCase()));
+            if (status) filtered = filtered.filter(t => t.status === status);
+            if (strategy) filtered = filtered.filter(t => t.strategy === strategy);
+
+            renderTradesList(filtered);
+        };
+
+        // Ticker color map
+        const TICKER_COLORS = {
+            SPY: 'spy', TSLA: 'tsla', META: 'meta',
+            AAPL: 'aapl', NVDA: 'nvda', AMZN: 'amzn'
+        };
+
+        // Render trades as compact rows
+        function renderTradesList(tradesToRender = trades) {
+            const container = document.getElementById('tradesListContainer');
+
+            if (tradesToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No trades yet. Click <strong>Add Trade</strong> to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const rows = tradesToRender.map(trade => {
+                const colorClass = TICKER_COLORS[trade.ticker] || 'other';
+                const isOption = trade.tradeType === 'Option';
+                const pnlSign = trade.pnl > 0 ? '+' : '';
+                const pnlClass = trade.pnl > 0 ? 'positive' : trade.pnl < 0 ? 'negative' : 'neutral';
+                const returnPct = (trade.status === 'Closed' && trade.returnPct != null)
+                    ? (trade.returnPct >= 0 ? '+' : '') + trade.returnPct.toFixed(1) + '%'
+                    : '—';
+                const openTimeStr = formatTradeDateTime(trade.date);
+                const details = isOption
+                    ? `${trade.optionType || ''} $${trade.strikePrice || ''} | ${trade.contracts || ''}C`
+                    : `${trade.shares || ''} shares`;
+                const entryLabel = `$${(trade.entryPrice || 0).toFixed(2)}`;
+                const exitLabel = (trade.exits && trade.exits.length > 1)
+                    ? trade.exits.map(e => `${e.qty}× @ $${Number(e.price).toFixed(2)}`).join('<br>')
+                    : (trade.exitPrice ? `$${Number(trade.exitPrice).toFixed(2)}` : '—');
+                const notesHTML = (trade.entryReason || trade.exitReason || trade.notes)
+                    ? `<div class="trade-detail-notes">${[trade.entryReason && `<strong>Entry:</strong> ${trade.entryReason}`, trade.exitReason && `<strong>Exit:</strong> ${trade.exitReason}`, trade.notes && `<strong>Notes:</strong> ${trade.notes}`].filter(Boolean).join('<br>')}</div>`
+                    : '';
+
+                return `
+                <div class="trade-row" id="trade-${trade.id}">
+                    <div class="trade-row-main" onclick="toggleTradeRow('${trade.id}')">
+                        <div class="trade-ticker-icon ${colorClass}">${trade.ticker}</div>
+                        <div class="trade-info">
+                            <div class="trade-ticker-name">${trade.ticker}</div>
+                            <div class="trade-datetimes">
+                                <div class="trade-date">Open: ${openTimeStr}</div>
+                                ${trade.status === 'Closed' ? `<div class="trade-date trade-date-closed">Closed: ${formatTradeDateTime(trade.closedDate)}</div>` : ''}
+                            </div>
+                        </div>
+                        <span class="trade-badge ${trade.direction.toLowerCase()}">${trade.direction}</span>
+                        <span class="trade-badge ${isOption ? 'option' : 'stock'}">${trade.tradeType || 'Stock'}</span>
+                        <div class="trade-pnl">
+                            <div class="trade-pnl-amount ${pnlClass}">${pnlSign}$${Math.abs(trade.pnl).toFixed(2)}</div>
+                            <div class="trade-pnl-pct ${pnlClass}">${returnPct}</div>
+                        </div>
+                        <span class="trade-status-badge ${trade.status.toLowerCase()}">${trade.status}</span>
+                        <i class="fas fa-chevron-down trade-chevron"></i>
+                    </div>
+                    <div class="trade-row-detail">
+                        <div class="trade-detail-grid">
+                            <div>
+                                <div class="trade-detail-label">Open time</div>
+                                <div class="trade-detail-value">${openTimeStr}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Closed time</div>
+                                <div class="trade-detail-value">${trade.status === 'Closed' ? formatTradeDateTime(trade.closedDate) : '—'}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Entry</div>
+                                <div class="trade-detail-value">${entryLabel}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Exit</div>
+                                <div class="trade-detail-value">${exitLabel}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Size</div>
+                                <div class="trade-detail-value">${details}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Strategy</div>
+                                <div class="trade-detail-value">${trade.strategy || '-'}</div>
+                            </div>
+                            <div>
+                                <div class="trade-detail-label">Return</div>
+                                <div class="trade-detail-value ${pnlClass}">${returnPct}</div>
+                            </div>
+                        </div>
+                        ${notesHTML}
+                        <div class="trade-detail-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="editTrade('${trade.id}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteTrade('${trade.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            container.innerHTML = rows;
+        }
+
+        // Toggle trade row expand/collapse
+        window.toggleTradeRow = function(id) {
+            const row = document.getElementById('trade-' + id);
+            if (row) row.classList.toggle('expanded');
+        };
+
+        // Update stats
+        function updateStats() {
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
+            const totalPnL = closedTrades.reduce((sum, t) => sum + t.pnl, 0);
+            const winningTrades = closedTrades.filter(t => t.pnl > 0);
+            const winRate = closedTrades.length > 0 ? (winningTrades.length / closedTrades.length * 100) : 0;
+            const bestTrade = closedTrades.length > 0 ? Math.max(...closedTrades.map(t => t.pnl)) : 0;
+            const openTrades = trades.filter(t => t.status === 'Open').length;
+
+            const formattedPnL = (totalPnL >= 0 ? '+' : '') + '$' + totalPnL.toFixed(2);
+            const formattedBest = (bestTrade >= 0 ? '+' : '') + '$' + bestTrade.toFixed(2);
+
+            // Hero P&L
+            const heroPnLEl = document.getElementById('heroPnL');
+            if (heroPnLEl) {
+                heroPnLEl.textContent = formattedPnL;
+                heroPnLEl.className = 'hero-pnl-number' + (totalPnL > 0 ? ' positive' : totalPnL < 0 ? ' negative' : '');
+            }
+
+            // Stats row
+            const totalTradesEl = document.getElementById('totalTrades');
+            if (totalTradesEl) totalTradesEl.textContent = trades.length;
+            const winRateEl = document.getElementById('winRate');
+            if (winRateEl) winRateEl.textContent = winRate.toFixed(1) + '%';
+            const bestTradeEl = document.getElementById('bestTrade');
+            if (bestTradeEl) bestTradeEl.textContent = formattedBest;
+            const openPositionsEl = document.getElementById('openPositions');
+            if (openPositionsEl) openPositionsEl.textContent = openTrades;
+
+            // Overview insight cards
+            const insightTotal = document.getElementById('insightTotalPnL');
+            if (insightTotal) insightTotal.textContent = formattedPnL;
+            const insightWin = document.getElementById('insightWinRate');
+            if (insightWin) insightWin.textContent = winRate.toFixed(1) + '%';
+            const winProgress = document.getElementById('winRateProgress');
+            if (winProgress) winProgress.style.width = Math.min(Math.max(winRate, 0), 100) + '%';
+            const openInsight = document.getElementById('openTradesInsight');
+            if (openInsight) openInsight.textContent = openTrades;
+
+            // Analytics KPI tiles
+            const losingTrades = closedTrades.filter(t => t.pnl < 0);
+            const avgWin = winningTrades.length > 0
+                ? winningTrades.reduce((s, t) => s + t.pnl, 0) / winningTrades.length : null;
+            const avgLoss = losingTrades.length > 0
+                ? losingTrades.reduce((s, t) => s + t.pnl, 0) / losingTrades.length : null;
+            const totalGains = winningTrades.reduce((s, t) => s + t.pnl, 0);
+            const totalLossAbs = Math.abs(losingTrades.reduce((s, t) => s + t.pnl, 0));
+            const profitFactor = totalLossAbs > 0 ? (totalGains / totalLossAbs) : null;
+
+            // Best ticker by total P&L
+            const pnlByTkr = {};
+            closedTrades.forEach(t => { pnlByTkr[t.ticker] = (pnlByTkr[t.ticker] || 0) + t.pnl; });
+            const bestTicker = Object.entries(pnlByTkr).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+
+            // Current win/loss streak (most-recent trade first)
+            const sorted = [...closedTrades].sort((a, b) => new Date(effectiveChartDate(b)) - new Date(effectiveChartDate(a)));
+            let streak = 0, streakWin = null;
+            for (const t of sorted) {
+                const w = t.pnl > 0;
+                if (streakWin === null) { streakWin = w; streak = 1; }
+                else if (w === streakWin) streak++;
+                else break;
+            }
+            const streakStr = streakWin === null ? '—' : streak + (streakWin ? 'W' : 'L');
+
+            const fmtKpi = v => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(0);
+            const setKpi = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setKpi('kpiAvgWin',       avgWin !== null       ? fmtKpi(avgWin)                : '—');
+            setKpi('kpiAvgLoss',      avgLoss !== null      ? fmtKpi(avgLoss)               : '—');
+            setKpi('kpiProfitFactor', profitFactor !== null ? profitFactor.toFixed(2) + 'x' : '—');
+            setKpi('kpiWins',         winningTrades.length  > 0 ? winningTrades.length      : '—');
+            setKpi('kpiLosses',       losingTrades.length   > 0 ? losingTrades.length       : '—');
+            setKpi('kpiBestTicker',   bestTicker || '—');
+            const streakEl = document.getElementById('kpiStreak');
+            if (streakEl) {
+                streakEl.textContent = streakStr;
+                streakEl.className = 'analytics-kpi-value' + (streakWin === null ? '' : streakWin ? ' kpi-streak-w' : ' kpi-streak-l');
+            }
+        }
+
+        // Trading Activity Heatmap
+        function renderHeatmap() {
+            const body   = document.getElementById('jn-heatmap-body');
+            const yrBadge = document.getElementById('hm-year-badge');
+            if (!body) return;
+
+            // Ensure tooltip div exists
+            let hmTip = document.getElementById('hm-tooltip');
+            if (!hmTip) {
+                hmTip = document.createElement('div');
+                hmTip.id = 'hm-tooltip';
+                document.body.appendChild(hmTip);
+            }
+
+            const now  = new Date();
+            const year = now.getFullYear();
+            if (yrBadge) yrBadge.textContent = year;
+
+            // Build map of dateStr → { count, netPnl, tradeList }
+            const counts = {};
+            const tradesByDate = {};
+            trades.forEach(function(t) {
+                const raw = t.date || t.closedDate || t.entryDate;
+                if (!raw) return;
+                const d = new Date(raw);
+                if (isNaN(d)) return;
+                const key = d.toISOString().slice(0, 10);
+                counts[key] = (counts[key] || 0) + 1;
+                if (!tradesByDate[key]) tradesByDate[key] = [];
+                tradesByDate[key].push(t);
+            });
+
+            if (Object.keys(counts).length === 0) {
+                body.innerHTML = '<div class="jn-heatmap-empty">'
+                    + '<i class="fas fa-calendar-days"></i>'
+                    + '<strong>Your trading activity will appear here.</strong><br>'
+                    + 'Log your first trade to see your streak.'
+                    + '</div>';
+                return;
+            }
+
+            // SVG GitHub-style grid — matches signal-history sizing
+            const CELL = 13, GAP = 3, STEP = CELL + GAP;
+            const jan1  = new Date(year, 0, 1);
+            const startDow = jan1.getDay(); // 0=Sun
+            const cols  = Math.ceil((365 + startDow) / 7);
+            const W     = cols * STEP + 28; // +28 for day-label left margin
+            const H     = 7 * STEP + 28;   // +28 for month labels top margin
+
+            const COLORS = ['rgba(255,255,255,0.05)', '#c9b037', '#e2c94a', '#f0d878', '#fffbea'];
+            const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const DAYS   = ['S','M','T','W','T','F','S'];
+
+            const NS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', H);
+            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+            // Day labels — vertically centered on each row
+            [1,3,5].forEach(function(d) {
+                const t = document.createElementNS(NS, 'text');
+                t.setAttribute('x', 0);
+                t.setAttribute('y', 24 + d * STEP + Math.floor(CELL / 2));
+                t.setAttribute('dominant-baseline', 'central');
+                t.setAttribute('font-size', '9');
+                t.setAttribute('fill', 'rgba(255,255,255,0.3)');
+                t.setAttribute('font-family', 'monospace');
+                t.textContent = DAYS[d];
+                svg.appendChild(t);
+            });
+
+            // Cells
+            let lastMonth = -1;
+            for (let col = 0; col < cols; col++) {
+                for (let dow = 0; dow < 7; dow++) {
+                    const dayOffset = col * 7 + dow - startDow;
+                    if (dayOffset < 0 || dayOffset >= 365) continue;
+                    const date = new Date(year, 0, 1 + dayOffset);
+                    if (date.getFullYear() !== year) continue;
+
+                    const key  = date.toISOString().slice(0, 10);
+                    const cnt  = counts[key] || 0;
+                    const lvl  = cnt === 0 ? 0 : cnt === 1 ? 1 : cnt === 2 ? 2 : cnt <= 4 ? 3 : 4;
+
+                    const rect = document.createElementNS(NS, 'rect');
+                    rect.setAttribute('x',      28 + col * STEP);
+                    rect.setAttribute('y',      24 + dow * STEP);
+                    rect.setAttribute('width',  CELL);
+                    rect.setAttribute('height', CELL);
+                    rect.setAttribute('rx',     3);
+                    rect.setAttribute('fill',   COLORS[lvl]);
+                    rect.setAttribute('class',  'heat-cell');
+                    rect.setAttribute('data-date', key);
+                    rect.setAttribute('data-count', cnt);
+                    rect.style.cursor = cnt > 0 ? 'pointer' : 'default';
+
+                    if (cnt > 0) {
+                        rect.addEventListener('mouseover', function(e) {
+                            const dayTrades = tradesByDate[key] || [];
+                            const netPnl = dayTrades.reduce((s, t) => s + (t.pnl || 0), 0);
+                            const fmt = new Date(key + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                            const tradeRows = dayTrades.map(function(t) {
+                                const pnlColor = t.pnl > 0 ? '#4ade80' : t.pnl < 0 ? '#ef4444' : '#9ca3af';
+                                const pnlStr = (t.pnl >= 0 ? '+' : '') + '$' + (t.pnl || 0).toFixed(0);
+                                const dir = (t.direction || '').toUpperCase().slice(0, 1);
+                                return '<div class="hm-tt-row"><span class="hm-tt-ticker">' + t.ticker + '</span>'
+                                    + '<span class="hm-tt-dir">' + dir + '</span>'
+                                    + '<span class="hm-tt-pnl" style="color:' + pnlColor + '">' + pnlStr + '</span></div>';
+                            }).join('');
+                            const netColor = netPnl >= 0 ? '#4ade80' : '#ef4444';
+                            hmTip.innerHTML = '<div class="hm-tt-header"><span class="hm-tt-date">' + fmt + '</span>'
+                                + '<span class="hm-tt-count">' + cnt + ' trade' + (cnt > 1 ? 's' : '') + '</span></div>'
+                                + tradeRows
+                                + '<div class="hm-tt-net">Net P&L: <span style="color:' + netColor + ';font-weight:700">'
+                                + (netPnl >= 0 ? '+' : '') + '$' + netPnl.toFixed(0) + '</span></div>';
+
+                            const vw = window.innerWidth, vh = window.innerHeight;
+                            let x = e.pageX + 14, y = e.pageY - 10;
+                            const tw = 220, th = 40 + dayTrades.length * 26;
+                            if (x + tw > vw - 10) x = e.pageX - tw - 14;
+                            if (y + th > vh - 10) y = e.pageY - th - 10;
+                            hmTip.style.left = x + 'px';
+                            hmTip.style.top  = y + 'px';
+                            hmTip.classList.add('visible');
+                        });
+                        rect.addEventListener('mouseleave', function() {
+                            hmTip.classList.remove('visible');
+                        });
+                    }
+                    svg.appendChild(rect);
+
+                    // Month label at first cell of each month
+                    const mo = date.getMonth();
+                    if (dow === 0 && mo !== lastMonth) {
+                        lastMonth = mo;
+                        const ml = document.createElementNS(NS, 'text');
+                        ml.setAttribute('x',         28 + col * STEP);
+                        ml.setAttribute('y',         14);
+                        ml.setAttribute('font-size', '9.5');
+                        ml.setAttribute('fill',      'rgba(255,255,255,0.4)');
+                        ml.setAttribute('font-family', 'sans-serif');
+                        ml.textContent = MONTHS[mo];
+                        svg.appendChild(ml);
+                    }
+                }
+            }
+
+            // Footer stats
+            const tradingDays = Object.keys(counts).length;
+            const maxDay = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+            const weekMap = {};
+            Object.entries(counts).forEach(function([k,v]) {
+                const d = new Date(k);
+                const wy = d.getFullYear();
+                const jan = new Date(wy, 0, 1);
+                const wk  = Math.ceil(((d - jan) / 86400000 + jan.getDay() + 1) / 7);
+                const wkey = wy + '-W' + wk;
+                weekMap[wkey] = (weekMap[wkey] || 0) + v;
+            });
+            const busiestWk = Object.entries(weekMap).sort((a,b) => b[1]-a[1])[0];
+
+            const wrap = document.createElement('div');
+
+            const scrollDiv = document.createElement('div');
+            scrollDiv.className = 'heatmap-scroll';
+            scrollDiv.appendChild(svg);
+            wrap.appendChild(scrollDiv);
+
+            // Legend
+            const leg = document.createElement('div');
+            leg.className = 'heatmap-legend';
+            leg.innerHTML = 'Less'
+                + '<div class="heatmap-legend-cells">'
+                + COLORS.map(function(c) {
+                    return '<div class="hm-legend-cell" style="background:' + c + '"></div>';
+                }).join('')
+                + '</div> More';
+            wrap.appendChild(leg);
+
+            // Footer
+            const footer = document.createElement('div');
+            footer.className = 'heatmap-footer';
+            footer.innerHTML = '<div class="hm-stat"><div class="hm-stat-label">Trading Days</div><div class="hm-stat-value hm-highlight">' + tradingDays + '</div></div>'
+                + '<div class="hm-stat"><div class="hm-stat-label">Busiest Day</div><div class="hm-stat-value">' + (maxDay ? maxDay[1] + ' trades' : '—') + '</div></div>'
+                + '<div class="hm-stat"><div class="hm-stat-label">Busiest Week</div><div class="hm-stat-value">' + (busiestWk ? busiestWk[1] + ' trades' : '—') + '</div></div>';
+            wrap.appendChild(footer);
+
+            body.innerHTML = '';
+            body.appendChild(wrap);
+        }
+
+        // Render charts
+        // Guard: never call a charting API before the libs are present. Shows an
+        // unobtrusive loading note on the equity chart while the libs fetch.
+        async function renderCharts() {
+            const loadingEl = showChartLoading(true);
+            try {
+                await ensureChartLibs();
+            } catch (e) {
+                console.error('Chart libraries failed to load:', e);
+                showChartLoading(false);
+                return;
+            }
+            showChartLoading(false);
+            [renderEquityCurve, renderPnLByTicker, renderWinRate, renderMonthlyPnL, renderPnLByStrategy]
+                .forEach(fn => { try { fn(); } catch(e) { console.error('Chart render error:', fn.name, e); } });
+        }
+
+        // Toggle a lightweight loading message in the equity chart's empty-state slot.
+        function showChartLoading(on) {
+            const emptyState = document.getElementById('equityCurveEmpty');
+            const canvasEl = document.getElementById('equityCurveChart');
+            if (!emptyState) return null;
+            if (on) {
+                if (!emptyState.dataset.origHtml) emptyState.dataset.origHtml = emptyState.innerHTML;
+                emptyState.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:2rem;color:rgba(201,176,55,0.35);margin-bottom:0.75rem;"></i><p>Loading chart&hellip;</p>';
+                emptyState.style.display = 'flex';
+                if (canvasEl) canvasEl.style.display = 'none';
+            } else if (emptyState.dataset.origHtml) {
+                emptyState.innerHTML = emptyState.dataset.origHtml;
+                delete emptyState.dataset.origHtml;
+                emptyState.style.display = 'none';
+            }
+            return emptyState;
+        }
+
+        // Equity Curve. Always guard the lib in case this is called outside renderCharts
+        // (period buttons, the 1D date picker). ensureChartLibs() is a cached promise.
+        async function renderEquityCurve() {
+            await ensureChartLibs();
+            const canvasEl = document.getElementById('equityCurveChart');
+            const emptyState = document.getElementById('equityCurveEmpty');
+            if (charts.equityCurve) charts.equityCurve.destroy();
+
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice)
+                .sort((a, b) => new Date(effectiveChartDate(a)) - new Date(effectiveChartDate(b)));
+
+            // Compute window bounds from selected period
+            const now      = new Date();
+            const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+            let windowStart, windowEnd = todayEnd;
+
+            switch (equityPeriod) {
+                case '1D':
+                    windowStart = new Date(equityDay.getFullYear(), equityDay.getMonth(), equityDay.getDate());
+                    windowEnd   = new Date(equityDay.getFullYear(), equityDay.getMonth(), equityDay.getDate(), 23, 59, 59, 999);
+                    break;
+                case '1W':  windowStart = new Date(now - 7   * 86400000); break;
+                case '1M':  windowStart = new Date(now - 30  * 86400000); break;
+                case '3M':  windowStart = new Date(now - 90  * 86400000); break;
+                case 'YTD': windowStart = new Date(now.getFullYear(), 0, 1); break;
+                case '1Y':  windowStart = new Date(now - 365 * 86400000); break;
+                default: // ALL
+                    windowStart = closedTrades.length > 0
+                        ? new Date(new Date(effectiveChartDate(closedTrades[0])).setHours(0, 0, 0, 0))
+                        : new Date(now.getFullYear(), 0, 1);
+            }
+
+            // Build trade points filtered to window
+            let tradePoints;
+            if (equityPeriod === '1D') {
+                // Individual trades by time for intra-day granularity
+                const dayTrades = closedTrades.filter(t => {
+                    const d = new Date(effectiveChartDate(t));
+                    return d >= windowStart && d <= windowEnd;
+                });
+                let cum = 0;
+                tradePoints = dayTrades.map(t => {
+                    cum += t.pnl;
+                    return { x: new Date(effectiveChartDate(t)), y: cum, pnl: t.pnl, ticker: t.ticker };
+                });
+            } else {
+                const filtered = closedTrades.filter(t => {
+                    const d = new Date(effectiveChartDate(t));
+                    return d >= windowStart && d <= windowEnd;
+                });
+                const dailyMap = {};
+                filtered.forEach(trade => {
+                    const d = new Date(effectiveChartDate(trade));
+                    const key = d.toISOString().slice(0, 10);
+                    if (!dailyMap[key]) dailyMap[key] = { date: d, pnl: 0, tickers: [] };
+                    dailyMap[key].pnl += trade.pnl;
+                    if (!dailyMap[key].tickers.includes(trade.ticker)) dailyMap[key].tickers.push(trade.ticker);
+                });
+                let cum = 0;
+                tradePoints = Object.keys(dailyMap).sort().map(key => {
+                    const day = dailyMap[key];
+                    cum += day.pnl;
+                    return { x: day.date, y: cum, pnl: day.pnl, ticker: day.tickers.join(', ') };
+                });
+            }
+
+            if (closedTrades.length === 0 || tradePoints.length === 0) {
+                canvasEl.style.display = 'none';
+                emptyState.style.display = 'flex';
+                return;
+            }
+
+            canvasEl.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            const cx = canvasEl.getContext('2d');
+            const chartH = canvasEl.height || 300;
+            const gradFill = cx.createLinearGradient(0, 0, 0, chartH);
+            gradFill.addColorStop(0,    'rgba(201, 176, 55, 0.55)');
+            gradFill.addColorStop(0.35, 'rgba(201, 176, 55, 0.25)');
+            gradFill.addColorStop(0.7,  'rgba(201, 176, 55, 0.07)');
+            gradFill.addColorStop(1,    'rgba(201, 176, 55, 0)');
+
+            // Glow plugin — sets canvas shadow before dataset draws, restores after
+            const glowPlugin = {
+                id: 'equityGlow',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c } = chart;
+                    c.save();
+                    c.shadowColor   = 'rgba(201, 176, 55, 0.7)';
+                    c.shadowBlur    = 22;
+                    c.shadowOffsetX = 0;
+                    c.shadowOffsetY = 0;
+                },
+                afterDatasetsDraw(chart) {
+                    chart.ctx.restore();
+                }
+            };
+
+            // Reveal-from-left plugin — clips chart to a growing rect driven by rAF below
+            let revealPct = 0;
+            const revealPlugin = {
+                id: 'revealClip',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c, chartArea } = chart;
+                    if (!chartArea) return;
+                    const clipX = chartArea.left + chartArea.width * revealPct;
+                    c.save();
+                    c.beginPath();
+                    c.rect(0, 0, clipX, chart.height);
+                    c.clip();
+                },
+                afterDatasetsDraw(chart) {
+                    chart.ctx.restore();
+                }
+            };
+
+            charts.equityCurve = new Chart(canvasEl, {
+                type: 'line',
+                plugins: [glowPlugin, revealPlugin],
+                data: {
+                    datasets: [{
+                        label: 'Cumulative P&L',
+                        data: tradePoints,
+                        borderColor: '#c9b037',
+                        backgroundColor: gradFill,
+                        tension: 0.4,
+                        cubicInterpolationMode: 'monotone',
+                        fill: true,
+                        borderWidth: 2.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#c9b037',
+                        pointBorderColor: '#0a0d14',
+                        pointBorderWidth: 1.5,
+                        pointHoverBackgroundColor: '#ffffff',
+                        pointHoverBorderColor: '#c9b037',
+                        pointHoverBorderWidth: 2.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: false,
+                            external(context) {
+                                let tip = document.getElementById('equity-tooltip');
+                                if (!tip) {
+                                    tip = document.createElement('div');
+                                    tip.id = 'equity-tooltip';
+                                    tip.style.cssText = 'position:fixed;z-index:9000;background:rgba(9,12,20,0.97);border:1px solid rgba(201,176,55,0.4);border-radius:12px;padding:0.75rem 1rem;pointer-events:none;font-size:0.78rem;box-shadow:0 16px 48px rgba(0,0,0,0.7);transition:opacity 0.12s;min-width:160px;';
+                                    document.body.appendChild(tip);
+                                }
+                                const { chart, tooltip } = context;
+                                if (tooltip.opacity === 0) { tip.style.opacity = '0'; return; }
+                                const dp = tooltip.dataPoints?.[0];
+                                if (!dp) return;
+                                const pt = tradePoints[dp.dataIndex];
+                                const date = new Date(pt.x).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                                const cumFmt = (pt.y >= 0 ? '+$' : '-$') + Math.abs(pt.y).toFixed(2);
+                                const pnlFmt = (pt.pnl >= 0 ? '+$' : '-$') + Math.abs(pt.pnl).toFixed(2);
+                                const pnlColor = pt.pnl >= 0 ? '#4ade80' : '#ef4444';
+                                const cumColor = pt.y >= 0 ? '#4ade80' : '#ef4444';
+                                tip.innerHTML = `<div style="color:rgba(201,176,55,0.9);font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem;">${date}</div>`
+                                    + (pt.ticker ? `<div style="display:inline-block;background:rgba(201,176,55,0.1);border:1px solid rgba(201,176,55,0.2);border-radius:4px;padding:0.1rem 0.4rem;font-size:0.68rem;font-weight:700;color:var(--light-text);margin-bottom:0.45rem;">${pt.ticker}</div>` : '')
+                                    + `<div style="display:flex;justify-content:space-between;gap:1.25rem;margin-bottom:0.2rem;"><span style="color:rgba(255,255,255,0.38);">Trade P&L</span><span style="color:${pnlColor};font-weight:700;">${pnlFmt}</span></div>`
+                                    + `<div style="margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;gap:1.25rem;"><span style="color:rgba(255,255,255,0.38);">Cumulative</span><span style="color:${cumColor};font-weight:800;">${cumFmt}</span></div>`;
+                                const { left, top } = chart.canvas.getBoundingClientRect();
+                                tip.style.left = (left + tooltip.caretX + 14) + 'px';
+                                tip.style.top  = (top  + tooltip.caretY - 20) + 'px';
+                                tip.style.opacity = '1';
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                unit: equityPeriod === '1D' ? 'hour' : 'day',
+                                displayFormats: { hour: 'h:mm a', day: 'MMM d' }
+                            },
+                            min: windowStart,
+                            max: windowEnd,
+                            offset: false,
+                            border: { display: false },
+                            grid: { display: false },
+                            ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 11 }, maxRotation: 0, maxTicksLimit: 7 }
+                        },
+                        y: {
+                            border: { display: false },
+                            grid: {
+                                drawBorder: false,
+                                color(ctx) {
+                                    return ctx.tick.value === 0
+                                        ? 'rgba(201, 176, 55, 0.22)'
+                                        : 'rgba(201, 176, 55, 0.05)';
+                                }
+                            },
+                            ticks: {
+                                color: 'rgba(255,255,255,0.35)',
+                                font: { size: 11 },
+                                callback: value => (value >= 0 ? '+$' : '-$') + Math.abs(value).toFixed(0)
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Drive the reveal animation — easeInOut from left to right over 900ms
+            const REVEAL_MS = 900;
+            const revealStart = performance.now();
+            (function animateReveal() {
+                const t = Math.min((performance.now() - revealStart) / REVEAL_MS, 1);
+                revealPct = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+                charts.equityCurve.draw();
+                if (t < 1) requestAnimationFrame(animateReveal);
+            })();
+        }
+
+        // ── Lightweight-charts helpers (analytics cards) ──
+        const LWC_GREEN = '#10b981', LWC_RED = '#ef4444', LWC_GOLD = '#d8b958';
+
+        function lwcPriceFmt(v) {
+            return (v >= 0 ? '+$' : '-$') + Math.abs(Math.round(v)).toLocaleString();
+        }
+
+        function lwcCountUp(el, to, dur, suffix) {
+            if (!el) return;
+            suffix = suffix || '';
+            const start = performance.now();
+            (function step(t) {
+                const k = Math.min(1, (t - start) / dur);
+                el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suffix;
+                if (k < 1) requestAnimationFrame(step);
+            })(start);
+        }
+
+        function lwcBaseTheme() {
+            return {
+                layout: {
+                    background: { type: 'solid', color: 'rgba(0,0,0,0)' },
+                    textColor: 'rgba(255,255,255,0.4)',
+                    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                    attributionLogo: false
+                },
+                grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(201,176,55,0.06)' } },
+                rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.22, bottom: 0.16 } },
+                timeScale: { borderVisible: false, visible: false, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Magnet,
+                    vertLine: { color: 'rgba(201,176,55,0.25)', width: 1, style: 0, labelVisible: false },
+                    horzLine: { color: 'rgba(201,176,55,0.18)', style: 0, labelVisible: false }
+                },
+                handleScroll: false,
+                handleScale: false
+            };
+        }
+
+        // Map ordered [label, value] pairs onto a synthetic daily time axis so
+        // lightweight-charts (a time-series library) can render categorical bars.
+        function lwcCats(entries) {
+            const base = Math.floor(Date.UTC(2001, 0, 1) / 1000);
+            const map = {};
+            const data = entries.map(([label, value], i) => {
+                const time = base + i * 86400;
+                map[time] = { label, value };
+                return { time, value, label };
+            });
+            return { data, map };
+        }
+
+        function lwcMake(host, map, o) {
+            o = o || {};
+            host.innerHTML = '';
+            const theme = lwcBaseTheme();
+            if (o.gridColor) theme.grid.horzLines.color = o.gridColor;
+            if (o.crossColor) { theme.crosshair.vertLine.color = o.crossColor; theme.crosshair.horzLine.color = o.crossColor; }
+            if (o.priceScaleVisible === false) theme.rightPriceScale.visible = false;
+            const chart = LightweightCharts.createChart(host, Object.assign(
+                { width: host.clientWidth || 460, height: host.clientHeight || 264 },
+                theme,
+                { localization: { priceFormatter: lwcPriceFmt, timeFormatter: t => (map[t] ? map[t].label : '') } }
+            ));
+            chart.__relayouts = [];
+            const fire = () => { chart.__relayouts.forEach(fn => { try { fn(); } catch (_) {} }); };
+            const ro = new ResizeObserver(() => {
+                const w = host.clientWidth;
+                if (w > 0) {
+                    chart.applyOptions({ width: w, height: host.clientHeight || 264 });
+                    chart.timeScale().fitContent();
+                    requestAnimationFrame(fire);
+                }
+            });
+            ro.observe(host);
+            chart.__ro = ro;
+            chart.__host = host;
+            chart.__fire = fire;
+            return chart;
+        }
+
+        // Categorical x-axis labels drawn as HTML aligned to each bar
+        function lwcXLabels(chart, host, data) {
+            let layer = host.querySelector('.lwc-xlabels');
+            if (!layer) { layer = document.createElement('div'); layer.className = 'lwc-xlabels'; host.appendChild(layer); }
+            const place = () => {
+                const ts = chart.timeScale();
+                layer.innerHTML = '';
+                data.forEach(d => {
+                    const x = ts.timeToCoordinate(d.time);
+                    if (x == null) return;
+                    const el = document.createElement('div');
+                    el.className = 'lwc-xlabel';
+                    el.textContent = d.label;
+                    el.style.left = x + 'px';
+                    layer.appendChild(el);
+                });
+            };
+            chart.__relayouts.push(place);
+            requestAnimationFrame(place);
+        }
+
+        // Value labels above/below each bar (leaderboard)
+        function lwcVLabels(chart, host, series, data) {
+            let layer = host.querySelector('.lwc-vlabels');
+            if (!layer) { layer = document.createElement('div'); layer.className = 'lwc-vlabels'; host.appendChild(layer); }
+            const place = () => {
+                const ts = chart.timeScale();
+                layer.innerHTML = '';
+                data.forEach(d => {
+                    const x = ts.timeToCoordinate(d.time);
+                    const y = series.priceToCoordinate(d.value);
+                    if (x == null || y == null) return;
+                    const el = document.createElement('div');
+                    el.className = 'lwc-vlabel ' + (d.value >= 0 ? 'pos' : 'neg');
+                    el.textContent = lwcPriceFmt(d.value);
+                    el.style.left = x + 'px';
+                    if (d.value >= 0) { el.style.top = (y - 5) + 'px'; el.style.transform = 'translate(-50%,-100%)'; }
+                    else { el.style.top = (y + 5) + 'px'; el.style.transform = 'translate(-50%,0)'; }
+                    layer.appendChild(el);
+                });
+            };
+            chart.__relayouts.push(place);
+            requestAnimationFrame(place);
+        }
+
+        function lwcDestroy(key) {
+            const c = charts[key];
+            if (c && c.remove) {
+                try { if (c.__ro) c.__ro.disconnect(); c.remove(); } catch (_) {}
+            }
+            charts[key] = null;
+        }
+
+        // Floating crosshair tooltip; getRow(time) -> { html } or null
+        function lwcTooltip(chart, host, getRow) {
+            let tip = host.querySelector('.lwc-tip');
+            if (!tip) { tip = document.createElement('div'); tip.className = 'lwc-tip'; host.appendChild(tip); }
+            chart.subscribeCrosshairMove(param => {
+                if (!param.time || !param.point || param.point.x < 0 || param.point.y < 0) { tip.style.opacity = '0'; return; }
+                const row = getRow(param.time);
+                if (!row) { tip.style.opacity = '0'; return; }
+                tip.innerHTML = row.html;
+                tip.style.opacity = '1';
+                let x = param.point.x + 16, y = param.point.y - 10;
+                if (x + tip.offsetWidth > host.clientWidth) x = param.point.x - tip.offsetWidth - 16;
+                if (x < 0) x = 4;
+                if (y + tip.offsetHeight > host.clientHeight) y = host.clientHeight - tip.offsetHeight - 4;
+                if (y < 0) y = 4;
+                tip.style.left = x + 'px';
+                tip.style.top = y + 'px';
+            });
+        }
+
+        // Refit LWC charts after their tab becomes visible (created while display:none has width 0)
+        function resizeLwcCharts() {
+            ['pnlByTicker', 'monthlyPnL'].forEach(key => {
+                const c = charts[key];
+                if (!c || !c.applyOptions || !c.__host) return;
+                if (c.__host.clientWidth > 0) {
+                    c.applyOptions({ width: c.__host.clientWidth, height: c.__host.clientHeight || 264 });
+                    c.timeScale().fitContent();
+                    if (c.__fire) requestAnimationFrame(c.__fire);
+                }
+            });
+        }
+
+        // ===== P&L by Ticker — Performance Leaderboard =====
+        function renderPnLByTicker() {
+            const host = document.getElementById('pnlByTickerChart');
+            const emptyState = document.getElementById('pnlByTickerEmpty');
+            const badge = document.getElementById('badgeTicker');
+            lwcDestroy('pnlByTicker');
+
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
+            if (closedTrades.length === 0) {
+                host.style.display = 'none';
+                emptyState.style.display = 'flex';
+                if (badge) badge.textContent = '—';
+                return;
+            }
+            host.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            const pnl = {}, count = {};
+            closedTrades.forEach(t => {
+                pnl[t.ticker] = (pnl[t.ticker] || 0) + t.pnl;
+                count[t.ticker] = (count[t.ticker] || 0) + 1;
+            });
+            const sorted = Object.entries(pnl).sort((a, b) => b[1] - a[1]);
+            const net = sorted.reduce((s, e) => s + e[1], 0);
+            if (badge) badge.textContent = lwcPriceFmt(net) + ' · ' + sorted.length + ' tickers';
+            const { data, map } = lwcCats(sorted);
+
+            const chart = lwcMake(host, map, { priceScaleVisible: false, gridColor: 'rgba(231,212,171,0.07)', crossColor: 'rgba(231,212,171,0.3)' });
+            const series = chart.addSeries(LightweightCharts.HistogramSeries, { base: 0, priceLineVisible: false, lastValueVisible: false });
+            series.setData(data.map(d => ({ time: d.time, value: d.value, color: d.value >= 0 ? LWC_GREEN : LWC_RED })));
+            chart.timeScale().fitContent();
+            lwcXLabels(chart, host, data);
+            lwcVLabels(chart, host, series, data);
+            lwcTooltip(chart, host, t => {
+                const r = map[t];
+                if (!r) return null;
+                const c = r.value >= 0 ? '#4ade80' : '#ef4444';
+                return { html: `<div class="lwc-tip-h">${r.label}</div>`
+                    + `<div class="lwc-tip-r"><span>P&amp;L</span><b style="color:${c}">${lwcPriceFmt(r.value)}</b></div>`
+                    + `<div class="lwc-tip-r"><span>Trades</span><b>${count[r.label] || 0}</b></div>` };
+            });
+            charts.pnlByTicker = chart;
+        }
+
+        // ===== Win / Loss — Win-Rate Gauge =====
+        function renderWinRate() {
+            const panel = document.getElementById('winSplitPanel');
+            const emptyEl = document.getElementById('winRateEmpty');
+            const badge = document.getElementById('badgeWin');
+            if (!panel) return;
+
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
+            const wins      = closedTrades.filter(t => t.pnl > 0);
+            const losses    = closedTrades.filter(t => t.pnl < 0);
+            const breakeven = closedTrades.filter(t => t.pnl === 0);
+            const total     = closedTrades.length;
+
+            if (total === 0) {
+                panel.style.display = 'none';
+                if (emptyEl) emptyEl.style.display = 'flex';
+                if (badge) badge.textContent = '—';
+                return;
+            }
+            panel.style.display = 'block';
+            if (emptyEl) emptyEl.style.display = 'none';
+
+            const winPct  = Math.round((wins.length / total) * 100);
+            const lossPct = Math.round((losses.length / total) * 100);
+            const bePct   = Math.max(0, 100 - winPct - lossPct);
+            const totalWinPnl  = wins.reduce((s, t) => s + t.pnl, 0);
+            const totalLossPnl = losses.reduce((s, t) => s + t.pnl, 0);
+            const profitFactor = totalLossPnl !== 0 ? totalWinPnl / Math.abs(totalLossPnl) : null;
+            if (badge) badge.textContent = (profitFactor === null ? '∞' : profitFactor.toFixed(2)) + ' PF';
+
+            const R = 82, C = 2 * Math.PI * R, CX = 100;
+            const seg = (cls, color, pct, startPct) => {
+                if (pct <= 0) return '';
+                const len = (pct / 100) * C;
+                return `<circle class="${cls}" cx="${CX}" cy="${CX}" r="${R}" fill="none" stroke="${color}" stroke-width="16" `
+                    + `stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-(startPct / 100) * C).toFixed(2)}"></circle>`;
+            };
+            // tick ring (24 dashes)
+            const tickLen = (C / 48).toFixed(2);
+            const ticks = `<circle class="win-gauge-ticks" cx="${CX}" cy="${CX}" r="${R + 14}" fill="none" stroke-width="2" stroke-dasharray="2 ${(C * (R + 14) / R / 24 - 2).toFixed(2)}"></circle>`;
+
+            // last 10 closed trades, oldest -> newest
+            const recent = closedTrades.slice()
+                .sort((a, b) => new Date(effectiveChartDate(a)) - new Date(effectiveChartDate(b)))
+                .slice(-10);
+            const ribbon = recent.map((t, i) =>
+                `<span class="win-dot ${t.pnl >= 0 ? 'w' : 'l'}" style="animation-delay:${0.4 + i * 0.05}s"></span>`).join('');
+
+            panel.innerHTML = `
+                <div class="win-redux">
+                    <div class="win-gauge">
+                        <svg class="win-gauge-svg" viewBox="0 0 200 200">
+                            <defs>
+                                <linearGradient id="winArcGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#f3da86"></stop>
+                                    <stop offset="100%" stop-color="#d8b958"></stop>
+                                </linearGradient>
+                            </defs>
+                            ${ticks}
+                            <g transform="rotate(-90 100 100)">
+                                <circle class="win-gauge-track" cx="${CX}" cy="${CX}" r="${R}" fill="none" stroke-width="16"></circle>
+                                ${seg('win-loss-arc', '#ef4444', lossPct, winPct)}
+                                ${seg('win-loss-arc', 'rgba(255,255,255,0.22)', bePct, winPct + lossPct)}
+                                ${seg('win-arc', 'url(#winArcGrad)', winPct, 0)}
+                            </g>
+                        </svg>
+                        <div class="win-gauge-center">
+                            <div class="win-ring-pct" id="winPctNum">0%</div>
+                            <div class="win-ring-sub">Win Rate</div>
+                        </div>
+                    </div>
+                    <div class="win-side">
+                        <div class="win-legend">
+                            <div class="win-legend-row">
+                                <span class="win-legend-dot" style="background:linear-gradient(160deg,#f3da86,#d8b958)"></span>
+                                <span class="win-legend-name">Wins</span>
+                                <span class="win-legend-val">${wins.length}</span>
+                                <span class="win-legend-pct">${winPct}%</span>
+                            </div>
+                            <div class="win-legend-row">
+                                <span class="win-legend-dot" style="background:#ef4444"></span>
+                                <span class="win-legend-name">Losses</span>
+                                <span class="win-legend-val">${losses.length}</span>
+                                <span class="win-legend-pct">${lossPct}%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="win-ribbon-label">Last ${recent.length}</div>
+                            <div class="win-ribbon">${ribbon}</div>
+                        </div>
+                    </div>
+                </div>`;
+            lwcCountUp(document.getElementById('winPctNum'), winPct, 950, '%');
+        }
+
+        // ===== Monthly Performance — Equity Momentum area =====
+        function renderMonthlyPnL() {
+            const host = document.getElementById('monthlyPnLChart');
+            const emptyState = document.getElementById('monthlyPnLEmpty');
+            const badge = document.getElementById('badgeMonthly');
+            lwcDestroy('monthlyPnL');
+
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
+            if (closedTrades.length === 0) {
+                host.style.display = 'none';
+                emptyState.style.display = 'flex';
+                if (badge) badge.textContent = '—';
+                return;
+            }
+            host.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            const monthlyMap = {};
+            closedTrades.forEach(trade => {
+                const d = new Date(effectiveChartDate(trade));
+                const sortKey = d.getFullYear() * 100 + d.getMonth();
+                const label   = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                if (!monthlyMap[sortKey]) monthlyMap[sortKey] = { label, pnl: 0 };
+                monthlyMap[sortKey].pnl += trade.pnl;
+            });
+            const months = Object.keys(monthlyMap).sort((a, b) => Number(a) - Number(b)).map(k => monthlyMap[k]);
+            const { data, map } = lwcCats(months.map(m => [m.label, m.pnl]));
+            const avg = months.map((_, i) => {
+                const w = months.slice(Math.max(0, i - 2), i + 1);
+                return w.reduce((s, m) => s + m.pnl, 0) / w.length;
+            });
+            const bestMonth = months.reduce((b, m) => m.pnl > b.pnl ? m : b, months[0]);
+            if (badge) badge.textContent = '▲ ' + bestMonth.label.replace(/ \d+/, '') + ' ' + lwcPriceFmt(bestMonth.pnl);
+
+            const chart = lwcMake(host, map, { gridColor: 'rgba(214,131,72,0.08)', crossColor: 'rgba(242,162,104,0.35)' });
+            const area = chart.addSeries(LightweightCharts.BaselineSeries, {
+                baseValue: { type: 'price', price: 0 },
+                topLineColor: 'rgba(16,185,129,0.95)',
+                topFillColor1: 'rgba(16,185,129,0.4)',
+                topFillColor2: 'rgba(16,185,129,0.04)',
+                bottomLineColor: 'rgba(239,68,68,0.95)',
+                bottomFillColor1: 'rgba(239,68,68,0.05)',
+                bottomFillColor2: 'rgba(239,68,68,0.4)',
+                lineWidth: 2,
+                priceLineVisible: false,
+                lastValueVisible: false,
+                crosshairMarkerRadius: 5,
+                crosshairMarkerBorderColor: '#f2a268',
+                crosshairMarkerBackgroundColor: '#d68348'
+            });
+            area.setData(data.map(d => ({ time: d.time, value: d.value })));
+            const line = chart.addSeries(LightweightCharts.LineSeries, {
+                color: 'rgba(242,162,104,0.85)', lineWidth: 2, lineStyle: 2,
+                priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false
+            });
+            line.setData(data.map((d, i) => ({ time: d.time, value: avg[i] })));
+            chart.timeScale().fitContent();
+            lwcXLabels(chart, host, data);
+            lwcTooltip(chart, host, t => {
+                const r = map[t];
+                if (!r) return null;
+                const idx = data.findIndex(d => d.time === t);
+                const c = r.value >= 0 ? '#4ade80' : '#ef4444';
+                return { html: `<div class="lwc-tip-h">${r.label}</div>`
+                    + `<div class="lwc-tip-r"><span>P&amp;L</span><b style="color:${c}">${lwcPriceFmt(r.value)}</b></div>`
+                    + `<div class="lwc-tip-r"><span>3-mo Avg</span><b style="color:#f2a268">${lwcPriceFmt(avg[idx] || 0)}</b></div>` };
+            });
+            charts.monthlyPnL = chart;
+        }
+
+        // ===== P&L by Strategy — Edge Breakdown =====
+        function renderPnLByStrategy() {
+            const wrap = document.getElementById('strategyEdge');
+            const emptyState = document.getElementById('strategyPnLEmpty');
+            const badge = document.getElementById('badgeStrategy');
+            if (!wrap) return;
+
+            const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice && t.strategy);
+            if (closedTrades.length === 0) {
+                wrap.style.display = 'none';
+                emptyState.style.display = 'flex';
+                if (badge) badge.textContent = '—';
+                return;
+            }
+            wrap.style.display = 'flex';
+            emptyState.style.display = 'none';
+
+            const agg = {};
+            closedTrades.forEach(t => {
+                const s = t.strategy || 'Other';
+                if (!agg[s]) agg[s] = { pnl: 0, count: 0, wins: 0 };
+                agg[s].pnl += t.pnl;
+                agg[s].count += 1;
+                if (t.pnl > 0) agg[s].wins += 1;
+            });
+            const sorted = Object.entries(agg).sort((a, b) => b[1].pnl - a[1].pnl);
+            const maxAbs = Math.max(...sorted.map(e => Math.abs(e[1].pnl)), 1);
+            if (badge) badge.textContent = 'Top: ' + sorted[0][0];
+
+            wrap.innerHTML = sorted.map(([name, s], i) => {
+                const pct = Math.max(4, Math.round(Math.abs(s.pnl) / maxAbs * 100));
+                const wr = Math.round(s.wins / s.count * 100);
+                const neg = s.pnl < 0;
+                return `
+                    <div class="edge-row ${i === 0 ? 'top' : ''}">
+                        <div class="edge-name">
+                            <span class="edge-rank">${i + 1}</span>
+                            <span class="nm">${name}</span>
+                        </div>
+                        <div class="edge-track"><div class="edge-fill ${neg ? 'neg' : ''}" data-w="${pct}"></div></div>
+                        <div class="edge-meta">
+                            <div class="edge-val ${neg ? 'neg' : ''}">${lwcPriceFmt(s.pnl)}${i === 0 ? '<span class="edge-tag">Edge</span>' : ''}</div>
+                            <div class="edge-sub">${wr}% win · ${s.count} trade${s.count !== 1 ? 's' : ''}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+            requestAnimationFrame(() => {
+                wrap.querySelectorAll('.edge-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+            });
+        }
+
+        // Export to CSV
+        window.exportTrades = function() {
+            if (trades.length === 0) {
+                alert('No trades to export!');
+                return;
+            }
+            const headers = ['Date', 'Trade Type', 'Ticker', 'Direction', 'Strategy', 'Option Type', 'Strike Price', 'Expiration', 'Contracts', 'Shares', 'Entry Price', 'Exit Price', 'P&L', 'Status', 'Entry Reason', 'Exit Reason', 'Notes'];
+            const rows = trades.map(t => [
+                t.date, t.tradeType || 'Stock', t.ticker, t.direction, t.strategy,
+                t.optionType || '', t.strikePrice || '', t.expirationDate || '', t.contracts || '',
+                t.shares || '', t.entryPrice, t.exitPrice || '', t.pnl, t.status,
+                t.entryReason || '', t.exitReason || '', t.notes || ''
+            ]);
+
+            let csv = headers.join(',') + '\n';
+            rows.forEach(row => { csv += row.map(val => `"${val}"`).join(',') + '\n'; });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bluechip-trades-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        };
+
+        // Modal controls
+        window.openTradeModal = function() {
+            document.getElementById('tradeModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeTradeModal = function() {
+            document.getElementById('tradeModal').classList.remove('active');
+            document.body.style.overflow = '';
+        };
+
+        // Close modal on backdrop click
+        document.getElementById('tradeModal').addEventListener('click', function(e) {
+            if (e.target === this) closeTradeModal();
+        });
+
+        // Tab switching
+        window.switchTab = function(tabName, btnEl) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+            if (tabName === 'analytics') {
+                // Opening Analytics is a chart trigger: build the charts if scroll never reached
+                // the Overview chart, then refit the now-visible lightweight-charts.
+                if (!chartsActivated) {
+                    activateCharts().then(() => requestAnimationFrame(resizeLwcCharts));
+                } else {
+                    requestAnimationFrame(resizeLwcCharts);
+                }
+            }
+        };
+
+        window.logout = async function() {
+            try {
+                const supabase = await getSupabase();
+                await supabase.auth.signOut();
+                localStorage.removeItem('bluechip_logged_in');
+                localStorage.removeItem('bluechip_user_email');
+                localStorage.removeItem('bluechip_is_admin');
+                sessionStorage.removeItem('bluechip_logged_in');
+                sessionStorage.removeItem('bluechip_user_email');
+                window.location.replace('login.html');
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        };
+
+        window.addEventListener('pageshow', async (e) => {
+            if (!e.persisted) return;
+            const supabase = await getSupabase();
+            const { data } = await supabase.auth.getSession();
+            if (!data?.session) window.location.replace('login.html');
+        });
+
+        async function initTradingJournal() {
+            const supabase = await getSupabase();
+            const { data: sess } = await supabase.auth.getSession();
+            const user = sess?.session?.user;
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                let staff = false;
+                try {
+                    staff = await isStaffUser(supabase);
+                } catch (_) {}
+
+                if (user.user_metadata?.is_demo === true) {
+                    await ensureDemoData();
+                    document.documentElement.classList.remove('bcs-auth-pending');
+                    trades = window.BCS_DEMO.TRADES.slice().map((t) => {
+                        if (t.status === 'Closed' && t.exitPrice && !t.closedDate && t.date) {
+                            const d = new Date(t.date);
+                            if (!isNaN(d.getTime())) {
+                                d.setHours(d.getHours() + 2);
+                                const pad = (n) => String(n).padStart(2, '0');
+                                const closedDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                                return { ...t, closedDate };
+                            }
+                        }
+                        return t;
+                    });
+                    renderTradesList();
+                    updateStats();
+                    requestChartRender(); renderHeatmap();
+                    window.BCS_DEMO.injectBanner();
+                    currentUserId = user.id;
+                    updateAuthButton();
+                    return;
+                }
+
+                if (staff) {
+                    if (await checkPageMaintenance('trading-journal', 'maintenance.html', true)) return;
+                    document.documentElement.classList.remove('bcs-auth-pending');
+                    currentUserId = user.id;
+                    await loadTrades();
+                    updateAuthButton();
+                    return;
+                }
+
+                const { state } = await fetchMemberState(supabase);
+                const accessResult = evaluateMemberStateAccess(state, {
+                    requireSetup: true,
+                    planType: 'bundle'
+                });
+
+                if (accessResult.status === 'setup_incomplete') {
+                    window.location.href = 'welcome-setup.html';
+                    return;
+                }
+
+                if (accessResult.status === 'inactive') {
+                    await redirectToInactiveAccount('login.html');
+                    return;
+                }
+                if (accessResult.status === 'plan_mismatch') {
+                    window.location.href = 'upgrade.html';
+                    return;
+                }
+
+                if (accessResult.status === 'missing_profile' || accessResult.status === 'account_issue') {
+                    await redirectToAccountIssue('login.html');
+                    return;
+                }
+
+                if (await checkPageMaintenance('trading-journal', 'maintenance.html', false)) return;
+            } catch (e) {
+                console.error('Plan check error:', e);
+            }
+            document.documentElement.classList.remove('bcs-auth-pending');
+            currentUserId = user.id;
+            await loadTrades();
+            updateAuthButton();
+        }
+
+        initTradingJournal();
+
+        function updateAuthButton() {
+            const authChip = document.querySelector('.nav-auth-chip');
+            if (authChip && authChip.parentElement) {
+                const logoutBtn = document.createElement('button');
+                logoutBtn.className = 'nav-auth-chip';
+                logoutBtn.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+                logoutBtn.onclick = window.logout;
+                authChip.parentElement.replaceChild(logoutBtn, authChip);
+            }
+        }
