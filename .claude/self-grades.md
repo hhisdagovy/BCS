@@ -579,6 +579,13 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the point: three blind screenshot attempts trying to catch a 3s transient before switching to the right tool (computed-style sampling of the loading window) — instrument first, screenshot second for timing-dependent bugs.
 - Durable lesson: async-content pages inherit ambient styling designed for instant-content pages; audit what the EMPTY state looks like, not just the loaded one.
 
+### 2026-07-02 · Push to main (owner-instructed merge)
+- Task: founder said "push to main." PR #390 was already squash-merged as #397; only the glow fix remained.
+- Applied from bank: verify before merging — used content diff, not ancestry, to see what main actually lacked.
+- Work: squash merges made `origin/main..HEAD` list everything as unmerged; `git diff origin/main HEAD --stat` showed only 6 files (glow fix + memory). Merged main into branch (one trivial self-grades conflict, kept ours), opened PR #398, squash-merged on the owner's instruction, then pulled the LOCAL /Users/hamza/BCS main checkout so tonight's/tomorrow's scheduled sessions find scripts/briefing-template.mjs.
+- Self-grade: **9/10**
+- What cost the point: first attempted `git merge origin/main` without anticipating the self-grades conflict a squash-merge always creates for memory files; predictable, could have used content diff first to plan the resolution.
+- Durable lesson: after a squash-merge, ancestry comparisons lie — always use `git diff origin/main HEAD` (content) to decide what still needs to ship; and merging to main is only half the job when scheduled sessions run against a local checkout — pull it.
 ### 2026-07-02 · AI context box missing on open AMZN position
 - Task: founder — AI description (signal context box) not showing for the current open AMZN position; also why is Railway skipping deploys.
 - Applied from bank: diagnose before changing state; verify data vs display before touching code.
@@ -607,3 +614,10 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Applied from bank: weak-model-strong-rails (both prompts are step-0-first, self-contained, and defer to the in-repo command file as single source of truth); scheduled-run step 0 baked into each prompt.
 - What I did: created bcs-legal-review (Sun 01:30) and bcs-operator-review (Sat 00:00, per its own doc) mirroring the bcs-distill-lessons pattern. All four weekly ops now actually scheduled, closing the gap the distill report flagged.
 - Self-grade: **10/10** — gap flagged yesterday, closed today with zero rework; prompts reuse the proven pattern.
+### 2026-07-02 · Post-market brief failed 5/5 — Polygon EOD-tier root cause + fallback fix
+- Task: scheduled bcs-post-market-brief exited 2 five times ("bar not rolled"); founder said "fix it". Diagnose, fix, then still ship tonight's brief.
+- Applied from bank: diagnose before changing state — probed Polygon endpoints directly before touching the script.
+- Diagnosis: not a data lag. Both Polygon keys are end-of-day tier: /prev rolls overnight, same-day daily/minute/snapshot all NOT_AUTHORIZED. The 4:45 PM post run could never succeed; the retry loop waited on something that only happens after midnight. Fix (PR #402, isolated branch): post edition falls back to Twelve Data same-day quote, gated by three cross-checks (dated today + market closed; previous_close matches Polygon's prior bar ±$0.02; Finnhub independently agrees on close ±$0.05). Polygon /prev bars become prior closes. Any failed gate keeps exit-2 behavior. Then ran the fixed script from the worktree and shipped the actual brief: 31 numbers fact-checked, ingest 200, email 200.
+- Self-grade: **9/10**
+- What cost the point: burned 3 wasted retry cycles (~10 min) before questioning the "retry, it's a lag" premise — the exit-2 message said retry, but attempt 2 failing identically should have triggered the endpoint probe immediately.
+- Durable lesson: when a scheduled task's retry loop fails twice with an identical error, stop retrying and test the underlying API's entitlement directly — "data not ready" messages often encode a plan-tier limit, not a lag. Also: deployed edge functions drift from repo code (email went out with the stale "Morning Brief" subject; local index.ts already had the post split — needs manual deploy).

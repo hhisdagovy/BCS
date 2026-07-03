@@ -561,7 +561,8 @@ footer {
 
     .nav-stocks-item:hover .stocks-caret,
     .nav-about-item:hover .stocks-caret,
-    .nav-admin-item:hover .stocks-caret {
+    .nav-admin-item:hover .stocks-caret,
+    .magnetic-dropdown.is-open .stocks-caret {
         transform: rotate(180deg);
     }
 
@@ -569,12 +570,12 @@ footer {
     .nav-about-dropdown,
     .nav-admin-dropdown {
         position: absolute;
-        top: 100%;
+        top: calc(100% + var(--nav-dropdown-drop, 0));
         left: 0;
         transform: none;
         min-width: max-content;
         margin: 0;
-        padding: 0.5rem 0 0;
+        padding: 0.2rem 0 0;
         list-style: none;
         background: transparent;
         border: none;
@@ -587,30 +588,41 @@ footer {
         pointer-events: none;
     }
 
-    /* Invisible bridge so the cursor path from trigger to menu never breaks hover */
+    /* Invisible bridge filling only the drop gap — must not overlap the trigger */
     .nav-stocks-dropdown::before,
     .nav-about-dropdown::before,
     .nav-admin-dropdown::before {
         content: '';
         position: absolute;
-        top: -14px;
+        top: calc(-1 * var(--nav-dropdown-drop, 0px));
         left: -8px;
         right: -8px;
-        height: 16px;
+        height: var(--nav-dropdown-drop, 0px);
     }
 
-    .nav-stocks-item:hover .nav-stocks-dropdown,
-    .nav-about-item:hover .nav-about-dropdown,
-    .nav-admin-item:hover .nav-admin-dropdown,
-    .nav-stocks-item:focus-within .nav-stocks-dropdown,
-    .nav-about-item:focus-within .nav-about-dropdown,
-    .nav-admin-item:focus-within .nav-admin-dropdown,
-    .nav-stocks-item.is-open .nav-stocks-dropdown,
-    .nav-about-item.is-open .nav-about-dropdown,
-    .nav-admin-item.is-open .nav-admin-dropdown,
-    .magnetic-dropdown.is-open .magnetic-dropdown__menu {
+    .magnetic-dropdown.is-open .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-open .nav-stocks-dropdown,
+    .magnetic-dropdown.is-open .nav-about-dropdown,
+    .magnetic-dropdown.is-open .nav-admin-dropdown,
+    .magnetic-dropdown.is-closing .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-closing .nav-stocks-dropdown,
+    .magnetic-dropdown.is-closing .nav-about-dropdown,
+    .magnetic-dropdown.is-closing .nav-admin-dropdown {
         display: flex;
+    }
+
+    .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-open:not(.is-closing) .nav-stocks-dropdown,
+    .magnetic-dropdown.is-open:not(.is-closing) .nav-about-dropdown,
+    .magnetic-dropdown.is-open:not(.is-closing) .nav-admin-dropdown {
         pointer-events: auto;
+    }
+
+    .magnetic-dropdown.is-closing .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-closing .nav-stocks-dropdown,
+    .magnetic-dropdown.is-closing .nav-about-dropdown,
+    .magnetic-dropdown.is-closing .nav-admin-dropdown {
+        pointer-events: none;
     }
 
     .magnetic-dropdown__link,
@@ -684,7 +696,7 @@ footer {
     .nav-about-dropdown.magnetic-dropdown--deck,
     .nav-admin-dropdown.magnetic-dropdown--deck {
         position: absolute;
-        top: calc(100% + 0.12rem);
+        top: calc(100% + var(--nav-dropdown-drop, 0.12rem));
         left: 0;
         padding-top: 0;
         gap: 0.08rem;
@@ -693,6 +705,7 @@ footer {
     .magnetic-dropdown--deck {
         --deck-reveal-duration: 0.62s;
         --deck-reveal-step: 0.14s;
+        --deck-max: 5;
     }
 
     .magnetic-dropdown--deck li {
@@ -708,28 +721,37 @@ footer {
     .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; }
     .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; }
 
-    .nav-stocks-item:hover .magnetic-dropdown--deck li,
-    .nav-stocks-item:focus-within .magnetic-dropdown--deck li,
-    .nav-stocks-item.is-open .magnetic-dropdown--deck li,
-    .nav-about-item:hover .magnetic-dropdown--deck li,
-    .nav-about-item:focus-within .magnetic-dropdown--deck li,
-    .nav-about-item.is-open .magnetic-dropdown--deck li,
-    .nav-admin-item:hover .magnetic-dropdown--deck li,
-    .nav-admin-item:focus-within .magnetic-dropdown--deck li,
-    .nav-admin-item.is-open .magnetic-dropdown--deck li {
+    .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--deck > li {
         pointer-events: auto;
         animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
         animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
     }
 
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck > li {
+        pointer-events: none;
+        animation: bcs-deck-collapse var(--deck-reveal-duration) cubic-bezier(0.4, 0, 0.85, 1) both;
+        animation-delay: calc((var(--deck-max) - var(--deck-slot)) * var(--deck-reveal-step));
+    }
+
     @keyframes bcs-deck-reveal {
         0% {
             opacity: 0;
-            transform: translate3d(0, -8px, 0);
+            transform: translate3d(0, -10px, 0);
         }
         100% {
             opacity: 1;
             transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes bcs-deck-collapse {
+        0% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+        100% {
+            opacity: 0;
+            transform: translate3d(0, -10px, 0);
         }
     }
 
@@ -889,6 +911,10 @@ footer {
         pointer-events: auto;
         animation: none !important;
         transform: none;
+    }
+
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck > li {
+        animation: none !important;
     }
 }
 
