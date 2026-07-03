@@ -10,6 +10,11 @@
     var MAX_TRANSLATE_Y = 5;
     var MAGNETIC_SCALE = 1.04;
     var HOVER_CLOSE_DELAY = 380;
+    var DECK_REVEAL_DURATION_MS = 620;
+    var DECK_REVEAL_STEP_MS = 140;
+
+    var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var closingTimersFallback = {};
 
     function isMobile() {
         return window.innerWidth <= MOBILE_BREAKPOINT;
@@ -45,19 +50,104 @@
         dropdown.classList.toggle('is-open', expanded);
     }
 
-    function closeDropdown(dropdown) {
+    function getClosingTimer(dropdown) {
+        if (closingTimers) {
+            return closingTimers.get(dropdown);
+        }
+        return closingTimersFallback[dropdown.dataset.bcsDropdownId || ''];
+    }
+
+    function setClosingTimer(dropdown, timer) {
+        if (closingTimers) {
+            if (timer) {
+                closingTimers.set(dropdown, timer);
+            } else {
+                closingTimers.delete(dropdown);
+            }
+            return;
+        }
+        var key = dropdown.dataset.bcsDropdownId;
+        if (!key) {
+            key = 'dd-' + Math.random().toString(36).slice(2);
+            dropdown.dataset.bcsDropdownId = key;
+        }
+        if (timer) {
+            closingTimersFallback[key] = timer;
+        } else {
+            delete closingTimersFallback[key];
+        }
+    }
+
+    function cancelClosing(dropdown) {
+        var timer = getClosingTimer(dropdown);
+        if (timer) {
+            clearTimeout(timer);
+            setClosingTimer(dropdown, null);
+        }
+        dropdown.classList.remove('is-closing');
+    }
+
+    function getDeckCloseDuration(dropdown) {
+        var menu = getMenu(dropdown);
+        if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) {
+            return 0;
+        }
+        var count = menu.children.length;
+        if (count <= 0) {
+            return 0;
+        }
+        return ((count - 1) * DECK_REVEAL_STEP_MS) + DECK_REVEAL_DURATION_MS;
+    }
+
+    function shouldAnimateClose(dropdown, immediate) {
+        return !immediate &&
+            !prefersReducedMotion() &&
+            getDeckCloseDuration(dropdown) > 0 &&
+            (dropdown.classList.contains('is-open') || dropdown.classList.contains('is-closing'));
+    }
+
+    function closeDropdown(dropdown, immediate) {
+        if (!dropdown) {
+            return;
+        }
+
+        cancelClosing(dropdown);
+
+        if (!dropdown.classList.contains('is-open')) {
+            dropdown.classList.remove('is-closing');
+            setExpanded(dropdown, false);
+            return;
+        }
+
+        if (!shouldAnimateClose(dropdown, immediate)) {
+            getLinks(dropdown).forEach(resetMagneticLink);
+            setExpanded(dropdown, false);
+            dropdown.classList.remove('is-closing');
+            return;
+        }
+
+        getLinks(dropdown).forEach(resetMagneticLink);
+        dropdown.classList.remove('is-open');
+        dropdown.classList.add('is-closing');
         setExpanded(dropdown, false);
+
+        var timer = setTimeout(function () {
+            dropdown.classList.remove('is-closing');
+            setClosingTimer(dropdown, null);
+        }, getDeckCloseDuration(dropdown));
+        setClosingTimer(dropdown, timer);
     }
 
     function openDropdown(dropdown) {
+        cancelClosing(dropdown);
         setExpanded(dropdown, true);
     }
 
-    function closeAllDropdowns(except, root) {
+    function closeAllDropdowns(except, root, immediate) {
         var scope = root || document;
         scope.querySelectorAll('.magnetic-dropdown, .nav-stocks-item, .nav-about-item, .nav-admin-item').forEach(function (dropdown) {
             if (dropdown !== except) {
-                closeDropdown(dropdown);
+                closeDropdown(dropdown, immediate);
             }
         });
     }
@@ -145,6 +235,11 @@
             menu.setAttribute('role', 'menu');
         }
 
+        if (menu.classList.contains('magnetic-dropdown--deck')) {
+            var deckCount = menu.children.length;
+            menu.style.setProperty('--deck-max', Math.max(0, deckCount - 1));
+        }
+
         getLinks(dropdown).forEach(function (link) {
             if (!link.classList.contains('magnetic-dropdown__link')) {
                 link.classList.add('magnetic-dropdown__link');
@@ -163,8 +258,12 @@
             }
             if (isMobile()) {
                 var willOpen = !dropdown.classList.contains('is-open');
-                closeAllDropdowns(dropdown, root);
-                setExpanded(dropdown, willOpen);
+                closeAllDropdowns(dropdown, root, true);
+                if (willOpen) {
+                    openDropdown(dropdown);
+                } else {
+                    closeDropdown(dropdown, true);
+                }
             }
         });
 
@@ -259,13 +358,13 @@
 
         document.addEventListener('click', function (event) {
             if (isMobile() && !event.target.closest('.magnetic-dropdown, .nav-stocks-item, .nav-about-item, .nav-admin-item')) {
-                closeAllDropdowns();
+                closeAllDropdowns(null, null, true);
             }
         });
 
         window.addEventListener('resize', function () {
             if (!isMobile()) {
-                closeAllDropdowns();
+                closeAllDropdowns(null, null, true);
             }
         });
     }
