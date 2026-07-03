@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inside the Algo — Blue Chip Signals</title>
+<style>
+:root{
+  --gold:#b3a17d; --gold2:#E2CFB5; --bg:#080B0F; --bg2:#050810;
+  --text:#FFFFFF; --gray:#A0A0A0; --field:rgba(26,31,46,.7);
+  --green:#4caf6d; --red:#FF3B3B; --line:rgba(179,161,125,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:64px 8vw;position:relative}
+.slide.alt{background:var(--bg2)}
+.kicker{font-size:13px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin-bottom:28px;font-weight:600}
+h1{font-size:clamp(44px,7.5vw,96px);font-weight:700;letter-spacing:-.03em;line-height:1.04}
+h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-height:1.08;max-width:20ch}
+.sub{color:var(--gray);font-size:clamp(17px,1.7vw,22px);line-height:1.55;max-width:52ch;margin-top:24px}
+.sub strong{color:var(--text);font-weight:600}
+.gold{background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rule{width:56px;height:2px;background:var(--gold);margin:32px auto 0;border-radius:2px}
+.pagenum{position:absolute;bottom:26px;right:34px;font-size:12px;color:var(--gray);letter-spacing:.12em}
+.footnote{position:absolute;bottom:26px;left:34px;right:120px;text-align:left;font-size:11.5px;color:#6c7280;line-height:1.45}
+.wordmark{font-size:15px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold2);font-weight:600;margin-bottom:40px}
+/* lifecycle flow */
+.flow{display:flex;align-items:stretch;gap:0;margin-top:60px;width:100%;max-width:1140px}
+.fnode{flex:1;padding:0 22px;text-align:left;position:relative}
+.fnode + .fnode{border-left:1px solid var(--line)}
+.fnode .fn{font-size:12px;color:var(--gold);letter-spacing:.3em;font-weight:600}
+.fnode h3{font-size:19px;margin:12px 0 8px;font-weight:600;letter-spacing:-.01em}
+.fnode p{font-size:14px;color:var(--gray);line-height:1.55}
+/* timeline */
+.timeline{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px;width:100%;max-width:1000px}
+.era{background:var(--field);border:1px solid var(--line);border-radius:20px;padding:38px 34px;text-align:left}
+.era.now{border-color:var(--gold)}
+.era .range{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.era h3{font-size:24px;margin:14px 0 12px;font-weight:600;letter-spacing:-.015em}
+.era p{font-size:15px;color:var(--gray);line-height:1.6}
+.era .tag{display:inline-block;margin-top:18px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--gold2);letter-spacing:.06em}
+/* funnel */
+.funnel{width:100%;max-width:760px;margin-top:56px;text-align:left}
+.f-row{display:grid;grid-template-columns:170px 1fr 150px;gap:18px;align-items:center;padding:13px 0}
+.f-row .fl{font-size:15px;font-weight:600}
+.f-row .fv{font-size:14px;color:var(--gray);text-align:right}
+.f-track{height:30px;background:rgba(255,255,255,.05);border-radius:8px;overflow-x:clip}
+.f-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,rgba(179,161,125,.55),var(--gold));display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font-size:13px;font-weight:700;color:#080B0F}
+/* exit bars */
+.bars{width:100%;max-width:900px;margin-top:52px;text-align:left}
+.bar-row{display:grid;grid-template-columns:250px 1fr 150px;gap:18px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.bar-row:last-child{border-bottom:none}
+.bar-row .bl{font-size:14.5px;color:var(--text);font-weight:500}
+.bar-row .bl small{display:block;color:var(--gray);font-weight:400;font-size:12.5px;margin-top:2px}
+.bar-row .bv{font-size:14.5px;font-weight:700;text-align:right}
+.bar-row .bv.up{color:var(--green)}
+.bar-row .bv.dn{color:var(--red)}
+.bar-track{height:10px;background:rgba(255,255,255,.06);border-radius:6px;overflow-x:clip}
+.bar-fill{height:100%;border-radius:6px;background:var(--gold)}
+.bar-fill.neg{background:#8a4444}
+.list{list-style:none;text-align:left;margin-top:36px;max-width:680px}
+.list li{padding:16px 0;border-bottom:1px solid var(--line);font-size:17px;color:var(--gray);display:flex;gap:16px;align-items:baseline}
+.list li:last-child{border-bottom:none}
+.list li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;transform:translateY(-2px)}
+.list li strong{color:var(--text);font-weight:600}
+.big-num{font-size:clamp(80px,14vw,180px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:none}
+@media (max-width:840px){
+  .flow{flex-direction:column;gap:22px}
+  .fnode + .fnode{border-left:none;border-top:1px solid var(--line);padding-top:22px}
+  .timeline{grid-template-columns:1fr}
+  .f-row,.bar-row{grid-template-columns:130px 1fr 90px;gap:10px}
+}
+@media print{
+  .gold{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--gold)}
+  html{scroll-snap-type:none}
+  @page{size:338.7mm 190.5mm;margin:0}
+  .slide{height:190.5mm;min-height:190.5mm;page-break-after:always;padding:40px 60px}
+  .reveal{opacity:1;transform:none;transition:none}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="slide">
+  <div class="wordmark reveal">Blue Chip Signals</div>
+  <h1 class="reveal">Inside <span class="gold">the Algo.</span></h1>
+  <p class="sub reveal">How every Blue Chip Signals trade is generated, managed, and put on the public record. No black box. No cherry-picking.</p>
+  <div class="rule reveal"></div>
+  <div class="pagenum">01</div>
+</section>
+
+<!-- 2 · PRINCIPLE -->
+<section class="slide alt">
+  <div class="kicker reveal">The Principle</div>
+  <h2 class="reveal">Risk is defined <span class="gold">before</span> the trade exists.</h2>
+  <p class="sub reveal">The Algo never sends an entry without a stop and three targets attached. If the plan cannot be stated in five numbers, the signal does not go out.</p>
+  <div class="pagenum">02</div>
+</section>
+
+<!-- 3 · LIFECYCLE -->
+<section class="slide">
+  <div class="kicker reveal">Signal Lifecycle</div>
+  <h2 class="reveal">Five stages. Zero discretion.</h2>
+  <div class="flow reveal">
+    <div class="fnode">
+      <div class="fn">01</div>
+      <h3>Scan</h3>
+      <p>Real-time price action across SPY, AAPL, NVDA, TSLA, META, and AMZN, all session long.</p>
+    </div>
+    <div class="fnode">
+      <div class="fn">02</div>
+      <h3>Confirm</h3>
+      <p>Setups must pass the Algo's confirmation conditions. Most candidates never become signals.</p>
+    </div>
+    <div class="fnode">
+      <div class="fn">03</div>
+      <h3>Alert</h3>
+      <p>Members get the full plan on Telegram: entry, TP1, TP2, TP3, stop.</p>
+    </div>
+    <div class="fnode">
+      <div class="fn">04</div>
+      <h3>Track</h3>
+      <p>The engine follows the underlying price live and fires updates as targets or stops are reached.</p>
+    </div>
+    <div class="fnode">
+      <div class="fn">05</div>
+      <h3>Record</h3>
+      <p>The outcome is logged to the public track record. Winner or loser, it stays there.</p>
+    </div>
+  </div>
+  <div class="pagenum">03</div>
+</section>
+
+<!-- 4 · TWO ERAS -->
+<section class="slide alt">
+  <div class="kicker reveal">The Engine Story</div>
+  <h2 class="reveal">Built in two deliberate eras.</h2>
+  <div class="timeline reveal">
+    <div class="era">
+      <div class="range">Nov 2025 – Feb 2026</div>
+      <h3>Calls only, by design</h3>
+      <p>BCS launched long-call only, built on the market's upward drift. Without real-time data, the engine could not time exits reliably. So it refused to send them. 510 signals from this era are on the record as entries.</p>
+      <span class="tag">510 signals · entry-only</span>
+    </div>
+    <div class="era now">
+      <div class="range">March 2026 – Today</div>
+      <h3>The real-time engine</h3>
+      <p>The tracking engine was rebuilt to follow the underlying stock price in real time. That unlocked put signals, live target tracking, close alerts, and full outcome data on every trade since.</p>
+      <span class="tag">Full lifecycle · outcomes measured</span>
+    </div>
+  </div>
+  <div class="pagenum">04</div>
+</section>
+
+<!-- 5 · FUNNEL -->
+<section class="slide">
+  <div class="kicker reveal">Measured Outcomes</div>
+  <h2 class="reveal">218 resolved trades.<br>Here is the <span class="gold">funnel</span>.</h2>
+  <div class="funnel reveal">
+    <div class="f-row">
+      <div class="fl">Resolved</div>
+      <div class="f-track"><div class="f-fill" style="width:100%">218</div></div>
+      <div class="fv">Every trade with a final outcome</div>
+    </div>
+    <div class="f-row">
+      <div class="fl">Reached TP1</div>
+      <div class="f-track"><div class="f-fill" style="width:47%">47%</div></div>
+      <div class="fv">Reached the first target</div>
+    </div>
+    <div class="f-row">
+      <div class="fl">Reached TP2</div>
+      <div class="f-track"><div class="f-fill" style="width:32%">69</div></div>
+      <div class="fv">32% of resolved</div>
+    </div>
+    <div class="f-row">
+      <div class="fl">Ran to TP3</div>
+      <div class="f-track"><div class="f-fill" style="width:21%">45</div></div>
+      <div class="fv">21% · avg +3.22% move</div>
+    </div>
+  </div>
+  <div class="footnote">March–June 2026 resolved set. Percentages measure underlying stock price movement, not option contract P&amp;L. Past performance does not predict future results.</div>
+  <div class="pagenum">05</div>
+</section>
+
+<!-- 6 · EXIT DISCIPLINE -->
+<section class="slide alt">
+  <div class="kicker reveal">Exit Discipline</div>
+  <h2 class="reveal">Every exit has a name.</h2>
+  <div class="bars reveal">
+    <div class="bar-row">
+      <div class="bl">TP3 Final Target<small>The runners that paid for the rest</small></div>
+      <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
+      <div class="bv up">45 trades · +3.22%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bl">Initial Stop Hit<small>Risk capped where it was defined</small></div>
+      <div class="bar-track"><div class="bar-fill neg" style="width:100%"></div></div>
+      <div class="bv dn">64 trades · −0.82%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bl">Continuation Failed<small>Next-day follow-through never came</small></div>
+      <div class="bar-track"><div class="bar-fill neg" style="width:81%"></div></div>
+      <div class="bv dn">52 trades · −1.10%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bl">Trailing Stop Hit<small>All 24 had already reached TP1</small></div>
+      <div class="bar-track"><div class="bar-fill neg" style="width:38%"></div></div>
+      <div class="bv dn">24 trades · −0.11%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bl">Time-Based Close<small>Thursday force closes and SPY end-of-day</small></div>
+      <div class="bar-track"><div class="bar-fill" style="width:52%"></div></div>
+      <div class="bv">33 trades</div>
+    </div>
+  </div>
+  <div class="footnote">March–June 2026 resolved set. Averages are mean underlying moves per exit bucket. Bar lengths scale with trade count within each direction.</div>
+  <div class="pagenum">06</div>
+</section>
+
+<!-- 7 · LOSSES ON THE RECORD -->
+<section class="slide">
+  <div class="kicker reveal">Transparency</div>
+  <div class="big-num gold reveal">116</div>
+  <h2 class="reveal">losing trades, published.</h2>
+  <p class="sub reveal">64 initial stops and 52 failed continuations sit on the public track record next to every winner. A signal service that hides its losses is asking you to trust its marketing. BCS asks you to read its log.</p>
+  <div class="pagenum">07</div>
+</section>
+
+<!-- 8 · WHAT IT IS NOT -->
+<section class="slide alt">
+  <div class="kicker reveal">Honesty</div>
+  <h2 class="reveal">What the Algo is <span class="gold">not</span>.</h2>
+  <ul class="list reveal">
+    <li><strong>Not a guarantee.</strong> Roughly half of signals reach TP1. Losses are a designed part of the system, and the stop caps each one.</li>
+    <li><strong>Not financial advice.</strong> Signals are structured information. The decision and the account are yours.</li>
+    <li><strong>Not a black box you must trust blind.</strong> The methodology, the exits, and the full history are published.</li>
+    <li><strong>Not a get-rich-quick product.</strong> It is a discipline layer for people who already trade.</li>
+  </ul>
+  <div class="pagenum">08</div>
+</section>
+
+<!-- 9 · CLOSE -->
+<section class="slide">
+  <div class="wordmark reveal">Blue Chip Signals</div>
+  <h2 class="reveal">Read the record.<br><span class="gold">Then decide.</span></h2>
+  <p class="sub reveal">bluechipsignals.online/track-record</p>
+  <div class="footnote">Blue Chip Signals provides trading signals for educational and informational purposes. Nothing here is financial advice or a guarantee of trading results. Options trading involves substantial risk of loss. Performance figures measure underlying stock price movement over the stated period and do not represent option contract P&amp;L or member returns.</div>
+  <div class="pagenum">09</div>
+</section>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%6)*60+'ms';io.observe(el)});
+</script>
+</body>
+</html>
