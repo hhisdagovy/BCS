@@ -569,12 +569,12 @@ footer {
     .nav-about-dropdown,
     .nav-admin-dropdown {
         position: absolute;
-        top: 100%;
+        top: calc(100% + var(--nav-dropdown-drop, 0));
         left: 0;
         transform: none;
         min-width: max-content;
         margin: 0;
-        padding: 0.5rem 0 0;
+        padding: 0.2rem 0 0;
         list-style: none;
         background: transparent;
         border: none;
@@ -593,10 +593,27 @@ footer {
     .nav-admin-dropdown::before {
         content: '';
         position: absolute;
-        top: -14px;
+        top: calc(-1 * (var(--nav-dropdown-drop, 0px) + 0.75rem));
         left: -8px;
         right: -8px;
-        height: 16px;
+        height: calc(var(--nav-dropdown-drop, 0px) + 1rem);
+    }
+
+    .nav-stocks-item:hover .nav-stocks-dropdown,
+    .nav-about-item:hover .nav-about-dropdown,
+    .nav-admin-item:hover .nav-admin-dropdown,
+    .nav-stocks-item:focus-within .nav-stocks-dropdown,
+    .nav-about-item:focus-within .nav-about-dropdown,
+    .nav-admin-item:focus-within .nav-admin-dropdown,
+    .nav-stocks-item.is-open .nav-stocks-dropdown,
+    .nav-about-item.is-open .nav-about-dropdown,
+    .nav-admin-item.is-open .nav-admin-dropdown,
+    .nav-stocks-item.is-closing .nav-stocks-dropdown,
+    .nav-about-item.is-closing .nav-about-dropdown,
+    .nav-admin-item.is-closing .nav-admin-dropdown,
+    .magnetic-dropdown.is-open .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-closing .magnetic-dropdown__menu {
+        display: flex;
     }
 
     .nav-stocks-item:hover .nav-stocks-dropdown,
@@ -609,8 +626,14 @@ footer {
     .nav-about-item.is-open .nav-about-dropdown,
     .nav-admin-item.is-open .nav-admin-dropdown,
     .magnetic-dropdown.is-open .magnetic-dropdown__menu {
-        display: flex;
         pointer-events: auto;
+    }
+
+    .nav-stocks-item.is-closing .nav-stocks-dropdown,
+    .nav-about-item.is-closing .nav-about-dropdown,
+    .nav-admin-item.is-closing .nav-admin-dropdown,
+    .magnetic-dropdown.is-closing .magnetic-dropdown__menu {
+        pointer-events: none;
     }
 
     .magnetic-dropdown__link,
@@ -684,7 +707,7 @@ footer {
     .nav-about-dropdown.magnetic-dropdown--deck,
     .nav-admin-dropdown.magnetic-dropdown--deck {
         position: absolute;
-        top: calc(100% + 0.12rem);
+        top: calc(100% + var(--nav-dropdown-drop, 0.12rem));
         left: 0;
         padding-top: 0;
         gap: 0.08rem;
@@ -693,6 +716,7 @@ footer {
     .magnetic-dropdown--deck {
         --deck-reveal-duration: 0.62s;
         --deck-reveal-step: 0.14s;
+        --deck-max: 5;
     }
 
     .magnetic-dropdown--deck li {
@@ -722,14 +746,34 @@ footer {
         animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
     }
 
+    .nav-stocks-item.is-closing .magnetic-dropdown--deck li,
+    .nav-about-item.is-closing .magnetic-dropdown--deck li,
+    .nav-admin-item.is-closing .magnetic-dropdown--deck li,
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck li {
+        pointer-events: none;
+        animation: bcs-deck-collapse var(--deck-reveal-duration) cubic-bezier(0.4, 0, 0.85, 1) both;
+        animation-delay: calc((var(--deck-max) - var(--deck-slot)) * var(--deck-reveal-step));
+    }
+
     @keyframes bcs-deck-reveal {
         0% {
             opacity: 0;
-            transform: translate3d(0, -8px, 0);
+            transform: translate3d(0, -10px, 0);
         }
         100% {
             opacity: 1;
             transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes bcs-deck-collapse {
+        0% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+        100% {
+            opacity: 0;
+            transform: translate3d(0, -10px, 0);
         }
     }
 
@@ -889,6 +933,13 @@ footer {
         pointer-events: auto;
         animation: none !important;
         transform: none;
+    }
+
+    .nav-stocks-item.is-closing .magnetic-dropdown--deck li,
+    .nav-about-item.is-closing .magnetic-dropdown--deck li,
+    .nav-admin-item.is-closing .magnetic-dropdown--deck li,
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck li {
+        animation: none !important;
     }
 }
 
