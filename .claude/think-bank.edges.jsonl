@@ -220,6 +220,7 @@
 {"from":"sim-chart-plot-insets","to":"bcs-replay-engine","rel":"supports"}
 {"from":"sim-chart-plot-insets","to":"track-record-two-models","rel":"supports"}
 {"from": "empty-state-inherits-ambience", "to": "dont-hardcode-derived-data", "rel": "related"}
+{"from": "squash-merge-content-diff", "to": "weak-model-strong-rails", "rel": "supports"}
 {"from": "verify-in-a-real-browser", "to": "operator-verifies-the-render", "rel": "refines"}
 {"from": "persist-self-grades", "to": "always-bank-every-self-grade", "rel": "refines"}
 {"from": "first-principles-first", "to": "operator-prefers-simplest-root-fix", "rel": "complements"}

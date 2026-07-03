@@ -579,6 +579,13 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - What cost the point: three blind screenshot attempts trying to catch a 3s transient before switching to the right tool (computed-style sampling of the loading window) — instrument first, screenshot second for timing-dependent bugs.
 - Durable lesson: async-content pages inherit ambient styling designed for instant-content pages; audit what the EMPTY state looks like, not just the loaded one.
 
+### 2026-07-02 · Push to main (owner-instructed merge)
+- Task: founder said "push to main." PR #390 was already squash-merged as #397; only the glow fix remained.
+- Applied from bank: verify before merging — used content diff, not ancestry, to see what main actually lacked.
+- Work: squash merges made `origin/main..HEAD` list everything as unmerged; `git diff origin/main HEAD --stat` showed only 6 files (glow fix + memory). Merged main into branch (one trivial self-grades conflict, kept ours), opened PR #398, squash-merged on the owner's instruction, then pulled the LOCAL /Users/hamza/BCS main checkout so tonight's/tomorrow's scheduled sessions find scripts/briefing-template.mjs.
+- Self-grade: **9/10**
+- What cost the point: first attempted `git merge origin/main` without anticipating the self-grades conflict a squash-merge always creates for memory files; predictable, could have used content diff first to plan the resolution.
+- Durable lesson: after a squash-merge, ancestry comparisons lie — always use `git diff origin/main HEAD` (content) to decide what still needs to ship; and merging to main is only half the job when scheduled sessions run against a local checkout — pull it.
 ### 2026-07-02 · AI context box missing on open AMZN position
 - Task: founder — AI description (signal context box) not showing for the current open AMZN position; also why is Railway skipping deploys.
 - Applied from bank: diagnose before changing state; verify data vs display before touching code.
