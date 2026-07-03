@@ -32,7 +32,7 @@
     "guides": ["__two_heaviest_of:pages/guides/*.html"],
     "legal": ["/disclaimer","/terms","/privacy","/refund","/cancellation","/legal"]
   },
-  "visited": ["home", "pricing", "track-record", "signal-aapl", "signal-amzn", "signal-meta", "signal-nvda", "signal-spy"],
+  "visited": ["home", "pricing", "track-record", "signal-aapl", "signal-amzn", "signal-meta", "signal-nvda", "signal-spy", "signal-tsla"],
   "cycle_start": "2026-06-22",
   "clean_log": [
     "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
@@ -40,7 +40,8 @@
     "2026-06-26 signal-amzn: clean — perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
     "2026-06-27 signal-meta: clean — perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
     "2026-06-30 signal-nvda: clean — perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
-    "2026-07-01 signal-spy: clean — perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests"
+    "2026-07-01 signal-spy: clean — perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests",
+    "2026-07-02 signal-tsla: clean (static-analysis, no Chrome available) — ~171KB estimated total (incl. lazy CTA image), same head/asset wiring as verified-clean signal-aapl/nvda/spy, no render-blocking head scripts, no CDN FA"
   ],
   "baselines": {
     "home": {
@@ -145,6 +146,13 @@
       "request_count": 19,
       "fix_applied": null,
       "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests — same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
+    },
+    "signal-tsla": {
+      "date": "2026-07-02",
+      "method": "static-analysis",
+      "estimated_total_bytes": 170968,
+      "fix_applied": null,
+      "note": "Chrome/Lighthouse unavailable in this run environment; used static-analysis fallback per routine step 3. Page is structurally identical to signal-aapl/amzn/meta/nvda/spy templates (all previously verified clean via Lighthouse): local fontawesome-subset.css, no render-blocking head scripts, below-fold images lazy-loaded, no CDN Font Awesome. No deviation found that would newly fail targets. Recommend a Lighthouse re-check next time Chrome is available to confirm exact scores."
     }
   }
 }

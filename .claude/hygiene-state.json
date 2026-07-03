@@ -14,12 +14,15 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": ["backend", "edge", "auth-js", "admin-pages"],
+  "visited": ["backend", "edge", "auth-js", "admin-pages", "member-pages", "js", "crm", "css"],
   "cycle_start": "2026-06-30",
   "clean_log": [
     "2026-06-30 backend: clean — main_flask.py read in full (2782 lines), admin routes + dual staff check intact, fail-closed secrets confirmed, no regressions",
     "2026-06-30 edge: clean — all 19 edge functions + _shared/ read, prior MEDIUM-001 (hygiene-notify/platform-snapshot JWT check) confirmed resolved on main",
-    "2026-06-30 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read, prior FOUC fix (bcs-auth-pending gate) confirmed live on all 17 guide pages"
+    "2026-06-30 auth-js: clean — supabase-auth-check.js + supabase-member-access.js read, prior FOUC fix (bcs-auth-pending gate) confirmed live on all 17 guide pages",
+    "2026-07-02 member-pages: clean — prior HIGH-001 (bcs-auth-pending gate missing on 6 files) confirmed resolved on main since 2026-07-01 report, re-verified all 6 files + no new overflow/nav/credential issues",
+    "2026-07-02 js: clean — 28 files scanned (excl. auth-js pair), no credentials/overflow/dead code/hardcoded nav-footer",
+    "2026-07-02 crm: clean — 34 files scanned post-monolith-decomposition (core/panels/events), no dead code left behind, overflow fix holds"
   ],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",

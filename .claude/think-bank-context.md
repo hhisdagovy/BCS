@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-02  |  155 nodes / 221 edges
+BCS CONTEXT CARD  2026-07-03  |  158 nodes / 236 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -10,25 +10,20 @@ See CLAUDE.md.
   • No unnecessary icons: The user dislikes decorative icons.
   • Default to smaller text: I have a standing tendency to size text larger than needed — reverse that bias and pick t…
   • Density is a feature: Empty or under-used space reads as unfinished, not premium.
-  • Verify it renders, do not assume: The recurring point-loss is calling work done without seeing it render.
-  • Bank every self-grade, always: Every self-grade goes into the think bank as a node, every time, automatically.
-  • A self-grade must be saved, not spoken: A self-grade only counts when written to its store in the same turn it is given: .claude/…
+  • Never claim done unseen — verify with the cheapest real signal: Never claim done unseen; verify with the cheapest real signal before reporting.
+  • Grade + bank in the same turn, to your own log: A self-grade counts only when persisted in the same turn as the work: an entry in your su…
   • Reach for the bold concept on the first pass: Hamza wants the bold, complete, on-brand solution on the FIRST pass.
-  • You will check the render — never claim done unseen: Hamza inspects the actual rendered/real result and will catch 'sound by construction'.
   • You propose the simpler root fix when I layer band-aids: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes …
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT…
   • Clarify the full scope of a visual complaint before fixing a slice: When a user complains about a visual/animation, confirm WHERE and WHEN they want it chang…
-  • Inspect the data model before writing a query against it: Before writing a count/filter against an unfamiliar table, check the column semantics fir…
+  • Read the actual thing before writing against it: Read the actual thing before writing against it — schema, code path, object shape, existi…
   • Scan the trigger index before your first tool call — especially for issues: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
-  • Triage a perf report by transfer-weight, verify against the repo, then delegate: When a speed report (HAR / Pingdom / Lighthouse) lands, do NOT propose fixes off the head…
-  • find -prune */.claude/* excludes entire worktree path: When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config dir, if …
-  • Stop hook: git-based prod detection must check all worktrees: CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions.
-  • PKCE reset-password: await PASSWORD_RECOVERY event, never manual exchangeCodeForSession: With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE code on …
-  • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
   • Grok: bank before ending turn, no exceptions: Grok must append at least one think-bank node in the same turn as every self-grade unless…
-  • Perf cycle step 0: git branch --show-current before anything: Automated perf sessions inherit whatever branch the previous job left the repo on.
+  • Scheduled-run step 0: branch check, then state-file diff: Scheduled-run step 0, before any file read: `git branch --show-current` — if not on main,…
   • Net-positive gate before agreeing: Do not be a yes-man.
   • Grok: BCS protocol on every BCS touch, even ops/debug: On any work touching BCS (including dashboard, Flask, migrations, or cross-repo signal fe…
+  • Design every routine for the weakest model that will run it: Design every routine for the weakest model that will run it.
+  • First principles before any action: Before any action, drop to first principles: what is actually true here, what is the real…
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -53,23 +48,28 @@ See CLAUDE.md.
   [crm / email / staff] → The CRM (crm/index.html, crm/scripts/app.js, crm/styles.css) is internal-only, st… (crm-internal; +3: crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps)
   [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection)
   [hygiene / scan / report] → Code hygiene runs as a monthly sequential scan across sections (root-html → js → … (hygiene-scan-pipeline)
-  [legal / hygiene / schedule] → Three recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [n… (weekly-ops-cadence)
+  [legal / hygiene / schedule] → Four recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [ne… (weekly-ops-cadence)
   [testimonial / social-proof / signal-log] → BCS originally had fabricated testimonials and cherry-picked social proof. (authenticity-refactor)
   [admin / auth / staff] → Admin/staff access grants if EITHER condition is true: (1) user exists in bcs_sit… (dual-admin-check)
-  [perf / performance / lighthouse] → A daily 'optimize the whole site' routine must be a staged sweep, not a per-run l… (perf-routine-staged-sweep)
+  [perf / performance / lighthouse] → A daily 'optimize the whole site' routine must be a staged sweep, not a per-run l… (perf-routine-staged-sweep; +1: self-grade-2026-07-01-signal-spy)
+  [self-grade / memory / protocol] → Treat every assistant response as a self-grade checkpoint. (self-grade-every-turn-not-session-end)
   [pricing / CLS / iris] → The #bcs-pt-iris overlay used transform:scale(50)→scale(0) for the enter animatio… (iris-cls-root-cause)
   [operator / prompt / scope] → Hamza's prompts are short, ambitious, and open-ended ('run in a loop until 10/10'… (operator-prompt-style; +3: operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis)
   [inline style / cssText / nav-component] → Supabase MCP deploy_edge_function tool does not resolve relative imports (e.g., .… (mcp-edge-function-imports)
   [json / SyntaxError / JSON.parse] → When a JSON SyntaxError involves a missing closing bracket or brace (not just a m… (json-structural-break-repair)
   [hook / self-grade gate / chore(memory)] → The SubagentStop hook fires on every commit touching production files. (chore-memory-hook-exemption)
   [worktree / CLAUDE_PROJECT_DIR / stop hook] → When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree p… (hook-worktree-project-dir)
-  [deploy / JSON.parse / build step] → A single malformed .claude/think-bank.json crashed think-bank-render.mjs (unguard… (deploy-resilient-to-bad-memory-json)
+  [deploy / JSON.parse / build step] → A single malformed .claude/think-bank.json crashed think-bank-render.mjs (unguard… (deploy-resilient-to-bad-memory-json; +1: pages-rerun-duplicate-artifacts)
   [ttfb spike / lighthouse variance / perf score drop] → Lighthouse runs on GitHub Pages pages show wide TTFB variance between run 1 (cold… (github-pages-cdn-cold-cache-ttfb)
+  [perf report / HAR / pingdom] → When a speed report (HAR / Pingdom / Lighthouse) lands, do NOT propose fixes off … (perf-report-triage)
   [overflow / hidden / css scan] → CLAUDE.md rule 8 prohibits overflow:hidden (the shorthand). (overflow-single-axis-scan; +1: hygiene-cycle2-complete-overflow-chart)
   [briefing_type / post-market / conditional branch] → A handler branch gated on today_row (or any prerequisite DB state) is invisible t… (conditional-branch-prerequisite-test)
+  [find prune / path prune / worktree] → When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config … (hook-worktree-path-prune-bug)
+  [stop hook / worktree / self-grade enforcement] → CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions. (hook-worktree-detection)
+  [password reset / PKCE / exchangeCodeForSession] → With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE … (pkce-double-exchange-race; +1: recovery-pkce-landing-redirect)
+  [perf cycle / state file / perf-state.json] → On-disk state files can reflect a prior session's staged edits or a different bra… (perf-state-check-head-vs-disk)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
-  [password reset / recovery link / PASSWORD_RECOVERY] → Password reset links are single-use PKCE codes. (recovery-pkce-landing-redirect)
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
   [lazy / loading forever / DOMContentLoaded] → Modules injected by lazy-widget-loader.js (defer/dynamic script append) load afte… (lazy-script-missed-domcontentloaded)
   [carousel / loading / SPY] → signal-channels carousel auto-selects SPY and reparents the detail panel into .sc… (carousel-dom-scope-moves)
@@ -80,6 +80,9 @@ See CLAUDE.md.
   [codex / AGENTS.md / session start] → For Codex sessions in BCS, when the trigger scan itself requires reading .claude/… (codex-first-tool-context-loading)
   [casual / greeting / how are you] → Even a casual conversational turn in BCS still needs the lightest valid route, no… (codex-casual-turns-still-route)
   [simulator / equity curve / chart clip] → index.html Risk Simulator SVG maps data to a plot box, not the full viewBox. (sim-chart-plot-insets)
+  [distill / lessons / self-grades] → Raw grade logs are write-only memory; lessons compound only when periodically con… (weekly-lesson-distillation)
+  [orphan edge / think bank edge / node id] → When adding think-bank edges, copy the target id from think-bank.nodes.jsonl — ne… (edge-ids-from-jsonl-not-display-names)
+  [retry / not ready / polygon] → The post-market briefing script exited 2 ('bar not rolled, retry in a few minutes… (retry-loops-mask-entitlement-errors)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record

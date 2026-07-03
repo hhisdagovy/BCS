@@ -4744,8 +4744,16 @@
             return { terminal: terminal, win: win, label: label, cls: cls };
         }
 
+        /* A contract is "current/live" until it is fully closed or stopped.
+           A TP1/TP2 runner has taken partial profit but is still open, so it stays
+           eligible here — scStatusInfo() marks TP as terminal for win-rate math only. */
         function scPickOpenSignal(mine) {
-            var open = mine.filter(function (s) { return !scStatusInfo(s).terminal; });
+            var open = mine.filter(function (s) {
+                var st = String(s.status || 'Open').toLowerCase();
+                var done = st === 'closed' || st.indexOf('stop') !== -1 ||
+                           s.closed_at != null || s.exit_price != null;
+                return !done;
+            });
             open.sort(function (a, b) {
                 var da = scParseTs(a.timestamp), db = scParseTs(b.timestamp);
                 return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
