@@ -80,6 +80,43 @@ async function fetchPriorCloses(latestDate, key) {
     console.error('Could not resolve the prior trading session.'); process.exit(2);
 }
 
+/*
+ * Same-day OHLC fallback for the post edition. The Polygon keys are on the
+ * end-of-day tier: /prev only rolls to today's bar overnight, so at ~4:45 PM
+ * ET it still serves yesterday. Twelve Data's free /quote DOES carry today's
+ * official close right after the bell. Trust gates, per ticker:
+ *   1. Twelve Data's quote must be dated today (ET) with the market closed.
+ *   2. Its previous_close must match Polygon's latest completed bar (±$0.02)
+ *      — proves the quote is coherent with the Polygon series.
+ *   3. Finnhub's independent quote must agree on the close (±$0.05).
+ * Any failed gate returns null and the caller exits 2 (retry later; Polygon
+ * eventually rolls overnight and the original path takes over).
+ */
+async function fetchTodayBarsFallback(env, polygonBars, todayEt) {
+    if (!env.TWELVE_DATA_API || !env.FINNHUB_API) return null;
+    const bars = {};
+    for (const t of TICKERS) {
+        const q = await getJson(`https://api.twelvedata.com/quote?symbol=${t}&apikey=${env.TWELVE_DATA_API}`);
+        if (!q || q.status === 'error' || q.datetime !== todayEt || q.is_market_open) {
+            console.error(`Twelve Data quote not usable for ${t}: ${(q && (q.message || q.datetime)) || 'no data'}`);
+            return null;
+        }
+        const close = Number(q.close), prevClose = Number(q.previous_close);
+        if (Math.abs(prevClose - polygonBars[t].close) > 0.02) {
+            console.error(`${t}: Twelve Data previous_close ${prevClose} disagrees with Polygon ${polygonBars[t].close}`);
+            return null;
+        }
+        const f = await getJson(`https://finnhub.io/api/v1/quote?symbol=${t}&token=${env.FINNHUB_API}`);
+        if (!f || !f.c || Math.abs(f.c - close) > 0.05) {
+            console.error(`${t}: Finnhub close ${f && f.c} disagrees with Twelve Data ${close}`);
+            return null;
+        }
+        bars[t] = { date: todayEt, open: Number(q.open), high: Number(q.high), low: Number(q.low), close };
+        await sleep(1500);
+    }
+    return bars;
+}
+
 async function fetchBtc(key) {
     const d = await getJson(`https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/prev?apiKey=${key}`);
     const r = d && d.results && d.results[0];
@@ -214,18 +251,26 @@ const env = await loadEnv();
 const keys = [env.POLYGON_API_KEY, env.POLYGON_API_KEY_2].filter(Boolean);
 if (!keys.length) { console.error('POLYGON_API_KEY missing from .env'); process.exit(1); }
 
-const bars = await fetchLatestBars(keys);
+let bars = await fetchLatestBars(keys);
+let prior = null;
 
 /* Post edition must be built on TODAY's completed bar */
 if (edition === 'post') {
     const todayEt = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     if (bars.SPY.date !== todayEt) {
-        console.error(`Market data not ready: latest bar is ${bars.SPY.date}, today is ${todayEt}. Retry in a few minutes.`);
-        process.exit(2);
+        const fallback = await fetchTodayBarsFallback(env, bars, todayEt);
+        if (!fallback) {
+            console.error(`Market data not ready: latest bar is ${bars.SPY.date}, today is ${todayEt}. Retry in a few minutes.`);
+            process.exit(2);
+        }
+        /* Polygon's latest completed bars ARE the prior session for %-math */
+        prior = { date: bars.SPY.date, closes: Object.fromEntries(TICKERS.map(t => [t, bars[t].close])) };
+        bars = fallback;
+        console.error('Note: today\'s OHLC from Twelve Data (cross-checked vs Finnhub); prior closes from Polygon.');
     }
 }
 
-const prior = await fetchPriorCloses(bars.SPY.date, keys[keys.length - 1]);
+if (!prior) prior = await fetchPriorCloses(bars.SPY.date, keys[keys.length - 1]);
 const btc = await fetchBtc(keys[0]);
 const signals = edition === 'post' ? await fetchSignals(env) : null;
 
