@@ -62,6 +62,8 @@
 {"from":"compounding-memory-goal","to":"always-bank-every-self-grade","rel":"supports"}
 {"from":"signal-pages-as-landing-pages","to":"demote-the-hero-to-show-the-whole","rel":"relates-to"}
 {"from":"signal-pages-as-landing-pages","to":"lead-with-the-bold-solution","rel":"relates-to"}
+{"from":"pages-rerun-duplicate-artifacts","to":"deploy-resilient-to-bad-memory-json","rel":"complements"}
+{"from":"pages-rerun-duplicate-artifacts","to":"jsonl-union-collision-resistant-store","rel":"relates-to"}
 {"from":"member-journey-funnel","to":"guide-pages-auth-loads-late","rel":"relates-to"}
 {"from":"member-retention-value-stack","to":"stripe-payment-stack","rel":"justifies"}
 {"from":"agents-command-center-goal","to":"client-gating-hides-ui-not-source","rel":"relates-to"}
