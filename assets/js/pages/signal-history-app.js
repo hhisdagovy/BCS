@@ -1,0 +1,1489 @@
+        import { getSupabase } from '/src/lib/supabase-browser.js';
+        import { ensureDemoData } from '/assets/js/load-demo-data.js';
+        import {
+            checkPageMaintenance,
+            redirectToAccountIssue,
+            redirectToInactiveAccount,
+            fetchMemberState,
+            evaluateMemberStateAccess,
+            isStaffUser,
+            isAdminUser
+        } from '/assets/js/supabase-auth-check.js';
+        import { statsPeriodToDates } from '/assets/js/stats-period.js';
+
+        const STOCK_STYLES = {
+            SPY:  { bg: 'rgba(179,161,125,0.18)', color: '#c9b037' },
+            TSLA: { bg: 'rgba(232,33,39,0.14)',   color: '#e82127' },
+            META: { bg: 'rgba(91,158,255,0.14)',   color: '#5b9eff' },
+            AAPL: { bg: 'rgba(200,200,200,0.14)',  color: '#c0c0c0' },
+            NVDA: { bg: 'rgba(118,185,0,0.14)',    color: '#76b900' },
+            AMZN: { bg: 'rgba(255,153,0,0.14)',    color: '#ff9900' },
+        };
+
+        const PAGE_SIZE   = 200;
+        let _lastTsIso    = null;
+        let _hasMore      = false;
+        let _userPlan     = 'bundle';
+        let _allowedTicker = null;
+        let _demoMode     = false;
+        let _isAdmin      = false;
+        let _supabase     = null;
+        let _totalSignalCount = null;
+        let _activityRows = null;
+
+        /* Active filter state */
+        let _filterTicker    = 'ALL';
+        let _filterDirection = 'ALL';
+        let _filterStatus    = 'ALL';
+        let _filterFrom      = null;
+        let _filterTo        = null;
+
+        /* Sort state (server uses timestamp for pagination; other columns sort client-side on loaded rows) */
+        let _sortCol = 'timestamp';
+        let _sortDir = 'desc';
+
+        /* Heatmap year */
+        let _hmYear = new Date().getFullYear();
+
+        /* Stats dataset — fetched separately from paginated table */
+        let _statsDataset = [];
+        let _statsPeriod  = 'ALL';
+
+        function normalizeContractType(value) {
+            const normalized = String(value || '').trim().toLowerCase();
+            if (normalized === 'call') return 'Call';
+            if (normalized === 'put') return 'Put';
+            return value || '';
+        }
+
+        function isContractType(row, direction) {
+            return normalizeContractType(row.contract_type || row.contractType) === normalizeContractType(direction);
+        }
+
+        function normalizeExitReason(value) {
+            return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function getTp1At(row) { return row.tp1_at ?? row.tp1At ?? null; }
+        function getTp2At(row) { return row.tp2_at ?? row.tp2At ?? null; }
+        function getTp1Price(row) { return row.tp1_price ?? row.tp1Price ?? null; }
+        function getExitReason(row) { return normalizeExitReason(row.exit_reason || row.exitReason); }
+        function getStatus(row) { return String(row.status || '').trim().toLowerCase(); }
+
+        function hasTp2Hit(row) {
+            const reason = getExitReason(row);
+            const status = getStatus(row);
+            return getTp2At(row) != null
+                || status === 'tp2'
+                || reason === 'tp2 hit'
+                || reason === 'tp3 final target';
+        }
+
+        function hasTp1Hit(row) {
+            const reason = getExitReason(row);
+            const status = getStatus(row);
+            return getTp1At(row) != null
+                || hasTp2Hit(row)
+                || status === 'tp1'
+                || reason === 'tp1 hit';
+        }
+
+        function mapDbRow(row) {
+            return {
+                id:           row.id,
+                stock:        row.stock,
+                contractType: normalizeContractType(row.contract_type),
+                signalTitle:  row.signal_title || null,
+                status:       row.status || 'Open',
+                tp1At:        row.tp1_at    || null,
+                tp2At:        row.tp2_at    || null,
+                tp1Price:     row.tp1_price != null ? row.tp1_price : null,
+                tp2Price:     row.tp2_price != null ? row.tp2_price : null,
+                exitReason:   row.exit_reason || null,
+                exitPrice:    row.exit_price  != null ? row.exit_price : null,
+                closedAt:     row.closed_at   || null,
+                price:        row.price,
+                premium:      row.premium,
+                strike:       row.strike,
+                expiration:   row.expiration,
+                timestamp:    row.timestamp,
+                vwap:         row.vwap,
+                mfi:          row.mfi,
+                volume:       row.volume
+            };
+        }
+
+        function sortSignalsClient(signals) {
+            const mul = _sortDir === 'desc' ? -1 : 1;
+            return signals.slice().sort((a, b) => {
+                const av = a[_sortCol];
+                const bv = b[_sortCol];
+                if (av == null && bv == null) return 0;
+                if (av == null) return 1;
+                if (bv == null) return -1;
+                if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * mul * -1;
+                const ad = av instanceof Date ? av : new Date(av);
+                const bd = bv instanceof Date ? bv : new Date(bv);
+                if (!isNaN(ad) && !isNaN(bd)) return (ad - bd) * mul * -1;
+                return String(av).localeCompare(String(bv)) * mul * -1;
+            });
+        }
+
+        /* ── Signal Performance Stats ── */
+
+        /* Signals are only counted if they reached a known terminal outcome */
+        const TERMINAL_EXIT_REASONS = new Set([
+            'TP3 Final Target',
+            'TP2 hit',
+            'TP1 hit',
+            'Initial Stop Hit',
+            'Next-Day Continuation Failed',
+            'Thursday Force Close',
+            'SPY End Of Day Close',
+            'Trailing Stop Hit',
+        ].map(normalizeExitReason));
+
+        function isResolved(r) {
+            /* A signal is "resolved" if it has a definitive outcome we can measure */
+            if (hasTp1Hit(r) || hasTp2Hit(r)) return true;
+            return TERMINAL_EXIT_REASONS.has(getExitReason(r));        // closed with known reason
+        }
+
+        function countUp(el, target, prefix, suffix, duration) {
+            if (!el || target == null || isNaN(target)) return;
+            duration = duration || 700;
+            const startTime = performance.now();
+            const easeOut = t => 1 - Math.pow(1 - t, 3);
+            function frame(now) {
+                const t = Math.min((now - startTime) / duration, 1);
+                const val = Math.round(easeOut(t) * target);
+                el.textContent = (prefix || '') + val.toLocaleString() + (suffix || '');
+                if (t < 1) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function renderStatsLoading() {
+            const el = document.getElementById('hist-stats-body');
+            if (el) el.innerHTML = '<div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>';
+        }
+
+        function computeTickerStats(dataset, ticker, direction) {
+            let rows = dataset;
+            if (ticker)    rows = rows.filter(r => r.stock === ticker);
+            if (direction) rows = rows.filter(r => isContractType(r, direction));
+
+            /* Only resolved signals count toward TP rates */
+            const resolved      = rows.filter(isResolved);
+            const resolvedCount = resolved.length;
+
+            const tp1Hit = resolved.filter(hasTp1Hit).length;
+            const tp2Hit = resolved.filter(hasTp2Hit).length;
+            const tp3Hit = resolved.filter(r => getExitReason(r) === 'tp3 final target').length;
+
+            /* Win = closed signal that hit TP1. Ask only once the signal has a terminal exit_reason. */
+            const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
+            const wins = withTerminalExit.filter(hasTp1Hit).length;
+
+            /* Avg % move from entry price to TP1 price */
+            const tp1Moves = resolved
+                .filter(r => hasTp1Hit(r) && getTp1Price(r) != null && r.price != null && r.price > 0)
+                .map(r => {
+                    const entry = Number(r.price);
+                    const tp1Price = Number(getTp1Price(r));
+                    if (!Number.isFinite(entry) || !Number.isFinite(tp1Price) || entry <= 0) return null;
+                    return isContractType(r, 'Put')
+                        ? ((entry - tp1Price) / entry) * 100
+                        : ((tp1Price - entry) / entry) * 100;
+                })
+                .filter(v => v != null);
+
+            return {
+                total:        rows.length,
+                resolvedCount,
+                tp1Rate:      resolvedCount > 0 ? Math.round((tp1Hit / resolvedCount) * 100) : null,
+                tp2Rate:      resolvedCount > 0 ? Math.round((tp2Hit / resolvedCount) * 100) : null,
+                tp3Rate:      resolvedCount > 0 ? Math.round((tp3Hit / resolvedCount) * 100) : null,
+                winRate:      withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : null,
+                avgMoveToTp1: tp1Moves.length > 0
+                    ? Math.round((tp1Moves.reduce((a, b) => a + b, 0) / tp1Moves.length) * 10) / 10
+                    : null,
+            };
+        }
+
+        function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallWinRate }) {
+            const body = document.getElementById('hist-stats-body');
+            if (!body) return;
+
+            // Populate headline KPIs
+            const allAvgMoves = cards
+                .map(c => c.combinedStats.avgMoveToTp1)
+                .filter(v => v != null);
+            const overallAvgMove = allAvgMoves.length > 0
+                ? Math.round((allAvgMoves.reduce((a, b) => a + b, 0) / allAvgMoves.length) * 10) / 10
+                : null;
+
+            const kpiTotal = document.getElementById('hsh-total-signals');
+            const kpiTp1   = document.getElementById('hsh-tp1-rate');
+            const kpiWin   = document.getElementById('hsh-win-rate');
+            const kpiMove  = document.getElementById('hsh-avg-move');
+
+            if (kpiTotal) countUp(kpiTotal, totalSignals, '', '', 800);
+            if (kpiTp1)   countUp(kpiTp1, overallTp1Rate || 0, '', '%', 700);
+            if (kpiWin)   countUp(kpiWin, overallWinRate || 0, '', '%', 700);
+            if (kpiMove)  kpiMove.textContent = overallAvgMove != null ? '+' + overallAvgMove + '%' : '—';
+
+            if (cards.length === 0 || totalSignals === 0) {
+                body.innerHTML = '<div class="hsp-loading"><i class="fas fa-satellite-dish"></i> No data for this filter.</div>';
+                return;
+            }
+
+            const cardsHtml = cards.map(({ ticker, callStats, putStats, combinedStats }) => {
+                const style   = STOCK_STYLES[ticker] || STOCK_STYLES.SPY;
+                const noData  = combinedStats.resolvedCount === 0;
+                const tp1Disp = combinedStats.tp1Rate != null ? combinedStats.tp1Rate + '%' : '—';
+                const winDisp = combinedStats.winRate != null ? combinedStats.winRate + '%' : '—';
+
+                return `<div class="hsp-ticker-card" data-popup-ticker="${ticker}" title="Click for ${ticker} breakdown">
+                    <div class="hsp-card-header">
+                        <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
+                        <span class="hsp-card-sigcount">${combinedStats.total}</span>
+                    </div>
+                    <div class="hsp-card-kpis">
+                        <div class="hsp-kpi">
+                            <span class="hsp-kpi-val${noData ? ' muted' : ''}">${tp1Disp}</span>
+                            <span class="hsp-kpi-label">TP1 Hit</span>
+                        </div>
+                        <div class="hsp-kpi">
+                            <span class="hsp-kpi-val${noData ? ' muted' : ''}">${winDisp}</span>
+                            <span class="hsp-kpi-label">Win Rate</span>
+                        </div>
+                    </div>
+                    <div class="hsp-card-footer">
+                        <span class="hsp-calls-pill">▲ ${callStats.total}</span>
+                        <span class="hsp-puts-pill">▼ ${putStats.total}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            body.innerHTML = `<div class="hsp-cards-row">${cardsHtml}</div>`;
+
+            /* Stagger ticker cards into view */
+            if (window.bcsAnimate) window.bcsAnimate.stagger(body.querySelector('.hsp-cards-row'), { step: 45, dur: 340, dy: 12 });
+
+            /* Wire click → popup */
+            body.querySelectorAll('.hsp-ticker-card').forEach(el => {
+                el.addEventListener('click', () => {
+                    const t = el.dataset.popupTicker;
+                    const data = cards.find(c => c.ticker === t);
+                    if (data) openStatsPopup(data);
+                });
+            });
+        }
+
+        function openStatsPopup({ ticker, callStats, putStats, combinedStats }) {
+            const backdrop  = document.getElementById('hsp-popup-backdrop');
+            const panel     = document.getElementById('hsp-popup-panel');
+            const badgeEl   = document.getElementById('hsp-popup-badge');
+            const bodyEl    = document.getElementById('hsp-popup-body');
+            const summaryEl = document.getElementById('hsp-popup-summary');
+            if (!backdrop || !panel || !badgeEl || !bodyEl) return;
+
+            const style = STOCK_STYLES[ticker] || STOCK_STYLES.SPY;
+            badgeEl.style.background = style.bg;
+            badgeEl.style.color      = style.color;
+            badgeEl.textContent      = ticker;
+            panel.style.borderTopColor = style.color;
+
+            if (summaryEl) {
+                const rc = combinedStats.resolvedCount;
+                summaryEl.innerHTML = rc > 0
+                    ? `<strong>${combinedStats.total}</strong> signals &nbsp;&middot;&nbsp; <strong>${rc}</strong> resolved &nbsp;&middot;&nbsp; <strong>${combinedStats.tp1Rate ?? '—'}%</strong> TP1 &nbsp;&middot;&nbsp; <strong>${combinedStats.winRate ?? '—'}%</strong> win rate`
+                    : `<strong>${combinedStats.total}</strong> signals &nbsp;&middot;&nbsp; No resolved signals yet`;
+            }
+
+            function fmt(val) { return val === null ? '—' : val + '%'; }
+            function renderCol(stats, colClass) {
+                const nd = stats.resolvedCount === 0;
+                return `<div class="hsp-col ${colClass}">
+                    <div class="hsp-col-header">
+                        <span class="hsp-col-label">${colClass === 'calls' ? '▲ Calls' : '▼ Puts'}</span>
+                        <span class="hsp-col-count">${stats.resolvedCount} resolved</span>
+                    </div>
+                    <div class="hsp-stat-item">
+                        <span class="hsp-stat-label">TP1 Rate</span>
+                        <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.tp1Rate)}</span>
+                        <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.tp1Rate || 0}%"></div></div>
+                    </div>
+                    <div class="hsp-stat-item">
+                        <span class="hsp-stat-label">TP2 Rate</span>
+                        <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.tp2Rate)}</span>
+                        <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.tp2Rate || 0}%"></div></div>
+                    </div>
+                    <div class="hsp-stat-item">
+                        <span class="hsp-stat-label">TP3 Rate</span>
+                        <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.tp3Rate)}</span>
+                        <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.tp3Rate || 0}%"></div></div>
+                    </div>
+                    <div class="hsp-stat-item">
+                        <span class="hsp-stat-label">Win Rate</span>
+                        <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.winRate)}</span>
+                        <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.winRate || 0}%"></div></div>
+                    </div>
+                    ${stats.avgMoveToTp1 != null
+                        ? `<div class="hsp-stat-item"><span class="hsp-stat-label">Avg Move to TP1 <span style="font-size:0.55rem;font-weight:700;letter-spacing:0.1em;color:rgba(255,255,255,0.35);padding:0.05rem 0.3rem;border:1px solid rgba(255,255,255,0.14);border-radius:999px;margin-left:0.25rem;text-transform:uppercase;">Stock</span></span><span class="hsp-stat-val" style="font-size:0.9rem;">+${stats.avgMoveToTp1}%</span></div>`
+                        : ''}
+                </div>`;
+            }
+
+            bodyEl.innerHTML = `<div class="hsp-two-col">${renderCol(callStats,'calls')}${renderCol(putStats,'puts')}</div>`;
+
+            backdrop.classList.add('open');
+            panel.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeStatsPopup() {
+            const backdrop = document.getElementById('hsp-popup-backdrop');
+            const panel    = document.getElementById('hsp-popup-panel');
+            if (!panel || !panel.classList.contains('open')) return;
+
+            panel.classList.add('bcs-closing');
+            if (backdrop) {
+                backdrop.style.transition = 'opacity 0.18s ease';
+                backdrop.style.opacity    = '0';
+            }
+            setTimeout(function () {
+                if (backdrop) {
+                    backdrop.classList.remove('open');
+                    backdrop.style.opacity    = '';
+                    backdrop.style.transition = '';
+                }
+                if (panel) {
+                    panel.classList.remove('open');
+                    panel.classList.remove('bcs-closing');
+                }
+                document.body.style.overflow = '';
+            }, 190);
+        }
+
+        function computeAndRenderStats() {
+            const ALL_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+
+            const visibleTickers = _allowedTicker
+                ? [_allowedTicker]
+                : (_filterTicker !== 'ALL' ? [_filterTicker] : ALL_TICKERS);
+
+            const dirFilter = _filterDirection !== 'ALL'
+                ? (_filterDirection.charAt(0).toUpperCase() + _filterDirection.slice(1).toLowerCase())
+                : null;
+
+            const cards = visibleTickers.map(ticker => ({
+                ticker,
+                callStats:     computeTickerStats(_statsDataset, ticker, 'Call'),
+                putStats:      computeTickerStats(_statsDataset, ticker, 'Put'),
+                combinedStats: computeTickerStats(_statsDataset, ticker, null),
+            }));
+
+            /* Summary stats across all visible data */
+            const allVisible = _statsDataset.filter(r => {
+                const tickerOk = _allowedTicker
+                    ? r.stock === _allowedTicker
+                    : (_filterTicker === 'ALL' || r.stock === _filterTicker);
+                return tickerOk && (dirFilter ? isContractType(r, dirFilter) : true);
+            });
+            const allResolved      = allVisible.filter(isResolved);
+            const overallTp1Rate   = allResolved.length > 0
+                ? Math.round(allResolved.filter(hasTp1Hit).length / allResolved.length * 100) : 0;
+            const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
+            const overallWinRate   = allWithTerminal.length > 0
+                ? Math.round(allWithTerminal.filter(hasTp1Hit).length / allWithTerminal.length * 100) : 0;
+
+            renderStatsPanel({
+                cards,
+                totalSignals:  allVisible.length,
+                totalResolved: allResolved.length,
+                overallTp1Rate,
+                overallWinRate,
+            });
+        }
+
+        async function fetchStatsDataset() {
+            renderStatsLoading();
+
+            if (_demoMode) {
+                _statsDataset = window.BCS_DEMO.SIGNALS.slice();
+                computeAndRenderStats();
+                return;
+            }
+
+            try {
+                if (!_supabase) return;
+                const { from: statsFrom, to: statsTo } = statsPeriodToDates(_statsPeriod);
+
+                let q = _supabase
+                    .from('bcs_signals')
+                    .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp')
+                    .order('timestamp', { ascending: false })
+                    .limit(2000);
+
+                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
+                if (statsTo)   q = q.lte('timestamp', statsTo.toISOString());
+
+                const { data, error } = await q;
+                if (error) throw error;
+                _statsDataset = data || [];
+            } catch (err) {
+                console.error('[BCS Stats]', err);
+                _statsDataset = [];
+            }
+
+            computeAndRenderStats();
+        }
+
+        function wireStatsPeriod() {
+            document.querySelectorAll('.hsp-period-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.hsp-period-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    _statsPeriod = btn.dataset.period;
+                    fetchStatsDataset();
+                });
+            });
+
+            /* Methodology tooltip */
+            const methodBtn = document.getElementById('hsp-method-btn');
+            const methodTip = document.getElementById('hsp-method-tooltip');
+            if (methodBtn && methodTip) {
+                methodBtn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    methodTip.classList.toggle('visible');
+                });
+                document.addEventListener('click', () => methodTip.classList.remove('visible'));
+            }
+
+            /* Popup close wiring */
+            const backdrop = document.getElementById('hsp-popup-backdrop');
+            const closeBtn = document.getElementById('hsp-popup-close');
+            if (backdrop) backdrop.addEventListener('click', closeStatsPopup);
+            if (closeBtn) closeBtn.addEventListener('click', closeStatsPopup);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStatsPopup(); });
+        }
+
+        /* ── Fetch a page of signals ── */
+        async function fetchPage(reset) {
+            /* Demo mode — filter and render DEMO_SIGNALS client-side */
+            if (_demoMode) {
+                let filtered = window.BCS_DEMO.SIGNALS.slice();
+                const ticker = _allowedTicker || (_filterTicker !== 'ALL' ? _filterTicker : null);
+                if (ticker) filtered = filtered.filter(s => s.stock === ticker);
+                if (_filterDirection !== 'ALL') {
+                    const dir = _filterDirection.charAt(0).toUpperCase() + _filterDirection.slice(1).toLowerCase();
+                    filtered = filtered.filter(s => isContractType(s, dir));
+                }
+                if (_filterFrom) filtered = filtered.filter(s => new Date(s.timestamp) >= _filterFrom);
+                if (_filterTo)   filtered = filtered.filter(s => new Date(s.timestamp) <= _filterTo);
+                if (_filterStatus !== 'ALL') {
+                    if (_filterStatus === 'Open')   filtered = filtered.filter(s => !s.status || s.status === 'Open');
+                    if (_filterStatus === 'Closed') filtered = filtered.filter(s => s.status === 'Closed');
+                }
+                filtered.sort(function (a, b) {
+                    var av = a[_sortCol], bv = b[_sortCol];
+                    if (typeof av === 'number' && typeof bv === 'number')
+                        return _sortDir === 'desc' ? bv - av : av - bv;
+                    return _sortDir === 'desc'
+                        ? String(bv || '').localeCompare(String(av || ''))
+                        : String(av || '').localeCompare(String(bv || ''));
+                });
+                renderRows(filtered, true);
+                document.getElementById('hist-load-more').style.display = 'none';
+                return;
+            }
+
+            if (reset) {
+                _lastTsIso = null;
+                document.getElementById('hist-tbody').innerHTML =
+                    '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+            }
+
+            const btn = document.getElementById('hist-load-btn');
+            if (btn) btn.disabled = true;
+
+            try {
+                if (!_supabase) throw new Error('No Supabase client');
+                let q = _supabase
+                    .from('bcs_signals')
+                    .select('*')
+                    .order('timestamp', { ascending: false })
+                    .limit(PAGE_SIZE);
+
+                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                else if (_filterTicker !== 'ALL') q = q.eq('stock', _filterTicker);
+
+                if (_filterDirection !== 'ALL') {
+                    const dir =
+                        _filterDirection.charAt(0).toUpperCase() +
+                        _filterDirection.slice(1).toLowerCase();
+                    q = q.ilike('contract_type', dir);
+                }
+
+                if (_filterStatus === 'Open')   q = q.or('status.eq.Open,status.is.null');
+                if (_filterStatus === 'Closed') q = q.eq('status', 'Closed');
+
+                if (_filterFrom) q = q.gte('timestamp', _filterFrom.toISOString());
+                if (_filterTo)   q = q.lte('timestamp', _filterTo.toISOString());
+
+                if (!reset && _lastTsIso) {
+                    q = q.lt('timestamp', _lastTsIso);
+                }
+
+                const { data: rows, error } = await q;
+                if (error) throw error;
+
+                _hasMore = (rows || []).length === PAGE_SIZE;
+                if (rows && rows.length) {
+                    _lastTsIso = rows[rows.length - 1].timestamp;
+                }
+
+                const filtered = (rows || []).map(mapDbRow);
+
+                const sorted = _sortCol === 'timestamp' ? filtered : sortSignalsClient(filtered);
+
+                if (reset) {
+                    renderRows(sorted, true);
+                } else {
+                    renderRows(sorted, false);
+                }
+
+                document.getElementById('hist-load-more').style.display = _hasMore ? 'flex' : 'none';
+                if (btn) btn.disabled = false;
+            } catch (err) {
+                console.error('[BCS History]', err);
+                document.getElementById('hist-tbody').innerHTML =
+                    '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
+            }
+        }
+
+        /* ── Render rows ── */
+        function renderRows(signals, replace) {
+            const tbody = document.getElementById('hist-tbody');
+            const countEl = document.getElementById('hist-row-count');
+
+            if (replace && signals.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                if (countEl) countEl.textContent = '0';
+                return;
+            }
+
+            const fragment = signals.map(s => {
+                const style    = STOCK_STYLES[s.stock] || STOCK_STYLES.SPY;
+                const isCall   = (s.contractType || '').toLowerCase() === 'call';
+                const dirClass = isCall ? 'call' : 'put';
+                const dirIcon  = isCall ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+                const dirLabel = isCall ? 'CALL' : 'PUT';
+
+                let dateStr = '—';
+                let timeStr = '';
+                if (s.timestamp) {
+                    try {
+                        const d = s.timestamp.toDate ? s.timestamp.toDate() : new Date(s.timestamp);
+                        dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                        timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    } catch (_) {}
+                }
+
+                /* Status badge HTML */
+                const statusHtml = (function() {
+                    const st = s.status || 'Open';
+                    if (st === 'Open') return '<span class="hist-status-badge open">OPEN</span>';
+                    if (st === 'TP1')  return '<span class="hist-status-badge tp1">TP1 HIT</span>';
+                    if (st === 'TP2')  return '<span class="hist-status-badge tp2">TP2 HIT</span>';
+                    if (st === 'Closed') {
+                        const r = s.exitReason || '';
+                        const isLoss = r === 'Initial Stop Hit' || r === 'Next-Day Continuation Failed';
+                        const cls = isLoss ? 'closed-loss' : 'closed-win';
+                        const label = isLoss ? 'STOPPED' : 'CLOSED';
+                        const sub = r ? '<br><span class="hist-status-reason">' + r + '</span>' : '';
+                        return '<span class="hist-status-badge ' + cls + '">' + label + sub + '</span>';
+                    }
+                    return '<span class="hist-status-badge open">' + st + '</span>';
+                })();
+
+                const priceStr   = s.price   != null ? '$' + parseFloat(s.price).toFixed(2)   : '—';
+                const premiumStr = s.premium != null ? '$' + parseFloat(s.premium).toFixed(2) : '—';
+
+                const signalData = JSON.stringify({
+                    stock:        s.stock,
+                    contractType: s.contractType,
+                    price:        s.price,
+                    premium:      s.premium,
+                    strike:       s.strike,
+                    expiration:   s.expiration,
+                    timestamp:    s.timestamp ? (s.timestamp.seconds ? { seconds: s.timestamp.seconds } : s.timestamp) : null
+                }).replace(/'/g, '&#39;');
+
+                /* Full signal payload (used by inline expansion and CSV export). */
+                const fullSignalData = JSON.stringify(s).replace(/'/g, '&#39;');
+
+                return `<tr class="hist-data-row" data-full-signal='${fullSignalData}' style="--row-accent: ${style.color};">
+                    <td class="hist-date-cell">
+                        <span class="hist-date">${dateStr}</span>
+                        ${timeStr ? '<span class="hist-time">' + timeStr + '</span>' : ''}
+                    </td>
+                    <td class="hist-ticker-cell">
+                        <span class="hist-ticker-badge" style="background:${style.bg};color:${style.color};">${s.stock || '—'}</span>
+                        ${s.signalTitle ? '<div class="hist-signal-type">' + s.signalTitle + '</div>' : ''}
+                    </td>
+                    <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
+                    <td>${statusHtml}</td>
+                    <td class="hist-num-cell">${priceStr}</td>
+                    <td class="hist-num-cell">${premiumStr}</td>
+                    <td class="hist-action-cell">
+                        <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log</button>
+                        ${_isAdmin ? `<button class="hist-edit-btn" onclick="event.stopPropagation();openEditSignal(this)" title="Edit"><i class="fas fa-pen"></i></button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+
+            if (replace) {
+                tbody.innerHTML = fragment;
+                /* Fade-in new content */
+                tbody.classList.remove('hist-table-in');
+                void tbody.offsetWidth;
+                tbody.classList.add('hist-table-in');
+            } else {
+                tbody.insertAdjacentHTML('beforeend', fragment);
+            }
+
+            /* Update count badge */
+            if (countEl) {
+                const current = parseInt(countEl.textContent) || 0;
+                countEl.textContent = replace ? signals.length : current + signals.length;
+            }
+        }
+
+        /* ── Log signal to trading journal ── */
+        window.logSignalToJournal = function(btn) {
+            const s = JSON.parse(btn.dataset.signal);
+
+            let dateStr = '';
+            if (s.timestamp) {
+                let d;
+                if (s.timestamp.seconds) {
+                    d = new Date(s.timestamp.seconds * 1000);
+                } else {
+                    d = new Date(s.timestamp);
+                }
+                if (!isNaN(d)) {
+                    const pad = n => String(n).padStart(2, '0');
+                    dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                }
+            }
+
+            const pending = {
+                source:         'signal',
+                ticker:         s.stock,
+                tradeType:      'Option',
+                direction:      'Long',
+                optionType:     s.contractType,
+                entryPrice:     s.premium,
+                strikePrice:    s.strike,
+                expirationDate: s.expiration,
+                contracts:      1,
+                date:           dateStr,
+                notes:          `Signal: ${s.stock} ${s.contractType} $${s.strike} — Stock entry: $${s.price}`
+            };
+
+            localStorage.setItem('bcs_pending_journal_trade', JSON.stringify(pending));
+            window.location.href = 'trading-journal.html';
+        };
+
+        /* ── Signal edit modal (admin only) ── */
+        function toLocalDatetimeValue(isoStr) {
+            if (!isoStr) return '';
+            try {
+                const d = new Date(isoStr);
+                if (isNaN(d)) return '';
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            } catch (_) { return ''; }
+        }
+
+        window.openEditSignal = function(btn) {
+            if (!_isAdmin) return;
+            const tr = btn.closest('tr');
+            if (!tr) return;
+            let signal;
+            try { signal = JSON.parse(tr.dataset.fullSignal); } catch (_) { return; }
+
+            document.getElementById('se-signal-id').value   = signal.id || '';
+            document.getElementById('se-stock').value        = signal.stock || 'SPY';
+            document.getElementById('se-contract-type').value = signal.contractType || 'Call';
+            document.getElementById('se-status').value       = signal.status || 'Open';
+            document.getElementById('se-signal-title').value = signal.signalTitle || '';
+            document.getElementById('se-price').value        = signal.price != null ? signal.price : '';
+            document.getElementById('se-strike').value       = signal.strike != null ? signal.strike : '';
+            document.getElementById('se-expiration').value   = signal.expiration || '';
+            document.getElementById('se-tp1-price').value    = signal.tp1Price != null ? signal.tp1Price : '';
+            document.getElementById('se-tp1-at').value       = toLocalDatetimeValue(signal.tp1At);
+            document.getElementById('se-tp2-price').value    = signal.tp2Price != null ? signal.tp2Price : '';
+            document.getElementById('se-tp2-at').value       = toLocalDatetimeValue(signal.tp2At);
+            document.getElementById('se-exit-reason').value  = signal.exitReason || '';
+            document.getElementById('se-exit-price').value   = signal.exitPrice != null ? signal.exitPrice : '';
+            document.getElementById('se-closed-at').value    = toLocalDatetimeValue(signal.closedAt);
+
+            const errEl = document.getElementById('se-error');
+            if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+            const saveBtn = document.getElementById('se-save-btn');
+            if (saveBtn) saveBtn.disabled = false;
+
+            document.getElementById('se-backdrop').classList.add('open');
+            document.getElementById('se-panel').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        };
+
+        function closeEditModal() {
+            document.getElementById('se-backdrop').classList.remove('open');
+            document.getElementById('se-panel').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        async function saveSignalEdit() {
+            if (!_isAdmin || !_supabase) return;
+            const id = document.getElementById('se-signal-id').value;
+            if (!id) return;
+
+            const saveBtn = document.getElementById('se-save-btn');
+            const errEl   = document.getElementById('se-error');
+            if (saveBtn) saveBtn.disabled = true;
+            if (errEl)   { errEl.textContent = ''; errEl.classList.remove('visible'); }
+
+            function numOrNull(id) {
+                const v = document.getElementById(id).value;
+                return v !== '' ? parseFloat(v) : null;
+            }
+            function isoOrNull(id) {
+                const v = document.getElementById(id).value;
+                if (!v) return null;
+                try { return new Date(v).toISOString(); } catch (_) { return null; }
+            }
+
+            const payload = {
+                stock:         document.getElementById('se-stock').value,
+                contract_type: document.getElementById('se-contract-type').value,
+                status:        document.getElementById('se-status').value,
+                signal_title:  document.getElementById('se-signal-title').value || null,
+                price:         numOrNull('se-price'),
+                strike:        numOrNull('se-strike'),
+                expiration:    document.getElementById('se-expiration').value || null,
+                tp1_price:     numOrNull('se-tp1-price'),
+                tp1_at:        isoOrNull('se-tp1-at'),
+                tp2_price:     numOrNull('se-tp2-price'),
+                tp2_at:        isoOrNull('se-tp2-at'),
+                exit_reason:   document.getElementById('se-exit-reason').value || null,
+                exit_price:    numOrNull('se-exit-price'),
+                closed_at:     isoOrNull('se-closed-at'),
+            };
+
+            try {
+                const { error } = await _supabase
+                    .from('bcs_signals')
+                    .update(payload)
+                    .eq('id', id);
+                if (error) throw error;
+                closeEditModal();
+                fetchPage(true);
+            } catch (err) {
+                console.error('[BCS Edit]', err);
+                if (errEl) {
+                    errEl.textContent = err.message || 'Save failed. Check your permissions.';
+                    errEl.classList.add('visible');
+                }
+                if (saveBtn) saveBtn.disabled = false;
+            }
+        }
+
+        function wireEditModal() {
+            document.getElementById('se-close-btn')?.addEventListener('click', closeEditModal);
+            document.getElementById('se-cancel-btn')?.addEventListener('click', closeEditModal);
+            document.getElementById('se-backdrop')?.addEventListener('click', closeEditModal);
+            document.getElementById('se-save-btn')?.addEventListener('click', saveSignalEdit);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
+        }
+
+        /* ── Filter pill event wiring ── */
+        /* ── Inline row expansion (delegated, attached once) ── */
+        function wireRowExpansion() {
+            const tbody = document.getElementById('hist-tbody');
+            if (!tbody || tbody.dataset.expansionWired === '1') return;
+            tbody.dataset.expansionWired = '1';
+            tbody.addEventListener('click', e => {
+                const tr = e.target.closest('tr.hist-data-row');
+                if (!tr) return;
+                if (e.target.closest('.hist-log-btn')) return;
+
+                const next = tr.nextElementSibling;
+                if (next && next.classList.contains('hist-expansion-row')) {
+                    next.remove();
+                    tr.classList.remove('expanded');
+                    return;
+                }
+                /* Close any other open expansion */
+                tbody.querySelectorAll('tr.hist-expansion-row').forEach(r => r.remove());
+                tbody.querySelectorAll('tr.hist-data-row.expanded').forEach(r => r.classList.remove('expanded'));
+
+                let signal = {};
+                try { signal = JSON.parse(tr.dataset.fullSignal || '{}'); } catch (_) {}
+                const expRow = document.createElement('tr');
+                expRow.className = 'hist-expansion-row';
+                const expCell = document.createElement('td');
+                expCell.colSpan = 7;
+                expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
+                    ? window.buildSignalDetailHtml(signal, expCell)
+                    : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
+                expRow.appendChild(expCell);
+                tr.classList.add('expanded');
+                tr.parentNode.insertBefore(expRow, tr.nextSibling);
+            });
+        }
+
+        function updateActiveCount() {
+            const el = document.getElementById('hfc-active-count');
+            if (!el) return;
+            let count = 0;
+            if (_filterTicker && _filterTicker !== 'ALL') count++;
+            if (_filterDirection && _filterDirection !== 'ALL') count++;
+            if (_filterStatus && _filterStatus !== 'ALL') count++;
+            if (_filterFrom || _filterTo) count++;
+            if (count > 0) {
+                el.textContent = count + ' active';
+                el.style.display = '';
+            } else {
+                el.style.display = 'none';
+            }
+        }
+
+        function wireFilters() {
+            const filterCard = document.getElementById('hist-filters');
+
+            /* Ticker pills */
+            document.getElementById('hist-ticker-group').addEventListener('click', e => {
+                const pill = e.target.closest('[data-ticker]');
+                if (!pill) return;
+                document.querySelectorAll('[data-ticker]').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                _filterTicker = pill.dataset.ticker;
+                updateActiveCount();
+                computeAndRenderStats();
+                fetchPage(true);
+            });
+
+            /* Direction pills */
+            filterCard.addEventListener('click', e => {
+                const pill = e.target.closest('[data-dir]');
+                if (!pill) return;
+                document.querySelectorAll('[data-dir]').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                _filterDirection = pill.dataset.dir;
+                updateActiveCount();
+                computeAndRenderStats();
+                fetchPage(true);
+            });
+
+            /* Status pills */
+            filterCard.addEventListener('click', e => {
+                const pill = e.target.closest('[data-status]');
+                if (!pill) return;
+                document.querySelectorAll('[data-status]').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                _filterStatus = pill.dataset.status;
+                updateActiveCount();
+                fetchPage(true);
+            });
+
+            /* Date range */
+            document.getElementById('hist-date-from').addEventListener('change', e => {
+                _filterFrom = e.target.value ? new Date(e.target.value + 'T00:00:00') : null;
+                updateActiveCount();
+                fetchPage(true);
+                fetchStatsDataset();
+            });
+            document.getElementById('hist-date-to').addEventListener('change', e => {
+                _filterTo = e.target.value ? new Date(e.target.value + 'T23:59:59') : null;
+                updateActiveCount();
+                fetchPage(true);
+                fetchStatsDataset();
+            });
+
+            /* Date presets */
+            filterCard.addEventListener('click', e => {
+                const btn = e.target.closest('[data-preset]');
+                if (!btn) return;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                let from, to;
+                if (btn.dataset.preset === 'today') {
+                    from = to = new Date(today);
+                } else if (btn.dataset.preset === 'week') {
+                    from = new Date(today);
+                    from.setDate(today.getDate() - today.getDay());
+                    to = new Date(today);
+                } else if (btn.dataset.preset === 'month') {
+                    from = new Date(today.getFullYear(), today.getMonth(), 1);
+                    to = new Date(today);
+                }
+                const fmt = d => d.toISOString().slice(0, 10);
+                document.getElementById('hist-date-from').value = fmt(from);
+                document.getElementById('hist-date-to').value   = fmt(to);
+                _filterFrom = new Date(fmt(from) + 'T00:00:00');
+                _filterTo   = new Date(fmt(to)   + 'T23:59:59');
+                updateActiveCount();
+                fetchPage(true);
+                fetchStatsDataset();
+            });
+
+            /* Clear button */
+            document.getElementById('hist-clear-btn').addEventListener('click', () => {
+                _filterTicker    = _allowedTicker || 'ALL';
+                _filterDirection = 'ALL';
+                _filterStatus    = 'ALL';
+                _filterFrom      = null;
+                _filterTo        = null;
+                document.getElementById('hist-date-from').value = '';
+                document.getElementById('hist-date-to').value   = '';
+                document.querySelectorAll('[data-ticker]').forEach(p => p.classList.toggle('active', p.dataset.ticker === _filterTicker));
+                document.querySelectorAll('[data-dir]').forEach(p => p.classList.toggle('active', p.dataset.dir === 'ALL'));
+                document.querySelectorAll('[data-status]').forEach(p => p.classList.toggle('active', p.dataset.status === 'ALL'));
+                updateActiveCount();
+                fetchPage(true);
+                fetchStatsDataset();
+            });
+
+            /* Load more */
+            document.getElementById('hist-load-btn').addEventListener('click', () => fetchPage(false));
+
+            /* CSV Export */
+            document.getElementById('hist-export-btn')?.addEventListener('click', () => {
+                const rows = Array.from(document.querySelectorAll('#hist-tbody tr.hist-data-row'));
+                if (!rows.length) return;
+                const cols = ['Date', 'Ticker', 'Direction', 'Outcome', 'Entry', 'Premium', 'Signal Type'];
+                const lines = [cols.join(',')];
+                rows.forEach(tr => {
+                    let sig = {};
+                    try { sig = JSON.parse(tr.dataset.fullSignal || '{}'); } catch(_) {}
+                    const d = sig.timestamp ? new Date(sig.timestamp) : null;
+                    const date = d && !isNaN(d) ? d.toLocaleDateString('en-US') : '';
+                    const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+                    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+                    lines.push([
+                        esc(date + (time ? ' ' + time : '')),
+                        esc(sig.stock || ''),
+                        esc(sig.contractType || ''),
+                        esc(sig.status || 'Open'),
+                        esc(sig.price != null ? sig.price : ''),
+                        esc(sig.premium != null ? sig.premium : ''),
+                        esc(sig.signalTitle || ''),
+                    ].join(','));
+                });
+                const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+                const url  = URL.createObjectURL(blob);
+                const a    = document.createElement('a');
+                a.href     = url;
+                a.download = 'bcs-signals-' + new Date().toISOString().slice(0,10) + '.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            /* Column sort */
+            document.querySelectorAll('.hist-table thead th[data-col]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const col = th.dataset.col;
+                    if (_sortCol === col) {
+                        _sortDir = _sortDir === 'desc' ? 'asc' : 'desc';
+                    } else {
+                        _sortCol = col;
+                        _sortDir = 'desc';
+                    }
+                    document.querySelectorAll('.hist-table thead th').forEach(h => h.classList.remove('sorted'));
+                    th.classList.add('sorted');
+                    th.querySelector('.sort-icon').className =
+                        'fas ' + (_sortDir === 'desc' ? 'fa-sort-down' : 'fa-sort-up') + ' sort-icon';
+                    fetchPage(true);
+                });
+            });
+        }
+
+        window.addEventListener('pageshow', async (e) => {
+            if (!e.persisted) return;
+            const sb = await getSupabase();
+            const { data } = await sb.auth.getSession();
+            if (!data?.session) window.location.replace('login.html');
+        });
+
+        /* ── Signal Activity Polar Year Clock ── */
+
+        /* ── Geometry (matches design spec exactly) ── */
+        const PA_SIZE      = 680;
+        const PA_CX        = 340;
+        const PA_CY        = 340;
+        const PA_R_INNER   = 124;
+        const PA_RING_W    = 24;
+        const PA_R_OUTER   = PA_R_INNER + 5 * PA_RING_W;   // 244
+        const PA_SLICE_PAD = 0.0035;
+        const PA_RAD_PAD   = 0.6;
+        const PA_TAU       = Math.PI * 2;
+        const PA_SVG_NS    = 'http://www.w3.org/2000/svg';
+
+        const PA_MONTHS = [
+            { label: 'JAN', wk: 0  }, { label: 'FEB', wk: 4  }, { label: 'MAR', wk: 9  },
+            { label: 'APR', wk: 13 }, { label: 'MAY', wk: 17 }, { label: 'JUN', wk: 22 },
+            { label: 'JUL', wk: 26 }, { label: 'AUG', wk: 31 }, { label: 'SEP', wk: 35 },
+            { label: 'OCT', wk: 39 }, { label: 'NOV', wk: 44 }, { label: 'DEC', wk: 48 }
+        ];
+        const PA_DAY_LABELS = ['F', 'T', 'W', 'T', 'M'];   /* inner→outer: Fri…Mon */
+
+        function paGoldFill(c) {
+            if (c <= 0) return 'rgba(255,255,255,0.025)';
+            if (c === 1) return 'rgba(179,161,125,0.30)';
+            if (c === 2) return 'rgba(179,161,125,0.58)';
+            if (c === 3) return 'rgba(179,161,125,0.85)';
+            return '#E2CFB5';
+        }
+
+        function paRingSector(cx, cy, r1, r2, a1, a2) {
+            const c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const c2 = Math.cos(a2), s2 = Math.sin(a2);
+            const x1 = cx + r1*c1, y1 = cy + r1*s1;
+            const x2 = cx + r2*c1, y2 = cy + r2*s1;
+            const x3 = cx + r2*c2, y3 = cy + r2*s2;
+            const x4 = cx + r1*c2, y4 = cy + r1*s2;
+            const lg = (a2 - a1) > Math.PI ? 1 : 0;
+            return `M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)} A ${r2} ${r2} 0 ${lg} 1 ${x3.toFixed(2)} ${y3.toFixed(2)} L ${x4.toFixed(2)} ${y4.toFixed(2)} A ${r1} ${r1} 0 ${lg} 0 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+        }
+
+        function paSvg(tag, attrs, text) {
+            const el = document.createElementNS(PA_SVG_NS, tag);
+            if (attrs) Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            if (text != null) el.textContent = text;
+            return el;
+        }
+
+        /* ISO week 0-51, ring day 0=Fri (inner)…4=Mon (outer); -1 = weekend */
+        function paWeekDay(dateObj) {
+            const jan1 = new Date(dateObj.getFullYear(), 0, 1);
+            const dayOfYear = Math.floor((dateObj - jan1) / 86400000);
+            const jan1Dow = jan1.getDay();
+            const offset = jan1Dow === 0 ? 6 : jan1Dow - 1;
+            const week = Math.min(Math.floor((dayOfYear + offset) / 7), 51);
+            const dow = dateObj.getDay();   // 0=Sun
+            const day = dow === 0 ? -1 : 5 - dow;  // Mon=4(outer)…Fri=0(inner); Sat=-1
+            return { week, day };
+        }
+
+        function paWeekToDateRange(w, year) {
+            const jan1 = new Date(year, 0, 1);
+            const jan1Dow = jan1.getDay() || 7; // 1=Mon ... 7=Sun
+            const offset = jan1Dow - 1; // days since start of ISO week
+            const startMs = jan1.getTime() + (w * 7 - offset) * 86400000;
+            const start = new Date(startMs);
+            const end   = new Date(startMs + 6 * 86400000);
+            return { start, end };
+        }
+
+        function paBuildGrid(signals) {
+            const grid = Array.from({ length: 52 }, () =>
+                Array.from({ length: 5 }, () => ({ count: 0, wins: 0, losses: 0 }))
+            );
+            signals.forEach(sig => {
+                if (!sig.timestamp) return;
+                const ts  = typeof sig.timestamp === 'string' ? sig.timestamp : String(sig.timestamp);
+                const dt  = new Date(ts.slice(0, 10) + 'T12:00:00Z');
+                if (isNaN(dt)) return;
+                const { week, day } = paWeekDay(dt);
+                if (day < 0 || day > 4) return;
+                const cell = grid[week][day];
+                cell.count++;
+                const st = String(sig.status || '').toLowerCase();
+                if (st === 'tp1' || st === 'tp2') cell.wins++;
+                else if (st === 'closed') cell.losses++;
+            });
+            return grid;
+        }
+
+        function paCurrentWeek() {
+            return paWeekDay(new Date()).week;
+        }
+
+        function paBuildSvg(grid, totalSignals, year) {
+            const isCurrentYear = year === new Date().getFullYear();
+            const todayWeek     = isCurrentYear ? paCurrentWeek() : null;
+
+            const svg = paSvg('svg', {
+                viewBox: `0 0 ${PA_SIZE} ${PA_SIZE}`,
+                width: PA_SIZE, height: PA_SIZE,
+                role: 'img', 'aria-label': `Signal activity for ${year}`
+            });
+
+            /* Background disc */
+            svg.appendChild(paSvg('circle', { cx: PA_CX, cy: PA_CY, r: PA_R_OUTER + 1, fill: 'rgba(255,255,255,0.012)' }));
+
+            /* Day cells (52 weeks × 5 days) */
+            for (let w = 0; w < 52; w++) {
+                for (let d = 0; d < 5; d++) {
+                    const cell = grid[w] && grid[w][d];
+                    const cnt  = cell ? cell.count : 0;
+                    const r1   = PA_R_INNER + d * PA_RING_W;
+                    const r2   = r1 + PA_RING_W;
+                    const a1   = (w / 52) * PA_TAU - PA_TAU / 4 + PA_SLICE_PAD;
+                    const a2   = ((w + 1) / 52) * PA_TAU - PA_TAU / 4 - PA_SLICE_PAD;
+                    const p    = paSvg('path', {
+                        d: paRingSector(PA_CX, PA_CY, r1 + PA_RAD_PAD, r2 - PA_RAD_PAD, a1, a2),
+                        fill: paGoldFill(cnt),
+                        class: 'pa-cell'
+                    });
+                    if (cnt > 0) {
+                        p.appendChild(paSvg('title', {}, `Week ${w + 1} · ${PA_DAY_LABELS[d]}: ${cnt} signal${cnt !== 1 ? 's' : ''}`));
+                    }
+                    svg.appendChild(p);
+                }
+            }
+
+            /* Month dividers */
+            PA_MONTHS.forEach(m => {
+                const a = (m.wk / 52) * PA_TAU - PA_TAU / 4;
+                svg.appendChild(paSvg('line', {
+                    x1: (PA_CX + (PA_R_INNER - 4) * Math.cos(a)).toFixed(2),
+                    y1: (PA_CY + (PA_R_INNER - 4) * Math.sin(a)).toFixed(2),
+                    x2: (PA_CX + (PA_R_OUTER + 4) * Math.cos(a)).toFixed(2),
+                    y2: (PA_CY + (PA_R_OUTER + 4) * Math.sin(a)).toFixed(2),
+                    stroke: 'rgba(201,176,55,0.10)', 'stroke-width': '0.6'
+                }));
+            });
+
+            /* Month labels */
+            PA_MONTHS.forEach((m, i) => {
+                const nextWk = i < PA_MONTHS.length - 1 ? PA_MONTHS[i + 1].wk : 52;
+                const a  = ((m.wk + nextWk) / 2 / 52) * PA_TAU - PA_TAU / 4;
+                const lr = PA_R_OUTER + 30;
+                svg.appendChild(paSvg('text', {
+                    x: (PA_CX + lr * Math.cos(a)).toFixed(2),
+                    y: (PA_CY + lr * Math.sin(a)).toFixed(2),
+                    'font-size': '14', 'font-weight': '700',
+                    'font-family': 'var(--font-sans, sans-serif)',
+                    fill: 'rgba(160,160,160,0.78)',
+                    'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                    'letter-spacing': '1.8'
+                }, m.label));
+            });
+
+            /* Today indicator */
+            if (todayWeek != null) {
+                const a = ((todayWeek + 0.5) / 52) * PA_TAU - PA_TAU / 4;
+                const todayG = paSvg('g', { id: 'pa-today-indicator', opacity: '0' });
+                todayG.appendChild(paSvg('line', {
+                    x1: (PA_CX + (PA_R_INNER - 6) * Math.cos(a)).toFixed(2),
+                    y1: (PA_CY + (PA_R_INNER - 6) * Math.sin(a)).toFixed(2),
+                    x2: (PA_CX + (PA_R_OUTER + 14) * Math.cos(a)).toFixed(2),
+                    y2: (PA_CY + (PA_R_OUTER + 14) * Math.sin(a)).toFixed(2),
+                    stroke: '#E2CFB5', 'stroke-width': '1.3', 'stroke-dasharray': '3 3'
+                }));
+                todayG.appendChild(paSvg('circle', {
+                    cx: (PA_CX + (PA_R_OUTER + 14) * Math.cos(a)).toFixed(2),
+                    cy: (PA_CY + (PA_R_OUTER + 14) * Math.sin(a)).toFixed(2),
+                    r: '4', fill: '#E2CFB5'
+                }));
+                svg.appendChild(todayG);
+            }
+
+            /* Day-of-week labels along 12 o'clock spoke */
+            PA_DAY_LABELS.forEach((label, i) => {
+                const r = PA_R_INNER + i * PA_RING_W + PA_RING_W / 2;
+                svg.appendChild(paSvg('text', {
+                    x: PA_CX, y: (PA_CY - r).toFixed(2), dy: '3.5',
+                    'font-size': '14', 'font-weight': '700',
+                    'font-family': 'var(--font-sans, sans-serif)',
+                    fill: 'rgba(210,200,185,0.82)',
+                    'text-anchor': 'middle', 'letter-spacing': '1'
+                }, label));
+            });
+
+            /* Center figures */
+            svg.appendChild(paSvg('text', {
+                id: 'pa-center-num',
+                x: PA_CX, y: PA_CY - 8,
+                'font-size': '78', 'font-weight': '900',
+                'font-family': 'var(--font-sans, sans-serif)',
+                fill: '#fff', 'text-anchor': 'middle', 'letter-spacing': '-0.04em'
+            }, '0'));
+
+            svg.appendChild(paSvg('text', {
+                x: PA_CX, y: PA_CY + 22,
+                'font-size': '10', 'font-weight': '700',
+                'font-family': 'var(--font-sans, sans-serif)',
+                fill: 'rgba(179,161,125,0.95)',
+                'text-anchor': 'middle', 'letter-spacing': '3.5'
+            }, 'SIGNALS'));
+
+            svg.appendChild(paSvg('text', {
+                x: PA_CX, y: PA_CY + 44,
+                'font-size': '9', 'font-weight': '600',
+                'font-family': 'var(--font-sans, sans-serif)',
+                fill: 'rgba(160,160,160,0.65)',
+                'text-anchor': 'middle', 'letter-spacing': '2.5'
+            }, `IN ${year}`));
+
+            return svg;
+        }
+
+        function renderHeatmapYearToggle() {
+            const el = document.getElementById('hist-hm-year-toggle');
+            if (!el) return;
+            const currentYear = new Date().getFullYear();
+            const years = [currentYear - 1, currentYear];
+            el.innerHTML = years.map(y =>
+                `<button class="pa-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}">${y}</button>`
+            ).join('');
+            el.querySelectorAll('.pa-yr-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    _hmYear = parseInt(btn.dataset.year);
+                    fetchSignalHeatmap();
+                });
+            });
+        }
+
+        function renderSignalHeatmap(signals) {
+            const body = document.getElementById('hist-hm-body');
+            if (!body) return;
+
+            renderHeatmapYearToggle();
+
+            /* Update header year label */
+            const labelEl = document.getElementById('pa-year-label');
+            if (labelEl) labelEl.textContent = `Signal Activity · ${_hmYear} ring`;
+
+            const totalSignals = signals.length;
+            const grid = paBuildGrid(signals);
+            const svg  = paBuildSvg(grid, totalSignals, _hmYear);
+
+            body.innerHTML = '';
+            body.appendChild(svg);
+
+            /* ── Cell clockwise sweep: stagger pa-visible class week by week ── */
+            const allCells = Array.from(svg.querySelectorAll('.pa-cell'));
+            for (let w = 0; w < 52; w++) {
+                const weekCells = allCells.slice(w * 5, (w + 1) * 5);
+                setTimeout(() => weekCells.forEach(c => c.classList.add('pa-visible')), w * 14);
+            }
+
+            /* ── Count-up animation for center number ── */
+            const centerNumEl = svg.querySelector('#pa-center-num');
+            if (centerNumEl && totalSignals > 0) {
+                const easeOut = t => 1 - Math.pow(1 - t, 3);
+                const duration = 600;
+                let rafStart = null;
+                setTimeout(() => {
+                    function rafStep(ts) {
+                        if (!rafStart) rafStart = ts;
+                        const elapsed = ts - rafStart;
+                        const t = Math.min(elapsed / duration, 1);
+                        centerNumEl.textContent = Math.round(easeOut(t) * totalSignals);
+                        if (t < 1) requestAnimationFrame(rafStep);
+                    }
+                    requestAnimationFrame(rafStep);
+                }, 300);
+            }
+
+            /* ── Today indicator fade-in ── */
+            const todayGEl = svg.querySelector('#pa-today-indicator');
+            if (todayGEl) {
+                setTimeout(() => {
+                    todayGEl.style.transition = 'opacity 400ms ease';
+                    todayGEl.style.opacity = '1';
+                }, 750);
+            }
+
+            /* ── Wire clock segments to date filter ── */
+            const allCellPaths = Array.from(svg.querySelectorAll('.pa-cell'));
+            allCellPaths.forEach((cell, idx) => {
+                const w = Math.floor(idx / 5);
+                cell.style.cursor = 'pointer';
+                cell.addEventListener('click', () => {
+                    const { start, end } = paWeekToDateRange(w, _hmYear);
+                    const fmt = d => d.toISOString().slice(0, 10);
+                    const fromInput = document.getElementById('hist-date-from');
+                    const toInput   = document.getElementById('hist-date-to');
+                    if (fromInput) fromInput.value = fmt(start);
+                    if (toInput)   toInput.value   = fmt(end);
+                    _filterFrom = new Date(fmt(start) + 'T00:00:00');
+                    _filterTo   = new Date(fmt(end)   + 'T23:59:59');
+                    updateActiveCount();
+                    fetchPage(true);
+                    // Scroll to table
+                    const tableCard = document.querySelector('.hist-table-card');
+                    if (tableCard) tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+        }
+
+        async function fetchSignalHeatmap() {
+            const body = document.getElementById('hist-hm-body');
+            if (body) body.innerHTML = '<div class="pa-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading activity…</div>';
+            try {
+                if (_demoMode) {
+                    _activityRows = window.BCS_DEMO?.SIGNALS || [];
+                    renderSignalHeatmap(_activityRows);
+                    return;
+                }
+                if (!_supabase) return;
+                const from = _hmYear + '-01-01T00:00:00Z';
+                const to   = (_hmYear + 1) + '-01-01T00:00:00Z';
+                let q = _supabase
+                    .from('bcs_signals')
+                    .select('timestamp, status')
+                    .gte('timestamp', from)
+                    .lt('timestamp', to)
+                    .limit(2000);
+                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                const { data } = await q;
+                renderSignalHeatmap(data || []);
+            } catch (_) {
+                const b = document.getElementById('hist-hm-body');
+                if (b) b.innerHTML = '<div class="pa-loading" style="color:rgba(255,100,100,0.5)"><i class="fas fa-circle-exclamation"></i> Could not load activity</div>';
+            }
+        }
+
+        async function fetchTotalSignalCount() {
+            try {
+                const { count } = await _supabase
+                    .from('bcs_signals')
+                    .select('*', { count: 'exact', head: true });
+                if (count != null) {
+                    _totalSignalCount = count;
+                    if (_activityRows) renderSignalHeatmap(_activityRows);
+                }
+            } catch (_) {}
+        }
+
+        async function initSignalHistory() {
+            _supabase = await getSupabase();
+            const { data: sess } = await _supabase.auth.getSession();
+            const user = sess?.session?.user;
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                let staff = false;
+                try {
+                    staff = await isStaffUser(_supabase);
+                } catch (_) {}
+
+                if (user.user_metadata?.is_demo === true) {
+                    await ensureDemoData();
+                    document.documentElement.classList.remove('bcs-auth-pending');
+                    _demoMode = true;
+                    _userPlan = 'bundle';
+                    const badgeEl = document.getElementById('hist-plan-badge');
+                    if (badgeEl) badgeEl.textContent = 'Demo';
+                    wireFilters();
+                    wireStatsPeriod();
+                    wireRowExpansion();
+                    fetchPage(true);
+                    fetchSignalHeatmap();
+                    fetchStatsDataset();
+                    window.BCS_DEMO.injectBanner();
+                    return;
+                }
+
+                if (staff) {
+                    if (await checkPageMaintenance('signal-history', 'maintenance.html', true)) return;
+                    document.documentElement.classList.remove('bcs-auth-pending');
+                    const badgeEl = document.getElementById('hist-plan-badge');
+                    _allowedTicker = null;
+                    _userPlan = 'bundle';
+                    try { _isAdmin = await isAdminUser(_supabase); } catch (_) {}
+                    if (badgeEl) badgeEl.textContent = _isAdmin ? 'Admin' : 'Staff';
+                    wireFilters();
+                    wireStatsPeriod();
+                    wireRowExpansion();
+                    if (_isAdmin) wireEditModal();
+                    fetchPage(true);
+                    fetchSignalHeatmap();
+                    fetchStatsDataset();
+                    return;
+                }
+
+                const { state } = await fetchMemberState(_supabase);
+                const accessResult = evaluateMemberStateAccess(state, {
+                    requireSetup: true,
+                    planType: 'bundle'
+                });
+
+                if (accessResult.status === 'setup_incomplete') {
+                    window.location.href = 'welcome-setup.html';
+                    return;
+                }
+
+                if (accessResult.status === 'pending_channel_selection') {
+                    window.location.href = 'welcome-setup.html';
+                    return;
+                }
+
+                if (accessResult.status === 'inactive') {
+                    await redirectToInactiveAccount('login.html');
+                    return;
+                }
+                if (accessResult.status === 'plan_mismatch') {
+                    window.location.href = 'upgrade.html';
+                    return;
+                }
+
+                if (accessResult.status === 'missing_profile' || accessResult.status === 'account_issue') {
+                    await redirectToAccountIssue('login.html');
+                    return;
+                }
+
+                if (await checkPageMaintenance('signal-history', 'maintenance.html', false)) return;
+
+                document.documentElement.classList.remove('bcs-auth-pending');
+                const plan = (accessResult.profile?.plan || '').toLowerCase();
+                _userPlan = plan;
+                const badgeEl = document.getElementById('hist-plan-badge');
+                _allowedTicker = null;
+                if (plan === 'single' && accessResult.profile?.allowedTicker) {
+                    _allowedTicker = accessResult.profile.allowedTicker.toUpperCase();
+                    if (badgeEl) badgeEl.textContent = 'Single · ' + _allowedTicker;
+                } else if (badgeEl) {
+                    badgeEl.textContent = 'Full Bundle';
+                }
+
+                wireFilters();
+                wireStatsPeriod();
+                wireRowExpansion();
+                fetchPage(true);
+                fetchSignalHeatmap();
+                fetchStatsDataset();
+            } catch (e) {
+                document.documentElement.classList.remove('bcs-auth-pending');
+                console.error('[BCS History] init error', e);
+            }
+        }
+
+        initSignalHistory();
+
+        /* ── Panel entrance: fade-up when scrolled into view ── */
+        (function() {
+            const paPanel = document.querySelector('.pa-panel');
+            if (!paPanel) return;
+            const obs = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('sp-visible');
+                        obs.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            obs.observe(paPanel);
+        })();
