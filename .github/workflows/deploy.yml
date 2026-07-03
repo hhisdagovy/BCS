@@ -21,7 +21,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
@@ -122,8 +122,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # GitHub Pages API intermittently returns "Deployment failed, try again later"
+      # even when the artifact is valid. A short wait + second attempt usually clears it.
+      - name: Wait before deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - name: Verify Pages deployment succeeded
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        run: |
+          echo "Both deploy-pages attempts failed. This is usually a transient GitHub Pages API error."
+          echo "Re-run the workflow from the Actions tab if the site did not update."
+          exit 1
 
       - name: Notify IndexNow
+        if: steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success'
         run: |
           python3 scripts/submit_indexnow.py \
             --sitemap sitemap.xml \
