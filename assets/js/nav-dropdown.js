@@ -142,16 +142,18 @@
         }
 
         getLinks(dropdown).forEach(resetMagneticLink);
-        dropdown.classList.remove('is-open');
         dropdown.classList.add('is-closing');
-        setExpanded(dropdown, false);
         var trigger = getTrigger(dropdown);
+        if (trigger) {
+            trigger.setAttribute('aria-expanded', 'false');
+        }
         if (trigger && document.activeElement && dropdown.contains(document.activeElement)) {
             trigger.blur();
         }
 
         var timer = setTimeout(function () {
             dropdown.classList.remove('is-closing');
+            dropdown.classList.remove('is-open');
             setClosingTimer(dropdown, null);
         }, getDeckCloseDuration(dropdown));
         setClosingTimer(dropdown, timer);
