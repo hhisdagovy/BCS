@@ -588,16 +588,16 @@ footer {
         pointer-events: none;
     }
 
-    /* Invisible bridge so the cursor path from trigger to menu never breaks hover */
+    /* Invisible bridge filling only the drop gap — must not overlap the trigger */
     .nav-stocks-dropdown::before,
     .nav-about-dropdown::before,
     .nav-admin-dropdown::before {
         content: '';
         position: absolute;
-        top: calc(-1 * (var(--nav-dropdown-drop, 0px) + 0.75rem));
+        top: calc(-1 * var(--nav-dropdown-drop, 0px));
         left: -8px;
         right: -8px;
-        height: calc(var(--nav-dropdown-drop, 0px) + 1rem);
+        height: var(--nav-dropdown-drop, 0px);
     }
 
     .magnetic-dropdown.is-open .magnetic-dropdown__menu,
