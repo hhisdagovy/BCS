@@ -601,3 +601,9 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: the consolidation's core claim — that a shorter tier-1 raises compliance — is a well-grounded hypothesis, not yet a measured outcome; the distill report's "cited-but-violated" section is the instrument that will measure it, but this run cannot. Also could not verify /operator-review and /legal-review schedules actually exist (not in the scheduled-task list I can see) — flagged to owner rather than assumed.
 - Durable lesson: banked as weekly-lesson-distillation (raw grade logs are write-only memory; consolidation into the injector is the compounding step) — no duplicate node added for this entry per the sharpen-not-accumulate rule.
+
+### 2026-07-03 · Schedule weekly legal-review + operator-review tasks
+- Task: owner confirmed both weekly routines should be real scheduled tasks (they were documentation-only, flagged in the 2026-07-02 distillation report); also asked what operator-review does.
+- Applied from bank: weak-model-strong-rails (both prompts are step-0-first, self-contained, and defer to the in-repo command file as single source of truth); scheduled-run step 0 baked into each prompt.
+- What I did: created bcs-legal-review (Sun 01:30) and bcs-operator-review (Sat 00:00, per its own doc) mirroring the bcs-distill-lessons pattern. All four weekly ops now actually scheduled, closing the gap the distill report flagged.
+- Self-grade: **10/10** — gap flagged yesterday, closed today with zero rework; prompts reuse the proven pattern.
