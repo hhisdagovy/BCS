@@ -252,9 +252,18 @@ assets/js/pages/<page>-app.js    ES modules (type="module")
 
 These files belong to exactly one page. They are not shared libraries — do not import them from another page. When extracting a module script, rewrite page-relative imports (`./src/...`, `./assets/...`) to root-absolute (`/src/...`, `/assets/...`); import specifiers resolve against the script file, not the page. The tiny `bcs-auth-pending` gate always stays inline in `<head>`.
 
-**Marketing and signal pages stay inline** unless explicitly told to split. Page-specific JS and CSS lives in `<style>` and `<script>` blocks inside the HTML file. index.html is a special case: its JS is extracted (assets/js/pages/index.js, index-app.js) but its CSS is deliberately inline — the homepage is the funnel's cold first view and inline CSS ships in the first response (measured: external CSS doubled CLS). Do not extract index CSS without new measurements.
+**Split public pages** (same `assets/css|js/pages/` pattern as app pages): `about.html`, `roadmap.html`, `track-record.html`, `briefing.html`, plus `index.html` JS only (see below).
 
-When adding a new section to an existing page: follow that page's convention. App page: styles to its pages/ css file, code to its pages/ js file. Inline page: styles to the `<style>` block in `<head>`, scripts to the `<script>` block(s) at the bottom. Never extract to *shared* files unless the code is genuinely reused across multiple pages.
+**Marketing and signal pages stay inline** unless explicitly told to split or they are in the split list above. Page-specific JS and CSS lives in `<style>` and `<script>` blocks inside the HTML file.
+
+**index.html — permanent CLS exception (do not extract CSS).** This is a standing rule, not a temporary deferral.
+- JS is extracted: `assets/js/pages/index.js`, `index-app.js`.
+- CSS stays in a large inline `<style>` block in `index.html` (~3k lines). Do not move it to `assets/css/pages/index.css` without new Lighthouse proof.
+- Why: the homepage is the funnel's cold first view. Measured Jul 2026: externalizing index CSS roughly doubled CLS on prod. First-paint layout for the iris hero, risk simulator shell, and tape sections depends on CSS arriving in the initial HTML response.
+- Allowed changes: edit the inline block in place, add small critical inline snippets for new above-fold UI, extract *new* below-fold CSS only if a before/after Lighthouse run on live `https://bluechipsignals.online/` shows median CLS ≤ 0.1 and perf score does not drop.
+- Forbidden without Hamza sign-off: linking a full external index stylesheet, `@import` of page CSS in `<head>`, or bundling index styles into `global.css`.
+
+When adding a new section to an existing page: follow that page's convention. Split page: styles to its `pages/` css file, code to its `pages/` js file. Inline page: styles to the `<style>` block in `<head>`, scripts to the `<script>` block(s) at the bottom. Never extract to *shared* files unless the code is genuinely reused across multiple pages.
 
 ---
 
