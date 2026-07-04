@@ -250,3 +250,8 @@
 {"from":"human-gated-ops-need-ci-drift-contracts","to":"edge-functions-never-auto","rel":"refines"}
 {"from":"human-gated-ops-need-ci-drift-contracts","to":"migrations-append-only","rel":"supports"}
 {"from":"human-gated-ops-need-ci-drift-contracts","to":"money-path-test-foundation","rel":"supports"}
+{"from":"track-record-no-broker-cost-ui","to":"track-record-two-models","rel":"refines"}
+{"from":"track-record-no-broker-cost-ui","to":"bcs-replay-engine","rel":"supports"}
+{"from":"track-record-no-broker-cost-ui","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from":"track-record-no-broker-cost-ui","to":"telegram-signal-delivery","rel":"example-of"}
+{"from":"grok-bank-on-every-grade","to":"always-bank-every-self-grade","rel":"refines"}

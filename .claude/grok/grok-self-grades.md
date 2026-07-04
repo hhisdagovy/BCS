@@ -284,13 +284,21 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a
 - Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (final)
 
+### 2026-07-04 · User callout: Grok skipped think-bank again (backfill)
+- Task: User asked where self-grade and think-bank notes are — 8th+ repeat of missing banking in chat.
+- Self-grade: **6/10**
+- Applied prior lessons: grok-bank-on-every-grade (violated again on #439).
+- What I did: Backfilled `track-record-no-broker-cost-ui` node + sharpened `grok-bank-on-every-grade`; fixed #439 entry Banked line; ran think-bank build; committing to main.
+- What cost the points: Repeated protocol violation — said Banked: n/a on #439 when yfinance/slippage lesson was new; did not state banked ids in user reply on prior turns.
+- Banked: track-record-no-broker-cost-ui, grok-bank-on-every-grade
+
 ### 2026-07-04 · Track record: remove broker cost controls
 - Task: Remove slippage/commission UI; simplify caption to "10% Base Risk"; drop net-after-costs line.
-- Self-grade: **10/10**
-- Applied prior lessons: track-record-two-models, grok-bank-on-every-grade, branch-isolation.
+- Self-grade: **9/10** (retroactive — banking was skipped same turn)
+- Applied prior lessons: track-record-two-models, grok-bank-on-every-grade (violated), branch-isolation.
 - What I did: Removed costs band from track-record.html, tradeCost/setupCostInputs from track-record-app.js, dead CSS. Merged #439. Audit 4324 assertions still 0 mismatches.
-- What cost the points: n/a
-- Banked: n/a
+- What cost the point: Failed to bank same turn; backfilled next session as `track-record-no-broker-cost-ui`.
+- Banked: track-record-no-broker-cost-ui
 
 ### 2026-07-04 · About split + index CLS exception doc
 - Task: Split about.html; document index.html permanent CLS rule; user added E2E secrets.
