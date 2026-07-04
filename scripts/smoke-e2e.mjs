@@ -105,12 +105,7 @@ try {
     if (!loginBtn) throw new Error('login submit button not visible');
     pass('login: credentials form renders');
 
-    const fatal = pageErrors.filter((e) =>
-        !/stripe/i.test(e) // aborted stripe loads may throw
-        // Known pre-existing bug: the smooth-scroll handler calls
-        // querySelector('#') for bare href="#" anchors. Fix belongs in
-        // assets/js/pages/index.js once PR #416 lands; drop this line then.
-        && !/'#' is not a valid selector/.test(e));
+    const fatal = pageErrors.filter((e) => !/stripe/i.test(e)); // aborted stripe loads may throw
     if (fatal.length) throw new Error(`page errors: ${fatal.join(' | ')}`);
     pass('no unexpected page errors');
 

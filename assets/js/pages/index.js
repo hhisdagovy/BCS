@@ -2,7 +2,9 @@
         /* Smooth scrolling for any anchor link */
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
-                const target = document.querySelector(this.getAttribute('href'));
+                const href = this.getAttribute('href');
+                if (!href || href === '#') return; // bare '#' is not a valid selector
+                const target = document.querySelector(href);
                 if (!target) return;
                 e.preventDefault();
                 target.scrollIntoView({ behavior: 'smooth' });
