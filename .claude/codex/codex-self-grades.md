@@ -51,3 +51,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `codex-first-tool-context-loading`, `verify-in-a-real-browser`, `read actual thing before writing`, `default to smaller text`, and `index-inline-css-cls-exception`.
 - What I did: Kept the homepage CSS inline, made a one-line hero offset adjustment so the anatomy headline sits below the split-pane badge at laptop viewport heights, and verified the exact CSS target plus the overflow rule statically.
 - What cost the points: Browser screenshot verification was blocked because Playwright installed but Chromium download returned 403 from the CDN. A 10/10 pass would include a real 13-inch viewport screenshot proving no overlap in Safari or Chromium.
+
+### 2026-07-04 · Homepage badge overlap root fix follow-up
+- Task: Address the unsatisfactory prior homepage badge overlap fix on a new branch and open a new PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `laptop-hero-overlap-needs-browser-proof`, `index-inline-css-cls-exception`, and `fix the firing mechanism, not the resting state`.
+- What I did: Created a new isolated branch, replaced the broad hero-stage shift with a root CSS fix that moves desktop pane labels out of the centered headline lane, restored the anatomy stage offset, and verified the label/title rectangles in a real Chrome 1280x800 viewport with a screenshot captured.
+- What cost the points: The available browser was Linux Chrome, not Safari on the actual 13-inch M1 device. A 10/10 pass would include Safari verification on the target MacBook.

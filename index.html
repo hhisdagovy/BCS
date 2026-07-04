@@ -92,7 +92,7 @@
         .tape-pane-label {
             position: absolute;
             top: 106px;
-            z-index: 4;
+            z-index: 2;
             text-align: center;
             font-size: clamp(0.72rem, 0.9vw, 0.86rem);
             font-weight: 900;
@@ -107,17 +107,18 @@
             white-space: nowrap;
             transform: translateX(-50%);
         }
-        /* Stacked at center — pane clip-path splits both badges at the divider */
-        .tape-pane.chaos .tape-pane-label,
-        .tape-pane.clarity .tape-pane-label {
-            left: 50%;
-        }
+        /* Keep pane labels out of the centered headline lane on laptop viewports. */
         .tape-pane.chaos .tape-pane-label {
+            left: clamp(1rem, 4vw, 3rem);
+            transform: none;
             color: #ffd0d0;
             background: rgba(248,113,113,0.16);
             border: 1.5px solid rgba(248,113,113,0.52);
         }
         .tape-pane.clarity .tape-pane-label {
+            left: auto;
+            right: clamp(1rem, 4vw, 3rem);
+            transform: none;
             color: var(--primary-gold);
             background: rgba(201,176,55,0.14);
             border: 1.5px solid rgba(201,176,55,0.58);
@@ -1216,7 +1217,7 @@
             left: 50%;
             right: auto;
             transform: translate(-50%, -50%);
-            z-index: 1;
+            z-index: 3;
             width: min(78vw, 1160px);
             max-width: 1160px;
             margin: 0;

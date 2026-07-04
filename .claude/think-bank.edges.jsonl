@@ -261,3 +261,6 @@
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"index-inline-css-cls-exception","rel":"complements"}
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"inspect-data-model-before-writing-the-query","rel":"supports"}
+{"from":"laptop-hero-overlap-needs-browser-proof","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"laptop-hero-overlap-needs-browser-proof","to":"index-inline-css-cls-exception","rel":"complements"}
+{"from":"laptop-hero-overlap-needs-browser-proof","to":"inspect-data-model-before-writing-the-query","rel":"supports"}
