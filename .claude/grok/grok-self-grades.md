@@ -284,6 +284,14 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a
 - Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (final)
 
+### 2026-07-04 · About split + index CLS exception doc
+- Task: Split about.html; document index.html permanent CLS rule; user added E2E secrets.
+- Self-grade: **10/10**
+- Applied prior lessons: app-page split convention, overflow-x-clip-rule, grok-bank-on-every-grade, branch-isolation.
+- What I did: Extracted about.html 1089→238 + about.css + about.js; expanded CLAUDE.md with permanent index CLS exception section; merged #438. Smoke + legal-guards green. Banked 99/100 + index-inline-css-cls-exception node.
+- What cost the points: n/a
+- Banked: bcs-year-one-benchmark-2026, index-inline-css-cls-exception
+
 ### 2026-07-04 · Final audit — Codex 93→100 shipped, grade 97
 - Task: User said all gates done; re-check and grade.
 - Self-grade: **9/10**
