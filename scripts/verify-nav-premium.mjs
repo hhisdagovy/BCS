@@ -30,7 +30,7 @@ function assert(cond, msg) {
 }
 
 const STUB_SUPABASE_URL = 'https://bcsverify.stub.supabase.co';
-const STUB_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.bcs-verify-stub';
+const STUB_SUPABASE_KEY = '%%VITE_SUPABASE_PUBLISHABLE_KEY%%';
 const STUB_STORAGE_KEY = 'sb-bcsverify-auth-token';
 
 function step1SourceInspection() {
