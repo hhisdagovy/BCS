@@ -284,6 +284,14 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a
 - Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (final)
 
+### 2026-07-04 · Re-audit benchmark after Fable #424–#426
+- Task: User asked to check again and re-evaluate the grade.
+- Self-grade: **9/10**
+- Applied prior lessons: never-claim-done-unseen, bcs-year-one-benchmark-2026, grok-bank-on-every-grade.
+- What I did: Pulled main @ df75d22; verified CI green (#426); ran 20 pytest + 13 deno + 7 e2e smoke; wc -l on all shells; compared to 90-grade snapshot. Re-scored **93/100** (+3): five-page split closed the biggest architecture gap. Banked updated benchmark node.
+- What cost the point: Did not live-browser verify split pages post-deploy (track-record, trade-planner).
+- Banked: bcs-year-one-benchmark-2026
+
 ### 2026-07-04 · SQLite→Supabase cutover — ship 90/100
 - Task: User asked to finish and ship everything for 90 overall grade.
 - Self-grade: **10/10**
