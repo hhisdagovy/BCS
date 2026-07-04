@@ -42,3 +42,25 @@ jobs:
 
       - name: Run shared edge function unit tests
         run: deno test --allow-env supabase/functions/_shared/
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm i --prefix scripts --no-save playwright@1.61.1
+          npx --prefix scripts playwright install --with-deps chromium
+
+      - name: Write .env for serve-local config injection
+        run: |
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' \
+            "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" > .env
+
+      - name: Run Playwright smoke suite
+        run: node scripts/smoke-e2e.mjs
