@@ -1,0 +1,548 @@
+{
+  "measured_at": "2026-07-04T04:16:58.049Z",
+  "tool": "lighthouse@12.8.2",
+  "form_factor": "desktop",
+  "runs_per_url": 3,
+  "urls": {
+    "faq": {
+      "url": "https://bluechipsignals.online/faq",
+      "runs": [
+        {
+          "perf_score": 99,
+          "fcp_ms": 816.604,
+          "lcp_ms": 816.604,
+          "tbt_ms": 0,
+          "cls": 0.0006336232381051298,
+          "ttfb_ms": 31.688000000000002,
+          "total_bytes": 237598,
+          "request_count": 36
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 833.3330000000001,
+          "lcp_ms": 833.3330000000001,
+          "tbt_ms": 0,
+          "cls": 0.0006336232381051298,
+          "ttfb_ms": 7.370999999999999,
+          "total_bytes": 237412,
+          "request_count": 36
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 828.4849999999999,
+          "lcp_ms": 828.4849999999999,
+          "tbt_ms": 0,
+          "cls": 0.0002192284894897396,
+          "ttfb_ms": 8.567,
+          "total_bytes": 237630,
+          "request_count": 36
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 828.4849999999999,
+        "lcp_ms": 828.4849999999999,
+        "tbt_ms": 0,
+        "cls": 0.0002192284894897396,
+        "ttfb_ms": 8.567,
+        "total_bytes": 237630,
+        "request_count": 36
+      }
+    },
+    "roadmap": {
+      "url": "https://bluechipsignals.online/roadmap",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 826.13,
+          "lcp_ms": 929.3684999999999,
+          "tbt_ms": 0,
+          "cls": 0.001160285836823025,
+          "ttfb_ms": 32.398,
+          "total_bytes": 256044,
+          "request_count": 47
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 825.84365,
+          "lcp_ms": 825.84365,
+          "tbt_ms": 0,
+          "cls": 0.0011208726492523836,
+          "ttfb_ms": 11.665999999999997,
+          "total_bytes": 255793,
+          "request_count": 47
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 823.80501,
+          "lcp_ms": 846.7654650000001,
+          "tbt_ms": 0,
+          "cls": 0.0011148918057693248,
+          "ttfb_ms": 19.906000000000002,
+          "total_bytes": 255847,
+          "request_count": 47
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 825.84365,
+        "lcp_ms": 825.84365,
+        "tbt_ms": 0,
+        "cls": 0.0011208726492523836,
+        "ttfb_ms": 11.665999999999997,
+        "total_bytes": 255793,
+        "request_count": 47
+      }
+    },
+    "contact": {
+      "url": "https://bluechipsignals.online/contact",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 881.46,
+          "lcp_ms": 911.272,
+          "tbt_ms": 0,
+          "cls": 0.0006336232381051298,
+          "ttfb_ms": 33.318999999999996,
+          "total_bytes": 127585,
+          "request_count": 18
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 760.412,
+          "lcp_ms": 780.412,
+          "tbt_ms": 0,
+          "cls": 0.0006336232381051298,
+          "ttfb_ms": 8.515,
+          "total_bytes": 127398,
+          "request_count": 18
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 774.3444999999999,
+          "lcp_ms": 794.3444999999999,
+          "tbt_ms": 0,
+          "cls": 0.0006336232381051298,
+          "ttfb_ms": 9.783999999999999,
+          "total_bytes": 127442,
+          "request_count": 18
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 760.412,
+        "lcp_ms": 780.412,
+        "tbt_ms": 0,
+        "cls": 0.0006336232381051298,
+        "ttfb_ms": 8.515,
+        "total_bytes": 127398,
+        "request_count": 18
+      }
+    },
+    "book-demo": {
+      "url": "https://bluechipsignals.online/book-demo",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 854.8309999999999,
+          "lcp_ms": 854.8309999999999,
+          "tbt_ms": 0,
+          "cls": 0.0002237412395842754,
+          "ttfb_ms": 28.506999999999998,
+          "total_bytes": 124651,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 787.373,
+          "lcp_ms": 787.373,
+          "tbt_ms": 0,
+          "cls": 0.0006381359881996656,
+          "ttfb_ms": 8.460999999999999,
+          "total_bytes": 124785,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 790.9024999999999,
+          "lcp_ms": 790.9024999999999,
+          "tbt_ms": 0,
+          "cls": 0.0006381359881996656,
+          "ttfb_ms": 8.921,
+          "total_bytes": 124630,
+          "request_count": 17
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 787.373,
+        "lcp_ms": 787.373,
+        "tbt_ms": 0,
+        "cls": 0.0006381359881996656,
+        "ttfb_ms": 8.460999999999999,
+        "total_bytes": 124785,
+        "request_count": 17
+      }
+    },
+    "guide-aapl-product-cycles": {
+      "url": "https://bluechipsignals.online/pages/guides/aapl-product-cycles",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 842.7730000000001,
+          "lcp_ms": 994.6435000000004,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 38.664,
+          "total_bytes": 282537,
+          "request_count": 78
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 714.166,
+          "lcp_ms": 799.6275000000002,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 10.806000000000001,
+          "total_bytes": 280560,
+          "request_count": 78
+        },
+        {
+          "perf_score": 98,
+          "fcp_ms": 796.819,
+          "lcp_ms": 957.1505,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 8.541,
+          "total_bytes": 282431,
+          "request_count": 78
+        }
+      ],
+      "median": {
+        "perf_score": 98,
+        "fcp_ms": 842.7730000000001,
+        "lcp_ms": 994.6435000000004,
+        "tbt_ms": 0,
+        "cls": 0,
+        "ttfb_ms": 38.664,
+        "total_bytes": 282537,
+        "request_count": 78
+      }
+    },
+    "guide-tsla-delivery-production": {
+      "url": "https://bluechipsignals.online/pages/guides/tsla-delivery-production",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 820.812,
+          "lcp_ms": 1061.833,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 41.443,
+          "total_bytes": 282732,
+          "request_count": 82
+        },
+        {
+          "perf_score": 98,
+          "fcp_ms": 816.2749999999999,
+          "lcp_ms": 1069.666,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 9.032,
+          "total_bytes": 282438,
+          "request_count": 82
+        },
+        {
+          "perf_score": 97,
+          "fcp_ms": 822.7295,
+          "lcp_ms": 1089.8089999999997,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 98.857,
+          "total_bytes": 282732,
+          "request_count": 82
+        }
+      ],
+      "median": {
+        "perf_score": 98,
+        "fcp_ms": 820.812,
+        "lcp_ms": 1061.833,
+        "tbt_ms": 0,
+        "cls": 0,
+        "ttfb_ms": 41.443,
+        "total_bytes": 282732,
+        "request_count": 82
+      }
+    },
+    "disclaimer": {
+      "url": "https://bluechipsignals.online/disclaimer",
+      "runs": [
+        {
+          "perf_score": 99,
+          "fcp_ms": 836.128,
+          "lcp_ms": 836.128,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 34.983000000000004,
+          "total_bytes": 128432,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 757.181,
+          "lcp_ms": 757.181,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 8.334,
+          "total_bytes": 127747,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 772.8405,
+          "lcp_ms": 772.8405,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 9.576,
+          "total_bytes": 127760,
+          "request_count": 17
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 772.8405,
+        "lcp_ms": 772.8405,
+        "tbt_ms": 0,
+        "cls": 0.0025739948092615528,
+        "ttfb_ms": 9.576,
+        "total_bytes": 127760,
+        "request_count": 17
+      }
+    },
+    "terms": {
+      "url": "https://bluechipsignals.online/terms",
+      "runs": [
+        {
+          "perf_score": 99,
+          "fcp_ms": 822.2114999999999,
+          "lcp_ms": 822.2114999999999,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 28.743999999999996,
+          "total_bytes": 116548,
+          "request_count": 16
+        },
+        {
+          "perf_score": 100,
+          "fcp_ms": 503.44899999999996,
+          "lcp_ms": 503.44899999999996,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 9.804000000000002,
+          "total_bytes": 116500,
+          "request_count": 16
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 788.3009999999999,
+          "lcp_ms": 788.3009999999999,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 21.034,
+          "total_bytes": 116502,
+          "request_count": 16
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 822.2114999999999,
+        "lcp_ms": 822.2114999999999,
+        "tbt_ms": 0,
+        "cls": 0.0025739948092615528,
+        "ttfb_ms": 28.743999999999996,
+        "total_bytes": 116548,
+        "request_count": 16
+      }
+    },
+    "privacy": {
+      "url": "https://bluechipsignals.online/privacy",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 858.2940000000001,
+          "lcp_ms": 858.2940000000001,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 115.05599999999998,
+          "total_bytes": 115161,
+          "request_count": 16
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 753.855,
+          "lcp_ms": 753.855,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 8.566000000000003,
+          "total_bytes": 115134,
+          "request_count": 16
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 770.4745,
+          "lcp_ms": 770.4745,
+          "tbt_ms": 0,
+          "cls": 0.0024931014244386727,
+          "ttfb_ms": 8.010000000000002,
+          "total_bytes": 115117,
+          "request_count": 16
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 753.855,
+        "lcp_ms": 753.855,
+        "tbt_ms": 0,
+        "cls": 0.0025739948092615528,
+        "ttfb_ms": 8.566000000000003,
+        "total_bytes": 115134,
+        "request_count": 16
+      }
+    },
+    "refund": {
+      "url": "https://bluechipsignals.online/refund",
+      "runs": [
+        {
+          "perf_score": 99,
+          "fcp_ms": 834.4680000000001,
+          "lcp_ms": 834.4680000000001,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 31.196,
+          "total_bytes": 125123,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 758.304,
+          "lcp_ms": 758.304,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 8.825,
+          "total_bytes": 125099,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 819.5955,
+          "lcp_ms": 819.5955,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 26.096,
+          "total_bytes": 125175,
+          "request_count": 17
+        }
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 819.5955,
+        "lcp_ms": 819.5955,
+        "tbt_ms": 0,
+        "cls": 0.0025739948092615528,
+        "ttfb_ms": 26.096,
+        "total_bytes": 125175,
+        "request_count": 17
+      }
+    },
+    "cancellation": {
+      "url": "https://bluechipsignals.online/cancellation",
+      "runs": [
+        {
+          "perf_score": 98,
+          "fcp_ms": 849.333,
+          "lcp_ms": 849.333,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 30.045,
+          "total_bytes": 125028,
+          "request_count": 17
+        },
+        {
+          "perf_score": 98,
+          "fcp_ms": 844.8329999999999,
+          "lcp_ms": 844.8329999999999,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 28.588,
+          "total_bytes": 124922,
+          "request_count": 17
+        },
+        {
+          "perf_score": 99,
+          "fcp_ms": 764.145,
+          "lcp_ms": 764.145,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 8.553999999999998,
+          "total_bytes": 124928,
+          "request_count": 17
+        }
+      ],
+      "median": {
+        "perf_score": 98,
+        "fcp_ms": 849.333,
+        "lcp_ms": 849.333,
+        "tbt_ms": 0,
+        "cls": 0.0025739948092615528,
+        "ttfb_ms": 30.045,
+        "total_bytes": 125028,
+        "request_count": 17
+      }
+    },
+    "legal": {
+      "url": "https://bluechipsignals.online/legal",
+      "runs": [
+        {
+          "perf_score": 99,
+          "fcp_ms": 829.7090000000001,
+          "lcp_ms": 829.7090000000001,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 29.546999999999997,
+          "total_bytes": 124585,
+          "request_count": 17
+        },
+        {
+          "perf_score": 98,
+          "fcp_ms": 854.9145,
+          "lcp_ms": 854.9145,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 7.939999999999998,
+          "total_bytes": 124654,
+          "request_count": 17
+        },
+        {
+          "perf_score": 98,
+          "fcp_ms": 843.5709999999999,
+          "lcp_ms": 843.5709999999999,
+          "tbt_ms": 0,
+          "cls": 0.0025739948092615528,
+          "ttfb_ms": 28.554,
+          "total_bytes": 124613,
+          "request_count": 17
+        }
+      ],
+      "median": {
+        "perf_score": 98,
+        "fcp_ms": 854.9145,
+        "lcp_ms": 854.9145,
+        "tbt_ms": 0,
+        "cls": 0.0025739948092615528,
+        "ttfb_ms": 7.939999999999998,
+        "total_bytes": 124654,
+        "request_count": 17
+      }
+    }
+  }
+}

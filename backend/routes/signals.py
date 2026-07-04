@@ -1,0 +1,426 @@
+"""Signal ingest, history, and Telegram webhook routes."""
+
+import os
+import re
+import uuid
+from datetime import datetime, timezone
+
+from flask import jsonify, request
+
+from app_state import state
+from routes.auth import admin_required
+
+app = state.app
+
+
+UUID_RE = re.compile(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    re.IGNORECASE,
+)
+
+def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_type,
+                               strike_price, premium, expiration, volume,
+                               signal_title=None):
+    """Insert into public.bcs_signals (service role bypasses RLS). Raises on failure."""
+    if not state.supabase:
+        raise RuntimeError('Supabase not configured — cannot write signals')
+    payload = {
+        'stock': stock,
+        'contract_type': contract_type,
+        'price': float(price) if price is not None else None,
+        'premium': float(premium) if premium is not None else None,
+        'strike': float(strike_price) if strike_price is not None else None,
+        'expiration': str(expiration) if expiration else None,
+        'vwap': float(vwap) if vwap is not None else None,
+        'mfi': float(mfi) if mfi is not None else None,
+        'volume': int(volume or 0),
+        'timestamp': datetime.now(timezone.utc).isoformat(),
+        'external_id': external_id,
+        'signal_title': signal_title,
+        'status': 'Open',
+        'tp1_at': None, 'tp1_price': None,
+        'tp2_at': None, 'tp2_price': None,
+        'exit_reason': None, 'exit_price': None, 'closed_at': None,
+    }
+    try:
+        state.supabase.table('bcs_signals').upsert(payload, on_conflict='external_id').execute()
+    except Exception as exc:
+        app.logger.error(f'[BCS] Supabase signal upsert failed: {exc}')
+        raise
+
+
+def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration,
+                  volume=0, signal_title=None):
+    """Write one signal to Supabase bcs_signals. Returns external_id (UUID string)."""
+    external_id = str(uuid.uuid4())
+    _upsert_signal_to_supabase(
+        external_id, stock, price, vwap, mfi, contract_type,
+        strike_price, premium, expiration, volume,
+        signal_title=signal_title,
+    )
+    return external_id
+
+def parse_tp_message(text):
+    """
+    Parse a TP milestone alert, e.g.:
+        NVDA $210.00 P has reached TP1 LEVEL
+        Current Price: $201.47
+    Returns {stock, strike, contract_type, tp_level, current_price} or None.
+    """
+    try:
+        m = re.search(
+            r'([A-Z]{1,6})\s+\$?([\d.]+)\s+([CP])\s+has reached\s+(TP\d+)\s+LEVEL',
+            text, re.IGNORECASE,
+        )
+        price_m = re.search(r'Current Price:\s*\$?([\d.]+)', text)
+        if not m:
+            return None
+        cp = m.group(3).upper()
+        return {
+            'stock':         m.group(1).upper(),
+            'strike':        float(m.group(2)),
+            'contract_type': 'Call' if cp == 'C' else 'Put',
+            'tp_level':      m.group(4).upper(),   # 'TP1', 'TP2', 'TP3'
+            'current_price': float(price_m.group(1)) if price_m else None,
+        }
+    except Exception:
+        return None
+
+
+def parse_close_message(text):
+    """
+    Parse a close/stop alert, e.g.:
+        NVDA $210.00 P closed
+        - Reason: "TP3 Final Target"
+        Current Price: $199.79
+    Returns {stock, strike, contract_type, reason, exit_price} or None.
+    """
+    try:
+        m = re.search(
+            r'([A-Z]{1,6})\s+\$?([\d.]+)\s+([CP])\s+closed',
+            text, re.IGNORECASE,
+        )
+        reason_m = re.search(r'Reason:\s+"([^"]+)"', text)
+        price_m  = re.search(r'Current Price:\s*\$?([\d.]+)', text)
+        if not m or not reason_m:
+            return None
+        cp = m.group(3).upper()
+        return {
+            'stock':         m.group(1).upper(),
+            'strike':        float(m.group(2)),
+            'contract_type': 'Call' if cp == 'C' else 'Put',
+            'reason':        reason_m.group(1).strip(),
+            'exit_price':    float(price_m.group(1)) if price_m else None,
+        }
+    except Exception:
+        return None
+
+
+def update_signal_status(stock, strike, contract_type, updates):
+    """Find the most recent matching signal in bcs_signals and apply updates."""
+    if not state.supabase:
+        app.logger.error('[BCS] update_signal_status skipped — Supabase not configured')
+        return
+    try:
+        res = (
+            state.supabase.table('bcs_signals')
+            .select('id')
+            .eq('stock', stock)
+            .eq('strike', float(strike))
+            .eq('contract_type', contract_type)
+            .order('timestamp', desc=True)
+            .limit(1)
+            .execute()
+        )
+        rows = res.data or []
+        if rows:
+            signal_id = rows[0]['id']
+            state.supabase.table('bcs_signals').update(updates).eq('id', signal_id).execute()
+            app.logger.info(f'[BCS] Updated signal {signal_id} → {updates}')
+        else:
+            app.logger.warning(f'[BCS] update_signal_status: no match for {stock} ${strike} {contract_type}')
+    except Exception as exc:
+        app.logger.error(f'[BCS] Supabase update_signal_status failed: {exc}')
+
+@app.route('/api/signals/new', methods=['POST'])
+def create_signal():
+    api_key = os.environ.get('SIGNAL_API_KEY', '')
+    if not api_key or request.headers.get('X-Api-Key') != api_key:
+        return jsonify({'error': 'Unauthorized'}), 401
+    try:
+        data = request.get_json()
+        
+        required = ['stock', 'price', 'vwap', 'mfi', 'contract']
+        if not all(field in data for field in required):
+            return jsonify({'error': 'Missing required fields'}), 400
+        
+        contract = data['contract']
+
+        signal_id = insert_signal(
+            stock=data['stock'],
+            price=data['price'],
+            vwap=data['vwap'],
+            mfi=data['mfi'],
+            contract_type=contract['type'],
+            strike_price=contract['strike'],
+            premium=contract['premium'],
+            expiration=contract['expiration'],
+            volume=contract.get('volume', 0),
+        )
+
+        return jsonify({
+            'success': True,
+            'signal_id': signal_id,
+            'message': f'Signal for {data["stock"]} saved successfully'
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+def _signals_json_from_supabase_rows(rows):
+    out = []
+    for row in rows or []:
+        ts = row.get('timestamp')
+        if hasattr(ts, 'isoformat'):
+            ts_str = ts.isoformat()
+        else:
+            ts_str = str(ts) if ts else ''
+        out.append({
+            'id': row.get('id'),
+            'stock': row.get('stock'),
+            'price': row.get('price'),
+            'vwap': row.get('vwap'),
+            'mfi': row.get('mfi'),
+            'signal_title': row.get('signal_title'),
+            'status':       row.get('status') or 'Open',
+            'tp1_at':       str(row['tp1_at']) if row.get('tp1_at') else None,
+            'tp2_at':       str(row['tp2_at']) if row.get('tp2_at') else None,
+            'exit_reason':  row.get('exit_reason'),
+            'exit_price':   row.get('exit_price'),
+            'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,
+            'contract': {
+                'type': row.get('contract_type'),
+                'strike': row.get('strike'),
+                'premium': row.get('premium'),
+                'expiration': row.get('expiration'),
+                'volume': row.get('volume') or 0,
+            },
+            'timestamp': ts_str,
+            'context_json': row.get('context_json'),
+        })
+    return out
+
+
+@app.route('/api/signals/latest')
+def get_latest_signals():
+    limit = request.args.get('limit', 50, type=int)
+
+    if not state.supabase:
+        return jsonify({'error': 'Signal store unavailable'}), 503
+
+    try:
+        res = (
+            state.supabase.table('bcs_signals')
+            .select('*')
+            .order('timestamp', desc=True)
+            .limit(limit)
+            .execute()
+        )
+        return jsonify({'signals': _signals_json_from_supabase_rows(res.data)})
+    except Exception as e:
+        app.logger.error(f'[BCS] Supabase /api/signals/latest failed: {e}')
+        return jsonify({'error': 'Failed to load signals'}), 500
+
+@app.route('/api/signals/<signal_id>', methods=['DELETE'])
+@admin_required
+def delete_signal(signal_id):
+    try:
+        sid = str(signal_id)
+        if not state.supabase:
+            return jsonify({'error': 'Signal store unavailable'}), 503
+        if not UUID_RE.match(sid):
+            return jsonify({'error': 'Invalid signal id — expected UUID'}), 400
+        state.supabase.table('bcs_signals').delete().eq('id', sid).execute()
+        return jsonify({'success': True, 'deleted_id': sid})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/signals/all', methods=['DELETE'])
+@admin_required
+def delete_all_signals():
+    try:
+        if not state.supabase:
+            return jsonify({'error': 'Signal store unavailable'}), 503
+        res = (
+            state.supabase.table('bcs_signals')
+            .delete()
+            .gte('timestamp', '1970-01-01T00:00:00+00:00')
+            .execute()
+        )
+        deleted = getattr(res, 'count', None) or 'all'
+        return jsonify({'success': True, 'deleted_count': deleted})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ============================================
+# TELEGRAM WEBHOOK
+# ============================================
+
+def parse_signal_message(text):
+    """
+    Parse a signal message in the format sent by all 6 signal channels, e.g.:
+        🚨 TSLA Put Momentum Signal
+        Price: $396.55
+        VWAP: $397.08
+        MFI: 35.96
+        Suggested Contract:
+        Ticker: TSLA
+        C/P: Put
+        Strike Price: $400.00
+        Premium: $6.69
+        Volume: 26973
+        Exp: 2026-03-09
+    Returns a dict ready to insert, or None if parsing fails.
+    """
+    try:
+        # Matches signal titles like:
+        # "🚨 TSLA Call Momentum Signal"
+        # "🚨 TSLA Put Reversal Bounce Signal"
+        # "🚨 TSLA Call Reversal Confirmed Signal"
+        # i.e., allow one-or-more words between direction and "Signal".
+        title_line = (text or '').strip().splitlines()[0] if (text or '').strip() else ''
+        stock_match = re.search(
+            r'(?:^|\s)🚨?\s*([A-Z]{1,6})\s+(Call|Put|Buy|Sell)\s+.+?\s+Signal\b',
+            title_line,
+            re.IGNORECASE,
+        )
+        # Extract the strategy label between direction keyword and "Signal"
+        # e.g. "Call Reversal Confirmed Signal" → "Call Reversal Confirmed"
+        #      "Put Momentum Signal"            → "Put Momentum"
+        title_type_match = re.search(
+            r'(?:Call|Put|Buy|Sell)\s+(.+?)\s+Signal\b',
+            title_line,
+            re.IGNORECASE,
+        )
+        signal_title_val = None
+        if stock_match and title_type_match:
+            direction = stock_match.group(2).capitalize()
+            strategy  = title_type_match.group(1).strip().title()
+            signal_title_val = f'{direction} {strategy}'
+        price   = re.search(r'Price:\s*\$?([\d.]+)', text)
+        vwap    = re.search(r'VWAP:\s*\$?([\d.]+)', text)
+        mfi     = re.search(r'MFI:\s*([\d.]+)', text)
+        cp      = re.search(r'C/P:\s*(\w+)', text)
+        strike  = re.search(r'Strike Price:\s*\$?([\d.]+)', text)
+        premium = re.search(r'Premium:\s*\$?([\d.]+)', text)
+        volume  = re.search(r'Volume:\s*([\d]+)', text)
+        exp     = re.search(r'Exp:\s*(\S+)', text)
+
+        if not all([stock_match, price, vwap, mfi, cp, strike, premium, exp]):
+            return None
+
+        contract_type = cp.group(1).strip()
+        if contract_type.lower() == 'call':
+            contract_type = 'Call'
+        elif contract_type.lower() == 'put':
+            contract_type = 'Put'
+
+        return {
+            'stock':         stock_match.group(1).upper(),
+            'price':         float(price.group(1)),
+            'vwap':          float(vwap.group(1)),
+            'mfi':           float(mfi.group(1)),
+            'contract_type': contract_type,
+            'strike_price':  float(strike.group(1)),
+            'premium':       float(premium.group(1)),
+            'expiration':    exp.group(1),
+            'volume':        int(volume.group(1)) if volume else 0,
+            'signal_title':  signal_title_val,
+        }
+    except Exception:
+        return None
+
+
+@app.route('/telegram/webhook', methods=['POST'])
+def telegram_webhook():
+    # Verify secret token set in Railway env vars. Fail closed: when the
+    # secret is unset, reject all calls instead of accepting unauthenticated
+    # POSTs that could inject signals into Supabase bcs_signals.
+    webhook_secret = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
+    if not webhook_secret:
+        return jsonify({'error': 'Webhook secret not configured'}), 503
+    incoming = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
+    if incoming != webhook_secret:
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    update = request.get_json(silent=True)
+    if not update:
+        return jsonify({'ok': True})
+
+    # channel_post is the update type for messages the bot sends to a channel
+    post = update.get('channel_post') or update.get('message')
+    if not post:
+        return jsonify({'ok': True})
+
+    text = post.get('text', '') or post.get('caption', '')
+    if not text:
+        return jsonify({'ok': True})
+
+    looks_like_tp    = 'has reached TP' in text and 'LEVEL' in text
+    looks_like_close = 'closed' in text and 'Reason:' in text
+    # Check signal last — "Blue Chip Signals" footer makes 'Signal' appear in
+    # TP and close messages too, so the more-specific checks must win.
+    looks_like_signal = not looks_like_tp and not looks_like_close and 'Signal' in text
+
+    if not (looks_like_signal or looks_like_tp or looks_like_close):
+        return jsonify({'ok': True})
+
+    # ── New signal ────────────────────────────────────────────────────────────
+    if looks_like_signal:
+        signal = parse_signal_message(text)
+        if not signal:
+            return jsonify({'ok': True, 'note': 'Signal message received but could not be parsed'})
+        try:
+            signal_id = insert_signal(
+                stock=signal['stock'],
+                price=signal['price'],
+                vwap=signal['vwap'],
+                mfi=signal['mfi'],
+                contract_type=signal['contract_type'],
+                strike_price=signal['strike_price'],
+                premium=signal['premium'],
+                expiration=signal['expiration'],
+                volume=signal['volume'],
+                signal_title=signal.get('signal_title'),
+            )
+            return jsonify({'ok': True, 'signal_id': signal_id})
+        except Exception as e:
+            return jsonify({'ok': False, 'error': str(e)}), 500
+
+    # ── TP milestone ──────────────────────────────────────────────────────────
+    if looks_like_tp:
+        tp = parse_tp_message(text)
+        if not tp:
+            return jsonify({'ok': True, 'note': 'TP message received but could not be parsed'})
+        now = datetime.now(timezone.utc).isoformat()
+        tp_level_lower = tp['tp_level'].lower()
+        updates = {'status': tp['tp_level'], f"{tp_level_lower}_at": now}
+        if tp.get('current_price') is not None and tp_level_lower in ('tp1', 'tp2'):
+            updates[f"{tp_level_lower}_price"] = tp['current_price']
+        update_signal_status(tp['stock'], tp['strike'], tp['contract_type'], updates)
+        return jsonify({'ok': True, 'updated': tp['tp_level']})
+
+    # ── Close / stop ──────────────────────────────────────────────────────────
+    if looks_like_close:
+        cl = parse_close_message(text)
+        if not cl:
+            return jsonify({'ok': True, 'note': 'Close message received but could not be parsed'})
+        updates = {
+            'status':      'Closed',
+            'exit_reason': cl['reason'],
+            'exit_price':  cl['exit_price'],
+            'closed_at':   datetime.now(timezone.utc).isoformat(),
+        }
+        update_signal_status(cl['stock'], cl['strike'], cl['contract_type'], updates)
+        return jsonify({'ok': True, 'closed': cl['reason']})

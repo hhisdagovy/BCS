@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-04  |  162 nodes / 248 edges
+BCS CONTEXT CARD  2026-07-04  |  164 nodes / 248 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -14,6 +14,7 @@ See CLAUDE.md.
   • Grade + bank in the same turn, to your own log: A self-grade counts only when persisted in the same turn as the work: an entry in your su…
   • Reach for the bold concept on the first pass: Hamza wants the bold, complete, on-brand solution on the FIRST pass.
   • You propose the simpler root fix when I layer band-aids: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes …
+  • Hamza thinks in compounding systems, not one-offs: Hamza invests in compounding systems and automation: the think bank, the memory flywheel,…
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT…
   • Clarify the full scope of a visual complaint before fixing a slice: When a user complains about a visual/animation, confirm WHERE and WHEN they want it chang…
   • Read the actual thing before writing against it: Read the actual thing before writing against it — schema, code path, object shape, existi…
@@ -72,7 +73,7 @@ See CLAUDE.md.
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
   [lazy / loading forever / DOMContentLoaded] → Modules injected by lazy-widget-loader.js (defer/dynamic script append) load afte… (lazy-script-missed-domcontentloaded)
   [carousel / loading / SPY] → signal-channels carousel auto-selects SPY and reparents the detail panel into .sc… (carousel-dom-scope-moves)
-  [briefing / paragraph / sentence] → briefing.html renderSegment used a naive sentence regex that treated the period i… (briefing-decimal-sentence-split)
+  [briefing / paragraph / sentence] → briefing.html renderSegment used a naive sentence regex that treated the period i… (briefing-decimal-sentence-split; +1: briefing-holiday-header-detection)
   [favicon / shield / tab icon] → BCS Favicon Shield PNG is a thin white outline on black with ~64% dead canvas mar… (favicon-shield-tab-bold-pipeline; +1: favicon-opaque-png-brightness-mask)
   [ico / favicon / pillow] → Pillow IcoImagePlugin._save skips any size larger than im.size of the primary ima… (pillow-ico-largest-first)
   [economic dashboard / CPI loading / BLS] → econ-engine fetchAll returned partial results when BLS failed (invalid browser BL… (econ-partial-cache-invalid-bls-key)
