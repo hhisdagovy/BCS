@@ -649,14 +649,26 @@ Deno.serve(async (request) => {
 
   const rawBody = await request.text();
 
+  // Verify the signature outside the fulfillment try/catch: a bad signature is
+  // a 400 the sender should not retry, not a 500 fulfillment failure Stripe
+  // redelivers for days. Mirrors stripe-lifecycle.
+  let event;
   try {
     const signature = request.headers.get("stripe-signature") || "";
     const stripe = getStripeClient();
-    const event = await stripe.webhooks.constructEventAsync(
+    event = await stripe.webhooks.constructEventAsync(
       rawBody,
       signature,
       requireEnv("STRIPE_WEBHOOK_SECRET"),
     );
+  } catch (err) {
+    return jsonResponse(
+      { error: `Signature verification failed: ${(err as Error).message}` },
+      400,
+    );
+  }
+
+  try {
 
     if (event.type !== "checkout.session.completed") {
       return jsonResponse({ received: true, ignored: true, type: event.type });
