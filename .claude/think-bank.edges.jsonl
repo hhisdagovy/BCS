@@ -237,3 +237,6 @@
 {"from": "favicon-shield-tab-bold-pipeline", "to": "operator-reach-on-first-pass", "rel": "example-of"}
 {"from": "no-gold-outline-panel-borders", "to": "operator-reach-on-first-pass", "rel": "refines"}
 {"from": "edge-ids-from-jsonl-not-display-names", "to": "weekly-lesson-distillation", "rel": "example-of"}
+{"from":"nav-deck-reverse-close","to":"nav-footer-injection","rel":"refines"}
+{"from":"nav-dropdown-hover-bridge","to":"nav-deck-reverse-close","rel":"refines"}
+{"from":"bcs-year-one-benchmark-2026","to":"money-path-test-foundation","rel":"supports"}

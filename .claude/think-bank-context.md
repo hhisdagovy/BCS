@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-03  |  158 nodes / 236 edges
+BCS CONTEXT CARD  2026-07-04  |  161 nodes / 242 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -51,8 +51,7 @@ See CLAUDE.md.
   [legal / hygiene / schedule] → Four recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [ne… (weekly-ops-cadence)
   [testimonial / social-proof / signal-log] → BCS originally had fabricated testimonials and cherry-picked social proof. (authenticity-refactor)
   [admin / auth / staff] → Admin/staff access grants if EITHER condition is true: (1) user exists in bcs_sit… (dual-admin-check)
-  [perf / performance / lighthouse] → A daily 'optimize the whole site' routine must be a staged sweep, not a per-run l… (perf-routine-staged-sweep; +1: self-grade-2026-07-01-signal-spy)
-  [self-grade / memory / protocol] → Treat every assistant response as a self-grade checkpoint. (self-grade-every-turn-not-session-end)
+  [perf / performance / lighthouse] → A daily 'optimize the whole site' routine must be a staged sweep, not a per-run l… (perf-routine-staged-sweep)
   [pricing / CLS / iris] → The #bcs-pt-iris overlay used transform:scale(50)→scale(0) for the enter animatio… (iris-cls-root-cause)
   [operator / prompt / scope] → Hamza's prompts are short, ambitious, and open-ended ('run in a loop until 10/10'… (operator-prompt-style; +3: operator-enforces-protocol, operator-text-sizing-nuance, operator-anticipation-axis)
   [inline style / cssText / nav-component] → Supabase MCP deploy_edge_function tool does not resolve relative imports (e.g., .… (mcp-edge-function-imports)

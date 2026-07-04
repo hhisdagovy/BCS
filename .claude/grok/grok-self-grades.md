@@ -268,6 +268,14 @@ Entry format (match the style of the other logs exactly):
 - What cost the point: Edge function deploy not done (refactor only — Hamza must deploy telegram-bot + member-onboarding after merge); no Playwright yet; monolith splits deferred.
 - Banked: money-path-test-foundation
 
+### 2026-07-04 · Benchmark refresh after Jul 2-4 merges
+- Task: Audit what shipped since 76 benchmark; update grade and 76→90 plan.
+- Self-grade: **9/10**
+- Applied prior lessons: bcs-year-one-benchmark-2026, bcs-76-to-90-plan, money-path-test-foundation, grok-bank-on-every-grade.
+- What I did: Pulled main (c1dd06e), reviewed PRs #391 #393 #412 #414 + track-record/nav work; re-scored 76→80; sharpened benchmark + plan think-bank nodes.
+- What cost the point: No live prod spot-check of split pages post-deploy in this session.
+- Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (sharpened)
+
 ### 2026-07-02 · Track record re-audit — chronology + fantasy-return guards
 - Task: Re-audit track record after LEAP/BS bugs; ensure no fantasy P&L rows remain.
 - Self-grade: **9/10**
@@ -283,3 +291,19 @@ Entry format (match the style of the other logs exactly):
 - What I did: Added plot-area insets (padL 42, padT 34), symmetric Y padding, reduced smooth-curve tension, reclamped hover tooltip transform at edges. Branch `grok/2026-07-02/sim-chart-bounds` pushed.
 - What cost the point: Did not live-browser verify post-fix render in this session.
 - Banked: sim-chart-plot-insets
+
+### 2026-07-02 · Nav dropdown reverse close + below-bar positioning
+- Task: Reverse ladder/card-shuffle close animation when leaving without selecting; position dropdown items below nav bar bottom.
+- Self-grade: **9/10**
+- Applied prior lessons: nav-footer-injection, verify-it-renders-do-not-assume, grok-bank-on-every-grade, branch-isolation.
+- What I did: Added `is-closing` state + reverse `bcs-deck-collapse` animation in nav-dropdown.js/global.css; wired `--nav-dropdown-drop` for menu offset below nav bar; branch `grok/2026-07-02/nav-dropdown-close-animation`.
+- What cost the point: No live-browser render check (Playwright unavailable locally).
+- Banked: nav-deck-reverse-close
+
+### 2026-07-03 · Company nav dropdown trigger blocked + collapse snap
+- Task: Fix Company dropdown still broken after #409 — reverse shuffle and open/close.
+- Self-grade: **9/10**
+- Applied prior lessons: nav-deck-reverse-close, verify-it-renders-do-not-assume, grok-bank-on-every-grade, branch-isolation.
+- What I did: Diagnosed with Playwright — `::before` hover bridge extended over trigger when menu wider than label; limited bridge to exact `--nav-dropdown-drop` gap; kept `is-open` during `is-closing` so collapse stays visible; bumped cache v=10. PR #410 on `grok/2026-07-03/nav-dropdown-fix-v2`.
+- What cost the point: Merge/deploy not done yet; did not manually verify on live GitHub Pages post-merge.
+- Banked: nav-dropdown-hover-bridge
