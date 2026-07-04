@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-04  |  168 nodes / 255 edges
+BCS CONTEXT CARD  2026-07-04  |  169 nodes / 258 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -25,6 +25,7 @@ See CLAUDE.md.
   • Grok: BCS protocol on every BCS touch, even ops/debug: On any work touching BCS (including dashboard, Flask, migrations, or cross-repo signal fe…
   • Design every routine for the weakest model that will run it: Design every routine for the weakest model that will run it.
   • First principles before any action: Before any action, drop to first principles: what is actually true here, what is the real…
+  • Grok memory: git hooks + CI enforce grade+bank: When a protocol is cited but still violated, add a rail not another paragraph.
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords

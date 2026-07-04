@@ -93,6 +93,21 @@ if [ -n "$MODIFIED_MIGRATIONS" ]; then
   done
 fi
 
+# ── 5. Grok memory flywheel (staged grade must co-commit nodes) ─────────────
+
+STAGED_ALL="$(git diff --cached --name-only)"
+
+if printf '%s\n' "$STAGED_ALL" | grep -qxF '.claude/grok/grok-self-grades.md'; then
+  if ! printf '%s\n' "$STAGED_ALL" | grep -qxF '.claude/think-bank.nodes.jsonl'; then
+    echo -e "${RED}❌ BLOCKED: Grok self-grade staged without think-bank.nodes.jsonl${NC}"
+    echo "   Bank ≥1 node in the same commit as the grade entry."
+    echo "   Then run: bash .claude/hooks/think-bank.sh build"
+    FAILED=1
+  elif ! bash scripts/verify-grok-grade-entry.sh --staged; then
+    FAILED=1
+  fi
+fi
+
 # ── Result ───────────────────────────────────────────────────────────────────
 
 echo ""

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Git pre-push hook — memory flywheel gate before origin/main.
+#
+# If the push introduces production-file commits, HEAD must be a memory commit
+# that includes grok/codex/main self-grade + think-bank.nodes.jsonl.
+#
+# Install: bash scripts/install-hooks.sh
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  [ -z "$remote_sha" ] || [ "$remote_sha" = "0000000000000000000000000000000000000000" ] && \
+    range="$local_sha" || range="${remote_sha}..${local_sha}"
+
+  # Only gate pushes toward main (branches still get grade discipline via pre-commit)
+  case "$remote_ref" in
+    *refs/heads/main) ;;
+    *) continue ;;
+  esac
+
+  prod_commits="$(git log --format='%H' "$range" 2>/dev/null | while read -r c; do
+    files="$(git diff-tree --no-commit-id -r --name-only "$c" 2>/dev/null || true)"
+    if printf '%s\n' "$files" | grep -qE '\.(html|css|js|mjs|ts|tsx|py|sql)$'; then
+      if printf '%s\n' "$files" | grep -qv '^\.claude/'; then
+        echo "$c"
+      fi
+    fi
+  done)"
+
+  [ -z "$prod_commits" ] && continue
+
+  head_files="$(git diff-tree --no-commit-id -r --name-only "$local_sha" 2>/dev/null || true)"
+  has_grade=0
+  printf '%s\n' "$head_files" | grep -qE '^\.claude/(grok/grok-self-grades|codex/codex-self-grades|self-grades)\.md$' && has_grade=1
+  has_nodes=0
+  printf '%s\n' "$head_files" | grep -q '^\.claude/think-bank\.nodes\.jsonl$' && has_nodes=1
+
+  if [ "$has_grade" -eq 0 ] || [ "$has_nodes" -eq 0 ]; then
+    echo -e "${RED}❌ PUSH BLOCKED — memory flywheel gate${NC}" >&2
+    echo "   This push includes production-file commits but HEAD is not a memory commit." >&2
+    echo "   Required on HEAD before push to main:" >&2
+    echo "     • .claude/grok/grok-self-grades.md (or codex/main self-grades)" >&2
+    echo "     • .claude/think-bank.nodes.jsonl (+ run think-bank.sh build)" >&2
+    echo "   Pattern: ship code → append grade+bank → chore(memory) commit → push." >&2
+    exit 1
+  fi
+
+  if printf '%s\n' "$head_files" | grep -q '^\.claude/grok/grok-self-grades\.md$'; then
+    if ! bash scripts/verify-grok-grade-entry.sh --staged 2>/dev/null; then
+      if ! bash scripts/verify-grok-grade-entry.sh; then
+        echo -e "${RED}❌ PUSH BLOCKED — invalid Grok self-grade entry${NC}" >&2
+        exit 1
+      fi
+    fi
+  fi
+done
+
+echo -e "${GREEN}✅ Memory flywheel pre-push check passed.${NC}"
+exit 0

@@ -78,9 +78,17 @@ Steps:
 2. Append edges (one-line JSON each) to `.claude/think-bank.edges.jsonl` so nodes are connected (`refines`, `example-of`, `supports`, etc.).
 3. Run `bash .claude/hooks/think-bank.sh build` (reassembles graph + updates `.claude/think-bank-context.md`).
 4. In the self-grade entry, add `- Banked: <node-id>[, <node-id>...]` (or `- Banked: n/a` only when the skip criteria above are all met).
-5. In your final output, state banked node ids and the self-grade.
+5. **Mandatory reply footer (every BCS turn).** Your user-visible reply MUST end with this exact block — not disk-only, not optional:
 
-A self-grade only "counts" when **both** the grade **and** the bank step are **written to disk** in the same turn.
+```
+---
+Self-grade: **N/10**
+Banked: <node-id>[, <node-id>...]
+```
+
+Use `Banked: n/a` only when grade is 10/10 and `What cost the points: n/a`. If you wrote grade+bank to disk but omitted this footer, the turn **failed** the protocol.
+
+A self-grade only "counts" when **grade + bank are on disk** and **the footer is in the reply** in the same turn.
 
 ## 4. Other standing rules (from CLAUDE.md)
 - Read and obey the full "Rules That Must Never Be Broken".
