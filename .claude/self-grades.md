@@ -629,3 +629,6 @@ Read-receipt: applied state-file drift lesson (compared on-disk vs main:.claude/
 - AI-premium tells: 10 — n/a, no UI changes.
 - Efficiency: 10 — 5 tool calls to a shipped result, no rework.
 Self-grade: 10/10
+
+## 2026-07-03 — Stripe webhook integration tests (PR #417)
+Self-grade: 9/10. 31 money-path tests, zero production-code changes (serve_shim monkey-patch beat refactoring the money path for testability), surfaced a real semantics finding (500-vs-400 on bad signature = Stripe redelivery). -1: two avoidable local iterations (port 8000 occupied; repo package.json breaking npm: resolution) that a 2-min env recon before writing the harness would have caught. Lesson: when spawning children that bind ports or resolve npm deps, probe the host env first (lsof default ports, deno node_modules mode).
