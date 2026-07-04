@@ -43,7 +43,18 @@ jobs:
       - name: Run shared edge function unit tests
         run: deno test --allow-env supabase/functions/_shared/
 
-<<<<<<< HEAD
+  edge-webhook-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Run Stripe webhook integration tests
+        run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
+
   e2e-smoke:
     runs-on: ubuntu-latest
     steps:
@@ -65,7 +76,3 @@ jobs:
 
       - name: Run Playwright smoke suite
         run: node scripts/smoke-e2e.mjs
-=======
-      - name: Run Stripe webhook integration tests
-        run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
->>>>>>> origin/main
