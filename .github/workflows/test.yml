@@ -54,7 +54,6 @@ jobs:
 
       - name: Run Stripe webhook integration tests
         run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
-
   e2e-smoke:
     runs-on: ubuntu-latest
     steps:
