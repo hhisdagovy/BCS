@@ -258,3 +258,6 @@
 {"from":"grok-memory-git-gates","to":"grok-bank-on-every-grade","rel":"refines"}
 {"from":"grok-memory-git-gates","to":"always-bank-every-self-grade","rel":"supports"}
 {"from":"grok-memory-git-gates","to":"cross-ai-parity-shared-brain","rel":"supports"}
+{"from":"laptop-hero-overlap-needs-browser-proof","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"laptop-hero-overlap-needs-browser-proof","to":"index-inline-css-cls-exception","rel":"complements"}
+{"from":"laptop-hero-overlap-needs-browser-proof","to":"inspect-data-model-before-writing-the-query","rel":"supports"}
