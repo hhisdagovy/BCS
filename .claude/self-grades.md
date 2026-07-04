@@ -637,3 +637,6 @@ Self-grade: 9/10. 31 money-path tests, zero production-code changes (serve_shim 
 
 ## 2026-07-03 — mission wrap: PR #419 conflict recovery
 Self-grade: 7/10. Diagnosed the silent no-CI-run correctly (unbuildable merge ref from parallel test.yml edits) and recovered fast. -3: chained git push after the conflict-resolve script without gating on its exit, pushing conflict markers to the PR branch; the sanity assert I wrote fired and I pushed anyway because of newline-joined commands. Fix now banked: resolve scripts gate the push with && on the SAME logical command, always.
+
+## 2026-07-03 — fixes (#424, #425) + five-page split (#426)
+Self-grade: 8.5/10. Both flagged bugs fixed with tests re-armed (webhook 400 + zero unverified DB writes; anchor guard + allowlist dropped); five pages split and each verified with the right check for its type (data render, auth redirect, live-slug article, Lighthouse parity on the public one). -1.5: the briefing "regression" hunt burned ~6 tool calls on measurement races — evals fired mid-navigation measured the wrong page. Fix: after location.href navigation in preview_eval, ALWAYS poll for a page-identity marker (title/pathname) before measuring anything.
