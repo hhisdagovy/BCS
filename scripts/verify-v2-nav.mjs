@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SHIPPED_ROOT = path.resolve(__dirname, '../../.grok/sessions/%2FUsers%2Fhamza/019f07c8-0969-7e60-a291-3f584bde72ae/goal/shipped');
 const SERVE_ROOT = '/Users/hamza/BCS';  // synced copy of current shipped content for reliable full render in capture
 const SCRATCH = '/var/folders/87/xtzm5rbd3p1169r_8mry6l1c0000gn/T/grok-goal-207bf710f180/implementer';
-const PORT = 9876;
+const PORT = Number(process.env.BCS_V2_VERIFY_PORT || 9876);
 const BASE = `http://127.0.0.1:${PORT}`;
 const URL1 = `${BASE}/dashboard-v2.html?design-preview=1#signals`;
 const URL2 = `${BASE}/dashboard-v2.html?design-preview=1#planner`;
@@ -45,27 +45,34 @@ async function main() {
   const result = { startedAt: new Date().toISOString(), barOk:false, clickOk:false, pngWritten:false, structuralOk:false, finalOk:false, errors:[] };
 
   // Structural from SHIPPED (no serve needed for static checks)
-  let htmlPath = path.join(SHIPPED_ROOT, 'dashboard-v2.html');
-  let jsPath = path.join(SHIPPED_ROOT, 'assets/js/nav-component.js');
-  if (!fs.existsSync(htmlPath)) htmlPath = path.join(ROOT, 'dashboard-v2.html');
-  if (!fs.existsSync(jsPath)) jsPath = path.join(ROOT, 'assets/js/nav-component.js');
+  let htmlPath = path.join(ROOT, 'dashboard-v2.html');
+  let cssPath = path.join(ROOT, 'assets/css/pages/dashboard-v2.css');
+  let jsPath = path.join(ROOT, 'assets/js/nav-component.js');
+  let appPath = path.join(ROOT, 'assets/js/pages/dashboard-v2-app.js');
+  if (!fs.existsSync(htmlPath)) htmlPath = path.join(SHIPPED_ROOT, 'dashboard-v2.html');
+  if (!fs.existsSync(cssPath)) cssPath = path.join(SHIPPED_ROOT, 'assets/css/pages/dashboard-v2.css');
+  if (!fs.existsSync(jsPath)) jsPath = path.join(SHIPPED_ROOT, 'assets/js/nav-component.js');
+  if (!fs.existsSync(appPath)) appPath = path.join(SHIPPED_ROOT, 'assets/js/pages/dashboard-v2-app.js');
   const html = fs.readFileSync(htmlPath, 'utf8');
+  const css = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8') : html;
   const js = fs.readFileSync(jsPath, 'utf8');
-  log('structural read from: ' + htmlPath + ' + ' + jsPath);
-  const hasBar = /bcs-v2-bottom-nav/.test(html) || /bcs-v2-bottom-nav/.test(js);
+  const appJs = fs.existsSync(appPath) ? fs.readFileSync(appPath, 'utf8') : html;
+  const structural = `${html}\n${css}\n${appJs}`;
+  log('structural read from: ' + htmlPath + ' + ' + cssPath + ' + ' + jsPath + ' + ' + appPath);
+  const hasBar = /bcs-v2-bottom-nav/.test(structural) || /bcs-v2-bottom-nav/.test(js);
   const hasSwitcher = /data-bcs-view-switcher="bottom"/.test(js);
-  const hasTabs = /data-bcs-v2-nav/.test(html) || /data-bcs-v2-nav/.test(js);
-  const hasHandler = /setActiveView/.test(html) || /setActiveView/.test(js);
+  const hasTabs = /data-bcs-v2-nav/.test(structural) || /data-bcs-v2-nav/.test(js);
+  const hasHandler = /setActiveView/.test(structural) || /setActiveView/.test(js);
   const detached = /mountV2Bar|insertBefore\(v2Bar|document\.body\.appendChild\(v2Bar\)/.test(js);
-  const cssOnlyShell = /nav\.bcs-v2-nav-shell\s*\{/.test(html) && !/nav\.bcs-v2-nav-shell\s*\*/.test(html);
-  const barInFlow = /\.bcs-v2-bottom-nav\s*\{[^}]*position:\s*static/.test(html);
-  const bodyLocked = /body\s*\{[^}]*overflow-y:\s*clip/.test(html);
-  const panelScroll = /\.v2-view\.active\s*\{[^}]*overflow-y:\s*auto/.test(html);
+  const cssOnlyShell = /nav\.bcs-v2-nav-shell\s*\{/.test(css) && !/nav\.bcs-v2-nav-shell\s*\*/.test(css);
+  const barInFlow = /\.bcs-v2-bottom-nav\s*\{[^}]*position:\s*static/.test(css);
+  const bodyLocked = /body\s*\{[^}]*overflow-y:\s*clip/.test(css);
+  const panelScroll = /\.v2-view\.active\s*\{[^}]*overflow-y:\s*auto/.test(css);
   const structuralOk = hasBar && hasTabs && hasHandler && detached && cssOnlyShell && barInFlow && bodyLocked && panelScroll && hasSwitcher;
   result.structuralOk = structuralOk;
   log('structuralOk=' + structuralOk);
 
-  const hasClickBinding = /closest\('\[data-bcs-v2-nav\]'\)|addEventListener\('click'/.test(html) || /setActiveView/.test(html) || /data-bcs-v2-nav/.test(js);
+  const hasClickBinding = /closest\('\[data-bcs-v2-nav\]'\)|addEventListener\('click'/.test(appJs) || /setActiveView/.test(appJs) || /data-bcs-v2-nav/.test(js);
   result.clickOk = hasClickBinding;
 
   // Single server: proven capture py starts its own (reliable for pngs in env); no node serve to avoid port conflict
@@ -80,22 +87,23 @@ async function main() {
   try {
     const pyCode = `#!/usr/bin/env python3
 import http.server, socketserver, threading, time, subprocess, os, sys
-PORT=9876
+PORT=${PORT}
 os.chdir('/Users/hamza/BCS')
 class H(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
         super().end_headers()
+socketserver.TCPServer.allow_reuse_address = True
 httpd = socketserver.TCPServer(('127.0.0.1', PORT), H)
 t = threading.Thread(target=httpd.serve_forever)
 t.daemon = True
 t.start()
-print('serve started on 9876 for capture')
+print('serve started on ${PORT} for capture')
 time.sleep(1.2)
 print('Capturing screenshot #1')
-r1 = subprocess.call(['npx','--yes','playwright','screenshot','http://127.0.0.1:9876/dashboard-v2.html?design-preview=1#signals','${pngL}','--viewport-size=1280,1100'], timeout=120000)
+r1 = subprocess.call(['npx','--yes','playwright','screenshot','http://127.0.0.1:${PORT}/dashboard-v2.html?design-preview=1#signals','${pngL}','--viewport-size=1280,1100'], timeout=120000)
 print('Capturing screenshot #2')
-r2 = subprocess.call(['npx','--yes','playwright','screenshot','http://127.0.0.1:9876/dashboard-v2.html?design-preview=1#planner','${pngP}','--viewport-size=1280,1100'], timeout=120000)
+r2 = subprocess.call(['npx','--yes','playwright','screenshot','http://127.0.0.1:${PORT}/dashboard-v2.html?design-preview=1#planner','${pngP}','--viewport-size=1280,1100'], timeout=120000)
 print('screenshots attempt complete')
 print('npx exits:', r1, r2)
 httpd.shutdown()
