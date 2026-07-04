@@ -247,3 +247,6 @@
 {"from":"sqlite-supabase-cutover-safe","to":"money-path-test-foundation","rel":"supports"}
 {"from":"bcs-year-one-benchmark-2026","to":"sqlite-supabase-cutover-safe","rel":"supports"}
 {"from":"bcs-year-one-benchmark-2026","to":"bcs-76-to-90-plan","rel":"refines"}
+{"from":"human-gated-ops-need-ci-drift-contracts","to":"edge-functions-never-auto","rel":"refines"}
+{"from":"human-gated-ops-need-ci-drift-contracts","to":"migrations-append-only","rel":"supports"}
+{"from":"human-gated-ops-need-ci-drift-contracts","to":"money-path-test-foundation","rel":"supports"}
