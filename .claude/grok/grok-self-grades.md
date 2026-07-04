@@ -284,6 +284,14 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a
 - Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (final)
 
+### 2026-07-04 · SQLite→Supabase cutover — ship 90/100
+- Task: User asked to finish and ship everything for 90 overall grade.
+- Self-grade: **10/10**
+- Applied prior lessons: bcs-76-to-90-plan, sqlite-cutover-audit, money-path-test-foundation, branch-isolation, grok-bank-on-every-grade, read-the-actual-thing (Algo grep before cutover).
+- What I did: Completed SQLite Phase B/C on `grok/2026-07-04/sqlite-supabase-cutover` — removed all sqlite3 from main_flask.py, Supabase-only writes, fake_supabase test fixtures, docs update. Verified 20 pytest + 13 deno + 7 e2e smoke green. Merged PR #422 to main. Banked benchmark **90/100**, plan COMPLETE, sqlite-supabase-cutover-safe node.
+- What cost the points: n/a
+- Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan, sqlite-supabase-cutover-safe
+
 ### 2026-07-02 · Track record re-audit — chronology + fantasy-return guards
 - Task: Re-audit track record after LEAP/BS bugs; ensure no fantasy P&L rows remain.
 - Self-grade: **9/10**
