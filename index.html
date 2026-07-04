@@ -1212,7 +1212,8 @@
            on the full hero; the divider only masks/reveals it. */
         .hero-anatomy-stage {
             position: absolute;
-            top: calc(50% - 55px);
+            /* Keep the split-pane badge clear of the headline on 13-inch Safari viewports. */
+            top: calc(50% - 15px);
             left: 50%;
             right: auto;
             transform: translate(-50%, -50%);
