@@ -44,3 +44,24 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `codex-first-tool-context-loading`, `overflow-x-clip-rule`, `backend-secrets-fail-open`, `migrations-append-only`, `edge-functions-never-auto`, `money-path-test-foundation`, `perf-routine-staged-sweep`, and `weekly-lesson-distillation`.
 - What I did: Shipped six isolated PRs: overflow CSS hygiene (#427), dashboard-v2 split (#428), Flask modularization (#429), CI/member test depth (#432), perf sweep reports (#433), and ops hardening (#434). Verified the changed surfaces with backend pytest, Deno edge tests, smoke E2E, focused Playwright passes, Lighthouse runs, manifest checks, and diff checks. Did not run migrations, deploy Edge Functions, merge to main, or touch real secrets.
 - What cost the points: True 100 is not achieved until the PRs merge, production deploys finish, Hamza runs the migration and Edge deploy gates, and the remote Supabase migration history is reconciled from a linked CLI. A 10 would include post-merge live verification plus a linked Supabase branch comparison.
+
+### 2026-07-04 · Homepage split-pane badge overlap
+- Task: Fix the WITHOUT/WITH BLUE CHIP SIGNALS badge covering the Options Signals headline on a 13-inch M1 MacBook Safari viewport.
+- Self-grade: **8/10**
+- Applied prior lessons: `codex-first-tool-context-loading`, `verify-in-a-real-browser`, `read actual thing before writing`, `default to smaller text`, and `index-inline-css-cls-exception`.
+- What I did: Kept the homepage CSS inline, made a one-line hero offset adjustment so the anatomy headline sits below the split-pane badge at laptop viewport heights, and verified the exact CSS target plus the overflow rule statically.
+- What cost the points: Browser screenshot verification was blocked because Playwright installed but Chromium download returned 403 from the CDN. A 10/10 pass would include a real 13-inch viewport screenshot proving no overlap in Safari or Chromium.
+
+### 2026-07-04 · Homepage badge overlap root fix follow-up
+- Task: Address the unsatisfactory prior homepage badge overlap fix on a new branch and open a new PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `laptop-hero-overlap-needs-browser-proof`, `index-inline-css-cls-exception`, and `fix the firing mechanism, not the resting state`.
+- What I did: Created a new isolated branch, replaced the broad hero-stage shift with a root CSS fix that moves desktop pane labels out of the centered headline lane, restored the anatomy stage offset, and verified the label/title rectangles in a real Chrome 1280x800 viewport with a screenshot captured.
+- What cost the points: The available browser was Linux Chrome, not Safari on the actual 13-inch M1 device. A 10/10 pass would include Safari verification on the target MacBook.
+
+### 2026-07-04 · Homepage centered pill correction
+- Task: Keep the WITHOUT/WITH pill centered, make it thinner, and add top/bottom buffer instead of moving it to the sides.
+- Self-grade: **9/10**
+- Applied prior lessons: `default to smaller text`, `verify-in-a-real-browser`, `index-inline-css-cls-exception`, and `laptop-hero-overlap-needs-browser-proof`.
+- What I did: Restored the centered split-pill pattern, reduced its font size, padding, line-height, and letter spacing, and nudged the hero anatomy stage only enough to create measured top and bottom clearance around the thinner pill. Verified the centered pill geometry in Chrome at 1280x800 with a screenshot.
+- What cost the points: Verification used Linux Chrome instead of Safari on the user's actual M1 MacBook. A 10/10 pass would include target-device Safari verification.

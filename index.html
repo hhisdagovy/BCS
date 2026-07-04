@@ -91,14 +91,15 @@
 
         .tape-pane-label {
             position: absolute;
-            top: 106px;
+            top: 112px;
             z-index: 4;
             text-align: center;
-            font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+            font-size: clamp(0.58rem, 0.72vw, 0.68rem);
+            line-height: 1;
             font-weight: 900;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            padding: 0.62rem 1.1rem;
+            padding: 0.34rem 0.95rem;
             border-radius: 999px;
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
@@ -107,7 +108,7 @@
             white-space: nowrap;
             transform: translateX(-50%);
         }
-        /* Stacked at center — pane clip-path splits both badges at the divider */
+        /* Stacked at center — pane clip-path splits both badges at the divider. */
         .tape-pane.chaos .tape-pane-label,
         .tape-pane.clarity .tape-pane-label {
             left: 50%;
@@ -1211,7 +1212,7 @@
            on the full hero; the divider only masks/reveals it. */
         .hero-anatomy-stage {
             position: absolute;
-            top: calc(50% - 55px);
+            top: calc(50% - 30px);
             left: 50%;
             right: auto;
             transform: translate(-50%, -50%);
