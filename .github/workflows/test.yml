@@ -42,3 +42,6 @@ jobs:
 
       - name: Run shared edge function unit tests
         run: deno test --allow-env supabase/functions/_shared/
+
+      - name: Run Stripe webhook integration tests
+        run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
