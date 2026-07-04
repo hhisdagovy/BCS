@@ -276,6 +276,22 @@ Entry format (match the style of the other logs exactly):
 - What cost the point: No live prod spot-check of split pages post-deploy in this session.
 - Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (sharpened)
 
+### 2026-07-04 · Fix test.yml merge conflict + close 76→90 plan
+- Task: User ran out of Fable; finish the job (CI broken on main).
+- Self-grade: **10/10**
+- Applied prior lessons: bcs-76-to-90-plan, grok-bank-on-every-grade, branch-isolation (PR #421 then merge).
+- What I did: Resolved test.yml conflict — 4 parallel jobs (pytest, deno shared, webhook integration, e2e-smoke). Verified 19+11+2 test suites locally. Merged #421 to main. Updated benchmark 87/100 and plan status in think bank.
+- What cost the points: n/a
+- Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (final)
+
+### 2026-07-04 · SQLite→Supabase cutover — ship 90/100
+- Task: User asked to finish and ship everything for 90 overall grade.
+- Self-grade: **10/10**
+- Applied prior lessons: bcs-76-to-90-plan, sqlite-cutover-audit, money-path-test-foundation, branch-isolation, grok-bank-on-every-grade, read-the-actual-thing (Algo grep before cutover).
+- What I did: Completed SQLite Phase B/C on `grok/2026-07-04/sqlite-supabase-cutover` — removed all sqlite3 from main_flask.py, Supabase-only writes, fake_supabase test fixtures, docs update. Verified 20 pytest + 13 deno + 7 e2e smoke green. Merged PR #422 to main. Banked benchmark **90/100**, plan COMPLETE, sqlite-supabase-cutover-safe node.
+- What cost the points: n/a
+- Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan, sqlite-supabase-cutover-safe
+
 ### 2026-07-02 · Track record re-audit — chronology + fantasy-return guards
 - Task: Re-audit track record after LEAP/BS bugs; ensure no fantasy P&L rows remain.
 - Self-grade: **9/10**

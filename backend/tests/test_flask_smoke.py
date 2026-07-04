@@ -1,27 +1,7 @@
-# harness-visible:2026-07-01T06:30:00Z
+# harness-visible:2026-07-04T06:30:00Z
 """Smoke tests for Flask routes that guard money and signal paths."""
 
-import os
-import sys
-from pathlib import Path
-
-import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-os.environ.setdefault("SIGNAL_API_KEY", "test-key-flask-smoke")
-os.environ.setdefault("FLASK_SECRET_KEY", "pytest-flask-secret-key")
-os.environ.setdefault("TELEGRAM_WEBHOOK_SECRET", "pytest-telegram-secret")
-os.environ["CONTEXT_POLISH_ENABLED"] = "false"
-
-import main_flask as app_module  # noqa: E402
-
-
-@pytest.fixture
-def client():
-    app_module.app.config["TESTING"] = True
-    with app_module.app.test_client() as c:
-        yield c
+import uuid
 
 
 def test_root_health_returns_ok(client):
@@ -41,6 +21,35 @@ def test_signals_new_rejects_invalid_api_key(client):
         json={"stock": "SPY", "price": 1, "vwap": 1, "mfi": 50},
     )
     assert res.status_code == 401
+
+
+def test_signals_new_writes_supabase_and_returns_uuid(client, fake_supabase):
+    res = client.post(
+        "/api/signals/new",
+        headers={"X-Api-Key": "test-key-signal-context"},
+        json={
+            "stock": "SPY",
+            "price": 580.0,
+            "vwap": 579.0,
+            "mfi": 55.0,
+            "contract": {
+                "type": "Call",
+                "strike": 585.0,
+                "premium": 2.5,
+                "expiration": "2026-07-11",
+                "volume": 100,
+            },
+        },
+    )
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body.get("success") is True
+    signal_id = body.get("signal_id")
+    assert signal_id
+    uuid.UUID(str(signal_id))
+    rows = fake_supabase.table("bcs_signals").select("*").eq("external_id", signal_id).execute().data
+    assert len(rows) == 1
+    assert rows[0]["stock"] == "SPY"
 
 
 def test_telegram_webhook_rejects_wrong_secret(client):

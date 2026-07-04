@@ -6,12 +6,12 @@ The Flask app in `backend/main_flask.py` (deployed on Railway) mirrors new signa
 
 | Piece | Behavior |
 |--------|------------|
-| **Telegram webhook** / **`POST /api/signals/new`** / **admin “Post signal”** | Still writes **SQLite** (`signals.db`) for local durability, then **inserts the same row into `bcs_signals`** when Supabase env vars are set. |
-| **`GET /api/signals/latest`** | Reads from **`bcs_signals`** when Supabase is configured; otherwise falls back to SQLite (for local dev without env). |
+| **Telegram webhook** / **`POST /api/signals/new`** / **admin “Post signal”** | Writes **`bcs_signals` only** (Supabase). Returns `signal_id` = `external_id` UUID. SQLite removed (Phase B/C, Jul 2026). |
+| **`GET /api/signals/latest`** | Reads from **`bcs_signals`** only. Returns 503 if Supabase env is missing. |
 | **Railway admin `/admin/manage-signals`** | Lists / edits / deletes rows in **`bcs_signals`** (UUID in URLs). |
 | **Member site** | Already reads history via Supabase anon + user JWT (`bcs_signals` RLS). New rows from Railway appear there automatically. |
 
-Each mirrored row sets **`external_id`** = `railway-sqlite:<sqlite_row_id>` so you can correlate SQLite and Postgres if needed.
+Each row sets **`external_id`** = a UUID generated at ingest time (stable across retries; used by VPS `trade_id` context matching when aligned).
 
 ## Railway environment variables
 
@@ -38,7 +38,7 @@ export SUPABASE_SERVICE_ROLE_KEY="eyJ..."
 python main_flask.py
 ```
 
-Without the two variables, the app behaves like before for SQLite-only testing; member-facing history should still target Supabase from the static site when users log in.
+Without the two variables, signal ingest and `/api/signals/latest` fail closed — set both vars on Railway and for local backend dev.
 
 ## Database
 
