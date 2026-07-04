@@ -7,7 +7,6 @@ Simple and reliable backend for managing trading signals
 from flask import Flask, request, jsonify, render_template_string, redirect, session, make_response
 from flask_cors import CORS
 from datetime import datetime, timezone, timedelta
-import sqlite3
 import json
 import re
 import os
@@ -55,123 +54,56 @@ try:
         from supabase import create_client
 
         _supabase = create_client(_sb_url, _sb_key)
-        app.logger.info('[BCS] Supabase client initialised — signals sync to public.bcs_signals.')
+        app.logger.info('[BCS] Supabase client initialised — bcs_signals is the sole signal store.')
     else:
-        app.logger.warning(
+        app.logger.error(
             '[BCS] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set — '
-            'Telegram/API still write SQLite; set env vars so member history uses bcs_signals.'
+            'signal ingest, context patch, and member history require Supabase.'
         )
 except Exception as _e:
     app.logger.error(f'[BCS] Supabase init failed: {_e}')
 
-# Initialize database
-def init_db():
-    conn = sqlite3.connect('signals.db')
-    c = conn.cursor()
-    
-    c.execute('''
-        CREATE TABLE IF NOT EXISTS signals (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            stock TEXT NOT NULL,
-            price REAL NOT NULL,
-            vwap REAL NOT NULL,
-            mfi REAL NOT NULL,
-            contract_type TEXT NOT NULL,
-            strike_price REAL NOT NULL,
-            premium REAL NOT NULL,
-            expiration TEXT NOT NULL,
-            volume INTEGER,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    
-    conn.commit()
-
-    # Add signal_title column to existing tables that pre-date this column.
-    try:
-        c.execute("ALTER TABLE signals ADD COLUMN signal_title TEXT")
-        conn.commit()
-    except Exception:
-        pass
-
-    # Add status-tracking columns (TP milestones and close/stop).
-    for col_def in [
-        "status TEXT DEFAULT 'Open'",
-        "tp1_at DATETIME",
-        "tp2_at DATETIME",
-        "exit_reason TEXT",
-        "exit_price REAL",
-        "closed_at DATETIME",
-        "context_json TEXT",
-    ]:
-        try:
-            c.execute(f"ALTER TABLE signals ADD COLUMN {col_def}")
-            conn.commit()
-        except Exception:
-            pass
-
-    conn.close()
-
-init_db()
-
-
-def _mirror_signal_to_supabase(signal_uuid, stock, price, vwap, mfi, contract_type,
+def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_type,
                                strike_price, premium, expiration, volume,
                                signal_title=None):
-    """Insert into public.bcs_signals (service role bypasses RLS)."""
+    """Insert into public.bcs_signals (service role bypasses RLS). Raises on failure."""
     if not _supabase:
-        return
+        raise RuntimeError('Supabase not configured — cannot write signals')
+    payload = {
+        'stock': stock,
+        'contract_type': contract_type,
+        'price': float(price) if price is not None else None,
+        'premium': float(premium) if premium is not None else None,
+        'strike': float(strike_price) if strike_price is not None else None,
+        'expiration': str(expiration) if expiration else None,
+        'vwap': float(vwap) if vwap is not None else None,
+        'mfi': float(mfi) if mfi is not None else None,
+        'volume': int(volume or 0),
+        'timestamp': datetime.now(timezone.utc).isoformat(),
+        'external_id': external_id,
+        'signal_title': signal_title,
+        'status': 'Open',
+        'tp1_at': None, 'tp1_price': None,
+        'tp2_at': None, 'tp2_price': None,
+        'exit_reason': None, 'exit_price': None, 'closed_at': None,
+    }
     try:
-        payload = {
-            'stock': stock,
-            'contract_type': contract_type,
-            'price': float(price) if price is not None else None,
-            'premium': float(premium) if premium is not None else None,
-            'strike': float(strike_price) if strike_price is not None else None,
-            'expiration': str(expiration) if expiration else None,
-            'vwap': float(vwap) if vwap is not None else None,
-            'mfi': float(mfi) if mfi is not None else None,
-            'volume': int(volume or 0),
-            'timestamp': datetime.now(timezone.utc).isoformat(),
-            'external_id': signal_uuid,
-            'signal_title': signal_title,
-            'status': 'Open',
-            'tp1_at': None, 'tp1_price': None,
-            'tp2_at': None, 'tp2_price': None,
-            'exit_reason': None, 'exit_price': None, 'closed_at': None,
-        }
         _supabase.table('bcs_signals').upsert(payload, on_conflict='external_id').execute()
-    except Exception as _e:
-        app.logger.error(f'[BCS] Supabase mirror failed (non-fatal): {_e}')
+    except Exception as exc:
+        app.logger.error(f'[BCS] Supabase signal upsert failed: {exc}')
+        raise
 
 
 def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration,
                   volume=0, signal_title=None):
-    """
-    Write one signal to SQLite (always) and mirror to Supabase bcs_signals when configured.
-    Returns the new SQLite row id.
-    """
-    signal_uuid = str(uuid.uuid4())  # stable per-signal ID; survives Railway SQLite resets
-
-    conn = sqlite3.connect('signals.db')
-    c = conn.cursor()
-    c.execute(
-        '''INSERT INTO signals
-           (stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume, signal_title)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-        (stock, price, vwap, mfi, contract_type, strike_price, premium, expiration, volume, signal_title)
-    )
-    conn.commit()
-    signal_id = c.lastrowid
-    conn.close()
-
-    _mirror_signal_to_supabase(
-        signal_uuid, stock, price, vwap, mfi, contract_type,
+    """Write one signal to Supabase bcs_signals. Returns external_id (UUID string)."""
+    external_id = str(uuid.uuid4())
+    _upsert_signal_to_supabase(
+        external_id, stock, price, vwap, mfi, contract_type,
         strike_price, premium, expiration, volume,
         signal_title=signal_title,
     )
-
-    return signal_id
+    return external_id
 
 
 def _context_polish_enabled() -> bool:
@@ -291,18 +223,6 @@ def _row_matches_contract(row, *, strike_val, exp, stock_u):
     return True
 
 
-def _sqlite_row_to_dict(row):
-    return {
-        'id': row[0],
-        'stock': row[1],
-        'strike': row[2],
-        'expiration': row[3],
-        'status': row[4],
-        'timestamp': row[5],
-        'context_json': row[6],
-    }
-
-
 def _pick_context_match_row(candidates, trade_id):
     trade_key = str(trade_id or '').strip()
     if trade_key:
@@ -330,74 +250,49 @@ def _find_signal_row_for_context(stock, strike, expiration, trade_id=None, *, wi
     lookup_window = window_minutes if not trade_id else 60 * 24 * 14
     trade_key = str(trade_id or '').strip()
 
-    if _supabase:
-        try:
-            if trade_key:
-                ext_res = (
-                    _supabase.table('bcs_signals')
-                    .select('id, stock, strike, expiration, status, timestamp, context_json')
-                    .eq('external_id', trade_key)
-                    .limit(1)
-                    .execute()
-                )
-                ext_rows = getattr(ext_res, 'data', None) or []
-                if ext_rows:
-                    row = ext_rows[0]
-                    if _row_matches_contract(row, strike_val=strike_val, exp=exp, stock_u=stock_u):
-                        return row, 'matched_external_id'
-            since = (datetime.now(timezone.utc) - timedelta(minutes=lookup_window)).isoformat()
-            res = (
+    if not _supabase:
+        return None, 'supabase_unconfigured'
+
+    try:
+        if trade_key:
+            ext_res = (
                 _supabase.table('bcs_signals')
                 .select('id, stock, strike, expiration, status, timestamp, context_json')
-                .eq('stock', stock_u)
-                .gte('timestamp', since)
-                .order('timestamp', desc=True)
-                .limit(25)
+                .eq('external_id', trade_key)
+                .limit(1)
                 .execute()
             )
-            candidates = [
-                row for row in (getattr(res, 'data', None) or [])
-                if _row_matches_contract(row, strike_val=strike_val, exp=exp, stock_u=stock_u)
-            ]
-            return _pick_context_match_row(candidates, trade_id)
-        except Exception as exc:
-            app.logger.error(f'[BCS] context row lookup failed: {exc}')
-            return None, 'lookup_error'
-
-    conn = sqlite3.connect('signals.db')
-    c = conn.cursor()
-    c.execute(
-        '''
-        SELECT id, stock, strike_price, expiration, status, timestamp, context_json
-        FROM signals
-        WHERE stock = ? AND timestamp >= datetime('now', ?)
-        ORDER BY timestamp DESC
-        LIMIT 25
-        ''',
-        (stock_u, f'-{int(window_minutes)} minutes'),
-    )
-    candidates = [
-        _sqlite_row_to_dict(row) for row in c.fetchall()
-        if _row_matches_contract(row, strike_val=strike_val, exp=exp, stock_u=stock_u)
-    ]
-    conn.close()
-    return _pick_context_match_row(candidates, trade_id)
+            ext_rows = getattr(ext_res, 'data', None) or []
+            if ext_rows:
+                row = ext_rows[0]
+                if _row_matches_contract(row, strike_val=strike_val, exp=exp, stock_u=stock_u):
+                    return row, 'matched_external_id'
+        since = (datetime.now(timezone.utc) - timedelta(minutes=lookup_window)).isoformat()
+        res = (
+            _supabase.table('bcs_signals')
+            .select('id, stock, strike, expiration, status, timestamp, context_json')
+            .eq('stock', stock_u)
+            .gte('timestamp', since)
+            .order('timestamp', desc=True)
+            .limit(25)
+            .execute()
+        )
+        candidates = [
+            row for row in (getattr(res, 'data', None) or [])
+            if _row_matches_contract(row, strike_val=strike_val, exp=exp, stock_u=stock_u)
+        ]
+        return _pick_context_match_row(candidates, trade_id)
+    except Exception as exc:
+        app.logger.error(f'[BCS] context row lookup failed: {exc}')
+        return None, 'lookup_error'
 
 
 def _save_context_json(signal_row_id, context_payload: dict):
-    if _supabase:
-        _supabase.table('bcs_signals').update({
-            'context_json': context_payload,
-        }).eq('id', signal_row_id).execute()
-        return
-    conn = sqlite3.connect('signals.db')
-    c = conn.cursor()
-    c.execute(
-        'UPDATE signals SET context_json = ? WHERE id = ?',
-        (json.dumps(context_payload), signal_row_id),
-    )
-    conn.commit()
-    conn.close()
+    if not _supabase:
+        raise RuntimeError('Supabase not configured — cannot save context_json')
+    _supabase.table('bcs_signals').update({
+        'context_json': context_payload,
+    }).eq('id', signal_row_id).execute()
 
 
 @app.route('/api/signals/context', methods=['POST'])
@@ -520,53 +415,30 @@ def parse_close_message(text):
 
 
 def update_signal_status(stock, strike, contract_type, updates):
-    """
-    Find the most recent signal matching stock+strike+contract_type and apply
-    the updates dict to it.  Supabase is the primary store; SQLite is best-effort
-    (it resets on every Railway deploy).
-    """
-    # ── Supabase ──────────────────────────────────────────────────────────────
-    if _supabase:
-        try:
-            res = (
-                _supabase.table('bcs_signals')
-                .select('id')
-                .eq('stock', stock)
-                .eq('strike', float(strike))
-                .eq('contract_type', contract_type)
-                .order('timestamp', desc=True)
-                .limit(1)
-                .execute()
-            )
-            rows = res.data or []
-            if rows:
-                signal_id = rows[0]['id']
-                _supabase.table('bcs_signals').update(updates).eq('id', signal_id).execute()
-                app.logger.info(f'[BCS] Updated signal {signal_id} → {updates}')
-            else:
-                app.logger.warning(f'[BCS] update_signal_status: no match for {stock} ${strike} {contract_type}')
-        except Exception as _e:
-            app.logger.error(f'[BCS] Supabase update_signal_status failed (non-fatal): {_e}')
-
-    # ── SQLite (best-effort) ──────────────────────────────────────────────────
+    """Find the most recent matching signal in bcs_signals and apply updates."""
+    if not _supabase:
+        app.logger.error('[BCS] update_signal_status skipped — Supabase not configured')
+        return
     try:
-        conn = sqlite3.connect('signals.db')
-        c = conn.cursor()
-        c.execute(
-            'SELECT id FROM signals WHERE stock=? AND strike_price=? AND contract_type=? ORDER BY timestamp DESC LIMIT 1',
-            (stock, float(strike), contract_type),
+        res = (
+            _supabase.table('bcs_signals')
+            .select('id')
+            .eq('stock', stock)
+            .eq('strike', float(strike))
+            .eq('contract_type', contract_type)
+            .order('timestamp', desc=True)
+            .limit(1)
+            .execute()
         )
-        row = c.fetchone()
-        if row:
-            set_clause = ', '.join(f'{k}=?' for k in updates)
-            c.execute(
-                f'UPDATE signals SET {set_clause} WHERE id=?',
-                (*updates.values(), row[0]),
-            )
-            conn.commit()
-        conn.close()
-    except Exception as _e:
-        app.logger.error(f'[BCS] SQLite update_signal_status failed (non-fatal): {_e}')
+        rows = res.data or []
+        if rows:
+            signal_id = rows[0]['id']
+            _supabase.table('bcs_signals').update(updates).eq('id', signal_id).execute()
+            app.logger.info(f'[BCS] Updated signal {signal_id} → {updates}')
+        else:
+            app.logger.warning(f'[BCS] update_signal_status: no match for {stock} ${strike} {contract_type}')
+    except Exception as exc:
+        app.logger.error(f'[BCS] Supabase update_signal_status failed: {exc}')
 
 
 # Admin authentication decorator
@@ -1027,91 +899,33 @@ def _signals_json_from_supabase_rows(rows):
 def get_latest_signals():
     limit = request.args.get('limit', 50, type=int)
 
-    if _supabase:
-        try:
-            res = (
-                _supabase.table('bcs_signals')
-                .select('*')
-                .order('timestamp', desc=True)
-                .limit(limit)
-                .execute()
-            )
-            return jsonify({'signals': _signals_json_from_supabase_rows(res.data)})
-        except Exception as e:
-            app.logger.error(f'[BCS] Supabase /api/signals/latest failed, falling back to SQLite: {e}')
+    if not _supabase:
+        return jsonify({'error': 'Signal store unavailable'}), 503
 
-    conn = sqlite3.connect('signals.db')
-    c = conn.cursor()
-
-    c.execute('''
-        SELECT id, stock, price, vwap, mfi,
-               contract_type, strike_price, premium, expiration, volume,
-               timestamp, signal_title,
-               status, tp1_at, tp2_at, exit_reason, exit_price, closed_at,
-               context_json
-        FROM signals
-        ORDER BY timestamp DESC
-        LIMIT ?
-    ''', (limit,))
-
-    signals = []
-    for row in c.fetchall():
-        ctx = row[18]
-        if isinstance(ctx, str) and ctx:
-            try:
-                ctx = json.loads(ctx)
-            except json.JSONDecodeError:
-                pass
-        signals.append({
-            'id': row[0],
-            'stock': row[1],
-            'price': row[2],
-            'vwap': row[3],
-            'mfi': row[4],
-            'signal_title': row[11],
-            'status':       row[12] or 'Open',
-            'tp1_at':       row[13],
-            'tp2_at':       row[14],
-            'exit_reason':  row[15],
-            'exit_price':   row[16],
-            'closed_at':    row[17],
-            'contract': {
-                'type': row[5],
-                'strike': row[6],
-                'premium': row[7],
-                'expiration': row[8],
-                'volume': row[9]
-            },
-            'timestamp': row[10],
-            'context_json': ctx,
-        })
-
-    conn.close()
-    return jsonify({'signals': signals})
+    try:
+        res = (
+            _supabase.table('bcs_signals')
+            .select('*')
+            .order('timestamp', desc=True)
+            .limit(limit)
+            .execute()
+        )
+        return jsonify({'signals': _signals_json_from_supabase_rows(res.data)})
+    except Exception as e:
+        app.logger.error(f'[BCS] Supabase /api/signals/latest failed: {e}')
+        return jsonify({'error': 'Failed to load signals'}), 500
 
 @app.route('/api/signals/<signal_id>', methods=['DELETE'])
 @admin_required
 def delete_signal(signal_id):
     try:
         sid = str(signal_id)
-        if _supabase and UUID_RE.match(sid):
-            _supabase.table('bcs_signals').delete().eq('id', sid).execute()
-            return jsonify({'success': True, 'deleted_id': sid})
-
-        try:
-            iid = int(sid)
-        except ValueError:
-            return jsonify({'error': 'Invalid signal id'}), 400
-
-        conn = sqlite3.connect('signals.db')
-        c = conn.cursor()
-        c.execute('DELETE FROM signals WHERE id = ?', (iid,))
-        deleted = c.rowcount
-        conn.commit()
-        conn.close()
-        if deleted == 0:
-            return jsonify({'error': 'Signal not found'}), 404
-        return jsonify({'success': True, 'deleted_id': iid})
+        if not _supabase:
+            return jsonify({'error': 'Signal store unavailable'}), 503
+        if not UUID_RE.match(sid):
+            return jsonify({'error': 'Invalid signal id — expected UUID'}), 400
+        _supabase.table('bcs_signals').delete().eq('id', sid).execute()
+        return jsonify({'success': True, 'deleted_id': sid})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -1120,24 +934,16 @@ def delete_signal(signal_id):
 @admin_required
 def delete_all_signals():
     try:
-        deleted = 0
-        if _supabase:
-            res = (
-                _supabase.table('bcs_signals')
-                .delete()
-                .gte('timestamp', '1970-01-01T00:00:00+00:00')
-                .execute()
-            )
-            # Supabase returns minimal body; count approximate
-            deleted = getattr(res, 'count', None) or 'all'
-
-        conn = sqlite3.connect('signals.db')
-        c = conn.cursor()
-        c.execute('DELETE FROM signals')
-        sqlite_deleted = c.rowcount
-        conn.commit()
-        conn.close()
-        return jsonify({'success': True, 'deleted_count': sqlite_deleted, 'supabase_cleared': bool(_supabase)})
+        if not _supabase:
+            return jsonify({'error': 'Signal store unavailable'}), 503
+        res = (
+            _supabase.table('bcs_signals')
+            .delete()
+            .gte('timestamp', '1970-01-01T00:00:00+00:00')
+            .execute()
+        )
+        deleted = getattr(res, 'count', None) or 'all'
+        return jsonify({'success': True, 'deleted_count': deleted})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -1366,7 +1172,6 @@ def admin_dashboard():
                     ts_str = str(ts)[:16] if ts else '-'
                 recent_signals.append({
                     'doc_id': str(row.get('id')),
-                    'sqlite_id': None,
                     'stock': row.get('stock', ''),
                     'price': row.get('price') or 0,
                     'vwap': row.get('vwap') or 0,
@@ -1378,37 +1183,6 @@ def admin_dashboard():
                 })
         except Exception as e:
             app.logger.error(f'[BCS] admin dashboard Supabase: {e}')
-
-    # Fall back to SQLite if Supabase unavailable or empty
-    if not recent_signals:
-        try:
-            conn = sqlite3.connect('signals.db')
-            c = conn.cursor()
-            c.execute('SELECT COUNT(*) FROM signals')
-            total_signals = c.fetchone()[0]
-            c.execute('SELECT COUNT(*) FROM signals WHERE DATE(timestamp) = DATE("now")')
-            signals_today = c.fetchone()[0]
-            c.execute('''
-                SELECT id, stock, price, vwap, mfi, contract_type, strike_price,
-                       premium, expiration, timestamp
-                FROM signals ORDER BY timestamp DESC LIMIT 20
-            ''')
-            for row in c.fetchall():
-                recent_signals.append({
-                    'doc_id':        None,
-                    'sqlite_id':     row[0],
-                    'stock':         row[1],
-                    'price':         row[2],
-                    'vwap':          row[3],
-                    'mfi':           row[4],
-                    'contract_type': row[5],
-                    'strike':        row[6],
-                    'premium':       row[7],
-                    'timestamp':     row[9].split('.')[0] if row[9] and '.' in row[9] else (row[9] or '-'),
-                })
-            conn.close()
-        except Exception:
-            pass
 
     return render_template_string(ADMIN_DASHBOARD_HTML,
                                    total_signals=total_signals,
@@ -2691,7 +2465,7 @@ ADMIN_DASHBOARD_HTML = '''
             </thead>
             <tbody id="signals-tbody">
                 {% for signal in recent_signals %}
-                <tr id="row-{{ signal.doc_id or signal.sqlite_id }}">
+                <tr id="row-{{ signal.doc_id }}">
                     <td><span class="stock-badge stock-{{ signal.stock|lower }}">{{ signal.stock }}</span></td>
                     <td>${{ "%.2f"|format(signal.price) }}</td>
                     <td>${{ "%.2f"|format(signal.vwap) }}</td>
