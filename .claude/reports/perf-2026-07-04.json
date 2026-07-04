@@ -1,0 +1,26 @@
+{
+  "date": "2026-07-04",
+  "section": "faq",
+  "method": "lighthouse",
+  "urls": ["/faq"],
+  "runs": 3,
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 826.196,
+    "lcp_ms": 826.196,
+    "tbt_ms": 0,
+    "cls": 0.0006336232381051298,
+    "ttfb_ms": 31.309,
+    "total_bytes": 237291,
+    "request_count": 36
+  },
+  "targets": {
+    "ttfb_ms": 200,
+    "fcp_ms": 1000,
+    "lcp_ms": 1500,
+    "tbt_ms": 150,
+    "perf_score": 95
+  },
+  "result": "clean",
+  "fix_applied": null
+}
