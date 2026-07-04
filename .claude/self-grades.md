@@ -629,3 +629,6 @@ Read-receipt: applied state-file drift lesson (compared on-disk vs main:.claude/
 - AI-premium tells: 10 — n/a, no UI changes.
 - Efficiency: 10 — 5 tool calls to a shipped result, no rework.
 Self-grade: 10/10
+
+## 2026-07-03 — Playwright smoke (PR #419) + split convention docs (PR #420)
+Self-grade: 9/10. Smoke suite caught a real pre-existing bug (querySelector('#') on href="#" anchors) on its first full run — that's the suite paying for itself immediately; CLAUDE.md now records the measured index-CSS decision so it can't be silently undone. -1: two selector iterations because I assumed #nav-placeholder survives injection; the nav refactor (93ecb9d) swaps the node. Lesson: before writing E2E selectors against injected components, load the page once and read the REAL post-injection DOM, not the source HTML.
