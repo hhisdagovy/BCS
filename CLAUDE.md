@@ -240,11 +240,21 @@ Never gate admin logic on only one of these paths. Edge Functions enforce this s
 
 ---
 
-## Inline Styles and Scripts
+## Page Code Layout — Two Conventions
 
-**Most HTML pages are large self-contained files** (trading-journal.html ~3.7k lines, trade-planner.html ~1.5k lines). Page-specific JS and CSS lives **inline** in `<style>` and `<script>` blocks inside the HTML file. This is intentional — do not extract to shared files unless the code is genuinely reused across multiple pages.
+**App pages split by concern.** The member app pages (dashboard.html, trading-journal.html, admin.html, signal-history.html) keep markup in the HTML shell and load their page-specific code from per-page files:
 
-When adding a new section to an existing page: add styles to the existing `<style>` block in `<head>`, add scripts to the existing `<script>` block(s) at the bottom. Match the pattern of the page you're editing.
+```
+assets/css/pages/<page>.css      page styles (linked in <head>)
+assets/js/pages/<page>.js        classic scripts (no imports)
+assets/js/pages/<page>-app.js    ES modules (type="module")
+```
+
+These files belong to exactly one page. They are not shared libraries — do not import them from another page. When extracting a module script, rewrite page-relative imports (`./src/...`, `./assets/...`) to root-absolute (`/src/...`, `/assets/...`); import specifiers resolve against the script file, not the page. The tiny `bcs-auth-pending` gate always stays inline in `<head>`.
+
+**Marketing and signal pages stay inline** unless explicitly told to split. Page-specific JS and CSS lives in `<style>` and `<script>` blocks inside the HTML file. index.html is a special case: its JS is extracted (assets/js/pages/index.js, index-app.js) but its CSS is deliberately inline — the homepage is the funnel's cold first view and inline CSS ships in the first response (measured: external CSS doubled CLS). Do not extract index CSS without new measurements.
+
+When adding a new section to an existing page: follow that page's convention. App page: styles to its pages/ css file, code to its pages/ js file. Inline page: styles to the `<style>` block in `<head>`, scripts to the `<script>` block(s) at the bottom. Never extract to *shared* files unless the code is genuinely reused across multiple pages.
 
 ---
 
