@@ -78,19 +78,25 @@
     "signal-spy",
     "signal-tsla",
     "about",
-    "faq"
+    "faq",
+    "roadmap-contact",
+    "guides",
+    "legal"
   ],
   "cycle_start": "2026-06-22",
   "clean_log": [
-    "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
-    "2026-06-25 signal-aapl: clean — perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
-    "2026-06-26 signal-amzn: clean — perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
-    "2026-06-27 signal-meta: clean — perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
-    "2026-06-30 signal-nvda: clean — perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
-    "2026-07-01 signal-spy: clean — perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests",
-    "2026-07-02 signal-tsla: clean (static-analysis, no Chrome available) — ~171KB estimated total (incl. lazy CTA image), same head/asset wiring as verified-clean signal-aapl/nvda/spy, no render-blocking head scripts, no CDN FA",
-    "2026-07-03 about: clean — perf 99 (median), FCP 759ms, LCP 759ms, TBT 0ms, TTFB 47ms, 117KB/16 requests",
-    "2026-07-04 faq: clean — perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 31ms, 237KB/36 requests"
+    "2026-06-24 track-record: clean \u2014 perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
+    "2026-06-25 signal-aapl: clean \u2014 perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
+    "2026-06-26 signal-amzn: clean \u2014 perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
+    "2026-06-27 signal-meta: clean \u2014 perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
+    "2026-06-30 signal-nvda: clean \u2014 perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
+    "2026-07-01 signal-spy: clean \u2014 perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests",
+    "2026-07-02 signal-tsla: clean (static-analysis, no Chrome available) \u2014 ~171KB estimated total (incl. lazy CTA image), same head/asset wiring as verified-clean signal-aapl/nvda/spy, no render-blocking head scripts, no CDN FA",
+    "2026-07-03 about: clean \u2014 perf 99 (median), FCP 759ms, LCP 759ms, TBT 0ms, TTFB 47ms, 117KB/16 requests",
+    "2026-07-04 faq: clean \u2014 perf 99 (median), FCP 828ms, LCP 828ms, TTFB 9ms, CLS 0.0002, 238KB/36 requests",
+    "2026-07-04 roadmap-contact: clean \u2014 roadmap/contact/book-demo all perf 99 (median), max TTFB 12ms, max CLS 0.0011",
+    "2026-07-04 guides: clean \u2014 two heaviest guides perf 98 (median), max TTFB 41ms, CLS 0",
+    "2026-07-04 legal: clean \u2014 disclaimer/terms/privacy/refund/cancellation/legal perf 98-99 (median), max TTFB 30ms, CLS 0.0026"
   ],
   "baselines": {
     "home": {
@@ -214,20 +220,176 @@
       "total_bytes": 117076,
       "request_count": 16,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 117KB/16 requests — lean. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 117KB/16 requests \u2014 lean. No fix needed."
     },
     "faq": {
       "date": "2026-07-04",
       "perf_score": 99,
-      "fcp_ms": 826.196,
-      "lcp_ms": 826.196,
+      "fcp_ms": 828.5,
+      "lcp_ms": 828.5,
       "tbt_ms": 0,
-      "cls": 0.0006336232381051298,
-      "ttfb_ms": 31.309,
-      "total_bytes": 237291,
+      "cls": 0.0002,
+      "ttfb_ms": 8.6,
+      "total_bytes": 237630,
       "request_count": 36,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 237KB/36 requests — heavier than about/signal pages but well within targets (FAQ accordion content + Font Awesome). No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). No fix needed."
+    },
+    "roadmap-contact": {
+      "date": "2026-07-04",
+      "method": "median of 3 Lighthouse runs per live prod URL",
+      "pages": {
+        "/roadmap": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 825.8,
+          "lcp_ms": 825.8,
+          "tbt_ms": 0,
+          "cls": 0.0011,
+          "ttfb_ms": 11.7,
+          "total_bytes": 255793,
+          "request_count": 47,
+          "fix_applied": null
+        },
+        "/contact": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 760.4,
+          "lcp_ms": 780.4,
+          "tbt_ms": 0,
+          "cls": 0.0006,
+          "ttfb_ms": 8.5,
+          "total_bytes": 127398,
+          "request_count": 18,
+          "fix_applied": null
+        },
+        "/book-demo": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 787.4,
+          "lcp_ms": 787.4,
+          "tbt_ms": 0,
+          "cls": 0.0006,
+          "ttfb_ms": 8.5,
+          "total_bytes": 124785,
+          "request_count": 17,
+          "fix_applied": null
+        }
+      },
+      "fix_applied": null,
+      "note": "All roadmap/contact/book-demo targets met. No fix needed."
+    },
+    "guides": {
+      "date": "2026-07-04",
+      "method": "median of 3 Lighthouse runs on two heaviest guide pages by byte size",
+      "pages": {
+        "/pages/guides/aapl-product-cycles": {
+          "date": "2026-07-04",
+          "perf_score": 98,
+          "fcp_ms": 842.8,
+          "lcp_ms": 994.6,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 38.7,
+          "total_bytes": 282537,
+          "request_count": 78,
+          "fix_applied": null
+        },
+        "/pages/guides/tsla-delivery-production": {
+          "date": "2026-07-04",
+          "perf_score": 98,
+          "fcp_ms": 820.8,
+          "lcp_ms": 1061.8,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 41.4,
+          "total_bytes": 282732,
+          "request_count": 82,
+          "fix_applied": null
+        }
+      },
+      "fix_applied": null,
+      "note": "Two heaviest guide pages met perf, TTFB, and CLS targets. No fix needed."
+    },
+    "legal": {
+      "date": "2026-07-04",
+      "method": "median of 3 Lighthouse runs per live prod URL",
+      "pages": {
+        "/disclaimer": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 772.8,
+          "lcp_ms": 772.8,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 9.6,
+          "total_bytes": 127760,
+          "request_count": 17,
+          "fix_applied": null
+        },
+        "/terms": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 822.2,
+          "lcp_ms": 822.2,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 28.7,
+          "total_bytes": 116548,
+          "request_count": 16,
+          "fix_applied": null
+        },
+        "/privacy": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 753.9,
+          "lcp_ms": 753.9,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 8.6,
+          "total_bytes": 115134,
+          "request_count": 16,
+          "fix_applied": null
+        },
+        "/refund": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 819.6,
+          "lcp_ms": 819.6,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 26.1,
+          "total_bytes": 125175,
+          "request_count": 17,
+          "fix_applied": null
+        },
+        "/cancellation": {
+          "date": "2026-07-04",
+          "perf_score": 98,
+          "fcp_ms": 849.3,
+          "lcp_ms": 849.3,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 30,
+          "total_bytes": 125028,
+          "request_count": 17,
+          "fix_applied": null
+        },
+        "/legal": {
+          "date": "2026-07-04",
+          "perf_score": 98,
+          "fcp_ms": 854.9,
+          "lcp_ms": 854.9,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 7.9,
+          "total_bytes": 124654,
+          "request_count": 17,
+          "fix_applied": null
+        }
+      },
+      "fix_applied": null,
+      "note": "All legal-policy pages met perf, TTFB, and CLS targets. No fix needed."
     }
   }
 }
