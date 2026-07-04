@@ -553,40 +553,7 @@
             line-height: 1; color: #7adf85;
         }
         .tr-modeled-amt.loss { color: #ff8a8a; }
-        .tr-modeled-cap { font-size: 0.58rem; color: rgba(255,255,255,0.36); margin-top: 0.22rem; }
-        .tr-modeled-net {
-            font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums;
-            color: var(--primary-gold); margin-top: 0.5rem; line-height: 1.1;
-        }
-        .tr-modeled-net.loss { color: #ff8a8a; }
-        .tr-deck-costs { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
-        .tr-cost-fields { display: flex; gap: 1rem; flex-wrap: wrap; }
-        .tr-cost-field { display: flex; flex-direction: column; gap: 0.3rem; }
-        .tr-cost-lbl {
-            font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-        }
-        .tr-cost-input {
-            display: inline-flex; align-items: center; gap: 0.25rem;
-            background: var(--field-bg, rgba(26,31,46,0.7));
-            border: 1px solid rgba(255,255,255,0.12); border-radius: 9px;
-            padding: 0.35rem 0.6rem;
-        }
-        .tr-cost-input input {
-            width: 3.4rem; background: transparent; border: none; color: #fff;
-            font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; outline: none;
-            -moz-appearance: textfield;
-        }
-        .tr-cost-input input::-webkit-outer-spin-button,
-        .tr-cost-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .tr-cost-pre, .tr-cost-suf { font-size: 0.78rem; color: rgba(255,255,255,0.5); white-space: nowrap; }
-        .tr-cost-note {
-            flex: 1 1 240px; min-width: 220px;
-            font-size: 0.7rem; line-height: 1.45; color: rgba(255,255,255,0.42); margin: 0;
-        }
-        @media (max-width: 720px) {
-            .tr-deck-costs { flex-direction: column; align-items: stretch; gap: 0.9rem; }
-        }
+        .tr-modeled-cap { font-size: 0.62rem; color: rgba(255,255,255,0.42); margin-top: 0.28rem; letter-spacing: 0.04em; }
 
         @media (prefers-reduced-motion: reduce) {
             .tr-tab-ind, .tr-slider-fill, .tr-slider-handle, .tr-slider-val { transition: none; }
