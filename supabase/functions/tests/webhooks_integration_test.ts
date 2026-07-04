@@ -412,32 +412,22 @@ Deno.test("stripe-checkout-fulfillment webhook integration", async (t) => {
   });
 
   try {
-    // NOTE: unlike stripe-lifecycle (400), this function's catch-all maps
-    // signature failures to 500 and records a provisioning_failed order as a
-    // best-effort failure state. Stripe retries 500s. Tests codify the actual
-    // behavior; the 400-vs-500 semantics call is flagged for review.
-    await t.step("rejects an unsigned payload with the failure-state path", async () => {
+    await t.step("rejects an unsigned payload with 400 and zero DB writes", async () => {
       mock.reset();
       const { status, json } = await post(event("checkout.session.completed", { id: "cs_1" }), "");
-      assertEquals(status, 500);
-      assertEquals(json.received, true);
-      assertEquals(typeof json.error, "string");
-      const orderUpserts = mock.requests.filter((r) => r.method === "POST" && r.path === "bcs_orders");
-      assertEquals(orderUpserts.length, 1);
-      assertEquals(
-        (orderUpserts[0].body as Record<string, unknown>).fulfillment_status,
-        "provisioning_failed",
-      );
+      assertEquals(status, 400);
+      assertStringIncludes(String(json.error ?? ""), "Signature verification failed");
+      // An unverified payload must never touch the database.
+      assertEquals(mock.requests.length, 0);
     });
 
     await t.step("rejects a payload signed with the wrong secret", async () => {
       mock.reset();
       const body = event("checkout.session.completed", { id: "cs_1" });
       const { status, json } = await post(body, await stripeSignature(body, "whsec_wrong"));
-      assertEquals(status, 500);
-      assertEquals(typeof json.error, "string");
-      // No entitlement or fulfillment writes may happen on a bad signature.
-      assertEquals(mock.patches("bcs_entitlements").length, 0);
+      assertEquals(status, 400);
+      assertStringIncludes(String(json.error ?? ""), "Signature verification failed");
+      assertEquals(mock.requests.length, 0);
     });
 
     await t.step("accepts a correctly signed non-checkout event and ignores it", async () => {
