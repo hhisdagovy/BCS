@@ -9,6 +9,31 @@ def test_root_health_returns_ok(client):
     assert res.status_code == 200
 
 
+def test_api_health_reports_supabase_and_version(client, monkeypatch):
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "1234567890abcdef")
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body == {
+        "ok": True,
+        "supabase": True,
+        "version": "1234567890ab",
+    }
+
+
+def test_api_health_handles_missing_supabase(client, fake_supabase):
+    import main_flask as app_module
+
+    app_module._supabase = None
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["ok"] is True
+    assert body["supabase"] is False
+    assert body["version"]
+    app_module._supabase = fake_supabase
+
+
 def test_signals_new_unauthorized_without_api_key(client):
     res = client.post("/api/signals/new", json={"stock": "SPY"})
     assert res.status_code == 401

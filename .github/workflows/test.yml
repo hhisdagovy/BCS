@@ -54,6 +54,19 @@ jobs:
 
       - name: Run Stripe webhook integration tests
         run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
+
+  edge-deploy-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify Edge Function deploy manifest
+        run: node scripts/check-edge-function-manifest.mjs
+
   e2e-smoke:
     runs-on: ubuntu-latest
     steps:

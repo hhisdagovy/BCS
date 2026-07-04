@@ -463,6 +463,43 @@ def home():
     })
 
 
+def _current_git_version():
+    for env_name in ('RAILWAY_GIT_COMMIT_SHA', 'GITHUB_SHA'):
+        value = os.environ.get(env_name, '').strip()
+        if value:
+            return value[:12]
+    try:
+        return subprocess.check_output(
+            ['git', 'rev-parse', '--short', 'HEAD'],
+            cwd=str(REPO_ROOT),
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=2,
+        ).strip() or 'unknown'
+    except Exception:
+        return 'unknown'
+
+
+def _supabase_health_ok():
+    if not _supabase:
+        return False
+    try:
+        _supabase.table('bcs_signals').select('id').limit(1).execute()
+        return True
+    except Exception as exc:
+        app.logger.warning(f'[BCS] Supabase health check failed: {exc}')
+        return False
+
+
+@app.route('/api/health')
+def api_health():
+    return jsonify({
+        'ok': True,
+        'supabase': _supabase_health_ok(),
+        'version': _current_git_version(),
+    })
+
+
 
 def _json_error(message, status):
     return jsonify({'ok': False, 'error': message}), status
