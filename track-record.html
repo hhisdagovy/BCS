@@ -192,27 +192,8 @@
                 </div>
                 <div class="tr-modeled-readout">
                     <div class="tr-modeled-amt" id="trModeledAmt">—</div>
-                    <div class="tr-modeled-cap">gross · 10% base risk · BS repriced when data allows · before broker costs</div>
-                    <div class="tr-modeled-net" id="trModeledNet">—</div>
-                    <div class="tr-modeled-cap">after your assumed costs</div>
+                    <div class="tr-modeled-cap">10% Base Risk</div>
                 </div>
-            </div>
-            <div class="tr-deck-band tr-deck-costs">
-                <div class="tr-ret-lead">
-                    <span class="tr-flabel">Your broker costs</span>
-                    <span class="tr-ret-sub">applied to the model</span>
-                </div>
-                <div class="tr-cost-fields">
-                    <label class="tr-cost-field">
-                        <span class="tr-cost-lbl">Commission</span>
-                        <span class="tr-cost-input"><span class="tr-cost-pre">$</span><input type="number" id="trCostComm" min="0" max="5" step="0.05" value="0.65" inputmode="decimal" aria-label="Commission per contract per side"><span class="tr-cost-suf">/ contract</span></span>
-                    </label>
-                    <label class="tr-cost-field">
-                        <span class="tr-cost-lbl">Slippage</span>
-                        <span class="tr-cost-input"><input type="number" id="trCostSlip" min="0" max="10" step="0.5" value="2" inputmode="decimal" aria-label="Slippage percent of premium per side"><span class="tr-cost-suf">% / side</span></span>
-                    </label>
-                </div>
-                <p class="tr-cost-note">An estimate you control, not your real fills. Commission applies per contract on entry and exit. Slippage is a percent of premium on each side. Set both to zero to see the gross model.</p>
             </div>
         </div>
     </section>

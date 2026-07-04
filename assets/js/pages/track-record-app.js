@@ -366,22 +366,6 @@
         let _replaySummary = null;
         let _modeledCur    = 0;
         let _modelDebounce = null;
-        /* Buyer-controlled cost assumption. Defaults are conservative, not a
-           claim about any member's real broker. Commission is per contract per
-           side; slippage is a percent of premium per side. */
-        let _costComm      = 0.65;
-        let _costSlipPct   = 2;
-        let _replayTotalCost = 0;
-
-        /* Modeled round-trip cost for one trade: commission per contract plus
-           slippage as a percent of the premium, charged on entry and exit. An
-           estimate the buyer dials in, never a measured fill. */
-        function tradeCost(contracts, contractCost) {
-            const n    = Number(contracts) || 0;
-            const prem = Number(contractCost) || 0; /* premium × 100 = $ to open one contract */
-            const perSide = _costComm + (_costSlipPct / 100) * prem;
-            return n * 2 * perSide;
-        }
 
         const mdlEl = id => document.getElementById(id);
         function fmtSignedMoney0(v) {
@@ -408,9 +392,7 @@
                 timeDecay: true,
             });
             _replaySummary = result.summary;
-            _replayTotalCost = 0;
             for (const row of result.rows) {
-                if (row.accepted) _replayTotalCost += tradeCost(row.contracts, row.contractCost);
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
                     { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
@@ -435,13 +417,11 @@
         }
         function updateModeledReadout() {
             const el = mdlEl('trModeledAmt');
-            const netEl = mdlEl('trModeledNet');
             if (!el) return;
             if (!_replaySummary) {
                 if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
                 el.textContent = '—';
                 el.classList.remove('loss');
-                if (netEl) { netEl.textContent = '—'; netEl.classList.remove('loss'); }
                 _modeledCur = 0;
                 return;
             }
@@ -449,11 +429,6 @@
             el.classList.toggle('loss', gross < 0);
             tweenMoney(el, _modeledCur, gross, 520);
             _modeledCur = gross;
-            if (netEl) {
-                const net = gross - _replayTotalCost;
-                netEl.classList.toggle('loss', net < 0);
-                netEl.textContent = fmtSignedMoney0(net);
-            }
         }
 
         /* Cost to open one contract: the entry premium times 100. */
@@ -550,22 +525,6 @@
             paintSlider();
         }
 
-        /* Wire the commission + slippage inputs. Each change re-derives the
-           modeled cost and net readout; the gross engine output is untouched. */
-        function setupCostInputs() {
-            const c = mdlEl('trCostComm');
-            const s = mdlEl('trCostSlip');
-            const onChange = () => {
-                const cv = c ? parseFloat(c.value) : NaN;
-                const sv = s ? parseFloat(s.value) : NaN;
-                _costComm    = Number.isFinite(cv) && cv >= 0 ? cv : 0;
-                _costSlipPct = Number.isFinite(sv) && sv >= 0 ? sv : 0;
-                refreshModelDebounced();
-            };
-            if (c) c.addEventListener('input', onChange);
-            if (s) s.addEventListener('input', onChange);
-        }
-
         /* ---- boot ---- */
         (async function init() {
             wireTabs('trTickerTabs',   'ticker',  v => _filterTicker  = v);
@@ -573,7 +532,6 @@
             wireTabs('trOutcomeTabs',  'outcome', v => _filterOutcome = v);
             wireLoadMore();
             setupSlider();
-            setupCostInputs();
             /* Reposition the underline indicators once fonts settle and on resize. */
             window.addEventListener('load', placeAllTabInds);
             window.addEventListener('resize', placeAllTabInds);
