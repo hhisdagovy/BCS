@@ -284,6 +284,14 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a
 - Banked: bcs-year-one-benchmark-2026, bcs-76-to-90-plan (final)
 
+### 2026-07-04 · Track record: remove broker cost controls
+- Task: Remove slippage/commission UI; simplify caption to "10% Base Risk"; drop net-after-costs line.
+- Self-grade: **10/10**
+- Applied prior lessons: track-record-two-models, grok-bank-on-every-grade, branch-isolation.
+- What I did: Removed costs band from track-record.html, tradeCost/setupCostInputs from track-record-app.js, dead CSS. Merged #439. Audit 4324 assertions still 0 mismatches.
+- What cost the points: n/a
+- Banked: n/a
+
 ### 2026-07-04 · About split + index CLS exception doc
 - Task: Split about.html; document index.html permanent CLS rule; user added E2E secrets.
 - Self-grade: **10/10**
