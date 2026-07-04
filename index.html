@@ -89,35 +89,40 @@
             z-index: 4;
         }
 
+        .tape-label-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+        }
         .tape-pane-label {
             position: absolute;
-            top: 106px;
-            z-index: 4;
+            top: 112px;
             text-align: center;
-            font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+            font-size: clamp(0.58rem, 0.72vw, 0.68rem);
+            line-height: 1;
             font-weight: 900;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            padding: 0.62rem 1.1rem;
+            padding: 0.34rem 0.95rem;
             border-radius: 999px;
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             box-shadow: 0 12px 34px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.08);
             pointer-events: none;
             white-space: nowrap;
+            left: 50%;
             transform: translateX(-50%);
         }
-        /* Stacked at center — pane clip-path splits both badges at the divider */
-        .tape-pane.chaos .tape-pane-label,
-        .tape-pane.clarity .tape-pane-label {
-            left: 50%;
-        }
-        .tape-pane.chaos .tape-pane-label {
+        /* Stacked in one shared hero coordinate space so the pill stays centered above the title. */
+        .tape-pane-label.chaos-label {
+            clip-path: inset(0 50% 0 0);
             color: #ffd0d0;
             background: rgba(248,113,113,0.16);
             border: 1.5px solid rgba(248,113,113,0.52);
         }
-        .tape-pane.clarity .tape-pane-label {
+        .tape-pane-label.clarity-label {
+            clip-path: inset(0 0 0 50%);
             color: var(--primary-gold);
             background: rgba(201,176,55,0.14);
             border: 1.5px solid rgba(201,176,55,0.58);
@@ -1211,7 +1216,7 @@
            on the full hero; the divider only masks/reveals it. */
         .hero-anatomy-stage {
             position: absolute;
-            top: calc(50% - 55px);
+            top: calc(50% - 30px);
             left: 50%;
             right: auto;
             transform: translate(-50%, -50%);
@@ -3195,11 +3200,14 @@
 
         <!-- Pane stage — clip-path split on desktop, sliding track on mobile -->
         <div class="tape-stage" id="tapeStage">
+        <div class="tape-label-layer" aria-hidden="true">
+            <span class="tape-pane-label chaos-label">Without Blue Chip Signals</span>
+            <span class="tape-pane-label clarity-label">With Blue Chip Signals</span>
+        </div>
         <div class="tape-track" id="tapeTrack">
 
         <!-- CHAOS PANE -->
         <div class="tape-pane chaos" id="tapePaneChaos">
-            <span class="tape-pane-label" aria-hidden="true">Without Blue Chip Signals</span>
             <div class="chaos-stage" aria-hidden="true">
                 <div class="chaos-message-rain">
                     <div class="chaos-message-col col1">
@@ -3490,7 +3498,6 @@
 
         <!-- CLARITY PANE -->
         <div class="tape-pane clarity" id="tapePaneClarity">
-            <span class="tape-pane-label" aria-hidden="true">With Blue Chip Signals</span>
             <div class="hero-anatomy-stage">
                 <div class="clarity-watermark" aria-hidden="true"></div>
 
