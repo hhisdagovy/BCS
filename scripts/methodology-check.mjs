@@ -1,12 +1,13 @@
 // Compare track-record.html methodology pills vs DEFAULT_ASSUMPTIONS ranges.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { DEFAULT_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'track-record.html'), 'utf8');
-const out = process.argv[2] || join(root, 'scripts', '.methodology-check.txt');
+const out = process.argv[2] || join(root, 'scripts', '.audit-scratch', 'methodology-check.txt');
+mkdirSync(dirname(out), { recursive: true });
 
 const pillRe = /tr-fn-pill-name">([^<]+)<\/span><span class="tr-fn-pill-val">([^<]+)<\/span>/g;
 const pills = {};
@@ -50,13 +51,14 @@ for (const [name, range] of Object.entries(ranges)) {
   lines.push('');
 }
 
-const hasDecayCopy = html.includes('time-decay adjustment');
-lines.push(`Deck label mentions time-decay: ${html.includes('time-decay adjusted') ? 'YES' : 'NO'}`);
-lines.push(`Footnote discloses time-decay: ${hasDecayCopy ? 'YES' : 'NO'}`);
+const hasDecayCopy = /time-decay adjustment|theta drag/i.test(html);
+const hasPricingLabel = /Potential Return/i.test(html) && /BS repriced|Black-Scholes/i.test(html);
+lines.push(`Deck label mentions repricing model: ${hasPricingLabel ? 'YES' : 'NO'}`);
+lines.push(`Footnote discloses time-decay/theta drag: ${hasDecayCopy ? 'YES' : 'NO'}`);
 lines.push('');
 lines.push(`Overall pills aligned with engine: ${allMatch ? 'YES' : 'NO'}`);
 
 const text = lines.join('\n');
 writeFileSync(out, text);
 console.log(text);
-process.exit(allMatch && hasDecayCopy ? 0 : 1);
+process.exit(allMatch && hasDecayCopy && hasPricingLabel ? 0 : 1);

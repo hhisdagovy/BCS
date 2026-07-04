@@ -349,7 +349,6 @@ function bindStaticControls() {
         termInput.value = '';
         syncV2BottomHeight();
         if (next._lastCmd !== 'refresh') renderAll();
-        try { console.log('[V2-TERM]', cmd, '->', next._lastCmd || next.activeView); } catch(_) {}
     };
     if (termRun) termRun.addEventListener('click', runTerm);
     if (termInput) {
@@ -1401,22 +1400,3 @@ function exportSignalsCsv() {
     a.click();
     URL.revokeObjectURL(a.href);
 }
-
-// Exercisable pure func tests (run on load for double-check gating)
-(function runPureTests() {
-    try {
-        const sampleSigs = [{stock:'AAPL', contract_type:'CALL', status:'open', timestamp:Date.now()}, {stock:'SPY', contract_type:'PUT', status:'closed'}];
-        const s1 = scopeWithFilters(sampleSigs, r=>r.stock, 'ALL', '', {status:'open'});
-        const v1 = normalizeView('Signals');
-        const d1 = dispatchView('journal');
-        const t1 = terminalCommand('scope AAPL', {activeView:'command', selectedTicker:'ALL'});
-        const c1 = calcRiskExposure(10000, 2, 3.2);
-        const j1 = computeJournalStats([{pnl:120,status:'closed'}, {pnl:-40,status:'closed'}]);
-        const k1 = keyboardDispatch('s', 'command');
-        const o1 = simulateTerminalOp('partial-exit', {r:0.5}, {});
-        console.log('[V2-PURE-TEST]', {scopeLen:s1.length, view:v1, dispatch:d1.activeView, term:t1._lastCmd, calc:c1.contracts, jwin:j1.winRate, key:k1, op:o1._lastOp});
-        // run twice consistency
-        const t2 = terminalCommand('view planner');
-        console.log('[V2-PURE-TEST2]', {t2:t2.activeView});
-    } catch(e) { console.warn('[V2-PURE-TEST] err', e); }
-})();

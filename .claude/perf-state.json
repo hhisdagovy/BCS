@@ -122,7 +122,7 @@
       "total_bytes": 386406,
       "request_count": 13,
       "fix_applied": null,
-      "note": "CLS from #bcs-pt-iris iris animation (scale50\u2192scale0). Fixed in PR #308 (clip-path transition). CLS \u2192 0.001, perf \u2192 100."
+      "note": "CLS from #bcs-pt-iris iris animation (scale50→scale0). Fixed in PR #308 (clip-path transition). CLS → 0.001, perf → 100."
     },
     "track-record": {
       "date": "2026-06-24",
@@ -148,7 +148,7 @@
       "total_bytes": 88589,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 very lean. FA subset + optimized assets (PR #333) contributing strongly."
+      "note": "All targets met. 88KB/14 requests — very lean. FA subset + optimized assets (PR #333) contributing strongly."
     },
     "signal-amzn": {
       "date": "2026-06-26",
@@ -161,7 +161,7 @@
       "total_bytes": 88630,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 very lean, same profile as signal-aapl. FA subset active."
+      "note": "All targets met. 88KB/14 requests — very lean, same profile as signal-aapl. FA subset active."
     },
     "signal-meta": {
       "date": "2026-06-27",
@@ -174,7 +174,7 @@
       "total_bytes": 88606,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
+      "note": "All targets met. 88KB/14 requests — same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
     },
     "signal-nvda": {
       "date": "2026-06-30",
@@ -187,7 +187,7 @@
       "total_bytes": 134838,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met. 135KB/19 requests \u2014 slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
+      "note": "All targets met. 135KB/19 requests — slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
     },
     "signal-spy": {
       "date": "2026-07-01",
@@ -200,7 +200,7 @@
       "total_bytes": 138337,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests \u2014 same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
+      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests — same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
     },
     "signal-tsla": {
       "date": "2026-07-02",
