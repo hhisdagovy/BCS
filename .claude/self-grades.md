@@ -621,3 +621,11 @@ See the Self-Grading Protocol in `CLAUDE.md`.
 - Self-grade: **9/10**
 - What cost the point: burned 3 wasted retry cycles (~10 min) before questioning the "retry, it's a lag" premise — the exit-2 message said retry, but attempt 2 failing identically should have triggered the endpoint probe immediately.
 - Durable lesson: when a scheduled task's retry loop fails twice with an identical error, stop retrying and test the underlying API's entitlement directly — "data not ready" messages often encode a plan-tier limit, not a lag. Also: deployed edge functions drift from repo code (email went out with the stale "Morning Brief" subject; local index.ts already had the post split — needs manual deploy).
+
+## 2026-07-03 — perf cycle: about (scheduled)
+Read-receipt: applied state-file drift lesson (compared on-disk vs main:.claude/perf-state.json before picking section) and prior-clean-run PR pattern.
+- Solved the ask: 10 — measured /about (lighthouse 3x median), clean, state advanced, report + PR.
+- BCS conventions: 10 — branch from main, no main push, artifacts committed per routine.
+- AI-premium tells: 10 — n/a, no UI changes.
+- Efficiency: 10 — 5 tool calls to a shipped result, no rework.
+Self-grade: 10/10
