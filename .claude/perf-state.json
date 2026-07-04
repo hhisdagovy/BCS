@@ -77,18 +77,20 @@
     "signal-nvda",
     "signal-spy",
     "signal-tsla",
-    "about"
+    "about",
+    "faq"
   ],
   "cycle_start": "2026-06-22",
   "clean_log": [
-    "2026-06-24 track-record: clean \u2014 perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
-    "2026-06-25 signal-aapl: clean \u2014 perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
-    "2026-06-26 signal-amzn: clean \u2014 perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
-    "2026-06-27 signal-meta: clean \u2014 perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
-    "2026-06-30 signal-nvda: clean \u2014 perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
-    "2026-07-01 signal-spy: clean \u2014 perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests",
-    "2026-07-02 signal-tsla: clean (static-analysis, no Chrome available) \u2014 ~171KB estimated total (incl. lazy CTA image), same head/asset wiring as verified-clean signal-aapl/nvda/spy, no render-blocking head scripts, no CDN FA",
-    "2026-07-03 about: clean \u2014 perf 99 (median), FCP 759ms, LCP 759ms, TBT 0ms, TTFB 47ms, 117KB/16 requests"
+    "2026-06-24 track-record: clean — perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
+    "2026-06-25 signal-aapl: clean — perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
+    "2026-06-26 signal-amzn: clean — perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
+    "2026-06-27 signal-meta: clean — perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
+    "2026-06-30 signal-nvda: clean — perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
+    "2026-07-01 signal-spy: clean — perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests",
+    "2026-07-02 signal-tsla: clean (static-analysis, no Chrome available) — ~171KB estimated total (incl. lazy CTA image), same head/asset wiring as verified-clean signal-aapl/nvda/spy, no render-blocking head scripts, no CDN FA",
+    "2026-07-03 about: clean — perf 99 (median), FCP 759ms, LCP 759ms, TBT 0ms, TTFB 47ms, 117KB/16 requests",
+    "2026-07-04 faq: clean — perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 31ms, 237KB/36 requests"
   ],
   "baselines": {
     "home": {
@@ -114,7 +116,7 @@
       "total_bytes": 386406,
       "request_count": 13,
       "fix_applied": null,
-      "note": "CLS from #bcs-pt-iris iris animation (scale50\u2192scale0). Fixed in PR #308 (clip-path transition). CLS \u2192 0.001, perf \u2192 100."
+      "note": "CLS from #bcs-pt-iris iris animation (scale50→scale0). Fixed in PR #308 (clip-path transition). CLS → 0.001, perf → 100."
     },
     "track-record": {
       "date": "2026-06-24",
@@ -140,7 +142,7 @@
       "total_bytes": 88589,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 very lean. FA subset + optimized assets (PR #333) contributing strongly."
+      "note": "All targets met. 88KB/14 requests — very lean. FA subset + optimized assets (PR #333) contributing strongly."
     },
     "signal-amzn": {
       "date": "2026-06-26",
@@ -153,7 +155,7 @@
       "total_bytes": 88630,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 very lean, same profile as signal-aapl. FA subset active."
+      "note": "All targets met. 88KB/14 requests — very lean, same profile as signal-aapl. FA subset active."
     },
     "signal-meta": {
       "date": "2026-06-27",
@@ -166,7 +168,7 @@
       "total_bytes": 88606,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
+      "note": "All targets met. 88KB/14 requests — same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
     },
     "signal-nvda": {
       "date": "2026-06-30",
@@ -179,7 +181,7 @@
       "total_bytes": 134838,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met. 135KB/19 requests \u2014 slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
+      "note": "All targets met. 135KB/19 requests — slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
     },
     "signal-spy": {
       "date": "2026-07-01",
@@ -192,7 +194,7 @@
       "total_bytes": 138337,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests \u2014 same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
+      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests — same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
     },
     "signal-tsla": {
       "date": "2026-07-02",
@@ -212,7 +214,20 @@
       "total_bytes": 117076,
       "request_count": 16,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 117KB/16 requests \u2014 lean. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 117KB/16 requests — lean. No fix needed."
+    },
+    "faq": {
+      "date": "2026-07-04",
+      "perf_score": 99,
+      "fcp_ms": 826.196,
+      "lcp_ms": 826.196,
+      "tbt_ms": 0,
+      "cls": 0.0006336232381051298,
+      "ttfb_ms": 31.309,
+      "total_bytes": 237291,
+      "request_count": 36,
+      "fix_applied": null,
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 237KB/36 requests — heavier than about/signal pages but well within targets (FAQ accordion content + Font Awesome). No fix needed."
     }
   }
 }
