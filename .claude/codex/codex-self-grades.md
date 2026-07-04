@@ -58,3 +58,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `laptop-hero-overlap-needs-browser-proof`, `index-inline-css-cls-exception`, and `fix the firing mechanism, not the resting state`.
 - What I did: Created a new isolated branch, replaced the broad hero-stage shift with a root CSS fix that moves desktop pane labels out of the centered headline lane, restored the anatomy stage offset, and verified the label/title rectangles in a real Chrome 1280x800 viewport with a screenshot captured.
 - What cost the points: The available browser was Linux Chrome, not Safari on the actual 13-inch M1 device. A 10/10 pass would include Safari verification on the target MacBook.
+
+### 2026-07-04 · Homepage centered pill correction
+- Task: Keep the WITHOUT/WITH pill centered, make it thinner, and add top/bottom buffer instead of moving it to the sides.
+- Self-grade: **9/10**
+- Applied prior lessons: `default to smaller text`, `verify-in-a-real-browser`, `index-inline-css-cls-exception`, and `laptop-hero-overlap-needs-browser-proof`.
+- What I did: Restored the centered split-pill pattern, reduced its font size, padding, line-height, and letter spacing, and nudged the hero anatomy stage only enough to create measured top and bottom clearance around the thinner pill. Verified the centered pill geometry in Chrome at 1280x800 with a screenshot.
+- What cost the points: Verification used Linux Chrome instead of Safari on the user's actual M1 MacBook. A 10/10 pass would include target-device Safari verification.
