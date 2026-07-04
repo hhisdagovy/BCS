@@ -1,4 +1,4 @@
-        body { overflow-x: hidden; }
+        body { overflow-x: clip; }
 
         body::before {
             content: '';
@@ -1735,12 +1735,14 @@
                 width: 100%;
                 padding: 0.28rem 0.6rem;
                 font-size: 0.68rem;
-                overflow: hidden;
+                overflow-x: clip;
+                overflow-y: visible;
             }
 
             .sub-badge span {
                 min-width: 0;
-                overflow: hidden;
+                overflow-x: clip;
+                overflow-y: visible;
                 text-overflow: ellipsis;
             }
 
