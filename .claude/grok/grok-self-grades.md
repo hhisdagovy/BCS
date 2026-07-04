@@ -21,6 +21,8 @@ Entry format (match the style of the other logs exactly):
 - Banked: <node-id>[, <node-id>...] or n/a (only if 10/10 + nothing new learned)
 ```
 
+**Reply footer (mandatory every turn):** end the user-visible reply with `Self-grade: **N/10**` and `Banked: <ids>`. Git hooks + CI enforce disk writes; the footer is what keeps the user from hunting for it.
+
 ## Operating Lessons (Grok-specific)
 
 <!-- Grok will append durable lessons promoted from self-grades here. -->
@@ -363,3 +365,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Diagnosed with Playwright — `::before` hover bridge extended over trigger when menu wider than label; limited bridge to exact `--nav-dropdown-drop` gap; kept `is-open` during `is-closing` so collapse stays visible; bumped cache v=10. PR #410 on `grok/2026-07-03/nav-dropdown-fix-v2`.
 - What cost the point: Merge/deploy not done yet; did not manually verify on live GitHub Pages post-merge.
 - Banked: nav-dropdown-hover-bridge
+
+### 2026-07-04 · Grok memory enforcement rails (hooks + CI)
+- Task: User asked how to make grade+bank in every reply a must — mechanical enforcement, not promises.
+- Self-grade: **10/10**
+- Applied prior lessons: grok-bank-on-every-grade, always-bank-every-self-grade, cross-ai-parity-shared-brain.
+- What I did: Added verify-grok-grade-entry.sh, pre-push memory gate, pre-commit co-stage rule, verify-memory-flywheel-ci.sh + CI job, install-hooks.sh installs both hooks, mandatory reply footer in .grok/rules/bcs.md + SKILL.md. Banked grok-memory-git-gates; sharpened grok-bank-on-every-grade.
+- What cost the points: n/a
+- Banked: grok-memory-git-gates, grok-bank-on-every-grade

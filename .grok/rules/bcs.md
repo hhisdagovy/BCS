@@ -37,6 +37,18 @@ For every response that involves BCS work:
 
 A self-grade only counts when written to disk in the same turn.
 
+### Mandatory reply footer (non-negotiable)
+
+Every BCS response MUST end with this block visible to the user:
+
+```
+---
+Self-grade: **N/10**
+Banked: <node-id>[, <node-id>...]
+```
+
+`Banked: n/a` only when grade is 10/10 and nothing new was learned. Disk-only grades do not satisfy the protocol. Git hooks (`scripts/pre-commit`, `scripts/pre-push`) and CI block commits/pushes to main without valid grade+bank on disk; the footer is what keeps the user from hunting for it.
+
 ## Branch and Safety Rules
 
 - Never edit directly on `main`. Use an isolated branch named `grok/YYYY-MM-DD/topic`.
