@@ -72,16 +72,22 @@
   ],
   "cycle_start": "2026-07-05",
   "clean_log": [
-    "2026-07-05 home: clean (static-analysis, no Chrome/PSI available) \u2014 live TTFB ~36ms, ~425KB estimated total, no CDN-blocking CSS, LCP preload intact, nav/footer images sized"
+    "2026-07-05 home: clean \u2014 perf 95 (median), FCP 928ms, LCP 1082ms, TBT 0ms, TTFB 29ms, 349KB/52 requests. CLS regressed to 0.085 (was 0.02) \u2014 flagged for next visit, not gating"
   ],
   "baselines": {
     "home": {
       "date": "2026-07-05",
-      "method": "static-analysis",
-      "ttfb_ms_live_median": 36.0,
-      "total_bytes_est": 424574,
+      "method": "lighthouse",
+      "perf_score": 95,
+      "fcp_ms": 928.2,
+      "lcp_ms": 1082.3,
+      "tbt_ms": 0,
+      "cls": 0.0853,
+      "ttfb_ms": 29.4,
+      "total_bytes": 349525,
+      "request_count": 52,
       "fix_applied": null,
-      "note": "No Chrome/PSI available this run. Structurally unchanged since 2026-06-22 LCP-preload fix and PR #416 JS extraction. No render-blocking CDN CSS, no unsized media found, live TTFB well under target. Prior full-Lighthouse baseline (2026-06-22, perf 97, pre-fix) retained below for history.",
+      "note": "Median of 3 real Lighthouse runs (cached Playwright Chromium, PATH had none, PSI API 429). All 5 named targets pass at the median. CLS regressed to 0.085 (4x the 2026-06-22 baseline of 0.02) with high run variance (0.03-0.10) — flagged as next-most-likely bottleneck for the next home visit, not fixed this run since it isn't a gating target and all gating targets pass.",
       "prior_lighthouse_baseline_2026_06_22": {
         "perf_score": 97,
         "fcp_ms": 1005.57,
