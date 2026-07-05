@@ -114,15 +114,18 @@
             left: 50%;
             transform: translateX(-50%);
         }
-        /* Stacked in one shared hero coordinate space so the pill stays centered above the title. */
+        /* Stacked in one shared hero coordinate space so the pill stays centered above the title.
+           The clip on each label is driven from the live divider position in JS (updateLabels),
+           so only the half of the pill the divider has crossed shows its state. The inset values
+           below are just first-paint fallbacks for the 50% resting split. */
         .tape-pane-label.chaos-label {
-            clip-path: inset(0 50% 0 0);
+            clip-path: inset(0 calc(100% - var(--split)) 0 0);
             color: #ffd0d0;
             background: rgba(248,113,113,0.16);
             border: 1.5px solid rgba(248,113,113,0.52);
         }
         .tape-pane-label.clarity-label {
-            clip-path: inset(0 0 0 50%);
+            clip-path: inset(0 0 0 var(--split));
             color: var(--primary-gold);
             background: rgba(201,176,55,0.14);
             border: 1.5px solid rgba(201,176,55,0.58);
