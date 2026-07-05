@@ -68,48 +68,31 @@
     ]
   },
   "visited": [
-    "home",
-    "pricing",
-    "track-record",
-    "signal-aapl",
-    "signal-amzn",
-    "signal-meta",
-    "signal-nvda",
-    "signal-spy",
-    "signal-tsla",
-    "about",
-    "faq",
-    "roadmap-contact",
-    "guides",
-    "legal"
+    "home"
   ],
-  "cycle_start": "2026-06-22",
+  "cycle_start": "2026-07-05",
   "clean_log": [
-    "2026-06-24 track-record: clean \u2014 perf 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms",
-    "2026-06-25 signal-aapl: clean \u2014 perf 100, FCP 284ms, LCP 303ms, TBT 0ms, TTFB 27ms, 88KB/14 requests (FA subset + optimized assets from PR #333)",
-    "2026-06-26 signal-amzn: clean \u2014 perf 100, FCP 303ms, LCP 317ms, TBT 0ms, TTFB 27ms, 88KB/14 requests",
-    "2026-06-27 signal-meta: clean \u2014 perf 100, FCP 307ms, LCP 326ms, TBT 0ms, TTFB 33ms, 88KB/14 requests",
-    "2026-06-30 signal-nvda: clean \u2014 perf 99, FCP 817ms, LCP 817ms, TBT 0ms, TTFB 10ms, 135KB/19 requests",
-    "2026-07-01 signal-spy: clean \u2014 perf 99 (median), FCP 773ms, LCP 773ms, TBT 0ms, TTFB 37ms, 138KB/19 requests",
-    "2026-07-02 signal-tsla: clean (static-analysis, no Chrome available) \u2014 ~171KB estimated total (incl. lazy CTA image), same head/asset wiring as verified-clean signal-aapl/nvda/spy, no render-blocking head scripts, no CDN FA",
-    "2026-07-03 about: clean \u2014 perf 99 (median), FCP 759ms, LCP 759ms, TBT 0ms, TTFB 47ms, 117KB/16 requests",
-    "2026-07-04 faq: clean \u2014 perf 99 (median), FCP 828ms, LCP 828ms, TTFB 9ms, CLS 0.0002, 238KB/36 requests",
-    "2026-07-04 roadmap-contact: clean \u2014 roadmap/contact/book-demo all perf 99 (median), max TTFB 12ms, max CLS 0.0011",
-    "2026-07-04 guides: clean \u2014 two heaviest guides perf 98 (median), max TTFB 41ms, CLS 0",
-    "2026-07-04 legal: clean \u2014 disclaimer/terms/privacy/refund/cancellation/legal perf 98-99 (median), max TTFB 30ms, CLS 0.0026"
+    "2026-07-05 home: clean (static-analysis, no Chrome/PSI available) \u2014 live TTFB ~36ms, ~425KB estimated total, no CDN-blocking CSS, LCP preload intact, nav/footer images sized"
   ],
   "baselines": {
     "home": {
-      "date": "2026-06-22",
-      "perf_score": 97,
-      "fcp_ms": 1005.57,
-      "lcp_ms": 1005.57,
-      "tbt_ms": 0,
-      "cls": 0.02,
-      "ttfb_ms": 11.5,
-      "total_bytes": 568005,
-      "request_count": 44,
-      "fix_applied": "preload LCP image (Crest logo.png)"
+      "date": "2026-07-05",
+      "method": "static-analysis",
+      "ttfb_ms_live_median": 36.0,
+      "total_bytes_est": 424574,
+      "fix_applied": null,
+      "note": "No Chrome/PSI available this run. Structurally unchanged since 2026-06-22 LCP-preload fix and PR #416 JS extraction. No render-blocking CDN CSS, no unsized media found, live TTFB well under target. Prior full-Lighthouse baseline (2026-06-22, perf 97, pre-fix) retained below for history.",
+      "prior_lighthouse_baseline_2026_06_22": {
+        "perf_score": 97,
+        "fcp_ms": 1005.57,
+        "lcp_ms": 1005.57,
+        "tbt_ms": 0,
+        "cls": 0.02,
+        "ttfb_ms": 11.5,
+        "total_bytes": 568005,
+        "request_count": 44,
+        "fix_applied": "preload LCP image (Crest logo.png)"
+      }
     },
     "pricing": {
       "date": "2026-06-23",

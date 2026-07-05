@@ -1,0 +1,23 @@
+{
+  "date": "2026-07-05",
+  "section": "home",
+  "method": "static-analysis",
+  "reason_no_lighthouse": "chrome/chromium not installed in this environment; PageSpeed Insights API returned 429 quota exceeded",
+  "pages": {
+    "/": {
+      "ttfb_ms_live_median": 36.0,
+      "html_bytes": 176107,
+      "css_bytes_total": 91185,
+      "js_bytes_total": 120249,
+      "image_bytes_est": 37033,
+      "total_bytes_est": 424574,
+      "render_blocking_cdn_css": false,
+      "render_blocking_head_scripts": "recovery-landing-redirect.js only (654 bytes, redirect-gate, must stay synchronous)",
+      "lcp_image_preloaded": true,
+      "nav_footer_images_sized": true,
+      "cls_risk_notes": "no <img> without width/height found; nav-injected logo images carry explicit width/height"
+    }
+  },
+  "fix_applied": null,
+  "note": "Structurally unchanged since the 2026-06-22 fix (LCP preload) and the later index.js/index-app.js extraction (PR #416). No new render-blocking resource, no CDN stylesheet, no unsized media found. Live TTFB well under target. Treated as clean on static-analysis; recommend a real Lighthouse re-check once Chrome is available in this environment."
+}
