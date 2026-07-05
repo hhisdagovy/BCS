@@ -268,3 +268,6 @@
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"operator-text-sizing-nuance","rel":"supports"}
 {"from":"clipped-pane-coordinate-space","to":"laptop-hero-overlap-needs-browser-proof","rel":"supports"}
 {"from":"clipped-pane-coordinate-space","to":"verify-in-a-real-browser","rel":"supports"}
+{"from": "divider-driven-clip-not-hardcoded-half", "to": "clipped-pane-coordinate-space", "rel": "extends"}
+{"from": "divider-driven-clip-not-hardcoded-half", "to": "verify-in-a-real-browser", "rel": "supports"}
+{"from": "verify-edit-landed-on-disk-for-infra", "to": "divider-driven-clip-not-hardcoded-half", "rel": "relates"}

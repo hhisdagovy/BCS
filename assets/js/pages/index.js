@@ -33,10 +33,36 @@
             let dragging = false;
             let demoTimer = null;
 
+            const chaosLabel   = hero.querySelector('.tape-pane-label.chaos-label');
+            const clarityLabel = hero.querySelector('.tape-pane-label.clarity-label');
+
+            /* Clip each centered label at the live divider x, so the pill only shows
+               "Without" on the chaos side of the divider and "With" on the clarity
+               side. Percent insets can't express this (they're relative to each
+               pill's own box, not the stage), so we compute pixel insets from the
+               divider's position within each label's bounding box. */
+            function updateLabels(clamped) {
+                if (!chaosLabel || !clarityLabel) return;
+                const heroRect  = hero.getBoundingClientRect();
+                if (!heroRect.width) return;
+                const dividerX  = heroRect.left + (clamped / 100) * heroRect.width;
+
+                const cRect = chaosLabel.getBoundingClientRect();
+                const cLeft = Math.max(0, Math.min(cRect.width, dividerX - cRect.left));
+                // chaos reveals the portion left of the divider
+                chaosLabel.style.clipPath = 'inset(0 ' + (cRect.width - cLeft) + 'px 0 0)';
+
+                const gRect = clarityLabel.getBoundingClientRect();
+                const gLeft = Math.max(0, Math.min(gRect.width, dividerX - gRect.left));
+                // clarity reveals the portion right of the divider
+                clarityLabel.style.clipPath = 'inset(0 0 0 ' + gLeft + 'px)';
+            }
+
             function setSplit(pct) {
                 const clamped = Math.max(MIN, Math.min(MAX, pct));
                 hero.style.setProperty('--split', clamped + '%');
                 handle.setAttribute('aria-valuenow', Math.round(clamped));
+                updateLabels(clamped);
             }
 
             function pctFromEvent(ev) {
@@ -128,6 +154,18 @@
                     requestAnimationFrame(tick);
                 }, 1400);
             }
+
+            /* Align the labels to the initial split on load, and re-align on resize
+               (the pill boxes and hero width both change with the viewport).
+               Note: a split of 0 is valid, so guard with isNaN, not `|| DEFAULT`. */
+            function currentSplit() {
+                const v = parseFloat(getComputedStyle(hero).getPropertyValue('--split'));
+                return isNaN(v) ? DEFAULT : v;
+            }
+            updateLabels(currentSplit());
+            window.addEventListener('resize', function () {
+                updateLabels(currentSplit());
+            });
 
             /* Mobile pane slider — opens on the left label, then glides to the right label. */
             const toggle = document.getElementById('tapeMobileToggle');
