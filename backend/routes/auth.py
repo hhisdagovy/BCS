@@ -43,7 +43,7 @@ def _supabase_staff_from_token(token):
         role = rows[0].get('role') if rows else None
         return role in ('admin', 'staff', 'owner', 'super_admin')
     except Exception as exc:
-        app.logger.warning(f'[BCS] Production Ready staff check failed: {exc}')
+        state.app.logger.warning(f'[BCS] Production Ready staff check failed: {exc}')
         return False
 
 
