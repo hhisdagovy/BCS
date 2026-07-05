@@ -674,3 +674,11 @@ Read-receipt: applied `main-assistant-grade-bank-recurring-miss` (just banked) a
 - AI-premium tells: n/a.
 - Efficiency: 7 — two Edit calls silently failed to persist to disk (reported success, file unchanged); I only caught it because I TESTED with bash -x instead of trusting the tool receipt, then rewrote via Write. Lesson reinforced: after an Edit to a hook/script, verify on disk (grep the new token) before assuming it landed — never trust the "updated successfully" receipt alone for executable infra. That verification is what saved this from shipping a no-op "fix".
 Self-grade: **9/10 (A)**. The graded turn caught its own tooling failure via real execution, which is the whole point of the verify-in-a-real-signal lesson.
+
+### 2026-07-05 · Weekly lesson distillation (scheduled)
+Read-receipt: applied `weekly-lesson-distillation` (raw grade logs are write-only, consolidation is the compounding step), `weak-model-strong-rails` (checklist+gate shape), `first-principles-first` (tier-1 audit: attention is the scarce resource), `perf-cycle-git-branch-check-first` (step 0 branch/state reconciliation before acting).
+- Solved the ask: 10 — read all 4 sources for the 2026-07-02→07-04 window (31 new entries), tallied 6 point-loss causes with counts, sharpened 2 nodes, added 3 new tier-2 nodes, demoted 4 tier-1 nodes to bring the cap from 19 back to the mandated 15 (it had drifted over cap since the last run), rebuilt the card, wrote the report with an honest "cited but violated anyway" section.
+- BCS conventions: 10 — scope respected exactly (nodes/edges/agent-memory/distill-state/report only), no product code or hooks touched, cut from main per step 0, will open a PR not merge.
+- AI-premium tells: n/a.
+- Efficiency: 9 — one avoidable step: I should have checked the live tier-1 count via the dedupe script BEFORE reading every source, since the cap was already broken carrying in from last week (state file said 17, live bank was 19) — would have let me size the demotion target earlier instead of discovering it mid-run.
+Self-grade: **9/10 (A)**. Distillation quality is real (each demotion/merge is justified by this week's evidence, not padding to hit a number), but the process should front-load the tier-1 audit as step 1, not step 4.
