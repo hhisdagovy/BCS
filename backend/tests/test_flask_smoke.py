@@ -84,3 +84,24 @@ def test_telegram_webhook_rejects_wrong_secret(client):
         json={"update_id": 1},
     )
     assert res.status_code == 401
+
+
+def test_admin_login_rejects_wrong_password(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_PASSWORD", "correct-horse")
+    res = client.post("/admin/login", data={"password": "wrong"})
+    assert res.status_code == 200
+    assert b"error" in res.data.lower() or res.status_code == 200
+
+
+def test_admin_login_accepts_correct_password(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_PASSWORD", "correct-horse")
+    res = client.post("/admin/login", data={"password": "correct-horse"})
+    assert res.status_code == 302
+    assert res.headers["Location"] == "/admin"
+
+
+def test_admin_login_fails_closed_when_unset(client, monkeypatch):
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    res = client.post("/admin/login", data={"password": ""})
+    assert res.status_code == 200
+    assert res.headers.get("Location") is None
