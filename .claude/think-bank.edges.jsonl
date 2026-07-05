@@ -266,3 +266,5 @@
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"inspect-data-model-before-writing-the-query","rel":"supports"}
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"laptop-hero-overlap-needs-browser-proof","to":"operator-text-sizing-nuance","rel":"supports"}
+{"from":"clipped-pane-coordinate-space","to":"laptop-hero-overlap-needs-browser-proof","rel":"supports"}
+{"from":"clipped-pane-coordinate-space","to":"verify-in-a-real-browser","rel":"supports"}

@@ -65,3 +65,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `default to smaller text`, `verify-in-a-real-browser`, `index-inline-css-cls-exception`, and `laptop-hero-overlap-needs-browser-proof`.
 - What I did: Restored the centered split-pill pattern, reduced its font size, padding, line-height, and letter spacing, and nudged the hero anatomy stage only enough to create measured top and bottom clearance around the thinner pill. Verified the centered pill geometry in Chrome at 1280x800 with a screenshot.
 - What cost the points: Verification used Linux Chrome instead of Safari on the user's actual M1 MacBook. A 10/10 pass would include target-device Safari verification.
+
+### 2026-07-04 · Shared centered homepage pill layer
+- Task: Center both WITHOUT/WITH pills above Options Signals and below the nav with cushion, after the clipped-pane positioning still rendered left/right.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `read actual thing before writing`, `default-to-smaller-text`, and `laptop-hero-overlap-needs-browser-proof`.
+- What I did: Moved the desktop pills into a shared `.tape-label-layer` so both labels use the full hero coordinate space, kept the thin pill sizing, split the two labels with label-level clip paths, and verified in Chrome at 1280x800 that both labels share the title center with measured top and bottom cushion.
+- What cost the points: I still could not verify on the exact Safari/M1 hardware. A 10/10 pass would include that target-device check.
