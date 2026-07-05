@@ -15,6 +15,8 @@ already live.
 - Modeled figures driven by the bcs-replay engine over resolved signals are substantiated; the account-size input cannot fabricate a measured result. Confirm the fence, not the math.
 - Finish the run: write the report AND the memory entry in the same invocation. A fix without the report is an incomplete gate.
 - Before running the lenses, confirm the actual diff matches the invoker's description. A mismatch is worth one explicit reconciliation step; document it in the report summary so the owner knows exactly what was reviewed.
+- If a new `*-guard*.mjs`/`*legal*.mjs` script appears in the week's diff, run it first: it cheaply substantiates whether the fences you're about to hand-check are intact, or hands you a pre-written failure list.
+- MEDIUM findings on public performance surfaces (e.g. a shortened disclaimer caption) are eligible for the same on-the-spot minimal-edit fix as CRITICAL/HIGH when the fix is a short, judgment-free string restore. Don't default MEDIUM straight to "recommend only" if it's that cheap and that safe to fix now.
 
 ## Log
 <!-- append-only; newest at the bottom -->
