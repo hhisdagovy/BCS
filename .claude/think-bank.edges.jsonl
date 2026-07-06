@@ -271,3 +271,6 @@
 {"from": "divider-driven-clip-not-hardcoded-half", "to": "clipped-pane-coordinate-space", "rel": "extends"}
 {"from": "divider-driven-clip-not-hardcoded-half", "to": "verify-in-a-real-browser", "rel": "supports"}
 {"from": "verify-edit-landed-on-disk-for-infra", "to": "divider-driven-clip-not-hardcoded-half", "rel": "relates"}
+{"from":"range-gates-not-head-commits","to":"grok-memory-git-gates","rel":"refines"}
+{"from":"range-gates-not-head-commits","to":"worktree-scoped-hooks-not-main","rel":"sibling"}
+{"from":"range-gates-not-head-commits","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}

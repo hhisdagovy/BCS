@@ -19,6 +19,9 @@
 #   - Commits whose message starts with chore(memory)/chore(think-bank)/fix(memory)
 #     (these are the grade commits themselves and should not trigger the gate)
 #   - Changes confined to .claude/ (memory/think-bank edits are not production)
+#
+# Grok and Codex keep their own grade logs. This Claude hook only watches the
+# main assistant log, but all agents write think-bank nodes through JSONL.
 
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}"
@@ -51,7 +54,7 @@ wt_production="$(git status --porcelain 2>/dev/null \
 if [ -n "$wt_production" ]; then
   reason="Self-grade gate (CLAUDE.md): you changed production files this turn ($wt_production ...) without a self-grade. Before you stop:
 1. Append a dated entry to .claude/self-grades.md — task name, score 1-10 across the four axes, what cost the points, the concrete fix.
-2. Add a think-bank node for any durable lesson: edit .claude/think-bank.json, then run: bash .claude/hooks/think-bank.sh build
+2. Add a think-bank node for any durable lesson: append to .claude/think-bank.nodes.jsonl, add related .claude/think-bank.edges.jsonl links, then run: bash .claude/hooks/think-bank.sh build
 Do it now, then stop. (A dirty self-grades.md is enough to pass — you do not have to commit.)"
   jq -n --arg r "$reason" '{decision:"block", reason:$r}'
   exit 0
@@ -82,8 +85,8 @@ grade_in_commit="$(printf '%s\n' "$last_files" | grep 'self-grades\.md' || true)
 # Block: committed production work without a self-grade
 reason="Self-grade gate (CLAUDE.md): the last commit changed production files without a self-grade. Required steps:
 1. Append a dated entry to .claude/self-grades.md — task name, score 1-10, what cost the points, the concrete fix.
-2. Add a think-bank node for any durable lesson: edit .claude/think-bank.json, then run: bash .claude/hooks/think-bank.sh build
-3. Commit both files together (chore(memory): ...) — that commit passes this gate.
+2. Add a think-bank node for any durable lesson: append to .claude/think-bank.nodes.jsonl, add related .claude/think-bank.edges.jsonl links, then run: bash .claude/hooks/think-bank.sh build
+3. Commit the grade + bank files after the production change (chore(memory): ...) — that clears the memory debt.
 Do it now, then stop."
 
 jq -n --arg r "$reason" \
