@@ -68,50 +68,40 @@
     ]
   },
   "visited": [
-    "home"
+    "home",
+    "pricing"
   ],
-  "cycle_start": "2026-07-05",
+  "cycle_start": "2026-07-06",
   "clean_log": [
-    "2026-07-05 home: clean \u2014 perf 95 (median), FCP 928ms, LCP 1082ms, TBT 0ms, TTFB 29ms, 349KB/52 requests. CLS regressed to 0.085 (was 0.02) \u2014 flagged for next visit, not gating"
+    "2026-07-06 home: clean \u2014 perf 98 (median), FCP 858ms, LCP 941ms, TBT 0ms, TTFB 9.4ms, 349KB/52 requests",
+    "2026-07-06 pricing: clean \u2014 perf 99 (median), FCP 777ms, LCP 822ms, TBT 0ms, TTFB 8.6ms, 131KB/18 requests"
   ],
   "baselines": {
     "home": {
-      "date": "2026-07-05",
-      "method": "lighthouse",
-      "perf_score": 95,
-      "fcp_ms": 928.2,
-      "lcp_ms": 1082.3,
+      "date": "2026-07-06",
+      "perf_score": 98,
+      "fcp_ms": 858.45,
+      "lcp_ms": 940.9,
       "tbt_ms": 0,
-      "cls": 0.0853,
-      "ttfb_ms": 29.4,
-      "total_bytes": 349525,
+      "cls": 0.0295,
+      "ttfb_ms": 9.4,
+      "total_bytes": 349495,
       "request_count": 52,
       "fix_applied": null,
-      "note": "Median of 3 real Lighthouse runs (cached Playwright Chromium, PATH had none, PSI API 429). All 5 named targets pass at the median. CLS regressed to 0.085 (4x the 2026-06-22 baseline of 0.02) with high run variance (0.03-0.10) — flagged as next-most-likely bottleneck for the next home visit, not fixed this run since it isn't a gating target and all gating targets pass.",
-      "prior_lighthouse_baseline_2026_06_22": {
-        "perf_score": 97,
-        "fcp_ms": 1005.57,
-        "lcp_ms": 1005.57,
-        "tbt_ms": 0,
-        "cls": 0.02,
-        "ttfb_ms": 11.5,
-        "total_bytes": 568005,
-        "request_count": 44,
-        "fix_applied": "preload LCP image (Crest logo.png)"
-      }
+      "note": "All targets met. New cycle (cycle 2) after full sweep completed 2026-07-04. LCP-preload fix from cycle 1 still holding."
     },
     "pricing": {
-      "date": "2026-06-23",
-      "perf_score": 87,
-      "fcp_ms": 475,
-      "lcp_ms": 475,
+      "date": "2026-07-06",
+      "perf_score": 99,
+      "fcp_ms": 777.1,
+      "lcp_ms": 822.2,
       "tbt_ms": 0,
-      "cls": 0.263,
-      "ttfb_ms": 9,
-      "total_bytes": 386406,
-      "request_count": 13,
+      "cls": 0.00063,
+      "ttfb_ms": 8.6,
+      "total_bytes": 131015,
+      "request_count": 18,
       "fix_applied": null,
-      "note": "CLS from #bcs-pt-iris iris animation (scale50→scale0). Fixed in PR #308 (clip-path transition). CLS → 0.001, perf → 100."
+      "note": "All targets met. Prior CLS fix (PR #308, clip-path transition on iris) still holding."
     },
     "track-record": {
       "date": "2026-06-24",
@@ -137,7 +127,7 @@
       "total_bytes": 88589,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests — very lean. FA subset + optimized assets (PR #333) contributing strongly."
+      "note": "All targets met. 88KB/14 requests \u2014 very lean. FA subset + optimized assets (PR #333) contributing strongly."
     },
     "signal-amzn": {
       "date": "2026-06-26",
@@ -150,7 +140,7 @@
       "total_bytes": 88630,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests — very lean, same profile as signal-aapl. FA subset active."
+      "note": "All targets met. 88KB/14 requests \u2014 very lean, same profile as signal-aapl. FA subset active."
     },
     "signal-meta": {
       "date": "2026-06-27",
@@ -163,7 +153,7 @@
       "total_bytes": 88606,
       "request_count": 14,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests — same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
+      "note": "All targets met. 88KB/14 requests \u2014 same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
     },
     "signal-nvda": {
       "date": "2026-06-30",
@@ -176,7 +166,7 @@
       "total_bytes": 134838,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met. 135KB/19 requests — slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
+      "note": "All targets met. 135KB/19 requests \u2014 slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
     },
     "signal-spy": {
       "date": "2026-07-01",
@@ -189,7 +179,7 @@
       "total_bytes": 138337,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests — same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
+      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests \u2014 same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
     },
     "signal-tsla": {
       "date": "2026-07-02",
