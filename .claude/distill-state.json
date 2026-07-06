@@ -1,6 +1,6 @@
 {
-  "last_run": "2026-07-02",
-  "entries_read": 92,
-  "tier1_count": 17,
-  "note": "Seeded by the first full manual distillation (all grade logs since inception). Next scheduled run reads entries after last_run only."
+  "last_run": "2026-07-05",
+  "entries_read": 34,
+  "tier1_count": 15,
+  "note": "Weekly run 2026-07-05: window 2026-07-02 to 2026-07-05 across self-grades.md, grok-self-grades.md, codex-self-grades.md, agent memories (none touched this window). Tier-1 19->15 (4 demoted, cap enforced)."
 }
