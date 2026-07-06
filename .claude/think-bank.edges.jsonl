@@ -282,3 +282,5 @@
 {"from":"grok-bcs-protocol-every-turn","to":"grok-memory-git-gates","rel":"superseded-by"}
 {"from":"perf-cycle-git-branch-check-first","to":"scan-triggers-before-first-tool","rel":"example-of"}
 {"from":"distill-audit-tier1-cap-first","to":"weekly-lesson-distillation","rel":"example-of"}
+{"from":"grep-before-full-repro-for-nameerror","to":"missing-file-restored-from-main-pattern","rel":"related-to"}
+{"from":"missing-file-restored-from-main-pattern","to":"perf-2026-07-06-pricing-stale-branch-catch","rel":"related-to"}

@@ -88,7 +88,9 @@ async function fetchPriorCloses(latestDate, key) {
  *   1. Twelve Data's quote must be dated today (ET) with the market closed.
  *   2. Its previous_close must match Polygon's latest completed bar (±$0.02)
  *      — proves the quote is coherent with the Polygon series.
- *   3. Finnhub's independent quote must agree on the close (±$0.05).
+ *   3. Finnhub's independent quote must agree on the close (±0.1% of price,
+ *      floor $0.05 — cross-vendor consolidated prints commonly differ by
+ *      several cents even when both are correct).
  * Any failed gate returns null and the caller exits 2 (retry later; Polygon
  * eventually rolls overnight and the original path takes over).
  */
@@ -107,8 +109,9 @@ async function fetchTodayBarsFallback(env, polygonBars, todayEt) {
             return null;
         }
         const f = await getJson(`https://finnhub.io/api/v1/quote?symbol=${t}&token=${env.FINNHUB_API}`);
-        if (!f || !f.c || Math.abs(f.c - close) > 0.05) {
-            console.error(`${t}: Finnhub close ${f && f.c} disagrees with Twelve Data ${close}`);
+        const tolerance = Math.max(0.05, close * 0.001);
+        if (!f || !f.c || Math.abs(f.c - close) > tolerance) {
+            console.error(`${t}: Finnhub close ${f && f.c} disagrees with Twelve Data ${close} (tolerance ${tolerance.toFixed(3)})`);
             return null;
         }
         bars[t] = { date: todayEt, open: Number(q.open), high: Number(q.high), low: Number(q.low), close };
