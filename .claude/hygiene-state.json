@@ -15,10 +15,18 @@
     "root-html"
   ],
   "visited": [
-    "backend"
+    "backend",
+    "edge",
+    "auth-js",
+    "admin-pages",
+    "member-pages"
   ],
   "cycle_start": "2026-07-04",
-  "clean_log": [],
+  "clean_log": [
+    "2026-07-06 edge: clean — 19 functions + _shared (5 modules) read/checked, standing MEDIUM-001 (platform-snapshot/hygiene-notify caller auth) confirmed resolved, all dual-admin checks intact, no new functions since 2026-06-30, no credentials, overflow:hidden only in email HTML templates (correct)",
+    "2026-07-06 auth-js: clean — dual staff/admin check intact, no rogue Supabase client, no credentials, only sub-threshold dead export (already @deprecated)",
+    "2026-07-06 admin-pages: clean — prior HIGH-001 (agents/index.html overflow:hidden x5) confirmed resolved, dual check intact on both admin.html and agents/index.html"
+  ],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ — Edge Functions, payment, member auth",
