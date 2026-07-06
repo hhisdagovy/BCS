@@ -1,0 +1,20 @@
+{
+  "date": "2026-07-05",
+  "section": "home",
+  "method": "lighthouse",
+  "note_on_method": "Chrome/chromium was not on PATH and PSI API returned 429, but a cached Playwright Chromium binary was found under ~/Library/Caches/ms-playwright/chromium-1228 and used directly (npx lighthouse --chrome-flags picked it up via CHROME_PATH). Real Lighthouse run, not static-analysis, per the applied lesson perf-lighthouse-chrome-fallback.",
+  "pages": {
+    "/": {
+      "runs": [
+        {"perf": 86.0, "fcp_ms": 970.9, "lcp_ms": 1905.9, "tbt_ms": 0, "cls": 0.0853, "ttfb_ms": 117.8, "bytes": 349587, "requests": 52},
+        {"perf": 97.0, "fcp_ms": 928.2, "lcp_ms": 1082.3, "tbt_ms": 0, "cls": 0.0298, "ttfb_ms": 23.0, "bytes": 349525, "requests": 52},
+        {"perf": 95.0, "fcp_ms": 661.7, "lcp_ms": 955.6, "tbt_ms": 0, "cls": 0.0981, "ttfb_ms": 29.4, "bytes": 347662, "requests": 52}
+      ],
+      "median": {"perf": 95.0, "fcp_ms": 928.2, "lcp_ms": 1082.3, "tbt_ms": 0, "cls": 0.0853, "ttfb_ms": 29.4, "bytes": 349525, "requests": 52},
+      "passes_all_5_named_targets": true,
+      "regression_flag": "CLS median 0.085 vs 0.02 at the 2026-06-22 baseline (4x higher) and high run-to-run variance (0.03-0.10). CLS is not one of the 5 gating targets (TTFB/FCP/LCP/TBT/perf-score) so this section still passes, but it's the clear next-most-likely bottleneck."
+    }
+  },
+  "fix_applied": null,
+  "note": "All 5 named targets (TTFB, FCP, LCP, TBT, perf>=95) pass at the median of 3 real Lighthouse runs. No fix made this run since the section technically passes; CLS regression flagged for the next home visit."
+}
