@@ -1,0 +1,299 @@
+/* Premium command bar: traveling border glow, brand lockup, auth chip */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
+
+@property --nav-border-glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+nav.nav-premium {
+    --nav-zone-gap: 2.25rem;
+    --nav-dropdown-drop: 2.45rem;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+    height: 88px;
+    max-width: 1120px;
+    border-radius: 66px;
+}
+
+nav.nav-premium .nav-container {
+    justify-content: flex-start;
+    gap: var(--nav-zone-gap);
+    padding: 0 0.25rem;
+}
+
+nav.nav-premium .nav-links {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
+    min-width: 0;
+    font-size: 0.78rem;
+}
+
+nav.nav-premium .nav-links > li > a,
+nav.nav-premium .nav-links > li > button.nav-stocks-trigger,
+nav.nav-premium .nav-links > li > button.nav-about-trigger,
+nav.nav-premium .nav-links > li > button.nav-admin-trigger,
+nav.nav-premium .nav-links > li > button.nav-stocks-mobile-btn,
+nav.nav-premium .nav-links > li > button.nav-about-mobile-btn,
+nav.nav-premium .nav-links > li > button.nav-admin-mobile-btn {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+}
+
+nav.nav-premium .nav-links > li:last-child {
+    flex-shrink: 0;
+}
+
+nav.nav-premium .nav-auth-gap {
+    display: none;
+}
+
+.nav-shimmer-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 66px;
+    overflow: visible;
+    isolation: isolate;
+}
+
+.nav-shimmer-ring {
+    --nav-border-glow-angle: 0deg;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 0;
+    background: conic-gradient(
+        from var(--nav-border-glow-angle),
+        rgba(179, 161, 125, 0.24) 0deg,
+        rgba(179, 161, 125, 0.24) 302deg,
+        rgba(179, 161, 125, 0.38) 316deg,
+        rgba(226, 207, 181, 0.72) 326deg,
+        rgba(179, 161, 125, 0.38) 336deg,
+        rgba(179, 161, 125, 0.24) 360deg
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: nav-border-glow-travel 14s linear infinite;
+}
+
+@keyframes nav-border-glow-travel {
+    to { --nav-border-glow-angle: 360deg; }
+}
+
+.nav-shell-inner {
+    position: relative;
+    z-index: 1;
+    margin: 1px;
+    height: calc(100% - 2px);
+    border-radius: 64px;
+    background: var(--darker-bg);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(179, 161, 125, 0.26);
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1.5rem;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.nav-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: inherit;
+    flex-shrink: 0;
+}
+
+.nav-brand-lockup:hover .nav-brand-crest img {
+    transform: scale(1.04);
+}
+
+nav.nav-premium .logo img,
+.nav-brand-crest img {
+    width: 52px;
+    height: 52px;
+    max-height: 52px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(201, 176, 55, 0.22));
+    transition: transform 0.3s ease;
+}
+
+.nav-brand-divider {
+    display: block;
+    width: 1px;
+    height: 2.5rem;
+    flex-shrink: 0;
+    background: rgba(179, 161, 125, 0.14);
+    box-shadow: none;
+}
+
+.nav-brand-wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
+    line-height: 1.05;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.nav-brand-line-1 {
+    color: var(--light-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.nav-brand-rule {
+    display: none;
+}
+
+.nav-brand-line-2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.36rem;
+    color: var(--primary-gold);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.nav-brand-dash {
+    display: block;
+    width: 0.4rem;
+    height: 1px;
+    background: rgba(179, 161, 125, 0.72);
+    flex-shrink: 0;
+}
+
+.nav-auth-chip,
+.login-btn,
+.logout-btn {
+    background: rgba(5, 8, 16, 0.82);
+    color: var(--primary-gold) !important;
+    min-height: 38px;
+    padding: 0 1.15rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, background 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid rgba(179, 161, 125, 0.58);
+    box-shadow:
+        0 0 14px rgba(179, 161, 125, 0.28),
+        0 0 4px rgba(179, 161, 125, 0.12);
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.nav-auth-chip i,
+.login-btn i,
+.logout-btn i {
+    color: var(--primary-gold);
+    font-size: 0.72rem;
+    line-height: 1;
+}
+
+.nav-auth-chip:hover,
+.login-btn:hover,
+.logout-btn:hover {
+    background: rgba(8, 12, 18, 0.9);
+    border-color: rgba(226, 207, 181, 0.72);
+    box-shadow:
+        0 0 18px rgba(179, 161, 125, 0.38),
+        0 0 6px rgba(179, 161, 125, 0.2);
+    color: var(--secondary-gold) !important;
+}
+
+/* Index tape-hero: gap from fixed nav bottom to With/Without pill (desktop labels). */
+body:has(nav.nav-premium) .tape-pane-label {
+    top: calc(20px + 88px + 0.7rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-shimmer-ring {
+        animation: none;
+        background: transparent;
+    }
+
+    .nav-shell-inner {
+        box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.45),
+            inset 0 0 0 1px rgba(179, 161, 125, 0.38);
+    }
+}
+
+@media screen and (max-width: 768px) {
+    nav.nav-premium {
+        height: auto;
+        max-width: none;
+        border-radius: 50px;
+    }
+
+    nav.nav-premium .nav-container {
+        justify-content: space-between;
+        gap: 0;
+    }
+
+    nav.nav-premium .nav-links {
+        flex: none;
+        justify-content: center;
+        gap: 0;
+        font-size: inherit;
+    }
+
+    nav.nav-premium .nav-auth-gap {
+        display: none;
+    }
+
+    nav.nav-premium .nav-links > li:last-child {
+        margin-left: 0;
+    }
+
+    .nav-shimmer-shell {
+        border-radius: 50px;
+    }
+
+    .nav-shimmer-ring {
+        animation-duration: 20s;
+    }
+
+    .nav-brand-divider,
+    .nav-brand-wordmark {
+        display: none;
+    }
+
+    .nav-brand-crest img {
+        width: 46px;
+        height: 46px;
+        max-height: 46px;
+    }
+}

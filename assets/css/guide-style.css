@@ -1,28 +1,19 @@
-/* ─────────────────────────────────────────────────────────────────────────────
-   guide-style.css -  Shared styles for all /pages/guides/*.html pages
-   Refreshed to match the site's modern design language (signal pages, book-demo).
-   Each page's unique tool/calculator CSS remains in an inline <style> block.
-───────────────────────────────────────────────────────────────────────────── */
 
-/* ---- Base ---- */
+
 body {
     background: var(--darker-bg);
     color: var(--light-text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* ════════════════════════════════════════
-   HERO
-════════════════════════════════════════ */
 .guide-hero {
     margin-top: 0;
     padding: 10rem 2rem 5rem;
     text-align: center;
     position: relative;
-    overflow: hidden;
+    overflow-x: clip;
 }
 
-/* Animated dot grid (bottom layer) */
 .guide-hero::after {
     content: '';
     position: absolute;
@@ -35,7 +26,6 @@ body {
     z-index: 0;
 }
 
-/* Gold glow + seamless bottom fade (sits above dot grid, below content) */
 .guide-hero::before {
     content: '';
     position: absolute;
@@ -55,7 +45,6 @@ body {
     animation: sp-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
-/* ---- Badge -  outline pill ---- */
 .guide-badge {
     display: inline-flex;
     align-items: center;
@@ -72,7 +61,6 @@ body {
     text-transform: uppercase;
 }
 
-/* ---- Title -  pure white, large, heavy -  mirrors index.html h2 ---- */
 .guide-title {
     font-size: clamp(3rem, 6vw, 4.5rem);
     font-weight: 900;
@@ -80,10 +68,9 @@ body {
     line-height: 1.06;
     letter-spacing: -0.025em;
     color: var(--light-text);
-    /* plain white -  the subtitle carries the gold accent */
+
 }
 
-/* ---- Subtitle -  italic gold gradient -  mirrors index.html h2 em ---- */
 .guide-subtitle {
     font-size: 1.2rem;
     font-style: italic;
@@ -97,18 +84,26 @@ body {
     margin: 0 auto;
 }
 
-/* ════════════════════════════════════════
-   CONTENT WRAPPER
-════════════════════════════════════════ */
+.guide-sources {
+    margin-top: 0.85rem;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+.guide-sources a {
+    color: var(--primary-gold);
+    text-decoration: underline;
+    text-decoration-color: rgba(201, 176, 55, 0.45);
+    text-underline-offset: 0.18em;
+}
+
 .guide-content {
     max-width: 1200px;
     margin: 0 auto;
     padding: 3rem 2rem 5rem;
 }
 
-/* ════════════════════════════════════════
-   CONTENT SECTIONS
-════════════════════════════════════════ */
 .content-section {
     background: rgba(26, 31, 46, 0.55);
     border: 1px solid rgba(201, 176, 55, 0.14);
@@ -124,7 +119,6 @@ body {
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
 }
 
-/* ---- Scroll-reveal ---- */
 .gp-reveal {
     opacity: 0;
     transform: translateY(24px);
@@ -136,7 +130,6 @@ body {
     transform: translateY(0);
 }
 
-/* ---- Typography inside sections ---- */
 .guide-content .content-section h2 {
     position: relative;
     display: inline-block;
@@ -253,9 +246,6 @@ body {
     color: var(--light-text);
 }
 
-/* ════════════════════════════════════════
-   BACK BUTTON -  pill style
-════════════════════════════════════════ */
 .back-button {
     display: inline-flex;
     align-items: center;
@@ -278,9 +268,6 @@ body {
     transform: translateX(-4px);
 }
 
-/* ════════════════════════════════════════
-   LOGIN BUTTON (nav override)
-════════════════════════════════════════ */
 .login-btn {
     background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)) !important;
     color: var(--darker-bg) !important;
@@ -298,11 +285,6 @@ body {
     color: var(--darker-bg) !important;
 }
 
-/* ════════════════════════════════════════
-   ALERT / CALLOUT BOXES
-════════════════════════════════════════ */
-
-/* Red warning alert */
 .alert-box {
     background: rgba(255, 59, 59, 0.07);
     border: 1px solid rgba(255, 59, 59, 0.25);
@@ -332,7 +314,6 @@ body {
     margin-right: 0.4rem;
 }
 
-/* Gold info highlight box */
 .guide-highlight-box {
     background: rgba(201, 176, 55, 0.07);
     border: 1px solid rgba(201, 176, 55, 0.22);
@@ -359,9 +340,6 @@ body {
     line-height: 1.75;
 }
 
-/* ════════════════════════════════════════
-   MOBILE
-════════════════════════════════════════ */
 @media (max-width: 768px) {
     .guide-hero {
         margin-top: 0;
@@ -400,7 +378,7 @@ body {
 
     .guide-content {
         padding: 2rem 1rem 4rem;
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     .content-section {

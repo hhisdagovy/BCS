@@ -38,7 +38,10 @@ plain sentence ──[/route: classify against the table]──► skill / agent
 | migration / schema / RLS / edge function | `database-agent` | writes files only; never runs/deploys |
 | page transitions / animation between pages | `/page-transitions` | |
 | "build me X" / multi-domain / new feature | `/ship` or `orchestrator` | fans out the pipeline |
-| about to open a PR | `legal-reviewer` | the PR gate (Rule 13) |
+| weekly legal review of the week's PRs | `legal-reviewer` | weekly batch, not a per-PR gate (Rule 13) |
+| weekly "improve 1%" pass on how I understand you | `/operator-review` | weekly, Sat 00:00; operator-model files only |
+| distill the week's self-grades into the injected card | `/distill-lessons` | weekly, Sun 00:30; memory/injector files only |
+| "you keep getting X wrong" / "remember I prefer Y" / a correction | capture an operator-signal node now | tracks your tendencies (`operator-profile.md`) |
 | process the dashboard queue | `/agent-runner` | drains `agent_run_requests` |
 
 ## Branch posture (applies to every mutating route)
@@ -48,7 +51,7 @@ isolated branch and stops at an open PR for you to review and merge:
 
 - Branch name: `<agent>/<date>/<topic>` — e.g. `ux_agent/2026-06-16/pricing-mobile`.
 - Base branch is always `main`; the agent never pushes to or merges into `main`.
-- `legal-reviewer` gates the PR before it opens (Rule 13). Never auto-merge.
+- No per-PR legal gate: PRs open without waiting on `legal-reviewer`. Legal review is a weekly batch over the week's PRs (Rule 13). Never auto-merge.
 
 This is the same decision `agent_system/controller/queue_router.py` makes for a
 structured queue row. `/route` is the front door for free-text; `queue_router`

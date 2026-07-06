@@ -54,6 +54,18 @@ export async function isAdminUser(supabase) {
     return true;
 }
 
+const INACTIVE_ENTITLEMENT_STATUSES = new Set([
+    'inactive',
+    'revoked',
+    'provisioning_failed',
+    'canceled',
+    'cancelled'
+]);
+
+export function isEntitlementBlocked(entitlementStatus) {
+    return INACTIVE_ENTITLEMENT_STATUSES.has(String(entitlementStatus || '').toLowerCase());
+}
+
 function setupDone(state) {
     const v = state?.setupCompleted;
     if (v === true || v === 'true' || v === 1 || v === '1') return true;
@@ -101,7 +113,7 @@ export function evaluateMemberStateAccess(state, options = {}) {
         };
     }
 
-    if (entitlementStatus === 'inactive' || entitlementStatus === 'canceled' || entitlementStatus === 'cancelled') {
+    if (isEntitlementBlocked(entitlementStatus)) {
         return {
             status: 'inactive',
             code: 'inactive',

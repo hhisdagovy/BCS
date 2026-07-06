@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Git pre-push hook — memory flywheel gate before origin/main.
+#
+# If the push introduces production-file commits, they must be covered by
+# the same memory verifier that CI runs.
+#
+# Install: bash scripts/install-hooks.sh
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+
+  # Only gate pushes toward main (branches still get grade discipline via pre-commit)
+  case "$remote_ref" in
+    *refs/heads/main) ;;
+    *) continue ;;
+  esac
+
+  if [ -z "$remote_sha" ] || [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+    echo -e "${RED}❌ PUSH BLOCKED — cannot verify new main ref${NC}" >&2
+    echo "   Push main only after the remote main ref exists." >&2
+    exit 1
+  fi
+
+  if ! bash scripts/verify-memory-flywheel-ci.sh "$remote_sha" "$local_sha"; then
+    echo -e "${RED}❌ PUSH BLOCKED — memory flywheel gate${NC}" >&2
+    exit 1
+  fi
+done
+
+echo -e "${GREEN}✅ Memory flywheel pre-push check passed.${NC}"
+exit 0

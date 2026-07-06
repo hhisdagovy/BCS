@@ -4,8 +4,89 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blue Chip Signals - FAQ</title>
-    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Answers about Blue Chip Signals alerts, covered tickers, Telegram delivery, subscriptions, risk, cancellations, refunds, and getting started.">
+    <link rel="canonical" href="https://bluechipsignals.online/faq">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": "https://bluechipsignals.online/faq#webpage",
+      "url": "https://bluechipsignals.online/faq",
+      "name": "Blue Chip Signals Frequently Asked Questions",
+      "publisher": {
+        "@id": "https://bluechipsignals.online/#organization"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Blue Chip Signals?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Blue Chip Signals is an algorithmic trade-alert service for SPY, META, AAPL, TSLA, NVDA, and AMZN. Its alerts use momentum, price action, volume, VWAP, and MFI context."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are the signals delivered?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Signals are delivered through dedicated Telegram channels included with the member's plan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What information do the signals include?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each signal includes the ticker, direction, suggested strike, option premium, expiration date, and setup context."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which stocks and tickers are covered?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Blue Chip Signals currently covers SPY, META, AAPL, TSLA, NVDA, and AMZN."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I cancel my subscription?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Members can cancel future renewal and retain access through the remainder of the current billing period."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if I experience losses trading on these alerts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Options trading can result in substantial or total loss. Blue Chip Signals does not guarantee profitability, and each user controls their own trading and risk decisions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this service constitute financial advice?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Blue Chip Signals provides trade-alert ideas for informational purposes and does not provide personalized investment advice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Blue Chip Signals manage funds or execute trades?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Blue Chip Signals does not manage capital, access brokerage accounts, or execute trades for members."
+          }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
         @keyframes card-shimmer-sweep {
@@ -240,7 +321,7 @@
         }
         .faq-answer {
             max-height: 0;
-            overflow: hidden; /* required: clips collapsed accordion content (max-height:0) */
+            overflow: clip; /* required: clips collapsed accordion content (max-height:0); clip avoids the BFC side effect of hidden (CLAUDE.md rule 8) */
             transition: max-height 0.45s ease-out, padding 0.35s ease-out;
             padding: 0 1.5rem;
         }
@@ -380,7 +461,7 @@
     <div class="faq-hero reveal">
         <span class="faq-hero-label">Support</span>
         <h1>Frequently Asked <span>Questions</span></h1>
-        <p>Everything you need to know about Blue Chip Signals. Can't find your answer? Reach out to our support team.</p>
+        <p>Blue Chip Signals is an informational algorithmic alert service for SPY, META, AAPL, TSLA, NVDA, and AMZN. Find direct answers about alert contents, Telegram delivery, subscriptions, cancellations, and trading risk below.</p>
         <div class="faq-search-wrap">
             <i class="fas fa-search"></i>
             <input type="text" id="faqSearch" placeholder="Search questions..." autocomplete="off">

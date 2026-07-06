@@ -1,0 +1,450 @@
+        body { overflow-x: clip; }
+
+        /* ================================================================
+           HERO
+        ================================================================ */
+        .acc-hero {
+            padding: 8rem 2rem 4rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .acc-hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 700px; height: 480px;
+            background: radial-gradient(ellipse at center, rgba(201,176,55,0.09) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .acc-hero-inner {
+            position: relative;
+            z-index: 1;
+            /* entrance animation */
+            opacity: 0;
+            transform: translateY(16px);
+            animation: accFadeUp 0.6s ease 0.1s forwards;
+        }
+
+        @keyframes accFadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .acc-hero-label {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.08);
+            border: 1px solid rgba(201,176,55,0.22);
+            border-radius: 50px;
+            padding: 0.28rem 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .acc-hero h1 {
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 900;
+            color: var(--light-text);
+            line-height: 1.07;
+            letter-spacing: -0.025em;
+            margin-bottom: 1rem;
+        }
+
+        .acc-hero h1 em {
+            font-style: italic;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .acc-hero-desc {
+            color: var(--gray-text);
+            font-size: 1rem;
+            line-height: 1.6;
+            max-width: 520px;
+            margin-bottom: 2rem;
+        }
+
+        /* Stat chips */
+        .acc-stat-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .acc-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.65);
+        }
+
+        .acc-chip i { font-size: 0.7rem; color: var(--primary-gold); }
+
+        .acc-chip.active-chip {
+            background: rgba(34,197,94,0.1);
+            border-color: rgba(74,222,128,0.3);
+            color: #4ade80;
+        }
+
+        .acc-chip.active-chip i { color: #4ade80; }
+
+        /* ================================================================
+           DIVIDER
+        ================================================================ */
+        .acc-divider {
+            border: none;
+            border-top: 1px solid rgba(201,176,55,0.1);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ================================================================
+           TAB NAV
+        ================================================================ */
+        .acc-tab-bar {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2rem 2rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .acc-tab {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            color: rgba(255,255,255,0.45);
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            padding: 0.45rem 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+
+        .acc-tab:hover { color: var(--light-text); border-color: rgba(255,255,255,0.2); }
+
+        .acc-tab.active {
+            background: rgba(201,176,55,0.12);
+            border-color: rgba(201,176,55,0.4);
+            color: var(--primary-gold);
+        }
+
+        .acc-tab.danger-tab { color: rgba(255,59,59,0.6); border-color: rgba(255,59,59,0.2); }
+        .acc-tab.danger-tab:hover { color: var(--danger-red); border-color: rgba(255,59,59,0.4); background: rgba(255,59,59,0.05); }
+        .acc-tab.danger-tab.active { background: rgba(255,59,59,0.1); border-color: rgba(255,59,59,0.4); color: var(--danger-red); }
+
+        /* ================================================================
+           MAIN CONTENT WRAPPER
+        ================================================================ */
+        .acc-main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 1.75rem 2rem 5rem;
+        }
+
+        /* ================================================================
+           SECTION PANELS (tab panes)
+        ================================================================ */
+        .acc-panel {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .acc-panel.active {
+            display: block;
+        }
+
+        .acc-panel.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================================================================
+           SECTION CARD
+        ================================================================ */
+        .acc-card {
+            background: rgba(10,14,22,0.75);
+            border: 1px solid rgba(201,176,55,0.18);
+            border-radius: 18px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+        }
+
+        .acc-card.danger-card {
+            border-color: rgba(255,59,59,0.3);
+            background: rgba(10,5,5,0.8);
+        }
+
+        .acc-card-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .acc-card-icon {
+            width: 34px; height: 34px;
+            border-radius: 10px;
+            background: rgba(201,176,55,0.1);
+            border: 1px solid rgba(201,176,55,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: var(--primary-gold);
+            flex-shrink: 0;
+        }
+
+        .acc-card.danger-card .acc-card-icon {
+            background: rgba(255,59,59,0.1);
+            border-color: rgba(255,59,59,0.25);
+            color: var(--danger-red);
+        }
+
+        .acc-card-title h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--light-text);
+            margin: 0;
+        }
+
+        .acc-card.danger-card .acc-card-title h2 { color: var(--danger-red); }
+
+        /* ================================================================
+           FORM ELEMENTS
+        ================================================================ */
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.45rem;
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .form-group label .label-opt {
+            font-weight: 400;
+            color: var(--gray-text);
+            margin-left: 0.3rem;
+        }
+
+        /* Input with icon adornment */
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            color: rgba(201,176,55,0.5);
+            pointer-events: none;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.5rem;
+            background: rgba(26,31,46,0.8);
+            border: 1px solid rgba(201,176,55,0.18);
+            border-radius: 11px;
+            color: var(--light-text);
+            font-size: 0.92rem;
+            font-family: inherit;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            box-sizing: border-box;
+        }
+
+        .input-wrap input:focus {
+            outline: none;
+            border-color: rgba(201,176,55,0.55);
+            box-shadow: 0 0 0 3px rgba(201,176,55,0.1);
+        }
+
+        .input-wrap input:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Password eye toggle */
+        .input-wrap .eye-btn {
+            position: absolute;
+            right: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-size: 0.82rem;
+            padding: 0.2rem;
+            transition: color 0.2s;
+        }
+
+        .input-wrap .eye-btn:hover { color: var(--primary-gold); }
+
+        /* Password inputs need right padding for the eye button */
+        .input-wrap.has-eye input { padding-right: 2.75rem; }
+
+        .field-hint {
+            font-size: 0.73rem;
+            color: var(--gray-text);
+            margin-top: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* ================================================================
+           BUTTONS
+        ================================================================ */
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: #080B0F;
+        }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201,176,55,0.28); }
+
+        .btn-secondary {
+            background: rgba(201,176,55,0.1);
+            color: var(--primary-gold);
+            border: 1px solid rgba(201,176,55,0.28);
+        }
+        .btn-secondary:hover:not(:disabled) { background: rgba(201,176,55,0.18); }
+
+        .btn-danger {
+            background: rgba(255,59,59,0.1);
+            color: var(--danger-red);
+            border: 1px solid rgba(255,59,59,0.35);
+        }
+        .btn-danger:hover:not(:disabled) { background: var(--danger-red); color: white; border-color: var(--danger-red); }
+
+        /* ================================================================
+           INFO ROWS (subscription)
+        ================================================================ */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 1rem;
+            background: rgba(0,0,0,0.25);
+            border-radius: 10px;
+            margin-bottom: 0.65rem;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .info-label {
+            color: var(--gray-text);
+            font-size: 0.85rem;
+        }
+
+        .info-value {
+            color: var(--light-text);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(34,197,94,0.1);
+            color: #4ade80;
+            border: 1px solid rgba(74,222,128,0.25);
+        }
+
+        .status-pill.status-inactive {
+            background: rgba(239,68,68,0.08);
+            color: rgba(239,68,68,0.8);
+            border-color: rgba(239,68,68,0.2);
+        }
+
+        .acc-chip.active-chip.status-inactive {
+            background: rgba(239,68,68,0.08);
+            border-color: rgba(239,68,68,0.2);
+            color: rgba(239,68,68,0.8);
+        }
+
+        .acc-chip.active-chip.status-inactive i {
+            color: rgba(239,68,68,0.8);
+        }
+
+        /* ================================================================
+           ALERTS
+        ================================================================ */
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.1rem;
+            font-size: 0.85rem;
+            display: none;
+            align-items: center;
+            gap: 0.55rem;
+        }
+        .alert.show { display: flex; }
+        .alert-success { background: rgba(34,197,94,0.08); border: 1px solid rgba(74,222,128,0.25); color: #4ade80; }
+        .alert-error   { background: rgba(255,59,59,0.08); border: 1px solid rgba(255,59,59,0.3);  color: var(--danger-red); }
+
+        /* ================================================================
+           RESPONSIVE
+        ================================================================ */
+        @media (max-width: 768px) {
+            .acc-hero { padding: 6.5rem 1.25rem 3rem; }
+            .acc-tab-bar { padding: 1.5rem 1.25rem 0; }
+            .acc-main { padding: 1.5rem 1.25rem 4rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .acc-card { padding: 1.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .acc-stat-chips { gap: 0.45rem; }
+            .acc-tab-bar { display: grid; grid-template-columns: 1fr 1fr; }
+        }

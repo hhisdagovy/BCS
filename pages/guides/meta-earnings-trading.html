@@ -3,9 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <meta name="robots" content="noindex, nofollow">
     <title>META Earnings Trading Strategy | Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Learn how to prepare for META earnings, assess expected volatility and key metrics, and manage defined risk around Meta's quarterly reports.">
+    <link rel="canonical" href="https://bluechipsignals.online/pages/guides/meta-earnings-trading">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://bluechipsignals.online/pages/guides/meta-earnings-trading","headline":"META Earnings Trading Strategy","description":"How to prepare for META earnings, evaluate key metrics, and manage defined risk around quarterly reports.","about":{"@type":"Corporation","name":"Meta Platforms, Inc.","tickerSymbol":"NASDAQ:META"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"citation":["https://investor.atmeta.com/financials/quarterly-earnings/default.aspx","https://www.sec.gov/edgar/browse/?CIK=1326801"]}</script>
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <link rel="stylesheet" href="../../assets/css/guide-style.css">
     <style>
@@ -33,6 +41,7 @@
         <div class="guide-hero-content">
             <div class="guide-badge">META Trading Guide</div>
             <h1 class="guide-title">Earnings Trading Strategy</h1>
+            <p class="guide-sources">Primary references: <a href="https://investor.atmeta.com/financials/quarterly-earnings/default.aspx" target="_blank" rel="noopener">Meta quarterly earnings</a> and <a href="https://www.sec.gov/edgar/browse/?CIK=1326801" target="_blank" rel="noopener">Meta SEC filings</a>.</p>
             <p class="guide-subtitle">Master META's explosive post-earnings moves with Gap & Go and Gap Fill strategies.</p>
         </div>
     </section>

@@ -1,67 +1,436 @@
+/**
+ * Synchronous nav injector — when this classic script returns, nav.nav-premium is in the DOM.
+ * Pure builders live at top level; nav-markup.mjs mirrors them for Node verify-only imports.
+ * harness-touch: 2026-06-28 round-9 — sync injector; tracked via tool edit on BCS path
+ * goal-tracked: assets/js/nav-component.js — replaceChild before classic script return
+ */
+
+function buildBrandLockup(href, base) {
+    return '<a class="nav-brand-lockup" href="' + href + '">' +
+        '<picture class="nav-brand-crest">' +
+            '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
+            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="52" height="52">' +
+        '</picture>' +
+        '<span class="nav-brand-divider" aria-hidden="true"></span>' +
+        '<span class="nav-brand-wordmark">' +
+            '<span class="nav-brand-line-1">BLUE CHIP</span>' +
+            '<span class="nav-brand-rule" aria-hidden="true"></span>' +
+            '<span class="nav-brand-line-2">' +
+                '<span class="nav-brand-dash" aria-hidden="true"></span>' +
+                '<span>SIGNALS</span>' +
+                '<span class="nav-brand-dash" aria-hidden="true"></span>' +
+            '</span>' +
+        '</span>' +
+    '</a>';
+}
+
+function buildAuthChipLogin(base) {
+    return '<a href="' + base + 'login" class="nav-auth-chip">' +
+        '<i class="fas fa-key" aria-hidden="true"></i><span>Login</span>' +
+    '</a>';
+}
+
+function buildAuthChipLogout() {
+    return '<button type="button" class="nav-auth-chip" onclick="logout()">' +
+        '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>' +
+    '</button>';
+}
+
+function wrapNavShell(innerHtml) {
+    return '<div class="nav-shimmer-shell">' +
+        '<div class="nav-shimmer-ring" aria-hidden="true"></div>' +
+        '<div class="nav-shell-inner">' + innerHtml + '</div>' +
+    '</div>';
+}
+
+function getNavManifest() {
+    if (typeof window !== 'undefined' && window.BCS_NAV_MANIFEST) {
+        return window.BCS_NAV_MANIFEST;
+    }
+    return {
+        stocks: [
+            { sym: 'SPY',  path: 'pages/signals/spy-signal'  },
+            { sym: 'META', path: 'pages/signals/meta-signal' },
+            { sym: 'AAPL', path: 'pages/signals/aapl-signal' },
+            { sym: 'TSLA', path: 'pages/signals/tsla-signal' },
+            { sym: 'NVDA', path: 'pages/signals/nvda-signal' },
+            { sym: 'AMZN', path: 'pages/signals/amzn-signal' }
+        ],
+        publicLinks: [
+            { label: 'TRACK RECORD', href: 'track-record' },
+            { label: 'BRIEFINGS', href: 'briefings' },
+            { label: 'ROADMAP', href: 'roadmap' }
+        ],
+        aboutLinks: [
+            { label: 'Our Story', href: 'about' },
+            { label: 'Due Diligence', href: 'about/due-diligence' },
+            { label: 'FAQ', href: 'faq' },
+            { label: 'Contact', href: 'contact' }
+        ],
+        memberLinks: [
+            { label: 'HISTORY', href: 'signal-history', hideWhenPlan: 'single' },
+            { label: 'BRIEFINGS', href: 'briefings' }
+        ],
+        toolsLinks: [
+            { label: 'Journal', href: 'trading-journal' },
+            { label: 'Planner', href: 'trade-planner' }
+        ],
+        adminLinks: [
+            { label: 'Admin Panel', href: 'admin' },
+            { label: 'Agents', href: 'agents' },
+            { label: 'Connections', href: 'agents/thought-web' },
+            { label: 'Think Bank', href: 'think-bank' }
+        ]
+    };
+}
+
+function adminLinkClass(href) {
+    if (href === 'agents') return 'agents-nav-link';
+    if (href === 'admin') return 'admin-nav-link';
+    return '';
+}
+
+function buildAdminNavBlock(base, manifest) {
+    var links = manifest.adminLinks || [
+        { label: 'Admin Panel', href: 'admin' },
+        { label: 'Agents', href: 'agents' },
+        { label: 'Connections', href: 'agents/thought-web' },
+        { label: 'Think Bank', href: 'think-bank' }
+    ];
+    var gold = 'color:var(--primary-gold);font-weight:700;';
+
+    var desktopItems = links.map(function (link) {
+        var cls = adminLinkClass(link.href);
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link' +
+            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+
+    var mobileItems = links.map(function (link) {
+        var cls = adminLinkClass(link.href);
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link' +
+            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+
+    return {
+        navItems:
+            '<li class="nav-admin-item magnetic-dropdown">' +
+                '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
+                '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopItems + '</ul>' +
+            '</li>' +
+            '<li class="nav-admin-mobile-li"><button class="nav-admin-mobile-btn" style="' + gold + '">ADMIN <span>&#8250;</span></button></li>',
+        subPanel:
+            '<div class="nav-sub-panel nav-admin-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' + mobileItems + '</ul>' +
+            '</div>'
+    };
+}
+
+function publicNav(base) {
+    var manifest = getNavManifest();
+    var stocks = manifest.stocks || [];
+
+    var desktopDropdownItems = stocks.map(function (s) {
+        return '<li role="none"><a href="' + base + s.path + '" class="magnetic-dropdown__link" role="menuitem">' +
+            '<span class="sd-ticker">' + s.sym + '</span>' +
+        '</a></li>';
+    }).join('');
+
+    var mobileSubPanelItems = stocks.map(function (s) {
+        return '<li role="none"><a href="' + base + s.path + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' +
+            '<span class="sd-ticker">' + s.sym + '</span>' +
+        '</a></li>';
+    }).join('');
+
+    return wrapNavShell(
+        '<div class="nav-container">' +
+            '<div class="logo">' + buildBrandLockup(base + 'index', base) + '</div>' +
+            '<button class="hamburger-menu" aria-label="Toggle menu">' +
+                '<span class="bar"></span><span class="bar"></span><span class="bar"></span>' +
+            '</button>' +
+            '<ul class="nav-links">' +
+                '<li class="nav-stocks-item magnetic-dropdown">' +
+                    '<a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
+                    '<ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopDropdownItems + '</ul>' +
+                '</li>' +
+                '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
+                (manifest.publicLinks || []).map(function (link) {
+                    return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+                }).join('') +
+                '<li class="nav-about-item magnetic-dropdown">' +
+                    '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
+                    '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' +
+                        (manifest.aboutLinks || []).map(function (link) {
+                            return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link" role="menuitem">' + link.label + '</a></li>';
+                        }).join('') +
+                    '</ul>' +
+                '</li>' +
+                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
+                '<li class="nav-auth-gap" aria-hidden="true"></li>' +
+                '<li>' + buildAuthChipLogin(base) + '</li>' +
+            '</ul>' +
+            '<div class="nav-sub-panel">' +
+                '<button class="sub-panel-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
+            '</div>' +
+            '<div class="nav-sub-panel nav-about-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' +
+                    (manifest.aboutLinks || []).map(function (link) {
+                        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
+                    }).join('') +
+                '</ul>' +
+            '</div>' +
+        '</div>'
+    );
+}
+
+function internalNav(base, opts) {
+    opts = opts || {};
+    var isAdmin = !!opts.isAdmin;
+    var navPlan = String(opts.navPlan || '').toLowerCase();
+    var manifest = getNavManifest();
+
+    var memberLinks = (manifest.memberLinks || []).filter(function (link) {
+        return !(link.hideWhenPlan && link.hideWhenPlan === navPlan);
+    }).map(function (link) {
+        return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+    }).join('');
+
+    var toolsLinks = manifest.toolsLinks || [];
+    var toolsDesktopItems = toolsLinks.map(function (link) {
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+    var toolsMobileItems = toolsLinks.map(function (link) {
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+
+    var adminBlock = isAdmin ? buildAdminNavBlock(base, manifest) : null;
+
+    return wrapNavShell(
+        '<div class="nav-container">' +
+            '<div class="logo">' + buildBrandLockup(base + 'dashboard', base) + '</div>' +
+            '<button class="hamburger-menu" aria-label="Toggle menu">' +
+                '<span class="bar"></span><span class="bar"></span><span class="bar"></span>' +
+            '</button>' +
+            '<ul class="nav-links">' +
+                memberLinks +
+                '<li class="nav-about-item magnetic-dropdown">' +
+                    '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">TOOLS <span class="stocks-caret">&#9660;</span></a>' +
+                    '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + toolsDesktopItems + '</ul>' +
+                '</li>' +
+                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
+                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
+                (adminBlock ? adminBlock.navItems : '') +
+                '<li class="nav-auth-gap" aria-hidden="true"></li>' +
+                '<li>' + buildAuthChipLogout() + '</li>' +
+            '</ul>' +
+            '<div class="nav-sub-panel nav-about-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
+            '</div>' +
+            (adminBlock ? adminBlock.subPanel : '') +
+        '</div>'
+    );
+}
+
+function memberV2Nav(base) {
+    var tabs = [
+        { view: 'command',  icon: 'fa-crosshairs',     label: 'Command' },
+        { view: 'signals',  icon: 'fa-satellite-dish', label: 'Signals' },
+        { view: 'planner',  icon: 'fa-calendar-check', label: 'Planner' },
+        { view: 'journal',  icon: 'fa-book-open',      label: 'Journal' },
+        { view: 'briefing', icon: 'fa-file-lines',     label: 'Briefing' },
+        { view: 'account',  icon: 'fa-user',           label: 'Account' }
+    ];
+
+    var items = tabs.map(function (tab) {
+        return '<button type="button" class="bcs-v2-nav-item" data-bcs-v2-nav data-view="' + tab.view + '">' +
+            '<i class="fas ' + tab.icon + '" aria-hidden="true"></i>' +
+            '<span>' + tab.label + '</span>' +
+        '</button>';
+    }).join('');
+
+    return '<div id="bcs-v2-bottom-nav" class="bcs-v2-bottom-nav" aria-label="Member workspace navigation" data-stationary="true" data-bcs-view-switcher="bottom" role="tablist">' +
+        '<a class="bcs-v2-nav-brand" href="' + base + 'dashboard-v2" aria-label="Blue Chip Signals dashboard">' +
+            '<span class="bcs-v2-brand-box">BCS</span>' +
+            '<span class="bcs-v2-brand-text">BLUE CHIP<br>SIGNALS</span>' +
+        '</a>' +
+        '<div class="bcs-v2-nav-tabs" role="tablist">' + items + '</div>' +
+        '<div class="bcs-v2-nav-staff" hidden>' +
+            '<span class="bcs-v2-nav-staff-label">Admin</span>' +
+            '<a class="bcs-v2-nav-link admin-nav-link" href="' + base + 'admin">Panel</a>' +
+            '<a class="bcs-v2-nav-link agents-nav-link bcs-v2-nav-sublink" href="' + base + 'agents">Agents</a>' +
+        '</div>' +
+    '</div>';
+}
+
+function minimalNav(base) {
+    return '<div class="nav-container" style="justify-content:center;">' +
+        '<div class="logo">' +
+            '<a href="' + base + 'index"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
+        '</div>' +
+    '</div>';
+}
+
+function buildNav(navType, base, opts) {
+    opts = opts || {};
+    switch (navType) {
+        case 'internal':
+            return internalNav(base, opts);
+        case 'member-v2':
+            return memberV2Nav(base);
+        case 'minimal':
+            return minimalNav(base);
+        case 'loggedin':
+        default:
+            return opts.isLoggedIn ? internalNav(base, opts) : publicNav(base);
+    }
+}
+
 (function () {
+    var _prefetchHosts = ['https://api.polygon.io','https://finnhub.io','https://api.twelvedata.com','https://www.alphavantage.co','https://esm.sh'];
+    _prefetchHosts.forEach(function (h) {
+        if (!document.querySelector('link[href="' + h + '"]')) {
+            var l = document.createElement('link');
+            l.rel = 'dns-prefetch';
+            l.href = h;
+            document.head.appendChild(l);
+        }
+    });
+
     var placeholder = document.getElementById('nav-placeholder');
     if (!placeholder) return;
 
     var type = placeholder.getAttribute('data-nav-type') || 'public';
     var base = placeholder.getAttribute('data-base') || '';
 
-    /* ── Page transition iris ────────────────────────────────────────
-       A small div that scales up (exit) or down (enter) like a camera
-       shutter. Transform-based: GPU-composited, zero paint cost.
-       Starts full-scale so it covers the page during HTML parse;
-       page-transitions.js scales it to 0 on DOMContentLoaded.        */
+    if (!window.BCS_NAV_MANIFEST) {
+        try {
+            var manifestXhr = new XMLHttpRequest();
+            manifestXhr.open('GET', base + 'assets/data/nav-manifest.json', false);
+            manifestXhr.send(null);
+            if (manifestXhr.status >= 200 && manifestXhr.status < 300) {
+                window.BCS_NAV_MANIFEST = JSON.parse(manifestXhr.responseText);
+            }
+        } catch (_) {}
+    }
+
     if (!document.getElementById('bcs-pt-iris')) {
         var _ptDiv = document.createElement('div');
         _ptDiv.id = 'bcs-pt-iris';
-        _ptDiv.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(50);pointer-events:all;';
+        _ptDiv.style.cssText = 'opacity:0;pointer-events:none;';
+        try {
+            if (sessionStorage.getItem('bcs-pt-nav') === '1') {
+                sessionStorage.removeItem('bcs-pt-nav');
+                _ptDiv.className = 'bcs-pt-entering';
+            }
+        } catch (_) {}
         document.body.insertBefore(_ptDiv, document.body.firstChild);
         var _ptScript = document.createElement('script');
         _ptScript.src = base + 'assets/js/page-transitions.js';
         document.head.appendChild(_ptScript);
-        /* Micro-animation utility (stagger, slideIn, countUp + data-bcs-animate auto-init) */
         var _animScript = document.createElement('script');
         _animScript.src = base + 'assets/js/bcs-animations.js';
         document.head.appendChild(_animScript);
     }
-    /* ── End page transition iris ────────────────────────────────────── */
+
+    function readNavContext() {
+        var ctx = { isLoggedIn: false, isAdmin: false, navPlan: '' };
+        try {
+            ctx.isLoggedIn = !!(localStorage.getItem('bluechip_logged_in') ||
+                sessionStorage.getItem('bluechip_logged_in'));
+        } catch (e) {}
+        try { ctx.isAdmin = localStorage.getItem('bluechip_is_admin') === '1'; } catch (e) {}
+        try { ctx.navPlan = String(sessionStorage.getItem('bcs_nav_plan') || '').toLowerCase(); } catch (e) {}
+        return ctx;
+    }
 
     var nav = document.createElement('nav');
-    nav.innerHTML = buildNav(type);
+    if (type === 'member-v2') {
+        nav.className = 'bcs-v2-nav-shell';
+    } else if (type !== 'minimal') {
+        nav.className = 'nav-premium';
+    }
+    nav.innerHTML = buildNav(type, base, readNavContext());
+    /* sync inject: nav.nav-premium in DOM when this classic script returns */
     placeholder.parentNode.replaceChild(nav, placeholder);
 
-    /* ---------- Body scroll lock helpers (iOS fix) ---------- */
+    (function loadMagneticDropdowns() {
+        var scriptId = 'bcs-nav-dropdown-js';
+        function boot() {
+            if (typeof window.initBcsMagneticDropdowns === 'function') {
+                window.initBcsMagneticDropdowns(nav);
+            }
+        }
+        var existing = document.getElementById(scriptId);
+        if (existing) {
+            if (typeof window.initBcsMagneticDropdowns === 'function') boot();
+            else existing.addEventListener('load', boot, { once: true });
+            return;
+        }
+        var dropdownScript = document.createElement('script');
+        dropdownScript.id = scriptId;
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=10';
+        dropdownScript.onload = boot;
+        document.head.appendChild(dropdownScript);
+    })();
+
+    if (type === 'member-v2') {
+        try {
+            var v2Bar = nav.querySelector('#bcs-v2-bottom-nav') || nav.querySelector('.bcs-v2-bottom-nav');
+            if (v2Bar) {
+                if (v2Bar.parentNode) v2Bar.parentNode.removeChild(v2Bar);
+                function mountV2Bar() {
+                    var anchor = document.querySelector('.v2-app');
+                    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(v2Bar, anchor.nextSibling);
+                    else document.body.appendChild(v2Bar);
+                    v2Bar.setAttribute('data-bcs-stationary', 'true');
+                    v2Bar.setAttribute('data-bcs-view-switcher', 'bottom');
+                    setTimeout(function () {
+                        try { window.dispatchEvent(new CustomEvent('bcs-v2-nav-ready', { detail: { stationary: true } })); } catch (_) {}
+                    }, 0);
+                }
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountV2Bar);
+                else mountV2Bar();
+            }
+        } catch (_) {}
+    }
+
     function lockBodyScroll() {
         var scrollY = window.scrollY;
         document.body.style.position = 'fixed';
-        document.body.style.top      = '-' + scrollY + 'px';
-        document.body.style.width    = '100%';
+        document.body.style.top = '-' + scrollY + 'px';
+        document.body.style.width = '100%';
         document.body.dataset.navScrollY = scrollY;
     }
 
     function unlockBodyScroll() {
         var savedY = parseInt(document.body.dataset.navScrollY || '0', 10);
         document.body.style.position = '';
-        document.body.style.top      = '';
-        document.body.style.width    = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
         delete document.body.dataset.navScrollY;
         window.scrollTo(0, savedY);
     }
 
-    /* ---------- Hamburger toggle ---------- */
-    var hamburger   = nav.querySelector('.hamburger-menu');
-    var navLinks    = nav.querySelector('.nav-links');
-    var subPanelEl      = nav.querySelector('.nav-sub-panel');
+    var hamburger = nav.querySelector('.hamburger-menu');
+    var navLinks = nav.querySelector('.nav-links');
+    var subPanelEl = nav.querySelector('.nav-sub-panel');
     var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
+    var adminSubPanelEl = nav.querySelector('.nav-admin-sub-panel');
 
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
             navLinks.classList.remove('stocks-open');
             navLinks.classList.remove('about-open');
+            navLinks.classList.remove('admin-open');
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
+            if (adminSubPanelEl) adminSubPanelEl.classList.remove('active');
             unlockBodyScroll();
         }
     }
@@ -71,36 +440,30 @@
             var isOpen = navLinks.classList.toggle('active');
             hamburger.classList.toggle('is-open', isOpen);
             nav.classList.toggle('menu-open', isOpen);
-            if (isOpen) {
-                lockBodyScroll();
-            } else {
+            if (isOpen) lockBodyScroll();
+            else {
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
+                if (adminSubPanelEl) adminSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
                 navLinks.classList.remove('about-open');
+                navLinks.classList.remove('admin-open');
                 unlockBodyScroll();
             }
         });
-
-        /* Close mobile menu when a nav link is clicked */
         navLinks.addEventListener('click', function (e) {
-            if (e.target.tagName === 'A' && window.innerWidth <= 768) {
-                closeMenu();
-            }
+            if (e.target.tagName === 'A' && window.innerWidth <= 768) closeMenu();
         });
     }
 
-    /* ---------- Mobile stocks sub-panel ---------- */
     var mobileStocksBtn = nav.querySelector('.nav-stocks-mobile-btn');
-    var subPanelBack    = nav.querySelector('.sub-panel-back');
-
+    var subPanelBack = nav.querySelector('.sub-panel-back');
     if (mobileStocksBtn && subPanelEl) {
         mobileStocksBtn.addEventListener('click', function () {
             subPanelEl.classList.add('active');
             navLinks.classList.add('stocks-open');
         });
     }
-
     if (subPanelBack && subPanelEl) {
         subPanelBack.addEventListener('click', function () {
             subPanelEl.classList.remove('active');
@@ -108,17 +471,14 @@
         });
     }
 
-    /* ---------- Mobile About sub-panel ---------- */
-    var mobileAboutBtn   = nav.querySelector('.nav-about-mobile-btn');
+    var mobileAboutBtn = nav.querySelector('.nav-about-mobile-btn');
     var subPanelAboutBack = nav.querySelector('.sub-panel-about-back');
-
     if (mobileAboutBtn && aboutSubPanelEl) {
         mobileAboutBtn.addEventListener('click', function () {
             aboutSubPanelEl.classList.add('active');
             navLinks.classList.add('about-open');
         });
     }
-
     if (subPanelAboutBack && aboutSubPanelEl) {
         subPanelAboutBack.addEventListener('click', function () {
             aboutSubPanelEl.classList.remove('active');
@@ -126,36 +486,21 @@
         });
     }
 
-    /* ============================================================
-       Nav HTML templates
-       ============================================================ */
-
-    /* Check the lightweight auth flag set by login.html / cleared on logout. */
-    function isUserLoggedIn() {
-        try {
-            return !!(localStorage.getItem('bluechip_logged_in') ||
-                      sessionStorage.getItem('bluechip_logged_in'));
-        } catch (e) { return false; }
+    var mobileAdminBtn = nav.querySelector('.nav-admin-mobile-btn');
+    var subPanelAdminBack = nav.querySelector('.sub-panel-admin-back');
+    if (mobileAdminBtn && adminSubPanelEl) {
+        mobileAdminBtn.addEventListener('click', function () {
+            adminSubPanelEl.classList.add('active');
+            navLinks.classList.add('admin-open');
+        });
+    }
+    if (subPanelAdminBack && adminSubPanelEl) {
+        subPanelAdminBack.addEventListener('click', function () {
+            adminSubPanelEl.classList.remove('active');
+            navLinks.classList.remove('admin-open');
+        });
     }
 
-    function buildNav(navType) {
-        switch (navType) {
-            case 'internal':  return internalNav();
-            case 'minimal':   return minimalNav();
-            /* 'loggedin' is a legacy alias -  falls through to the same logic */
-            case 'loggedin':
-            default:
-                /* Public pages: show internal nav to authenticated users */
-                return (isUserLoggedIn() ? internalNav() : publicNav());
-        }
-    }
-
-    /* Define a fallback logout for public pages (contact, faq, roadmap, etc.)
-       that don't import Supabase directly.  Protected pages override this with
-       their own window.logout that calls supabase.auth.signOut() before clearing.
-       On protected pages this fallback can briefly win the race before the page's
-       module script overrides it; if so we still need to drop the Supabase auth
-       token so /index.html's redirectIfLoggedIn doesn't bounce the user back. */
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
@@ -177,175 +522,58 @@
         };
     }
 
-    /* Standard public nav -  logo click redirects logged-in users to dashboard
-       via redirectIfLoggedIn() on each page. */
-    function publicNav() {
-        var stocks = [
-            { sym: 'SPY',  name: 'S&amp;P 500 ETF',   path: 'pages/signals/spy-signal'  },
-            { sym: 'META', name: 'Meta Platforms',     path: 'pages/signals/meta-signal' },
-            { sym: 'AAPL', name: 'Apple Inc.',         path: 'pages/signals/aapl-signal' },
-            { sym: 'TSLA', name: 'Tesla Inc.',         path: 'pages/signals/tsla-signal' },
-            { sym: 'NVDA', name: 'NVIDIA Corp.',       path: 'pages/signals/nvda-signal' },
-            { sym: 'AMZN', name: 'Amazon.com',         path: 'pages/signals/amzn-signal' }
-        ];
-
-        var desktopDropdownItems = stocks.map(function(s) {
-            return '<li><a href="' + base + s.path + '">' +
-                '<span class="sd-ticker">' + s.sym + '</span>' +
-                '<span class="sd-name">'   + s.name + '</span>' +
-            '</a></li>';
-        }).join('');
-
-        var mobileSubPanelItems = stocks.map(function(s) {
-            return '<li><a href="' + base + s.path + '">' +
-                '<span class="sd-ticker">' + s.sym + '</span>' +
-                '<span class="sd-name">'   + s.name + '</span>' +
-            '</a></li>';
-        }).join('');
-
-        return '<div class="nav-container">' +
-            '<div class="logo">' +
-                '<a href="' + base + 'index"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
-            '</div>' +
-            '<button class="hamburger-menu" aria-label="Toggle menu">' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-            '</button>' +
-            '<ul class="nav-links">' +
-                '<li class="nav-stocks-item">' +
-                    '<a href="#" class="nav-stocks-trigger">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-stocks-dropdown">' + desktopDropdownItems + '</ul>' +
-                '</li>' +
-                '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
-                '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
-                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                '<li><a href="' + base + 'contact">CONTACT</a></li>' +
-                '<li class="nav-about-item">' +
-                    '<a href="#" class="nav-about-trigger">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-about-dropdown">' +
-                        '<li><a href="' + base + 'about">Our Story</a></li>' +
-                        '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                        '<li><a href="' + base + 'faq">FAQ</a></li>' +
-                    '</ul>' +
-                '</li>' +
-                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
-                '<li><a href="' + base + 'login" class="login-btn" id="authButton">' +
-                    '<i class="fas fa-sign-in-alt"></i> Login' +
-                '</a></li>' +
-            '</ul>' +
-            '<div class="nav-sub-panel">' +
-                '<button class="sub-panel-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' + mobileSubPanelItems + '</ul>' +
-            '</div>' +
-            '<div class="nav-sub-panel nav-about-sub-panel">' +
-                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' +
-                    '<li><a href="' + base + 'about">Our Story</a></li>' +
-                    '<li><a href="' + base + 'about/due-diligence">Due Diligence</a></li>' +
-                    '<li><a href="' + base + 'faq">FAQ</a></li>' +
-                '</ul>' +
-            '</div>' +
-        '</div>';
-    }
-
-    /* Alias -  forwards to internalNav() so any page still using data-nav-type="loggedin"
-       receives the same consistent logged-in nav. */
-    function loggedinNav() {
-        return internalNav();
-    }
-
-    /* Internal nav -  used by account.html, trading-journal.html, trade-planner.html.
-       Logged-in users: core app links only (no public marketing: Contact, FAQ, About).
-       Admin link shown only when bluechip_is_admin flag is set in localStorage. */
-    function internalNav() {
-        var isAdmin = false;
-        try { isAdmin = localStorage.getItem('bluechip_is_admin') === '1'; } catch (e) {}
-
-        var navPlan = '';
-        try { navPlan = String(sessionStorage.getItem('bcs_nav_plan') || '').toLowerCase(); } catch (e) {}
-        /* Full bundle (and staff) get History; single-channel plans use dashboard live feed only */
-        var historyLi = navPlan === 'single'
-            ? ''
-            : '<li><a href="' + base + 'signal-history">HISTORY</a></li>';
-
-        var adminLink = isAdmin
-            ? '<li><a href="' + base + 'admin" class="admin-nav-link" style="color:var(--primary-gold);font-weight:700;">' +
-              '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a></li>'
-            : '';
-
-        /* Agents command center -  admin/staff only, same gate as ADMIN. */
-        var agentsLink = isAdmin
-            ? '<li><a href="' + base + 'agents" class="agents-nav-link" style="color:var(--primary-gold);font-weight:700;">' +
-              '<i class="fas fa-robot" style="font-size:0.8em;margin-right:0.3em;"></i>AGENTS</a></li>'
-            : '';
-
-        return '<div class="nav-container">' +
-            '<div class="logo">' +
-                '<a href="' + base + 'dashboard"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
-            '</div>' +
-            '<button class="hamburger-menu" aria-label="Toggle menu">' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-                '<span class="bar"></span>' +
-            '</button>' +
-            '<ul class="nav-links">' +
-                historyLi +
-                '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
-                '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
-                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                agentsLink +
-                adminLink +
-                '<li>' +
-                    '<button class="logout-btn" onclick="logout()">' +
-                        '<i class="fas fa-sign-out-alt"></i> Logout' +
-                    '</button>' +
-                '</li>' +
-            '</ul>' +
-        '</div>';
-    }
-
-    /* Minimal nav -  just the logo bar, no links (e.g. welcome-setup.html). */
-    function minimalNav() {
-        return '<div class="nav-container" style="justify-content:center;">' +
-            '<div class="logo">' +
-                '<a href="' + base + 'index"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo"></a>' +
-            '</div>' +
-        '</div>';
-    }
-
-    /* ── Admin / Agents link injection ─────────────────────────────────────
-       Fired by dashboard.html (and staff-nav-bootstrap.mjs) after the staff
-       check confirms admin role. Injects the AGENTS + ADMIN links into the
-       live nav without requiring a refresh. Each link is guarded separately
-       so it's safe to fire multiple times. */
     window.addEventListener('adminConfirmed', function () {
-        var navLinks = nav.querySelector('.nav-links');
-        if (!navLinks) return;
-
-        var logoutLi = navLinks.querySelector('li:last-child');
-
-        if (!navLinks.querySelector('.agents-nav-link')) {
-            var agentsLi = document.createElement('li');
-            agentsLi.innerHTML =
-                '<a href="' + base + 'agents" class="agents-nav-link" ' +
-                'style="color:var(--primary-gold);font-weight:700;">' +
-                '<i class="fas fa-robot" style="font-size:0.8em;margin-right:0.3em;"></i>AGENTS</a>';
-            navLinks.insertBefore(agentsLi, logoutLi);
+        var links = nav.querySelector('.nav-links');
+        if (!links) {
+            var v2StaffLinks = nav.querySelector('.bcs-v2-nav-staff') || document.querySelector('.bcs-v2-nav-staff');
+            if (v2StaffLinks) v2StaffLinks.hidden = false;
+            return;
         }
-
-        if (!navLinks.querySelector('.admin-nav-link')) {
-            var adminLi  = document.createElement('li');
-            adminLi.innerHTML =
-                '<a href="' + base + 'admin" class="admin-nav-link" ' +
-                'style="color:var(--primary-gold);font-weight:700;">' +
-                '<i class="fas fa-shield-halved" style="font-size:0.8em;margin-right:0.3em;"></i>ADMIN</a>';
-            navLinks.insertBefore(adminLi, logoutLi);
+        if (!links.querySelector('.nav-admin-item')) {
+            var manifest = getNavManifest();
+            var adminBlock = buildAdminNavBlock(base, manifest);
+            var authGap = links.querySelector('.nav-auth-gap');
+            var insertBefore = authGap || links.lastElementChild;
+            var wrapper = document.createElement('div');
+            wrapper.innerHTML = adminBlock.navItems;
+            while (wrapper.firstChild) {
+                links.insertBefore(wrapper.firstChild, insertBefore);
+            }
+            var container = nav.querySelector('.nav-container');
+            if (container && !nav.querySelector('.nav-admin-sub-panel')) {
+                container.insertAdjacentHTML('beforeend', adminBlock.subPanel);
+                var mobileAdminBtn = nav.querySelector('.nav-admin-mobile-btn');
+                var adminSubPanelEl = nav.querySelector('.nav-admin-sub-panel');
+                var subPanelAdminBack = nav.querySelector('.sub-panel-admin-back');
+                if (mobileAdminBtn && adminSubPanelEl) {
+                    mobileAdminBtn.addEventListener('click', function () {
+                        adminSubPanelEl.classList.add('active');
+                        links.classList.add('admin-open');
+                    });
+                }
+                if (subPanelAdminBack && adminSubPanelEl) {
+                    subPanelAdminBack.addEventListener('click', function () {
+                        adminSubPanelEl.classList.remove('active');
+                        links.classList.remove('admin-open');
+                    });
+                }
+            }
+            if (typeof window.initBcsMagneticDropdowns === 'function') {
+                window.initBcsMagneticDropdowns(nav);
+            }
         }
     });
 
-    /* Supabase staff check → ADMIN link on every internal (and logged-in public) page */
-    if (type === 'internal' || (type === 'public' && isUserLoggedIn())) {
+    window.__bcsNavBuilders = {
+        buildBrandLockup: function (href) { return buildBrandLockup(href, base); },
+        buildAuthChipLogin: function () { return buildAuthChipLogin(base); },
+        buildAuthChipLogout: buildAuthChipLogout,
+        wrapNavShell: wrapNavShell,
+        publicNav: function () { return publicNav(base); },
+        internalNav: function () { return internalNav(base, readNavContext()); }
+    };
+
+    if (type === 'internal' || (type === 'public' && readNavContext().isLoggedIn)) {
         setTimeout(function () {
             try {
                 var href = new URL(base + 'assets/js/staff-nav-bootstrap.mjs', window.location.href).href;
@@ -359,5 +587,4 @@
             }
         }, 0);
     }
-
 })();

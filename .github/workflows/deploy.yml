@@ -21,7 +21,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
@@ -43,23 +43,58 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           TWELVE_DATA_API:              ${{ secrets.TWELVE_DATA_API }}
           FINNHUB_API:                  ${{ secrets.FINNHUB_API }}
+        run: node scripts/inject-config.mjs --write
+
+      # ─────────────────────────────────────────────────────────────
+      # Build the staff-gated /think-bank page fresh from its JSON source.
+      # The HTML is a generated artifact (not committed — see .gitignore),
+      # so it is rebuilt here at deploy time. Security-category nodes are
+      # stripped from the deployed payload by the render script.
+      # ─────────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────────────────────
+      # Pin Node so the think-bank renderer runs on a known version.
+      # No npm install needed — the script only uses node:fs / node:path.
+      # ─────────────────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Think Bank page
+        # Assemble think-bank.json from the append-only JSONL sources first (it is a
+        # generated artifact, no longer committed), then render the static page.
         run: |
-          # Polygon API key -  central config only
-          sed -i "s|%%POLYGON_API_KEY%%|${POLYGON_API_KEY}|g"     assets/js/config.js
-          # Dedicated charting key -  separate rate-limit budget
-          sed -i "s|%%POLYGON_API_KEY_2%%|${POLYGON_API_KEY_2}|g" assets/js/signal-chart.js
+          node --enable-source-maps .claude/hooks/think-bank-assemble.mjs
+          node --enable-source-maps .claude/hooks/think-bank-render.mjs
+        
+      # ─────────────────────────────────────────────────────────────
+      # Build staff-gated /agents/thought-web from the Vite module.
+      # Output lands in agents/thought-web/ (gitignored — rebuilt each deploy).
+      # ─────────────────────────────────────────────────────────────
+      - name: Build Connections Thought Web
+        run: |
+          cd src/modules/thought-web
+          npm ci
+          npm run build
 
-          # Alpha Vantage and BLS keys -  central config only (TSLA financials imports from config.js)
-          sed -i "s|%%ALPHA_VANTAGE_KEY%%|${ALPHA_VANTAGE_KEY}|g" assets/js/config.js
-          sed -i "s|%%BLS_API_KEY%%|${BLS_API_KEY}|g" assets/js/config.js
+      # ─────────────────────────────────────────────────────────────
+      # Regenerate the self-hosted Font Awesome SUBSET (woff2 + CSS).
+      # Replaces the third-party cdnjs all.min.css + full webfonts with a
+      # tiny subset containing ONLY the icons used across the repo. The
+      # generated assets are also committed; this step keeps them fresh so a
+      # newly-added icon is picked up on deploy. Needs fonttools (pyftsubset)
+      # + brotli for woff2 output.
+      # ─────────────────────────────────────────────────────────────
+      - name: Sync nav manifest embed
+        run: node scripts/sync-nav-manifest.mjs
 
-          # Supabase CRM config -  browser runtime reads injected values first in production
-          sed -i "s|%%VITE_SUPABASE_URL%%|${VITE_SUPABASE_URL}|g" src/lib/supabase-browser.js
-          sed -i "s|%%VITE_SUPABASE_PUBLISHABLE_KEY%%|${VITE_SUPABASE_PUBLISHABLE_KEY}|g" src/lib/supabase-browser.js
-          
-          # Twelve Data (Market Pulse) and Finnhub (Earnings Calendar)
-          sed -i "s|%%TWELVE_DATA_API%%|${TWELVE_DATA_API}|g"     assets/js/config.js
-          sed -i "s|%%FINNHUB_API%%|${FINNHUB_API}|g"             assets/js/config.js
+      - name: Build Font Awesome subset
+        run: |
+          python3 -m pip install --quiet --upgrade fonttools brotli
+          node scripts/build-fa-subset.mjs
+
+      - name: Verify signal pages match manifest
+        run: node scripts/build-signal-pages.mjs --check
 
       - name: Prepare Pages artifact
         run: |
@@ -67,6 +102,7 @@ jobs:
           rsync -av ./ _site/ \
             --exclude '.git/' \
             --exclude '.github/' \
+            --exclude '.claude/' \
             --exclude '.env' \
             --exclude '.env.local' \
             --exclude '.env.*.local' \
@@ -86,3 +122,29 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # GitHub Pages API intermittently returns "Deployment failed, try again later"
+      # even when the artifact is valid. A short wait + second attempt usually clears it.
+      - name: Wait before deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - name: Verify Pages deployment succeeded
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        run: |
+          echo "Both deploy-pages attempts failed. This is usually a transient GitHub Pages API error."
+          echo "Re-run the workflow from the Actions tab if the site did not update."
+          exit 1
+
+      - name: Notify IndexNow
+        if: steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success'
+        run: |
+          python3 scripts/submit_indexnow.py \
+            --sitemap sitemap.xml \
+            --key-file 8038b4365a8fcdc5af7eb4e66fa6d1f8.txt

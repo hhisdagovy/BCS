@@ -1,17 +1,13 @@
-/* ============================================================
-   global.css -  Blue Chip Signals
-   Shared styles for every page. Change once, apply everywhere.
-   ============================================================ */
 
-/* ---------- Universal Reset ---------- */
+
+@import url("nav-premium.css");
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* ---------- Base Body ---------- */
-/* clip avoids horizontal bleed; hidden breaks position:sticky in descendants */
 html {
     overflow-x: clip;
 }
@@ -23,7 +19,6 @@ body {
     overflow-x: clip;
 }
 
-/* ---------- CSS Variables ---------- */
 :root {
     --primary-gold: #b3a17d;
     --secondary-gold: #E2CFB5;
@@ -36,26 +31,21 @@ body {
     --danger-red: #FF3B3B;
 }
 
-/* ---------- Navigation Bar ---------- */
 nav {
-    background: rgba(5, 8, 16, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    --nav-dropdown-drop: 1.65rem;
     position: fixed;
-    top: 12px;
+    top: 20px;
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 2rem);
     max-width: 1060px;
     z-index: 1000;
-    padding: 0.3rem 1.5rem;
     height: 74px;
     display: flex;
     align-items: center;
-    border: 1px solid rgba(201, 176, 55, 0.18);
     border-radius: 60px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03) inset;
     box-sizing: border-box;
+    overflow: visible;
 }
 
 .nav-container {
@@ -68,7 +58,6 @@ nav {
     box-sizing: border-box;
 }
 
-/* Logo */
 .logo,
 .logo-nav {
     display: flex;
@@ -87,7 +76,7 @@ nav {
     object-fit: contain;
     display: block;
     transition: transform 0.3s ease, filter 0.3s ease;
-    filter: drop-shadow(0 6px 18px rgba(201, 176, 55, 0.28));
+    filter: drop-shadow(0 2px 6px rgba(201, 176, 55, 0.2));
 }
 
 .logo img:hover,
@@ -97,7 +86,6 @@ nav {
     transform: scale(1.05);
 }
 
-/* Nav Links -  desktop */
 .nav-links {
     display: flex;
     gap: 2rem;
@@ -115,7 +103,6 @@ nav {
     transition: color 0.3s ease;
 }
 
-/* Animated underline on hover (desktop only) */
 .nav-links a::after {
     content: '';
     position: absolute;
@@ -135,45 +122,19 @@ nav {
     width: 100%;
 }
 
-/* No underline animation on login / logout buttons */
+.nav-links .nav-auth-chip::after,
 .nav-links .login-btn::after,
 .nav-links .logout-btn::after {
     display: none;
 }
 
-/* Dashboard link highlight */
 .nav-dashboard-link {
     color: var(--primary-gold) !important;
     font-weight: 600;
 }
 
-/* ---------- Login & Logout Button (unified) ---------- */
-.login-btn,
-.logout-btn {
-    background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-    color: var(--darker-bg) !important;
-    padding: 0.5rem 1.4rem;
-    border-radius: 50px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    letter-spacing: 0.04em;
-    transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
-    display: inline-block;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    text-decoration: none;
-}
+/* Auth chip styles live in nav-premium.css (.nav-auth-chip) */
 
-.login-btn:hover,
-.logout-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(179, 161, 125, 0.4);
-    opacity: 0.9;
-    color: var(--darker-bg) !important;
-}
-
-/* ---------- Hamburger Menu (hidden on desktop) ---------- */
 .hamburger-menu {
     display: none;
     flex-direction: column;
@@ -200,13 +161,9 @@ nav {
     transform-origin: center;
 }
 
-/* ============================================================
-   Responsive -  Mobile (≤768px)
-   Full-screen overlay menu with staggered animations
-   ============================================================ */
 @media screen and (max-width: 768px) {
 
-    /* Tighter pill on mobile */
+
     nav {
         top: 8px;
         width: calc(100% - 1rem);
@@ -214,7 +171,7 @@ nav {
         border-radius: 50px;
     }
 
-    /* Hide pill border/shadow when mobile menu is open */
+
     nav.menu-open {
         border-color: transparent;
         box-shadow: none;
@@ -223,12 +180,12 @@ nav {
         -webkit-backdrop-filter: none;
     }
 
-    /* Show hamburger */
+
     .hamburger-menu {
         display: flex;
     }
 
-    /* Hamburger left, logo centered */
+
     .nav-container {
         position: relative;
     }
@@ -239,7 +196,7 @@ nav {
         transform: translateX(-50%);
     }
 
-    /* ---- Fullscreen overlay ---- */
+
     .nav-links {
         position: fixed;
         top: calc(-30px - env(safe-area-inset-top, 0px));
@@ -260,7 +217,7 @@ nav {
         gap: 0;
         list-style: none;
         z-index: 1060;
-        /* Hidden state -  fade + slight slide */
+
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -274,7 +231,7 @@ nav {
         transition: opacity 0.4s ease, visibility 0s linear 0s;
     }
 
-    /* ---- Staggered item entrance ---- */
+
     .nav-links > li {
         width: 100%;
         opacity: 0;
@@ -295,7 +252,7 @@ nav {
     .nav-links.active > li:nth-child(11) { opacity: 1; transform: none; transition-delay: 0.54s; }
     .nav-links.active > li:nth-child(12) { opacity: 1; transform: none; transition-delay: 0.59s; }
 
-    /* ---- Large uppercase link typography ---- */
+
     .nav-links > li > a {
         display: block;
         font-size: clamp(1.05rem, 4.5vw, 1.3rem);
@@ -314,16 +271,17 @@ nav {
         color: var(--primary-gold);
     }
 
-    /* No animated underline on mobile (typography is too large) */
+
     .nav-links > li > a::after {
         display: none;
     }
 
-    /* ---- Login / Logout pill button ---- */
+
     .nav-links > li:last-child {
         margin-top: 1.8rem;
     }
 
+    .nav-links > li:last-child .nav-auth-chip,
     .nav-links > li:last-child .login-btn,
     .nav-links > li:last-child .logout-btn {
         display: inline-block;
@@ -335,7 +293,7 @@ nav {
         text-transform: uppercase;
     }
 
-    /* ---- Hamburger → X morph ---- */
+
     .hamburger-menu.is-open .bar:nth-child(1) {
         transform: translateY(8px) rotate(45deg);
     }
@@ -350,7 +308,6 @@ nav {
     }
 }
 
-/* ---------- Responsive -  Small Mobile (≤600px) ---------- */
 @media screen and (max-width: 600px) {
     .nav-container {
         padding: 0 1rem;
@@ -365,14 +322,12 @@ nav {
     }
 }
 
-/* ---------- Responsive -  Ultra-small (≤375px) ---------- */
 @media screen and (max-width: 375px) {
     .nav-container {
         padding: 0 0.5rem;
     }
 }
 
-/* ---------- Footer ---------- */
 footer {
     padding: 2rem 1rem;
     margin-top: 2rem;
@@ -561,13 +516,9 @@ footer {
     }
 }
 
-/* ============================================================
-   Supported Equities Nav Dropdown
-   ============================================================ */
-
-/* Base-level hides -  apply at all viewport widths */
 .nav-stocks-dropdown,
-.nav-about-dropdown {
+.nav-about-dropdown,
+.nav-admin-dropdown {
     display: none;
 }
 
@@ -575,16 +526,17 @@ footer {
     display: none;
 }
 
-/* --- Desktop dropdown (≥769px) --- */
 @media screen and (min-width: 769px) {
     .nav-stocks-item,
-    .nav-about-item {
+    .nav-about-item,
+    .nav-admin-item {
         position: relative;
     }
 
-    /* Hide the mobile-only li and button on desktop */
+
     .nav-stocks-mobile-li,
-    .nav-about-mobile-li {
+    .nav-about-mobile-li,
+    .nav-admin-mobile-li {
         display: none;
     }
 
@@ -593,7 +545,8 @@ footer {
     }
 
     .nav-stocks-trigger,
-    .nav-about-trigger {
+    .nav-about-trigger,
+    .nav-admin-trigger {
         display: flex;
         align-items: center;
         gap: 0.3rem;
@@ -607,94 +560,213 @@ footer {
     }
 
     .nav-stocks-item:hover .stocks-caret,
-    .nav-about-item:hover .stocks-caret {
+    .nav-about-item:hover .stocks-caret,
+    .nav-admin-item:hover .stocks-caret,
+    .magnetic-dropdown.is-open .stocks-caret {
         transform: rotate(180deg);
     }
 
-    .nav-stocks-dropdown {
+    .nav-stocks-dropdown,
+    .nav-about-dropdown,
+    .nav-admin-dropdown {
         position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        min-width: 230px;
-        background: rgba(5, 8, 16, 0.98);
-        border: 1px solid rgba(201, 176, 55, 0.25);
-        border-radius: 12px;
-        padding: 10px 0 0.5rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        top: calc(100% + var(--nav-dropdown-drop, 0));
+        left: 0;
+        transform: none;
+        min-width: max-content;
+        margin: 0;
+        padding: 0.2rem 0 0;
         list-style: none;
-        z-index: 2000;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        z-index: 3000;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.15rem;
+        pointer-events: none;
     }
 
-    .nav-stocks-item:hover .nav-stocks-dropdown,
-    .nav-about-item:hover .nav-about-dropdown {
-        display: block;
-    }
-
-    .nav-about-dropdown {
+    /* Invisible bridge filling only the drop gap — must not overlap the trigger */
+    .nav-stocks-dropdown::before,
+    .nav-about-dropdown::before,
+    .nav-admin-dropdown::before {
+        content: '';
         position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        min-width: 230px;
-        background: rgba(5, 8, 16, 0.98);
-        border: 1px solid rgba(201, 176, 55, 0.25);
-        border-radius: 12px;
-        padding: 10px 0 0.5rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-        list-style: none;
-        z-index: 2000;
+        top: calc(-1 * var(--nav-dropdown-drop, 0px));
+        left: -8px;
+        right: -8px;
+        height: var(--nav-dropdown-drop, 0px);
     }
 
-    .nav-stocks-dropdown li a {
+    .magnetic-dropdown.is-open .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-open .nav-stocks-dropdown,
+    .magnetic-dropdown.is-open .nav-about-dropdown,
+    .magnetic-dropdown.is-open .nav-admin-dropdown,
+    .magnetic-dropdown.is-closing .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-closing .nav-stocks-dropdown,
+    .magnetic-dropdown.is-closing .nav-about-dropdown,
+    .magnetic-dropdown.is-closing .nav-admin-dropdown {
         display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.6rem 1.2rem;
+    }
+
+    .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-open:not(.is-closing) .nav-stocks-dropdown,
+    .magnetic-dropdown.is-open:not(.is-closing) .nav-about-dropdown,
+    .magnetic-dropdown.is-open:not(.is-closing) .nav-admin-dropdown {
+        pointer-events: auto;
+    }
+
+    .magnetic-dropdown.is-closing .magnetic-dropdown__menu,
+    .magnetic-dropdown.is-closing .nav-stocks-dropdown,
+    .magnetic-dropdown.is-closing .nav-about-dropdown,
+    .magnetic-dropdown.is-closing .nav-admin-dropdown {
+        pointer-events: none;
+    }
+
+    .magnetic-dropdown__link,
+    .nav-stocks-dropdown li a,
+    .nav-about-dropdown li a,
+    .nav-admin-dropdown li a {
+        display: inline-block;
+        padding: 0.42rem 0.2rem;
         color: var(--light-text);
         text-transform: none;
         font-size: 0.9rem;
-        transition: background 0.2s;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        white-space: nowrap;
+        background: transparent;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+            color 0.3s ease,
+            transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            text-shadow 0.3s ease,
+            filter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform, filter;
+        outline: none;
     }
 
-    .nav-stocks-dropdown li a::after {
+    .nav-stocks-dropdown li a::after,
+    .nav-about-dropdown li a::after,
+    .nav-admin-dropdown li a::after {
         display: none;
     }
 
-    .nav-stocks-dropdown li a:hover {
-        background: rgba(201, 176, 55, 0.08);
+    .magnetic-dropdown__link:hover,
+    .magnetic-dropdown__link:focus-visible,
+    .magnetic-dropdown__link.is-magnetic,
+    .nav-stocks-dropdown li a:hover,
+    .nav-stocks-dropdown li a:focus-visible,
+    .nav-about-dropdown li a:hover,
+    .nav-about-dropdown li a:focus-visible,
+    .nav-admin-dropdown li a:hover,
+    .nav-admin-dropdown li a:focus-visible {
+        background: transparent;
+        color: var(--primary-gold);
+        text-shadow: 0 0 14px rgba(179, 161, 125, 0.42);
     }
 
-    .nav-about-dropdown li a {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.6rem 1.2rem;
-        color: var(--light-text);
-        text-transform: none;
-        font-size: 0.9rem;
-        transition: background 0.2s;
+    .magnetic-dropdown__link:focus-visible,
+    .nav-stocks-dropdown li a:focus-visible,
+    .nav-about-dropdown li a:focus-visible,
+    .nav-admin-dropdown li a:focus-visible {
+        outline: 1px solid rgba(179, 161, 125, 0.55);
+        outline-offset: 3px;
     }
 
-    .nav-about-dropdown li a::after {
-        display: none;
+    .magnetic-dropdown__link.is-magnetic,
+    .nav-stocks-dropdown li a.is-magnetic,
+    .nav-about-dropdown li a.is-magnetic,
+    .nav-admin-dropdown li a.is-magnetic {
+        filter:
+            drop-shadow(
+                var(--magnetic-shadow-x, 0px)
+                var(--magnetic-shadow-y, 6px)
+                6px
+                rgba(0, 0, 0, 0.52)
+            )
+            drop-shadow(0 2px 10px rgba(179, 161, 125, 0.32));
     }
 
-    .nav-about-dropdown li a:hover {
-        background: rgba(201, 176, 55, 0.08);
+    /* Nav dropdowns — sequential reveal (SPY first, then next; no stack overlap) */
+    .nav-stocks-dropdown.magnetic-dropdown--deck,
+    .nav-about-dropdown.magnetic-dropdown--deck,
+    .nav-admin-dropdown.magnetic-dropdown--deck {
+        position: absolute;
+        top: calc(100% + var(--nav-dropdown-drop, 0.12rem));
+        left: 0;
+        padding-top: 0;
+        gap: 0.08rem;
+    }
+
+    .magnetic-dropdown--deck {
+        --deck-reveal-duration: 0.62s;
+        --deck-reveal-step: 0.14s;
+        --deck-max: 5;
+    }
+
+    .magnetic-dropdown--deck li {
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(0, -8px, 0);
+    }
+
+    .magnetic-dropdown--deck li:nth-child(1) { --deck-slot: 0; }
+    .magnetic-dropdown--deck li:nth-child(2) { --deck-slot: 1; }
+    .magnetic-dropdown--deck li:nth-child(3) { --deck-slot: 2; }
+    .magnetic-dropdown--deck li:nth-child(4) { --deck-slot: 3; }
+    .magnetic-dropdown--deck li:nth-child(5) { --deck-slot: 4; }
+    .magnetic-dropdown--deck li:nth-child(6) { --deck-slot: 5; }
+
+    .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--deck > li {
+        pointer-events: auto;
+        animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
+    }
+
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck > li {
+        pointer-events: none;
+        animation: bcs-deck-collapse var(--deck-reveal-duration) cubic-bezier(0.4, 0, 0.85, 1) both;
+        animation-delay: calc((var(--deck-max) - var(--deck-slot)) * var(--deck-reveal-step));
+    }
+
+    @keyframes bcs-deck-reveal {
+        0% {
+            opacity: 0;
+            transform: translate3d(0, -10px, 0);
+        }
+        100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes bcs-deck-collapse {
+        0% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+        100% {
+            opacity: 0;
+            transform: translate3d(0, -10px, 0);
+        }
     }
 
 }
 
-/* --- Mobile sub-panel (≤768px) --- */
 @media screen and (max-width: 768px) {
-    /* Hide the desktop dropdown li entirely on mobile */
+
     .nav-stocks-item,
-    .nav-about-item {
+    .nav-about-item,
+    .nav-admin-item {
         display: none;
     }
 
-    .nav-about-mobile-li {
+    .nav-about-mobile-li,
+    .nav-admin-mobile-li {
         display: list-item;
     }
 
@@ -719,7 +791,8 @@ footer {
         line-height: 1;
     }
 
-    .nav-about-mobile-btn {
+    .nav-about-mobile-btn,
+    .nav-admin-mobile-btn {
         background: none;
         border: none;
         cursor: pointer;
@@ -734,24 +807,26 @@ footer {
         font-family: inherit;
     }
 
-    .nav-about-mobile-btn span {
+    .nav-about-mobile-btn span,
+    .nav-admin-mobile-btn span {
         font-size: 1.4rem;
         color: var(--primary-gold);
         line-height: 1;
     }
 
-    /* Hide main menu items when sub-panel is open
-       Both selectors needed: .active.stocks-open / .active.about-open beats nth-child stagger rules */
+
     .nav-links.stocks-open > li,
     .nav-links.active.stocks-open > li,
     .nav-links.about-open > li,
-    .nav-links.active.about-open > li {
+    .nav-links.active.about-open > li,
+    .nav-links.admin-open > li,
+    .nav-links.active.admin-open > li {
         opacity: 0 !important;
         pointer-events: none;
         transition: opacity 0.2s ease;
     }
 
-    /* Mobile sub-panel -  full-screen fixed overlay, above nav-links overlay (z-index 1060) */
+
     .nav-sub-panel {
         display: block;
         position: fixed;
@@ -811,54 +886,77 @@ footer {
     }
 }
 
-/* Shared ticker / name styles (both desktop dropdown and mobile sub-panel) */
 .sd-ticker {
-    color: var(--primary-gold);
-    font-weight: 700;
-    font-size: 0.95rem;
-    min-width: 46px;
-    letter-spacing: 0.03em;
+    color: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
 }
 
 .sd-name {
-    color: var(--gray-text);
-    font-size: 0.85rem;
+    display: none;
 }
 
-/* ============================================================
-   Page Transition — BCS Iris
-   A 100px circle scales up from the cursor on exit and scales
-   back to zero from center on enter. transform:scale is GPU-
-   composited — no paint cost, smooth at 60fps on all devices.
-   100px × scale(50) = 5000px diameter, covers any 4K viewport.
-   Initial scale(50) set inline by nav-component.js so the page
-   is covered during HTML parse before this stylesheet loads.
+@media (prefers-reduced-motion: reduce) {
+    .magnetic-dropdown__link,
+    .nav-stocks-dropdown li a,
+    .nav-about-dropdown li a,
+    .nav-admin-dropdown li a {
+        transition: color 0.2s ease, text-shadow 0.2s ease;
+        filter: none;
+    }
 
-   Gold ring: visible only as the iris contracts during enter —
-   a brief gold shimmer sweeps inward just before the page appears,
-   like a camera shutter clicking open.
-   ============================================================ */
+    .magnetic-dropdown--deck li {
+        opacity: 1;
+        pointer-events: auto;
+        animation: none !important;
+        transform: none;
+    }
+
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck > li {
+        animation: none !important;
+    }
+}
+
 #bcs-pt-iris {
     position: fixed;
     z-index: 99999;
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: radial-gradient(
-        circle at center,
-        #050810 0%,
-        #050810 70%,
-        rgba(179, 161, 125, 0.32) 82%,
-        rgba(179, 161, 125, 0.07) 92%,
-        #050810 100%
-    );
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0);
+    inset: 0;
+    background: #050810;
+    opacity: 0;
     pointer-events: none;
-    will-change: transform;
+    transition: opacity 240ms ease;
+    will-change: opacity;
+}
+
+/* Enter: page arrived from an in-site click — start dark, fade out to reveal it.
+   Pure CSS (class added by nav-component.js before first paint) so a slow or failed
+   page-transitions.js can never trap the page under the overlay. */
+#bcs-pt-iris.bcs-pt-entering {
+    animation: bcs-pt-fade-out 460ms ease forwards;
+}
+
+@keyframes bcs-pt-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     #bcs-pt-iris { display: none !important; }
+}
+
+/* Mobile scroll-perf: the sticky nav repaints every scroll frame, so its
+   backdrop blur is sampled continuously on the GPU. Backgrounds here are
+   92-100% opaque, so the heavy blur is barely visible. Cap it on small
+   screens to cut per-frame paint cost without changing the look. Desktop
+   values (blur 14px / 24px) are untouched above. */
+@media (max-width: 768px) {
+    nav {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+    .nav-sub-panel {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
 }

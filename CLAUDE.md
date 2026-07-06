@@ -38,8 +38,10 @@ DATABASE (Supabase)
 EDGE FUNCTIONS (Supabase / Deno)
   supabase/functions/ — TypeScript/Deno, deployed via Supabase CLI
   Handles: member onboarding, admin-create-member, admin-delete-member,
-           CRM email, Stripe checkout fulfillment (stripe-checkout-fulfillment)
-  Shared utilities: supabase/functions/_shared/ (cors.ts, stripe.ts, crm-email.ts)
+           CRM email, Stripe checkout fulfillment (stripe-checkout-fulfillment),
+           Stripe subscription lifecycle / access revocation (stripe-lifecycle),
+           Telegram identity linking + auto-kick (telegram-bot)
+  Shared utilities: supabase/functions/_shared/ (cors.ts, stripe.ts, crm-email.ts, telegram.ts)
   Deploy: supabase functions deploy <name>  ← NOT auto-deployed, manual only
 ```
 
@@ -113,7 +115,8 @@ Every HTML page follows this structure:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>[Page Title] - Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <!-- For guide pages, add: <link rel="stylesheet" href="assets/css/guide-style.css"> -->
@@ -162,9 +165,18 @@ import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-c
 // Member-only page (redirect to login if not logged in)
 import { requireAuth } from '/assets/js/supabase-auth-check.js';
 
-// Paid member page (redirect if not a paying member)
-import { requireMember } from '/assets/js/supabase-member-access.js';
+// Paid member / plan gating (fetch state, then evaluate access)
+import { fetchMemberState, evaluateMemberStateAccess } from '/assets/js/supabase-member-access.js';
+
+const { session, state } = await fetchMemberState(supabase);
+const access = evaluateMemberStateAccess(state, { requireSetup: true });
+if (access.status !== 'ok') {
+  // redirect using access.code: account_issue | setup_incomplete | inactive | plan_required
+}
 ```
+
+There is no `requireMember` export. Use `fetchMemberState` + `evaluateMemberStateAccess`
+(or `requirePlan` from `supabase-auth-check.js` for ticker/plan pages).
 
 Auth scripts must load before any member-gated content renders.
 Use `type="module"` on script tags that use ES imports.
@@ -228,11 +240,30 @@ Never gate admin logic on only one of these paths. Edge Functions enforce this s
 
 ---
 
-## Inline Styles and Scripts
+## Page Code Layout — Two Conventions
 
-**Most HTML pages are large self-contained files** (trading-journal.html ~3.7k lines, trade-planner.html ~1.5k lines). Page-specific JS and CSS lives **inline** in `<style>` and `<script>` blocks inside the HTML file. This is intentional — do not extract to shared files unless the code is genuinely reused across multiple pages.
+**App pages split by concern.** The member app pages (dashboard.html, trading-journal.html, admin.html, signal-history.html) keep markup in the HTML shell and load their page-specific code from per-page files:
 
-When adding a new section to an existing page: add styles to the existing `<style>` block in `<head>`, add scripts to the existing `<script>` block(s) at the bottom. Match the pattern of the page you're editing.
+```
+assets/css/pages/<page>.css      page styles (linked in <head>)
+assets/js/pages/<page>.js        classic scripts (no imports)
+assets/js/pages/<page>-app.js    ES modules (type="module")
+```
+
+These files belong to exactly one page. They are not shared libraries — do not import them from another page. When extracting a module script, rewrite page-relative imports (`./src/...`, `./assets/...`) to root-absolute (`/src/...`, `/assets/...`); import specifiers resolve against the script file, not the page. The tiny `bcs-auth-pending` gate always stays inline in `<head>`.
+
+**Split public pages** (same `assets/css|js/pages/` pattern as app pages): `about.html`, `roadmap.html`, `track-record.html`, `briefing.html`, plus `index.html` JS only (see below).
+
+**Marketing and signal pages stay inline** unless explicitly told to split or they are in the split list above. Page-specific JS and CSS lives in `<style>` and `<script>` blocks inside the HTML file.
+
+**index.html — permanent CLS exception (do not extract CSS).** This is a standing rule, not a temporary deferral.
+- JS is extracted: `assets/js/pages/index.js`, `index-app.js`.
+- CSS stays in a large inline `<style>` block in `index.html` (~3k lines). Do not move it to `assets/css/pages/index.css` without new Lighthouse proof.
+- Why: the homepage is the funnel's cold first view. Measured Jul 2026: externalizing index CSS roughly doubled CLS on prod. First-paint layout for the iris hero, risk simulator shell, and tape sections depends on CSS arriving in the initial HTML response.
+- Allowed changes: edit the inline block in place, add small critical inline snippets for new above-fold UI, extract *new* below-fold CSS only if a before/after Lighthouse run on live `https://bluechipsignals.online/` shows median CLS ≤ 0.1 and perf score does not drop.
+- Forbidden without Hamza sign-off: linking a full external index stylesheet, `@import` of page CSS in `<head>`, or bundling index styles into `global.css`.
+
+When adding a new section to an existing page: follow that page's convention. Split page: styles to its `pages/` css file, code to its `pages/` js file. Inline page: styles to the `<style>` block in `<head>`, scripts to the `<script>` block(s) at the bottom. Never extract to *shared* files unless the code is genuinely reused across multiple pages.
 
 ---
 
@@ -253,7 +284,7 @@ Member (require auth + paid membership):
   trade-planner.html, trading-journal.html
 
 Admin (require staff/admin status — dual check):
-  admin.html, check-admin.html
+  admin.html
 
 Due Diligence:
   about/due-diligence.html, dd.html
@@ -326,8 +357,9 @@ Both end in the same place, and both obey the **branch-isolation posture**:
 
 > A route that edits files never works on `main`. It auto-runs on an isolated
 > branch `<agent>/<date>/<topic>` (e.g. `ux_agent/2026-06-16/pricing-mobile`),
-> cut from `main`, and stops at an open PR. `legal-reviewer` gates the PR (Rule
-> 13). The agent never pushes to or merges into `main` — a human performs the merge.
+> cut from `main`, and stops at an open PR. The agent never pushes to or merges
+> into `main` — a human performs the merge. Legal review is not a per-PR gate; it
+> runs as a weekly batch over the week's PRs (Rule 13).
 
 The branch is the blast radius: a bad auto-fix sits on a throwaway branch you can
 delete. What still parks for a human even on a branch (touches live systems):
@@ -384,13 +416,16 @@ Three layers — read the relevant ones at session start:
 
 When ending a session involving a decision, goal change, or notable milestone: update `.claude/MEMORY.md`. Routine implementation work goes in auto-memory only. Each agent logs its own invocation to its agent-memory file.
 
+**Cross-AI parity (`AGENTS.md`).** Non-Claude-Code AIs (Codex) read `AGENTS.md` at the repo root, not this file. `AGENTS.md` points them back to this file as the shared source of truth, then defines the flywheel they must run **by hand** because they have no SessionStart/SubagentStop hooks: scan the think-bank context card, self-grade, and feed the shared think bank every response. Their grades live in their own log (`.claude/codex/codex-self-grades.md`), never in `.claude/self-grades.md` or `.claude/agents/memory/`. The **think bank is the one shared brain** — every AI writes nodes to it (Codex tags `source: "codex-self-grade"`). If you change the self-grade/think-bank protocol here, mirror it in `AGENTS.md` so the surfaces stay indistinguishable.
+
 ### The Memory Flywheel (enforced, not just documented)
 
-The point of memory is compounding: each run needs less context and makes better calls than the last because it stands on distilled prior runs. Three mechanisms close that loop, wired in `.claude/settings.json`:
+The point of memory is compounding: each run needs less context and makes better calls than the last because it stands on distilled prior runs. Four mechanisms close that loop (1–3 wired in `.claude/settings.json`, 4 a weekly scheduled session):
 
 1. **Digest in (SessionStart).** `.claude/hooks/session-start-context.sh` injects the front-door rule plus a digest of every agent's curated `## Operating Lessons` at session start. The session boots already knowing what was learned, so it does not re-derive it.
 2. **Distillation enforced (SubagentStop).** `.claude/hooks/subagent-memory-check.sh` blocks a role-agent from resting until it has touched its memory file (Log entry + self-grade + any durable lesson promoted to Operating Lessons). Agents with no memory file (read-only search/utility agents) are never gated.
 3. **Outcome learning (controller).** `agent_system/controller/outcomes.py` records what happened after a routed branch shipped (PR merged clean vs reverted / CI red / rejected). `queue_router` brakes a normally-auto agent+action back to human approval once it shows a real failure pattern, and surfaces a `trust` score. This bends the autonomy curve with evidence. Hard carve-outs stay policy: trust only brakes, it never bypasses a gate.
+4. **Consolidation (weekly `/distill-lessons`, Sun 00:30).** Raw grade logs are write-only memory. Once a week a scheduled session reads every grade log (main, Grok, Codex, agents), tallies repeated point-losses, sharpens/merges/promotes/demotes think-bank nodes, enforces the tier-1 cap (max 15 — attention is the scarce resource), trims each agent's Operating Lessons to ≤12 bullets, and rebuilds the card. When a lesson was cited but still violated, the fix is a rail (script/hook/template), not a rewording. State: `.claude/distill-state.json`.
 
 The compounding target: as Operating Lessons sharpen and trust accrues, more work resolves correctly on the isolated-branch lane without human intervention, while the genuinely sensitive surface stays gated by design.
 
@@ -403,6 +438,8 @@ After every response, grade your own work before moving on. The target is **10/1
 - **Score 1–10 across four axes:** did it fully solve the ask, fit BCS conventions, avoid the AI-premium tells (glow/gradient-on-data/flash), and was it **efficient** (best work in the fewest moves, no wasted calls or rework). Be genuinely critical of your own decisions; this is the job, not a formality.
 - **If below 10,** write one line on what cost the points and the concrete fix that would have earned them.
 - **Persist and distill.** Agents append a `Log` entry (with `Self-grade:`) to their memory file; the main assistant logs to `.claude/self-grades.md`. If the run produced a durable, reusable insight, promote it into `Operating Lessons` so memory compounds instead of piling up. See `.claude/agents/memory/README.md` for the two-part model and the closed loop.
+- **Feed the think bank — every self-grade, every time.** This is mandatory and not a judgment call: every self-grade becomes a node in the knowledge-web think bank (`.claude/think-bank.json`, `source: "self-grade"` or `"agent-lesson"`), categorized and linked to related thoughts, then `bash .claude/hooks/think-bank.sh build`. Do it automatically on every graded response; never ask whether to bank it. If a grade restates an existing lesson, sharpen that node and bump its `updated` date instead of adding a duplicate. The think bank is the cross-cutting graph view the SessionStart hook injects every session; the per-agent `Operating Lessons` and `.claude/self-grades.md` stay the per-source logs. See the `/think` skill (`.claude/commands/think.md`).
+  - **Commit ONLY `.claude/think-bank.json`.** The three rendered HTML files (`.claude/think-bank.html`, `.claude/think-bank-3d.html`, root `think-bank.html`) are **generated build artifacts and are gitignored** — never `git add -f` them. They caused a merge conflict on every parallel push because regenerated copies diverge line-by-line. The local viewers are dev-only; the deployed `/think-bank` page is built fresh from the JSON in `deploy.yml`. Run `build` locally to refresh your viewers, but only the JSON is versioned.
 
 ---
 
@@ -457,14 +494,17 @@ actual resolved data** at runtime, never written as a literal like "Nov 2025".
 10. Never write copy that makes guarantees about trading returns
 11. Never deploy Edge Functions automatically — manual `supabase functions deploy` only
 12. Never refer to the signal channels as "bots" — always "Algo"
-13. Never open a pull request without running the `legal-reviewer` agent over the diff first — it gates every PR
+13. Never skip the weekly `legal-reviewer` batch over the week's PRs. Legal review is a weekly cadence, not a per-PR gate — PRs may open and merge without a pre-merge legal review (see PR Gate — Legal Review)
+14. Before diagnosing any issue or starting any task, scan the think-bank trigger index (`.claude/think-bank-context.md`, section `◆ SCAN BEFORE STARTING`) against the task description or symptom keywords. State which clusters match before the first tool call. If a cluster matches, apply the inline insight — do not re-derive a solution we have already learned.
 
 ---
 
 ## PR Gate — Legal Review
 
-Every pull request passes through the `legal-reviewer` agent before it is created. No exceptions.
+Legal review runs **once a week as a batch**, not as a per-PR gate. PRs open and merge on their normal flow without waiting on `legal-reviewer`.
 
-- When a PR is requested, run `legal-reviewer` (or `/legal-review`) over the diff first. It reviews the change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues on the spot, and writes a report to `.claude/reports/legal-YYYY-MM-DD-[branch].md`.
-- Verdicts: **PASS** or **PASS WITH FIXES** → proceed with the PR (include the report path in the PR body). **BLOCK** → do not open the PR until the owner resolves the blocking items.
+- **Cadence:** once per week, run `legal-reviewer` (or `/legal-review`) over **every** pull request from the past 7 days (opened or merged). It reviews the combined change set for legal liability (return guarantees, financial-advice framing, modeled-vs-measured fencing, fabricated proof, substantiation, options-risk disclosure, IP/trademark, privacy/PII, contract consistency, marketing compliance), fixes CRITICAL and HIGH issues it finds, and writes a report to `.claude/reports/legal-YYYY-MM-DD-weekly.md`.
+- **No pre-merge gate.** Opening a PR no longer requires a legal review first. The accepted trade-off: the review is post-merge, so a legal issue can be live for up to a week before the batch catches it. Owner-accepted 2026-06-19.
+- **Findings:** any CRITICAL or HIGH the weekly batch surfaces is fixed on the spot (or escalated to the owner when it needs a judgment call) and shipped as a follow-up PR.
+- **Scheduling:** a **Claude Code scheduled session** runs `/legal-review` once a week (the same mechanism as the daily `bcs-code-hygiene` scan). The schedule lives in Claude Code's scheduled sessions, not an in-repo cron or GitHub Action. The session just invokes the command; the command does the rest.
 - The agent self-grades and keeps a running memory (`.claude/agents/memory/legal-reviewer.md`) so it sharpens each run. It reduces risk; it does not replace a licensed attorney.

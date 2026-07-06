@@ -162,6 +162,16 @@ verify_jwt = false
 [functions.stripe-checkout-fulfillment]
 verify_jwt = false
 
+# Stripe subscription lifecycle webhook. Stripe sends no Supabase JWT; auth is the
+# Stripe signature checked inside the function.
+[functions.stripe-lifecycle]
+verify_jwt = false
+
+# Telegram bot webhook. Telegram sends no Supabase JWT; auth is the secret-token
+# header checked inside the function.
+[functions.telegram-bot]
+verify_jwt = false
+
 # Browser invokes with supabase.functions.invoke(); OPTIONS preflight has no JWT.
 # Auth is validated inside the function via Bearer token + getUser().
 [functions.member-onboarding]
@@ -174,6 +184,32 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.admin-delete-member]
+verify_jwt = false
+
+# Public forgot-password — sends via Resend + admin.generateLink (not Auth SMTP).
+[functions.send-password-reset]
+verify_jwt = false
+
+[functions.send-test-welcome-email]
+verify_jwt = false
+
+# Internal mailer — called by the morning-brief scheduled task with the legacy
+# service-role JWT as Bearer. verify_jwt = true (matches hygiene-notify): in this
+# mode the platform injects the legacy SUPABASE_SERVICE_ROLE_KEY (JWT) that the
+# function compares against. With verify_jwt = false it instead receives the new
+# sb_secret_* key, which would never match the JWT the caller sends.
+[functions.morning-brief-notify]
+verify_jwt = true
+
+# Subscriber-facing Briefing Desk mailer. verify_jwt = false so both the admin
+# "Send" button (staff JWT) and a scheduler (service_role JWT) can invoke it; the
+# function validates the caller in-code (service_role OR site-staff).
+[functions.briefing-desk-send]
+verify_jwt = false
+
+# Public one-click unsubscribe opened straight from an email client (no session).
+# The opaque per-subscriber token is the only credential and can only deactivate.
+[functions.briefing-desk-unsubscribe]
 verify_jwt = false
 
 [auth]

@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="assets/js/recovery-landing-redirect.js"></script>
+    <meta name="robots" content="noindex, follow">
     <title>Blue Chip Signals - Client Login</title>
-    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/global.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <style>
         /* Login Container */
         .login-wrapper {
@@ -498,6 +501,11 @@
             text-align: center;
             border-top: none;
             margin-top: -2px;
+            /* Lift above .login-wrapper::after (which extends bottom:-80px and
+               fades to opaque --darker-bg); without this the gradient paints
+               over the footer and it reads as barely visible. */
+            position: relative;
+            z-index: 1;
         }
         /* Responsive */
         @media (max-width: 768px) {
@@ -535,7 +543,7 @@
         <div class="login-container">
             <div class="login-inner">
             <div class="login-header">
-                <img src="assets/images/Crest logo.png" alt="Blue Chip Signals Crest" class="login-header-logo">
+                <img src="assets/images/Crest logo.png" alt="Blue Chip Signals Crest" class="login-header-logo" fetchpriority="high">
                 <p>Log in to access your Blue Chip Signals account</p>
             </div>
 
@@ -625,10 +633,10 @@
     </script>
 
     <script type="module">
-        import {
-            getSupabase,
-            setSupabaseRememberPreference
-        } from './src/lib/supabase-browser.js';
+        import { getSupabase, setSupabaseRememberPreference } from './src/lib/supabase-browser.js';
+        import { parseFunctionsHttpError } from './src/lib/parse-functions-http-error.js';
+        import { isEntitlementBlocked } from '/assets/js/supabase-member-access.js';
+        import { INACTIVE_ACCOUNT_REASON } from '/assets/js/supabase-auth-check.js';
 
         const loginForm = document.getElementById('loginForm');
         const errorMessage = document.getElementById('errorMessage');
@@ -720,8 +728,23 @@
                 return 'welcome-setup.html';
             }
 
+            if (isEntitlementBlocked(status)) {
+                return null;
+            }
+
             return 'dashboard.html';
         }
+
+        (function showLoginReasonFromUrl() {
+            try {
+                const reason = new URLSearchParams(window.location.search).get('reason') || '';
+                if (reason === INACTIVE_ACCOUNT_REASON) {
+                    showError('This account is inactive. Contact support@bluechipsignals.online if you need help.');
+                }
+            } catch (_e) {
+                // Ignore malformed query strings.
+            }
+        })();
 
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -747,6 +770,12 @@
                 } catch (_e) {}
 
                 const destination = await resolveLoginDestination(supabase, data.user);
+                if (!destination) {
+                    await supabase.auth.signOut();
+                    clearStoredLoginState();
+                    showError('This account is inactive. Contact support@bluechipsignals.online if you need help.');
+                    return;
+                }
                 showSuccess('Welcome back! Redirecting...');
 
                 setTimeout(() => {
@@ -820,11 +849,17 @@
             try {
                 const supabase = await getSupabase();
                 const redirectTo = `${window.location.origin}/reset-password.html`;
-                const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+                const { data, error } = await supabase.functions.invoke('send-password-reset', {
+                    body: { email, redirectTo },
+                });
 
-                if (error) throw error;
+                if (error) {
+                    const detail = await parseFunctionsHttpError(error);
+                    throw new Error(detail || error.message || 'Unable to send reset email.');
+                }
+                if (data && data.error) throw new Error(data.error);
 
-                fpFeedback.textContent = 'If an account exists for that email, a reset link has been sent.';
+                fpFeedback.textContent = data?.message || 'If an account exists for that email, a reset link has been sent.';
                 fpFeedback.className = 'fp-feedback success';
                 fpFeedback.style.display = 'block';
                 fpSubmit.innerHTML = '<i class="fas fa-check"></i> Email Sent';

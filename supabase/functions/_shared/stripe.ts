@@ -3,7 +3,8 @@ const SUPPORTED_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'] as con
 export const ENTITLEMENT_STATUS = {
   ACTIVE: 'active',
   PENDING_CHANNEL_SELECTION: 'pending_channel_selection',
-  PROVISIONING_FAILED: 'provisioning_failed'
+  PROVISIONING_FAILED: 'provisioning_failed',
+  REVOKED: 'revoked'
 } as const
 
 export const PRODUCT_KEYS = {

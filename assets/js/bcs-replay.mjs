@@ -8,6 +8,8 @@
 // asserted in scripts/test-replay.mjs are the source of truth: change the
 // math here only if those numbers still reproduce exactly.
 //
+import { repriceSignal } from './bcs-options-pricing.mjs';
+
 // IMPORTANT — two return models live on this site, do not merge them:
 //   1. track-record.html headline stats: a historical delta-estimate of
 //      contract P&L from underlying price moves (bcs_signals_marketing_stats).
@@ -43,6 +45,14 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   //            forced-close range; losers keep their actual loss bucket.
   // Every non-'actual' mode is a hypothetical illustration, not a measured fill.
   exitMode: 'actual',
+  // When true, modeled returns are reduced for holds where theta erosion is
+  // material (overnight/forced/EOD closes, low-DTE multi-hour holds). Off by
+  // default so the locked workbook reference path stays frozen.
+  timeDecay: false,
+  // When true, reprices each trade via Black-Scholes (constant entry IV) when
+  // strike, expiration, underlying entry/exit, and premium are present. Falls
+  // back to bucket midpoints + timeDecay drag when inputs are incomplete.
+  contractPricing: false,
 });
 
 const BUCKET_RANGE_KEY = {
@@ -55,12 +65,257 @@ const BUCKET_RANGE_KEY = {
 
 const midpoint = ([low, high]) => (low + high) / 2;
 
+const MS_PER_HOUR = 3600 * 1000;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
+// BCS trades short-dated contracts. BS repricing on LEAPs (long DTE) pins IV to
+// the solver floor and produces fantasy returns — skip BS above this DTE.
+const BS_MAX_DTE_DAYS = 30;
+const BS_IV_FLOOR = 0.001;
+
+function expiryEpoch(expiration, closeHourUTC = 20) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(expiration || '').trim());
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), closeHourUTC, 0, 0);
+}
+
+function holdMs(trade) {
+  return Math.max(0, toEpoch(trade.closed_at) - toEpoch(trade.entry_at));
+}
+
+function dteAtEntryMs(trade) {
+  const exp = expiryEpoch(trade.expiration);
+  if (exp == null) return null;
+  return Math.max(0, exp - toEpoch(trade.entry_at));
+}
+
+function crossesCalendarDay(entryAt, closedAt) {
+  const e = new Date(toEpoch(entryAt));
+  const c = new Date(toEpoch(closedAt));
+  return e.getUTCFullYear() !== c.getUTCFullYear()
+    || e.getUTCMonth() !== c.getUTCMonth()
+    || e.getUTCDate() !== c.getUTCDate();
+}
+
+/**
+ * True when theta erosion should adjust the bucket midpoint (forced/EOD closes,
+ * overnight holds, low-DTE multi-hour holds). Same-day TP winners with short
+ * holds keep the raw midpoint.
+ */
+export function decayApplies(trade, bucket) {
+  const hold = holdMs(trade);
+  const dte = dteAtEntryMs(trade);
+  const level = reachedLevel(trade, bucket);
+
+  // Target-hit buckets already price a profitable exit; only erode when the hold
+  // crossed sessions without reaching TP3 (runner gave back time value).
+  if (level >= 1 && bucket !== 'Forced Close') {
+    if (level < 3 && crossesCalendarDay(trade.entry_at, trade.closed_at)) return true;
+    return false;
+  }
+
+  if (bucket === 'Forced Close') return true;
+
+  if (bucket === 'Hard Loss') {
+    if (crossesCalendarDay(trade.entry_at, trade.closed_at)) return true;
+    if (dte != null && dte < 2 * MS_PER_DAY && hold > 2 * MS_PER_HOUR) return true;
+  }
+
+  return false;
+}
+
+/**
+ * Theta drag as return-points subtracted from the bucket midpoint.
+ *
+ * Uses lifeConsumed = holdHours / dteHours (capped) times an extrinsic share
+ * that depends on exit type. Subtractive, not multiplicative — a +25% TP1
+ * midpoint minus 3–6% drag stays a winner; the old multiplicative model
+ * could crush the same trade below breakeven.
+ *
+ * @returns {number} drag in return decimal (e.g. 0.04 = 4 percentage points)
+ */
+export function thetaDragReturn(trade, bucket) {
+  const holdHours = holdMs(trade) / MS_PER_HOUR;
+  const dteHours = (dteAtEntryMs(trade) ?? 5 * MS_PER_DAY) / MS_PER_HOUR;
+
+  const lifeConsumed = Math.min(0.45, holdHours / Math.max(dteHours, 0.5));
+
+  const extrinsicShare = bucket === 'Forced Close' ? 0.55
+    : bucket === 'Hard Loss' ? 0.30
+    : 0.20;
+
+  const sessionDrag = crossesCalendarDay(trade.entry_at, trade.closed_at) ? 0.025 : 0;
+
+  return Math.min(0.10, lifeConsumed * extrinsicShare * 0.22 + sessionDrag);
+}
+
+/** @deprecated Use thetaDragReturn; kept for tests comparing relative DTE severity. */
+export function timeDecayMultiplier(trade, bucket) {
+  const drag = thetaDragReturn(trade, bucket);
+  return Math.max(0.5, 1 - drag * 2);
+}
+
+/**
+ * Apply time-decay adjustment to a bucket midpoint return. Pure and testable;
+ * no-op when assumptions.timeDecay is false.
+ */
+export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
+  if (!assumptions?.timeDecay) return modeledReturn;
+  if (!decayApplies(trade, bucket)) return modeledReturn;
+  const drag = thetaDragReturn(trade, bucket);
+  if (modeledReturn >= 0) return modeledReturn - drag;
+  return modeledReturn - drag * 0.35;
+}
+
+/** True when BS repricing is appropriate for this contract (short DTE, full inputs). */
+export function bsEligible(trade) {
+  if (!(Number(trade.strike) > 0) || !(Number(trade.price) > 0) || !(Number(trade.premium) > 0)) {
+    return false;
+  }
+  if (!trade.expiration || !trade.entry_at || !trade.closed_at) return false;
+  if (toEpoch(trade.closed_at) < toEpoch(trade.entry_at)) return false;
+  const dte = dteAtEntryMs(trade);
+  return dte != null && dte <= BS_MAX_DTE_DAYS * MS_PER_DAY;
+}
+
+/**
+ * Pick a chronologically valid exit instant. Live rows sometimes store closed_at
+ * before entry (year typo); prefer tp2/tp1 at or after entry, else pin to entry.
+ */
+function resolveClosedAt(r, entryAt) {
+  const entryEpoch = toEpoch(entryAt);
+  if (entryEpoch <= 0) return null;
+
+  if (r.closed_at && toEpoch(r.closed_at) >= entryEpoch) return r.closed_at;
+
+  const afterEntry = [r.tp2_at, r.tp1_at].filter((t) => t && toEpoch(t) >= entryEpoch);
+  if (afterEntry.length) {
+    return afterEntry.sort((a, b) => toEpoch(b) - toEpoch(a))[0];
+  }
+
+  return entryAt;
+}
+
+function repriceAt(trade, exitPrice, closedAt) {
+  if (!bsEligible(trade) || !(Number(exitPrice) > 0) || !closedAt) {
+    return null;
+  }
+  const res = repriceSignal({
+    contract_type: trade.contract_type,
+    strike: trade.strike,
+    expiration: trade.expiration,
+    premium: trade.premium,
+    price: trade.price,
+    exit_price: exitPrice,
+    timestamp: trade.entry_at,
+    closed_at: closedAt,
+  });
+  if (res.ok && res.contractReturn != null && Number.isFinite(res.contractReturn)) {
+    return res.contractReturn;
+  }
+  return null;
+}
+
+function validateBsResult(bs) {
+  if (!bs.ok || bs.contractReturn == null || !Number.isFinite(bs.contractReturn)) return null;
+  if (bs.entryIV != null && bs.entryIV <= BS_IV_FLOOR) return null;
+  return bs.contractReturn;
+}
+
+/** Try Black-Scholes contract return from replay trade shape (actual exit). */
+export function contractReturnFromTrade(trade) {
+  if (!bsEligible(trade)) return { ok: false, flag: 'dte-out-of-range' };
+  return repriceSignal({
+    contract_type: trade.contract_type,
+    strike: trade.strike,
+    expiration: trade.expiration,
+    premium: trade.premium,
+    price: trade.price,
+    exit_price: trade.exit_price,
+    tp2_price: trade.tp2_price,
+    tp1_price: trade.tp1_price,
+    timestamp: trade.entry_at,
+    closed_at: trade.closed_at,
+    tp2_at: trade.tp2_at || null,
+    tp1_at: trade.tp1_at || null,
+  });
+}
+
+/**
+ * BS return for hypothetical exit modes (tp1 / tp2 / scaled). Losers reprice at
+ * the actual exit. Winners reprice at the target underlying + timestamp for
+ * each leg; scaled blends legs by the workbook weights (50 / 25 / 25).
+ */
+export function hypotheticalBsReturn(trade, bucket, assumptions) {
+  const mode = assumptions?.exitMode;
+  if (!mode || mode === 'actual') return null;
+
+  const level = reachedLevel(trade, bucket);
+  const actual = () => repriceAt(trade, trade.exit_price, trade.closed_at);
+  const atTp1 = () => repriceAt(trade, trade.tp1_price, trade.tp1_at);
+  const atTp2 = () => repriceAt(trade, trade.tp2_price, trade.tp2_at);
+  const atFinal = () => repriceAt(trade, trade.exit_price, trade.closed_at);
+
+  if (level === 0) return actual();
+
+  if (mode === 'tp1') return atTp1();
+
+  if (mode === 'tp2') return level >= 2 ? atTp2() : actual();
+
+  if (mode === 'scaled') {
+    const r1 = atTp1();
+    if (r1 == null) return null;
+    if (level >= 3) {
+      const r2 = atTp2();
+      const r3 = atFinal();
+      if (r2 == null || r3 == null) return null;
+      return 0.50 * r1 + 0.25 * r2 + 0.25 * r3;
+    }
+    if (level === 2) {
+      const r2 = atTp2();
+      const ra = actual();
+      if (r2 == null || ra == null) return null;
+      return 0.50 * r1 + 0.25 * r2 + 0.25 * ra;
+    }
+    const ra = actual();
+    if (ra == null) return null;
+    return 0.50 * r1 + 0.50 * ra;
+  }
+
+  return null;
+}
+
+/**
+ * Best available modeled return: BS reprice when contractPricing + inputs allow,
+ * else bucket midpoint with optional theta-drag fallback.
+ * @returns {{ return: number, source: 'bs'|'bucket'|'bucket+drag' }}
+ */
+export function resolveModeledReturn(trade, bucket, assumptions) {
+  if (assumptions?.contractPricing) {
+    const mode = assumptions?.exitMode || 'actual';
+    let bsRet = null;
+    if (mode === 'actual') {
+      bsRet = validateBsResult(contractReturnFromTrade(trade));
+    } else if (bsEligible(trade)) {
+      bsRet = hypotheticalBsReturn(trade, bucket, assumptions);
+    }
+    if (bsRet != null && Number.isFinite(bsRet)) {
+      return { return: bsRet, source: 'bs' };
+    }
+  }
+  const bucketRet = modeledReturnFor(trade, bucket, assumptions);
+  const adjusted = adjustModeledReturn(trade, bucket, bucketRet, assumptions);
+  const dragged = assumptions?.timeDecay && decayApplies(trade, bucket) && adjusted !== bucketRet;
+  return { return: adjusted, source: dragged ? 'bucket+drag' : 'bucket' };
+}
+
 // Accepts Date, epoch ms, ISO strings, or "YYYY-MM-DD HH:MM:SS" (Supabase and
 // the workbook both appear). Only relative ordering matters to the replay.
 function toEpoch(value) {
   if (value instanceof Date) return value.getTime();
   if (typeof value === 'number') return value;
-  const parsed = Date.parse(String(value).trim().replace(' ', 'T'));
+  let s = String(value).trim().replace(' ', 'T');
+  s = s.replace(/([+-]\d{2})$/, '$1:00');
+  const parsed = Date.parse(s);
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
@@ -74,7 +329,7 @@ function deriveDirection(contractType) {
  * TP3/Final Target reason → TP3; else tp2_hit → TP2; else tp1_hit → TP1;
  * else Initial Stop / Continuation reason → Hard Loss; else → Forced Close.
  */
-function deriveBucket(trade) {
+export function deriveBucket(trade) {
   const reason = String(trade.exit_reason || '');
   if (reason.includes('TP3') || reason.includes('Final Target')) return 'TP3';
   if (trade.tp2_hit) return 'TP2';
@@ -149,8 +404,9 @@ export function normalizeSignals(rows) {
     const premium = r.premium == null ? null : Number(r.premium);
     if (premium == null || !(premium > 0)) continue;
     const entryAt = r.timestamp || null;
-    const closedAt = r.closed_at || r.tp2_at || r.tp1_at || r.timestamp || null;
-    if (!entryAt || !closedAt) continue;
+    if (!entryAt) continue;
+    const closedAt = resolveClosedAt(r, entryAt);
+    if (!closedAt) continue;
     trades.push({
       entry_at: entryAt,
       closed_at: closedAt,
@@ -160,6 +416,16 @@ export function normalizeSignals(rows) {
       exit_reason: r.exit_reason || '',
       tp1_hit: r.tp1_at != null,
       tp2_hit: r.tp2_at != null,
+      expiration: r.expiration || null,
+      strike: r.strike != null ? Number(r.strike) : null,
+      price: r.price != null ? Number(r.price) : null,
+      exit_price: r.exit_price != null ? Number(r.exit_price)
+        : r.tp2_price != null ? Number(r.tp2_price)
+          : r.tp1_price != null ? Number(r.tp1_price) : null,
+      tp1_price: r.tp1_price != null ? Number(r.tp1_price) : null,
+      tp2_price: r.tp2_price != null ? Number(r.tp2_price) : null,
+      tp1_at: r.tp1_at || null,
+      tp2_at: r.tp2_at || null,
     });
   }
   return trades;
@@ -199,7 +465,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const bucket = deriveBucket(trade);
     buckets[bucket] += 1;
 
-    const modeledReturn = modeledReturnFor(trade, bucket, a);
+    const { return: modeledReturn, source: returnSource } = resolveModeledReturn(trade, bucket, a);
     const stressReturn = bucket === 'Hard Loss' ? midpoint(a.stressHardLoss) : modeledReturn;
     const contractCost = Number(trade.premium) * 100;
 
@@ -231,6 +497,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
       direction,
       bucket,
       modeledReturn,
+      returnSource,
       stressReturn,
       contractCost,
       equityBefore,
@@ -360,7 +627,7 @@ function runOneContract(orderedTrades, a) {
 
   orderedTrades.forEach((trade, i) => {
     const bucket = deriveBucket(trade);
-    const modeledReturn = modeledReturnFor(trade, bucket, a);
+    const { return: modeledReturn } = resolveModeledReturn(trade, bucket, a);
     const contractCost = Number(trade.premium) * 100;
     totalPnl += contractCost * modeledReturn;
     costSum += contractCost;

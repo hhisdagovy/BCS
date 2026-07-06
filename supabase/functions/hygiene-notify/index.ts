@@ -29,6 +29,13 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS })
   if (req.method !== 'POST') return jsonResponse({ error: 'Method not allowed.' }, 405)
 
+  // Reject callers that don't present the service role key — anon key is not sufficient.
+  const _expectedKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const _callerKey = (req.headers.get('Authorization') ?? '').replace('Bearer ', '').trim()
+  if (!_expectedKey || _callerKey !== _expectedKey) {
+    return jsonResponse({ error: 'Forbidden.' }, 403)
+  }
+
   try {
     const resendApiKey = Deno.env.get('RESEND_API_KEY')
     if (!resendApiKey) return jsonResponse({ error: 'RESEND_API_KEY not configured.' }, 500)

@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book a Live Demo - Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Book a live Blue Chip Signals demo to review the alert format, platform workflow, covered tickers, membership options, and risk disclosures.">
+    <link rel="canonical" href="https://bluechipsignals.online/book-demo">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bluechipsignals.online/book-demo","name":"Book a Blue Chip Signals Live Demo","description":"Book a live review of the Blue Chip Signals alert format, workflow, ticker coverage, membership options, and risk disclosures.","about":{"@id":"https://bluechipsignals.online/about/due-diligence#service"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"isPartOf":{"@id":"https://bluechipsignals.online/#website"}}</script>
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
         /* ── Hero ── */
@@ -213,24 +217,21 @@
             }
 
             function updateAuthButton() {
-                const authButton = document.getElementById('authButton');
+                const authChip = document.querySelector('.nav-auth-chip');
+                if (!authChip) return;
 
-                if (authButton) {
-                    authButton.removeAttribute('href');
-                    authButton.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
-                    authButton.style.cursor = 'pointer';
-
-                    authButton.onclick = function(e) {
-                        e.preventDefault();
-                        localStorage.removeItem('bluechip_logged_in');
-                        localStorage.removeItem('bluechip_user_email');
-                        localStorage.removeItem('bluechip_is_admin');
-                        sessionStorage.removeItem('bluechip_logged_in');
-                        sessionStorage.removeItem('bluechip_user_email');
-                        window.location.href = 'login.html';
-                        return false;
-                    };
-                }
+                authChip.removeAttribute('href');
+                authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+                authChip.onclick = function(e) {
+                    e.preventDefault();
+                    localStorage.removeItem('bluechip_logged_in');
+                    localStorage.removeItem('bluechip_user_email');
+                    localStorage.removeItem('bluechip_is_admin');
+                    sessionStorage.removeItem('bluechip_logged_in');
+                    sessionStorage.removeItem('bluechip_user_email');
+                    window.location.href = 'login.html';
+                    return false;
+                };
             }
         })();
     </script>

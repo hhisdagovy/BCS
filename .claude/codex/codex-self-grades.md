@@ -1,0 +1,81 @@
+# Self-Grades — Codex
+
+Running self-assessment log for **Codex** (and any non-Claude-Code AI that runs under
+`AGENTS.md`). After every response, grade 1–10 (target 10/10), name what cost the points,
+and the fix. Append-only, newest at the bottom.
+
+This file is Codex's alone. The Claude Code main assistant grades in `.claude/self-grades.md`
+and its subagents grade in `.claude/agents/memory/<agent>.md` — never write to those. The
+**think bank is shared**: every grade here also becomes a node in `.claude/think-bank.json`
+(via the JSONL sources) tagged `"source": "codex-self-grade"`, so one brain holds what all
+AIs learn. See the Self-Grading Protocol in `AGENTS.md` and `CLAUDE.md`.
+
+Entry format (mirror the main log so the two are indistinguishable in quality):
+
+```
+### YYYY-MM-DD · <short task title>
+- Task: <what was asked>
+- Self-grade: **N/10**
+- Applied prior lessons: <which Operating Lessons / think-bank nodes you used this run>
+- What I did: <the substance>
+- What cost the points: <the gap, and the concrete fix that would have earned 10>
+```
+
+---
+
+## Operating Lessons
+
+- For broad BCS work, ask first: what is the efficient path, who owns each slice best, and what can be delegated in parallel without overlapping write sets. Delegate concrete, disjoint work before doing everything serially.
+- Every delegated agent must finish by asking: what one thing would make this more in tune with the BCS ecosystem? If it is within scope and safe, implement it before handing back.
+- For major UI work, check modern spacing systems before designing. Use a 4/8px token scale, compact app typography, and verified desktop/mobile spacing instead of guessing by eye.
+
+<!-- Codex appends its first graded entry below this line. -->
+
+### 2026-07-02 · GitHub Pages deploy diagnosis
+- Task: Check the PR and GitHub deploy logs and explain why Pages did not deploy.
+- Self-grade: **9/10**
+- Applied prior lessons: `deploy-resilient-to-bad-memory-json`, `github-pages-cdn-cold-cache-ttfb`, and always verify the real logs before diagnosing.
+- What I did: Read the BCS startup context, checked PR #401 status, inspected recent GitHub Actions runs, opened the failed Pages deploy logs, identified the first failure as a Pages deployment queue timeout and the rerun failure as duplicate `github-pages` artifacts in one workflow run.
+- What cost the points: I did not trigger a fresh deploy because the ask was diagnostic, not remediation. A 10/10 remediation pass would add workflow hardening so reruns cannot create duplicate Pages artifacts.
+
+### 2026-07-04 · BCS 93 to 100 execution brief
+- Task: Execute the attached multi-phase BCS improvement brief, open isolated PRs, and preserve migration and Edge Function deploy gates.
+- Self-grade: **9/10**
+- Applied prior lessons: `codex-first-tool-context-loading`, `overflow-x-clip-rule`, `backend-secrets-fail-open`, `migrations-append-only`, `edge-functions-never-auto`, `money-path-test-foundation`, `perf-routine-staged-sweep`, and `weekly-lesson-distillation`.
+- What I did: Shipped six isolated PRs: overflow CSS hygiene (#427), dashboard-v2 split (#428), Flask modularization (#429), CI/member test depth (#432), perf sweep reports (#433), and ops hardening (#434). Verified the changed surfaces with backend pytest, Deno edge tests, smoke E2E, focused Playwright passes, Lighthouse runs, manifest checks, and diff checks. Did not run migrations, deploy Edge Functions, merge to main, or touch real secrets.
+- What cost the points: True 100 is not achieved until the PRs merge, production deploys finish, Hamza runs the migration and Edge deploy gates, and the remote Supabase migration history is reconciled from a linked CLI. A 10 would include post-merge live verification plus a linked Supabase branch comparison.
+
+### 2026-07-04 · Homepage split-pane badge overlap
+- Task: Fix the WITHOUT/WITH BLUE CHIP SIGNALS badge covering the Options Signals headline on a 13-inch M1 MacBook Safari viewport.
+- Self-grade: **8/10**
+- Applied prior lessons: `codex-first-tool-context-loading`, `verify-in-a-real-browser`, `read actual thing before writing`, `default to smaller text`, and `index-inline-css-cls-exception`.
+- What I did: Kept the homepage CSS inline, made a one-line hero offset adjustment so the anatomy headline sits below the split-pane badge at laptop viewport heights, and verified the exact CSS target plus the overflow rule statically.
+- What cost the points: Browser screenshot verification was blocked because Playwright installed but Chromium download returned 403 from the CDN. A 10/10 pass would include a real 13-inch viewport screenshot proving no overlap in Safari or Chromium.
+
+### 2026-07-04 · Homepage badge overlap root fix follow-up
+- Task: Address the unsatisfactory prior homepage badge overlap fix on a new branch and open a new PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `laptop-hero-overlap-needs-browser-proof`, `index-inline-css-cls-exception`, and `fix the firing mechanism, not the resting state`.
+- What I did: Created a new isolated branch, replaced the broad hero-stage shift with a root CSS fix that moves desktop pane labels out of the centered headline lane, restored the anatomy stage offset, and verified the label/title rectangles in a real Chrome 1280x800 viewport with a screenshot captured.
+- What cost the points: The available browser was Linux Chrome, not Safari on the actual 13-inch M1 device. A 10/10 pass would include Safari verification on the target MacBook.
+
+### 2026-07-04 · Homepage centered pill correction
+- Task: Keep the WITHOUT/WITH pill centered, make it thinner, and add top/bottom buffer instead of moving it to the sides.
+- Self-grade: **9/10**
+- Applied prior lessons: `default to smaller text`, `verify-in-a-real-browser`, `index-inline-css-cls-exception`, and `laptop-hero-overlap-needs-browser-proof`.
+- What I did: Restored the centered split-pill pattern, reduced its font size, padding, line-height, and letter spacing, and nudged the hero anatomy stage only enough to create measured top and bottom clearance around the thinner pill. Verified the centered pill geometry in Chrome at 1280x800 with a screenshot.
+- What cost the points: Verification used Linux Chrome instead of Safari on the user's actual M1 MacBook. A 10/10 pass would include target-device Safari verification.
+
+### 2026-07-04 · Shared centered homepage pill layer
+- Task: Center both WITHOUT/WITH pills above Options Signals and below the nav with cushion, after the clipped-pane positioning still rendered left/right.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `read actual thing before writing`, `default-to-smaller-text`, and `laptop-hero-overlap-needs-browser-proof`.
+- What I did: Moved the desktop pills into a shared `.tape-label-layer` so both labels use the full hero coordinate space, kept the thin pill sizing, split the two labels with label-level clip paths, and verified in Chrome at 1280x800 that both labels share the title center with measured top and bottom cushion.
+- What cost the points: I still could not verify on the exact Safari/M1 hardware. A 10/10 pass would include that target-device check.
+
+### 2026-07-05 · Memory flywheel merge-aware verifier
+- Task: Investigate why the `memory-flywheel` GitHub Actions job kept failing, fix it, push a branch, and open a PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `hook/self-grade gate/chore(memory)`, `grok-memory-git-gates`, `worktree-scoped-hooks-not-main`, `fix-the-mechanism-not-the-symptom`, and `edge-ids-from-jsonl-not-display-names`.
+- What I did: Reproduced the failed GitHub Actions ranges, used a focused explorer agent, traced the verifier mismatch, changed the CI gate to walk `BASE..HEAD` in commit order, changed `pre-push` to call the same verifier, updated stale hook guidance to point at JSONL sources, and verified the historical failing PR/push ranges now pass while an uncovered production commit still fails.
+- What cost the points: The PR's own remote CI has not run yet in this turn. A 10/10 pass would include the opened PR's green `memory-flywheel` check after GitHub runs it.

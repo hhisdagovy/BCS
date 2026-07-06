@@ -3,9 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <meta name="robots" content="noindex, nofollow">
     <title>NVDA AI Sector News Guide - Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Follow AI semiconductor news, demand signals, product launches, and industry developments that can affect NVDA momentum and trading setups.">
+    <link rel="canonical" href="https://bluechipsignals.online/pages/guides/nvda-ai-sector-news">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://bluechipsignals.online/pages/guides/nvda-ai-sector-news","headline":"NVDA AI Sector News Guide","description":"How AI semiconductor news, demand signals, and NVIDIA announcements can affect NVDA momentum.","about":{"@type":"Corporation","name":"NVIDIA Corporation","tickerSymbol":"NASDAQ:NVDA"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"citation":["https://nvidianews.nvidia.com/","https://investor.nvidia.com/"]}</script>
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <link rel="stylesheet" href="../../assets/css/guide-style.css">
     <style>
@@ -700,6 +708,7 @@
         <div class="guide-hero-content">
             <div class="guide-badge">NVDA Trading Guide</div>
             <h1 class="guide-title">Follow the AI Sector News</h1>
+            <p class="guide-sources">Primary references: <a href="https://nvidianews.nvidia.com/" target="_blank" rel="noopener">NVIDIA Newsroom</a> and <a href="https://investor.nvidia.com/" target="_blank" rel="noopener">NVIDIA Investor Relations</a>.</p>
             <p class="guide-subtitle">Master NVDA trading by monitoring the AI ecosystem that drives its explosive moves</p>
         </div>
     </section>
@@ -1141,4 +1150,4 @@
     </script>
 <script src="../../assets/js/guide-nav.js"></script>
 </body>
-</html> 
+</html>

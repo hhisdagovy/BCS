@@ -4,10 +4,12 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
 import {
     fetchMemberState,
     evaluateMemberStateAccess,
+    isEntitlementBlocked,
     isStaffUser
 } from '/assets/js/supabase-member-access.js';
 
 export const ACCOUNT_ISSUE_REASON = 'account_issue';
+export const INACTIVE_ACCOUNT_REASON = 'inactive';
 
 export function buildAuthStatusUrl(path, reason, extraParams = {}) {
     if (typeof window === 'undefined') {
@@ -90,12 +92,31 @@ export async function redirectToAccountIssue(loginPath) {
     await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON));
 }
 
+export async function redirectToInactiveAccount(loginPath) {
+    await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON));
+}
+
+export async function sessionHasActiveMembership(supabase) {
+    try {
+        if (await isStaffUser(supabase)) return true;
+        const { state } = await fetchMemberState(supabase);
+        return !isEntitlementBlocked(state?.entitlementStatus);
+    } catch (_) {
+        return true;
+    }
+}
+
 export function redirectIfLoggedIn(destination) {
     const dest = destination || 'dashboard.html';
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        if (data?.session) window.location.href = dest;
+        if (!data?.session) return;
+        if (!(await sessionHasActiveMembership(supabase))) {
+            await redirectToInactiveAccount('login.html');
+            return;
+        }
+        window.location.href = dest;
     };
     run();
     window.addEventListener('pageshow', (e) => {
@@ -107,6 +128,14 @@ export function redirectIfLoggedIn(destination) {
  * @param {'bundle'|'ticker'} planType
  * @param {string|null} ticker
  */
+// Reveals page content hidden by the synchronous auth gate in guide-page <head>
+// (html.bcs-auth-pending body{visibility:hidden}). No-op on pages without the gate.
+// Called only once access is fully granted; redirect paths leave content hidden and
+// navigate away, so member content never paints for a non-member.
+function revealAuthGate() {
+    document.documentElement.classList.remove('bcs-auth-pending');
+}
+
 export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
     const _login = () => {
         window.location.href = loginPath || '../../login.html';
@@ -137,6 +166,7 @@ export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
 
         if (staff) {
             if (await checkPageMaintenance(_pageId, _maintenancePath, true)) return;
+            revealAuthGate();
             return;
         }
 
@@ -168,12 +198,17 @@ export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
             _welcome();
             return;
         }
-        if (access.status === 'inactive' || access.status === 'plan_mismatch') {
+        if (access.status === 'inactive') {
+            await redirectToInactiveAccount(loginPath || '../../login.html');
+            return;
+        }
+        if (access.status === 'plan_mismatch') {
             _upgrade();
             return;
         }
 
         if (await checkPageMaintenance(_pageId, _maintenancePath, false)) return;
+        revealAuthGate();
     };
 
     _check();
@@ -186,12 +221,11 @@ export function updateAuthButton(loginPath) {
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        const authButton = document.getElementById('authButton');
-        if (data?.session && authButton) {
-            authButton.removeAttribute('href');
-            authButton.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
-            authButton.style.cursor = 'pointer';
-            authButton.onclick = function (e) {
+        const authChip = document.querySelector('.nav-auth-chip');
+        if (data?.session && authChip) {
+            authChip.removeAttribute('href');
+            authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+            authChip.onclick = function (e) {
                 e.preventDefault();
                 performSupabaseLogout(loginPath);
                 return false;

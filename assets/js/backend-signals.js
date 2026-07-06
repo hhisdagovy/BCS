@@ -1,3 +1,4 @@
+// harness-visible:2026-07-01T06:30:00Z
 (function () {
     const BACKEND_URL = 'https://bluechipsignals-production.up.railway.app';
 
@@ -449,13 +450,13 @@
 
             '<div class="sig-card-actions">' +
                 '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);">' +
-                    '<i class="fas fa-chart-line"></i><span>View Chart</span>' +
+                    '<i class="fas fa-chart-line"></i><span>Chart</span>' +
                 '</button>' +
                 '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();">' +
-                    '<i class="fas fa-clock-rotate-left"></i><span>View History</span>' +
+                    '<i class="fas fa-clock-rotate-left"></i><span>History</span>' +
                 '</a>' +
                 '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);">' +
-                    '<i class="fas fa-book-open"></i><span>Open Journal</span>' +
+                    '<i class="fas fa-book-open"></i><span>Journal</span>' +
                 '</button>' +
             '</div>' +
 
@@ -934,7 +935,8 @@
                 premium: row.premium,
                 expiration: row.expiration,
                 volume: row.volume || 0
-            }
+            },
+            context_json: row.context_json || null
         };
     }
 
@@ -1052,18 +1054,6 @@
                 _channelEnabled = null;
             }
 
-            /* Demo mode: render mock signals, skip network fetch */
-            if (window._BCS_DEMO_SIGNALS) {
-                var demoSignals = window._BCS_DEMO_SIGNALS.map(function (s) {
-                    return normalizeFlatSignalDoc(s, s.id);
-                });
-                window._BCS_DEMO_SIGNALS = null;
-                _allSignals = demoSignals;
-                _startRefreshLabel();
-                renderSignals(demoSignals);
-                return;
-            }
-
             if (_supabaseClient) {
                 var startListen = function () { listenSupabase(); };
                 if (_channelEnabled && typeof _channelEnabled === 'object') {
@@ -1081,6 +1071,13 @@
             if (opts && opts.ticker)    _activeTicker    = opts.ticker.toUpperCase();
             if (opts && opts.direction) _activeDirection = opts.direction.toUpperCase();
             renderSignals(_allSignals);
+        },
+
+        /* Re-paint channel detail stats after carousel moves DOM nodes */
+        rerenderHero: function () {
+            if (typeof window.renderHeroSignals === 'function') {
+                window.renderHeroSignals(_allSignals);
+            }
         }
     };
 })();

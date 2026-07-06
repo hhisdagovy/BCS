@@ -3,9 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <meta name="robots" content="noindex, nofollow">
     <title>AMZN AWS News Tracker | Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Track AWS news, cloud growth, product launches, and competitive developments that can affect AMZN trading setups and Amazon share-price volatility.">
+    <link rel="canonical" href="https://bluechipsignals.online/pages/guides/amzn-aws-news">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://bluechipsignals.online/pages/guides/amzn-aws-news","headline":"AMZN AWS News Tracker","description":"How AWS news, cloud growth, and product announcements can affect AMZN trading setups.","about":{"@type":"Corporation","name":"Amazon.com, Inc.","tickerSymbol":"NASDAQ:AMZN"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"citation":["https://aws.amazon.com/about-aws/whats-new/","https://ir.aboutamazon.com/"]}</script>
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <link rel="stylesheet" href="../../assets/css/guide-style.css">
     <style>
@@ -309,6 +317,7 @@
         <div class="guide-hero-content">
             <div class="guide-badge">AMZN Trading Guide</div>
             <h1 class="guide-title">AWS News Tracker</h1>
+            <p class="guide-sources">Primary references: <a href="https://aws.amazon.com/about-aws/whats-new/" target="_blank" rel="noopener">AWS What's New</a> and <a href="https://ir.aboutamazon.com/" target="_blank" rel="noopener">Amazon Investor Relations</a>.</p>
             <p class="guide-subtitle">AWS outages, mega-customer wins, pricing shifts, and AI announcements move AMZN faster than most headlines. Track and trade them with a structured playbook.</p>
         </div>
     </section>
@@ -391,7 +400,7 @@
 
                     <div class="results-grid">
                         <div class="result-card impact-card">
-                            <div class="result-icon"><i class="fas fa-trending-up"></i></div>
+                            <div class="result-icon"><i class="fas fa-arrow-trend-up"></i></div>
                             <div class="result-content">
                                 <h5>Expected AMZN Impact</h5>
                                 <div class="result-value" id="price-impact">+2.5%</div>
@@ -757,4 +766,3 @@
 <script src="../../assets/js/guide-nav.js"></script>
 </body>
 </html>
-
