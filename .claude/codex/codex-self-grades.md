@@ -72,3 +72,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `read actual thing before writing`, `default-to-smaller-text`, and `laptop-hero-overlap-needs-browser-proof`.
 - What I did: Moved the desktop pills into a shared `.tape-label-layer` so both labels use the full hero coordinate space, kept the thin pill sizing, split the two labels with label-level clip paths, and verified in Chrome at 1280x800 that both labels share the title center with measured top and bottom cushion.
 - What cost the points: I still could not verify on the exact Safari/M1 hardware. A 10/10 pass would include that target-device check.
+
+### 2026-07-05 · Memory flywheel merge-aware verifier
+- Task: Investigate why the `memory-flywheel` GitHub Actions job kept failing, fix it, push a branch, and open a PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `hook/self-grade gate/chore(memory)`, `grok-memory-git-gates`, `worktree-scoped-hooks-not-main`, `fix-the-mechanism-not-the-symptom`, and `edge-ids-from-jsonl-not-display-names`.
+- What I did: Reproduced the failed GitHub Actions ranges, used a focused explorer agent, traced the verifier mismatch, changed the CI gate to walk `BASE..HEAD` in commit order, changed `pre-push` to call the same verifier, updated stale hook guidance to point at JSONL sources, and verified the historical failing PR/push ranges now pass while an uncovered production commit still fails.
+- What cost the points: The PR's own remote CI has not run yet in this turn. A 10/10 pass would include the opened PR's green `memory-flywheel` check after GitHub runs it.

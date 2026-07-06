@@ -81,6 +81,7 @@ See CLAUDE.md.
   [orphan edge / think bank edge / node id] → When adding think-bank edges, copy the target id from think-bank.nodes.jsonl — ne… (edge-ids-from-jsonl-not-display-names)
   [retry / not ready / polygon] → The post-market briefing script exited 2 ('bar not rolled, retry in a few minutes… (retry-loops-mask-entitlement-errors)
   [edge function / migration / deploy drift] → When BCS rules forbid the agent from running the dangerous action, such as `supab… (human-gated-ops-need-ci-drift-contracts)
+  [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
