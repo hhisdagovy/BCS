@@ -97,3 +97,10 @@ already live.
 - Outcome: PASS. No findings, no fixes. Internal ops script (not member/public-facing), no secrets hardcoded (reads `.env` at runtime), no PII, no marketing/perf/advice copy. Report at `.claude/reports/legal-2026-07-06-fix-2026-07-06-briefing-fallback-tolerance.md`.
 - Self-grade: 10/10 — correctly identified the "new file" git status as a restore-plus-edit rather than treating 280 lines as a fresh unreviewed surface, diffed against main to scope precisely, ran targeted greps, finished report + memory in one pass.
 - Clue: when a diff shows a file as brand-new but the task description says it "existed on main and was restored," always diff the staged content against `origin/main:<path>` directly — this isolates the real behavioral change from restore noise and prevents re-reviewing hundreds of already-approved lines as if they were new.
+
+### 2026-07-06 18:20 UTC · fix/2026-07-06/briefing-fallback-tolerance (commit d6c531a)
+- Request: Legal gate on the second commit of this branch — a one-line `import os` fix in `backend/routes/briefing.py` resolving an unhandled NameError crashing the morning-brief ingest route.
+- Applied lessons: scoped review strictly to the new commit per the ask, did not re-review the already-passed tolerance-widening commit; confirmed the env-based ingest-key auth check was unchanged and not a member/admin dual-check surface, so Rule 9 doesn't apply.
+- Outcome: PASS. No findings, no fixes needed. Report at `.claude/reports/legal-2026-07-06-fix-2026-07-06-briefing-fallback-tolerance-2.md`.
+- Self-grade: 10/10 — correctly recognized a pure bug-fix commit with zero copy/claims/PII/auth-logic surface, verified via grep that the only `os.` usage was the pre-existing env-var read, wrote a proportionately short report instead of padding it.
+- Clue: internal service-to-service routes (ingest endpoints keyed by an env-var `X-Api-Key`, not member/admin sessions) are a distinct auth surface from the `bcs_site_staff`/`profiles.role` dual-check rule — don't force that rule's checklist onto routes it was never meant to cover; confirm which auth model applies before flagging.
