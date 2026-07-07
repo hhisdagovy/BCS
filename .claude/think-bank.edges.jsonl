@@ -284,3 +284,13 @@
 {"from":"distill-audit-tier1-cap-first","to":"weekly-lesson-distillation","rel":"example-of"}
 {"from":"grep-before-full-repro-for-nameerror","to":"missing-file-restored-from-main-pattern","rel":"related-to"}
 {"from":"missing-file-restored-from-main-pattern","to":"perf-2026-07-06-pricing-stale-branch-catch","rel":"related-to"}
+{"from":"fixed-overlays-need-viewport-containing-block","to":"overflow-x-clip-rule","rel":"supports"}
+{"from":"fixed-overlays-need-viewport-containing-block","to":"nav-footer-injection","rel":"refines"}
+{"from":"fixed-overlays-need-viewport-containing-block","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"mobile-split-labels-have-two-surfaces","to":"clipped-pane-coordinate-space","rel":"refines"}
+{"from":"mobile-split-labels-have-two-surfaces","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"mobile-split-labels-have-two-surfaces","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"mobile-split-labels-have-two-surfaces","to":"index-inline-css-cls-exception","rel":"complements"}
+{"from":"roadmap-receipts-require-product-proof","to":"member-retention-value-stack","rel":"supports"}
+{"from":"roadmap-receipts-require-product-proof","to":"software-factory-goal","rel":"supports"}
+{"from":"roadmap-receipts-require-product-proof","to":"authenticity-as-moat","rel":"supports"}
