@@ -69,12 +69,14 @@
   },
   "visited": [
     "home",
-    "pricing"
+    "pricing",
+    "track-record"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
     "2026-07-06 home: clean \u2014 perf 98 (median), FCP 858ms, LCP 941ms, TBT 0ms, TTFB 9.4ms, 349KB/52 requests",
-    "2026-07-06 pricing: clean \u2014 perf 99 (median), FCP 777ms, LCP 822ms, TBT 0ms, TTFB 8.6ms, 131KB/18 requests"
+    "2026-07-06 pricing: clean \u2014 perf 99 (median), FCP 777ms, LCP 822ms, TBT 0ms, TTFB 8.6ms, 131KB/18 requests",
+    "2026-07-08 track-record: clean \u2014 perf 99 (median), FCP 823ms, LCP 845ms, TBT 0ms, TTFB 9.4ms, 311.6KB/42 requests"
   ],
   "baselines": {
     "home": {
@@ -104,17 +106,17 @@
       "note": "All targets met. Prior CLS fix (PR #308, clip-path transition on iris) still holding."
     },
     "track-record": {
-      "date": "2026-06-24",
-      "perf_score": 100,
-      "fcp_ms": 538,
-      "lcp_ms": 705,
+      "date": "2026-07-08",
+      "perf_score": 99,
+      "fcp_ms": 822.98,
+      "lcp_ms": 845.2,
       "tbt_ms": 0,
-      "cls": 0.001,
-      "ttfb_ms": 12,
-      "total_bytes": 562572,
-      "request_count": 36,
+      "cls": 0.0009,
+      "ttfb_ms": 9.39,
+      "total_bytes": 311644,
+      "request_count": 42,
       "fix_applied": null,
-      "note": "All targets met on first measurement. No fix needed."
+      "note": "All targets met. No fix needed."
     },
     "signal-aapl": {
       "date": "2026-06-25",

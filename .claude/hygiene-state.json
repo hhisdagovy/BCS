@@ -35,6 +35,11 @@
     "2026-07-08 crm: clean — full re-scan post monolith→module decomposition (core/panels/events/services), prior overflow:hidden HIGH-001 (2026-06-10) reconfirmed fixed",
     "2026-07-08 css: clean — verified against existing 2026-07-02 report, prior HIGH-001 (signal-channels.css:428) reconfirmed already fixed, no fresh full scan needed",
     "2026-07-08 src-lib: clean — first-ever scan, supabase-browser.js confirmed sole live client, supabase.ts intentional dead Vite client, no credentials, no dead exports"
+    "2026-07-07 js: clean — scanned all 34 files in assets/js/ (excluding auth files), no credentials, no overflow violations, no hardcoded nav/footer, dead-code protocol run on gauge.js/stats-period.js/demo-data.js — all confirmed live",
+    "2026-07-07 crm: clean — checked overflow (pre-approved calendar-week-shell exception), credentials, fetch error handling, both known duplication pairs confirmed resolved/intentional",
+    "2026-07-07 css: clean — scanned all 8 top-level stylesheets + 11 page-specific stylesheets (18,894 lines), no overflow:hidden violations, no credentials, no hardcoded nav/footer",
+    "2026-07-07 src-lib: clean — verified single Supabase client instance (25 getSupabase() callers, zero rogue createClient calls), no real credentials, supabase.ts reconfirmed vestigial/zero-callers",
+    "2026-07-07 signal-pages: clean — checked all 6 signal pages for nav/footer component usage, overflow violations, hardcoded markup, credentials — zero qualifying issues"
   ],
   "_notes": {
     "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
