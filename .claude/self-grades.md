@@ -713,3 +713,10 @@ Read-receipt: applying `range-gates-not-head-commits`-style discipline (diff the
 - AI-premium tells: n/a — backend-only fix, no UI/copy surface touched.
 - Efficiency: 7 — spent several bash calls scaffolding a full local backend copy (main_flask.py + all routes/services) just to reproduce a one-line NameError; a faster path would have been reading the route file's import block directly against its `os.environ` usages via grep before reaching for a full Flask test-client repro. The repro was good verification hygiene but was reached for before the cheaper static check.
 Self-grade: **8/10 (A-)**. Root cause was correctly isolated and fixed, but a `grep -n "os\." backend/routes/briefing.py` plus `grep -n "^import os" backend/routes/briefing.py` would have confirmed the missing import in two commands instead of building a full local Flask harness to prove it by traceback.
+
+## 2026-07-08 — Perf cycle: track-record (section 3/14, cycle 2)
+Self-grade: 9/10
+- Solved the ask: measured track-record with real Lighthouse (3 runs, median), confirmed clean, shipped report+state via PR #461. No fix needed so no code touched.
+- Fit BCS conventions: followed perf-optimize.md exactly — branch naming, state update, clean_log format, no direct push to main.
+- Avoided AI-premium tells: n/a, no UI changed.
+- Efficiency: -1 for the `git checkout main && git pull` step colliding with unrelated pre-existing local modifications (think-bank files, .DS_Store) already dirty in the working tree before this run started — cost a retry. Fix: `git status` and stash/ignore unrelated dirty files before any checkout in future runs, per repo-wide auto-mode guidance.
