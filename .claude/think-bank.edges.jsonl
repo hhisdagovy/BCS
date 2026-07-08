@@ -294,3 +294,10 @@
 {"from":"roadmap-receipts-require-product-proof","to":"member-retention-value-stack","rel":"supports"}
 {"from":"roadmap-receipts-require-product-proof","to":"software-factory-goal","rel":"supports"}
 {"from":"roadmap-receipts-require-product-proof","to":"authenticity-as-moat","rel":"supports"}
+{"from":"perf-2026-07-05-home-cycle-reset","to":"perf-lighthouse-chrome-fallback","rel":"superseded-by"}
+{"from":"perf-2026-07-06-pricing-stale-branch-catch","to":"perf-cycle-git-branch-check-first","rel":"superseded-by"}
+{"from":"shared-working-tree-collisions-need-isolation","to":"perf-cycle-git-branch-check-first","rel":"complements"}
+{"from":"module-split-import-audit","to":"grep-before-full-repro-for-nameerror","rel":"complements"}
+{"from":"subagent-memory-hook-porcelain-not-history","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"subagent-memory-hook-porcelain-not-history","to":"weak-model-strong-rails","rel":"example-of"}
+{"from":"edit-tool-persistence-must-be-verified","to":"shared-working-tree-collisions-need-isolation","rel":"complements"}
