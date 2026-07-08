@@ -1,6 +1,6 @@
 {
-  "last_run": "2026-07-05",
-  "entries_read": 34,
+  "last_run": "2026-07-07",
+  "entries_read": 17,
   "tier1_count": 15,
-  "note": "Weekly run 2026-07-05: window 2026-07-02 to 2026-07-05 across self-grades.md, grok-self-grades.md, codex-self-grades.md, agent memories (none touched this window). Tier-1 19->15 (4 demoted, cap enforced)."
+  "note": "Weekly run 2026-07-07: window 2026-07-05 to 2026-07-07. Dominant theme: shared-working-tree collisions (5 hits). 2 nodes sharpened, 2 merged, 3 added (all tier-2), tier-1 held at 15. 5 rails recommended (worktree isolation, ruff F821 CI, memory-hook session-start-gate, perf step-0 probe, bank-integrity gate). Grok had no activity this window. NOTE: the node append was clobbered mid-run by a concurrent session and recovered after a Fable 5 review; the on-disk store was grep-verified before commit."
 }
