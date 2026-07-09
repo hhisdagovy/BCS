@@ -42,19 +42,21 @@ const page = read('earnings-calendar.html');
 ok('auth gate', page.includes('bcs-auth-pending'));
 ok('blotter table', page.includes('ec-blotter') && page.includes('ec-blotter-body'));
 ok('inspect mount', page.includes('ec-inspect'));
+ok('play cards mount', page.includes('ec-plays'));
 ok('no sticky action bar', !page.includes('ec-actionbar'));
-ok('no marketing hero class', !page.includes('ec-hero'));
-ok('mast not catalyst kicker spam', page.includes('ec-mast') && /Earnings/i.test(page));
+ok('hero restored', page.includes('ec-hero') && /Know the print/i.test(page));
+ok('no hero glow element', !page.includes('ec-hero-glow'));
+ok('full legal disclaimer', /Educational planning tool only/i.test(page) && /Risk Disclaimer/i.test(page));
 
 const css = read('assets/css/pages/earnings-calendar.css');
-ok('no radial gold hero glow', !/radial-gradient\(ellipse at center, rgba\(201,\s*176,\s*55/i.test(css));
-ok('no gradient text fill on hero', !/-webkit-text-fill-color:\s*transparent/.test(css));
+ok('no hero glow class styles', !css.includes('.ec-hero-glow'));
 ok('blotter styles present', css.includes('.ec-blotter'));
+ok('play card styles present', css.includes('.ec-play-rip'));
 ok('inspect drawer styles', css.includes('.ec-inspect'));
 
 const app = read('assets/js/pages/earnings-calendar-app.js');
 ok('buildBoard all equities', app.includes('buildBoard') && app.includes('EQUITY_TICKERS.map'));
-ok('tabs not dual permanent cards', app.includes('data-tab') && app.includes('If it rips'));
+ok('dual play cards', app.includes('renderPlays') && app.includes('If it rips'));
 ok('no renderActionBar', !app.includes('renderActionBar'));
 ok('prefetch summaries for column', app.includes('prefetchSummaries') || app.includes('_summaries'));
 

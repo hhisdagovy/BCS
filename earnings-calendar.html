@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Earnings - Blue Chip Signals</title>
+    <title>Earnings Desk - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
@@ -17,28 +17,46 @@
     <div id="nav-placeholder" data-nav-type="internal" data-base=""></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!--
-      Client: busy BCS member.
-      Need: which name prints next, how hard it usually moves, posture, plan.
-      UI: blotter (not a marketing landing). Scan the board, open one row, decide.
-    -->
-    <main class="ec-page">
-        <header class="ec-mast">
-            <div class="ec-mast-left">
-                <h1>Earnings</h1>
-                <p class="ec-mast-sub">Covered equities · reaction history · posture into the print</p>
-            </div>
-            <div class="ec-mast-right">
-                <div class="ec-tape" id="ec-nextup" aria-live="polite">
-                    <span class="ec-tape-k">NEXT</span>
-                    <span class="ec-tape-v" id="ec-nextup-main">—</span>
-                    <span class="ec-tape-s" id="ec-nextup-sub"></span>
+    <!-- Header (no glow) + blotter schedule + redesigned play cards -->
+    <header class="ec-hero">
+        <div class="ec-hero-inner">
+            <div class="ec-hero-copy">
+                <span class="ec-hero-label">Catalyst desk</span>
+                <h1>Know the print <em>before</em> it hits</h1>
+                <p class="ec-hero-desc">
+                    Covered equities only. Date, typical move, posture — then plan it.
+                </p>
+                <div class="ec-hero-stats" id="ec-hero-stats" aria-live="polite">
+                    <div class="ec-hero-stat">
+                        <span class="ec-hero-stat-val" id="ec-stat-ondeck">—</span>
+                        <span class="ec-hero-stat-lbl">On deck</span>
+                    </div>
+                    <div class="ec-hero-stat">
+                        <span class="ec-hero-stat-val" id="ec-stat-next">—</span>
+                        <span class="ec-hero-stat-lbl">Next print</span>
+                    </div>
+                    <div class="ec-hero-stat">
+                        <span class="ec-hero-stat-val" id="ec-stat-window">5</span>
+                        <span class="ec-hero-stat-lbl">Names</span>
+                    </div>
                 </div>
-                <p class="ec-mast-status" id="ec-status">Loading…</p>
             </div>
-        </header>
+            <div class="ec-nextup" id="ec-nextup" aria-live="polite">
+                <p class="ec-nextup-label">Next up</p>
+                <p class="ec-nextup-main" id="ec-nextup-main">Loading…</p>
+                <p class="ec-nextup-sub" id="ec-nextup-sub"></p>
+                <a class="ec-nextup-jump" id="ec-nextup-jump" href="#ec-board" hidden>Jump to board</a>
+            </div>
+        </div>
+    </header>
 
-        <section class="ec-board" aria-label="Earnings board">
+    <div class="ec-shell">
+        <p class="ec-status" id="ec-status">Loading…</p>
+
+        <section class="ec-board" id="ec-board" aria-label="Earnings schedule">
+            <div class="ec-board-head">
+                <p class="ec-section-label">Schedule</p>
+            </div>
             <div class="ec-board-scroll">
                 <table class="ec-blotter">
                     <thead>
@@ -56,18 +74,27 @@
                     </tbody>
                 </table>
             </div>
-            <p class="ec-board-note" id="ec-spy-note"></p>
+            <details class="ec-more ec-board-more">
+                <summary>About SPY &amp; this schedule</summary>
+                <p class="ec-more-body" id="ec-spy-note"></p>
+            </details>
         </section>
 
-        <section class="ec-inspect" id="ec-inspect" hidden aria-label="Selected name">
-            <!-- filled by app -->
+        <section class="ec-inspect" id="ec-inspect" hidden aria-label="Selected name focus">
+            <!-- posture + history -->
         </section>
 
-        <p class="ec-legal">
-            Educational only. Day-after moves are underlying stock context, not option P/L and not Algo performance.
-            <a href="disclaimer">Risk Disclaimer</a> · <a href="privacy">Privacy</a>
-        </p>
-    </main>
+        <section class="ec-plays-wrap" id="ec-plays-wrap" hidden>
+            <p class="ec-section-label">Reaction plans</p>
+            <div class="ec-plays" id="ec-plays" aria-label="If it rips / If it dumps"></div>
+        </section>
+    </div>
+
+    <p class="ec-legal">
+        Educational planning tool only. Historical day-after moves are underlying stock context, not option returns and not Algo performance.
+        Past prints do not guarantee future results. You are responsible for your own risk decisions.
+        Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
+    </p>
 
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>

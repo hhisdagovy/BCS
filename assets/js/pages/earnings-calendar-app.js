@@ -186,21 +186,37 @@ let _historyDates = {};
 let _board = [];
 let _selected = null;
 let _summaries = loadCache(SUMMARY_CACHE) || {};
-let _playTab = 'rip';
 
 function renderTape(board) {
   const main = document.getElementById('ec-nextup-main');
   const sub = document.getElementById('ec-nextup-sub');
+  const jump = document.getElementById('ec-nextup-jump');
+  const onDeck = document.getElementById('ec-stat-ondeck');
+  const nextStat = document.getElementById('ec-stat-next');
+  const dated = board.filter((r) => r.days != null);
+  if (onDeck) onDeck.textContent = String(dated.length);
+
   if (!main || !sub) return;
-  const next = board.find((r) => r.days != null);
+  const next = dated[0];
   if (!next) {
     main.textContent = 'None scheduled';
     sub.textContent = 'Dates update when the calendar feed has them';
+    if (nextStat) nextStat.textContent = '—';
+    if (jump) jump.hidden = true;
     return;
   }
-  main.textContent = next.ticker + '  ' + countdownLabel(next.days);
+  main.textContent = next.ticker + ' · ' + countdownLabel(next.days);
   sub.textContent =
     next.name + ' · ' + formatPrettyDate(next.date) + ' · ' + next.posture.label;
+  if (nextStat) nextStat.textContent = next.ticker;
+  if (jump) {
+    jump.hidden = false;
+    jump.onclick = (e) => {
+      e.preventDefault();
+      selectTicker(next.ticker);
+      document.getElementById('ec-board')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
 }
 
 function histCellHtml(ticker) {
@@ -314,61 +330,30 @@ function barsHtml(rows) {
   );
 }
 
-function renderInspect(ticker, study, histError) {
-  const host = document.getElementById('ec-inspect');
-  if (!host) return;
-  const row = _board.find((r) => r.ticker === ticker);
-  if (!row) {
-    host.hidden = true;
+function renderPlays(ticker) {
+  const wrap = document.getElementById('ec-plays-wrap');
+  const host = document.getElementById('ec-plays');
+  if (!wrap || !host) return;
+  const sc = getScenario(ticker);
+  if (!sc) {
+    wrap.hidden = true;
+    host.innerHTML = '';
     return;
   }
-  host.hidden = false;
+  wrap.hidden = false;
 
-  const sc = getScenario(ticker);
-  const s = study && study.summary ? study.summary : { n: 0 };
-  const rows = study && study.rows
-    ? study.rows.slice().sort((a, b) => b.eventDate.localeCompare(a.eventDate)).slice(0, 6)
-    : [];
-
-  const meta =
-    row.date == null
-      ? 'Print date not confirmed'
-      : formatPrettyDate(row.date) +
-        ' · in ' +
-        countdownLabel(row.days).toLowerCase() +
-        ' · ' +
-        row.posture.label;
-
-  const stats =
-    histError
-      ? '<p class="ec-more-body">' + histError + '</p>'
-      : s.n === 0
-        ? '<p class="ec-more-body">History still loading or empty.</p>'
-        : '<div class="ec-stat-strip">' +
-          '<span class="ec-pill">Prints<b>' +
-          s.n +
-          '</b></span>' +
-          '<span class="ec-pill">Typical<b>' +
-          formatPct(s.median) +
-          '</b></span>' +
-          '<span class="ec-pill">Higher<b>' +
-          (s.pctPositive != null ? Math.round(s.pctPositive) + '%' : '—') +
-          '</b></span>' +
-          '</div>' +
-          barsHtml(rows);
-
-  function playPanel(kind, side, planDir) {
-    if (!side) return '<p class="ec-more-body">No playbook.</p>';
+  function card(kind, tag, side, planDir) {
     return (
-      '<div class="ec-tab-panel" data-panel="' +
+      '<article class="ec-play ec-play-' +
       kind +
-      '"' +
-      (_playTab === kind ? '' : ' hidden') +
-      '>' +
-      '<p class="ec-tab-title">' +
+      '">' +
+      '<span class="ec-play-tag">' +
+      tag +
+      '</span>' +
+      '<h3>' +
       side.title +
-      '</p>' +
-      '<p class="ec-tab-thesis">' +
+      '</h3>' +
+      '<p>' +
       side.thesis +
       '</p>' +
       '<details class="ec-more">' +
@@ -385,16 +370,62 @@ function renderInspect(ticker, study, histError) {
       '</li>' +
       '</ul></div>' +
       '</details>' +
-      '<div class="ec-actions">' +
-      '<a class="primary" href="' +
+      '<a class="ec-play-cta" href="' +
       plannerHref(ticker, planDir) +
-      '">Plan ' +
-      (planDir === 'Long' ? 'long' : 'short') +
-      '</a>' +
-      '</div>' +
-      '</div>'
+      '">Lock this plan</a>' +
+      '</article>'
     );
   }
+
+  host.innerHTML =
+    card('rip', 'If it rips', sc.bullish, 'Long') +
+    card('dump', 'If it dumps', sc.bearish, 'Short');
+}
+
+function renderInspect(ticker, study, histError) {
+  const host = document.getElementById('ec-inspect');
+  if (!host) return;
+  const row = _board.find((r) => r.ticker === ticker);
+  if (!row) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+
+  const s = study && study.summary ? study.summary : { n: 0 };
+  const rows =
+    study && study.rows
+      ? study.rows
+          .slice()
+          .sort((a, b) => b.eventDate.localeCompare(a.eventDate))
+          .slice(0, 6)
+      : [];
+
+  const meta =
+    row.date == null
+      ? 'Print date not confirmed'
+      : formatPrettyDate(row.date) +
+        ' · in ' +
+        countdownLabel(row.days).toLowerCase() +
+        ' · ' +
+        row.posture.label;
+
+  const stats = histError
+    ? '<p class="ec-more-body">' + histError + '</p>'
+    : s.n === 0
+      ? '<p class="ec-more-body">History still loading or empty.</p>'
+      : '<div class="ec-stat-strip">' +
+        '<span class="ec-pill">Prints<b>' +
+        s.n +
+        '</b></span>' +
+        '<span class="ec-pill">Typical<b>' +
+        formatPct(s.median) +
+        '</b></span>' +
+        '<span class="ec-pill">Higher<b>' +
+        (s.pctPositive != null ? Math.round(s.pctPositive) + '%' : '—') +
+        '</b></span>' +
+        '</div>' +
+        barsHtml(rows);
 
   host.innerHTML =
     '<div class="ec-inspect-head">' +
@@ -419,17 +450,13 @@ function renderInspect(ticker, study, histError) {
     row.posture.steps.map((x) => '<li>' + x + '</li>').join('') +
     '</ul></div>' +
     '</details>' +
-    '<p class="ec-pane-label" style="margin-top:0.85rem">Day after</p>' +
-    stats +
-    '<details class="ec-more">' +
-    '<summary>How to read this</summary>' +
-    '<div class="ec-more-body"><p>' +
-    historyPlainEnglish(s) +
-    '</p><p class="ec-fence">' +
-    METHODOLOGY_FENCE +
-    '</p></div>' +
-    '</details>' +
     '<div class="ec-actions">' +
+    '<a class="primary" href="' +
+    plannerHref(ticker, 'Long') +
+    '">Plan long</a>' +
+    '<a href="' +
+    plannerHref(ticker, 'Short') +
+    '">Plan short</a>' +
     '<a href="' +
     (SIGNAL_PAGES[ticker] || '#') +
     '">Signal</a>' +
@@ -439,33 +466,18 @@ function renderInspect(ticker, study, histError) {
     '</div>' +
     '</div>' +
     '<div class="ec-inspect-pane">' +
-    '<p class="ec-pane-label">Reaction plan</p>' +
-    '<div class="ec-tabs" role="tablist">' +
-    '<button type="button" class="ec-tab' +
-    (_playTab === 'rip' ? ' is-on' : '') +
-    '" data-tab="rip" role="tab">If it rips</button>' +
-    '<button type="button" class="ec-tab' +
-    (_playTab === 'dump' ? ' is-on' : '') +
-    '" data-tab="dump" role="tab">If it dumps</button>' +
-    '</div>' +
-    playPanel('rip', sc && sc.bullish, 'Long') +
-    playPanel('dump', sc && sc.bearish, 'Short') +
+    '<p class="ec-pane-label">Day after the print</p>' +
+    stats +
+    '<details class="ec-more">' +
+    '<summary>How to read this</summary>' +
+    '<div class="ec-more-body"><p>' +
+    historyPlainEnglish(s) +
+    '</p><p class="ec-fence">' +
+    METHODOLOGY_FENCE +
+    '</p></div>' +
+    '</details>' +
     '</div>' +
     '</div>';
-
-  host.querySelectorAll('[data-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      _playTab = btn.getAttribute('data-tab');
-      host.querySelectorAll('.ec-tab').forEach((t) => {
-        t.classList.toggle('is-on', t.getAttribute('data-tab') === _playTab);
-      });
-      host.querySelectorAll('.ec-tab-panel').forEach((p) => {
-        p.hidden = p.getAttribute('data-panel') !== _playTab;
-      });
-    });
-  });
-
-  host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 async function loadSummary(ticker) {
@@ -508,6 +520,7 @@ async function selectTicker(ticker) {
     err = e.message || 'History unavailable';
   }
   renderInspect(ticker, study, err);
+  renderPlays(ticker);
 }
 
 async function prefetchSummaries() {
