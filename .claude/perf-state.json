@@ -70,13 +70,15 @@
   "visited": [
     "home",
     "pricing",
-    "track-record"
+    "track-record",
+    "signal-aapl"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
     "2026-07-06 home: clean \u2014 perf 98 (median), FCP 858ms, LCP 941ms, TBT 0ms, TTFB 9.4ms, 349KB/52 requests",
     "2026-07-06 pricing: clean \u2014 perf 99 (median), FCP 777ms, LCP 822ms, TBT 0ms, TTFB 8.6ms, 131KB/18 requests",
-    "2026-07-08 track-record: clean \u2014 perf 99 (median), FCP 823ms, LCP 845ms, TBT 0ms, TTFB 9.4ms, 311.6KB/42 requests"
+    "2026-07-08 track-record: clean \u2014 perf 99 (median), FCP 823ms, LCP 845ms, TBT 0ms, TTFB 9.4ms, 311.6KB/42 requests",
+    "2026-07-09 signal-aapl: clean \u2014 perf 99 (median), FCP 827ms, LCP 850ms, TBT 0ms, TTFB 48.1ms, 139.3KB/20 requests"
   ],
   "baselines": {
     "home": {
@@ -119,17 +121,17 @@
       "note": "All targets met. No fix needed."
     },
     "signal-aapl": {
-      "date": "2026-06-25",
-      "perf_score": 100,
-      "fcp_ms": 284,
-      "lcp_ms": 303,
+      "date": "2026-07-09",
+      "perf_score": 99,
+      "fcp_ms": 827.10,
+      "lcp_ms": 850.27,
       "tbt_ms": 0,
-      "cls": 0.0008,
-      "ttfb_ms": 27,
-      "total_bytes": 88589,
-      "request_count": 14,
+      "cls": 0.000634,
+      "ttfb_ms": 48.06,
+      "total_bytes": 139345,
+      "request_count": 20,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 very lean. FA subset + optimized assets (PR #333) contributing strongly."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-06-25 (100/303ms LCP, 89KB/14 req) grew to 139KB/20 req, still well within targets. No fix needed."
     },
     "signal-amzn": {
       "date": "2026-06-26",
