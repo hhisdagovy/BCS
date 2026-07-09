@@ -421,3 +421,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Deleted sticky action bar; hero padding ~8.75rem + glow/stats/next-up tile; details/summary for prep steps, history context, play setup/risk, SPY note; plan links inline in focus.
 - What cost the points: No live browser visual proof this turn.
 - Banked: earnings-desk-scan-then-expand
+
+### 2026-07-09 · Earnings blotter redesign (anti-AI-template)
+- Task: Design still too AIish; rethink design + functionality outside the box.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, density-is-a-feature, no-gold-outline-panel-borders, earnings-desk-scan-then-expand.
+- What I did: Killed marketing hero/glow/gradient text/dual play cards/14-day day-grid. Rebuilt as trader blotter: full equity table sorted by print, typical day-after column, inspect drawer with posture + history + rip/dump tabs, expand for depth. Flat dark field, utility type.
+- What cost the points: No authenticated browser visual pass this turn.
+- Banked: member-tool-not-saas-landing

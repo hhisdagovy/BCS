@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Earnings Desk - Blue Chip Signals</title>
+    <title>Earnings - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
@@ -17,71 +17,57 @@
     <div id="nav-placeholder" data-nav-type="internal" data-base=""></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Client need: when / how big / posture — scan fast, expand only if they want depth -->
-    <header class="ec-hero">
-        <div class="ec-hero-glow" aria-hidden="true"></div>
-        <div class="ec-hero-inner">
-            <div class="ec-hero-copy">
-                <span class="ec-hero-label">Catalyst desk</span>
-                <h1>Know the print <em>before</em> it hits</h1>
-                <p class="ec-hero-desc">
-                    Covered equities only. Date, typical move, posture — then plan it.
-                </p>
-                <div class="ec-hero-stats" id="ec-hero-stats" aria-live="polite">
-                    <div class="ec-hero-stat">
-                        <span class="ec-hero-stat-val" id="ec-stat-ondeck">—</span>
-                        <span class="ec-hero-stat-lbl">On deck</span>
-                    </div>
-                    <div class="ec-hero-stat">
-                        <span class="ec-hero-stat-val" id="ec-stat-next">—</span>
-                        <span class="ec-hero-stat-lbl">Next print</span>
-                    </div>
-                    <div class="ec-hero-stat">
-                        <span class="ec-hero-stat-val" id="ec-stat-window">14d</span>
-                        <span class="ec-hero-stat-lbl">Rail window</span>
-                    </div>
+    <!--
+      Client: busy BCS member.
+      Need: which name prints next, how hard it usually moves, posture, plan.
+      UI: blotter (not a marketing landing). Scan the board, open one row, decide.
+    -->
+    <main class="ec-page">
+        <header class="ec-mast">
+            <div class="ec-mast-left">
+                <h1>Earnings</h1>
+                <p class="ec-mast-sub">Covered equities · reaction history · posture into the print</p>
+            </div>
+            <div class="ec-mast-right">
+                <div class="ec-tape" id="ec-nextup" aria-live="polite">
+                    <span class="ec-tape-k">NEXT</span>
+                    <span class="ec-tape-v" id="ec-nextup-main">—</span>
+                    <span class="ec-tape-s" id="ec-nextup-sub"></span>
                 </div>
+                <p class="ec-mast-status" id="ec-status">Loading…</p>
             </div>
-            <div class="ec-nextup" id="ec-nextup" aria-live="polite">
-                <p class="ec-nextup-label">Next up</p>
-                <p class="ec-nextup-main" id="ec-nextup-main">Loading…</p>
-                <p class="ec-nextup-sub" id="ec-nextup-sub"></p>
-                <a class="ec-nextup-jump" id="ec-nextup-jump" href="#ec-desk" hidden>Jump to focus</a>
-            </div>
-        </div>
-    </header>
+        </header>
 
-    <div class="ec-shell">
-        <section class="ec-rail-card" aria-label="Next two weeks">
-            <div class="ec-rail-head">
-                <p class="ec-label">Next 14 days</p>
-                <p class="ec-status" id="ec-status">Loading…</p>
+        <section class="ec-board" aria-label="Earnings board">
+            <div class="ec-board-scroll">
+                <table class="ec-blotter">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ticker</th>
+                            <th scope="col">Print</th>
+                            <th scope="col">In</th>
+                            <th scope="col">Posture</th>
+                            <th scope="col" class="ec-col-hist">Typical day-after</th>
+                            <th scope="col" class="ec-col-act"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ec-blotter-body">
+                        <tr><td colspan="6" class="ec-empty-row">Loading board…</td></tr>
+                    </tbody>
+                </table>
             </div>
-            <div class="ec-rail" id="ec-rail"></div>
-            <div class="ec-ticker-row" id="ec-list" aria-label="Covered equities"></div>
-            <details class="ec-more">
-                <summary>About SPY &amp; this rail</summary>
-                <p class="ec-more-body" id="ec-spy-note"></p>
-            </details>
+            <p class="ec-board-note" id="ec-spy-note"></p>
         </section>
 
-        <section class="ec-desk" id="ec-desk" aria-label="Focus ticker">
-            <div class="ec-desk-main" id="ec-scenario">
-                <p class="ec-muted">Select a name on the rail…</p>
-            </div>
-            <aside class="ec-desk-side" id="ec-history" aria-label="How it usually moves">
-                <p class="ec-muted">History loads with the selected name.</p>
-            </aside>
+        <section class="ec-inspect" id="ec-inspect" hidden aria-label="Selected name">
+            <!-- filled by app -->
         </section>
 
-        <section class="ec-plays" id="ec-plays" aria-label="Reaction playbooks"></section>
-    </div>
-
-    <p class="ec-legal">
-        Educational planning tool only. Historical day-after moves are underlying stock context, not option returns and not Algo performance.
-        Past prints do not guarantee future results.
-        <a href="disclaimer">Risk Disclaimer</a> · <a href="privacy">Privacy Policy</a>
-    </p>
+        <p class="ec-legal">
+            Educational only. Day-after moves are underlying stock context, not option P/L and not Algo performance.
+            <a href="disclaimer">Risk Disclaimer</a> · <a href="privacy">Privacy</a>
+        </p>
+    </main>
 
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>

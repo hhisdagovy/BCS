@@ -314,3 +314,6 @@
 {"from":"play-cards-spine-not-stripe","to":"no-gold-outline-panel-borders","rel":"refines"}
 {"from":"earnings-desk-scan-then-expand","to":"client-service-need-first","rel":"example-of"}
 {"from":"earnings-desk-scan-then-expand","to":"density-is-a-feature","rel":"supports"}
+{"from":"member-tool-not-saas-landing","to":"client-service-need-first","rel":"supports"}
+{"from":"member-tool-not-saas-landing","to":"density-is-a-feature","rel":"refines"}
+{"from":"member-tool-not-saas-landing","to":"no-gold-outline-panel-borders","rel":"complements"}

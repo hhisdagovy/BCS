@@ -1,11 +1,8 @@
 /**
- * Earnings Desk — member decision surface for catalyst risk.
+ * Earnings blotter — board first, inspect one name.
  *
- * Client (mental image): busy BCS bundle member with 60 seconds of attention.
- * Service need: when is the next print on my names, how big do moves usually run,
- * what posture do I take, and can I lock a plan — not an event-study research page.
- *
- * Auth pattern matches trade-planner-app.js (bundle member / staff / demo).
+ * Client: busy BCS member. Service need: which print is next, typical move,
+ * posture, lock a plan. Not a marketing page, not a dual-card research layout.
  */
 import { FINNHUB_API, POLYGON_API_KEY } from '/assets/js/config.js';
 import { getSupabase } from '/src/lib/supabase-browser.js';
@@ -25,20 +22,20 @@ import {
   METHODOLOGY_FENCE,
   SPY_NOTE,
   getScenario,
-  upcomingList,
-  buildTimelineRail,
   postureForDays,
   historyPlainEnglish,
   indexDailyBars,
   buildEventStudy,
   formatPct,
   plannerHref,
-  daysUntil
+  daysUntil,
+  urgencyFromDays
 } from '/assets/js/bcs-earnings-core.mjs';
 
-const UPCOMING_CACHE = 'bcs_earnings_upcoming_v2';
-const HISTORY_CACHE = 'bcs_earnings_history_v2';
-const BARS_CACHE_PREFIX = 'bcs_earn_bars_v2_';
+const UPCOMING_CACHE = 'bcs_earnings_upcoming_v3';
+const HISTORY_CACHE = 'bcs_earnings_history_v3';
+const BARS_CACHE_PREFIX = 'bcs_earn_bars_v3_';
+const SUMMARY_CACHE = 'bcs_earn_summary_v3';
 const CACHE_TTL = 12 * 60 * 60 * 1000;
 const HISTORY_LOOKBACK_DAYS = 800;
 const MAX_PRINTS = 8;
@@ -46,11 +43,9 @@ const MAX_PRINTS = 8;
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
 }
-
 function pastStr(days) {
   return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 }
-
 function futureStr(days) {
   return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 }
@@ -66,7 +61,6 @@ function loadCache(key) {
     return null;
   }
 }
-
 function saveCache(key, data) {
   try {
     sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
@@ -75,15 +69,14 @@ function saveCache(key, data) {
 
 async function fetchEarningsRange(from, to) {
   const url =
-    'https://finnhub.io/api/v1/calendar/earnings' +
-    '?from=' +
+    'https://finnhub.io/api/v1/calendar/earnings?from=' +
     from +
     '&to=' +
     to +
     '&token=' +
     FINNHUB_API;
   const res = await fetch(url);
-  if (!res.ok) throw new Error('Earnings calendar unavailable (' + res.status + ')');
+  if (!res.ok) throw new Error('Dates unavailable (' + res.status + ')');
   const json = await res.json();
   return Array.isArray(json && json.earningsCalendar) ? json.earningsCalendar : [];
 }
@@ -138,31 +131,25 @@ async function fetchDailyBars(ticker) {
     '?adjusted=true&sort=asc&limit=50000&apiKey=' +
     POLYGON_API_KEY;
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error('Price history unavailable for ' + ticker + ' (' + res.status + ')');
+  if (!res.ok) throw new Error('History unavailable (' + res.status + ')');
   const data = await res.json();
   const bars = Array.isArray(data.results) ? data.results : [];
   saveCache(key, bars);
   return bars;
 }
 
-function urgencyClass(u) {
-  if (u === 'today' || u === 'imminent') return 'ec-urgent';
-  if (u === 'near') return 'ec-near';
-  return '';
-}
-
 function countdownLabel(days) {
-  if (days == null) return '—';
+  if (days == null || !Number.isFinite(days)) return '—';
+  if (days < 0) return '—';
   if (days === 0) return 'Today';
-  if (days === 1) return '1 day';
-  return days + ' days';
+  if (days === 1) return '1d';
+  return days + 'd';
 }
 
 function formatPrettyDate(dateStr) {
   if (!dateStr) return '—';
   try {
     return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', {
-      weekday: 'short',
       month: 'short',
       day: 'numeric'
     });
@@ -171,200 +158,217 @@ function formatPrettyDate(dateStr) {
   }
 }
 
-function renderNextUp(items) {
+/** Full board: all 5 equities, sorted by soonest print. */
+function buildBoard(upcomingMap) {
+  return EQUITY_TICKERS.map((ticker) => {
+    const date = upcomingMap[ticker] || null;
+    const days = date ? daysUntil(date) : null;
+    const urgency =
+      days != null && days >= 0 ? urgencyFromDays(days) : 'none';
+    return {
+      ticker,
+      name: TICKER_NAMES[ticker] || ticker,
+      date,
+      days: days != null && days >= 0 ? days : null,
+      urgency,
+      posture: postureForDays(days != null && days >= 0 ? days : null)
+    };
+  }).sort((a, b) => {
+    if (a.days == null && b.days == null) return a.ticker.localeCompare(b.ticker);
+    if (a.days == null) return 1;
+    if (b.days == null) return -1;
+    return a.days - b.days || a.ticker.localeCompare(b.ticker);
+  });
+}
+
+let _upcoming = {};
+let _historyDates = {};
+let _board = [];
+let _selected = null;
+let _summaries = loadCache(SUMMARY_CACHE) || {};
+let _playTab = 'rip';
+
+function renderTape(board) {
   const main = document.getElementById('ec-nextup-main');
   const sub = document.getElementById('ec-nextup-sub');
-  const jump = document.getElementById('ec-nextup-jump');
-  const onDeck = document.getElementById('ec-stat-ondeck');
-  const nextStat = document.getElementById('ec-stat-next');
-  if (onDeck) onDeck.textContent = String(items.length);
   if (!main || !sub) return;
-  if (!items.length) {
-    main.textContent = 'No print on deck';
-    sub.textContent = 'Check back as dates firm up';
-    if (nextStat) nextStat.textContent = '—';
-    if (jump) jump.hidden = true;
+  const next = board.find((r) => r.days != null);
+  if (!next) {
+    main.textContent = 'None scheduled';
+    sub.textContent = 'Dates update when the calendar feed has them';
     return;
   }
-  const n = items[0];
-  main.textContent = n.ticker + ' · ' + countdownLabel(n.days);
+  main.textContent = next.ticker + '  ' + countdownLabel(next.days);
   sub.textContent =
-    (n.name || n.ticker) + ' · ' + formatPrettyDate(n.date) + ' · ' + n.posture.label;
-  if (nextStat) nextStat.textContent = n.ticker;
-  if (jump) {
-    jump.hidden = false;
-    jump.onclick = (e) => {
-      e.preventDefault();
-      selectTicker(n.ticker);
-      document.getElementById('ec-desk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    next.name + ' · ' + formatPrettyDate(next.date) + ' · ' + next.posture.label;
+}
+
+function histCellHtml(ticker) {
+  const s = _summaries[ticker];
+  if (!s || !s.n) {
+    return '<span class="muted">—</span>';
   }
-}
-
-function renderRail(items) {
-  const root = document.getElementById('ec-rail');
-  if (!root) return;
-  const rail = buildTimelineRail(items, new Date(), 14);
-  root.innerHTML = rail
-    .map((day) => {
-      const cls =
-        'ec-day' +
-        (day.isToday ? ' is-today' : '') +
-        (day.events.length ? ' has-event' : '');
-      const pills = day.events
-        .map(
-          (e) =>
-            '<button type="button" class="ec-day-pill' +
-            (_selected === e.ticker ? ' active' : '') +
-            '" data-ticker="' +
-            e.ticker +
-            '">' +
-            e.ticker +
-            '</button>'
-        )
-        .join('');
-      return (
-        '<div class="' +
-        cls +
-        '" data-date="' +
-        day.date +
-        '">' +
-        '<span class="ec-day-wd">' +
-        day.weekday +
-        '</span>' +
-        '<span class="ec-day-num">' +
-        day.dayNum +
-        '</span>' +
-        '<div class="ec-day-tickers">' +
-        pills +
-        '</div>' +
-        '</div>'
-      );
-    })
-    .join('');
-
-  root.querySelectorAll('[data-ticker]').forEach((btn) => {
-    btn.addEventListener('click', () => selectTicker(btn.getAttribute('data-ticker')));
-  });
-}
-
-function renderTickerRow(items) {
-  const root = document.getElementById('ec-list');
-  if (!root) return;
-  if (!items.length) {
-    root.innerHTML =
-      '<p class="ec-empty">No upcoming earnings dates in the window. Dates update when Finnhub publishes them.</p>';
-    return;
-  }
-  root.innerHTML = items
-    .map((e) => {
-      const label = e.days === 0 ? 'TODAY' : e.days === 1 ? '1d' : e.days + 'd';
-      return (
-        '<button type="button" class="ec-chip ' +
-        urgencyClass(e.urgency) +
-        (_selected === e.ticker ? ' active' : '') +
-        '" data-ticker="' +
-        e.ticker +
-        '">' +
-        '<span class="ec-chip-ticker">' +
-        e.ticker +
-        '</span>' +
-        '<span class="ec-chip-days">' +
-        label +
-        '</span>' +
-        '</button>'
-      );
-    })
-    .join('');
-
-  root.querySelectorAll('[data-ticker]').forEach((btn) => {
-    btn.addEventListener('click', () => selectTicker(btn.getAttribute('data-ticker')));
-  });
-}
-
-function renderFocus(ticker, nextDate) {
-  const host = document.getElementById('ec-scenario');
-  if (!host) return;
-  const days = nextDate != null ? daysUntil(nextDate) : null;
-  const posture = postureForDays(days);
-  const name = TICKER_NAMES[ticker] || ticker;
-  const dateLine =
-    nextDate == null
-      ? 'Date not confirmed yet'
-      : formatPrettyDate(nextDate) +
-        (days != null && days >= 0 ? ' · ' + countdownLabel(days).toLowerCase() : '');
-
-  host.innerHTML =
-    '<div class="ec-focus-head">' +
-    '<div>' +
-    '<p class="ec-label">Focus</p>' +
-    '<p class="ec-focus-ticker">' +
-    ticker +
-    '</p>' +
-    '<p class="ec-focus-name">' +
-    name +
-    '</p>' +
-    '</div>' +
-    '<div class="ec-countdown">' +
-    '<p class="ec-countdown-num">' +
-    countdownLabel(days) +
-    '</p>' +
-    '<p class="ec-countdown-sub">' +
-    dateLine +
-    '</p>' +
-    '</div>' +
-    '</div>' +
-    '<div class="ec-posture">' +
-    '<span class="ec-posture-tag">Posture · ' +
-    posture.label +
+  const cls = s.median > 0.15 ? 'pos' : s.median < -0.15 ? 'neg' : '';
+  return (
+    '<span class="' +
+    cls +
+    '">' +
+    formatPct(s.median) +
     '</span>' +
-    '<p class="ec-posture-summary">' +
-    posture.summary +
-    '</p>' +
-    '<details class="ec-more">' +
-    '<summary>Prep steps</summary>' +
-    '<div class="ec-more-body"><ul>' +
-    posture.steps.map((s) => '<li>' + s + '</li>').join('') +
-    '</ul></div>' +
-    '</details>' +
-    '</div>' +
-    '<div class="ec-focus-actions">' +
-    '<a class="primary" href="' +
-    plannerHref(ticker, 'Long') +
-    '">Plan long</a>' +
-    '<a href="' +
-    plannerHref(ticker, 'Short') +
-    '">Plan short</a>' +
-    '<a href="' +
-    (SIGNAL_PAGES[ticker] || '#') +
-    '">Signal</a>' +
-    '<a href="' +
-    (GUIDE_PAGES[ticker] || '#') +
-    '">Guide</a>' +
-    '</div>';
+    ' <span class="muted">n=' +
+    s.n +
+    '</span>'
+  );
 }
 
-function renderPlays(ticker) {
-  const host = document.getElementById('ec-plays');
-  if (!host) return;
-  const sc = getScenario(ticker);
-  if (!sc) {
-    host.innerHTML = '';
+function renderBoard() {
+  const body = document.getElementById('ec-blotter-body');
+  if (!body) return;
+  if (!_board.length) {
+    body.innerHTML = '<tr><td colspan="6" class="ec-empty-row">No names on the board.</td></tr>';
     return;
   }
+  body.innerHTML = _board
+    .map((row) => {
+      const daysCls =
+        row.days != null && row.days <= 7 ? 'ec-days hot' : 'ec-days';
+      const active = _selected === row.ticker ? ' is-active' : '';
+      return (
+        '<tr class="' +
+        active.trim() +
+        '" data-ticker="' +
+        row.ticker +
+        '" data-urgency="' +
+        row.urgency +
+        '" tabindex="0" role="button" aria-selected="' +
+        (_selected === row.ticker ? 'true' : 'false') +
+        '">' +
+        '<td><span class="ec-sym">' +
+        row.ticker +
+        '</span><span class="ec-name">' +
+        row.name +
+        '</span></td>' +
+        '<td>' +
+        formatPrettyDate(row.date) +
+        '</td>' +
+        '<td><span class="' +
+        daysCls +
+        '">' +
+        countdownLabel(row.days) +
+        '</span></td>' +
+        '<td class="ec-posture-cell">' +
+        (row.date ? row.posture.label : '—') +
+        '</td>' +
+        '<td class="ec-hist-cell ec-col-hist">' +
+        histCellHtml(row.ticker) +
+        '</td>' +
+        '<td class="ec-col-act"><span class="ec-row-open">' +
+        (_selected === row.ticker ? 'Open' : 'View') +
+        '</span></td>' +
+        '</tr>'
+      );
+    })
+    .join('');
 
-  function card(kind, tag, side, planDir) {
+  body.querySelectorAll('tr[data-ticker]').forEach((tr) => {
+    const go = () => selectTicker(tr.getAttribute('data-ticker'));
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        go();
+      }
+    });
+  });
+}
+
+function barsHtml(rows) {
+  if (!rows.length) return '<p class="ec-more-body">No paired history yet.</p>';
+  const maxAbs = Math.max(1, ...rows.map((r) => Math.abs(r.movePct)));
+  return (
+    '<div class="ec-bars">' +
+    rows
+      .map((r) => {
+        const pct = Math.min(50, (Math.abs(r.movePct) / maxAbs) * 50);
+        const dir = r.movePct >= 0 ? 'pos' : 'neg';
+        return (
+          '<div class="ec-bar-row">' +
+          '<span class="ec-bar-date">' +
+          r.eventDate.slice(0, 7) +
+          '</span>' +
+          '<div class="ec-bar-track"><span class="ec-bar-fill ' +
+          dir +
+          '" style="width:' +
+          pct +
+          '%"></span></div>' +
+          '<span class="ec-bar-pct ' +
+          dir +
+          '">' +
+          formatPct(r.movePct, 1) +
+          '</span>' +
+          '</div>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
+}
+
+function renderInspect(ticker, study, histError) {
+  const host = document.getElementById('ec-inspect');
+  if (!host) return;
+  const row = _board.find((r) => r.ticker === ticker);
+  if (!row) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+
+  const sc = getScenario(ticker);
+  const s = study && study.summary ? study.summary : { n: 0 };
+  const rows = study && study.rows
+    ? study.rows.slice().sort((a, b) => b.eventDate.localeCompare(a.eventDate)).slice(0, 6)
+    : [];
+
+  const meta =
+    row.date == null
+      ? 'Print date not confirmed'
+      : formatPrettyDate(row.date) +
+        ' · in ' +
+        countdownLabel(row.days).toLowerCase() +
+        ' · ' +
+        row.posture.label;
+
+  const stats =
+    histError
+      ? '<p class="ec-more-body">' + histError + '</p>'
+      : s.n === 0
+        ? '<p class="ec-more-body">History still loading or empty.</p>'
+        : '<div class="ec-stat-strip">' +
+          '<span class="ec-pill">Prints<b>' +
+          s.n +
+          '</b></span>' +
+          '<span class="ec-pill">Typical<b>' +
+          formatPct(s.median) +
+          '</b></span>' +
+          '<span class="ec-pill">Higher<b>' +
+          (s.pctPositive != null ? Math.round(s.pctPositive) + '%' : '—') +
+          '</b></span>' +
+          '</div>' +
+          barsHtml(rows);
+
+  function playPanel(kind, side, planDir) {
+    if (!side) return '<p class="ec-more-body">No playbook.</p>';
     return (
-      '<article class="ec-play ec-play-' +
+      '<div class="ec-tab-panel" data-panel="' +
       kind +
-      '">' +
-      '<span class="ec-play-tag">' +
-      tag +
-      '</span>' +
-      '<h3>' +
+      '"' +
+      (_playTab === kind ? '' : ' hidden') +
+      '>' +
+      '<p class="ec-tab-title">' +
       side.title +
-      '</h3>' +
-      '<p>' +
+      '</p>' +
+      '<p class="ec-tab-thesis">' +
       side.thesis +
       '</p>' +
       '<details class="ec-more">' +
@@ -381,137 +385,137 @@ function renderPlays(ticker) {
       '</li>' +
       '</ul></div>' +
       '</details>' +
-      '<a class="ec-play-cta" href="' +
+      '<div class="ec-actions">' +
+      '<a class="primary" href="' +
       plannerHref(ticker, planDir) +
-      '">Lock this plan</a>' +
-      '</article>'
+      '">Plan ' +
+      (planDir === 'Long' ? 'long' : 'short') +
+      '</a>' +
+      '</div>' +
+      '</div>'
     );
   }
 
   host.innerHTML =
-    card('rip', 'If it rips', sc.bullish, 'Long') +
-    card('dump', 'If it dumps', sc.bearish, 'Short');
-}
-
-function renderHistory(ticker, study, errorMsg) {
-  const host = document.getElementById('ec-history');
-  if (!host) return;
-
-  if (errorMsg) {
-    host.innerHTML =
-      '<p class="ec-label">How it usually moves</p>' +
-      '<h2 class="ec-hist-title">Day after</h2>' +
-      '<p class="ec-empty">' +
-      errorMsg +
-      '</p>';
-    return;
-  }
-
-  const s = study.summary;
-  const rows = study.rows
-    .slice()
-    .sort((a, b) => b.eventDate.localeCompare(a.eventDate))
-    .slice(0, 6);
-
-  const maxAbs = Math.max(1, ...rows.map((r) => Math.abs(r.movePct)));
-
-  const bars =
-    rows.length === 0
-      ? '<p class="ec-empty">No paired history yet.</p>'
-      : '<div class="ec-bars">' +
-        rows
-          .map((r) => {
-            const pct = Math.min(50, (Math.abs(r.movePct) / maxAbs) * 50);
-            const dir = r.movePct >= 0 ? 'pos' : 'neg';
-            return (
-              '<div class="ec-bar-row">' +
-              '<span class="ec-bar-date">' +
-              r.eventDate.slice(0, 7) +
-              '</span>' +
-              '<div class="ec-bar-track"><span class="ec-bar-fill ' +
-              dir +
-              '" style="width:' +
-              pct +
-              '%"></span></div>' +
-              '<span class="ec-bar-pct ' +
-              dir +
-              '">' +
-              formatPct(r.movePct, 1) +
-              '</span>' +
-              '</div>'
-            );
-          })
-          .join('') +
-        '</div>';
-
-  const stats =
-    s.n === 0
-      ? ''
-      : '<div class="ec-stat-row">' +
-        '<div class="ec-stat"><span class="ec-stat-label">Prints</span><span class="ec-stat-val">' +
-        s.n +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Typical</span><span class="ec-stat-val">' +
-        formatPct(s.median) +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Higher</span><span class="ec-stat-val">' +
-        (s.pctPositive != null ? Math.round(s.pctPositive) + '%' : '—') +
-        '</span></div>' +
-        '</div>';
-
-  host.innerHTML =
-    '<p class="ec-label">How it usually moves</p>' +
-    '<h2 class="ec-hist-title">Day after the print</h2>' +
-    stats +
-    bars +
-    '<details class="ec-more">' +
-    '<summary>Read the context</summary>' +
-    '<div class="ec-more-body">' +
-    '<p>' +
-    historyPlainEnglish(s) +
-    '</p>' +
-    '<p class="ec-fence" style="border:0;padding:0.4rem 0 0;margin:0.4rem 0 0">' +
-    METHODOLOGY_FENCE +
+    '<div class="ec-inspect-head">' +
+    '<p class="ec-inspect-title">' +
+    ticker +
+    '<span>' +
+    (TICKER_NAMES[ticker] || '') +
+    '</span></p>' +
+    '<p class="ec-inspect-meta">' +
+    meta +
     '</p>' +
     '</div>' +
-    '</details>';
+    '<div class="ec-inspect-grid">' +
+    '<div class="ec-inspect-pane">' +
+    '<p class="ec-pane-label">Posture</p>' +
+    '<p class="ec-posture-line">' +
+    row.posture.summary +
+    '</p>' +
+    '<details class="ec-more">' +
+    '<summary>Prep steps</summary>' +
+    '<div class="ec-more-body"><ul>' +
+    row.posture.steps.map((x) => '<li>' + x + '</li>').join('') +
+    '</ul></div>' +
+    '</details>' +
+    '<p class="ec-pane-label" style="margin-top:0.85rem">Day after</p>' +
+    stats +
+    '<details class="ec-more">' +
+    '<summary>How to read this</summary>' +
+    '<div class="ec-more-body"><p>' +
+    historyPlainEnglish(s) +
+    '</p><p class="ec-fence">' +
+    METHODOLOGY_FENCE +
+    '</p></div>' +
+    '</details>' +
+    '<div class="ec-actions">' +
+    '<a href="' +
+    (SIGNAL_PAGES[ticker] || '#') +
+    '">Signal</a>' +
+    '<a href="' +
+    (GUIDE_PAGES[ticker] || '#') +
+    '">Guide</a>' +
+    '</div>' +
+    '</div>' +
+    '<div class="ec-inspect-pane">' +
+    '<p class="ec-pane-label">Reaction plan</p>' +
+    '<div class="ec-tabs" role="tablist">' +
+    '<button type="button" class="ec-tab' +
+    (_playTab === 'rip' ? ' is-on' : '') +
+    '" data-tab="rip" role="tab">If it rips</button>' +
+    '<button type="button" class="ec-tab' +
+    (_playTab === 'dump' ? ' is-on' : '') +
+    '" data-tab="dump" role="tab">If it dumps</button>' +
+    '</div>' +
+    playPanel('rip', sc && sc.bullish, 'Long') +
+    playPanel('dump', sc && sc.bearish, 'Short') +
+    '</div>' +
+    '</div>';
+
+  host.querySelectorAll('[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      _playTab = btn.getAttribute('data-tab');
+      host.querySelectorAll('.ec-tab').forEach((t) => {
+        t.classList.toggle('is-on', t.getAttribute('data-tab') === _playTab);
+      });
+      host.querySelectorAll('.ec-tab-panel').forEach((p) => {
+        p.hidden = p.getAttribute('data-panel') !== _playTab;
+      });
+    });
+  });
+
+  host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-let _upcoming = {};
-let _historyDates = {};
-let _items = [];
-let _selected = null;
+async function loadSummary(ticker) {
+  try {
+    const dates = (_historyDates[ticker] || []).slice(0, MAX_PRINTS);
+    if (!dates.length) return null;
+    const bars = await fetchDailyBars(ticker);
+    const study = buildEventStudy(indexDailyBars(bars), dates);
+    _summaries[ticker] = study.summary;
+    saveCache(SUMMARY_CACHE, _summaries);
+    return study;
+  } catch (_) {
+    return null;
+  }
+}
 
 async function selectTicker(ticker) {
   _selected = ticker;
-  document.querySelectorAll('[data-ticker]').forEach((el) => {
-    el.classList.toggle('active', el.getAttribute('data-ticker') === ticker);
-  });
+  renderBoard();
 
-  const nextDate = _upcoming[ticker] || null;
-  renderFocus(ticker, nextDate);
-  renderPlays(ticker);
-  renderRail(_items);
-  renderTickerRow(_items);
-
-  const histHost = document.getElementById('ec-history');
-  if (histHost) {
-    histHost.innerHTML =
-      '<p class="ec-label">How it usually moves</p>' +
-      '<p class="ec-muted">Loading reaction history…</p>';
+  const host = document.getElementById('ec-inspect');
+  if (host) {
+    host.hidden = false;
+    host.innerHTML =
+      '<div class="ec-inspect-head"><p class="ec-inspect-title">' +
+      ticker +
+      '</p><p class="ec-inspect-meta">Loading…</p></div>';
   }
 
+  let study = null;
+  let err = null;
   try {
     const dates = (_historyDates[ticker] || []).slice(0, MAX_PRINTS);
     const bars = await fetchDailyBars(ticker);
-    const study = buildEventStudy(indexDailyBars(bars), dates);
-    renderHistory(ticker, study, null);
-  } catch (err) {
-    renderHistory(
-      ticker,
-      { rows: [], summary: { n: 0 } },
-      err.message || 'History unavailable right now'
-    );
+    study = buildEventStudy(indexDailyBars(bars), dates);
+    _summaries[ticker] = study.summary;
+    saveCache(SUMMARY_CACHE, _summaries);
+    renderBoard();
+  } catch (e) {
+    err = e.message || 'History unavailable';
+  }
+  renderInspect(ticker, study, err);
+}
+
+async function prefetchSummaries() {
+  // Warm typical-move column without blocking first paint of dates
+  for (const t of EQUITY_TICKERS) {
+    if (_summaries[t] && _summaries[t].n) continue;
+    await loadSummary(t);
+    renderBoard();
   }
 }
 
@@ -522,41 +526,39 @@ async function loadCalendar() {
 
   try {
     if (status) status.textContent = 'Pulling dates…';
-    const [upcoming, history] = await Promise.all([fetchUpcomingMap(), fetchHistoryDates()]);
+    const [upcoming, history] = await Promise.all([
+      fetchUpcomingMap(),
+      fetchHistoryDates()
+    ]);
     _upcoming = upcoming;
     _historyDates = history;
-    _items = upcomingList(upcoming);
-    renderNextUp(_items);
-    renderRail(_items);
-    renderTickerRow(_items);
+    _board = buildBoard(upcoming);
+    renderTape(_board);
+    renderBoard();
+    const dated = _board.filter((r) => r.days != null).length;
     if (status) {
       status.textContent =
-        _items.length +
-        ' on deck · ' +
-        EQUITY_TICKERS.length +
-        ' equities · SPY uses macro days, not earnings';
+        dated + ' of ' + EQUITY_TICKERS.length + ' with a dated print · SPY is macro, not earnings';
     }
     const params = new URLSearchParams(window.location.search);
     const q = (params.get('ticker') || '').toUpperCase();
     const first = EQUITY_TICKERS.includes(q)
       ? q
-      : _items[0]
-        ? _items[0].ticker
-        : EQUITY_TICKERS[0];
+      : _board.find((r) => r.days != null)?.ticker || EQUITY_TICKERS[0];
     await selectTicker(first);
+    prefetchSummaries();
   } catch (err) {
     if (status) status.textContent = 'Could not load dates';
-    const root = document.getElementById('ec-list');
-    if (root) {
-      root.innerHTML =
-        '<p class="ec-empty">Dates unavailable right now. ' +
-        (err && err.message ? err.message : '') +
-        ' Refresh and try again.</p>';
+    const body = document.getElementById('ec-blotter-body');
+    if (body) {
+      body.innerHTML =
+        '<tr><td colspan="6" class="ec-empty-row">' +
+        (err.message || 'Unavailable') +
+        ' — refresh and try again.</td></tr>';
     }
   }
 }
 
-/* ---- Auth ---- */
 window.logout = async function () {
   try {
     const supabase = await getSupabase();
@@ -598,20 +600,17 @@ async function init() {
       await loadCalendar();
       return;
     }
-
     if (staff) {
       if (await checkPageMaintenance('earnings-calendar', 'maintenance.html', true)) return;
       document.documentElement.classList.remove('bcs-auth-pending');
       await loadCalendar();
       return;
     }
-
     const { state } = await fetchMemberState(supabase);
     const accessResult = evaluateMemberStateAccess(state, {
       requireSetup: true,
       planType: 'bundle'
     });
-
     if (accessResult.status === 'setup_incomplete') {
       window.location.href = 'welcome-setup.html';
       return;
