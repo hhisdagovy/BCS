@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-08  |  191 nodes / 297 edges
+BCS CONTEXT CARD  2026-07-09  |  191 nodes / 297 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -18,6 +18,7 @@ See CLAUDE.md.
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT…
   • Read the actual thing before writing against it: Read the actual thing before writing against it — schema, code path, object shape, existi…
   • Scan the trigger index before your first tool call — especially for issues: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
+  • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
   • Net-positive gate before agreeing: Do not be a yes-man.
   • Design every routine for the weakest model that will run it: Design every routine for the weakest model that will run it.
   • First principles before any action: Before any action, drop to first principles: what is actually true here, what is the real…
@@ -64,7 +65,6 @@ See CLAUDE.md.
   [find prune / path prune / worktree] → When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config … (hook-worktree-path-prune-bug)
   [stop hook / worktree / self-grade enforcement] → CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions. (hook-worktree-detection)
   [password reset / PKCE / exchangeCodeForSession] → With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE … (pkce-double-exchange-race; +1: recovery-pkce-landing-redirect)
-  [perf cycle / state file / perf-state.json] → On-disk state files can reflect a prior session's staged edits or a different bra… (perf-state-check-head-vs-disk)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)

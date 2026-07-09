@@ -727,3 +727,11 @@ Self-grade: 9/10
 - Fit BCS conventions: followed perf-optimize.md exactly — branch naming, state update, clean_log format, no direct push to main.
 - Avoided AI-premium tells: n/a, no UI changed.
 - Efficiency: -1 for the `git checkout main && git pull` step colliding with unrelated pre-existing local modifications (think-bank files, .DS_Store) already dirty in the working tree before this run started — cost a retry. Fix: `git status` and stash/ignore unrelated dirty files before any checkout in future runs, per repo-wide auto-mode guidance.
+
+## 2026-07-09 — Perf cycle: signal-aapl (section 4/14, cycle 2)
+Read-receipt: applied `perf-cycle-git-branch-check-first` / `perf-state-check-head-vs-disk` (compare on-disk state against `git show main:.claude/perf-state.json`) — but applied it late, after already running a full Lighthouse measurement on the wrong section.
+- Solved the ask: 8 — ran a real 3-run Lighthouse median against the correct final section (signal-aapl), confirmed clean, wrote report + updated state.
+- BCS conventions: 10 — no code touched (section clean), state edits scoped to perf-state.json + reports, no auth/secrets/config touched, following perf-optimize.md format exactly.
+- AI-premium tells: n/a — no UI change.
+- Efficiency: 5 — started this session on a stale local branch (`fix/hygiene-2026-07-08`) whose perf-state.json still showed `visited: [home, pricing]`. Ran a full 3x Lighthouse cycle against track-record before checking `git show main:.claude/perf-state.json`, which already had track-record done (2026-07-08, PR #461) and next was signal-aapl. Wasted an entire measurement pass. The exact mistake flagged in the 2026-07-06 and 2026-07-08 logs — this lesson has now been logged 3 times without becoming a hard first step.
+Self-grade: **6/10 (C)**. Correct final result, but repeating a already-banked lesson a third time means the fix needs to stop being "remember to check" and become a literal step-0 script gate before any Lighthouse run starts.
