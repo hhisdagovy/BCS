@@ -312,3 +312,5 @@
 {"from":"earnings-desk-not-research-page","to":"earnings-calendar-not-just-chips","rel":"refines"}
 {"from":"earnings-desk-not-research-page","to":"density-is-a-feature","rel":"supports"}
 {"from":"play-cards-spine-not-stripe","to":"no-gold-outline-panel-borders","rel":"refines"}
+{"from":"earnings-desk-scan-then-expand","to":"client-service-need-first","rel":"example-of"}
+{"from":"earnings-desk-scan-then-expand","to":"density-is-a-feature","rel":"supports"}

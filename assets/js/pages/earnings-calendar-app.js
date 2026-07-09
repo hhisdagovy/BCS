@@ -174,15 +174,31 @@ function formatPrettyDate(dateStr) {
 function renderNextUp(items) {
   const main = document.getElementById('ec-nextup-main');
   const sub = document.getElementById('ec-nextup-sub');
+  const jump = document.getElementById('ec-nextup-jump');
+  const onDeck = document.getElementById('ec-stat-ondeck');
+  const nextStat = document.getElementById('ec-stat-next');
+  if (onDeck) onDeck.textContent = String(items.length);
   if (!main || !sub) return;
   if (!items.length) {
     main.textContent = 'No print on deck';
-    sub.textContent = 'Covered equities — check back as dates firm up';
+    sub.textContent = 'Check back as dates firm up';
+    if (nextStat) nextStat.textContent = '—';
+    if (jump) jump.hidden = true;
     return;
   }
   const n = items[0];
   main.textContent = n.ticker + ' · ' + countdownLabel(n.days);
-  sub.textContent = (n.name || n.ticker) + ' · ' + formatPrettyDate(n.date) + ' · ' + n.posture.label;
+  sub.textContent =
+    (n.name || n.ticker) + ' · ' + formatPrettyDate(n.date) + ' · ' + n.posture.label;
+  if (nextStat) nextStat.textContent = n.ticker;
+  if (jump) {
+    jump.hidden = false;
+    jump.onclick = (e) => {
+      e.preventDefault();
+      selectTicker(n.ticker);
+      document.getElementById('ec-desk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
 }
 
 function renderRail(items) {
@@ -274,8 +290,9 @@ function renderFocus(ticker, nextDate) {
   const name = TICKER_NAMES[ticker] || ticker;
   const dateLine =
     nextDate == null
-      ? 'Next print date not confirmed yet'
-      : formatPrettyDate(nextDate) + (days != null && days >= 0 ? ' · in ' + countdownLabel(days).toLowerCase() : '');
+      ? 'Date not confirmed yet'
+      : formatPrettyDate(nextDate) +
+        (days != null && days >= 0 ? ' · ' + countdownLabel(days).toLowerCase() : '');
 
   host.innerHTML =
     '<div class="ec-focus-head">' +
@@ -298,19 +315,32 @@ function renderFocus(ticker, nextDate) {
     '</div>' +
     '</div>' +
     '<div class="ec-posture">' +
-    '<span class="ec-posture-tag">Your posture · ' +
+    '<span class="ec-posture-tag">Posture · ' +
     posture.label +
     '</span>' +
     '<p class="ec-posture-summary">' +
     posture.summary +
     '</p>' +
-    '<ul class="ec-steps">' +
+    '<details class="ec-more">' +
+    '<summary>Prep steps</summary>' +
+    '<div class="ec-more-body"><ul>' +
     posture.steps.map((s) => '<li>' + s + '</li>').join('') +
-    '</ul>' +
+    '</ul></div>' +
+    '</details>' +
     '</div>' +
-    '<div class="ec-focus-meta">' +
-    '<span class="ec-meta-pill">Not a live Algo signal</span>' +
-    '<span class="ec-meta-pill">Educational risk framing</span>' +
+    '<div class="ec-focus-actions">' +
+    '<a class="primary" href="' +
+    plannerHref(ticker, 'Long') +
+    '">Plan long</a>' +
+    '<a href="' +
+    plannerHref(ticker, 'Short') +
+    '">Plan short</a>' +
+    '<a href="' +
+    (SIGNAL_PAGES[ticker] || '#') +
+    '">Signal</a>' +
+    '<a href="' +
+    (GUIDE_PAGES[ticker] || '#') +
+    '">Guide</a>' +
     '</div>';
 }
 
@@ -337,7 +367,9 @@ function renderPlays(ticker) {
       '<p>' +
       side.thesis +
       '</p>' +
-      '<ul>' +
+      '<details class="ec-more">' +
+      '<summary>Setup, kill &amp; risk</summary>' +
+      '<div class="ec-more-body"><ul>' +
       '<li><strong>Setup:</strong> ' +
       side.setup +
       '</li>' +
@@ -347,7 +379,8 @@ function renderPlays(ticker) {
       '<li><strong>Risk:</strong> ' +
       side.riskNote +
       '</li>' +
-      '</ul>' +
+      '</ul></div>' +
+      '</details>' +
       '<a class="ec-play-cta" href="' +
       plannerHref(ticker, planDir) +
       '">Lock this plan</a>' +
@@ -367,14 +400,9 @@ function renderHistory(ticker, study, errorMsg) {
   if (errorMsg) {
     host.innerHTML =
       '<p class="ec-label">How it usually moves</p>' +
-      '<h2 class="ec-hist-title">' +
-      ticker +
-      ' after the print</h2>' +
+      '<h2 class="ec-hist-title">Day after</h2>' +
       '<p class="ec-empty">' +
       errorMsg +
-      '</p>' +
-      '<p class="ec-fence">' +
-      METHODOLOGY_FENCE +
       '</p>';
     return;
   }
@@ -389,7 +417,7 @@ function renderHistory(ticker, study, errorMsg) {
 
   const bars =
     rows.length === 0
-      ? '<p class="ec-empty">No paired history yet for this name.</p>'
+      ? '<p class="ec-empty">No paired history yet.</p>'
       : '<div class="ec-bars">' +
         rows
           .map((r) => {
@@ -423,10 +451,10 @@ function renderHistory(ticker, study, errorMsg) {
         '<div class="ec-stat"><span class="ec-stat-label">Prints</span><span class="ec-stat-val">' +
         s.n +
         '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Typical move</span><span class="ec-stat-val">' +
+        '<div class="ec-stat"><span class="ec-stat-label">Typical</span><span class="ec-stat-val">' +
         formatPct(s.median) +
         '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Closed higher</span><span class="ec-stat-val">' +
+        '<div class="ec-stat"><span class="ec-stat-label">Higher</span><span class="ec-stat-val">' +
         (s.pctPositive != null ? Math.round(s.pctPositive) + '%' : '—') +
         '</span></div>' +
         '</div>';
@@ -434,36 +462,19 @@ function renderHistory(ticker, study, errorMsg) {
   host.innerHTML =
     '<p class="ec-label">How it usually moves</p>' +
     '<h2 class="ec-hist-title">Day after the print</h2>' +
-    '<p class="ec-hist-plain">' +
-    historyPlainEnglish(s) +
-    '</p>' +
     stats +
     bars +
-    '<p class="ec-fence">' +
+    '<details class="ec-more">' +
+    '<summary>Read the context</summary>' +
+    '<div class="ec-more-body">' +
+    '<p>' +
+    historyPlainEnglish(s) +
+    '</p>' +
+    '<p class="ec-fence" style="border:0;padding:0.4rem 0 0;margin:0.4rem 0 0">' +
     METHODOLOGY_FENCE +
-    '</p>';
-}
-
-function renderActionBar(ticker) {
-  const bar = document.getElementById('ec-actionbar');
-  const label = document.getElementById('ec-actionbar-label');
-  const btns = document.getElementById('ec-actionbar-btns');
-  if (!bar || !label || !btns) return;
-  bar.hidden = false;
-  label.textContent = ticker + ' · ready when you are';
-  btns.innerHTML =
-    '<a class="ec-abtn ec-abtn-primary" href="' +
-    plannerHref(ticker, 'Long') +
-    '">Plan long</a>' +
-    '<a class="ec-abtn" href="' +
-    plannerHref(ticker, 'Short') +
-    '">Plan short</a>' +
-    '<a class="ec-abtn" href="' +
-    (SIGNAL_PAGES[ticker] || '#') +
-    '">Signal</a>' +
-    '<a class="ec-abtn" href="' +
-    (GUIDE_PAGES[ticker] || '#') +
-    '">Guide</a>';
+    '</p>' +
+    '</div>' +
+    '</details>';
 }
 
 let _upcoming = {};
@@ -480,7 +491,6 @@ async function selectTicker(ticker) {
   const nextDate = _upcoming[ticker] || null;
   renderFocus(ticker, nextDate);
   renderPlays(ticker);
-  renderActionBar(ticker);
   renderRail(_items);
   renderTickerRow(_items);
 

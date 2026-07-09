@@ -413,3 +413,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Replaced cheap top stripe with dual border (hairline + inset), left spine gradient, soft corner wash, direction pill tags, matched CTAs; fallback for no color-mix.
 - What cost the points: No browser screenshot proof this turn.
 - Banked: play-cards-spine-not-stripe
+
+### 2026-07-09 · Earnings desk polish: no sticky bar, hero space, expand copy
+- Task: Remove bottom action bar; buffer nav→hero; collapse long copy; improve hero.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, density-is-a-feature, play-cards-spine-not-stripe.
+- What I did: Deleted sticky action bar; hero padding ~8.75rem + glow/stats/next-up tile; details/summary for prep steps, history context, play setup/risk, SPY note; plan links inline in focus.
+- What cost the points: No live browser visual proof this turn.
+- Banked: earnings-desk-scan-then-expand

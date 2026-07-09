@@ -17,26 +17,41 @@
     <div id="nav-placeholder" data-nav-type="internal" data-base=""></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Client need: busy member, 60-second answer on risk into the next print -->
-    <header class="ec-top">
-        <div class="ec-top-inner">
-            <div class="ec-top-copy">
-                <p class="ec-kicker">Catalyst desk</p>
+    <!-- Client need: when / how big / posture — scan fast, expand only if they want depth -->
+    <header class="ec-hero">
+        <div class="ec-hero-glow" aria-hidden="true"></div>
+        <div class="ec-hero-inner">
+            <div class="ec-hero-copy">
+                <span class="ec-hero-label">Catalyst desk</span>
                 <h1>Know the print <em>before</em> it hits</h1>
-                <p class="ec-lede">
-                    For each covered equity: when it reports, how the stock usually reacts, and a clear risk posture — then one click into your planner.
+                <p class="ec-hero-desc">
+                    Covered equities only. Date, typical move, posture — then plan it.
                 </p>
+                <div class="ec-hero-stats" id="ec-hero-stats" aria-live="polite">
+                    <div class="ec-hero-stat">
+                        <span class="ec-hero-stat-val" id="ec-stat-ondeck">—</span>
+                        <span class="ec-hero-stat-lbl">On deck</span>
+                    </div>
+                    <div class="ec-hero-stat">
+                        <span class="ec-hero-stat-val" id="ec-stat-next">—</span>
+                        <span class="ec-hero-stat-lbl">Next print</span>
+                    </div>
+                    <div class="ec-hero-stat">
+                        <span class="ec-hero-stat-val" id="ec-stat-window">14d</span>
+                        <span class="ec-hero-stat-lbl">Rail window</span>
+                    </div>
+                </div>
             </div>
             <div class="ec-nextup" id="ec-nextup" aria-live="polite">
                 <p class="ec-nextup-label">Next up</p>
                 <p class="ec-nextup-main" id="ec-nextup-main">Loading…</p>
                 <p class="ec-nextup-sub" id="ec-nextup-sub"></p>
+                <a class="ec-nextup-jump" id="ec-nextup-jump" href="#ec-desk" hidden>Jump to focus</a>
             </div>
         </div>
     </header>
 
     <div class="ec-shell">
-        <!-- 14-day rail: when prints land on the calendar -->
         <section class="ec-rail-card" aria-label="Next two weeks">
             <div class="ec-rail-head">
                 <p class="ec-label">Next 14 days</p>
@@ -44,10 +59,12 @@
             </div>
             <div class="ec-rail" id="ec-rail"></div>
             <div class="ec-ticker-row" id="ec-list" aria-label="Covered equities"></div>
-            <p class="ec-spy-note" id="ec-spy-note"></p>
+            <details class="ec-more">
+                <summary>About SPY &amp; this rail</summary>
+                <p class="ec-more-body" id="ec-spy-note"></p>
+            </details>
         </section>
 
-        <!-- Focus desk: posture + history side by side -->
         <section class="ec-desk" id="ec-desk" aria-label="Focus ticker">
             <div class="ec-desk-main" id="ec-scenario">
                 <p class="ec-muted">Select a name on the rail…</p>
@@ -57,21 +74,13 @@
             </aside>
         </section>
 
-        <!-- If rip / if dump -->
         <section class="ec-plays" id="ec-plays" aria-label="Reaction playbooks"></section>
-    </div>
-
-    <div class="ec-actionbar" id="ec-actionbar" hidden>
-        <div class="ec-actionbar-inner">
-            <span class="ec-actionbar-label" id="ec-actionbar-label"></span>
-            <div class="ec-actionbar-btns" id="ec-actionbar-btns"></div>
-        </div>
     </div>
 
     <p class="ec-legal">
         Educational planning tool only. Historical day-after moves are underlying stock context, not option returns and not Algo performance.
-        Past prints do not guarantee future results. You are responsible for your own risk decisions.
-        Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
+        Past prints do not guarantee future results.
+        <a href="disclaimer">Risk Disclaimer</a> · <a href="privacy">Privacy Policy</a>
     </p>
 
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
