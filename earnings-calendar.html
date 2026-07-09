@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Earnings Calendar - Blue Chip Signals</title>
+    <title>Earnings Desk - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
@@ -17,38 +17,61 @@
     <div id="nav-placeholder" data-nav-type="internal" data-base=""></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <section class="ec-hero">
-        <span class="ec-hero-label">Member tool</span>
-        <h1>Earnings <em>Calendar</em></h1>
-        <p class="ec-hero-desc">
-            Next print dates for covered equities, BCS bullish and bearish playbooks, and a fenced 1-session historical event study. Plan the risk before the catalyst — not after.
-        </p>
-        <p class="ec-status" id="ec-status">Loading…</p>
-    </section>
-    <hr class="ec-divider">
-
-    <div class="ec-wrap">
-        <section class="ec-panel" aria-label="Upcoming earnings">
-            <p class="ec-label">Upcoming (covered equities)</p>
-            <div class="ec-list" id="ec-list">
-                <p class="ec-muted">Loading dates…</p>
+    <!-- Client need: busy member, 60-second answer on risk into the next print -->
+    <header class="ec-top">
+        <div class="ec-top-inner">
+            <div class="ec-top-copy">
+                <p class="ec-kicker">Catalyst desk</p>
+                <h1>Know the print <em>before</em> it hits</h1>
+                <p class="ec-lede">
+                    For each covered equity: when it reports, how the stock usually reacts, and a clear risk posture — then one click into your planner.
+                </p>
             </div>
+            <div class="ec-nextup" id="ec-nextup" aria-live="polite">
+                <p class="ec-nextup-label">Next up</p>
+                <p class="ec-nextup-main" id="ec-nextup-main">Loading…</p>
+                <p class="ec-nextup-sub" id="ec-nextup-sub"></p>
+            </div>
+        </div>
+    </header>
+
+    <div class="ec-shell">
+        <!-- 14-day rail: when prints land on the calendar -->
+        <section class="ec-rail-card" aria-label="Next two weeks">
+            <div class="ec-rail-head">
+                <p class="ec-label">Next 14 days</p>
+                <p class="ec-status" id="ec-status">Loading…</p>
+            </div>
+            <div class="ec-rail" id="ec-rail"></div>
+            <div class="ec-ticker-row" id="ec-list" aria-label="Covered equities"></div>
             <p class="ec-spy-note" id="ec-spy-note"></p>
         </section>
 
-        <section class="ec-panel" id="ec-scenario" aria-label="Pre-earnings scenarios">
-            <p class="ec-muted">Select a ticker…</p>
+        <!-- Focus desk: posture + history side by side -->
+        <section class="ec-desk" id="ec-desk" aria-label="Focus ticker">
+            <div class="ec-desk-main" id="ec-scenario">
+                <p class="ec-muted">Select a name on the rail…</p>
+            </div>
+            <aside class="ec-desk-side" id="ec-history" aria-label="How it usually moves">
+                <p class="ec-muted">History loads with the selected name.</p>
+            </aside>
         </section>
 
-        <section class="ec-panel" id="ec-history" aria-label="Historical context">
-            <p class="ec-muted">Historical context loads with the selected ticker.</p>
-        </section>
+        <!-- If rip / if dump -->
+        <section class="ec-plays" id="ec-plays" aria-label="Reaction playbooks"></section>
+    </div>
+
+    <div class="ec-actionbar" id="ec-actionbar" hidden>
+        <div class="ec-actionbar-inner">
+            <span class="ec-actionbar-label" id="ec-actionbar-label"></span>
+            <div class="ec-actionbar-btns" id="ec-actionbar-btns"></div>
+        </div>
     </div>
 
     <p class="ec-legal">
-        Educational planning tool only. Historical 1-session moves are underlying price context, not option returns and not Algo performance.
-        You are responsible for your own risk decisions. Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
-        Options Flow Integration is deferred until a data feed is available.
+        Educational planning tool only. Historical day-after moves are underlying stock context, not option returns and not Algo performance.
+        Past prints do not guarantee future results. You are responsible for your own risk decisions.
+        Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
     </p>
 
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>

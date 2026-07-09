@@ -57,6 +57,10 @@ hooks. Treat them as mandatory, not optional.
   edge function, secrets/`config.js`, and anything that would push to or merge into `main`.
 - **Never** break any of the Rules That Must Never Be Broken in CLAUDE.md (real API keys,
   fake proof, removing auth guards, editing old migrations, the word "bots", etc.).
+- **Client service need first (Rule 15):** before every upgrade, form a mental image of the
+  potential client and name the single service need. Who is this for, and what decision or
+  outcome does it improve? If you cannot answer both in one sentence each, stop and rethink
+  the design. Think-bank: `client-service-need-first`.
 
 ## 5. At the END of every response — self-grade + feed the brain (your SubagentStop, done by hand)
 

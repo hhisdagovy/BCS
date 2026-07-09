@@ -397,3 +397,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Deleted 10 guides; restored guide-nav/dashboard; fixed assets/data/nav-manifest.json + sync; tests PASS.
 - What cost the points: n/a
 - Banked: nav-tools-source-is-json-manifest
+
+### 2026-07-09 · Earnings desk redesign + client-service-need rule for all agents
+- Task: /think client-first rule for all agents; redesign earnings calendar (function + design) for potential clients.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, earnings-desk-not-research-page, density-is-a-feature, performance-numbers-must-be-fenced, operator-reach-on-first-pass.
+- What I did: Banked tier-1 client-service-need-first + earnings-desk-not-research-page; wrote Rule 15 into CLAUDE.md / AGENTS.md / .grok rules + bcs skill; rebuilt earnings as Catalyst Desk (14-day rail, next-up, posture checklist, plain-English history bars, if-rip/if-dump, sticky actions). Tests 43+43 PASS.
+- What cost the points: No authenticated browser screenshot of live Finnhub/Polygon data this turn; design validated by structure + LAN 200.
+- Banked: client-service-need-first, earnings-desk-not-research-page

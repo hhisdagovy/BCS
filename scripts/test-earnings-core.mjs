@@ -13,6 +13,9 @@ import {
   formatPct,
   plannerHref,
   getScenario,
+  postureForDays,
+  historyPlainEnglish,
+  buildTimelineRail,
   EQUITY_TICKERS,
   METHODOLOGY_FENCE,
   SCENARIOS
@@ -120,6 +123,29 @@ assert('planner long', plannerHref('AAPL', 'Long').includes('ticker=AAPL'));
 assert('planner short', plannerHref('META', 'bearish').includes('direction=Short'));
 assert('methodology fence non-empty', METHODOLOGY_FENCE.length > 40);
 assert('methodology not algo win rate claim', !/algo win rate/i.test(METHODOLOGY_FENCE) || METHODOLOGY_FENCE.includes('not an Algo'));
+
+// client-facing posture + plain English
+{
+  assert('print day posture', postureForDays(0).id === 'print-day');
+  assert('final 48h', postureForDays(2).id === 'final-48h');
+  assert('this week', postureForDays(5).id === 'this-week');
+  assert('watch far out', postureForDays(30).id === 'watch');
+  assert('posture has steps', postureForDays(1).steps.length >= 3);
+  const plain = historyPlainEnglish({ n: 6, median: 1.2, absMedian: 2.1, pctPositive: 66.6 });
+  assert('plain english sample', /last 6 prints/i.test(plain) && /not a forecast/i.test(plain));
+  assert('plain english empty', /Not enough/i.test(historyPlainEnglish({ n: 0 })));
+}
+
+// timeline rail
+{
+  const now = new Date('2026-07-09T15:00:00');
+  const items = upcomingList({ AAPL: '2026-07-10', NVDA: '2026-07-20' }, now);
+  const rail = buildTimelineRail(items, now, 14);
+  assert('rail length 14', rail.length === 14);
+  assert('rail today flag', rail[0].isToday === true);
+  const aaplDay = rail.find((d) => d.date === '2026-07-10');
+  assert('AAPL on rail', aaplDay && aaplDay.events.some((e) => e.ticker === 'AAPL'));
+}
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

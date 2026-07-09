@@ -94,6 +94,7 @@ A self-grade only "counts" when **grade + bank are on disk** and **the footer is
 - Read and obey the full "Rules That Must Never Be Broken".
 - Before any diagnosis or starting work on symptoms, scan the trigger index.
 - Copy and voice must match the project (short declarative sentences, no em-dashes, numbers beat adjectives, never call the Algo "bots").
+- **Client service need first (Rule 15):** before any upgrade, form a mental image of the potential client and name the single service need. Who is this for, and what decision or outcome does it improve? If you cannot answer both, rethink. Node: `client-service-need-first`.
 
 Run `/route` or `/think` when you need the specialized versions of those steps.
 

@@ -1,5 +1,10 @@
 /**
- * Member Earnings Calendar — dates + BCS scenarios + fenced historical context.
+ * Earnings Desk — member decision surface for catalyst risk.
+ *
+ * Client (mental image): busy BCS bundle member with 60 seconds of attention.
+ * Service need: when is the next print on my names, how big do moves usually run,
+ * what posture do I take, and can I lock a plan — not an event-study research page.
+ *
  * Auth pattern matches trade-planner-app.js (bundle member / staff / demo).
  */
 import { FINNHUB_API, POLYGON_API_KEY } from '/assets/js/config.js';
@@ -14,12 +19,16 @@ import {
 } from '/assets/js/supabase-auth-check.js';
 import {
   EQUITY_TICKERS,
+  TICKER_NAMES,
   SIGNAL_PAGES,
   GUIDE_PAGES,
   METHODOLOGY_FENCE,
   SPY_NOTE,
   getScenario,
   upcomingList,
+  buildTimelineRail,
+  postureForDays,
+  historyPlainEnglish,
   indexDailyBars,
   buildEventStudy,
   formatPct,
@@ -27,9 +36,9 @@ import {
   daysUntil
 } from '/assets/js/bcs-earnings-core.mjs';
 
-const UPCOMING_CACHE = 'bcs_earnings_upcoming_v1';
-const HISTORY_CACHE = 'bcs_earnings_history_v1';
-const BARS_CACHE_PREFIX = 'bcs_earn_bars_';
+const UPCOMING_CACHE = 'bcs_earnings_upcoming_v2';
+const HISTORY_CACHE = 'bcs_earnings_history_v2';
+const BARS_CACHE_PREFIX = 'bcs_earn_bars_v2_';
 const CACHE_TTL = 12 * 60 * 60 * 1000;
 const HISTORY_LOOKBACK_DAYS = 800;
 const MAX_PRINTS = 8;
@@ -79,7 +88,6 @@ async function fetchEarningsRange(from, to) {
   return Array.isArray(json && json.earningsCalendar) ? json.earningsCalendar : [];
 }
 
-/** Next upcoming date per equity ticker. */
 async function fetchUpcomingMap() {
   const cached = loadCache(UPCOMING_CACHE);
   if (cached) return cached;
@@ -95,7 +103,6 @@ async function fetchUpcomingMap() {
   return results;
 }
 
-/** Past earnings dates per ticker (newest first, capped). */
 async function fetchHistoryDates() {
   const cached = loadCache(HISTORY_CACHE);
   if (cached) return cached;
@@ -144,29 +151,107 @@ function urgencyClass(u) {
   return '';
 }
 
-function renderList(items) {
+function countdownLabel(days) {
+  if (days == null) return '—';
+  if (days === 0) return 'Today';
+  if (days === 1) return '1 day';
+  return days + ' days';
+}
+
+function formatPrettyDate(dateStr) {
+  if (!dateStr) return '—';
+  try {
+    return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    });
+  } catch (_) {
+    return dateStr;
+  }
+}
+
+function renderNextUp(items) {
+  const main = document.getElementById('ec-nextup-main');
+  const sub = document.getElementById('ec-nextup-sub');
+  if (!main || !sub) return;
+  if (!items.length) {
+    main.textContent = 'No print on deck';
+    sub.textContent = 'Covered equities — check back as dates firm up';
+    return;
+  }
+  const n = items[0];
+  main.textContent = n.ticker + ' · ' + countdownLabel(n.days);
+  sub.textContent = (n.name || n.ticker) + ' · ' + formatPrettyDate(n.date) + ' · ' + n.posture.label;
+}
+
+function renderRail(items) {
+  const root = document.getElementById('ec-rail');
+  if (!root) return;
+  const rail = buildTimelineRail(items, new Date(), 14);
+  root.innerHTML = rail
+    .map((day) => {
+      const cls =
+        'ec-day' +
+        (day.isToday ? ' is-today' : '') +
+        (day.events.length ? ' has-event' : '');
+      const pills = day.events
+        .map(
+          (e) =>
+            '<button type="button" class="ec-day-pill' +
+            (_selected === e.ticker ? ' active' : '') +
+            '" data-ticker="' +
+            e.ticker +
+            '">' +
+            e.ticker +
+            '</button>'
+        )
+        .join('');
+      return (
+        '<div class="' +
+        cls +
+        '" data-date="' +
+        day.date +
+        '">' +
+        '<span class="ec-day-wd">' +
+        day.weekday +
+        '</span>' +
+        '<span class="ec-day-num">' +
+        day.dayNum +
+        '</span>' +
+        '<div class="ec-day-tickers">' +
+        pills +
+        '</div>' +
+        '</div>'
+      );
+    })
+    .join('');
+
+  root.querySelectorAll('[data-ticker]').forEach((btn) => {
+    btn.addEventListener('click', () => selectTicker(btn.getAttribute('data-ticker')));
+  });
+}
+
+function renderTickerRow(items) {
   const root = document.getElementById('ec-list');
   if (!root) return;
   if (!items.length) {
     root.innerHTML =
-      '<div class="ec-empty">No upcoming earnings dates for covered equities in the next window. Check back later or open a signal channel.</div>';
+      '<p class="ec-empty">No upcoming earnings dates in the window. Dates update when Finnhub publishes them.</p>';
     return;
   }
   root.innerHTML = items
     .map((e) => {
-      const label =
-        e.days === 0 ? 'TODAY' : e.days === 1 ? '1 day' : e.days + ' days';
+      const label = e.days === 0 ? 'TODAY' : e.days === 1 ? '1d' : e.days + 'd';
       return (
         '<button type="button" class="ec-chip ' +
         urgencyClass(e.urgency) +
+        (_selected === e.ticker ? ' active' : '') +
         '" data-ticker="' +
         e.ticker +
         '">' +
         '<span class="ec-chip-ticker">' +
         e.ticker +
-        '</span>' +
-        '<span class="ec-chip-date">' +
-        e.date +
         '</span>' +
         '<span class="ec-chip-days">' +
         label +
@@ -181,91 +266,98 @@ function renderList(items) {
   });
 }
 
-function renderSpyNote() {
-  const el = document.getElementById('ec-spy-note');
-  if (el) el.textContent = SPY_NOTE;
+function renderFocus(ticker, nextDate) {
+  const host = document.getElementById('ec-scenario');
+  if (!host) return;
+  const days = nextDate != null ? daysUntil(nextDate) : null;
+  const posture = postureForDays(days);
+  const name = TICKER_NAMES[ticker] || ticker;
+  const dateLine =
+    nextDate == null
+      ? 'Next print date not confirmed yet'
+      : formatPrettyDate(nextDate) + (days != null && days >= 0 ? ' · in ' + countdownLabel(days).toLowerCase() : '');
+
+  host.innerHTML =
+    '<div class="ec-focus-head">' +
+    '<div>' +
+    '<p class="ec-label">Focus</p>' +
+    '<p class="ec-focus-ticker">' +
+    ticker +
+    '</p>' +
+    '<p class="ec-focus-name">' +
+    name +
+    '</p>' +
+    '</div>' +
+    '<div class="ec-countdown">' +
+    '<p class="ec-countdown-num">' +
+    countdownLabel(days) +
+    '</p>' +
+    '<p class="ec-countdown-sub">' +
+    dateLine +
+    '</p>' +
+    '</div>' +
+    '</div>' +
+    '<div class="ec-posture">' +
+    '<span class="ec-posture-tag">Your posture · ' +
+    posture.label +
+    '</span>' +
+    '<p class="ec-posture-summary">' +
+    posture.summary +
+    '</p>' +
+    '<ul class="ec-steps">' +
+    posture.steps.map((s) => '<li>' + s + '</li>').join('') +
+    '</ul>' +
+    '</div>' +
+    '<div class="ec-focus-meta">' +
+    '<span class="ec-meta-pill">Not a live Algo signal</span>' +
+    '<span class="ec-meta-pill">Educational risk framing</span>' +
+    '</div>';
 }
 
-function renderScenario(ticker, nextDate) {
-  const host = document.getElementById('ec-scenario');
+function renderPlays(ticker) {
+  const host = document.getElementById('ec-plays');
   if (!host) return;
   const sc = getScenario(ticker);
   if (!sc) {
-    host.innerHTML = '<p class="ec-muted">No scenario playbook for this ticker.</p>';
+    host.innerHTML = '';
     return;
   }
-  const days = nextDate != null ? daysUntil(nextDate) : null;
-  const when =
-    nextDate == null
-      ? 'Next date unavailable'
-      : days === 0
-        ? 'Reports today (' + nextDate + ')'
-        : days > 0
-          ? 'Reports in ' + days + 'd · ' + nextDate
-          : 'Last listed · ' + nextDate;
+
+  function card(kind, tag, side, planDir) {
+    return (
+      '<article class="ec-play ec-play-' +
+      kind +
+      '">' +
+      '<span class="ec-play-tag">' +
+      tag +
+      '</span>' +
+      '<h3>' +
+      side.title +
+      '</h3>' +
+      '<p>' +
+      side.thesis +
+      '</p>' +
+      '<ul>' +
+      '<li><strong>Setup:</strong> ' +
+      side.setup +
+      '</li>' +
+      '<li><strong>Kill:</strong> ' +
+      side.invalidation +
+      '</li>' +
+      '<li><strong>Risk:</strong> ' +
+      side.riskNote +
+      '</li>' +
+      '</ul>' +
+      '<a class="ec-play-cta" href="' +
+      plannerHref(ticker, planDir) +
+      '">Lock this plan</a>' +
+      '</article>'
+    );
+  }
 
   host.innerHTML =
-    '<div class="ec-scenario-head">' +
-    '<div>' +
-    '<p class="ec-label">Pre-earnings scenarios</p>' +
-    '<h2 class="ec-h2">' +
-    ticker +
-    '</h2>' +
-    '<p class="ec-when">' +
-    when +
-    '</p>' +
-    '<p class="ec-focus">' +
-    sc.focus +
-    '</p>' +
-    '</div>' +
-    '<div class="ec-head-actions">' +
-    '<a class="ec-btn" href="' +
-    (SIGNAL_PAGES[ticker] || '#') +
-    '">Signal channel</a>' +
-    '<a class="ec-btn ec-btn-ghost" href="' +
-    (GUIDE_PAGES[ticker] || '#') +
-    '">Deep guide</a>' +
-    '</div>' +
-    '</div>' +
-    '<div class="ec-scenario-grid">' +
-    renderSide('Bullish', sc.bullish, ticker, 'Long') +
-    renderSide('Bearish', sc.bearish, ticker, 'Short') +
-    '</div>' +
-    '<p class="ec-scenario-disclaimer">Playbooks are educational frameworks for planning. They are not live Algo signals and not a recommendation to buy or sell.</p>';
-}
-
-function renderSide(label, side, ticker, planDir) {
-  return (
-    '<article class="ec-side ec-side-' +
-    label.toLowerCase() +
-    '">' +
-    '<header>' +
-    '<span class="ec-side-tag">' +
-    label +
-    '</span>' +
-    '<h3>' +
-    side.title +
-    '</h3>' +
-    '</header>' +
-    '<p class="ec-side-thesis">' +
-    side.thesis +
-    '</p>' +
-    '<dl class="ec-side-dl">' +
-    '<div><dt>Setup</dt><dd>' +
-    side.setup +
-    '</dd></div>' +
-    '<div><dt>Invalidation</dt><dd>' +
-    side.invalidation +
-    '</dd></div>' +
-    '<div><dt>Risk</dt><dd>' +
-    side.riskNote +
-    '</dd></div>' +
-    '</dl>' +
-    '<a class="ec-btn ec-btn-small" href="' +
-    plannerHref(ticker, planDir) +
-    '">Open in planner</a>' +
-    '</article>'
-  );
+    card('rip', 'If it rips', sc.bullish, 'Long') +
+    card('dump', 'If it dumps', sc.bearish, 'Short');
 }
 
 function renderHistory(ticker, study, errorMsg) {
@@ -274,7 +366,10 @@ function renderHistory(ticker, study, errorMsg) {
 
   if (errorMsg) {
     host.innerHTML =
-      '<p class="ec-label">Historical context</p>' +
+      '<p class="ec-label">How it usually moves</p>' +
+      '<h2 class="ec-hist-title">' +
+      ticker +
+      ' after the print</h2>' +
       '<p class="ec-empty">' +
       errorMsg +
       '</p>' +
@@ -287,84 +382,113 @@ function renderHistory(ticker, study, errorMsg) {
   const s = study.summary;
   const rows = study.rows
     .slice()
-    .sort((a, b) => b.eventDate.localeCompare(a.eventDate));
+    .sort((a, b) => b.eventDate.localeCompare(a.eventDate))
+    .slice(0, 6);
 
-  const stats =
-    s.n === 0
-      ? '<p class="ec-empty">Not enough paired price bars to build an event study yet.</p>'
-      : '<div class="ec-stat-grid">' +
-        '<div class="ec-stat"><span class="ec-stat-label">Prints</span><span class="ec-stat-val">' +
-        s.n +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Median 1-session</span><span class="ec-stat-val">' +
-        formatPct(s.median) +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Mean 1-session</span><span class="ec-stat-val">' +
-        formatPct(s.mean) +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">|Median| range</span><span class="ec-stat-val">' +
-        formatPct(s.absMedian).replace('+', '') +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Up sessions</span><span class="ec-stat-val">' +
-        formatPct(s.pctPositive, 0) +
-        '</span></div>' +
-        '<div class="ec-stat"><span class="ec-stat-label">Down sessions</span><span class="ec-stat-val">' +
-        formatPct(s.pctNegative, 0) +
-        '</span></div>' +
-        '</div>';
+  const maxAbs = Math.max(1, ...rows.map((r) => Math.abs(r.movePct)));
 
-  const table =
+  const bars =
     rows.length === 0
-      ? ''
-      : '<div class="ec-table-wrap"><table class="ec-table">' +
-        '<thead><tr><th>Earnings date</th><th>Reaction session</th><th>1-session move</th></tr></thead><tbody>' +
+      ? '<p class="ec-empty">No paired history yet for this name.</p>'
+      : '<div class="ec-bars">' +
         rows
           .map((r) => {
-            const cls = r.movePct > 0 ? 'pos' : r.movePct < 0 ? 'neg' : '';
+            const pct = Math.min(50, (Math.abs(r.movePct) / maxAbs) * 50);
+            const dir = r.movePct >= 0 ? 'pos' : 'neg';
             return (
-              '<tr><td>' +
-              r.eventDate +
-              '</td><td>' +
-              r.reactionDate +
-              '</td><td class="' +
-              cls +
+              '<div class="ec-bar-row">' +
+              '<span class="ec-bar-date">' +
+              r.eventDate.slice(0, 7) +
+              '</span>' +
+              '<div class="ec-bar-track"><span class="ec-bar-fill ' +
+              dir +
+              '" style="width:' +
+              pct +
+              '%"></span></div>' +
+              '<span class="ec-bar-pct ' +
+              dir +
               '">' +
-              formatPct(r.movePct) +
-              '</td></tr>'
+              formatPct(r.movePct, 1) +
+              '</span>' +
+              '</div>'
             );
           })
           .join('') +
-        '</tbody></table></div>';
+        '</div>';
+
+  const stats =
+    s.n === 0
+      ? ''
+      : '<div class="ec-stat-row">' +
+        '<div class="ec-stat"><span class="ec-stat-label">Prints</span><span class="ec-stat-val">' +
+        s.n +
+        '</span></div>' +
+        '<div class="ec-stat"><span class="ec-stat-label">Typical move</span><span class="ec-stat-val">' +
+        formatPct(s.median) +
+        '</span></div>' +
+        '<div class="ec-stat"><span class="ec-stat-label">Closed higher</span><span class="ec-stat-val">' +
+        (s.pctPositive != null ? Math.round(s.pctPositive) + '%' : '—') +
+        '</span></div>' +
+        '</div>';
 
   host.innerHTML =
-    '<p class="ec-label">Historical context · ' +
-    ticker +
+    '<p class="ec-label">How it usually moves</p>' +
+    '<h2 class="ec-hist-title">Day after the print</h2>' +
+    '<p class="ec-hist-plain">' +
+    historyPlainEnglish(s) +
     '</p>' +
     stats +
-    table +
+    bars +
     '<p class="ec-fence">' +
     METHODOLOGY_FENCE +
     '</p>';
 }
 
+function renderActionBar(ticker) {
+  const bar = document.getElementById('ec-actionbar');
+  const label = document.getElementById('ec-actionbar-label');
+  const btns = document.getElementById('ec-actionbar-btns');
+  if (!bar || !label || !btns) return;
+  bar.hidden = false;
+  label.textContent = ticker + ' · ready when you are';
+  btns.innerHTML =
+    '<a class="ec-abtn ec-abtn-primary" href="' +
+    plannerHref(ticker, 'Long') +
+    '">Plan long</a>' +
+    '<a class="ec-abtn" href="' +
+    plannerHref(ticker, 'Short') +
+    '">Plan short</a>' +
+    '<a class="ec-abtn" href="' +
+    (SIGNAL_PAGES[ticker] || '#') +
+    '">Signal</a>' +
+    '<a class="ec-abtn" href="' +
+    (GUIDE_PAGES[ticker] || '#') +
+    '">Guide</a>';
+}
+
 let _upcoming = {};
 let _historyDates = {};
+let _items = [];
 let _selected = null;
 
 async function selectTicker(ticker) {
   _selected = ticker;
-  document.querySelectorAll('#ec-list [data-ticker]').forEach((el) => {
+  document.querySelectorAll('[data-ticker]').forEach((el) => {
     el.classList.toggle('active', el.getAttribute('data-ticker') === ticker);
   });
+
   const nextDate = _upcoming[ticker] || null;
-  renderScenario(ticker, nextDate);
+  renderFocus(ticker, nextDate);
+  renderPlays(ticker);
+  renderActionBar(ticker);
+  renderRail(_items);
+  renderTickerRow(_items);
 
   const histHost = document.getElementById('ec-history');
   if (histHost) {
     histHost.innerHTML =
-      '<p class="ec-label">Historical context · ' +
-      ticker +
-      '</p><p class="ec-muted">Loading event study…</p>';
+      '<p class="ec-label">How it usually moves</p>' +
+      '<p class="ec-muted">Loading reaction history…</p>';
   }
 
   try {
@@ -373,48 +497,56 @@ async function selectTicker(ticker) {
     const study = buildEventStudy(indexDailyBars(bars), dates);
     renderHistory(ticker, study, null);
   } catch (err) {
-    renderHistory(ticker, { rows: [], summary: { n: 0 } }, err.message || 'History unavailable');
+    renderHistory(
+      ticker,
+      { rows: [], summary: { n: 0 } },
+      err.message || 'History unavailable right now'
+    );
   }
 }
 
 async function loadCalendar() {
   const status = document.getElementById('ec-status');
+  const spy = document.getElementById('ec-spy-note');
+  if (spy) spy.textContent = SPY_NOTE;
+
   try {
-    if (status) status.textContent = 'Loading earnings dates…';
+    if (status) status.textContent = 'Pulling dates…';
     const [upcoming, history] = await Promise.all([fetchUpcomingMap(), fetchHistoryDates()]);
     _upcoming = upcoming;
     _historyDates = history;
-    const items = upcomingList(upcoming);
-    renderList(items);
-    renderSpyNote();
+    _items = upcomingList(upcoming);
+    renderNextUp(_items);
+    renderRail(_items);
+    renderTickerRow(_items);
     if (status) {
       status.textContent =
-        items.length +
-        ' upcoming · ' +
+        _items.length +
+        ' on deck · ' +
         EQUITY_TICKERS.length +
-        ' equities tracked · SPY excluded from earnings prints';
+        ' equities · SPY uses macro days, not earnings';
     }
     const params = new URLSearchParams(window.location.search);
     const q = (params.get('ticker') || '').toUpperCase();
     const first = EQUITY_TICKERS.includes(q)
       ? q
-      : items[0]
-        ? items[0].ticker
+      : _items[0]
+        ? _items[0].ticker
         : EQUITY_TICKERS[0];
     await selectTicker(first);
   } catch (err) {
-    if (status) status.textContent = 'Could not load earnings calendar';
+    if (status) status.textContent = 'Could not load dates';
     const root = document.getElementById('ec-list');
     if (root) {
       root.innerHTML =
-        '<div class="ec-empty">Earnings dates unavailable right now. ' +
+        '<p class="ec-empty">Dates unavailable right now. ' +
         (err && err.message ? err.message : '') +
-        ' Try refresh. Chip row on the dashboard may still show cached dates.</div>';
+        ' Refresh and try again.</p>';
     }
   }
 }
 
-/* ---- Auth (mirrors trade planner) ---- */
+/* ---- Auth ---- */
 window.logout = async function () {
   try {
     const supabase = await getSupabase();

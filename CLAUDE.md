@@ -496,6 +496,7 @@ actual resolved data** at runtime, never written as a literal like "Nov 2025".
 12. Never refer to the signal channels as "bots" — always "Algo"
 13. Never skip the weekly `legal-reviewer` batch over the week's PRs. Legal review is a weekly cadence, not a per-PR gate — PRs may open and merge without a pre-merge legal review (see PR Gate — Legal Review)
 14. Before diagnosing any issue or starting any task, scan the think-bank trigger index (`.claude/think-bank-context.md`, section `◆ SCAN BEFORE STARTING`) against the task description or symptom keywords. State which clusters match before the first tool call. If a cluster matches, apply the inline insight — do not re-derive a solution we have already learned.
+15. **Client service need first.** Before any upgrade (UI, feature, copy, tool, page), form a concrete mental image of the potential client and name the single service need the change serves. Who is this for, and what decision or outcome does it improve for them in under a minute of attention? If you cannot answer both, do not ship. Engineer jargon, research dumps, and decoration without a service need are failures. See think-bank node `client-service-need-first`.
 
 ---
 

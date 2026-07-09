@@ -42,12 +42,19 @@ ok('bcs-earnings-core.mjs', exists('assets/js/bcs-earnings-core.mjs'));
 const page = read('earnings-calendar.html');
 ok('page loads app module', page.includes('earnings-calendar-app.js'));
 ok('page has auth gate', page.includes('bcs-auth-pending'));
-ok('page has scenario + history mounts', page.includes('ec-scenario') && page.includes('ec-history'));
+ok('page is desk not research jargon hero', /Know the print/i.test(page) && !/event study/i.test(page));
+ok('page has rail + desk + plays mounts', page.includes('ec-rail') && page.includes('ec-desk') && page.includes('ec-plays'));
+ok('page has sticky action bar', page.includes('ec-actionbar'));
+ok('page has client-need comment or lede', /busy BCS|Catalyst desk|under a minute|before it hits/i.test(page));
 
 const app = read('assets/js/pages/earnings-calendar-app.js');
 ok('app imports core', app.includes('bcs-earnings-core.mjs'));
 ok('app uses Finnhub + Polygon', app.includes('finnhub.io') && app.includes('polygon.io'));
 ok('app renders methodology fence', app.includes('METHODOLOGY_FENCE'));
+ok('app uses posture + plain english', app.includes('postureForDays') && app.includes('historyPlainEnglish'));
+ok('app builds timeline rail', app.includes('buildTimelineRail'));
+ok('CLAUDE rule 15 client-first', /Client service need first/i.test(read('CLAUDE.md')));
+ok('AGENTS client-first', /Client service need first/i.test(read('AGENTS.md')));
 
 ok('5 equity tickers', EQUITY_TICKERS.length === 5 && !EQUITY_TICKERS.includes('SPY'));
 ok('5 scenario packs', Object.keys(SCENARIOS).length === 5);

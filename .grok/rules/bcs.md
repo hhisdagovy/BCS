@@ -60,5 +60,6 @@ Banked: <node-id>[, <node-id>...]
 - Obey all "Rules That Must Never Be Broken" in CLAUDE.md.
 - Match project copy style: short declarative sentences, no em-dashes, numbers over adjectives, never call the Algo "bots".
 - Use the dedicated skills `/bcs`, `/route`, and `/think` when appropriate.
+- **Client service need first (Rule 15 / tier-1 `client-service-need-first`):** before any upgrade, form a concrete mental image of the potential client and name the single service need the change serves. Who is this for, and what decision or outcome does it improve under a minute of attention? No engineer-jargon surfaces, research dumps, or decoration without that need.
 
 These rules + the shared think bank + self-grading keep all AIs (Claude, Codex, Grok) on the same page. The think bank is the single source of compounding knowledge.

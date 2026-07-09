@@ -11,6 +11,16 @@
 
 export const EQUITY_TICKERS = ['AAPL', 'AMZN', 'META', 'NVDA', 'TSLA'];
 
+/** Client-facing names for the desk UI. */
+export const TICKER_NAMES = {
+  AAPL: 'Apple',
+  AMZN: 'Amazon',
+  META: 'Meta',
+  NVDA: 'NVIDIA',
+  TSLA: 'Tesla',
+  SPY: 'S&P 500 ETF'
+};
+
 export const SIGNAL_PAGES = {
   AAPL: 'pages/signals/aapl-signal.html',
   AMZN: 'pages/signals/amzn-signal.html',
@@ -305,7 +315,123 @@ export function getScenario(ticker) {
 }
 
 /**
- * Pick next upcoming date map → sorted list of { ticker, date, days, urgency }.
+ * Client-facing posture into the print — what a busy member should do with risk.
+ * Not a signal. Educational sizing discipline only.
+ * @param {number} days
+ * @returns {{ id: string, label: string, summary: string, steps: string[] }}
+ */
+export function postureForDays(days) {
+  if (days == null || !Number.isFinite(days) || days < 0) {
+    return {
+      id: 'unknown',
+      label: 'Date pending',
+      summary: 'Next print date is not confirmed yet. Keep normal risk until it is.',
+      steps: [
+        'Watch the desk for an updated date',
+        'Do not size up solely because “earnings season” is near',
+        'Use the signal channel for live Algo context'
+      ]
+    };
+  }
+  if (days === 0) {
+    return {
+      id: 'print-day',
+      label: 'Print day',
+      summary: 'Binary day. Decide hold vs flatten before the open, not after the print.',
+      steps: [
+        'Write max loss in dollars before the open',
+        'If undefined risk overnight, cut size or flatten',
+        'Trade the reaction only after structure forms — not the first tick'
+      ]
+    };
+  }
+  if (days <= 2) {
+    return {
+      id: 'final-48h',
+      label: 'Final 48 hours',
+      summary: 'Last window to clean exposure. Treat this like a planned risk event.',
+      steps: [
+        'Review open size on this name vs account risk',
+        'Prefer defined-risk structures if you stay on',
+        'Lock a written plan in the planner before the print'
+      ]
+    };
+  }
+  if (days <= 7) {
+    return {
+      id: 'this-week',
+      label: 'This week',
+      summary: 'Catalyst is inside the week. Size and overnight risk matter more than new ideas.',
+      steps: [
+        'Mark the date on your calendar and quiet hours',
+        'Avoid stacking correlated risk into the same print',
+        'Skim the if-rip / if-dump cards so you are not improvising live'
+      ]
+    };
+  }
+  if (days <= 14) {
+    return {
+      id: 'two-weeks',
+      label: 'Inside two weeks',
+      summary: 'On the radar. No heroics required — just awareness and clean books.',
+      steps: [
+        'Note the date next to any open plan on this name',
+        'Check whether your stop still makes sense into a gap',
+        'Revisit when the desk flips this name to “this week”'
+      ]
+    };
+  }
+  return {
+    id: 'watch',
+    label: 'On watch',
+    summary: 'Print is still out on the horizon. Normal process; no special event sizing yet.',
+    steps: [
+      'Keep following the Algo and your usual plan',
+      'No need to force a pre-earnings trade',
+      'Return here when the countdown enters two weeks'
+    ]
+  };
+}
+
+/**
+ * Plain-language summary of historical reaction sessions for members.
+ * @param {{ n: number, median: number|null, absMedian: number|null, pctPositive: number|null }} summary
+ */
+export function historyPlainEnglish(summary) {
+  if (!summary || !summary.n) {
+    return 'Not enough past prints paired with price history yet. Treat size carefully until we have a sample.';
+  }
+  const n = summary.n;
+  const upN =
+    summary.pctPositive != null ? Math.round((summary.pctPositive / 100) * n) : null;
+  const med = summary.median;
+  const range = summary.absMedian;
+  const dir =
+    med == null
+      ? ''
+      : med > 0.15
+        ? ' tended to finish higher'
+        : med < -0.15
+          ? ' tended to finish lower'
+          : ' were mixed with no strong side';
+  const upBit =
+    upN != null ? `About ${upN} of the last ${n} reaction days closed higher.` : '';
+  const medBit =
+    med != null
+      ? ` Typical day-after move around ${formatPct(med)} (median).`
+      : '';
+  const rangeBit =
+    range != null
+      ? ` Typical absolute range about ${formatPct(range).replace('+', '')}.`
+      : '';
+  return (
+    `Looking at the last ${n} prints, reaction sessions${dir}. ` + upBit + medBit + rangeBit +
+    ' Underlying stock only — not option P/L and not a forecast.'
+  );
+}
+
+/**
+ * Pick next upcoming date map → sorted list of { ticker, date, days, urgency, name, posture }.
  * @param {Record<string,string>} earningsMap
  */
 export function upcomingList(earningsMap, now = new Date()) {
@@ -314,11 +440,42 @@ export function upcomingList(earningsMap, now = new Date()) {
       const days = daysUntil(date, now);
       return {
         ticker,
+        name: TICKER_NAMES[ticker] || ticker,
         date,
         days,
-        urgency: urgencyFromDays(days)
+        urgency: urgencyFromDays(days),
+        posture: postureForDays(days)
       };
     })
     .filter((e) => e.days >= 0)
     .sort((a, b) => a.days - b.days || a.ticker.localeCompare(b.ticker));
+}
+
+/** Build a simple 14-day rail of day buckets with optional events. */
+export function buildTimelineRail(items, now = new Date(), days = 14) {
+  const byDate = Object.create(null);
+  (items || []).forEach((it) => {
+    if (!byDate[it.date]) byDate[it.date] = [];
+    byDate[it.date].push(it);
+  });
+  const rail = [];
+  const start = new Date(now);
+  start.setHours(12, 0, 0, 0);
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start.getTime() + i * 86400000);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const key = y + '-' + m + '-' + day;
+    const weekday = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const dayNum = d.getDate();
+    rail.push({
+      date: key,
+      weekday,
+      dayNum,
+      isToday: i === 0,
+      events: byDate[key] || []
+    });
+  }
+  return rail;
 }
