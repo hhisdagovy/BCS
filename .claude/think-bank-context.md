@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-09  |  195 nodes / 307 edges
+BCS CONTEXT CARD  2026-07-09  |  196 nodes / 308 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -68,7 +68,7 @@ See CLAUDE.md.
   [password reset / PKCE / exchangeCodeForSession] → With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE … (pkce-double-exchange-race; +1: recovery-pkce-landing-redirect)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
-  [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
+  [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders; +1: play-cards-spine-not-stripe)
   [lazy / loading forever / DOMContentLoaded] → Modules injected by lazy-widget-loader.js (defer/dynamic script append) load afte… (lazy-script-missed-domcontentloaded)
   [carousel / loading / SPY] → signal-channels carousel auto-selects SPY and reparents the detail panel into .sc… (carousel-dom-scope-moves)
   [briefing / paragraph / sentence] → briefing.html renderSegment used a naive sentence regex that treated the period i… (briefing-decimal-sentence-split; +1: briefing-holiday-header-detection)

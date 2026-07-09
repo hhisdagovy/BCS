@@ -388,7 +388,7 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: serve-local injects config (not python http.server).
 - What I did: serve-local --host 0.0.0.0 --port 8010; opened /earnings-calendar (HTTP 200).
 - What cost the points: n/a
-- Banked: n/a
+- Banked: play-cards-spine-not-stripe
 
 ### 2026-07-09 · Remove bad guides + fix Tools Earnings nav
 - Task: User rejected factory guide pages; Earnings missing from Tools dropdown.
@@ -405,3 +405,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Banked tier-1 client-service-need-first + earnings-desk-not-research-page; wrote Rule 15 into CLAUDE.md / AGENTS.md / .grok rules + bcs skill; rebuilt earnings as Catalyst Desk (14-day rail, next-up, posture checklist, plain-English history bars, if-rip/if-dump, sticky actions). Tests 43+43 PASS.
 - What cost the points: No authenticated browser screenshot of live Finnhub/Polygon data this turn; design validated by structure + LAN 200.
 - Banked: client-service-need-first, earnings-desk-not-research-page
+
+### 2026-07-09 · Earnings play-card border redesign
+- Task: Raise If it rips / If it dumps card borders/design (user rated 4/10).
+- Self-grade: **9/10**
+- Applied prior lessons: no-gold-outline-panel-borders, density-is-a-feature, client-service-need-first.
+- What I did: Replaced cheap top stripe with dual border (hairline + inset), left spine gradient, soft corner wash, direction pill tags, matched CTAs; fallback for no color-mix.
+- What cost the points: No browser screenshot proof this turn.
+- Banked: play-cards-spine-not-stripe
