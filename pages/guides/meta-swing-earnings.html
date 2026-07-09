@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <meta name="robots" content="noindex, nofollow">
+    <title>META Swing Trading on Earnings | Blue Chip Signals</title>
+    <meta name="description" content="How to structure META swing trades around earnings: gap rules, hold criteria, and when to flatten overnight risk.">
+    <link rel="canonical" href="https://bluechipsignals.online/pages/guides/meta-swing-earnings">
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="../../assets/css/signal-style.css">
+    <link rel="stylesheet" href="../../assets/css/guide-style.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="public" data-base="../../"></div>
+    <script src="../../assets/js/nav-component.js"></script>
+
+    <div class="guide-container">
+        <a href="../signals/meta-signal" class="back-button">← META Signal</a>
+        <header class="guide-hero">
+            <span class="guide-badge">Advanced · Earnings swing</span>
+            <h1 class="guide-title">META Swing Trading on Earnings</h1>
+            <p class="guide-subtitle">Multi-day earnings swings with defined risk around Meta prints.</p>
+        </header>
+
+
+        <section class="content-section">
+            <h2>Swing vs day-trade around the print</h2>
+            <p>META post-earnings ranges are large. A swing means you accept multi-day path risk after the reaction session. If you cannot define invalidation in dollars, you are gambling, not swinging.</p>
+            <ul class="guide-list">
+<li>Day trade: flat by the close of the reaction session</li>
+<li>Swing: hold only if reaction session closes in your favor and structure is intact</li>
+<li>Never average a loser into the next open without a new plan</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Bullish swing framework</h2>
+            <p>Prefer gap-holds with rising relative strength versus SPY.</p>
+            <ul class="guide-list">
+<li>Entry: retest of opening range high or VWAP hold day 1–2</li>
+<li>Stop: under reaction-session low or gap support — pick one and write it down</li>
+<li>Scale: partial at 1R, runner toward weekly resistance</li>
+<li>Time stop: if no progress in 3 sessions, reassess</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Bearish swing framework</h2>
+            <p>Only short failed reclaims after a clear gap-down acceptance.</p>
+            <ul class="guide-list">
+<li>Entry: failed VWAP reclaim or lower-high into pre-earnings close</li>
+<li>Stop: above reaction-session high</li>
+<li>Cover partial into pre-earnings close / gap fill</li>
+<li>Avoid naked overnight size into the following catalyst</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>IV and options notes</h2>
+            <p>Implied vol collapses after the print. Long premium into earnings is a different product than the underlying swing.</p>
+            <ul class="guide-list">
+<li>If you use options, prefer defined-risk structures</li>
+<li>Do not assume stock-move % equals option P/L</li>
+<li>See the member Earnings Calendar for the 1-session historical context fence</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Related BCS pages</h2>
+            <p>Pair this with the META earnings trading guide and the Earnings Calendar playbooks.</p>
+            <ul class="guide-list">
+<li>META Earnings Trading guide for gap levels</li>
+<li>Earnings Calendar for next date + scenarios</li>
+<li>Trade Planner to lock entry/stop before the open</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <div class="alert-box">
+                <strong>Risk notice.</strong> Educational content only. Not financial advice. Past behaviour of META does not guarantee future results. You are responsible for your own risk decisions.
+            </div>
+        </section>
+
+        <section class="content-section" style="text-align:center;">
+            <p style="margin-bottom:0.75rem;color:var(--gray-text);font-size:0.9rem;">Put the plan in writing before the session.</p>
+            <a href="../../trade-planner" class="sp-tool-btn" style="display:inline-block;padding:0.65rem 1.1rem;border:1px solid rgba(201,176,55,0.35);border-radius:8px;color:var(--primary-gold);text-decoration:none;font-weight:700;font-size:0.85rem;">Open Trade Planner</a>
+            <a href="../../earnings-calendar" class="sp-tool-btn" style="display:inline-block;margin-left:0.5rem;padding:0.65rem 1.1rem;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:rgba(255,255,255,0.75);text-decoration:none;font-weight:700;font-size:0.85rem;">Earnings Calendar</a>
+        </section>
+    </div>
+
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base="../../"></div>
+    <script src="../../assets/js/footer-component.js"></script>
+
+    <script type="module">
+        import { requirePlan } from '/assets/js/supabase-auth-check.js';
+        requirePlan('ticker', 'META', '../../login.html', '../../upgrade.html');
+    </script>
+    <script>
+        (function() {
+            var sections = document.querySelectorAll('.content-section');
+            if (!sections.length) return;
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('gp-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08 });
+            sections.forEach(function(el) {
+                el.classList.add('gp-reveal');
+                observer.observe(el);
+            });
+        })();
+    </script>
+    <script src="../../assets/js/guide-nav.js"></script>
+</body>
+</html>

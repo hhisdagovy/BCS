@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Earnings Calendar - Blue Chip Signals</title>
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <link rel="stylesheet" href="assets/css/signal-style.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="assets/css/pages/earnings-calendar.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="internal" data-base=""></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <section class="ec-hero">
+        <span class="ec-hero-label">Member tool</span>
+        <h1>Earnings <em>Calendar</em></h1>
+        <p class="ec-hero-desc">
+            Next print dates for covered equities, BCS bullish and bearish playbooks, and a fenced 1-session historical event study. Plan the risk before the catalyst — not after.
+        </p>
+        <p class="ec-status" id="ec-status">Loading…</p>
+    </section>
+    <hr class="ec-divider">
+
+    <div class="ec-wrap">
+        <section class="ec-panel" aria-label="Upcoming earnings">
+            <p class="ec-label">Upcoming (covered equities)</p>
+            <div class="ec-list" id="ec-list">
+                <p class="ec-muted">Loading dates…</p>
+            </div>
+            <p class="ec-spy-note" id="ec-spy-note"></p>
+        </section>
+
+        <section class="ec-panel" id="ec-scenario" aria-label="Pre-earnings scenarios">
+            <p class="ec-muted">Select a ticker…</p>
+        </section>
+
+        <section class="ec-panel" id="ec-history" aria-label="Historical context">
+            <p class="ec-muted">Historical context loads with the selected ticker.</p>
+        </section>
+    </div>
+
+    <p class="ec-legal">
+        Educational planning tool only. Historical 1-session moves are underlying price context, not option returns and not Algo performance.
+        You are responsible for your own risk decisions. Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
+        Options Flow Integration is deferred until a data feed is available.
+    </p>
+
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
+    <script src="assets/js/footer-component.js"></script>
+    <script type="module" src="assets/js/pages/earnings-calendar-app.js"></script>
+</body>
+</html>

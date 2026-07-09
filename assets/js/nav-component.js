@@ -73,7 +73,8 @@ function getNavManifest() {
         ],
         toolsLinks: [
             { label: 'Journal', href: 'trading-journal' },
-            { label: 'Planner', href: 'trade-planner' }
+            { label: 'Planner', href: 'trade-planner' },
+            { label: 'Earnings', href: 'earnings-calendar' }
         ],
         adminLinks: [
             { label: 'Admin Panel', href: 'admin' },

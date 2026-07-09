@@ -373,3 +373,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Added verify-grok-grade-entry.sh, pre-push memory gate, pre-commit co-stage rule, verify-memory-flywheel-ci.sh + CI job, install-hooks.sh installs both hooks, mandatory reply footer in .grok/rules/bcs.md + SKILL.md. Banked grok-memory-git-gates; sharpened grok-bank-on-every-grade.
 - What cost the points: n/a
 - Banked: grok-memory-git-gates, grok-bank-on-every-grade
+
+### 2026-07-09 · Q3 Earnings Calendar + 10 advanced guides (no options flow)
+- Task: Approved plan — build Earnings Calendar (true scenarios+history) and Expanded Guide Library; defer Options Flow (no APIs).
+- Self-grade: **9/10**
+- Applied prior lessons: q3-calendar-lag-vs-edge-priority, roadmap-receipts-require-product-proof, performance-numbers-must-be-fenced, six-ticker-depth, member-retention-value-stack, guide-pages-auth-loads-late.
+- What I did: Member earnings-calendar.html + core event-study module + Finnhub dates/Polygon history; bullish/bearish playbooks; nav+chip wiring; 10 advanced guides (27 total); unit+surface tests PASS; options flow not built.
+- What cost the points: Historical study depends on live Finnhub/Polygon keys in injected config — not browser-verified in this turn; guide content is solid but factory-generated density may need Hamza polish pass.
+- Banked: earnings-calendar-not-just-chips

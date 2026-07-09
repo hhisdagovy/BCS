@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <meta name="robots" content="noindex, nofollow">
+    <title>SPY Scalping Playbook | Blue Chip Signals</title>
+    <meta name="description" content="Advanced SPY scalping framework for liquid sessions: range definition, invalidation, and size discipline.">
+    <link rel="canonical" href="https://bluechipsignals.online/pages/guides/spy-scalping-playbook">
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="../../assets/css/signal-style.css">
+    <link rel="stylesheet" href="../../assets/css/guide-style.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="public" data-base="../../"></div>
+    <script src="../../assets/js/nav-component.js"></script>
+
+    <div class="guide-container">
+        <a href="../signals/spy-signal" class="back-button">← SPY Signal</a>
+        <header class="guide-hero">
+            <span class="guide-badge">Advanced · Scalping</span>
+            <h1 class="guide-title">SPY Scalping Playbook</h1>
+            <p class="guide-subtitle">Session structure, risk caps, and when not to scalp the index.</p>
+        </header>
+
+
+        <section class="content-section">
+            <h2>What this guide is for</h2>
+            <p>Scalping SPY means harvesting small edges inside a single session. BCS swing signals are not scalp signals. Use this playbook only when you have explicit session rules, tight risk, and no overnight inventory.</p>
+            <ul class="guide-list">
+<li>Same-session only — no overnight holds</li>
+<li>Hard max loss in dollars before the first click</li>
+<li>If the Algo has an open swing thesis, do not fight it with random scalps</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Session map</h2>
+            <p>Trade the open discovery, the mid-morning trend leg, or the last-hour inventory adjustment. Avoid the dead zone when range is compressed and news risk is elevated.</p>
+            <ul class="guide-list">
+<li>09:30–10:15 ET: discovery — half size until range is defined</li>
+<li>10:15–11:30 ET: trend continuation if VWAP slope and volume agree</li>
+<li>14:30–15:55 ET: late inventory — only with a clean level</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Setup checklist</h2>
+            <p>Every scalp needs a level, a trigger, and a kill switch.</p>
+            <ul class="guide-list">
+<li>Level: prior day high/low, VWAP, or opening range extreme</li>
+<li>Trigger: acceptance beyond the level (not a single tick poke)</li>
+<li>Stop: other side of the structure, not an arbitrary $0.20</li>
+<li>Target: next liquidity pocket or 1R partial, then trail or flat</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Risk rules that keep you alive</h2>
+            <p>Most scalp accounts die from size, not from bad ideas.</p>
+            <ul class="guide-list">
+<li>Risk ≤ 0.25–0.5% of account per scalp</li>
+<li>Stop after 2 consecutive full stops</li>
+<li>No revenge trade in the first 10 minutes after a loss</li>
+<li>Skip FOMC/CPI open if you do not have a separate macro plan</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Link to BCS tools</h2>
+            <p>Log every scalp in the journal with session tag. If you are building a multi-day thesis, use the planner instead — that is not a scalp.</p>
+            <ul class="guide-list">
+<li>Journal: tag “scalp” + session window</li>
+<li>Planner: reserve for swing risk</li>
+<li>Macro guide: check CPI/FOMC calendar before size-up</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <div class="alert-box">
+                <strong>Risk notice.</strong> Educational content only. Not financial advice. Past behaviour of SPY does not guarantee future results. You are responsible for your own risk decisions.
+            </div>
+        </section>
+
+        <section class="content-section" style="text-align:center;">
+            <p style="margin-bottom:0.75rem;color:var(--gray-text);font-size:0.9rem;">Put the plan in writing before the session.</p>
+            <a href="../../trade-planner" class="sp-tool-btn" style="display:inline-block;padding:0.65rem 1.1rem;border:1px solid rgba(201,176,55,0.35);border-radius:8px;color:var(--primary-gold);text-decoration:none;font-weight:700;font-size:0.85rem;">Open Trade Planner</a>
+            <a href="../../earnings-calendar" class="sp-tool-btn" style="display:inline-block;margin-left:0.5rem;padding:0.65rem 1.1rem;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:rgba(255,255,255,0.75);text-decoration:none;font-weight:700;font-size:0.85rem;">Earnings Calendar</a>
+        </section>
+    </div>
+
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base="../../"></div>
+    <script src="../../assets/js/footer-component.js"></script>
+
+    <script type="module">
+        import { requirePlan } from '/assets/js/supabase-auth-check.js';
+        requirePlan('ticker', 'SPY', '../../login.html', '../../upgrade.html');
+    </script>
+    <script>
+        (function() {
+            var sections = document.querySelectorAll('.content-section');
+            if (!sections.length) return;
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('gp-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08 });
+            sections.forEach(function(el) {
+                el.classList.add('gp-reveal');
+                observer.observe(el);
+            });
+        })();
+    </script>
+    <script src="../../assets/js/guide-nav.js"></script>
+</body>
+</html>

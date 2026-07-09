@@ -85,6 +85,10 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "Planner",
             "href": "trade-planner"
+        },
+        {
+            "label": "Earnings",
+            "href": "earnings-calendar"
         }
     ],
     "adminLinks": [
