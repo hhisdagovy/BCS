@@ -8,11 +8,7 @@
                 guides: [
                     { icon: 'fas fa-chart-pie',    title: 'Economic Data Monitor',   desc: 'CPI, PPI, Fed decisions & GDP -  get ahead of market-moving releases.',    path: 'pages/guides/spy-economic-data.html' },
                     { icon: 'fas fa-heartbeat',    title: 'Fear & Greed / VIX',      desc: 'Monitor the VIX and sentiment index to time your SPY entries.',             path: 'pages/guides/spy-vix.html' },
-                    { icon: 'fas fa-calculator',   title: 'S/R Level Calculator',    desc: 'Key support and resistance zones using pivot points and Fibonacci.',         path: 'pages/guides/spy-support-resistance.html' },
-                    { icon: 'fas fa-bolt',         title: 'Scalping Playbook',       desc: 'Session structure and risk caps for same-day SPY scalps.',                   path: 'pages/guides/spy-scalping-playbook.html' },
-                    { icon: 'fas fa-globe',        title: 'Macro-Driven Setups',     desc: 'CPI, FOMC, and payrolls frameworks for the index.',                          path: 'pages/guides/spy-macro-driven-setups.html' },
-                    { icon: 'fas fa-arrows-left-right', title: 'Sector Rotation',    desc: 'Relative strength across the six BCS names versus SPY.',                     path: 'pages/guides/spy-sector-rotation.html' },
-                    { icon: 'fas fa-layer-group',  title: 'Scale-and-Hold Exits',    desc: 'Partial at TP1 and protect runners without capping the right tail.',         path: 'pages/guides/spy-scale-and-hold.html' }
+                    { icon: 'fas fa-calculator',   title: 'S/R Level Calculator',    desc: 'Key support and resistance zones using pivot points and Fibonacci.',         path: 'pages/guides/spy-support-resistance.html' }
                 ]
             },
             TSLA: {
@@ -21,8 +17,7 @@
                 signalPage: 'pages/signals/tsla-signal.html',
                 guides: [
                     { icon: 'fas fa-chart-line',   title: 'Quarterly Financials',     desc: 'Tesla\'s quarterly earnings -  revenue, EPS, and margins -  the biggest recurring catalyst.', path: 'pages/guides/tsla-delivery-production.html' },
-                    { icon: 'fas fa-chart-line',   title: 'Trend Analyzer',           desc: 'Identify TSLA\'s trend direction and manage volatility in winning trades.',  path: 'pages/guides/tsla-trend-following.html' },
-                    { icon: 'fas fa-clock',        title: 'Swing Overnight Risk',     desc: 'Next-day gap risk and when to force same-day exits on TSLA swings.',         path: 'pages/guides/tsla-swing-overnight-risk.html' }
+                    { icon: 'fas fa-chart-line',   title: 'Trend Analyzer',           desc: 'Identify TSLA\'s trend direction and manage volatility in winning trades.',  path: 'pages/guides/tsla-trend-following.html' }
                 ]
             },
             META: {
@@ -32,8 +27,7 @@
                 guides: [
                     { icon: 'fas fa-ad',           title: 'Ad Revenue Tracker',       desc: 'Quarterly ad revenue trends and seasonal patterns that drive big moves.',    path: 'pages/guides/meta-ad-revenue-growth.html' },
                     { icon: 'fas fa-chart-area',   title: 'Earnings Trading Guide',   desc: 'Position before and after META earnings + the four critical gap levels.',   path: 'pages/guides/meta-earnings-trading.html' },
-                    { icon: 'fas fa-gavel',        title: 'Regulatory News Monitor',  desc: 'EU privacy rulings, antitrust cases & FTC actions that move META.',          path: 'pages/guides/meta-regulatory-news.html' },
-                    { icon: 'fas fa-calendar-week', title: 'Swing on Earnings',       desc: 'Multi-day META earnings swings with defined invalidation.',                  path: 'pages/guides/meta-swing-earnings.html' }
+                    { icon: 'fas fa-gavel',        title: 'Regulatory News Monitor',  desc: 'EU privacy rulings, antitrust cases & FTC actions that move META.',          path: 'pages/guides/meta-regulatory-news.html' }
                 ]
             },
             AAPL: {
@@ -43,9 +37,7 @@
                 guides: [
                     { icon: 'fas fa-industry',     title: 'Product Cycles & Suppliers', desc: 'iPhone cycle playbook and key supply-chain signals from TSMC & Foxconn.',  path: 'pages/guides/aapl-product-cycles.html' },
                     { icon: 'fas fa-chart-line',   title: 'Orderly Pullbacks Guide',    desc: 'Identify high-probability bounce entries within AAPL\'s structured trends.', path: 'pages/guides/aapl-orderly-pullbacks.html' },
-                    { icon: 'fas fa-eye',          title: 'Options Volume Monitor',     desc: 'Track unusual options activity to spot institutional positioning early.',    path: 'pages/guides/aapl-options-volume.html' },
-                    { icon: 'fas fa-shield-halved', title: 'Defined-Risk Earnings',     desc: 'Cap AAPL earnings gap risk with defined structures and a written plan.',    path: 'pages/guides/aapl-earnings-defined-risk.html' },
-                    { icon: 'fas fa-clock',        title: 'Session Structure',          desc: 'Opening range, VWAP, and inventory tells for AAPL day plans.',              path: 'pages/guides/aapl-session-structure.html' }
+                    { icon: 'fas fa-eye',          title: 'Options Volume Monitor',     desc: 'Track unusual options activity to spot institutional positioning early.',    path: 'pages/guides/aapl-options-volume.html' }
                 ]
             },
             NVDA: {
@@ -54,9 +46,8 @@
                 signalPage: 'pages/signals/nvda-signal.html',
                 guides: [
                     { icon: 'fas fa-robot',        title: 'AI & Sector Tracker',      desc: 'AI news, compute demand, NVIDIA partnerships & SMH sector correlation.',    path: 'pages/guides/nvda-ai-sector-news.html' },
-                    { icon: 'fas fa-calendar-alt', title: 'Earnings History Guide',   desc: 'NVDA earnings history and typical post-earnings move size.',                  path: 'pages/guides/nvda-earnings-history.html' },
-                    { icon: 'fas fa-chart-area',   title: 'Parabolic Move Guide',     desc: 'Manage entries and exits during NVDA\'s characteristic parabolic phases.',   path: 'pages/guides/nvda-parabolic-moves.html' },
-                    { icon: 'fas fa-arrow-trend-up', title: 'Earnings Gap Playbook',  desc: 'Gap-and-go, gap-fill, and failed-break rules for NVDA prints.',              path: 'pages/guides/nvda-earnings-gap-playbook.html' }
+                    { icon: 'fas fa-calendar-alt', title: 'Earnings Calendar',        desc: 'NVDA earnings history and typical post-earnings move size.',                  path: 'pages/guides/nvda-earnings-history.html' },
+                    { icon: 'fas fa-chart-area',   title: 'Parabolic Move Guide',     desc: 'Manage entries and exits during NVDA\'s characteristic parabolic phases.',   path: 'pages/guides/nvda-parabolic-moves.html' }
                 ]
             },
             AMZN: {
@@ -66,8 +57,7 @@
                 guides: [
                     { icon: 'fas fa-cloud',        title: 'AWS News Tracker',         desc: 'Monitor AWS announcements and cloud revenue trends driving AMZN moves.',     path: 'pages/guides/amzn-aws-news.html' },
                     { icon: 'fas fa-shopping-cart', title: 'Prime Day Calendar',      desc: 'Annual Prime Day history and typical AMZN price behaviour around events.',   path: 'pages/guides/amzn-prime-day.html' },
-                    { icon: 'fas fa-layer-group',  title: 'Support/Resistance Zones', desc: 'Key structural price zones where AMZN consistently finds buyers or sellers.', path: 'pages/guides/amzn-support-resistance.html' },
-                    { icon: 'fas fa-calendar-check', title: 'Event-Driven Swings',    desc: 'Earnings and AWS catalyst swings with hard invalidation.',                  path: 'pages/guides/amzn-event-driven-swings.html' }
+                    { icon: 'fas fa-layer-group',  title: 'Support/Resistance Zones', desc: 'Key structural price zones where AMZN consistently finds buyers or sellers.', path: 'pages/guides/amzn-support-resistance.html' }
                 ]
             }
         };

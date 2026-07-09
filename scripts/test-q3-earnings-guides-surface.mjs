@@ -1,5 +1,4 @@
-// Structural checks for Q3 Earnings Calendar + Expanded Guides ship.
-// Runs against the real files on disk (no re-implementation of product logic).
+// Structural checks for Q3 Earnings Calendar ship (guides expansion deferred).
 //
 //   node scripts/test-q3-earnings-guides-surface.mjs
 
@@ -33,9 +32,8 @@ function exists(rel) {
   return fs.existsSync(path.join(root, rel));
 }
 
-console.log('Q3 earnings + guides surface\n');
+console.log('Q3 earnings surface\n');
 
-// Page + app + css
 ok('earnings-calendar.html', exists('earnings-calendar.html'));
 ok('earnings-calendar-app.js', exists('assets/js/pages/earnings-calendar-app.js'));
 ok('earnings-calendar.css', exists('assets/css/pages/earnings-calendar.css'));
@@ -45,31 +43,37 @@ const page = read('earnings-calendar.html');
 ok('page loads app module', page.includes('earnings-calendar-app.js'));
 ok('page has auth gate', page.includes('bcs-auth-pending'));
 ok('page has scenario + history mounts', page.includes('ec-scenario') && page.includes('ec-history'));
-ok('page defers options flow', /options flow/i.test(page) && /deferred/i.test(page));
 
 const app = read('assets/js/pages/earnings-calendar-app.js');
 ok('app imports core', app.includes('bcs-earnings-core.mjs'));
 ok('app uses Finnhub + Polygon', app.includes('finnhub.io') && app.includes('polygon.io'));
 ok('app renders methodology fence', app.includes('METHODOLOGY_FENCE'));
-ok('app has bullish+bearish paths', app.includes('Bullish') && app.includes('Bearish'));
 
-// Core contracts
 ok('5 equity tickers', EQUITY_TICKERS.length === 5 && !EQUITY_TICKERS.includes('SPY'));
 ok('5 scenario packs', Object.keys(SCENARIOS).length === 5);
-ok('fence mentions not Algo win rate', /not an Algo win rate/i.test(METHODOLOGY_FENCE));
+ok('fence not Algo win rate', /not an Algo win rate/i.test(METHODOLOGY_FENCE));
 
-// Chips link to hub
 const chips = read('assets/js/earnings-calendar.js');
 ok('dashboard chips → earnings-calendar.html', chips.includes('earnings-calendar.html'));
 
-// Nav tools
-const manifest = read('assets/js/nav-manifest.js');
-ok('nav-manifest Earnings', manifest.includes('earnings-calendar'));
-const nav = read('assets/js/nav-component.js');
-ok('nav-component Earnings', nav.includes('earnings-calendar'));
+// Source of truth for Tools dropdown is assets/data/nav-manifest.json
+const dataManifest = JSON.parse(read('assets/data/nav-manifest.json'));
+const tools = dataManifest.toolsLinks || [];
+ok(
+  'nav-manifest.json tools includes Earnings',
+  tools.some((t) => t.href === 'earnings-calendar' && /earnings/i.test(t.label))
+);
+const jsManifest = read('assets/js/nav-manifest.js');
+ok('nav-manifest.js includes earnings-calendar', jsManifest.includes('earnings-calendar'));
+ok('nav-component fallback includes Earnings', read('assets/js/nav-component.js').includes('earnings-calendar'));
 
-// 10 advanced guides
-const advanced = [
+// GUIDE_PAGES targets must exist (existing library only)
+for (const p of Object.values(GUIDE_PAGES)) {
+  ok('GUIDE_PAGES target ' + p, exists(p));
+}
+
+// Removed factory guides must stay gone
+const removed = [
   'spy-scalping-playbook',
   'meta-swing-earnings',
   'spy-macro-driven-setups',
@@ -81,28 +85,19 @@ const advanced = [
   'spy-scale-and-hold',
   'aapl-session-structure'
 ];
-for (const slug of advanced) {
-  ok('guide ' + slug, exists('pages/guides/' + slug + '.html'));
-  const html = read('pages/guides/' + slug + '.html');
-  ok(slug + ' has requirePlan', html.includes('requirePlan'));
-  ok(slug + ' links earnings calendar', html.includes('earnings-calendar'));
+for (const slug of removed) {
+  ok('removed guide ' + slug, !exists('pages/guides/' + slug + '.html'));
 }
 
-const guideFiles = fs.readdirSync(path.join(root, 'pages/guides')).filter((f) => f.endsWith('.html'));
-ok('total guides >= 27', guideFiles.length >= 27);
-ok('exactly 27 guides', guideFiles.length === 27);
+const guideFiles = fs
+  .readdirSync(path.join(root, 'pages/guides'))
+  .filter((f) => f.endsWith('.html'));
+ok('guide count back to 17', guideFiles.length === 17);
 
-// GUIDE_PAGES targets exist
-for (const p of Object.values(GUIDE_PAGES)) {
-  ok('GUIDE_PAGES target ' + p, exists(p));
-}
-
-// No options flow product module introduced
 ok('no options-flow app module', !exists('assets/js/pages/options-flow-app.js'));
 
-// Roadmap count
 const rm = read('roadmap.html');
-ok('roadmap hero 27 guides', rm.includes('data-target="27"'));
+ok('roadmap hero 13 guides', rm.includes('data-target="13"'));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

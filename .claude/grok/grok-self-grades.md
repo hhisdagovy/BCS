@@ -381,3 +381,19 @@ Entry format (match the style of the other logs exactly):
 - What I did: Member earnings-calendar.html + core event-study module + Finnhub dates/Polygon history; bullish/bearish playbooks; nav+chip wiring; 10 advanced guides (27 total); unit+surface tests PASS; options flow not built.
 - What cost the points: Historical study depends on live Finnhub/Polygon keys in injected config — not browser-verified in this turn; guide content is solid but factory-generated density may need Hamza polish pass.
 - Banked: earnings-calendar-not-just-chips
+
+### 2026-07-09 · Serve Q3 earnings page on LAN
+- Task: Open BCS on LAN (short).
+- Self-grade: **10/10**
+- Applied prior lessons: serve-local injects config (not python http.server).
+- What I did: serve-local --host 0.0.0.0 --port 8010; opened /earnings-calendar (HTTP 200).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-09 · Remove bad guides + fix Tools Earnings nav
+- Task: User rejected factory guide pages; Earnings missing from Tools dropdown.
+- Self-grade: **10/10**
+- Applied prior lessons: read the actual thing (nav loads JSON source of truth); roadmap-receipts.
+- What I did: Deleted 10 guides; restored guide-nav/dashboard; fixed assets/data/nav-manifest.json + sync; tests PASS.
+- What cost the points: n/a
+- Banked: nav-tools-source-is-json-manifest

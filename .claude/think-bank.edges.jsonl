@@ -304,3 +304,4 @@
 {"from":"earnings-calendar-not-just-chips","to":"q3-calendar-lag-vs-edge-priority","rel":"refines"}
 {"from":"earnings-calendar-not-just-chips","to":"performance-numbers-must-be-fenced","rel":"supports"}
 {"from":"earnings-calendar-not-just-chips","to":"roadmap-receipts-require-product-proof","rel":"example-of"}
+{"from":"nav-tools-source-is-json-manifest","to":"nav-footer-injection","rel":"refines"}

@@ -21,12 +21,12 @@ export const SIGNAL_PAGES = {
 };
 
 export const GUIDE_PAGES = {
-  AAPL: 'pages/guides/aapl-earnings-defined-risk.html',
-  AMZN: 'pages/guides/amzn-event-driven-swings.html',
-  META: 'pages/guides/meta-swing-earnings.html',
-  NVDA: 'pages/guides/nvda-earnings-gap-playbook.html',
-  TSLA: 'pages/guides/tsla-swing-overnight-risk.html',
-  SPY: 'pages/guides/spy-macro-driven-setups.html'
+  AAPL: 'pages/guides/aapl-product-cycles.html',
+  AMZN: 'pages/guides/amzn-aws-news.html',
+  META: 'pages/guides/meta-earnings-trading.html',
+  NVDA: 'pages/guides/nvda-earnings-history.html',
+  TSLA: 'pages/guides/tsla-delivery-production.html',
+  SPY: 'pages/guides/spy-economic-data.html'
 };
 
 /** BCS-shaped playbooks: educational scenarios, not live Algo signals. */
