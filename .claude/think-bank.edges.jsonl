@@ -317,3 +317,4 @@
 {"from":"member-tool-not-saas-landing","to":"client-service-need-first","rel":"supports"}
 {"from":"member-tool-not-saas-landing","to":"density-is-a-feature","rel":"refines"}
 {"from":"member-tool-not-saas-landing","to":"no-gold-outline-panel-borders","rel":"complements"}
+{"from":"earnings-hybrid-hero-blotter-cards","to":"member-tool-not-saas-landing","rel":"refines"}

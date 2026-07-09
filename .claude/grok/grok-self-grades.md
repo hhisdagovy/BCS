@@ -429,3 +429,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Killed marketing hero/glow/gradient text/dual play cards/14-day day-grid. Rebuilt as trader blotter: full equity table sorted by print, typical day-after column, inspect drawer with posture + history + rip/dump tabs, expand for depth. Flat dark field, utility type.
 - What cost the points: No authenticated browser visual pass this turn.
 - Banked: member-tool-not-saas-landing
+
+### 2026-07-09 · Earnings hybrid polish (hero+cards+blotter)
+- Task: Remove glow; bigger text; restore old header; keep schedule; wire redesigned play cards; old legal.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, member-tool-not-saas-landing, play-cards-spine-not-stripe.
+- What I did: Hero without glow; type bumped (~0.9–0.95 body); blotter retained; dual spine play cards under inspect; full disclaimer restored.
+- What cost the points: No live browser visual check this turn.
+- Banked: earnings-hybrid-hero-blotter-cards

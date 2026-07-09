@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-09  |  198 nodes / 313 edges
+BCS CONTEXT CARD  2026-07-09  |  199 nodes / 314 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -85,7 +85,7 @@ See CLAUDE.md.
   [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
   [mobile / nav / footer] → A fixed mobile overlay inside a transformed ancestor can stop behaving like a vie… (fixed-overlays-need-viewport-containing-block; +1: mobile-split-labels-have-two-surfaces)
   [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
-  [earnings / catalyst / calendar] → The Earnings tool exists so a busy BCS member can answer in under a minute: when … (earnings-desk-not-research-page; +1: earnings-desk-scan-then-expand)
+  [earnings / catalyst / calendar] → The Earnings tool exists so a busy BCS member can answer in under a minute: when … (earnings-desk-not-research-page; +2: earnings-desk-scan-then-expand, earnings-hybrid-hero-blotter-cards)
   [AIish / hero / design] → For member decision tools, avoid AI-template patterns: radial gold glow heroes, g… (member-tool-not-saas-landing)
 
 ◆ WHAT EXISTS  (feature inventory)
