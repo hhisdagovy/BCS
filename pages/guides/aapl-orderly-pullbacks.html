@@ -16,1060 +16,350 @@
     <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <link rel="stylesheet" href="../../assets/css/guide-style.css">
-    <style>
-
-        /* Enhanced styles for pullback guide */
-        .pullback-patterns {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .pattern-card {
-            background: linear-gradient(135deg, rgba(179, 161, 125, 0.1), rgba(179, 161, 125, 0.05));
-            border: 1px solid rgba(179, 161, 125, 0.2);
-            border-radius: 12px;
-            padding: 1.5rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow-x: clip;
-        }
-
-        .pattern-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .pattern-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--primary-gold);
-            box-shadow: 0 10px 30px rgba(179, 161, 125, 0.2);
-        }
-
-        .pattern-card:hover::before {
-            opacity: 1;
-        }
-
-        .pattern-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .pattern-icon {
-            font-size: 2rem;
-            color: var(--primary-gold);
-            margin-right: 0.75rem;
-            width: 40px;
-            text-align: center;
-        }
-
-        .pattern-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--light-text);
-            margin: 0;
-        }
-
-        .pattern-success-rate {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--success-green);
-            text-align: center;
-            margin: 1rem 0;
-        }
-
-        .checklist-analyzer {
-            background: rgba(179, 161, 125, 0.05);
-            border: 1px solid rgba(179, 161, 125, 0.2);
-            border-radius: 12px;
-            padding: 2rem;
-            margin: 2rem 0;
-        }
-
-        .checklist-item {
-            display: flex;
-            align-items: center;
-            padding: 1rem;
-            margin: 0.5rem 0;
-            background: var(--dark-bg);
-            border: 1px solid rgba(179, 161, 125, 0.2);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            user-select: none;
-        }
-
-        .checklist-item:hover {
-            border-color: var(--primary-gold);
-        }
-
-        .checklist-checkbox {
-            width: 20px;
-            height: 20px;
-            border: 2px solid var(--primary-gold);
-            border-radius: 4px;
-            margin-right: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-
-        .checklist-checkbox.checked {
-            background: var(--success-green);
-            border-color: var(--success-green);
-        }
-
-        .checklist-checkbox.checked::after {
-            content: '✓';
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .checklist-text {
-            flex: 1;
-            color: var(--light-text);
-        }
-
-        .signal-strength {
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-left: 1rem;
-            min-width: 80px;
-            text-align: center;
-        }
-
-        .signal-weak {
-            background: rgba(255, 59, 59, 0.2);
-            color: #FF3B3B;
-            border: 1px solid rgba(255, 59, 59, 0.3);
-        }
-
-        .signal-moderate {
-            background: rgba(179, 161, 125, 0.2);
-            color: var(--primary-gold);
-            border: 1px solid rgba(179, 161, 125, 0.3);
-        }
-
-        .signal-strong {
-            background: rgba(42, 87, 31, 0.2);
-            color: var(--success-green);
-            border: 1px solid rgba(42, 87, 31, 0.3);
-        }
-
-        .pullback-reference {
-            background: rgba(42, 87, 31, 0.1);
-            border: 1px solid rgba(42, 87, 31, 0.3);
-            border-radius: 12px;
-            padding: 2rem;
-            margin: 2rem 0;
-        }
-
-        .depth-levels {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .depth-card {
-            background: var(--dark-bg);
-            border-radius: 8px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: all 0.3s ease;
-            border: 2px solid;
-        }
-
-        .depth-card.healthy {
-            border-color: var(--success-green);
-        }
-
-        .depth-card.moderate {
-            border-color: var(--primary-gold);
-        }
-
-        .depth-card.caution {
-            border-color: #ff8c00;
-        }
-
-        .depth-card.danger {
-            border-color: #ff3b3b;
-        }
-
-        .depth-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-
-        .depth-percentage {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .healthy .depth-percentage {
-            color: var(--success-green);
-        }
-
-        .moderate .depth-percentage {
-            color: var(--primary-gold);
-        }
-
-        .caution .depth-percentage {
-            color: #ff8c00;
-        }
-
-        .danger .depth-percentage {
-            color: #ff3b3b;
-        }
-
-        .depth-label {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--light-text);
-            margin-bottom: 0.5rem;
-        }
-
-        .depth-description {
-            font-size: 0.9rem;
-            color: var(--gray-text);
-            margin-bottom: 1rem;
-        }
-
-        .depth-action {
-            font-size: 0.9rem;
-            font-weight: 600;
-            padding: 0.5rem;
-            border-radius: 6px;
-            background: rgba(0, 0, 0, 0.3);
-        }
-
-        .key-levels {
-            background: var(--dark-bg);
-            border: 1px solid rgba(179, 161, 125, 0.3);
-            border-radius: 8px;
-            padding: 1.5rem;
-        }
-
-        .key-levels h4 {
-            color: var(--primary-gold);
-            margin-bottom: 1rem;
-            text-align: center;
-        }
-
-        .level-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1rem;
-        }
-
-        .level-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 1.25rem 1rem;
-            background: rgba(179, 161, 125, 0.1);
-            border: 1px solid rgba(179, 161, 125, 0.2);
-            border-radius: 8px;
-            transition: all 0.3s ease;
-        }
-
-        .level-item:hover {
-            border-color: var(--primary-gold);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(179, 161, 125, 0.2);
-        }
-
-        .level-pct {
-            font-weight: 700;
-            font-size: 1.4rem;
-            color: var(--primary-gold);
-            min-width: 60px;
-        }
-
-        .level-desc {
-            font-size: 1rem;
-            color: var(--light-text);
-            font-weight: 500;
-            margin-top: 0.5rem;
-        }
-
-        .entry-signals {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .signal-card {
-            background: var(--dark-bg);
-            border: 1px solid rgba(201, 176, 55, 0.2);
-            border-radius: 12px;
-            padding: 1.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .signal-card:hover {
-            border-color: var(--primary-gold);
-            transform: translateY(-3px);
-        }
-
-        .signal-tag {
-            display: inline-block;
-            background: rgba(179, 161, 125, 0.2);
-            color: var(--primary-gold);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            margin-bottom: 1rem;
-            border: 1px solid rgba(179, 161, 125, 0.3);
-        }
-
-        .chart-visualization {
-            background: rgba(179, 161, 125, 0.1);
-            border: 1px solid rgba(179, 161, 125, 0.2);
-            border-radius: 12px;
-            padding: 2rem;
-            margin: 2rem 0;
-            text-align: center;
-        }
-
-        .chart-mockup {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-            border: 1px solid rgba(179, 161, 125, 0.3);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin: 1rem 0;
-            position: relative;
-            height: 450px;
-            overflow-x: clip;
-        }
-
-        .chart-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(to bottom, 
-                rgba(42, 87, 31, 0.1) 0%, 
-                rgba(42, 87, 31, 0.05) 30%, 
-                transparent 50%, 
-                rgba(255, 59, 59, 0.05) 80%, 
-                rgba(255, 59, 59, 0.1) 100%);
-            border-radius: 8px;
-            overflow-x: clip;
-        }
-
-        .price-path {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-        }
-
-        .price-svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        .grid-lines {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            opacity: 0.1;
-        }
-
-        .grid-horizontal {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: rgba(179, 161, 125, 0.3);
-        }
-
-        .grid-vertical {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 1px;
-            background: rgba(179, 161, 125, 0.3);
-        }
-
-        .price-labels {
-            position: absolute;
-            left: -40px;
-            top: 0;
-            bottom: 0;
-            width: 35px;
-            font-size: 0.7rem;
-            color: var(--gray-text);
-        }
-
-        .price-label {
-            position: absolute;
-            right: 5px;
-            transform: translateY(-50%);
-        }
-
-        .time-labels {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -25px;
-            height: 20px;
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.7rem;
-            color: var(--gray-text);
-        }
-
-        .volume-bars {
-            position: absolute;
-            bottom: 40px;
-            left: 0;
-            right: 0;
-            height: 60px;
-            display: flex;
-            align-items: end;
-            gap: 3px;
-            padding: 0 20px;
-        }
-
-        .volume-bar {
-            flex: 1;
-            min-width: 8px;
-            max-width: 15px;
-            opacity: 0.7;
-            border-radius: 2px 2px 0 0;
-        }
-
-        .vol-high { background: var(--success-green); }
-        .vol-medium { background: var(--primary-gold); }
-        .vol-low { background: rgba(179, 161, 125, 0.4); }
-
-        .key-points {
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            border: 2px solid white;
-            z-index: 10;
-        }
-
-        .swing-high-point {
-            background: var(--success-green);
-            top: 45px;
-            left: 70%;
-            box-shadow: 0 0 8px rgba(42, 87, 31, 0.6);
-        }
-
-        .pullback-low-point {
-            background: var(--primary-gold);
-            top: 185px;
-            left: 50%;
-            box-shadow: 0 0 8px rgba(179, 161, 125, 0.6);
-        }
-
-        .entry-bounce-point {
-            background: #00ff88;
-            top: 165px;
-            left: 80%;
-            animation: pulse-glow 2s infinite;
-            box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
-        }
-
-        @keyframes pulse-glow {
-            0% { 
-                box-shadow: 0 0 15px rgba(0, 255, 136, 0.7);
-                transform: scale(1);
-            }
-            50% { 
-                box-shadow: 0 0 25px rgba(0, 255, 136, 0.9);
-                transform: scale(1.1);
-            }
-            100% { 
-                box-shadow: 0 0 15px rgba(0, 255, 136, 0.7);
-                transform: scale(1);
-            }
-        }
-
-        .support-zone {
-            position: absolute;
-            bottom: 120px;
-            left: 10px;
-            right: 10px;
-            height: 3px;
-            background: linear-gradient(90deg, 
-                transparent 0%, 
-                rgba(255, 59, 59, 0.6) 20%, 
-                rgba(255, 59, 59, 0.8) 50%, 
-                rgba(255, 59, 59, 0.6) 80%, 
-                transparent 100%);
-            border-radius: 2px;
-        }
-
-        .fibonacci-zone {
-            position: absolute;
-            right: 8px;
-            top: 70px;
-            bottom: 110px;
-            width: 50px;
-            font-size: 0.55rem;
-            color: var(--primary-gold);
-            z-index: 2;
-        }
-
-        .chart-container .fib-level {
-            position: absolute;
-            right: 0;
-            width: 30px;
-            height: 1px;
-            background: rgba(179, 161, 125, 0.7);
-            display: flex;
-            align-items: center;
-        }
-
-        .chart-container .fib-label {
-            position: absolute;
-            right: 33px;
-            top: -6px;
-            font-size: 0.5rem;
-            color: var(--primary-gold);
-            white-space: nowrap;
-            background: rgba(0, 0, 0, 0.85);
-            padding: 1px 2px;
-            border-radius: 2px;
-            border: 1px solid rgba(179, 161, 125, 0.4);
-            font-weight: 500;
-        }
-
-        .annotations {
-            position: absolute;
-            font-size: 0.65rem;
-            color: var(--light-text);
-            background: rgba(0, 0, 0, 0.9);
-            padding: 3px 6px;
-            border-radius: 4px;
-            border: 1px solid rgba(179, 161, 125, 0.4);
-            min-width: 60px;
-            text-align: center;
-            line-height: 1.2;
-            font-weight: 500;
-        }
-
-        .annotation-high {
-            top: 15px;
-            left: 68%;
-            background: rgba(42, 87, 31, 0.9);
-            border-color: var(--success-green);
-            color: white;
-        }
-
-        .annotation-low {
-            top: 170px;
-            left: 48%;
-            background: rgba(179, 161, 125, 0.9);
-            border-color: var(--primary-gold);
-            color: white;
-        }
-
-        .annotation-entry {
-            top: 150px;
-            left: 78%;
-            background: rgba(0, 255, 136, 0.9);
-            border-color: #00ff88;
-            color: #000;
-            font-weight: 600;
-            min-width: 55px;
-        }
-
-        .trend-arrow {
-            position: absolute;
-            font-size: 0.9rem;
-            font-weight: 700;
-            animation: none;
-        }
-
-        .arrow-up {
-            top: 100px;
-            left: 35%;
-            color: var(--success-green);
-        }
-
-        .arrow-down {
-            top: 130px;
-            left: 75%;
-            color: var(--primary-gold);
-        }
-
-        .arrow-bounce {
-            top: 160px;
-            left: 85%;
-            color: #00ff88;
-        }
-
-        .legend {
-            position: absolute;
-            bottom: 8px;
-            left: 8px;
-            right: 8px;
-            display: flex;
-            justify-content: space-around;
-            font-size: 0.65rem;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 6px;
-            border-radius: 4px;
-            border: 1px solid rgba(179, 161, 125, 0.3);
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-weight: 500;
-        }
-
-        .legend-color {
-            width: 10px;
-            height: 2px;
-            border-radius: 1px;
-        }
-
-        @media (max-width: 768px) {
-
-            .pullback-patterns {
-                grid-template-columns: 1fr;
-            }
-            
-            .entry-signals {
-                grid-template-columns: 1fr;
-            }
-
-            .fib-controls {
-                grid-template-columns: 1fr;
-            }
-
-            .chart-mockup {
-                height: 350px;
-            }
-
-            .annotations {
-                font-size: 0.65rem;
-                padding: 4px 6px;
-                min-width: 70px;
-            }
-
-            .annotation-entry {
-                min-width: 80px;
-            }
-
-            .fibonacci-zone {
-                width: 60px;
-                font-size: 0.55rem;
-                right: 2px;
-            }
-
-            .price-labels {
-                left: -35px;
-                width: 30px;
-                font-size: 0.6rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../../assets/css/pages/aapl-guide-desk.css">
 </head>
-<body>
+
+<body class="agd-desk">
     <div id="nav-placeholder" data-nav-type="public" data-base="../../"></div>
     <script src="../../assets/js/nav-component.js"></script>
 
-    <!-- Hero Section -->
     <section class="guide-hero">
         <div class="guide-hero-content">
-            <div class="guide-badge">AAPL Trading Guide</div>
-            <h1 class="guide-title">Watch for Orderly Pullbacks</h1>
+            <div class="guide-badge">AAPL · Field Desk</div>
+            <h1 class="guide-title">Orderly Pullbacks</h1>
             <p class="guide-sources">Primary references: <a href="https://investor.apple.com/" target="_blank" rel="noopener">Apple Investor Relations</a> and <a href="https://www.cboe.com/optionsinstitute/" target="_blank" rel="noopener">Cboe Options Institute</a>.</p>
-            <p class="guide-subtitle">AAPL often trends in a very structured way. Our signal system looks for entries during pullbacks to key support levels within an established uptrend, offering high-probability setups.</p>
+            <p class="guide-subtitle">AAPL trends in structure. Buy the reset to support inside an uptrend — not the panic leg.</p>
+            <div class="agd-chips">
+                <span class="agd-chip">Trend first</span>
+                <span class="agd-chip">23–50% depth</span>
+                <span class="agd-chip">Volume dry-up</span>
+            </div>
         </div>
     </section>
 
-    <!-- Guide Content -->
     <div class="guide-content">
-        <a href="../signals/aapl-signal" class="back-button">
-            <i class="fas fa-arrow-left"></i> Back to AAPL Signals
-        </a>
+        <a href="../signals/aapl-signal" class="back-button">Back to AAPL Signals</a>
 
-        <!-- Pullback Depth Analyzer -->
         <section class="content-section">
-            <h2>Pullback Depth Reference Guide</h2>
-            <p>Quick reference for identifying healthy pullback levels in AAPL trends:</p>
-            
-            <div class="pullback-reference">
-                <div class="depth-levels">
-                    <div class="depth-card healthy">
-                        <div class="depth-percentage">15-25%</div>
-                        <div class="depth-label">Shallow Pullback</div>
-                        <div class="depth-description">Very bullish - Strong uptrend intact</div>
-                        <div class="depth-action">🟢 High Probability Entry</div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">01</span><span class="agd-tick"></span> Depth ladder</div>
+                <h2 style="margin:0;">How deep is healthy?</h2>
+            </div>
+            <p class="agd-lede">Measure pullback depth against the prior impulse. Shallow is strength. Below 50% you are usually no longer in an “orderly” reset.</p>
+
+            <div class="agd-ladder">
+                <div class="agd-rung is-healthy">
+                    <div class="agd-rung-pct">15–25%</div>
+                    <div class="agd-rung-body">
+                        <strong>Shallow</strong>
+                        <span>Uptrend intact — high-quality entry zone</span>
                     </div>
-                    
-                    <div class="depth-card moderate">
-                        <div class="depth-percentage">25-38%</div>
-                        <div class="depth-label">Normal Pullback</div>
-                        <div class="depth-description">Typical retracement - Good entry zone</div>
-                        <div class="depth-action">🟡 Moderate Probability Entry</div>
+                    <div class="agd-rung-action">Favor</div>
+                </div>
+                <div class="agd-rung is-moderate">
+                    <div class="agd-rung-pct">25–38%</div>
+                    <div class="agd-rung-body">
+                        <strong>Normal</strong>
+                        <span>Classic retracement — primary working zone</span>
                     </div>
-                    
-                    <div class="depth-card caution">
-                        <div class="depth-percentage">38-50%</div>
-                        <div class="depth-label">Deep Pullback</div>
-                        <div class="depth-description">Requires confirmation - Wait for bounce</div>
-                        <div class="depth-action">🟠 Caution - Need Confirmation</div>
+                    <div class="agd-rung-action">Primary</div>
+                </div>
+                <div class="agd-rung is-caution">
+                    <div class="agd-rung-pct">38–50%</div>
+                    <div class="agd-rung-body">
+                        <strong>Deep</strong>
+                        <span>Needs bounce confirmation before size</span>
                     </div>
-                    
-                    <div class="depth-card danger">
-                        <div class="depth-percentage">50%+</div>
-                        <div class="depth-label">Trend Break</div>
-                        <div class="depth-description">Trend likely broken - Avoid entries</div>
-                        <div class="depth-action">🔴 High Risk - Avoid</div>
+                    <div class="agd-rung-action">Confirm</div>
+                </div>
+                <div class="agd-rung is-danger">
+                    <div class="agd-rung-pct">50%+</div>
+                    <div class="agd-rung-body">
+                        <strong>Trend break risk</strong>
+                        <span>Structure likely broken — stand aside</span>
+                    </div>
+                    <div class="agd-rung-action">Avoid</div>
+                </div>
+            </div>
+
+            <div class="agd-fib">
+                <div class="agd-fib-cell"><strong>23.6%</strong><span>First support</span></div>
+                <div class="agd-fib-cell"><strong>38.2%</strong><span>Primary entry</span></div>
+                <div class="agd-fib-cell"><strong>50%</strong><span>Psychological</span></div>
+                <div class="agd-fib-cell"><strong>61.8%</strong><span>Deep support</span></div>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">02</span><span class="agd-tick"></span> Pattern book</div>
+                <h2 style="margin:0;">Orderly structures</h2>
+            </div>
+            <p class="agd-lede">These are the shapes institutions use to re-accumulate. Rate labels are educational heuristics — not guarantees.</p>
+
+            <div class="agd-pattern-list">
+                <div class="agd-pattern">
+                    <div class="agd-pattern-rate">78%</div>
+                    <div class="agd-pattern-body">
+                        <h4>Bull flag</h4>
+                        <div class="agd-meta">
+                            <span><strong>Structure</strong> Tight near highs</span>
+                            <span><strong>Time</strong> 5–15 sessions</span>
+                            <span><strong>Entry</strong> Break flag high on volume</span>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="key-levels">
-                    <h4>AAPL Key Fibonacci Levels</h4>
-                    <div class="level-grid">
-                        <div class="level-item">
-                            <span class="level-pct">23.6%</span>
-                            <span class="level-desc">First support</span>
+                <div class="agd-pattern">
+                    <div class="agd-pattern-rate">75%</div>
+                    <div class="agd-pattern-body">
+                        <h4>Flag / pole</h4>
+                        <div class="agd-meta">
+                            <span><strong>Structure</strong> Brief pause after impulse</span>
+                            <span><strong>Time</strong> 3–8 sessions</span>
+                            <span><strong>Entry</strong> Break resistance with volume</span>
                         </div>
-                        <div class="level-item">
-                            <span class="level-pct">38.2%</span>
-                            <span class="level-desc">Primary entry zone</span>
+                    </div>
+                </div>
+                <div class="agd-pattern">
+                    <div class="agd-pattern-rate">72%</div>
+                    <div class="agd-pattern-body">
+                        <h4>Support retest</h4>
+                        <div class="agd-meta">
+                            <span><strong>Structure</strong> Old resistance becomes support</span>
+                            <span><strong>Time</strong> 2–5 sessions</span>
+                            <span><strong>Entry</strong> Rejection candle at level</span>
                         </div>
-                        <div class="level-item">
-                            <span class="level-pct">50%</span>
-                            <span class="level-desc">Psychological level</span>
+                    </div>
+                </div>
+                <div class="agd-pattern">
+                    <div class="agd-pattern-rate">70%</div>
+                    <div class="agd-pattern-body">
+                        <h4>Three-step pullback</h4>
+                        <div class="agd-meta">
+                            <span><strong>Structure</strong> Three lower highs/lows</span>
+                            <span><strong>Time</strong> 3–6 sessions</span>
+                            <span><strong>Entry</strong> Break step-1 high on volume</span>
                         </div>
-                        <div class="level-item">
-                            <span class="level-pct">61.8%</span>
-                            <span class="level-desc">Deep support</span>
+                    </div>
+                </div>
+                <div class="agd-pattern">
+                    <div class="agd-pattern-rate">68%</div>
+                    <div class="agd-pattern-body">
+                        <h4>EMA bounce</h4>
+                        <div class="agd-meta">
+                            <span><strong>Structure</strong> Touch 20/50 EMA and reject</span>
+                            <span><strong>Time</strong> 1–3 sessions</span>
+                            <span><strong>Entry</strong> Close back above EMA</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="agd-pattern">
+                    <div class="agd-pattern-rate">65%</div>
+                    <div class="agd-pattern-body">
+                        <h4>VWAP touch</h4>
+                        <div class="agd-meta">
+                            <span><strong>Structure</strong> Return to VWAP from above</span>
+                            <span><strong>Time</strong> Intraday–2 sessions</span>
+                            <span><strong>Entry</strong> First bounce with volume</span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Pullback Pattern Types -->
         <section class="content-section">
-            <h2>Types of Orderly Pullbacks</h2>
-            <p>Recognize these high-probability patterns that institutional traders use for accumulation:</p>
-            
-            <div class="pullback-patterns">
-                <div class="pattern-card">
-                    <div class="pattern-header">
-                        <div class="pattern-icon"><i class="fas fa-wave-square"></i></div>
-                        <div>
-                            <h4 class="pattern-title">Flag Pattern</h4>
-                        </div>
-                    </div>
-                    <div class="pattern-success-rate">75% Success</div>
-                    <p><strong>Structure:</strong> Brief consolidation after strong move</p>
-                    <p><strong>Duration:</strong> 3-8 trading sessions</p>
-                    <p><strong>Volume:</strong> Contracts on pullback, expands on breakout</p>
-                    <p><strong>Entry:</strong> Break above flag resistance with volume</p>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">03</span><span class="agd-tick"></span> Pre-trade ticket</div>
+                <h2 style="margin:0;">Pullback quality checklist</h2>
+            </div>
+            <p class="agd-lede">Tap each criterion that is true on the chart you are trading. Score updates live.</p>
 
-                <div class="pattern-card">
-                    <div class="pattern-header">
-                        <div class="pattern-icon"><i class="fas fa-chart-area"></i></div>
-                        <div>
-                            <h4 class="pattern-title">EMA Bounce</h4>
-                        </div>
-                    </div>
-                    <div class="pattern-success-rate">68% Success</div>
-                    <p><strong>Structure:</strong> Price touches 20 or 50 EMA and bounces</p>
-                    <p><strong>Duration:</strong> 1-3 trading sessions</p>
-                    <p><strong>Volume:</strong> High volume rejection at moving average</p>
-                    <p><strong>Entry:</strong> Bullish candle close above EMA</p>
+            <div class="agd-ticket" id="pullback-ticket">
+                <div class="agd-ticket-row" data-key="trend">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Uptrend intact</strong> — higher highs and higher lows on the daily</div>
+                    <div class="agd-ticket-pill">Off</div>
                 </div>
-
-                <div class="pattern-card">
-                    <div class="pattern-header">
-                        <div class="pattern-icon"><i class="fas fa-layer-group"></i></div>
-                        <div>
-                            <h4 class="pattern-title">Support Retest</h4>
-                        </div>
-                    </div>
-                    <div class="pattern-success-rate">72% Success</div>
-                    <p><strong>Structure:</strong> Return to previous resistance as support</p>
-                    <p><strong>Duration:</strong> 2-5 trading sessions</p>
-                    <p><strong>Volume:</strong> Lower volume on retest vs. breakout</p>
-                    <p><strong>Entry:</strong> Hammer or doji at support level</p>
+                <div class="agd-ticket-row" data-key="depth">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Depth in range</strong> — roughly 23–50% Fibonacci of the prior leg</div>
+                    <div class="agd-ticket-pill">Off</div>
                 </div>
-
-                <div class="pattern-card">
-                    <div class="pattern-header">
-                        <div class="pattern-icon"><i class="fas fa-compress-arrows-alt"></i></div>
-                        <div>
-                            <h4 class="pattern-title">Bull Flag</h4>
-                        </div>
-                    </div>
-                    <div class="pattern-success-rate">78% Success</div>
-                    <p><strong>Structure:</strong> Tight consolidation near highs</p>
-                    <p><strong>Duration:</strong> 5-15 trading sessions</p>
-                    <p><strong>Volume:</strong> Steady decline during consolidation</p>
-                    <p><strong>Entry:</strong> Breakout above flag high with volume</p>
+                <div class="agd-ticket-row" data-key="volume">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Volume dry-up</strong> — pullback volume lower than impulse volume</div>
+                    <div class="agd-ticket-pill">Off</div>
                 </div>
-
-                <div class="pattern-card">
-                    <div class="pattern-header">
-                        <div class="pattern-icon"><i class="fas fa-chart-line"></i></div>
-                        <div>
-                            <h4 class="pattern-title">VWAP Touch</h4>
-                        </div>
-                    </div>
-                    <div class="pattern-success-rate">65% Success</div>
-                    <p><strong>Structure:</strong> Price returns to VWAP from above</p>
-                    <p><strong>Duration:</strong> Intraday to 2 sessions</p>
-                    <p><strong>Volume:</strong> High volume acceptance at VWAP</p>
-                    <p><strong>Entry:</strong> First bounce off VWAP with volume</p>
+                <div class="agd-ticket-row" data-key="support">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Support holds</strong> — above 20/50 EMA or a major level</div>
+                    <div class="agd-ticket-pill">Off</div>
                 </div>
-
-                <div class="pattern-card">
-                    <div class="pattern-header">
-                        <div class="pattern-icon"><i class="fas fa-step-backward"></i></div>
-                        <div>
-                            <h4 class="pattern-title">Three-Step Pullback</h4>
-                        </div>
+                <div class="agd-ticket-row" data-key="relative">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Relative strength</strong> — AAPL holds up vs QQQ on the dip</div>
+                    <div class="agd-ticket-pill">Off</div>
+                </div>
+                <div class="agd-ticket-row" data-key="candle">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Reversal print</strong> — hammer, doji, or engulfing at the level</div>
+                    <div class="agd-ticket-pill">Off</div>
+                </div>
+                <div class="agd-ticket-row" data-key="momentum">
+                    <div class="agd-box"></div>
+                    <div class="agd-ticket-text"><strong>Momentum reset</strong> — RSI/MACD showing oversold bounce potential</div>
+                    <div class="agd-ticket-pill">Off</div>
+                </div>
+                <div class="agd-ticket-score">
+                    <div>
+                        <label>Signal grade</label>
+                        <strong id="overall-strength">Weak</strong>
                     </div>
-                    <div class="pattern-success-rate">70% Success</div>
-                    <p><strong>Structure:</strong> Three consecutive lower highs/lows</p>
-                    <p><strong>Duration:</strong> 3-6 trading sessions</p>
-                    <p><strong>Volume:</strong> Diminishing on each step down</p>
-                    <p><strong>Entry:</strong> Break above step 1 high with volume</p>
+                    <p id="strength-description">Check more boxes for a higher-quality setup.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Interactive Checklist -->
         <section class="content-section">
-            <h2>Pullback Quality Analyzer</h2>
-            <p>Use this interactive checklist to evaluate the strength of a potential pullback entry:</p>
-            
-            <div class="checklist-analyzer">
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'trend')">
-                    <div class="checklist-checkbox" id="trend-check"></div>
-                    <div class="checklist-text">
-                        <strong>Uptrend Intact:</strong> Higher highs and higher lows on daily chart
-                    </div>
-                    <div class="signal-strength" id="trend-signal">Check</div>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">04</span><span class="agd-tick"></span> Triggers</div>
+                <h2 style="margin:0;">Entry confirmation</h2>
+            </div>
+            <p class="agd-lede">Depth alone is not an entry. Wait for one of these to fire with the signal still valid.</p>
 
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'depth')">
-                    <div class="checklist-checkbox" id="depth-check"></div>
-                    <div class="checklist-text">
-                        <strong>Shallow Pullback:</strong> 23-50% Fibonacci retracement
-                    </div>
-                    <div class="signal-strength" id="depth-signal">Check</div>
+            <div class="agd-spine-grid">
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Technical</span>
+                    <h4>Candle close</h4>
+                    <p><strong>Hammer</strong> long lower wick at support.</p>
+                    <p><strong>Engulfing</strong> green takes prior red.</p>
+                    <p><strong>Rule</strong> wait for the close — not the wick.</p>
                 </div>
-
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'volume')">
-                    <div class="checklist-checkbox" id="volume-check"></div>
-                    <div class="checklist-text">
-                        <strong>Volume Confirmation:</strong> Lower volume on pullback vs. upward moves
-                    </div>
-                    <div class="signal-strength" id="volume-signal">Check</div>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Volume</span>
+                    <h4>Expansion day</h4>
+                    <p><strong>Setup</strong> volume dries on the dip.</p>
+                    <p><strong>Trigger</strong> ~2× average on the reversal bar.</p>
+                    <p><strong>Edge</strong> accumulation becomes visible.</p>
                 </div>
-
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'support')">
-                    <div class="checklist-checkbox" id="support-check"></div>
-                    <div class="checklist-text">
-                        <strong>Key Support Hold:</strong> Price holds above 20/50 EMA or major level
-                    </div>
-                    <div class="signal-strength" id="support-signal">Check</div>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Momentum</span>
+                    <h4>RSI divergence</h4>
+                    <p><strong>Setup</strong> price lower low, RSI higher low.</p>
+                    <p><strong>Entry</strong> RSI turns up with price confirmation.</p>
+                    <p><strong>Best in</strong> intact uptrends only.</p>
                 </div>
-
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'relative')">
-                    <div class="checklist-checkbox" id="relative-check"></div>
-                    <div class="checklist-text">
-                        <strong>Relative Strength:</strong> AAPL outperforming QQQ during pullback
-                    </div>
-                    <div class="signal-strength" id="relative-signal">Check</div>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Structure</span>
+                    <h4>Break of structure</h4>
+                    <p><strong>Setup</strong> series of lower highs on the dip.</p>
+                    <p><strong>Trigger</strong> reclaim of the last lower high.</p>
+                    <p><strong>Need</strong> volume expansion on the break.</p>
                 </div>
-
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'candlestick')">
-                    <div class="checklist-checkbox" id="candlestick-check"></div>
-                    <div class="checklist-text">
-                        <strong>Bullish Reversal:</strong> Hammer, doji, or engulfing pattern
-                    </div>
-                    <div class="signal-strength" id="candlestick-signal">Check</div>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Flow</span>
+                    <h4>Hidden bids</h4>
+                    <p><strong>Tool</strong> level 2 / order flow if you have it.</p>
+                    <p><strong>Signal</strong> large bids step up at support.</p>
+                    <p><strong>Confirm</strong> price rejects, does not slice through.</p>
                 </div>
-
-                <div class="checklist-item" onclick="toggleCheckbox(this, 'momentum')">
-                    <div class="checklist-checkbox" id="momentum-check"></div>
-                    <div class="checklist-text">
-                        <strong>Momentum Reset:</strong> RSI/MACD showing oversold bounce
-                    </div>
-                    <div class="signal-strength" id="momentum-signal">Check</div>
-                </div>
-
-                <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: var(--dark-bg); border-radius: 8px;">
-                    <h4 style="color: var(--primary-gold); margin-bottom: 1rem;">Overall Signal Strength</h4>
-                    <div id="overall-strength" style="font-size: 2rem; font-weight: 700;">Weak</div>
-                    <div id="strength-description" style="margin-top: 0.5rem; color: var(--gray-text);">Complete more criteria for stronger signal</div>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Relative</span>
+                    <h4>Sector leadership</h4>
+                    <p><strong>Compare</strong> AAPL vs XLK / QQQ.</p>
+                    <p><strong>Signal</strong> AAPL holds while indices flat/soft.</p>
+                    <p><strong>Logic</strong> quality rotation into leaders.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Entry Signals -->
         <section class="content-section">
-            <h2>Precise Entry Signals</h2>
-            <p>Wait for these specific triggers before entering a pullback trade:</p>
-            
-            <div class="entry-signals">
-                <div class="signal-card">
-                    <div class="signal-tag">TECHNICAL</div>
-                    <h4>Candlestick Confirmation</h4>
-                    <p><strong>Hammer:</strong> Long lower wick at support level</p>
-                    <p><strong>Bullish Engulfing:</strong> Green candle engulfs previous red</p>
-                    <p><strong>Doji:</strong> Indecision at key level suggests reversal</p>
-                    <p><strong>Timing:</strong> Wait for candle close confirmation</p>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">05</span><span class="agd-tick"></span> Risk</div>
+                <h2 style="margin:0;">Position rules</h2>
+            </div>
+            <p class="agd-lede">Protect capital with fixed parameters before you click.</p>
 
-                <div class="signal-card">
-                    <div class="signal-tag">VOLUME</div>
-                    <h4>Volume Spike Entry</h4>
-                    <p><strong>Setup:</strong> Volume dries up during pullback</p>
-                    <p><strong>Trigger:</strong> 2x average volume on reversal candle</p>
-                    <p><strong>Confirmation:</strong> Price breaks above pullback high</p>
-                    <p><strong>Edge:</strong> Institutional accumulation visible</p>
+            <div class="agd-ribbon">
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Initial size</div>
+                    <div class="agd-ribbon-value">25–50%</div>
+                    <div class="agd-ribbon-sub">Of intended full position on first print</div>
                 </div>
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Stop</div>
+                    <div class="agd-ribbon-value">1–2%</div>
+                    <div class="agd-ribbon-sub">Below the support that defined the pullback</div>
+                </div>
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Add</div>
+                    <div class="agd-ribbon-value">On confirm</div>
+                    <div class="agd-ribbon-sub">Higher lows or resistance breaks with volume</div>
+                </div>
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Take profit</div>
+                    <div class="agd-ribbon-value">Prior high</div>
+                    <div class="agd-ribbon-sub">Partial there; trail runners for extension</div>
+                </div>
+            </div>
 
-                <div class="signal-card">
-                    <div class="signal-tag">MOMENTUM</div>
-                    <h4>RSI Divergence</h4>
-                    <p><strong>Setup:</strong> Price makes lower low, RSI makes higher low</p>
-                    <p><strong>Signal:</strong> Bullish divergence at oversold levels</p>
-                    <p><strong>Entry:</strong> RSI breaks above 30 with price confirmation</p>
-                    <p><strong>Strength:</strong> Works best in strong uptrends</p>
-                </div>
-
-                <div class="signal-card">
-                    <div class="signal-tag">STRUCTURE</div>
-                    <h4>Break of Structure</h4>
-                    <p><strong>Setup:</strong> Series of lower highs during pullback</p>
-                    <p><strong>Trigger:</strong> Break above most recent lower high</p>
-                    <p><strong>Volume:</strong> Must be accompanied by volume expansion</p>
-                    <p><strong>Target:</strong> Next significant resistance level</p>
-                </div>
-
-                <div class="signal-card">
-                    <div class="signal-tag">INSTITUTIONAL</div>
-                    <h4>Dark Pool Activity</h4>
-                    <p><strong>Tool:</strong> Level 2 data or order flow analysis</p>
-                    <p><strong>Signal:</strong> Large hidden bids stepping up</p>
-                    <p><strong>Confirmation:</strong> Price rejection at support level</p>
-                    <p><strong>Edge:</strong> Trade alongside smart money</p>
-                </div>
-
-                <div class="signal-card">
-                    <div class="signal-tag">RELATIVE</div>
-                    <h4>Sector Leadership</h4>
-                    <p><strong>Compare:</strong> AAPL performance vs. XLK/QQQ</p>
-                    <p><strong>Signal:</strong> AAPL showing relative strength</p>
-                    <p><strong>Entry:</strong> When AAPL bounces while indices flat</p>
-                    <p><strong>Logic:</strong> Institutional rotation into quality</p>
-                </div>
+            <div class="alert-box" style="margin-top:1.25rem;">
+                <strong>Invalidation:</strong> If the pullback violates key support on expanding volume, the pattern is done. Exit — do not average into a breakdown.
             </div>
         </section>
 
-        <!-- Risk Management -->
         <section class="content-section">
-            <h2>Risk Management for Pullback Trades</h2>
-            <p>Protect your capital with these specific risk parameters for orderly pullback entries:</p>
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
-                <div style="background: rgba(179, 161, 125, 0.1); border: 1px solid rgba(179, 161, 125, 0.3); border-radius: 12px; padding: 2rem; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='var(--primary-gold)'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(179, 161, 125, 0.3)'">
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                        <div style="width: 50px; height: 50px; background: rgba(179, 161, 125, 0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-crosshairs" style="font-size: 1.5rem; color: var(--primary-gold);"></i>
-                        </div>
-                        <h4 style="margin: 0; color: var(--primary-gold); font-size: 1.2rem;">Entry Sizing</h4>
-                    </div>
-                    <p style="margin: 0; color: var(--gray-text); line-height: 1.6;">Start with 25-50% of intended position size on initial signal. This allows you to test the setup and add to winners while limiting exposure to false starts.</p>
-                </div>
-                
-                <div style="background: rgba(179, 161, 125, 0.1); border: 1px solid rgba(179, 161, 125, 0.3); border-radius: 12px; padding: 2rem; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='var(--primary-gold)'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(179, 161, 125, 0.3)'">
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                        <div style="width: 50px; height: 50px; background: rgba(179, 161, 125, 0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-stop-circle" style="font-size: 1.5rem; color: var(--primary-gold);"></i>
-                        </div>
-                        <h4 style="margin: 0; color: var(--primary-gold); font-size: 1.2rem;">Stop Loss Placement</h4>
-                    </div>
-                    <p style="margin: 0; color: var(--gray-text); line-height: 1.6;">Place stop 1-2% below key support level that defined the pullback. This gives the trade room to breathe while protecting against invalidation of the setup.</p>
-                </div>
-                
-                <div style="background: rgba(179, 161, 125, 0.1); border: 1px solid rgba(179, 161, 125, 0.3); border-radius: 12px; padding: 2rem; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='var(--primary-gold)'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(179, 161, 125, 0.3)'">
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                        <div style="width: 50px; height: 50px; background: rgba(179, 161, 125, 0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-layer-group" style="font-size: 1.5rem; color: var(--primary-gold);"></i>
-                        </div>
-                        <h4 style="margin: 0; color: var(--primary-gold); font-size: 1.2rem;">Scale-In Strategy</h4>
-                    </div>
-                    <p style="margin: 0; color: var(--gray-text); line-height: 1.6;">Add to position as price confirms upward momentum with volume. Scale in at subsequent higher lows or as price breaks key resistance levels with conviction.</p>
-                </div>
-                
-                <div style="background: rgba(179, 161, 125, 0.1); border: 1px solid rgba(179, 161, 125, 0.3); border-radius: 12px; padding: 2rem; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='var(--primary-gold)'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(179, 161, 125, 0.3)'">
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                        <div style="width: 50px; height: 50px; background: rgba(179, 161, 125, 0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-flag-checkered" style="font-size: 1.5rem; color: var(--primary-gold);"></i>
-                        </div>
-                        <h4 style="margin: 0; color: var(--primary-gold); font-size: 1.2rem;">Profit Targets</h4>
-                    </div>
-                    <p style="margin: 0; color: var(--gray-text); line-height: 1.6;">Take partial profits at previous highs, let runners target new highs. Use a trailing stop on remaining position to lock in gains as trend extends.</p>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">06</span><span class="agd-tick"></span> Mistakes</div>
+                <h2 style="margin:0;">Common failure modes</h2>
             </div>
-
-            <div class="alert-box">
-                <i class="fas fa-exclamation-triangle alert-icon"></i>
-                <strong>Warning:</strong> If pullback violates key support levels or shows high volume selling, the pattern is invalidated. Exit immediately.
-            </div>
-        </section>
-
-        <!-- Common Mistakes -->
-        <section class="content-section">
-            <h2>Common Pullback Trading Mistakes</h2>
-            <p>Avoid these pitfalls that lead to unsuccessful pullback trades:</p>
-            
-            <ul>
-                <li><strong>Catching Falling Knives:</strong> Don't buy just because price is down. Wait for reversal confirmation.</li>
-                <li><strong>Ignoring Volume:</strong> High volume on pullbacks often signals distribution, not accumulation.</li>
-                <li><strong>Fighting the Trend:</strong> Only trade pullbacks in the direction of the major trend.</li>
-                <li><strong>Premature Entry:</strong> Wait for complete candle close confirmation before entering.</li>
-                <li><strong>Poor Risk Management:</strong> Never risk more than 2% of portfolio on single pullback trade.</li>
-                <li><strong>No Exit Plan:</strong> Have clear profit targets and stop loss levels before entering.</li>
+            <ul class="agd-rules">
+                <li><span class="agd-n">01</span><span><strong>Falling knives</strong> — price down is not a setup. Wait for reversal structure.</span></li>
+                <li><span class="agd-n">02</span><span><strong>Ignoring volume</strong> — heavy volume on the dip often means distribution.</span></li>
+                <li><span class="agd-n">03</span><span><strong>Fighting the major trend</strong> — only trade pullbacks with the primary direction.</span></li>
+                <li><span class="agd-n">04</span><span><strong>Early entry</strong> — enter on close confirmation, not mid-wick hope.</span></li>
+                <li><span class="agd-n">05</span><span><strong>No risk budget</strong> — keep single-trade risk small and predefined.</span></li>
+                <li><span class="agd-n">06</span><span><strong>No exit plan</strong> — targets and stop exist before the fill.</span></li>
             </ul>
-
-            <div class="alert-box">
-                <i class="fas fa-lightbulb alert-icon" style="color: var(--primary-gold);"></i>
-                <strong>Pro Tip:</strong> The best pullback entries often feel uncomfortable. When everyone is bearish at support, that's usually the best time to buy.
+            <div class="guide-highlight-box" style="margin-top:1.25rem;">
+                <h4>Field note</h4>
+                <p>The best pullback entries often feel uncomfortable. When the tape is fearful at support and structure is still intact, that is frequently the window the Algo is built around.</p>
             </div>
         </section>
-
     </div>
-    <!-- Footer -->
+
+    <script>
+    (function () {
+        var rows = document.querySelectorAll('#pullback-ticket .agd-ticket-row');
+        var strength = document.getElementById('overall-strength');
+        var desc = document.getElementById('strength-description');
+        function refresh() {
+            var n = document.querySelectorAll('#pullback-ticket .agd-ticket-row.is-on').length;
+            var label, copy, color;
+            if (n >= 6) { label = 'Strong'; copy = 'High-quality pullback — still wait for a trigger.'; color = 'var(--agd-bull)'; }
+            else if (n >= 4) { label = 'Moderate'; copy = 'Workable. Prefer a clear candle/volume trigger.'; color = 'var(--primary-gold)'; }
+            else if (n >= 2) { label = 'Developing'; copy = 'Incomplete. Do not force size yet.'; color = 'var(--agd-warn)'; }
+            else { label = 'Weak'; copy = 'Check more boxes for a higher-quality setup.'; color = 'var(--primary-gold)'; }
+            strength.textContent = label;
+            strength.style.color = color;
+            desc.textContent = copy + ' (' + n + '/7)';
+        }
+        rows.forEach(function (row) {
+            row.addEventListener('click', function () {
+                row.classList.toggle('is-on');
+                var box = row.querySelector('.agd-box');
+                var pill = row.querySelector('.agd-ticket-pill');
+                var on = row.classList.contains('is-on');
+                box.textContent = on ? '✓' : '';
+                pill.textContent = on ? 'On' : 'Off';
+                pill.classList.toggle('is-on', on);
+                refresh();
+            });
+        });
+        refresh();
+    })();
+    </script>
+
     <div id="footer-placeholder" data-footer-type="standard-social" data-base="../../"></div>
     <script src="../../assets/js/footer-component.js"></script>
 
@@ -1079,7 +369,6 @@
     </script>
 
     <script>
-        /* Guide page scroll-reveal */
         (function() {
             var sections = document.querySelectorAll('.content-section');
             if (!sections.length) return;

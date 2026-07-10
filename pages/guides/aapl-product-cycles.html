@@ -16,7 +16,9 @@
     <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <link rel="stylesheet" href="../../assets/css/guide-style.css">
+    <link rel="stylesheet" href="../../assets/css/pages/aapl-guide-desk.css">
     <style>
+
         /* ── Phase Detector ───────────────────────────────────────── */
         #phase-detector {
             background: rgba(26, 31, 46, 0.45);
@@ -61,15 +63,14 @@
             border-radius: 14px;
             cursor: pointer;
             text-align: center;
-            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+            transition: background 0.2s, border-color 0.2s;
             color: var(--light-text);
             font-family: inherit;
         }
         .detector-btn:hover {
             background: rgba(201, 176, 55, 0.08);
             border-color: rgba(201, 176, 55, 0.45);
-            transform: translateY(-2px);
-        }
+                    }
         .detector-btn i {
             font-size: 1.5rem;
             margin-bottom: 0.25rem;
@@ -225,12 +226,7 @@
             line-height: 1.65;
         }
 
-        .supplier-card {
-            background: linear-gradient(135deg, rgba(179,161,125,0.1), rgba(179,161,125,0.04));
-            border: 1px solid rgba(179,161,125,0.2);
-            border-radius: 12px;
-            padding: 1.5rem;
-        }
+        .supplier-card { background: rgba(26, 31, 46, 0.45); border: 1px solid rgba(201,176,55,0.16); border-radius: 12px; padding: 1.35rem; }
         .supplier-card h4 {
             display: flex;
             align-items: center;
@@ -248,32 +244,62 @@
         @media (max-width: 480px) {
             .detector-btn-grid { grid-template-columns: 1fr; }
         }
+    
     </style>
 </head>
-<body>
+<body class="agd-desk">
     <div id="nav-placeholder" data-nav-type="public" data-base="../../"></div>
     <script src="../../assets/js/nav-component.js"></script>
 
-    <!-- Hero Section -->
     <section class="guide-hero">
         <div class="guide-hero-content">
-            <div class="guide-badge">AAPL Trading Guide</div>
-            <h1 class="guide-title">Trading The Apple Product Cycle</h1>
+            <div class="guide-badge">AAPL · Field Desk</div>
+            <h1 class="guide-title">Product Cycle</h1>
             <p class="guide-sources">Primary references: <a href="https://www.apple.com/newsroom/" target="_blank" rel="noopener">Apple Newsroom</a> and <a href="https://investor.apple.com/" target="_blank" rel="noopener">Apple Investor Relations</a>.</p>
-            <p class="guide-subtitle">Master the key events and news flow that drive AAPL's stock price. Learn to anticipate, not just react.</p>
+            <p class="guide-subtitle">Trade the calendar Apple runs on — rumors, event, launch, sell-through — not the headline after the fact.</p>
+            <div class="agd-chips">
+                <span class="agd-chip">Season map</span>
+                <span class="agd-chip">Phase detector</span>
+                <span class="agd-chip">Supplier tape</span>
+            </div>
         </div>
     </section>
 
-    <!-- Guide Content -->
     <div class="guide-content">
-        <a href="../signals/aapl-signal" class="back-button">
-            <i class="fas fa-arrow-left"></i> Back to AAPL Signals
-        </a>
+        <a href="../signals/aapl-signal" class="back-button">Back to AAPL Signals</a>
 
         <section class="content-section">
-            <h2>Product Cycle Phase Detector</h2>
-            <p>Answer a few questions about the current market situation to identify which phase of Apple's product cycle we're in and get personalized trading strategies:</p>
-            
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">01</span><span class="agd-tick"></span> Season map</div>
+                <h2 style="margin:0;">The annual rhythm</h2>
+            </div>
+            <p class="agd-lede">Apple’s year is not random. Each season has a dominant catalyst and a different way to size risk.</p>
+            <div class="agd-seasons">
+                <div class="agd-season">
+                    <strong>Spring</strong>
+                    <span>Early supply-chain leaks and rumor phase. Build small, don’t chase.</span>
+                </div>
+                <div class="agd-season">
+                    <strong>Summer</strong>
+                    <span>WWDC + hardware rumor build. Software clarity, hardware still incomplete.</span>
+                </div>
+                <div class="agd-season">
+                    <strong>Fall</strong>
+                    <span>Event week and launch. Highest attention, fastest two-way risk.</span>
+                </div>
+                <div class="agd-season">
+                    <strong>Winter</strong>
+                    <span>Holiday sell-through + earnings. Data over narrative.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">02</span><span class="agd-tick"></span> Detector</div>
+                <h2 style="margin:0;">Phase detector</h2>
+            </div>
+            <p class="agd-lede">Answer a few situational questions. Get the phase label and a posture that matches how members should size around it.</p>
             <div id="phase-detector">
                 <!-- Progress breadcrumb -->
                 <div id="detector-progress"></div>
@@ -617,299 +643,181 @@
                         </button>
                     </div>
                 </div>
-            </div>
         </section>
 
         <section class="content-section">
-            <h2>Understanding Apple's Predictable Patterns</h2>
-            <p>Apple operates on highly predictable product cycles that create recurring trading opportunities throughout the year. Unlike other tech companies with sporadic announcements, Apple's structured approach allows traders to prepare for specific catalysts months in advance.</p>
-            
-            <div style="background: rgba(255, 193, 7, 0.1); padding: 2rem; border-radius: 12px; border-left: 4px solid var(--primary-gold); margin: 2rem 0;">
-                <h4 style="color: var(--primary-gold); margin-bottom: 1rem;"><i class="fas fa-lightbulb"></i> Why Product Cycles Matter</h4>
-                <p style="margin: 0; color: var(--light-text); line-height: 1.8;">Apple generates over 50% of its revenue from iPhone sales. The annual refresh cycle creates predictable periods of anticipation, event-driven volatility, and post-launch momentum that sophisticated traders can exploit.</p>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">03</span><span class="agd-tick"></span> iPhone spine</div>
+                <h2 style="margin:0;">Primary trading vehicle</h2>
             </div>
-        </section>
-
-        <section class="content-section">
-            <h2>The Annual iPhone Cycle: Your Primary Trading Vehicle</h2>
-            <p>The iPhone is Apple's crown jewel and the primary driver of stock performance. Understanding its four distinct phases is crucial for timing your entries and exits:</p>
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin: 2rem 0;">
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);">
-                    <h4 style="color: #00ff88; margin-bottom: 1.5rem; font-size: 1.2rem;"><i class="fas fa-search"></i> Phase 1: Rumor Season (March-August)</h4>
-                    <div style="margin-bottom: 1.5rem;">
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>What Happens:</strong> Supply chain leaks, analyst predictions, and feature speculation dominate headlines</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>Market Behavior:</strong> Gradual buildup of anticipation, often creating a slow uptrend</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin: 0;"><strong>Trading Strategy:</strong> Build long positions on any significant dips, focusing on call options with September/October expiration</p>
-                    </div>
-                    <div style="padding: 1rem; background: rgba(0, 255, 136, 0.1); border-radius: 8px;">
-                        <small style="color: #00ff88; font-size: 0.9rem;"><strong>Key Indicators:</strong> Monitor Bloomberg's Mark Gurman, supply chain reports from Taiwan, and unusual options activity</small>
-                    </div>
+            <p class="agd-lede">The iPhone cycle is the main AAPL volatility engine. Secondary products (Watch, Mac, Vision) are satellites around it.</p>
+            <div class="agd-ribbon">
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Rumor</div>
+                    <div class="agd-ribbon-value">Mar–Jul</div>
+                    <div class="agd-ribbon-sub">Supply chain + early leaks — scale in slowly</div>
                 </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255, 193, 7, 0.2);">
-                    <h4 style="color: var(--primary-gold); margin-bottom: 1.5rem; font-size: 1.2rem;"><i class="fas fa-calendar-day"></i> Phase 2: The September Event</h4>
-                    <div style="margin-bottom: 1.5rem;">
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>What Happens:</strong> Apple officially announces new iPhone features, pricing, and availability</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>Market Behavior:</strong> Extreme volatility during and after the event, often "sell the news" reaction</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin: 0;"><strong>Trading Strategy:</strong> Take profits on long positions before the event, or use straddles to capture volatility</p>
-                    </div>
-                    <div style="padding: 1rem; background: rgba(255, 193, 7, 0.1); border-radius: 8px;">
-                        <small style="color: var(--primary-gold); font-size: 0.9rem;"><strong>Pro Tip:</strong> The immediate reaction is often wrong. Wait 24-48 hours for the dust to settle before making major moves</small>
-                    </div>
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Pre-event</div>
+                    <div class="agd-ribbon-value">Aug–Sep</div>
+                    <div class="agd-ribbon-sub">Expectation peak — reduce size into print</div>
                 </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(138, 43, 226, 0.2);">
-                    <h4 style="color: #8a2be2; margin-bottom: 1.5rem; font-size: 1.2rem;"><i class="fas fa-rocket"></i> Phase 3: Launch & Early Sales (Late Sept-Nov)</h4>
-                    <div style="margin-bottom: 1.5rem;">
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>What Happens:</strong> Product goes on sale, initial reviews released, early sales data emerges</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>Market Behavior:</strong> Strong momentum if reviews are positive and demand exceeds expectations</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin: 0;"><strong>Trading Strategy:</strong> Re-enter long positions if early indicators are positive, ride the holiday season momentum</p>
-                    </div>
-                    <div style="padding: 1rem; background: rgba(138, 43, 226, 0.1); border-radius: 8px;">
-                        <small style="color: #8a2be2; font-size: 0.9rem;"><strong>Watch For:</strong> Wait times for delivery, carrier reports, consumer reviews on social media</small>
-                    </div>
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Launch</div>
+                    <div class="agd-ribbon-value">Sep–Oct</div>
+                    <div class="agd-ribbon-sub">Availability + reviews — trade confirmation</div>
                 </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255, 68, 68, 0.2);">
-                    <h4 style="color: #ff4444; margin-bottom: 1.5rem; font-size: 1.2rem;"><i class="fas fa-chart-bar"></i> Phase 4: Earnings Reality Check (January)</h4>
-                    <div style="margin-bottom: 1.5rem;">
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>What Happens:</strong> Q1 earnings reveal actual iPhone sales numbers and guidance for the year</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin-bottom: 1rem;"><strong>Market Behavior:</strong> Major directional move based on whether reality met expectations</p>
-                        <p style="color: var(--light-text); line-height: 1.8; margin: 0;"><strong>Trading Strategy:</strong> Use earnings straddles or exit positions before the announcement if you're risk-averse</p>
-                    </div>
-                    <div style="padding: 1rem; background: rgba(255, 68, 68, 0.1); border-radius: 8px;">
-                        <small style="color: #ff4444; font-size: 0.9rem;"><strong>Critical Metrics:</strong> iPhone unit sales, average selling price, and forward guidance for the next cycle</small>
-                    </div>
+                <div class="agd-ribbon-col">
+                    <div class="agd-ribbon-label">Sell-through</div>
+                    <div class="agd-ribbon-value">Nov–Jan</div>
+                    <div class="agd-ribbon-sub">Holiday data + earnings — facts over FOMO</div>
+                </div>
+            </div>
+            <div class="agd-spine-grid" style="margin-top:1.15rem;">
+                <div class="agd-spine is-bull">
+                    <span class="agd-tag agd-tag-bull">Build</span>
+                    <h4>Rumor phase posture</h4>
+                    <p>Start 2–3% risk units. Add only on confirmations from multiple supply-chain sources.</p>
+                </div>
+                <div class="agd-spine is-warn">
+                    <span class="agd-tag" style="color:var(--agd-warn);border-color:rgba(201,138,61,0.45);background:rgba(201,138,61,0.1);">Trim</span>
+                    <h4>Pre-event posture</h4>
+                    <p>Cut to 1–2% into the keynote. Binary gap risk is real even when the product is strong.</p>
+                </div>
+                <div class="agd-spine is-bull">
+                    <span class="agd-tag agd-tag-bull">Confirm</span>
+                    <h4>Post-event posture</h4>
+                    <p>Size up toward ~5% only if the tape and thesis both confirm after the event.</p>
+                </div>
+                <div class="agd-spine is-bear">
+                    <span class="agd-tag agd-tag-bear">Cap</span>
+                    <h4>Earnings binary</h4>
+                    <p>Never risk more than ~1% of capital on pure binary event premium around earnings.</p>
                 </div>
             </div>
         </section>
 
         <section class="content-section">
-            <h2>Secondary Product Catalysts: Hidden Gem Opportunities</h2>
-            <p>While the iPhone dominates headlines, Apple's other product lines create less crowded but equally profitable trading opportunities:</p>
-            
-            <div style="background: rgba(26, 31, 46, 0.3); padding: 2.5rem; border-radius: 12px; margin: 2.5rem 0; border: 1px solid rgba(0, 255, 136, 0.2);">
-                <h4 style="color: #00ff88; margin-bottom: 2rem; text-align: center;"><i class="fas fa-laptop"></i> Mac & iPad Events: The Chip Revolution</h4>
-                
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
-                    <div style="background: rgba(26, 31, 46, 0.2); padding: 1.5rem; border-radius: 8px;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;"><i class="fas fa-microchip"></i> M-Series Chip Upgrades</h5>
-                        <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1rem; font-size: 0.9rem;">
-                            <li style="margin-bottom: 0.8rem;">Typically announced in spring or fall</li>
-                            <li style="margin-bottom: 0.8rem;">Performance improvements drive upgrade cycles</li>
-                            <li style="margin-bottom: 0.8rem;">Often creates 2-5% stock moves</li>
-                            <li>Less crowded trades than iPhone events</li>
-                        </ul>
-                    </div>
-                    
-                    <div style="background: rgba(26, 31, 46, 0.2); padding: 1.5rem; border-radius: 8px;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;"><i class="fas fa-tablet-alt"></i> iPad Pro Refreshes</h5>
-                        <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1rem; font-size: 0.9rem;">
-                            <li style="margin-bottom: 0.8rem;">Usually coincide with Mac announcements</li>
-                            <li style="margin-bottom: 0.8rem;">Professional features drive enterprise adoption</li>
-                            <li style="margin-bottom: 0.8rem;">Watch for productivity software partnerships</li>
-                            <li>Growing services revenue attachment</li>
-                        </ul>
-                    </div>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">04</span><span class="agd-tick"></span> Secondary</div>
+                <h2 style="margin:0;">Other catalysts</h2>
             </div>
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin: 2rem 0;">
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255, 193, 7, 0.2);">
-                    <h4 style="color: var(--primary-gold); margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-code"></i> WWDC: The Services Story</h4>
-                    <div style="margin-bottom: 1.5rem;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;">Why It Matters for Traders</h5>
-                        <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                            <li style="margin-bottom: 0.8rem;"><strong>AI Announcements:</strong> Apple's AI strategy directly impacts long-term valuation</li>
-                            <li style="margin-bottom: 0.8rem;"><strong>Services Growth:</strong> New revenue streams beyond hardware</li>
-                            <li style="margin-bottom: 0.8rem;"><strong>Developer Relations:</strong> App Store changes affect ecosystem value</li>
-                            <li style="margin-bottom: 0.8rem;"><strong>Health & Privacy:</strong> Emerging moats that justify premium valuations</li>
-                        </ul>
-                    </div>
-                    
-                    <div style="padding: 1.5rem; background: rgba(255, 193, 7, 0.1); border-radius: 8px;">
-                        <strong style="color: var(--primary-gold);">Trading Approach:</strong>
-                        <p style="margin: 1rem 0 0 0; font-size: 0.95rem; line-height: 1.6;">WWDC moves are often delayed. Buy call options 30-45 days out to capture the slow realization of new capabilities.</p>
+            <div class="agd-tape">
+                <div class="agd-tape-row">
+                    <div class="agd-tape-side"><span class="agd-tag agd-tag-neutral">WWDC</span></div>
+                    <div class="agd-tape-body">
+                        <h4 class="agd-tape-title">Software + AI narrative</h4>
+                        <p class="agd-tape-desc">June event. Moves the multi-year story more than unit sales. Fade pure hardware FOMO; respect platform surprises.</p>
                     </div>
                 </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(138, 43, 226, 0.2);">
-                    <h4 style="color: #8a2be2; margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-star"></i> New Product Categories</h4>
-                    <div style="margin-bottom: 1.5rem;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;">Paradigm Shift Opportunities</h5>
-                        <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                            <li style="margin-bottom: 0.8rem;"><strong>Apple Vision Pro:</strong> Mixed reality market entry</li>
-                            <li style="margin-bottom: 0.8rem;"><strong>Apple Car (Future):</strong> Autonomous vehicle speculation</li>
-                            <li style="margin-bottom: 0.8rem;"><strong>Health Devices:</strong> Beyond the Apple Watch</li>
-                            <li style="margin-bottom: 0.8rem;"><strong>Home Automation:</strong> Smart home ecosystem plays</li>
-                        </ul>
+                <div class="agd-tape-row">
+                    <div class="agd-tape-side"><span class="agd-tag agd-tag-neutral">Mac</span></div>
+                    <div class="agd-tape-body">
+                        <h4 class="agd-tape-title">Silicon refresh waves</h4>
+                        <p class="agd-tape-desc">Less headline volatility than iPhone, useful as confirmation of broader product momentum.</p>
                     </div>
-                    
-                    <div style="padding: 1.5rem; background: rgba(138, 43, 226, 0.1); border-radius: 8px;">
-                        <strong style="color: #8a2be2;">Long-Term Strategy:</strong>
-                        <p style="margin: 1rem 0 0 0; font-size: 0.95rem; line-height: 1.6;">These are multi-year themes. Start building positions on early rumors, but size appropriately for high uncertainty.</p>
+                </div>
+                <div class="agd-tape-row">
+                    <div class="agd-tape-side"><span class="agd-tag agd-tag-neutral">Services</span></div>
+                    <div class="agd-tape-body">
+                        <h4 class="agd-tape-title">Recurring revenue tape</h4>
+                        <p class="agd-tape-desc">Earnings-driven. High-margin narrative that often decides whether a product cycle “counts” for the stock.</p>
                     </div>
                 </div>
             </div>
         </section>
 
         <section class="content-section">
-            <h2>Your Intelligence Network: High-Signal Information Sources</h2>
-            <p>In Apple trading, information is your primary weapon. These sources provide the highest signal-to-noise ratio for actionable intelligence:</p>
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin: 2rem 0;">
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);">
-                    <h4 style="color: #00ff88; margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-newspaper"></i> Tier 1: Market-Moving Sources</h4>
-                    <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                        <li style="margin-bottom: 0.8rem;"><strong>Bloomberg (Mark Gurman):</strong> The gold standard for Apple intelligence. His "Power On" newsletter can move markets</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Ming-Chi Kuo (TF Securities):</strong> Legendary Apple analyst with supply chain connections</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Apple's Official Channels:</strong> Press releases, SEC filings, and Tim Cook's interviews</li>
-                        <li><strong>Supplier Reports:</strong> TSMC, Foxconn, and other key partners' earnings calls</li>
-                    </ul>
-                </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255, 193, 7, 0.2);">
-                    <h4 style="color: var(--primary-gold); margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-chart-line"></i> Tier 2: Technical & Market Data</h4>
-                    <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                        <li style="margin-bottom: 0.8rem;"><strong>Options Flow:</strong> Unusual activity in AAPL options, especially large block trades</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Institutional Holdings:</strong> 13F filings from major funds and hedge funds</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Analyst Upgrades/Downgrades:</strong> Particularly from Goldman Sachs, Morgan Stanley, and Wedbush</li>
-                        <li><strong>Consumer Surveys:</strong> Piper Sandler teen surveys, Consumer Intelligence Research Partners data</li>
-                    </ul>
-                </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(138, 43, 226, 0.2);">
-                    <h4 style="color: #8a2be2; margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-globe"></i> Tier 3: Alternative Data</h4>
-                    <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                        <li style="margin-bottom: 0.8rem;"><strong>Social Media Sentiment:</strong> Twitter/X, Reddit discussions, YouTube reviews</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Google Trends:</strong> Search volume for new Apple products</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>App Store Data:</strong> App downloads and revenue trends</li>
-                        <li><strong>Shipping Times:</strong> Apple Store delivery estimates indicate demand strength</li>
-                    </ul>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">05</span><span class="agd-tick"></span> Intel</div>
+                <h2 style="margin:0;">High-signal sources</h2>
+            </div>
+            <div style="overflow-x:auto;">
+            <table class="agd-table">
+                <thead><tr><th>Source</th><th>Why it matters</th><th>Latency edge</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>Apple Newsroom</td>
+                        <td class="agd-muted-cell">Official event and product truth</td>
+                        <td>Live during events</td>
+                    </tr>
+                    <tr>
+                        <td>Apple IR / 10-Q</td>
+                        <td class="agd-muted-cell">Units, ASP, services, China</td>
+                        <td>Earnings print</td>
+                    </tr>
+                    <tr>
+                        <td>TSMC / Foxconn</td>
+                        <td class="agd-muted-cell">Capacity and assembly reality</td>
+                        <td>Weeks before Apple confirms</td>
+                    </tr>
+                    <tr>
+                        <td>Trusted supply chain press</td>
+                        <td class="agd-muted-cell">Early design and BOM clues</td>
+                        <td>Needs two-source rule</td>
+                    </tr>
+                </tbody>
+            </table>
             </div>
         </section>
 
         <section class="content-section">
-            <h2>Putting It All Together: A Real-World Example</h2>
-            <p>Let's walk through how to trade the Apple product cycle using the iPhone 15 launch as a case study:</p>
-            
-            <div style="background: rgba(26, 31, 46, 0.3); padding: 2.5rem; border-radius: 12px; margin: 2.5rem 0; border: 1px solid rgba(255, 193, 7, 0.2);">
-                <h4 style="color: var(--primary-gold); margin-bottom: 2rem; text-align: center;"><i class="fas fa-play-circle"></i> iPhone 15 Trading Timeline</h4>
-                
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
-                    <div style="background: rgba(26, 31, 46, 0.2); padding: 1.5rem; border-radius: 8px;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;"><i class="fas fa-calendar"></i> March 2023: Early Intelligence</h5>
-                        <ul style="color: var(--light-text); line-height: 1.6; margin: 0; padding-left: 1rem; font-size: 0.9rem;">
-                            <li>Gurman reports USB-C adoption rumors</li>
-                            <li>Supply chain sources suggest new titanium design</li>
-                            <li><strong>Action:</strong> Start building September call positions</li>
-                        </ul>
-                    </div>
-                    
-                    <div style="background: rgba(26, 31, 46, 0.2); padding: 1.5rem; border-radius: 8px;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;"><i class="fas fa-microphone"></i> September 12, 2023: The Event</h5>
-                        <ul style="color: var(--light-text); line-height: 1.6; margin: 0; padding-left: 1rem; font-size: 0.9rem;">
-                            <li>iPhone 15 Pro with titanium design confirmed</li>
-                            <li>Higher prices than expected ($999→$1,199)</li>
-                            <li><strong>Action:</strong> Stock initially fell 1.7% on price concerns</li>
-                        </ul>
-                    </div>
-                    
-                    <div style="background: rgba(26, 31, 46, 0.2); padding: 1.5rem; border-radius: 8px;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;"><i class="fas fa-shopping-cart"></i> September 22, 2023: Launch Day</h5>
-                        <ul style="color: var(--light-text); line-height: 1.6; margin: 0; padding-left: 1rem; font-size: 0.9rem;">
-                            <li>Strong early sales reports from carriers</li>
-                            <li>Pro models showing 2-3 week wait times</li>
-                            <li><strong>Action:</strong> Re-entered long positions, stock rallied 5% in October</li>
-                        </ul>
-                    </div>
-                    
-                    <div style="background: rgba(26, 31, 46, 0.2); padding: 1.5rem; border-radius: 8px;">
-                        <h5 style="color: var(--secondary-gold); margin-bottom: 1rem;"><i class="fas fa-chart-bar"></i> November 2, 2023: Q4 Earnings</h5>
-                        <ul style="color: var(--light-text); line-height: 1.6; margin: 0; padding-left: 1rem; font-size: 0.9rem;">
-                            <li>iPhone revenue beat expectations by $2B</li>
-                            <li>Strong guidance for holiday quarter</li>
-                            <li><strong>Result:</strong> Stock gained another 8% through year-end</li>
-                        </ul>
-                    </div>
-                </div>
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">06</span><span class="agd-tick"></span> Supplier tape</div>
+                <h2 style="margin:0;">Early production clues</h2>
             </div>
-        </section>
-
-        <section class="content-section">
-            <h2>Risk Management in Product Cycle Trading</h2>
-            <p>Apple's product cycles create both opportunity and risk. Here's how to protect your capital while maximizing returns:</p>
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin: 2rem 0;">
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.2);">
-                    <h4 style="color: #00ff88; margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-shield-alt"></i> Position Sizing Guidelines</h4>
-                    <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                        <li style="margin-bottom: 0.8rem;"><strong>Rumor Phase:</strong> Start with 2-3% position size, build gradually</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Pre-Event:</strong> Reduce to 1-2% before major announcements</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Post-Event:</strong> Size up to 5% if thesis is confirmed</li>
-                        <li><strong>Earnings:</strong> Never risk more than 1% on binary events</li>
-                    </ul>
-                </div>
-                
-                <div style="background: rgba(26, 31, 46, 0.3); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255, 68, 68, 0.2);">
-                    <h4 style="color: #ff4444; margin-bottom: 1.5rem; font-size: 1.1rem;"><i class="fas fa-exclamation-triangle"></i> Common Mistakes to Avoid</h4>
-                    <ul style="color: var(--light-text); line-height: 1.8; margin: 0; padding-left: 1.2rem;">
-                        <li style="margin-bottom: 0.8rem;"><strong>FOMO Buying:</strong> Don't chase after major events</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Over-Leveraging:</strong> Options can expire worthless quickly</li>
-                        <li style="margin-bottom: 0.8rem;"><strong>Ignoring Macro:</strong> Apple isn't immune to market conditions</li>
-                        <li><strong>Single Event Focus:</strong> Think in terms of multi-month cycles</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Supplier Signals (merged from aapl-supplier-news) -->
-        <section class="content-section">
-            <h2>Supplier Signals: Early Production Clues</h2>
-            <p>Apple's supply chain partners often surface production data <strong>weeks before Apple confirms anything</strong>. Monitoring these tier-1 suppliers gives you an informational edge on upcoming iPhone and Mac production cycles.</p>
-
+            <p class="agd-lede">Tier-1 suppliers often surface production data weeks before Apple confirms. Use for edge — not as a standalone trade.</p>
             <div class="alert-box">
-                <i class="fas fa-lightbulb alert-icon" style="color: var(--primary-gold);"></i>
-                <strong>Key Insight:</strong> Set Google Alerts for "TSMC Apple," "Foxconn guidance," and "iPhone production" to catch breaking supplier news quickly. First-mover edge typically lasts 30–60 minutes.
+                <strong>Key insight:</strong> Set alerts for “TSMC Apple,” “Foxconn guidance,” and “iPhone production.” First-mover edge after credible news is typically 30–60 minutes.
             </div>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
-                <div style="background: linear-gradient(135deg, rgba(179,161,125,0.1), rgba(179,161,125,0.05)); border: 1px solid rgba(179,161,125,0.2); border-radius: 12px; padding: 1.5rem;">
-                    <h4 style="display:flex; align-items:center; gap:0.5rem; color:var(--light-text);"><i class="fas fa-microchip" style="color:var(--primary-gold);"></i> TSMC (2330.TW)</h4>
-                    <p style="font-size:0.9rem; color:var(--gray-text); margin-bottom:0.75rem;">Primary chip manufacturer -  wafer orders, 3nm capacity, yield rates</p>
-                    <p style="font-size:0.85rem; color:var(--light-text); margin:0;"><strong>Impact:</strong> Very High -  direct signal for iPhone/Mac production capacity</p>
+            <div class="agd-spine-grid">
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">TSMC</span>
+                    <h4>2330.TW</h4>
+                    <p>Wafer orders, advanced-node capacity, yields. Very high impact on iPhone/Mac capacity narrative.</p>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(179,161,125,0.1), rgba(179,161,125,0.05)); border: 1px solid rgba(179,161,125,0.2); border-radius: 12px; padding: 1.5rem;">
-                    <h4 style="display:flex; align-items:center; gap:0.5rem; color:var(--light-text);"><i class="fas fa-wrench" style="color:var(--primary-gold);"></i> Foxconn (2317.TW)</h4>
-                    <p style="font-size:0.9rem; color:var(--gray-text); margin-bottom:0.75rem;">Assembly & manufacturing -  factory output, labor issues, guidance</p>
-                    <p style="font-size:0.85rem; color:var(--light-text); margin:0;"><strong>Impact:</strong> Very High -  assembly bottlenecks directly affect iPhone availability</p>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-neutral">Foxconn</span>
+                    <h4>2317.TW</h4>
+                    <p>Assembly output, labor, guidance. Bottlenecks show up here before Apple admits demand issues.</p>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(179,161,125,0.1), rgba(179,161,125,0.05)); border: 1px solid rgba(179,161,125,0.2); border-radius: 12px; padding: 1.5rem;">
-                    <h4 style="display:flex; align-items:center; gap:0.5rem; color:var(--light-text);"><i class="fas fa-tv" style="color:var(--primary-gold);"></i> LG Display</h4>
-                    <p style="font-size:0.9rem; color:var(--gray-text); margin-bottom:0.75rem;">OLED displays -  panel shipments, quality issues, capacity plans</p>
-                    <p style="font-size:0.85rem; color:var(--light-text); margin:0;"><strong>Impact:</strong> High -  display shortages constrain premium iPhone models</p>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-mute">Display</span>
+                    <h4>LG Display / panel chain</h4>
+                    <p>OLED panel shipments and quality — constrains premium models first.</p>
                 </div>
-                <div style="background: linear-gradient(135deg, rgba(179,161,125,0.1), rgba(179,161,125,0.05)); border: 1px solid rgba(179,161,125,0.2); border-radius: 12px; padding: 1.5rem;">
-                    <h4 style="display:flex; align-items:center; gap:0.5rem; color:var(--light-text);"><i class="fas fa-satellite-dish" style="color:var(--primary-gold);"></i> Broadcom</h4>
-                    <p style="font-size:0.9rem; color:var(--gray-text); margin-bottom:0.75rem;">RF & wireless chips -  5G components, WiFi, custom silicon</p>
-                    <p style="font-size:0.85rem; color:var(--light-text); margin:0;"><strong>Impact:</strong> Medium -  critical for connectivity features in new devices</p>
+                <div class="agd-spine">
+                    <span class="agd-tag agd-tag-mute">RF</span>
+                    <h4>Broadcom &amp; wireless</h4>
+                    <p>5G / connectivity silicon. Medium impact; useful as secondary confirmation.</p>
                 </div>
             </div>
-
-            <h3>How to Trade Supplier News</h3>
-            <ul>
-                <li><strong>Size threshold:</strong> Focus on 5–10%+ guidance changes. Smaller adjustments are usually priced in.</li>
-                <li><strong>Source credibility:</strong> Prioritize regulatory filings and earnings calls over anonymous reports.</li>
-                <li><strong>Cross-validation:</strong> Wait for two independent confirmations before sizing up.</li>
-                <li><strong>Timing edge:</strong> The first 30–60 minutes after credible news is the highest-edge window.</li>
-                <li><strong>Earnings blackout:</strong> Avoid supplier-based trades the week before AAPL earnings.</li>
+            <ul class="agd-rules" style="margin-top:1.15rem;">
+                <li><span class="agd-n">01</span><span><strong>Size threshold</strong> — focus on 5–10%+ guidance swings; smaller moves are often priced.</span></li>
+                <li><span class="agd-n">02</span><span><strong>Source quality</strong> — filings and earnings calls beat anonymous blogs.</span></li>
+                <li><span class="agd-n">03</span><span><strong>Two-source rule</strong> — wait for independent confirmation before sizing up.</span></li>
+                <li><span class="agd-n">04</span><span><strong>Timing</strong> — first 30–60 minutes after credible news is the edge window.</span></li>
+                <li><span class="agd-n">05</span><span><strong>Blackout</strong> — avoid supplier-based impulse trades the week before AAPL earnings.</span></li>
             </ul>
         </section>
 
+        <section class="content-section">
+            <div class="agd-section-head">
+                <div class="agd-kicker"><span class="agd-ix">07</span><span class="agd-tick"></span> Risk</div>
+                <h2 style="margin:0;">Product-cycle risk rules</h2>
+            </div>
+            <div class="alert-box">
+                <strong>Disclaimer:</strong> Product-cycle trades are educational frameworks, not guarantees. Options around events can expire worthless. Never size binary events like they are trend trades.
+            </div>
+            <ul class="agd-rules">
+                <li><span class="agd-n">01</span><span><strong>FOMO after the keynote</strong> — the move is often priced; wait for structure.</span></li>
+                <li><span class="agd-n">02</span><span><strong>Over-leverage</strong> — weeklies into events are lottery tickets unless sized as such.</span></li>
+                <li><span class="agd-n">03</span><span><strong>Macro override</strong> — Apple is not immune to rates, USD, or broad risk-off.</span></li>
+                <li><span class="agd-n">04</span><span><strong>Single-event tunnel vision</strong> — think in multi-month cycle phases, not one headline.</span></li>
+            </ul>
+        </section>
     </div>
-    <!-- Footer -->
+
     <div id="footer-placeholder" data-footer-type="standard-social" data-base="../../"></div>
     <script src="../../assets/js/footer-component.js"></script>
 
@@ -918,6 +826,9 @@
         requirePlan('ticker', 'AAPL', '../../login.html', '../../upgrade.html');
     </script>
 
+    
+
+    
     <script>
         /* ── Phase Detector ──────────────────────────────────────── */
         (function () {
@@ -925,12 +836,13 @@
             const resultsContainer  = document.getElementById('detector-results-container');
             const progress          = document.getElementById('detector-progress');
             const restartBtn        = document.getElementById('restart-detector');
+            if (!questionContainer || !resultsContainer) return;
 
             let breadcrumb = [];
 
             function showQuestion(id) {
                 document.querySelectorAll('.detector-question').forEach(q => q.classList.remove('active'));
-                const target = document.querySelector(`.detector-question[data-question="${id}"]`);
+                const target = document.querySelector('.detector-question[data-question="' + id + '"]');
                 if (target) target.classList.add('active');
             }
 
@@ -938,43 +850,48 @@
                 questionContainer.style.display = 'none';
                 resultsContainer.style.display  = 'block';
                 document.querySelectorAll('.detector-result').forEach(r => r.classList.remove('active'));
-                const target = document.querySelector(`.detector-result[data-result="${id}"]`);
+                const target = document.querySelector('.detector-result[data-result="' + id + '"]');
                 if (target) target.classList.add('active');
             }
 
             function updateProgress() {
+                if (!progress) return;
                 if (!breadcrumb.length) { progress.innerHTML = ''; return; }
-                progress.innerHTML = breadcrumb.map((label, i) =>
-                    `<span>${label}</span>${i < breadcrumb.length - 1 ? '<span class="sep">›</span>' : ''}`
-                ).join('');
+                progress.innerHTML = breadcrumb.map(function (label, i) {
+                    return '<span>' + label + '</span>' + (i < breadcrumb.length - 1 ? '<span class="sep">›</span>' : '');
+                }).join('');
             }
 
             questionContainer.addEventListener('click', function (e) {
                 const btn = e.target.closest('.detector-btn');
                 if (!btn) return;
 
-                const next  = btn.dataset.next;
-                const label = btn.querySelector('strong')?.textContent || '';
+                const next  = btn.getAttribute('data-next');
+                const strong = btn.querySelector('strong');
+                const label = strong ? strong.textContent : '';
                 breadcrumb.push(label);
                 updateProgress();
 
-                if (next.startsWith('result-')) {
+                if (next && next.indexOf('result-') === 0) {
                     showResult(next);
-                } else {
+                } else if (next) {
                     showQuestion(next);
                 }
             });
 
-            restartBtn.addEventListener('click', function () {
-                breadcrumb = [];
-                updateProgress();
-                questionContainer.style.display = 'block';
-                resultsContainer.style.display  = 'none';
-                showQuestion('1');
-            });
+            if (restartBtn) {
+                restartBtn.addEventListener('click', function () {
+                    breadcrumb = [];
+                    updateProgress();
+                    questionContainer.style.display = 'block';
+                    resultsContainer.style.display  = 'none';
+                    showQuestion('1');
+                });
+            }
         })();
+    </script>
 
-        /* ── Scroll-reveal ───────────────────────────────────────── */
+    <script>
         (function() {
             var sections = document.querySelectorAll('.content-section');
             if (!sections.length) return;
