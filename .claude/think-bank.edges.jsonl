@@ -306,3 +306,6 @@
 {"from":"proof-surfaces-fail-empty-not-fake","to":"authenticity-refactor","rel":"supports"}
 {"from":"proof-surfaces-fail-empty-not-fake","to":"dont-hardcode-derived-data","rel":"complements"}
 {"from":"proof-surfaces-fail-empty-not-fake","to":"performance-numbers-must-be-fenced","rel":"refines"}
+{"from":"readiness-scanners-need-domain-invariants","to":"software-factory-goal","rel":"supports"}
+{"from":"readiness-scanners-need-domain-invariants","to":"hygiene-scan-pipeline","rel":"refines"}
+{"from":"readiness-scanners-need-domain-invariants","to":"weak-model-strong-rails","rel":"example-of"}

@@ -27,8 +27,8 @@ approval posture.
 ## Tests
 
 ```bash
-PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 8/8
-PYTHONPATH=. python -m agent_system.scanner.tests.smoke_checks
+PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router   # 13/13
+PYTHONPATH=. python -m agent_system.scanner.tests.smoke_checks           # 10/10
 ```
 
 ## Related layers (not part of this folder)

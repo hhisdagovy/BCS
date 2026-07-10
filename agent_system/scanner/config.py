@@ -1,5 +1,6 @@
 from pathlib import Path
-IGNORE_DIRS={'.git','node_modules','.venv','venv','__pycache__','dist','build','.next','coverage','.cache'}
+IGNORE_DIRS={'.git','node_modules','.venv','venv','__pycache__','dist','build','.next','coverage','.cache','_site'}
+IGNORE_PATH_PREFIXES={'.claude','agent_system/scanner/data','agents/thought-web','src/modules/thought-web/dist'}
 BINARY_EXTS={'.png','.jpg','.jpeg','.gif','.pdf','.ico','.zip','.gz','.woff','.woff2','.ttf','.mp4','.mov'}
 MAX_FILE_BYTES=200_000
 DEFAULT_OUTPUT_DIR=Path(__file__).parent/'data'

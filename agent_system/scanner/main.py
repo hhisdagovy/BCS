@@ -19,9 +19,18 @@ def _score_status(blockers,warnings):
  status='production_ready' if score>=90 else 'production_ready_with_warnings' if score>=75 else 'not_production_ready' if score>=50 else 'blocked_from_production'
  return score,status
 
+def _missing_files(ctx):
+ paths={f['path'] for f in ctx['files']}
+ missing=[]
+ if not any(path in paths for path in ('README.md','CLAUDE.md','AGENTS.md')): missing.append('project guide (README.md, CLAUDE.md, or AGENTS.md)')
+ if '.env.example' not in paths: missing.append('.env.example')
+ if 'Node/JavaScript' in ctx['detected_stack'] and 'package.json' not in paths: missing.append('package.json')
+ if 'Python' in ctx['detected_stack'] and not any(Path(path).name.startswith('requirements') or Path(path).name=='pyproject.toml' for path in paths): missing.append('Python dependency manifest')
+ return missing
+
 def run_production_scan(repo_path: str, output_dir: str, debug: bool=False) -> dict:
  ctx=scan_repo(repo_path,debug); state=ProductionReadinessState(repo_path=ctx['root'],detected_stack=ctx['detected_stack'],files_scanned=ctx['files_scanned'],important_files=ctx['important_files'],recommended_fix_order=FIX_ORDER.copy(),trace_log=ctx['trace_log'])
- existing={f['path'] for f in ctx['files']}; state.missing_files=[f for f in ['README.md','.env.example','package.json','requirements.txt','Dockerfile'] if f not in existing]
+ state.missing_files=_missing_files(ctx)
  for mod in CHECKS:
   name=mod.__name__.split('.')[-1]; res=mod.run(ctx); state.checks_run.append(name); state.blockers.extend(res.get('blockers',[])); state.warnings.extend(res.get('warnings',[])); state.ready_items.extend(res.get('ready_items',[]))
  state.score,state.overall_status=_score_status(state.blockers,state.warnings)
@@ -41,11 +50,13 @@ def _copy_archive(latest:Path, archive:Path):
   if src.exists(): shutil.copy2(src, archive/name)
 
 def run_full_readiness_check(repo_path: str, output_dir: str, debug: bool=False, scheduled: bool=False) -> dict:
- out=Path(output_dir)
- if scheduled: out=Path(__file__).parent/'data'/'latest'
+ requested=Path(output_dir)
+ default_data=Path(DEFAULT_OUTPUT_DIR)
+ out=(Path(__file__).parent/'data'/'latest') if scheduled and requested.resolve()==default_data.resolve() else requested
  scan=run_production_scan(repo_path,str(out),debug); plan=run_thinking_plan(scan['json_path'],str(out),debug)
  if scheduled:
-  stamp=datetime.now().strftime('%Y-%m-%d_%H-%M-%S'); _copy_archive(out,Path(__file__).parent/'data'/'archive'/stamp)
+  archive_root=(Path(__file__).parent/'data'/'archive') if out.name=='latest' and out.parent.resolve()==default_data.resolve() else out.parent/'archive'
+  stamp=datetime.now().strftime('%Y-%m-%d_%H-%M-%S'); _copy_archive(out,archive_root/stamp)
  return {'scan':scan,'plan':plan}
 
 def write_github_summary(result:dict,path:str):

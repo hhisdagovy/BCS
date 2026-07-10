@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-10  |  193 nodes / 302 edges
+BCS CONTEXT CARD  2026-07-10  |  194 nodes / 305 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -86,6 +86,7 @@ See CLAUDE.md.
   [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
   [pages artifact / static hosting / rsync] → Build static-hosting artifacts from an explicit public file set. (static-hosting-artifacts-use-allowlists)
   [proof data / fallback trades / live metric] → When live proof data is empty or unavailable, render an explicit unavailable stat… (proof-surfaces-fail-empty-not-fake)
+  [readiness scan / production score / false positive] → A readiness score is trustworthy only when generic heuristics are calibrated agai… (readiness-scanners-need-domain-invariants)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record

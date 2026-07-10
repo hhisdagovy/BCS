@@ -100,3 +100,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `authenticity-refactor`, `dont-hardcode-derived-data`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
 - What I did: Removed six curated fallback trades, made proof surfaces fail to an unavailable state, removed the 713 alert floor, replaced stale date claims with a live-total label, and added legal guards that prevent either pattern from returning.
 - What cost the points: The failure path and deterministic audits are verified, but the branch cannot prove the live Supabase success path until it runs against production data after merge.
+
+### 2026-07-10 · Readiness scanner truth repair
+- Task: Make the Production Ready Agent report the real BCS risks found by the codebase audit instead of generic false positives.
+- Self-grade: **9/10**
+- Applied prior lessons: `software-factory-goal`, `hygiene-scan-pipeline`, `weak-model-strong-rails`, and `fix the firing mechanism, not the resting state`.
+- What I did: Limited scans to real repository inputs, corrected stack, secret, deploy, test, and code-quality heuristics, isolated scheduled outputs, made scanner tests execute in CI, and encoded 10 BCS-specific proof, access, signal, Telegram, mailer, queue, and Pages invariants. The same repository moved from a false 0/100 to a justified blocked report with 15 evidence-backed findings.
+- What cost the points: Static invariants cover the highest-confidence audit findings but do not replace live RLS, Edge deployment, Stripe ordering, or authenticated journey verification.
