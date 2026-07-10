@@ -93,3 +93,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `pages-rerun-duplicate-artifacts`, `human-gated-ops-need-ci-drift-contracts`, `verify with the cheapest real signal`, and `branch isolation`.
 - What I did: Replaced repo-wide Pages rsync with an explicit public allowlist, added protected-path and placeholder gates, moved config injection into `_site`, gated automatic deploys on green tests, normalized Railway startup, added dependency readiness, and fixed Font Awesome scanning for generated artifacts and JS class strings.
 - What cost the points: Production Pages and Railway remain unchanged until a human merges and deploys the PR. A 10/10 pass requires post-merge 404 checks on protected URLs and a green live readiness check.
+
+### 2026-07-10 · Truthful public proof failure states
+- Task: Remove synthetic proof and edited live totals discovered during the full codebase audit.
+- Self-grade: **9/10**
+- Applied prior lessons: `authenticity-refactor`, `dont-hardcode-derived-data`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Removed six curated fallback trades, made proof surfaces fail to an unavailable state, removed the 713 alert floor, replaced stale date claims with a live-total label, and added legal guards that prevent either pattern from returning.
+- What cost the points: The failure path and deterministic audits are verified, but the branch cannot prove the live Supabase success path until it runs against production data after merge.

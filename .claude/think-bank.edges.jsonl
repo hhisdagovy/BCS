@@ -303,3 +303,6 @@
 {"from":"edit-tool-persistence-must-be-verified","to":"shared-working-tree-collisions-need-isolation","rel":"complements"}
 {"from":"static-hosting-artifacts-use-allowlists","to":"pages-rerun-duplicate-artifacts","rel":"complements"}
 {"from":"static-hosting-artifacts-use-allowlists","to":"human-gated-ops-need-ci-drift-contracts","rel":"supports"}
+{"from":"proof-surfaces-fail-empty-not-fake","to":"authenticity-refactor","rel":"supports"}
+{"from":"proof-surfaces-fail-empty-not-fake","to":"dont-hardcode-derived-data","rel":"complements"}
+{"from":"proof-surfaces-fail-empty-not-fake","to":"performance-numbers-must-be-fenced","rel":"refines"}
