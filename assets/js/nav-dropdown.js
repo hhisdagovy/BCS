@@ -160,8 +160,11 @@
     }
 
     function openDropdown(dropdown) {
+        var wasOpen = dropdown.classList.contains('is-open');
         cancelClosing(dropdown);
-        resetDeckAnimation(getMenu(dropdown));
+        if (!wasOpen) {
+            resetDeckAnimation(getMenu(dropdown));
+        }
         setExpanded(dropdown, true);
     }
 
