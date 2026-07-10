@@ -66,6 +66,16 @@ def api_health():
     })
 
 
+@app.route('/api/ready')
+def api_ready():
+    supabase_ok = _supabase_health_ok()
+    return jsonify({
+        'ok': supabase_ok,
+        'supabase': supabase_ok,
+        'version': _current_git_version(),
+    }), 200 if supabase_ok else 503
+
+
 from routes.auth import (  # noqa: E402,F401
     _current_bearer_token,
     _json_error,

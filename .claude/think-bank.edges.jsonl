@@ -301,3 +301,11 @@
 {"from":"subagent-memory-hook-porcelain-not-history","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"subagent-memory-hook-porcelain-not-history","to":"weak-model-strong-rails","rel":"example-of"}
 {"from":"edit-tool-persistence-must-be-verified","to":"shared-working-tree-collisions-need-isolation","rel":"complements"}
+{"from":"static-hosting-artifacts-use-allowlists","to":"pages-rerun-duplicate-artifacts","rel":"complements"}
+{"from":"static-hosting-artifacts-use-allowlists","to":"human-gated-ops-need-ci-drift-contracts","rel":"supports"}
+{"from":"proof-surfaces-fail-empty-not-fake","to":"authenticity-refactor","rel":"supports"}
+{"from":"proof-surfaces-fail-empty-not-fake","to":"dont-hardcode-derived-data","rel":"complements"}
+{"from":"proof-surfaces-fail-empty-not-fake","to":"performance-numbers-must-be-fenced","rel":"refines"}
+{"from":"readiness-scanners-need-domain-invariants","to":"software-factory-goal","rel":"supports"}
+{"from":"readiness-scanners-need-domain-invariants","to":"hygiene-scan-pipeline","rel":"refines"}
+{"from":"readiness-scanners-need-domain-invariants","to":"weak-model-strong-rails","rel":"example-of"}

@@ -86,3 +86,24 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `css / overflow / sticky`, `overflow-single-axis-scan`, `nav-footer-injection`, `clipped-pane-coordinate-space`, `verify-in-a-real-browser`, `fix-the-mechanism-not-the-symptom`, `member-retention-value-stack`, and `edge-ids-from-jsonl-not-display-names`.
 - What I did: Rebuilt the lost uncommitted agent patches in a clean recovery worktree, fixed the mobile nav overlay so it no longer inherits the transformed nav containing block or `100vh + 60px` sizing, removed both mobile With/Without label surfaces on `index.html`, removed the contact page's 80px decorative after-footer scroll, added a briefing loading-state footer fallback, and created the Q3 roadmap implementation report. Verified mobile footer gaps, mobile nav dimensions, and index label computed styles in Chrome.
 - What cost the points: The original uncommitted agent patches disappeared when the checkout moved to an unrelated distill branch, so I had to recover the work in a sibling worktree instead of continuing in the original root. A 10/10 pass would checkpoint delegated patches before any context or branch transition can strand them.
+
+### 2026-07-10 · Public artifact boundary hardening
+- Task: Audit the codebase, stop GitHub Pages from publishing internal source, and harden the deploy path without touching live systems.
+- Self-grade: **9/10**
+- Applied prior lessons: `pages-rerun-duplicate-artifacts`, `human-gated-ops-need-ci-drift-contracts`, `verify with the cheapest real signal`, and `branch isolation`.
+- What I did: Replaced repo-wide Pages rsync with an explicit public allowlist, added protected-path and placeholder gates, moved config injection into `_site`, gated automatic deploys on green tests, normalized Railway startup, added dependency readiness, and fixed Font Awesome scanning for generated artifacts and JS class strings.
+- What cost the points: Production Pages and Railway remain unchanged until a human merges and deploys the PR. A 10/10 pass requires post-merge 404 checks on protected URLs and a green live readiness check.
+
+### 2026-07-10 · Truthful public proof failure states
+- Task: Remove synthetic proof and edited live totals discovered during the full codebase audit.
+- Self-grade: **9/10**
+- Applied prior lessons: `authenticity-refactor`, `dont-hardcode-derived-data`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Removed six curated fallback trades, made proof surfaces fail to an unavailable state, removed the 713 alert floor, replaced stale date claims with a live-total label, and added legal guards that prevent either pattern from returning.
+- What cost the points: The failure path and deterministic audits are verified, but the branch cannot prove the live Supabase success path until it runs against production data after merge.
+
+### 2026-07-10 · Readiness scanner truth repair
+- Task: Make the Production Ready Agent report the real BCS risks found by the codebase audit instead of generic false positives.
+- Self-grade: **9/10**
+- Applied prior lessons: `software-factory-goal`, `hygiene-scan-pipeline`, `weak-model-strong-rails`, and `fix the firing mechanism, not the resting state`.
+- What I did: Limited scans to real repository inputs, corrected stack, secret, deploy, test, and code-quality heuristics, isolated scheduled outputs, made scanner tests execute in CI, and encoded 10 BCS-specific proof, access, signal, Telegram, mailer, queue, and Pages invariants. The same repository moved from a false 0/100 to a justified blocked report with 15 evidence-backed findings.
+- What cost the points: Static invariants cover the highest-confidence audit findings but do not replace live RLS, Edge deployment, Stripe ordering, or authenticated journey verification.
