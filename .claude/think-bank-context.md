@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-09  |  191 nodes / 297 edges
+BCS CONTEXT CARD  2026-07-10  |  192 nodes / 299 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -84,6 +84,7 @@ See CLAUDE.md.
   [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
   [mobile / nav / footer] → A fixed mobile overlay inside a transformed ancestor can stop behaving like a vie… (fixed-overlays-need-viewport-containing-block; +1: mobile-split-labels-have-two-surfaces)
   [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
+  [pages artifact / static hosting / rsync] → Build static-hosting artifacts from an explicit public file set. (static-hosting-artifacts-use-allowlists)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record

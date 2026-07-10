@@ -301,3 +301,5 @@
 {"from":"subagent-memory-hook-porcelain-not-history","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"subagent-memory-hook-porcelain-not-history","to":"weak-model-strong-rails","rel":"example-of"}
 {"from":"edit-tool-persistence-must-be-verified","to":"shared-working-tree-collisions-need-isolation","rel":"complements"}
+{"from":"static-hosting-artifacts-use-allowlists","to":"pages-rerun-duplicate-artifacts","rel":"complements"}
+{"from":"static-hosting-artifacts-use-allowlists","to":"human-gated-ops-need-ci-drift-contracts","rel":"supports"}

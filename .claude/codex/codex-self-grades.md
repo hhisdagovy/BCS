@@ -86,3 +86,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `css / overflow / sticky`, `overflow-single-axis-scan`, `nav-footer-injection`, `clipped-pane-coordinate-space`, `verify-in-a-real-browser`, `fix-the-mechanism-not-the-symptom`, `member-retention-value-stack`, and `edge-ids-from-jsonl-not-display-names`.
 - What I did: Rebuilt the lost uncommitted agent patches in a clean recovery worktree, fixed the mobile nav overlay so it no longer inherits the transformed nav containing block or `100vh + 60px` sizing, removed both mobile With/Without label surfaces on `index.html`, removed the contact page's 80px decorative after-footer scroll, added a briefing loading-state footer fallback, and created the Q3 roadmap implementation report. Verified mobile footer gaps, mobile nav dimensions, and index label computed styles in Chrome.
 - What cost the points: The original uncommitted agent patches disappeared when the checkout moved to an unrelated distill branch, so I had to recover the work in a sibling worktree instead of continuing in the original root. A 10/10 pass would checkpoint delegated patches before any context or branch transition can strand them.
+
+### 2026-07-10 · Public artifact boundary hardening
+- Task: Audit the codebase, stop GitHub Pages from publishing internal source, and harden the deploy path without touching live systems.
+- Self-grade: **9/10**
+- Applied prior lessons: `pages-rerun-duplicate-artifacts`, `human-gated-ops-need-ci-drift-contracts`, `verify with the cheapest real signal`, and `branch isolation`.
+- What I did: Replaced repo-wide Pages rsync with an explicit public allowlist, added protected-path and placeholder gates, moved config injection into `_site`, gated automatic deploys on green tests, normalized Railway startup, added dependency readiness, and fixed Font Awesome scanning for generated artifacts and JS class strings.
+- What cost the points: Production Pages and Railway remain unchanged until a human merges and deploys the PR. A 10/10 pass requires post-merge 404 checks on protected URLs and a green live readiness check.
