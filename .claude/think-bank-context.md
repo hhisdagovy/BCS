@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-10  |  194 nodes / 305 edges
+BCS CONTEXT CARD  2026-07-10  |  198 nodes / 305 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -45,7 +45,7 @@ See CLAUDE.md.
   [css / overflow / sticky] → overflow:hidden creates a new containing block that breaks position:sticky in all… (overflow-x-clip-rule)
   [dashboard / journal / planner] → The member portal has five pages, each auth + membership gated: (1) dashboard.htm… (member-portal-features)
   [crm / email / staff] → The CRM (crm/index.html, crm/scripts/app.js, crm/styles.css) is internal-only, st… (crm-internal; +3: crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps)
-  [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection)
+  [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection; +1: hover-bridge-pseudo-doesnt-catch-hits)
   [hygiene / scan / report] → Code hygiene runs as a monthly sequential scan across sections (root-html → js → … (hygiene-scan-pipeline)
   [legal / hygiene / schedule] → Four recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [ne… (weekly-ops-cadence)
   [testimonial / social-proof / signal-log] → BCS originally had fabricated testimonials and cherry-picked social proof. (authenticity-refactor)
