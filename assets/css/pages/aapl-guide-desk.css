@@ -94,21 +94,22 @@
 .agd-ribbon {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border: 1px solid var(--agd-line);
-  border-radius: 12px;
-  overflow: hidden;
+  gap: 0.5rem;
+  border: none;
   margin: 1.25rem 0 0.5rem;
-  background: var(--agd-field);
+  background: transparent;
 }
 
 .agd-ribbon-col {
-  padding: 1.15rem 1rem;
-  border-left: 1px solid var(--agd-line);
+  padding: 1rem 0.95rem;
+  border: 1px solid var(--agd-line);
+  border-radius: 10px;
+  background: var(--agd-field);
   min-width: 0;
 }
 
 .agd-ribbon-col:first-child {
-  border-left: none;
+  border-left: 1px solid var(--agd-line);
 }
 
 .agd-ribbon-label {
@@ -139,51 +140,57 @@
 .agd-tape {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--agd-line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--agd-field);
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
 }
 
 .agd-tape-row {
   display: grid;
-  grid-template-columns: 5.5rem 1fr;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
   gap: 0;
-  border-top: 1px solid var(--agd-line);
+  border: 1px solid var(--agd-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--agd-field);
 }
 
 .agd-tape-row:first-child {
-  border-top: none;
+  border-top: 1px solid var(--agd-line);
 }
 
 .agd-tape-side {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 1rem 0.85rem;
+  padding: 0.9rem 0.65rem;
   border-right: 1px solid var(--agd-line);
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(201, 176, 55, 0.03);
 }
 
 .agd-tape-body {
-  padding: 1rem 1.15rem;
+  padding: 0.9rem 1.05rem;
   min-width: 0;
 }
 
 .agd-tape-title {
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--agd-ink);
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.3rem;
+  letter-spacing: -0.01em;
 }
 
 .agd-tape-desc {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: var(--gray-text);
-  line-height: 1.55;
-  margin: 0 0 0.65rem;
+  line-height: 1.5;
+  margin: 0 0 0.55rem;
 }
 
 .agd-meta {
@@ -235,67 +242,103 @@
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* ── Spine cards (dual hairline + left rail) ── */
+/* ── Spec cards (dossier rows, not stripe panels) ── */
 .agd-spine-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0.75rem;
   margin-top: 1rem;
 }
 
 .agd-spine {
   position: relative;
-  background: var(--agd-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--agd-field);
   border: 1px solid var(--agd-line);
-  border-radius: 12px;
-  padding: 1.15rem 1.2rem 1.15rem 1.3rem;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
 }
 
+/* tone strip along top edge only — no side spine, no glow */
 .agd-spine::before {
   content: '';
-  position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: rgba(201, 176, 55, 0.55);
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: rgba(201, 176, 55, 0.45);
+  flex-shrink: 0;
 }
 
 .agd-spine.is-bull::before {
-  background: var(--agd-bull);
+  background: rgba(61, 143, 90, 0.65);
 }
 
 .agd-spine.is-bear::before {
-  background: var(--agd-bear);
+  background: rgba(201, 74, 74, 0.65);
 }
 
 .agd-spine.is-warn::before {
-  background: var(--agd-warn);
+  background: rgba(201, 138, 61, 0.65);
+}
+
+.agd-spine > .agd-tag {
+  align-self: flex-start;
+  margin: 0.85rem 1rem 0;
 }
 
 .agd-spine h4 {
-  margin: 0.45rem 0 0.55rem;
-  font-size: 0.98rem;
+  margin: 0.55rem 1rem 0.75rem;
+  font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--agd-ink);
+  line-height: 1.3;
 }
 
-.agd-spine p {
-  margin: 0 0 0.4rem;
+/* Key/value body: each <p><strong>Label:</strong> value</p> becomes a row */
+.agd-spine p:has(strong) {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid rgba(201, 176, 55, 0.1);
+  font-size: 0.84rem;
+  color: var(--gray-text);
+  line-height: 1.5;
+  min-width: 0;
+}
+
+.agd-spine p:has(strong):last-child {
+  padding-bottom: 0.9rem;
+}
+
+.agd-spine p:has(strong) strong {
+  display: block;
+  color: var(--agd-muted);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-top: 0.12rem;
+  white-space: nowrap;
+}
+
+/* Plain body copy (supplier notes, posture blurbs — no label keys) */
+.agd-spine p:not(:has(strong)) {
+  display: block;
+  margin: 0 1rem 1rem;
+  padding: 0;
+  border: none;
   font-size: 0.86rem;
   color: var(--gray-text);
   line-height: 1.55;
-}
-
-.agd-spine p:last-child {
-  margin-bottom: 0;
-}
-
-.agd-spine p strong {
-  color: var(--light-text);
-  font-weight: 600;
+  min-width: 0;
 }
 
 /* ── Workstation (analyzer / ticket) ── */
@@ -481,27 +524,27 @@
 
 /* ── Depth ladder (pullbacks) ── */
 .agd-ladder {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-  border: 1px solid var(--agd-line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--agd-field);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-top: 0.75rem;
+  background: transparent;
+  border: none;
 }
 
 .agd-rung {
   display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: 0.85rem;
   align-items: center;
-  padding: 0.9rem 1.1rem;
-  border-top: 1px solid var(--agd-line);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--agd-line);
+  border-radius: 10px;
+  background: var(--agd-field);
 }
 
 .agd-rung:first-child {
-  border-top: none;
+  border-top: 1px solid var(--agd-line);
 }
 
 .agd-rung-pct {
@@ -544,22 +587,22 @@
 .agd-fib {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0;
+  gap: 0.5rem;
   margin-top: 0.9rem;
-  border: 1px solid var(--agd-line);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--agd-panel);
+  border: none;
+  background: transparent;
 }
 
 .agd-fib-cell {
   text-align: center;
-  padding: 0.9rem 0.5rem;
-  border-left: 1px solid var(--agd-line);
+  padding: 0.85rem 0.5rem;
+  border: 1px solid var(--agd-line);
+  border-radius: 10px;
+  background: var(--agd-field);
 }
 
 .agd-fib-cell:first-child {
-  border-left: none;
+  border-left: 1px solid var(--agd-line);
 }
 
 .agd-fib-cell strong {
@@ -579,43 +622,48 @@
 .agd-pattern-list {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--agd-line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--agd-field);
+  gap: 0.5rem;
   margin-top: 0.75rem;
+  background: transparent;
+  border: none;
 }
 
 .agd-pattern {
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  border-top: 1px solid var(--agd-line);
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  border: 1px solid var(--agd-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--agd-field);
 }
 
 .agd-pattern:first-child {
-  border-top: none;
+  border-top: 1px solid var(--agd-line);
 }
 
 .agd-pattern-rate {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--primary-gold);
   font-variant-numeric: tabular-nums;
   border-right: 1px solid var(--agd-line);
   background: rgba(201, 176, 55, 0.04);
+  letter-spacing: -0.02em;
 }
 
 .agd-pattern-body {
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 1rem;
+  min-width: 0;
 }
 
 .agd-pattern-body h4 {
   margin: 0 0 0.35rem;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--agd-ink);
+  letter-spacing: -0.01em;
 }
 
 .agd-pattern-body .agd-meta {
@@ -740,22 +788,23 @@
 .agd-seasons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  border: 1px solid var(--agd-line);
-  border-radius: 12px;
-  overflow: hidden;
+  gap: 0.5rem;
+  border: none;
   margin: 0.75rem 0 1.25rem;
-  background: var(--agd-field);
+  background: transparent;
 }
 
 .agd-season {
-  padding: 0.95rem 0.85rem;
-  border-left: 1px solid var(--agd-line);
+  padding: 0.95rem 0.9rem;
+  border: 1px solid var(--agd-line);
+  border-radius: 10px;
+  background: var(--agd-field);
   text-align: left;
+  min-width: 0;
 }
 
 .agd-season:first-child {
-  border-left: none;
+  border-left: 1px solid var(--agd-line);
 }
 
 .agd-season strong {
@@ -805,43 +854,79 @@
   border-radius: 10px;
 }
 
-/* Rules list compact */
+/* Rules list — flex rows (never 2-col grid: ::before was crushing text into 1.5rem) */
+.agd-desk .content-section ul.agd-rules,
 .agd-rules {
   margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
+  padding: 0 !important;
+  list-style: none !important;
   border: 1px solid var(--agd-line);
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--agd-field);
 }
 
+.agd-desk .content-section ul.agd-rules li,
 .agd-rules li {
-  display: grid;
-  grid-template-columns: 1.5rem 1fr;
-  gap: 0.65rem;
-  padding: 0.75rem 1rem;
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.85rem 1.1rem;
   border-top: 1px solid rgba(201, 176, 55, 0.1);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--light-text);
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0 !important;
+  min-width: 0;
+  writing-mode: horizontal-tb;
 }
 
+.agd-desk .content-section ul.agd-rules li:first-child,
 .agd-rules li:first-child {
   border-top: none;
 }
 
-.agd-rules li::before {
-  content: counter(none);
+.agd-rules li::before,
+.agd-rules li::after {
+  content: none !important;
+  display: none !important;
 }
 
 .agd-rules li .agd-n {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  margin-top: 0.1rem;
+  border: 1px solid var(--agd-line);
+  border-radius: 4px;
+  background: rgba(201, 176, 55, 0.06);
   font-size: 0.68rem;
   font-weight: 800;
   color: var(--primary-gold);
   font-variant-numeric: tabular-nums;
-  padding-top: 0.15rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.agd-rules li > span:not(.agd-n) {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--gray-text);
+  writing-mode: horizontal-tb;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.agd-rules li > span:not(.agd-n) strong {
+  color: var(--agd-ink);
+  font-weight: 600;
 }
 
 /* Content section density tweak inside desk */
@@ -865,29 +950,12 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .agd-ribbon-col:nth-child(3) {
-    border-left: none;
-    border-top: 1px solid var(--agd-line);
-  }
-
-  .agd-ribbon-col:nth-child(4) {
-    border-top: 1px solid var(--agd-line);
-  }
-
   .agd-seasons {
     grid-template-columns: 1fr 1fr;
   }
 
-  .agd-season:nth-child(3) {
-    border-left: none;
-  }
-
   .agd-fib {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .agd-fib-cell:nth-child(3) {
-    border-left: none;
   }
 }
 
@@ -896,19 +964,6 @@
   .agd-seasons,
   .agd-fib {
     grid-template-columns: 1fr;
-  }
-
-  .agd-ribbon-col,
-  .agd-season,
-  .agd-fib-cell {
-    border-left: none !important;
-    border-top: 1px solid var(--agd-line);
-  }
-
-  .agd-ribbon-col:first-child,
-  .agd-season:first-child,
-  .agd-fib-cell:first-child {
-    border-top: none;
   }
 
   .agd-tape-row,
@@ -922,12 +977,18 @@
     border-bottom: 1px solid var(--agd-line);
     flex-direction: row;
     align-items: center;
-    padding: 0.65rem 0.85rem;
+    justify-content: flex-start;
+    padding: 0.55rem 0.85rem;
   }
 
   .agd-rung {
     grid-template-columns: 1fr;
     gap: 0.35rem;
+  }
+
+  .agd-spine p:has(strong) {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
   }
 
   .agd-ticket-row {
