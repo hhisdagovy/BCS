@@ -305,3 +305,4 @@
 {"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"nav-deck-reverse-close","rel":"complements"}
 {"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"fix-the-mechanism-not-the-resting-state","rel":"refines"}
 {"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"verify-in-a-real-browser","rel":"example-of"}
+{"from":"aapl-guides-field-desk-not-card-grid","to":"member-tool-not-saas-landing","type":"refines"}
