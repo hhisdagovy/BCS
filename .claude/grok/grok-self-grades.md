@@ -373,3 +373,19 @@ Entry format (match the style of the other logs exactly):
 - What I did: Added verify-grok-grade-entry.sh, pre-push memory gate, pre-commit co-stage rule, verify-memory-flywheel-ci.sh + CI job, install-hooks.sh installs both hooks, mandatory reply footer in .grok/rules/bcs.md + SKILL.md. Banked grok-memory-git-gates; sharpened grok-bank-on-every-grade.
 - What cost the points: n/a
 - Banked: grok-memory-git-gates, grok-bank-on-every-grade
+
+### 2026-07-09 · AAPL guides Field Desk redesign
+- Task: User said cleaned guides were "okay but nothing to write home about" — redesign on-brand, outside the box.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, member-tool-not-saas-landing, density-is-a-feature, no-gold-outline-panel-borders, operator-reach-on-first-pass.
+- What I did: Built shared aapl-guide-desk.css (tape, ladder, ticket, spine, ribbon, seasons). Rewrote three AAPL guides as field manuals with signal-page kickers/indexes; real flow scorer + pullback ticket JS; kept product phase detector. Tests 92/92; LAN 200.
+- What cost the points: No authenticated visual screenshot of member view.
+- Banked: aapl-guides-field-desk-not-card-grid
+
+### 2026-07-09 · AAPL guide rules vertical text + card redesign
+- Task: Fix vertical text on Common Failure Modes / Flow risk rules / Early production clues; redesign cards.
+- Self-grade: **9/10**
+- Applied prior lessons: read-the-actual-thing (grid+::before crushed text into 1.5rem), aapl-guides-field-desk-not-card-grid.
+- What I did: Rules → flex rows; killed ::before; cards → top-hairline dossier panels with key/value rows; gapped tape/ladder/pattern/ribbon.
+- What cost the points: No live browser screenshot this turn.
+- Banked: guide-rules-list-flex-not-grid
