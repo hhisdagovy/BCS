@@ -1,29 +1,6 @@
 // Closed signal data — fetch real Supabase rows
         import { getSupabase } from '/src/lib/supabase-browser.js';
 
-        /* Curated fallback used if the Supabase fetch returns nothing.
-           price + exit_price are STOCK prices (underlying), not option premiums —
-           P/L is computed as stock movement, direction-aware for puts. */
-        const FALLBACK = [
-            { stock: 'AAPL', contract_type: 'Call', strike: 197.50, expiration: '2025-05-23',
-              price: 198.50, premium: 2.85, exit_price: 207.20, exit_reason: 'TP2 hit',
-              closed_at: null, timestamp: null },
-            { stock: 'TSLA', contract_type: 'Call', strike: 337.50, expiration: '2025-05-16',
-              price: 338.10, premium: 3.48, exit_price: 358.20, exit_reason: 'TP3 Final Target',
-              closed_at: null, timestamp: null },
-            { stock: 'SPY',  contract_type: 'Put',  strike: 587.00, expiration: '2025-05-09',
-              price: 590.90, premium: 2.95, exit_price: 585.40, exit_reason: 'Trailing Stop Hit',
-              closed_at: null, timestamp: null },
-            { stock: 'NVDA', contract_type: 'Put',  strike: 132.50, expiration: '2025-05-23',
-              price: 135.30, premium: 2.45, exit_price: 139.50, exit_reason: 'Initial Stop Hit',
-              closed_at: null, timestamp: null },
-            { stock: 'META', contract_type: 'Call', strike: 642.50, expiration: '2025-05-30',
-              price: 645.28, premium: 4.75, exit_price: 666.40, exit_reason: 'TP2 hit',
-              closed_at: null, timestamp: null },
-            { stock: 'AMZN', contract_type: 'Put',  strike: 202.50, expiration: '2025-05-23',
-              price: 204.91, premium: 2.65, exit_price: 200.30, exit_reason: 'TP1 hit',
-              closed_at: null, timestamp: null }
-        ];
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         /* ---- Utilities ---- */
@@ -185,8 +162,7 @@
         }
 
         /* ---- Fetch closed signals only (NEVER open).
-               Returns { rows, isLive } so callers know whether to compute
-               stats from this data or treat it as visual-only fallback. ---- */
+               Proof surfaces show live rows or an unavailable state. ---- */
         async function fetchClosed() {
             try {
                 const sb = await getSupabase();
@@ -197,11 +173,10 @@
                     .order('closed_at', { ascending: false, nullsFirst: false })
                     .limit(120);
                 if (error) throw error;
-                if (data && data.length) return { rows: data, isLive: true };
-                return { rows: FALLBACK, isLive: false };
+                return { rows: data || [], isLive: true };
             } catch (err) {
-                console.warn('[BCS Home] closed signal fetch failed; using fallback', err);
-                return { rows: FALLBACK, isLive: false };
+                console.warn('[BCS Home] closed signal fetch failed', err);
+                return { rows: [], isLive: false };
             }
         }
 
@@ -240,7 +215,7 @@
             const track = document.getElementById('closedTapeTrack');
             if (!track) return;
             if (!rows.length) {
-                track.innerHTML = '<div class="ct-tape-empty">Loading recent closed signals…</div>';
+                track.innerHTML = '<div class="ct-tape-empty">Recent closed signals are unavailable.</div>';
                 _tapeHalfWidth = 0;
                 return;
             }
@@ -338,11 +313,8 @@
                 return;
             }
 
-            /* Hero number: total alerts delivered. 713 is the verified floor;
-               once the live count exceeds it, the live value wins. */
-            const KNOWN_FLOOR = 713;
             const headline = stats && stats.total_alerts != null
-                ? Math.max(Number(stats.total_alerts), KNOWN_FLOOR)
+                ? Number(stats.total_alerts)
                 : null;
             if (headline != null && Number.isFinite(headline)) {
                 animateStatText('numHero', headline, v => Math.round(v).toLocaleString());

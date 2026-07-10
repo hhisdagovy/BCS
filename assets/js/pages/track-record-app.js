@@ -176,9 +176,8 @@
                 return;
             }
 
-            const KNOWN_FLOOR = 713;
             const headline = stats && stats.total_alerts != null
-                ? Math.max(Number(stats.total_alerts), KNOWN_FLOOR)
+                ? Number(stats.total_alerts)
                 : null;
             if (headline != null && Number.isFinite(headline)) {
                 animateStatText('trHero', headline, v => Math.round(v).toLocaleString());

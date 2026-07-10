@@ -82,7 +82,7 @@ function parseCodepoints(css) {
 }
 
 // --- 3. Scan repo for icon usage with style resolution ----------------------
-const SKIP_DIRS = new Set(['node_modules', '.git', 'scratchpad', '.claude', 'assets']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'scratchpad', '.claude', 'assets', '_site']);
 function walk(dir, exts, out = [], skip = SKIP_DIRS) {
   for (const e of readdirSync(dir)) {
     if (skip.has(e)) continue;
@@ -129,6 +129,9 @@ function scanUsage(codepoints) {
   const unmatched = new Set();
   // Match class attribute groups that contain an fa* token.
   const classAttr = /class\s*=\s*["'`]([^"'`]*\bfa[bsrl]?\b[^"'`]*|[^"'`]*\bfa-[a-z0-9-]+[^"'`]*)["'`]/g;
+  // Match JS data/config strings such as `icon: 'fas fa-server'` that later
+  // become class attributes. The old scanner only saw literal `class=` markup.
+  const quotedClassGroup = /["'`]([^"'`]*\b(?:fa|fas|far|fab|fa-solid|fa-regular|fa-brands)\b[^"'`]*)["'`]/g;
   // Match standalone quoted icon tokens that JS composes into class strings,
   // e.g.  icon: 'fa-receipt'  /  verdictIcon = 'fa-arrow-trend-up'  /
   // ${cond ? 'fa-check-circle' : 'fa-exclamation-circle'}. These are appended to
@@ -148,6 +151,17 @@ function scanUsage(codepoints) {
       for (const c of classes) {
         if (NON_ICON.has(c)) continue;
         if (!c.startsWith('fa-')) continue;
+        const name = c.slice(3);
+        if (codepoints.has(name)) used[style].add(name);
+        else unmatched.add(c);
+      }
+    }
+    quotedClassGroup.lastIndex = 0;
+    while ((m = quotedClassGroup.exec(txt)) !== null) {
+      const classes = m[1].split(/\s+/).filter(Boolean);
+      const style = styleFromClasses(classes);
+      for (const c of classes) {
+        if (NON_ICON.has(c) || !c.startsWith('fa-')) continue;
         const name = c.slice(3);
         if (codepoints.has(name)) used[style].add(name);
         else unmatched.add(c);
