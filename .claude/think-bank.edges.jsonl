@@ -301,3 +301,7 @@
 {"from":"subagent-memory-hook-porcelain-not-history","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"subagent-memory-hook-porcelain-not-history","to":"weak-model-strong-rails","rel":"example-of"}
 {"from":"edit-tool-persistence-must-be-verified","to":"shared-working-tree-collisions-need-isolation","rel":"complements"}
+{"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"nav-dropdown-hover-bridge","rel":"refines"}
+{"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"nav-deck-reverse-close","rel":"complements"}
+{"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"fix-the-mechanism-not-the-resting-state","rel":"refines"}
+{"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"verify-in-a-real-browser","rel":"example-of"}
