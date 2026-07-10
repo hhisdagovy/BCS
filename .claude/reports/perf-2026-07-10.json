@@ -1,0 +1,9 @@
+{
+  "date": "2026-07-10",
+  "section": "signal-amzn",
+  "method": "static-analysis",
+  "url": "/pages/signals/amzn-signal",
+  "estimated_total_bytes": 90621,
+  "note": "Chrome/Lighthouse unavailable in this run environment; used static-analysis fallback per routine step 3. Page is structurally identical to signal-aapl/nvda/spy templates (all previously verified clean via Lighthouse): local fontawesome-subset.css (no CDN Font Awesome), no render-blocking head scripts, below-fold images lazy-loaded (loading=\"lazy\" on telegram logo and crest stamp in later sections), single small inline <style> for per-ticker accent color. No deviation found that would newly fail targets. Last full Lighthouse baseline for this page (2026-06-26): perf 100, FCP 303ms, LCP 317ms, TBT 0ms, CLS 0.0008, TTFB 27ms, 88.6KB/14 requests — well within all targets. Recommend a Lighthouse re-check next time Chrome is available to confirm exact current scores.",
+  "fix_applied": null
+}

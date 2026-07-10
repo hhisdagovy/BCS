@@ -3,11 +3,11 @@
  * Single source for %%PLACEHOLDER%% injection (deploy + local serve).
  *
  * Usage:
- *   node scripts/inject-config.mjs --write     # mutate tracked source files (CI deploy)
- *   node scripts/inject-config.mjs             # print env map JSON (debug)
+ *   node scripts/inject-config.mjs --write --root _site --strict
+ *   node scripts/inject-config.mjs             # print configured key names only
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { join, dirname } from 'node:path';
+import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -106,22 +106,54 @@ export async function injectFile(relativePath, envMap) {
   return injectPlaceholders(text, scoped);
 }
 
-async function writeAll(envMap) {
+function isUsableValue(value) {
+  return typeof value === 'string' && value.trim() && !value.includes('%%');
+}
+
+async function writeAll(envMap, targetRoot, strict) {
+  const rel = relative(repoRoot, targetRoot);
+  if (!rel || rel.startsWith('..')) {
+    throw new Error('[inject-config] --root must be a generated directory inside the repository');
+  }
+
+  const pendingWrites = [];
+  const missing = [];
+  const missingPlaceholders = [];
   for (const spec of FILE_REPLACEMENTS) {
-    const abs = join(repoRoot, spec.path);
+    const abs = join(targetRoot, spec.path);
     const text = await readFile(abs, 'utf8');
     const scoped = new Map();
     for (const token of spec.tokens) {
+      if (strict && !text.includes(`%%${token}%%`)) {
+        missingPlaceholders.push(`${spec.path}:%%${token}%%`);
+      }
       const value = envMap.get(token);
-      if (!value) {
-        console.warn(`[inject-config] missing ${token} — leaving placeholder in ${spec.path}`);
+      if (!isUsableValue(value)) {
+        missing.push(token);
         continue;
       }
       scoped.set(token, value);
     }
     const out = injectPlaceholders(text, scoped);
-    await writeFile(abs, out, 'utf8');
-    console.log(`[inject-config] wrote ${spec.path}`);
+    if (strict && /%%[A-Z0-9_]+%%/.test(out)) {
+      missing.push(...[...out.matchAll(/%%([A-Z0-9_]+)%%/g)].map((match) => match[1]));
+    }
+    pendingWrites.push({ abs, path: spec.path, out });
+  }
+
+  const unresolved = [...new Set(missing)];
+  if (missingPlaceholders.length) {
+    throw new Error(`[inject-config] expected placeholders absent: ${missingPlaceholders.join(', ')}`);
+  }
+  if (unresolved.length) {
+    const message = `[inject-config] missing required values: ${unresolved.join(', ')}`;
+    if (strict) throw new Error(message);
+    console.warn(message);
+  }
+
+  for (const write of pendingWrites) {
+    await writeFile(write.abs, write.out, 'utf8');
+    console.log(`[inject-config] wrote ${write.path} in ${rel}`);
   }
 }
 
@@ -130,8 +162,13 @@ const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.arg
 if (isMain) {
   const envMap = await loadEnvMap();
   if (process.argv.includes('--write')) {
-    await writeAll(envMap);
+    const rootIndex = process.argv.indexOf('--root');
+    if (rootIndex === -1 || !process.argv[rootIndex + 1]) {
+      throw new Error('[inject-config] --write requires --root <generated-directory>');
+    }
+    const targetRoot = resolve(repoRoot, process.argv[rootIndex + 1]);
+    await writeAll(envMap, targetRoot, process.argv.includes('--strict'));
   } else {
-    console.log(JSON.stringify(Object.fromEntries(envMap), null, 2));
+    console.log(JSON.stringify({ configuredKeys: [...envMap.keys()].sort() }, null, 2));
   }
 }

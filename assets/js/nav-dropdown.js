@@ -160,8 +160,11 @@
     }
 
     function openDropdown(dropdown) {
+        var wasOpen = dropdown.classList.contains('is-open');
         cancelClosing(dropdown);
-        resetDeckAnimation(getMenu(dropdown));
+        if (!wasOpen) {
+            resetDeckAnimation(getMenu(dropdown));
+        }
         setExpanded(dropdown, true);
     }
 
@@ -355,7 +358,10 @@
 
             function isMovingWithinDropdown(event) {
                 var related = event.relatedTarget;
-                return related && (dropdown === related || dropdown.contains(related));
+                if (!related) return false;
+                if (dropdown === related || dropdown.contains(related)) return true;
+                var parentUl = dropdown.parentElement;
+                return !!(parentUl && parentUl === related);
             }
 
             function scheduleClose(event) {

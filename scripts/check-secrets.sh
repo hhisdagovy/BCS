@@ -11,6 +11,7 @@ SENSITIVE_FILES=(
   "src/lib/supabase-browser.js"
   "assets/js/trend-strength.js"
   "assets/js/power-hour-momentum.js"
+  "assets/js/signal-chart.js"
 )
 
 FAILED=0
@@ -37,17 +38,28 @@ for FILE in "${SENSITIVE_FILES[@]}"; do
     FAILED=1
   fi
 
-  # Check that expected placeholders are still present (not replaced with real values)
-  if [[ "$FILE" == "assets/js/config.js" ]]; then
-    for TOKEN in POLYGON_API_KEY BLS_API_KEY ALPHA_VANTAGE_KEY TWELVE_DATA_API FINNHUB_API; do
-      if ! grep -q "%%${TOKEN}%%" "$FILE" && ! grep -q "export const ${TOKEN}" "$FILE"; then
-        : # token removed entirely — not necessarily a problem, skip
-      elif grep -q "export const ${TOKEN}" "$FILE" && ! grep -q "%%${TOKEN}%%" "$FILE"; then
-        echo "❌ SECRET LEAK: $TOKEN in $FILE appears to have a real value (no %% wrapper found)"
-        FAILED=1
-      fi
-    done
-  fi
+  EXPECTED_TOKENS=""
+  case "$FILE" in
+    assets/js/config.js)
+      EXPECTED_TOKENS="POLYGON_API_KEY BLS_API_KEY ALPHA_VANTAGE_KEY TWELVE_DATA_API FINNHUB_API"
+      ;;
+    assets/js/signal-chart.js)
+      EXPECTED_TOKENS="POLYGON_API_KEY_2"
+      ;;
+    src/lib/supabase-browser.js)
+      EXPECTED_TOKENS="VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY"
+      ;;
+    assets/js/trend-strength.js|assets/js/power-hour-momentum.js)
+      EXPECTED_TOKENS="POLYGON_API_KEY"
+      ;;
+  esac
+
+  for TOKEN in $EXPECTED_TOKENS; do
+    if ! grep -q "%%${TOKEN}%%" "$FILE"; then
+      echo "❌ SECRET LEAK: Expected %%${TOKEN}%% in $FILE"
+      FAILED=1
+    fi
+  done
 done
 
 if [ "$FAILED" -eq 1 ]; then

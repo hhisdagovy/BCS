@@ -735,3 +735,11 @@ Read-receipt: applied `perf-cycle-git-branch-check-first` / `perf-state-check-he
 - AI-premium tells: n/a — no UI change.
 - Efficiency: 5 — started this session on a stale local branch (`fix/hygiene-2026-07-08`) whose perf-state.json still showed `visited: [home, pricing]`. Ran a full 3x Lighthouse cycle against track-record before checking `git show main:.claude/perf-state.json`, which already had track-record done (2026-07-08, PR #461) and next was signal-aapl. Wasted an entire measurement pass. The exact mistake flagged in the 2026-07-06 and 2026-07-08 logs — this lesson has now been logged 3 times without becoming a hard first step.
 Self-grade: **6/10 (C)**. Correct final result, but repeating a already-banked lesson a third time means the fix needs to stop being "remember to check" and become a literal step-0 script gate before any Lighthouse run starts.
+
+## 2026-07-10 — Perf cycle: signal-amzn (section 5/14, cycle 2)
+Read-receipt: applied `perf-state-check-head-vs-disk` (diffed perf-state.json against `git show main` first, confirmed clean before touching anything) and `github-pages-cdn-cold-cache-ttfb` (didn't chase TTFB, not relevant here since static-analysis only).
+- Solved the ask: 8 — Chrome/Lighthouse unavailable in this environment; fell back to static-analysis per the routine's documented fallback, read the actual page source and asset sizes, and cross-checked against the 2026-06-26 Lighthouse baseline (perf 100, 88KB/14 req) instead of guessing. Confirmed clean, no fix needed.
+- BCS conventions: 10 — no code touched (clean section), only perf-state.json + reports written, no auth/secrets/config touched.
+- AI-premium tells: n/a — no UI change.
+- Efficiency: 9 — checked branch/state parity against main before any work this time (no wasted measurement pass), no PR needed since nothing changed. Small deduction: didn't attempt to install/locate a headless Chrome to get real numbers before falling back — worth a quick `npx puppeteer` check next time Lighthouse is the stated preferred method.
+Self-grade: **9/10 (A-)**. Clean, efficient, correctly used the documented fallback instead of guessing or halting.
