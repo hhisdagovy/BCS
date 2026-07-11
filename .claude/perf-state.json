@@ -72,7 +72,8 @@
     "pricing",
     "track-record",
     "signal-aapl",
-    "signal-amzn"
+    "signal-amzn",
+    "signal-meta"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
@@ -80,7 +81,8 @@
     "2026-07-06 pricing: clean \u2014 perf 99 (median), FCP 777ms, LCP 822ms, TBT 0ms, TTFB 8.6ms, 131KB/18 requests",
     "2026-07-08 track-record: clean \u2014 perf 99 (median), FCP 823ms, LCP 845ms, TBT 0ms, TTFB 9.4ms, 311.6KB/42 requests",
     "2026-07-09 signal-aapl: clean \u2014 perf 99 (median), FCP 827ms, LCP 850ms, TBT 0ms, TTFB 48.1ms, 139.3KB/20 requests",
-    "2026-07-10 signal-amzn: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-06-26 perf 100"
+    "2026-07-10 signal-amzn: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-06-26 perf 100",
+    "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests"
   ],
   "baselines": {
     "home": {
@@ -151,17 +153,17 @@
       "note": "Chrome/Lighthouse unavailable this run; static-analysis confirms no deviation from the 2026-06-26 Lighthouse baseline (perf 100, 88KB/14 requests). Template identical to already-verified signal-aapl/nvda/spy. Recommend a fresh Lighthouse pass next time Chrome is available."
     },
     "signal-meta": {
-      "date": "2026-06-27",
-      "perf_score": 100,
-      "fcp_ms": 307,
-      "lcp_ms": 326,
+      "date": "2026-07-11",
+      "perf_score": 98,
+      "fcp_ms": 827.914,
+      "lcp_ms": 827.914,
       "tbt_ms": 0,
-      "cls": 0.0001,
-      "ttfb_ms": 33,
-      "total_bytes": 88606,
-      "request_count": 14,
+      "cls": 0,
+      "ttfb_ms": 35.377,
+      "total_bytes": 142305,
+      "request_count": 20,
       "fix_applied": null,
-      "note": "All targets met. 88KB/14 requests \u2014 same lean profile as signal-aapl/signal-amzn. FA subset + optimized assets (PR #333) active."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-06-27 (100/326ms LCP, 88.6KB/14 req) grew to 142.3KB/20 req, still well within targets. No fix needed."
     },
     "signal-nvda": {
       "date": "2026-06-30",
