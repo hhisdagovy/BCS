@@ -79,3 +79,37 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `hook/self-grade gate/chore(memory)`, `grok-memory-git-gates`, `worktree-scoped-hooks-not-main`, `fix-the-mechanism-not-the-symptom`, and `edge-ids-from-jsonl-not-display-names`.
 - What I did: Reproduced the failed GitHub Actions ranges, used a focused explorer agent, traced the verifier mismatch, changed the CI gate to walk `BASE..HEAD` in commit order, changed `pre-push` to call the same verifier, updated stale hook guidance to point at JSONL sources, and verified the historical failing PR/push ranges now pass while an uncovered production commit still fails.
 - What cost the points: The PR's own remote CI has not run yet in this turn. A 10/10 pass would include the opened PR's green `memory-flywheel` check after GitHub runs it.
+
+### 2026-07-07 · Mobile index and Q3 roadmap recovery
+- Task: Continue the delegated mobile footer, mobile index header, and Q3 roadmap report work after the session resumed.
+- Self-grade: **9/10**
+- Applied prior lessons: `css / overflow / sticky`, `overflow-single-axis-scan`, `nav-footer-injection`, `clipped-pane-coordinate-space`, `verify-in-a-real-browser`, `fix-the-mechanism-not-the-symptom`, `member-retention-value-stack`, and `edge-ids-from-jsonl-not-display-names`.
+- What I did: Rebuilt the lost uncommitted agent patches in a clean recovery worktree, fixed the mobile nav overlay so it no longer inherits the transformed nav containing block or `100vh + 60px` sizing, removed both mobile With/Without label surfaces on `index.html`, removed the contact page's 80px decorative after-footer scroll, added a briefing loading-state footer fallback, and created the Q3 roadmap implementation report. Verified mobile footer gaps, mobile nav dimensions, and index label computed styles in Chrome.
+- What cost the points: The original uncommitted agent patches disappeared when the checkout moved to an unrelated distill branch, so I had to recover the work in a sibling worktree instead of continuing in the original root. A 10/10 pass would checkpoint delegated patches before any context or branch transition can strand them.
+
+### 2026-07-09 · Nav dropdown hover flicker fix
+- Task: User reported nav dropdown menus flicker (open, vanish, reappear) on every hover. Find and fix.
+- Self-grade: **9/10**
+- Applied prior lessons: `nav-footer-injection`, `fix-the-firing-mechanism-not-the-resting-state`, `verify-in-a-real-browser`, `codex-first-tool-context-loading`.
+- What I did: Cut branch `codex/2026-07-09/nav-hover-flicker` from origin/main. Probed with Playwright headless against a local serve, instrumented MutationObservers on every `.magnetic-dropdown` to record class + aria churn, and per-event mouse listeners on the trigger / menu / dropdown to capture `relatedTarget` at every mouseenter/leave. Traced the flicker to a 615ms-window where the mouse bounces in and out of the trigger at its bottom edge (the trigger hit-area extends ~3px below its `boundingClientRect`): each bounce sets the 380ms close timer with `relatedTarget=UL.nav-links` (the gap strip shows through the `::before` bridge, which does not catch hit-tests in Chromium), then cancels it a frame later. Eventually the close timer fires mid-hover. Fixed in `isMovingWithinDropdown` by accepting `dropdown.parentElement` when it IS the relatedTarget (the gap strip), not just descendants — moves to other triggers or out of the nav still arm the close. Bumped `nav-dropdown.js?v=11` cache. Verified with 6 Playwright scenarios (hover + still, jitter, slow-down-to-menu, slow-right, leave-nav, descend-to-first-item): bounce case now stays open, leave-nav still closes within ~1.1s. Visual screenshots at rest / open / gap-dwell / menu / left confirm. PR #466 opened on the isolated branch.
+- What cost the points: First attempted a CSS-only fix (`pointer-events: auto` on the bridge pseudo) which did not change the hit-test result — `elementFromPoint` in the gap still returned `UL.nav-links`. Wasted ~5 minutes before instrumenting `elementFromPoint` and confirming the pseudo doesn't participate in hit-testing. A 10/10 would have started with `elementFromPoint` along the gap strip to rule out the CSS-only path before touching the JS. Also did not verify on the user's exact M1 Safari — only Linux Chromium via Playwright.
+### 2026-07-10 · Public artifact boundary hardening
+- Task: Audit the codebase, stop GitHub Pages from publishing internal source, and harden the deploy path without touching live systems.
+- Self-grade: **9/10**
+- Applied prior lessons: `pages-rerun-duplicate-artifacts`, `human-gated-ops-need-ci-drift-contracts`, `verify with the cheapest real signal`, and `branch isolation`.
+- What I did: Replaced repo-wide Pages rsync with an explicit public allowlist, added protected-path and placeholder gates, moved config injection into `_site`, gated automatic deploys on green tests, normalized Railway startup, added dependency readiness, and fixed Font Awesome scanning for generated artifacts and JS class strings.
+- What cost the points: Production Pages and Railway remain unchanged until a human merges and deploys the PR. A 10/10 pass requires post-merge 404 checks on protected URLs and a green live readiness check.
+
+### 2026-07-10 · Truthful public proof failure states
+- Task: Remove synthetic proof and edited live totals discovered during the full codebase audit.
+- Self-grade: **9/10**
+- Applied prior lessons: `authenticity-refactor`, `dont-hardcode-derived-data`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Removed six curated fallback trades, made proof surfaces fail to an unavailable state, removed the 713 alert floor, replaced stale date claims with a live-total label, and added legal guards that prevent either pattern from returning.
+- What cost the points: The failure path and deterministic audits are verified, but the branch cannot prove the live Supabase success path until it runs against production data after merge.
+
+### 2026-07-10 · Readiness scanner truth repair
+- Task: Make the Production Ready Agent report the real BCS risks found by the codebase audit instead of generic false positives.
+- Self-grade: **9/10**
+- Applied prior lessons: `software-factory-goal`, `hygiene-scan-pipeline`, `weak-model-strong-rails`, and `fix the firing mechanism, not the resting state`.
+- What I did: Limited scans to real repository inputs, corrected stack, secret, deploy, test, and code-quality heuristics, isolated scheduled outputs, made scanner tests execute in CI, and encoded 10 BCS-specific proof, access, signal, Telegram, mailer, queue, and Pages invariants. The same repository moved from a false 0/100 to a justified blocked report with 15 evidence-backed findings.
+- What cost the points: Static invariants cover the highest-confidence audit findings but do not replace live RLS, Edge deployment, Stripe ordering, or authenticated journey verification.

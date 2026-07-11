@@ -20,6 +20,14 @@ expect(/Currently-open positions are member-only/i.test(trackRecord), 'track-rec
 expect(/Risk Disclaimer/i.test(trackRecord), 'track-record disclaimer missing Risk Disclaimer link text');
 expect(/modeled outcome|Modeled, not measured fills/i.test(trackRecord), 'track-record missing modeled-outcome language');
 
+const indexApp = read('assets/js/pages/index-app.js');
+const trackRecordApp = read('assets/js/pages/track-record-app.js');
+expect(!/const\s+FALLBACK\s*=\s*\[/.test(indexApp), 'homepage proof must not use curated fallback trades');
+expect(!/KNOWN_FLOOR|Math\.max\(Number\(stats\.total_alerts\)/.test(indexApp), 'homepage total must use the live RPC value without a floor');
+expect(!/KNOWN_FLOOR|Math\.max\(Number\(stats\.total_alerts\)/.test(trackRecordApp), 'track-record total must use the live RPC value without a floor');
+expect(!/Signals Delivered<\/strong>\s*·\s*Since\s+[A-Z][a-z]+\s+\d{4}/.test(read('index.html')), 'homepage signal date label must not be hardcoded');
+expect(!/Signals Delivered<\/strong>\s*·\s*Since\s+[A-Z][a-z]+\s+\d{4}/.test(trackRecord), 'track-record signal date label must not be hardcoded');
+
 const memberPages = [
   'dashboard.html',
   'account.html',

@@ -2,6 +2,10 @@
 
 A deterministic, read-only production readiness inspector for codebases. It does not edit application code, deploy, or call external APIs.
 
+When the scanned repository identifies itself as Blue Chip Signals in `CLAUDE.md`,
+the scanner also runs BCS-specific safety invariants for proof, entitlements,
+premium signals, Telegram joins, internal mailers, queue routing, and Pages packaging.
+
 ## How the agents work
 
 Stage 1, **Production Ready Agent**, scans a target repo and writes `production_ready_report.md` and `production_ready_report.json`.

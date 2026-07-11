@@ -27,6 +27,7 @@ SENSITIVE_FILES=(
   "src/lib/supabase-browser.js"
   "assets/js/trend-strength.js"
   "assets/js/power-hour-momentum.js"
+  "assets/js/signal-chart.js"
 )
 
 for FILE in "${SENSITIVE_FILES[@]}"; do

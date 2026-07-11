@@ -1,0 +1,26 @@
+{
+  "date": "2026-07-11",
+  "section": "signal-meta",
+  "method": "lighthouse",
+  "runs": 3,
+  "median": {
+    "url": "https://bluechipsignals.online/pages/signals/meta-signal",
+    "perf_score": 98,
+    "fcp_ms": 827.914,
+    "lcp_ms": 827.914,
+    "tbt_ms": 0,
+    "cls": 0,
+    "ttfb_ms": 35.377,
+    "total_bytes": 142305,
+    "request_count": 20
+  },
+  "targets": {
+    "ttfb_ms": 200,
+    "fcp_ms": 1000,
+    "lcp_ms": 1500,
+    "tbt_ms": 150,
+    "perf_score": 95
+  },
+  "result": "clean",
+  "fix_applied": null
+}

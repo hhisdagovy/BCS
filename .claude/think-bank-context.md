@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-06  |  185 nodes / 280 edges
+BCS CONTEXT CARD  2026-07-11  |  202 nodes / 313 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -18,6 +18,7 @@ See CLAUDE.md.
   • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT…
   • Read the actual thing before writing against it: Read the actual thing before writing against it — schema, code path, object shape, existi…
   • Scan the trigger index before your first tool call — especially for issues: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
+  • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
   • Net-positive gate before agreeing: Do not be a yes-man.
   • Design every routine for the weakest model that will run it: Design every routine for the weakest model that will run it.
   • First principles before any action: Before any action, drop to first principles: what is actually true here, what is the real…
@@ -44,7 +45,7 @@ See CLAUDE.md.
   [css / overflow / sticky] → overflow:hidden creates a new containing block that breaks position:sticky in all… (overflow-x-clip-rule)
   [dashboard / journal / planner] → The member portal has five pages, each auth + membership gated: (1) dashboard.htm… (member-portal-features)
   [crm / email / staff] → The CRM (crm/index.html, crm/scripts/app.js, crm/styles.css) is internal-only, st… (crm-internal; +3: crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps)
-  [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection)
+  [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection; +1: hover-bridge-pseudo-doesnt-catch-hits)
   [hygiene / scan / report] → Code hygiene runs as a monthly sequential scan across sections (root-html → js → … (hygiene-scan-pipeline)
   [legal / hygiene / schedule] → Four recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [ne… (weekly-ops-cadence)
   [testimonial / social-proof / signal-log] → BCS originally had fabricated testimonials and cherry-picked social proof. (authenticity-refactor)
@@ -64,7 +65,6 @@ See CLAUDE.md.
   [find prune / path prune / worktree] → When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config … (hook-worktree-path-prune-bug)
   [stop hook / worktree / self-grade enforcement] → CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions. (hook-worktree-detection)
   [password reset / PKCE / exchangeCodeForSession] → With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE … (pkce-double-exchange-race; +1: recovery-pkce-landing-redirect)
-  [perf cycle / state file / perf-state.json] → On-disk state files can reflect a prior session's staged edits or a different bra… (perf-state-check-head-vs-disk)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders)
@@ -82,6 +82,12 @@ See CLAUDE.md.
   [retry / not ready / polygon] → The post-market briefing script exited 2 ('bar not rolled, retry in a few minutes… (retry-loops-mask-entitlement-errors)
   [edge function / migration / deploy drift] → When BCS rules forbid the agent from running the dangerous action, such as `supab… (human-gated-ops-need-ci-drift-contracts)
   [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
+  [mobile / nav / footer] → A fixed mobile overlay inside a transformed ancestor can stop behaving like a vie… (fixed-overlays-need-viewport-containing-block; +1: mobile-split-labels-have-two-surfaces)
+  [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
+  [pages artifact / static hosting / rsync] → Build static-hosting artifacts from an explicit public file set. (static-hosting-artifacts-use-allowlists)
+  [proof data / fallback trades / live metric] → When live proof data is empty or unavailable, render an explicit unavailable stat… (proof-surfaces-fail-empty-not-fake)
+  [readiness scan / production score / false positive] → A readiness score is trustworthy only when generic heuristics are calibrated agai… (readiness-scanners-need-domain-invariants)
+  [git checkout -b / shared working directory / commit race] → When two Claude Code sessions share the same non-worktree repo checkout, a `git c… (shared-repo-commit-race-not-worktree)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
