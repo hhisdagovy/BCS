@@ -32,6 +32,7 @@ const memberPages = [
   'dashboard.html',
   'account.html',
   'signal-history.html',
+  'sector-flow.html',
   'trade-planner.html',
   'trading-journal.html',
   'upgrade.html',
@@ -43,6 +44,18 @@ for (const page of memberPages) {
   expect(head.includes('bcs-auth-pending'), `${page} missing bcs-auth-pending gate in head`);
   expect(head.includes("document.documentElement.classList.add('bcs-auth-pending')"), `${page} missing auth-pending class script`);
 }
+
+// Sector Rotation Flow: the model-estimate disclosure must stay verbatim on
+// the page — rotation output must never read as observed capital transfers.
+const sectorFlow = read('sector-flow.html');
+expect(
+  sectorFlow.includes('Rotation relationships are model generated estimates'),
+  'sector-flow missing model-estimate disclosure'
+);
+expect(
+  sectorFlow.includes('do not represent directly observed transfers of capital'),
+  'sector-flow missing observed-transfers fence'
+);
 
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
   .trim()
