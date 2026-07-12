@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-11  |  202 nodes / 313 edges
+BCS CONTEXT CARD  2026-07-12  |  203 nodes / 314 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -88,9 +88,10 @@ See CLAUDE.md.
   [proof data / fallback trades / live metric] → When live proof data is empty or unavailable, render an explicit unavailable stat… (proof-surfaces-fail-empty-not-fake)
   [readiness scan / production score / false positive] → A readiness score is trustworthy only when generic heuristics are calibrated agai… (readiness-scanners-need-domain-invariants)
   [git checkout -b / shared working directory / commit race] → When two Claude Code sessions share the same non-worktree repo checkout, a `git c… (shared-repo-commit-race-not-worktree)
+  [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
 
 ◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (18): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
+  • PUBLIC pages (19): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin
@@ -99,7 +100,7 @@ See CLAUDE.md.
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
   • EDGE FUNCTIONS (20): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, send-test-welcome-email, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot, tests
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
-  • BACKEND: backend/main_flask.py (Railway/Python Flask), 35 Supabase migrations
+  • BACKEND: backend/main_flask.py (Railway/Python Flask), 36 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
