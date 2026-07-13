@@ -81,7 +81,7 @@ const lines = [
   ...tier1.map(n => `  • ${n.shortName || n.name}: ${oneLiner(n)}`),
   '',
   '◆ MEMORY HEALTH  (derived from the current graph build)',
-  `  • ${health.largestComponentCoverage ?? 0}% in the main web · ${health.isolatedNodes ?? 0} unlinked thoughts · ${health.orphanEdgesSkipped ?? 0} source links skipped · tier 1: ${(health.tierCounts || {})[1] ?? 0}/${health.tier1Limit ?? 15}`,
+  `  • ${health.largestComponentCoverage ?? 0}% in the main web · ${health.isolatedNodes ?? 0} unlinked · ${health.orphanEdgesSkipped ?? 0} unresolved links · ${health.retiredEdges ?? 0} retired links · ${health.retiredNodes ?? 0} archived thoughts · tier 1: ${(health.tierCounts || {})[1] ?? 0}/${health.tier1Limit ?? 15}`,
   '',
   '◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)',
   '  For features: match the task description. For issues/bugs: match the symptom keywords',

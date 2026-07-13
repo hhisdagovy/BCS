@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  218 nodes / 335 edges
+BCS CONTEXT CARD  2026-07-13  |  215 nodes / 368 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -24,7 +24,7 @@ See CLAUDE.md.
   • Client Service Need First: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
 
 ◆ MEMORY HEALTH  (derived from the current graph build)
-  • 84% in the main web · 32 unlinked thoughts · 12 source links skipped · tier 1: 15/15
+  • 100% in the main web · 0 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -58,14 +58,12 @@ See CLAUDE.md.
   [inline style / cssText / nav-component] → Supabase MCP deploy_edge_function tool does not resolve relative imports (e.g., .… (mcp-edge-function-imports)
   [json / SyntaxError / JSON.parse] → When a JSON SyntaxError involves a missing closing bracket or brace (not just a m… (json-structural-break-repair)
   [hook / self-grade gate / chore(memory)] → The SubagentStop hook fires on every commit touching production files. (chore-memory-hook-exemption)
-  [worktree / CLAUDE_PROJECT_DIR / stop hook] → When Claude Code runs inside a git worktree, CLAUDE_PROJECT_DIR is the worktree p… (hook-worktree-project-dir)
   [deploy / JSON.parse / build step] → A single malformed .claude/think-bank.json crashed think-bank-render.mjs (unguard… (deploy-resilient-to-bad-memory-json; +1: pages-rerun-duplicate-artifacts)
   [ttfb spike / lighthouse variance / perf score drop] → Lighthouse runs on GitHub Pages pages show wide TTFB variance between run 1 (cold… (github-pages-cdn-cold-cache-ttfb)
   [perf report / HAR / pingdom] → When a speed report (HAR / Pingdom / Lighthouse) lands, do NOT propose fixes off … (perf-report-triage)
   [overflow / hidden / css scan] → CLAUDE.md rule 8 prohibits overflow:hidden (the shorthand). (overflow-single-axis-scan; +1: hygiene-cycle2-complete-overflow-chart)
   [briefing_type / post-market / conditional branch] → A handler branch gated on today_row (or any prerequisite DB state) is invisible t… (conditional-branch-prerequisite-test)
   [find prune / path prune / worktree] → When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config … (hook-worktree-path-prune-bug)
-  [stop hook / worktree / self-grade enforcement] → CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions. (hook-worktree-detection)
   [password reset / PKCE / exchangeCodeForSession] → With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE … (pkce-double-exchange-race; +1: recovery-pkce-landing-redirect)
   [perf cycle / state file / perf-state.json] → Before a staged performance or hygiene sweep, read the committed state from the b… (perf-state-check-head-vs-disk)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
@@ -102,6 +100,7 @@ See CLAUDE.md.
   [page feels static / scroll animation / reveal] → On long evidence and trust pages, intersection motion must never set unseen conte… (scroll-motion-must-degrade-visible)
   [dropdown blends / menu background / box around options] → A dropdown over a complex page must own a solid neutral surface, but that surface… (floating-menus-need-owned-surfaces)
   [knowledge graph / think bank / 3D graph] → A useful knowledge graph separates three operator jobs. (graph-needs-map-ledger-health)
+  [stale think bank link / retire node / append-only correction] → An append-only knowledge store still needs a first-class way to correct history. (append-only-memory-needs-retirement-events)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

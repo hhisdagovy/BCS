@@ -351,3 +351,48 @@
 {"from":"floating-menus-need-owned-surfaces","to":"explicit-bg-and-match-the-neighbor","rel":"example-of"}
 {"from":"graph-needs-map-ledger-health","to":"web-shaped-memory","rel":"refines"}
 {"from":"graph-needs-map-ledger-health","to":"declutter-labels-on-a-canvas","rel":"complements"}
+{"from":"edge-fn-service-role-key-format-migration","to":"inspect-data-model-before-writing-the-query","rel":"complements","active":false,"updated":"2026-07-13","reason":"Source node never existed; the edge carried no recoverable thought."}
+{"from":"edge-fn-service-role-key-format-migration","to":"edge-functions-never-auto","rel":"relates-to","active":false,"updated":"2026-07-13","reason":"Source node never existed; the edge carried no recoverable thought."}
+{"from":"pkce-reset-password-await-password-recovery-event","to":"recovery-pkce-landing-redirect","rel":"refines","active":false,"updated":"2026-07-13","reason":"Ambiguous legacy source replaced by explicit links between the two retained PKCE lessons."}
+{"from":"no-gold-outline-panel-borders","to":"reach-for-bold-concept-first-pass","rel":"refines","active":false,"updated":"2026-07-13","reason":"Target display name was not a node id; canonical replacement already exists."}
+{"from":"briefing-decimal-sentence-split","to":"verify-it-renders-do-not-assume","rel":"supports","active":false,"updated":"2026-07-13","reason":"Target display name was not a node id; canonical replacement already exists."}
+{"from":"favicon-shield-tab-bold-pipeline","to":"verify-it-renders-do-not-assume","rel":"supports","active":false,"updated":"2026-07-13","reason":"Target display name was not a node id; canonical replacement already exists."}
+{"from":"favicon-shield-tab-bold-pipeline","to":"reach-for-bold-concept-first-pass","rel":"example-of","active":false,"updated":"2026-07-13","reason":"Target display name was not a node id; canonical replacement already exists."}
+{"from":"econ-partial-cache-invalid-bls-key","to":"verify-it-renders-do-not-assume","rel":"supports","active":false,"updated":"2026-07-13","reason":"Target display name was not a node id; canonical replacement already exists."}
+{"from":"signal-context-trade-id-uniqueness","to":"telegram-signal-delivery","rel":"supports","active":false,"updated":"2026-07-13","reason":"Source node never existed and no durable lesson could be recovered."}
+{"from":"signal-context-trade-id-uniqueness","to":"conditional-branch-prerequisite-test","rel":"example-of","active":false,"updated":"2026-07-13","reason":"Source node never existed; the retained conditional-test lesson now has a direct semantic link."}
+{"from":"earnings-calendar-not-just-chips","to":"q3-calendar-lag-vs-edge-priority","rel":"refines","active":false,"updated":"2026-07-13","reason":"Target node never existed; the retained earnings desk and calendar lessons already encode the decision."}
+{"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"fix-the-mechanism-not-the-resting-state","rel":"refines","active":false,"updated":"2026-07-13","reason":"Target display name was not a node id; replaced with the canonical mechanism lesson."}
+{"from":"hover-bridge-pseudo-doesnt-catch-hits","to":"fix-the-mechanism-not-the-symptom","rel":"refines"}
+{"from":"autonomous-scheduled-tasks-validate-secrets-first","to":"weak-model-strong-rails","rel":"example-of"}
+{"from":"bcs-90-to-100-plan","to":"bcs-year-one-benchmark-2026","rel":"leads-to"}
+{"from":"briefing-holiday-header-detection","to":"briefings-ground-truth-prices","rel":"refines"}
+{"from":"chore-memory-hook-exemption","to":"persist-self-grades","rel":"supports"}
+{"from":"conditional-branch-prerequisite-test","to":"module-split-import-audit","rel":"refines"}
+{"from":"distill-command-should-verify-its-own-invariants","to":"distill-audit-tier1-cap-first","rel":"refines"}
+{"from":"hook-worktree-path-prune-bug","to":"worktree-scoped-hooks-not-main","rel":"refines"}
+{"from":"hygiene-cycle2-complete-overflow-chart","to":"overflow-single-axis-scan","rel":"refines"}
+{"from":"iris-cls-root-cause","to":"iris-initial-state-flash","rel":"complements"}
+{"from":"lcp-css-background-preload","to":"perf-blocking-resources","rel":"refines"}
+{"from":"legal-guard-fence-removal-vs-addition","to":"proof-surfaces-fail-empty-not-fake","rel":"supports"}
+{"from":"legal-guard-script-run-it","to":"weak-model-strong-rails","rel":"example-of"}
+{"from":"mcp-edge-function-imports","to":"edge-functions-never-auto","rel":"complements"}
+{"from":"perf-state-check-head-vs-disk","to":"perf-cycle-git-branch-check-first","rel":"refines"}
+{"from":"perf-state-write-verify","to":"edit-tool-persistence-must-be-verified","rel":"example-of"}
+{"from":"perf-static-fallback-cross-check-baseline","to":"perf-lighthouse-chrome-fallback","rel":"refines"}
+{"from":"pkce-double-exchange-race","to":"supabase-single-client","rel":"refines"}
+{"from":"pkce-double-exchange-race","to":"recovery-pkce-landing-redirect","rel":"complements"}
+{"from":"raf-throttled-in-preview-tabs","to":"verify-in-a-real-browser","rel":"example-of"}
+{"from":"read-full-object-before-fixing-schema","to":"inspect-data-model-before-writing-the-query","rel":"refines"}
+{"from":"read-js-before-inline-fix","to":"inspect-data-model-before-writing-the-query","rel":"example-of"}
+{"from":"resolve-conflicts-by-intent","to":"squash-merge-content-diff","rel":"complements"}
+{"from":"retry-loops-mask-entitlement-errors","to":"briefings-ground-truth-prices","rel":"refines"}
+{"from":"self-grade-gate-catchup","to":"persist-self-grades","rel":"example-of"}
+{"from":"shared-repo-commit-race-not-worktree","to":"shared-working-tree-collisions-need-isolation","rel":"refines"}
+{"from":"signal-pages-lean-perf","to":"perf-report-triage","rel":"supports"}
+{"from":"worktree-path-diverges-from-repo-root","to":"worktree-scoped-hooks-not-main","rel":"complements"}
+{"from":"zero-is-falsy-guard-splits-with-isNaN","to":"counter-animate-from-current","rel":"sibling"}
+{"from":"perf-lighthouse-chrome-fallback","to":"verify-in-a-real-browser","rel":"refines"}
+{"from":"append-only-memory-needs-retirement-events","to":"jsonl-union-collision-resistant-store","rel":"refines"}
+{"from":"append-only-memory-needs-retirement-events","to":"graph-needs-map-ledger-health","rel":"supports"}
+{"from":"append-only-memory-needs-retirement-events","to":"weak-model-strong-rails","rel":"example-of"}

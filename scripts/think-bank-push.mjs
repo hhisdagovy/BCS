@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // think-bank-push.mjs
-// Reads .claude/think-bank.json and upserts all categories, nodes, and edges
-// into the Supabase think_bank_* tables (service-role, bypasses RLS).
+// Reads .claude/think-bank.json, upserts the active graph, and removes records
+// explicitly retired by append-only JSONL events. Uses service-role access.
 //
 // Usage:
 //   node scripts/think-bank-push.mjs              # full push
@@ -68,6 +68,24 @@ async function upsert(table, rows, conflictCols) {
   }
 }
 
+async function remove(table, filters) {
+  if (DRY) return;
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([column, value]) => params.set(column, `eq.${value}`));
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, {
+    method: 'DELETE',
+    headers: {
+      'apikey': SERVICE_KEY,
+      'Authorization': `Bearer ${SERVICE_KEY}`,
+      'Prefer': 'return=minimal',
+    },
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Retire ${table} row failed (${res.status}): ${body}`);
+  }
+}
+
 // ── Main ─────────────────────────────────────────────────────────────────────
 const data = JSON.parse(readFileSync(resolve(ROOT, '.claude/think-bank.json'), 'utf8'));
 
@@ -112,5 +130,23 @@ const edges = rawEdges
   .map(e => ({ from_node: e.from, to_node: e.to, rel: e.rel || e.label || 'relates-to' }));
 console.log(`  edges: ${edges.length}`);
 await upsert('think_bank_edges', edges, 'from_node,to_node,rel');
+
+// Append-only source files keep repair history. Only records carrying an explicit
+// retirement event are removed remotely, so a parallel agent's remote-only work is
+// never pruned simply because this branch has not pulled it yet.
+const retired = data.machine?.retired || { nodes: [], edges: [] };
+console.log(`  retired edges: ${(retired.edges || []).length}`);
+for (const edge of retired.edges || []) {
+  await remove('think_bank_edges', {
+    from_node: edge.from,
+    to_node: edge.to,
+    rel: edge.rel,
+  });
+}
+
+console.log(`  archived nodes: ${(retired.nodes || []).length}`);
+for (const node of retired.nodes || []) {
+  await remove('think_bank_nodes', { id: node.id });
+}
 
 console.log(DRY ? 'Dry-run complete.' : 'Push complete.');

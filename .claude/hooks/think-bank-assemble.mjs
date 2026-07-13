@@ -116,7 +116,7 @@ function compactTitle(node) {
 
 function normalizeNode(node) {
   const category = CATEGORY_ALIASES[node.category] || node.category;
-  return { ...node, category, shortName: compactTitle(node) };
+  return { ...node, category, tier: node.tier ?? 3, shortName: compactTitle(node) };
 }
 
 function normalizeEdge(edge) {
@@ -125,10 +125,13 @@ function normalizeEdge(edge) {
     from: edge.from,
     to: edge.to,
     rel: RELATION_ALIASES[raw] || raw,
+    active: edge.active !== false,
+    updated: edge.updated || edge.created || '',
+    reason: edge.reason || '',
   };
 }
 
-function graphHealth(nodes, edges, orphanEdges, categoryAliasCount) {
+function graphHealth(nodes, edges, orphanEdges, categoryAliasCount, retiredNodes, retiredEdges) {
   const degrees = Object.fromEntries(nodes.map(node => [node.id, 0]));
   const adjacency = Object.fromEntries(nodes.map(node => [node.id, []]));
   for (const edge of edges) {
@@ -183,6 +186,8 @@ function graphHealth(nodes, edges, orphanEdges, categoryAliasCount) {
     fullNamesOver42,
     compactNamesOver42,
     normalizedCategoryAliases: categoryAliasCount,
+    retiredNodes: retiredNodes.length,
+    retiredEdges: retiredEdges.length,
     latestUpdate,
   };
 }
@@ -245,21 +250,40 @@ function buildInventory() {
 }
 
 const categories = dedupeBy(readJsonl(CATS_JSONL), c => c.id);
-const rawNodes   = dedupeBy(readJsonl(NODES_JSONL), n => n.id);
+const nodeRecords = dedupeBy(readJsonl(NODES_JSONL), n => n.id);
+const retiredNodes = nodeRecords.filter(node => node.active === false);
+const rawNodes   = nodeRecords.filter(node => node.active !== false);
 const nodes      = rawNodes.map(normalizeNode);
 const categoryAliasCount = rawNodes.filter(node => CATEGORY_ALIASES[node.category]).length;
 const nodeIds    = new Set(nodes.map(node => node.id));
-const edgeCandidates = dedupeBy(
+const edgeRecords = dedupeBy(
   readJsonl(EDGES_JSONL).map(normalizeEdge),
   edge => `${edge.from}|${edge.to}|${edge.rel}`,
 );
+const retiredEdges = edgeRecords.filter(edge => edge.active === false);
+const edgeCandidates = edgeRecords.filter(edge => edge.active !== false);
 const orphanEdges = edgeCandidates.filter(edge => !nodeIds.has(edge.from) || !nodeIds.has(edge.to));
-const edges = edgeCandidates.filter(edge => nodeIds.has(edge.from) && nodeIds.has(edge.to));
+const edges = edgeCandidates
+  .filter(edge => nodeIds.has(edge.from) && nodeIds.has(edge.to))
+  .map(({ from, to, rel }) => ({ from, to, rel }));
 
 const machine = {
   summary: 'See CLAUDE.md.',
   inventory: buildInventory(),
-  health: graphHealth(nodes, edges, orphanEdges, categoryAliasCount),
+  health: graphHealth(nodes, edges, orphanEdges, categoryAliasCount, retiredNodes, retiredEdges),
+  retired: {
+    nodes: retiredNodes.map(node => ({
+      id: node.id,
+      reason: node.reason || '',
+      supersededBy: node.supersededBy || null,
+    })),
+    edges: retiredEdges.map(edge => ({
+      from: edge.from,
+      to: edge.to,
+      rel: edge.rel,
+      reason: edge.reason || '',
+    })),
+  },
 };
 
 const data = { categories, nodes, edges, machine };

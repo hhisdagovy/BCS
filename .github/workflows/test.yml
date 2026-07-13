@@ -96,7 +96,7 @@ jobs:
 
       - name: Build and verify public Pages artifact
         run: |
-          node --enable-source-maps .claude/hooks/think-bank-assemble.mjs
+          npm run verify:think-bank
           node --enable-source-maps .claude/hooks/think-bank-render.mjs
           npm ci --prefix src/modules/thought-web
           npm run build --prefix src/modules/thought-web

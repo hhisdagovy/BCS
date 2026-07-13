@@ -100,6 +100,8 @@
         fullNamesOver42: nodes.filter(node => String(node.name || '').length > 42).length,
         compactNamesOver42: nodes.filter(node => nameOf(node).length > 42).length,
         normalizedCategoryAliases: 0,
+        retiredNodes: 0,
+        retiredEdges: 0,
         latestUpdate: nodes.reduce((latest, node) => {
           const date = node.updated || node.created || '';
           return date > latest ? date : latest;
@@ -319,7 +321,10 @@
         ['Validated graph', `${health.nodeCount} nodes · ${health.edgeCount} links`],
         ['Relationship vocabulary', `${health.relationTypes} normalized types`],
         ['Disconnected thoughts', `${health.isolatedNodes} need links`, health.isolatedNodes > 0],
-        ['Source links skipped', `${health.orphanEdgesSkipped} point to missing nodes`, health.orphanEdgesSkipped > 0],
+        ['Source links', health.orphanEdgesSkipped > 0
+          ? `${health.orphanEdgesSkipped} unresolved · ${health.retiredEdges || 0} retired`
+          : `0 unresolved · ${health.retiredEdges || 0} retired`, health.orphanEdgesSkipped > 0],
+        ['Thought archive', `${health.retiredNodes || 0} superseded captures retained in source history`],
         ['Always-on context', `${tier1Count} of ${health.tier1Limit} rule slots`, tier1Count > health.tier1Limit],
         ['Title compression', `${health.fullNamesOver42} long captures → ${health.compactNamesOver42} long labels`, health.compactNamesOver42 > 0],
         ['Category normalization', `${health.normalizedCategoryAliases || 0} aliases cleaned during build`],
