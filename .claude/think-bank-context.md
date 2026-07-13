@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  214 nodes / 334 edges
+BCS CONTEXT CARD  2026-07-13  |  216 nodes / 342 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -36,7 +36,7 @@ See CLAUDE.md.
   [telegram / signal / algo] → The Algo fires signals via Telegram. (telegram-signal-delivery)
   [member / retention / tools] → Members stay for the signals, but they stay longer because of the tools: trade pl… (member-retention-value-stack)
   [agent / automation / factory] → The agent system, /commands (/ship /quick /hygiene /legal-review /new-signal /new… (software-factory-goal)
-  [due-diligence / dd / trust] → The due diligence package (about/due-diligence.html, dd.html, PDF) exists for hig… (due-diligence-trust-builder)
+  [due-diligence / dd / trust] → A high-intent trust page should lead with verifiable facts, distinguish public ev… (due-diligence-trust-builder)
   [stripe / payment / checkout] → Payments flow through Stripe checkout → stripe-checkout-fulfillment Edge Function… (stripe-payment-stack)
   [agents / ops / command-center] → The Agents Command Center (/agents/) is the staff-facing control plane for the fu… (agents-command-center-goal)
   [supabase / auth / client] → There is exactly one Supabase browser client instance, in /src/lib/supabase-brows… (supabase-single-client; +1: supabase-auth-cutover)
@@ -95,6 +95,8 @@ See CLAUDE.md.
   [legal review weekly batch / fallback trade data / known_floor] → When a week's diff REMOVES a liability (fake fallback trade data, a hardcoded flo… (legal-guard-fence-removal-vs-addition)
   [distill-lessons / tier-1 cap / tier1_count] → The 2026-07-07 distillation report asserted tier-1 was held at 15, but a fresh de… (distill-command-should-verify-its-own-invariants)
   [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
+  [local nav / sticky index / transparent navigation] → global.css styles the bare nav element as the fixed site header. (global-nav-selector-collides-with-local-nav)
+  [page feels static / scroll animation / reveal] → On long evidence and trust pages, intersection motion must never set unseen conte… (scroll-motion-must-degrade-visible)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

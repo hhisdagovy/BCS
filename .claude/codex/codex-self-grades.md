@@ -120,3 +120,38 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `bcs-replay-engine`, `track-record-two-models`, `performance-numbers-must-be-fenced`, `dont-hardcode-derived-data`, `sim-chart-plot-insets`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
 - What I did: Added one shared ticker-scope helper before the chronological replay, wired a 7-option single-select control into the homepage receipt, chart, counts, and labels, made the existing Track Record ticker tabs recompute the modeled total, added pressed states, and verified exact All-to-META totals at 1440x900 and 390x844. The replay suite passed 60 checks, the Track Record audit passed 1,883 assertions, and the legal and methodology guards passed.
 - What cost the points: Browser verification used the committed 206-trade fixture because this isolated worktree had no usable live Supabase rows. A 10 requires a post-merge production check against the current live dataset in Safari on the target Mac.
+
+### 2026-07-12 · Due diligence evidence brief redesign
+- Task: Modernize the canonical Blue Chip Signals due-diligence page because the existing presentation felt outdated.
+- Self-grade: **9/10**
+- Applied prior lessons: `due-diligence-trust-builder`, `default-to-smaller-text`, `density-is-a-feature`, `no-gold-outline-panel-borders`, `member-tool-not-saas-landing`, `refine-deletes-before-it-polishes`, `track-record-two-models`, and `verify-in-a-real-browser`.
+- What I did: Replaced the oversized logo hero and 9-section promotional card stack with a fact-first evidence brief. The new page has 6 indexed chapters, an actual alert artifact, explicit measured-versus-modeled evidence, a status register, a compact founder section with the full story preserved in a native disclosure, consolidated policies, and a plain risk block. Removed glow, shimmer, floating CTA, lift-on-hover cards, decorative icons, and reveal-driven blank states. Verified the canonical and redirect routes, all 14 internal destinations, sticky index offsets, founder disclosure, nav/footer injection, legal guards, console state, and horizontal overflow at 1440x900 and 390x844. Page height fell about 40% at both widths.
+- What cost the points: Verification used Chromium rather than Safari on the target Mac, and production rendering still depends on the human merge and deploy. A 10 requires the post-merge Safari check on the live route.
+
+### 2026-07-12 · LAN preview
+- Task: Open the current due-diligence preview on the local network.
+- Self-grade: **10/10**
+- Applied prior lessons: `codex-casual-turns-still-route` and `verify with the cheapest real signal`.
+- What I did: Started the project server on all interfaces and exposed the current worktree at the Mac's LAN address.
+- What cost the points: Nothing. The server started successfully on the requested interface.
+
+### 2026-07-12 · Opaque due-diligence section index
+- Task: Stop the sticky due-diligence section index from blending into page text.
+- Self-grade: **9/10**
+- Applied prior lessons: `due-diligence-trust-builder`, `css / sticky`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Traced the apparent transparency to the local semantic nav inheriting the site-wide fixed `nav` rules. Replaced it with a scoped navigation container, gave the sticky wrapper a solid background, removed backdrop transparency, and verified a 47px opaque sticky bar at the user's 993x908 viewport.
+- What cost the points: The first CSS-only opacity patch did not catch the collapsed 2px wrapper. Browser geometry exposed the global selector collision immediately afterward. A 10 would inspect the wrapper height before assuming opacity was the only cause.
+
+### 2026-07-12 · Due diligence motion layer
+- Task: Add animation to the modernized due-diligence page without making it distracting or fragile.
+- Self-grade: **9/10**
+- Applied prior lessons: `due-diligence-trust-builder`, `verify-in-a-real-browser`, `no-gold-outline-panel-borders`, and `never claim done unseen`.
+- What I did: Added staggered hero entrance, progressive chapter settling, an index reading-progress line, restrained hover feedback, and alert-image scale motion. Kept pre-intersection content 86% visible, preserved the solid sticky index, and disabled every animation and transition under reduced-motion. Verified the actual computed animation states at 993x908 and 390x844 with no console errors or overflow.
+- What cost the points: Verification used Chromium instead of Safari on the target Mac. A 10 requires confirming the same timing and reduced-motion behavior in live Safari after merge.
+
+### 2026-07-12 · GitHub push verification
+- Task: Push the current due-diligence branch to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify with the cheapest real signal` and branch isolation.
+- What I did: Confirmed the worktree was clean and the local, remote, and draft PR head revisions matched before recording this grade and republishing the branch.
+- What cost the points: Nothing. The GitHub branch and draft PR are current.

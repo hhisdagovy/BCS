@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Blue Chip Signals | Due Diligence</title>
-<meta name="description" content="Blue Chip Signals is a premium algorithmic options alert service. Review our due diligence, service overview, and risk disclosures.">
+<meta name="description" content="Review the Blue Chip Signals service model, alert format, public track record, methodology, founder information, policies, and options-risk disclosures.">
 <meta property="og:title" content="Blue Chip Signals | Due Diligence">
-<meta property="og:description" content="Premium algorithmic options alerts on SPY, TSLA, META, NVDA, AAPL, AMZN. Structured entries, defined risk, Telegram delivery.">
+<meta property="og:description" content="A fact-first review of the Blue Chip Signals options alert service, public evidence, operating model, and risk disclosures.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bluechipsignals.online/about/due-diligence">
 <link rel="canonical" href="https://bluechipsignals.online/about/due-diligence">
@@ -59,7 +59,7 @@
       "@id": "https://bluechipsignals.online/about/due-diligence#webpage",
       "url": "https://bluechipsignals.online/about/due-diligence",
       "name": "Blue Chip Signals Due Diligence",
-      "description": "Official service overview, methodology, founder information, risk disclosures, and due diligence for Blue Chip Signals.",
+      "description": "Official service overview, alert methodology, public evidence, founder information, policies, and risk disclosures for Blue Chip Signals.",
       "about": [
         {
           "@id": "https://bluechipsignals.online/#organization"
@@ -77,786 +77,912 @@
 </script>
 <link rel="icon" href="../assets/images/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
-    <link rel="stylesheet" href="../assets/css/fontawesome-subset.css">
+<link rel="stylesheet" href="../assets/css/fontawesome-subset.css">
 <link rel="stylesheet" href="../assets/css/signal-style.css">
 <style>
 :root {
-  --primary-gold: #b3a17d;
-  --secondary-gold: #E2CFB5;
-  --dark-bg: #080B0F;
-  --darker-bg: #050810;
-  --light-text: #FFFFFF;
-  --gray-text: #A0A0A0;
-  --field-bg: rgba(26, 31, 46, 0.7);
-  --card-glass: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-  --card-border: rgba(201, 176, 55, 0.28);
-  --card-hover: rgba(201, 176, 55, 0.55);
+  --dd-surface: #0b0f16;
+  --dd-surface-2: #0f141d;
+  --dd-line: rgba(255,255,255,0.085);
+  --dd-line-strong: rgba(255,255,255,0.15);
+  --dd-muted: rgba(255,255,255,0.58);
+  --dd-soft: rgba(255,255,255,0.38);
+  --dd-nav-offset: 102px;
+  --dd-scroll-margin: 148px;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-/* clip (not hidden): overflow-x:hidden on html/body breaks position:sticky site-wide */
-html { overflow-x: clip; scroll-behavior: smooth; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
+  margin: 0;
+  background: #050810;
+  color: var(--light-text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--darker-bg); color: var(--light-text);
-  line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+.dd-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px),
+    #050810;
+  background-size: 48px 48px;
+}
+.dd-boundary { width: min(1120px, calc(100% - 3rem)); margin: 0 auto; }
+
+.dd-breadcrumb {
+  width: min(1120px, calc(100% - 3rem));
+  margin: 0 auto;
+  padding-top: 7.15rem;
+  color: var(--dd-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.dd-breadcrumb a { color: var(--primary-gold); text-decoration: none; }
+.dd-breadcrumb a:hover { color: var(--secondary-gold); }
+.dd-breadcrumb span { margin: 0 0.45rem; opacity: 0.55; }
+
+.dd-hero { padding: 2.35rem 0 2rem; }
+.dd-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(330px, 0.75fr);
+  gap: clamp(2.5rem, 7vw, 6rem);
+  align-items: end;
+}
+.dd-kicker {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--primary-gold);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.dd-hero h1 {
+  max-width: 720px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.65rem, 6vw, 5rem);
+  font-weight: 850;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.dd-hero h1 span { color: var(--secondary-gold); }
+.dd-hero-lede {
+  max-width: 660px;
+  margin: 1.35rem 0 0;
+  color: var(--dd-muted);
+  font-size: 1rem;
+  line-height: 1.72;
+}
+.dd-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.55rem; }
+.dd-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.7rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.dd-action.primary { background: var(--secondary-gold); color: #080b0f; border: 1px solid var(--secondary-gold); }
+.dd-action.primary:hover { background: #fff; border-color: #fff; color: #080b0f; transform: translateY(-1px); }
+.dd-action.secondary { background: transparent; color: rgba(255,255,255,0.78); border: 1px solid var(--dd-line-strong); }
+.dd-action.secondary:hover { border-color: rgba(226,207,181,0.55); color: var(--secondary-gold); transform: translateY(-1px); }
+
+@keyframes dd-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dd-hero .dd-kicker { animation: dd-enter 0.58s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+.dd-hero h1 { animation: dd-enter 0.66s cubic-bezier(0.22,1,0.36,1) 0.11s both; }
+.dd-hero-lede { animation: dd-enter 0.66s cubic-bezier(0.22,1,0.36,1) 0.18s both; }
+.dd-actions { animation: dd-enter 0.66s cubic-bezier(0.22,1,0.36,1) 0.25s both; }
+.dd-snapshot { animation: dd-enter 0.72s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+.dd-facts { animation: dd-enter 0.72s cubic-bezier(0.22,1,0.36,1) 0.32s both; }
+
+.dd-snapshot {
+  border-top: 1px solid rgba(226,207,181,0.42);
+  border-bottom: 1px solid var(--dd-line);
+  padding: 0.3rem 0;
+}
+.dd-snapshot-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--dd-line);
+  color: var(--dd-soft);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.dd-snapshot-row {
+  display: grid;
+  grid-template-columns: 5.8rem 1fr;
+  gap: 1rem;
+  padding: 0.68rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.055);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.dd-snapshot-row:hover { background: rgba(255,255,255,0.022); box-shadow: inset 2px 0 0 rgba(226,207,181,0.32); }
+.dd-snapshot-row:last-child { border-bottom: 0; }
+.dd-snapshot-row dt {
+  color: var(--dd-soft);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dd-snapshot-row dd {
+  margin: 0;
+  color: rgba(255,255,255,0.86);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.45;
 }
 
-/* ═══ ANIMATIONS ═══ */
-@keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
-@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
-@keyframes gridDrift { from { background-position:0 0; } to { background-position:32px 32px; } }
-@keyframes pulse { 0%,100% { transform:scale(1); opacity:0.7; } 50% { transform:scale(1.08); opacity:1; } }
+.dd-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 2.35rem;
+  border-top: 1px solid var(--dd-line);
+  border-bottom: 1px solid var(--dd-line);
+}
+.dd-fact { min-width: 0; padding: 1rem 1.2rem; border-right: 1px solid var(--dd-line); }
+.dd-fact:first-child { padding-left: 0; }
+.dd-fact:last-child { border-right: 0; }
+.dd-fact strong { display: block; margin-bottom: 0.15rem; color: #fff; font-size: 0.84rem; }
+.dd-fact span { display: block; color: var(--dd-soft); font-size: 0.7rem; line-height: 1.5; }
 
-.reveal { opacity:0; transform:translateY(20px); transition: opacity 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1); }
-.reveal.visible { opacity:1; transform:translateY(0); }
-.reveal-delay-1 { transition-delay: 0.08s; }
-.reveal-delay-2 { transition-delay: 0.16s; }
-.reveal-delay-3 { transition-delay: 0.24s; }
-.reveal-delay-4 { transition-delay: 0.32s; }
-.reveal-delay-5 { transition-delay: 0.4s; }
-
-/* ═══ UTILITY ═══ */
-.container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
-.section { padding: 5rem 0; position: relative; z-index: 1; }
-.gold-rule { width: 48px; height: 2px; background: var(--primary-gold); margin: 1rem 0 1.4rem; }
-h1,h2,h3,h4 { font-weight: 700; line-height: 1.15; color: var(--light-text); }
-h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 900; letter-spacing: -0.025em; }
-h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); margin-bottom: 0.4rem; }
-h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
-p { margin-bottom: 0.9rem; color: var(--gray-text); line-height: 1.75; }
-a { color: var(--primary-gold); text-decoration: none; transition: color 0.25s; }
-a:hover { color: var(--secondary-gold); }
-
-.section-label {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  background: rgba(201,176,55,0.07); border: 1px solid rgba(201,176,55,0.38);
-  color: var(--primary-gold); padding: 0.38rem 1.1rem; border-radius: 50px;
-  font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-  margin-bottom: 1.2rem;
-}
-h1 em {
-  font-style: italic; font-weight: 400;
-  background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-
-/* ═══ BUTTONS ═══ */
-.btn {
-  display: inline-block; padding: 0.78rem 2.1rem; font-family: inherit; font-size: 0.9rem;
-  font-weight: 600; border-radius: 50px; cursor: pointer; transition: all 0.3s;
-  text-decoration: none; border: none; letter-spacing: 0.04em;
-}
-.btn-primary { background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); color: var(--darker-bg); }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(179,161,125,0.4); color: var(--darker-bg); }
-.btn-outline { background: transparent; color: var(--primary-gold); border: 1.5px solid rgba(201,176,55,0.5); }
-.btn-outline:hover { background: rgba(201,176,55,0.08); border-color: var(--primary-gold); transform: translateY(-2px); }
-
-/* ═══ PAGE BACKGROUND ═══ */
-.page-wrap { position: relative; min-height: 100vh; }
-.page-wrap::before {
-  content: ''; position: absolute; inset: 0;
-  background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
-  background-size: 32px 32px; animation: gridDrift 22s linear infinite;
-  pointer-events: none; z-index: 0; opacity: 0.35;
-}
-.page-wrap::after {
-  content: ''; position: absolute; top: -100px; left: -15%; right: -15%; bottom: -80px;
-  background: radial-gradient(circle at 35% 55%, rgba(201,176,55,0.10), transparent 50%),
-    radial-gradient(circle at 72% 30%, rgba(201,176,55,0.05), transparent 45%);
-  pointer-events: none; z-index: 0;
-}
-
-/* ═══ HERO (centered logo, large) ═══ */
-.hero { padding: 1.5rem 2rem 5rem; text-align: center; position: relative; max-width: 1100px; margin: 0 auto; }
-.hero::before {
-  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  width: 700px; height: 500px;
-  background: radial-gradient(ellipse at center, rgba(201,176,55,0.08), transparent 70%);
-  pointer-events: none; z-index: 0;
-}
-.hero-inner { position: relative; z-index: 1; animation: fadeUp 0.65s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
-.hero-logo {
-  max-width: min(380px, 88vw); width: auto; height: auto; object-fit: contain;
-  margin: 0 auto 1.8rem;
-  filter: drop-shadow(0 6px 18px rgba(201,176,55,0.28)); display: block;
-}
-.hero h1 { margin-bottom: 1rem; }
-.hero p { font-size: 1.1rem; max-width: 620px; margin: 0 auto 1.8rem; line-height: 1.75; }
-.hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-.hero-badges { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-top: 2.2rem; }
-.hero-badge {
-  display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem;
-  font-weight: 500; color: rgba(255,255,255,0.5); letter-spacing: 0.02em;
-}
-
-/* ═══ STICKY SIDEBAR NAV ═══ */
-/* Matches fixed pill nav (~12px top + ~74px height) + breathing room */
-:root {
-  --dd-nav-offset: 104px;
-  --dd-scroll-margin: 112px;
-}
-.dd-layout { display: grid; grid-template-columns: 200px 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto; padding: 0 2rem; align-items: start; }
-.dd-sidebar {
-  position: -webkit-sticky;
+.dd-index-wrap {
   position: sticky;
   top: var(--dd-nav-offset);
-  z-index: 50;
-  align-self: start;
-  max-height: calc(100vh - var(--dd-nav-offset) - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 0.25rem;
+  z-index: 40;
+  margin-top: 1.6rem;
+  background: #050810;
+  border-top: 1px solid var(--dd-line);
+  border-bottom: 1px solid var(--dd-line);
+  box-shadow: 0 12px 22px rgba(0,0,0,0.38);
 }
-.dd-sidebar-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-text); margin-bottom: 0.75rem; }
-.dd-nav { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.2rem; }
-.dd-nav li { margin: 0; }
-.dd-nav a {
-  display: block; padding: 0.5rem 0.75rem 0.5rem 0.65rem; border-radius: 8px; color: var(--gray-text);
-  font-size: 0.85rem; font-weight: 500; text-decoration: none;
-  border-left: 3px solid transparent;
-  transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
-}
-.dd-nav a:hover {
-  background: rgba(201,176,55,0.08);
-  color: var(--secondary-gold);
-}
-.dd-nav a.active {
-  background: rgba(201,176,55,0.14);
-  color: var(--primary-gold);
-  font-weight: 700;
-  border-left-color: var(--primary-gold);
-  box-shadow: inset 0 0 0 1px rgba(201,176,55,0.2);
-}
-/* In-view sections: anchor jumps clear the fixed nav */
-.dd-section { scroll-margin-top: var(--dd-scroll-margin); }
-.dd-content { min-width: 0; }
-@media (max-width: 900px) {
-  :root { --dd-scroll-margin: 100px; }
-  .dd-layout { grid-template-columns: 1fr; gap: 1rem; }
-  .dd-sidebar {
-    position: -webkit-sticky;
-    position: sticky;
-    top: var(--dd-nav-offset);
-    z-index: 50;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    align-items: center;
-    padding: 0.65rem 0;
-    margin: 0 -0.5rem 0.5rem;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-    border-bottom: 1px solid rgba(201,176,55,0.12);
-    background: linear-gradient(180deg, rgba(5,8,16,0.97) 0%, rgba(5,8,16,0.88) 85%, transparent 100%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    max-height: none;
-  }
-  .dd-sidebar-label { flex-shrink: 0; margin-bottom: 0; margin-right: 0.25rem; }
-  .dd-nav { flex-direction: row; flex-wrap: nowrap; gap: 0.35rem; }
-  .dd-nav a {
-    white-space: nowrap;
-    font-size: 0.76rem;
-    padding: 0.45rem 0.65rem;
-    border-left: none;
-    border-bottom: 2px solid transparent;
-  }
-  .dd-nav a.active {
-    border-bottom-color: var(--primary-gold);
-    box-shadow: none;
-  }
-}
-@media (max-width: 768px) {
-  .dd-breadcrumb { padding: 6.25rem 1.25rem 0.25rem; }
-  .hero { padding: 1rem 1.25rem 3.5rem; }
-}
-
-/* ═══ SECTION DIVIDER ═══ */
-.section-divider { border: none; border-top: 1px solid rgba(201,176,55,0.1); margin: 0; position: relative; z-index: 1; }
-
-/* ═══ CARDS ═══ */
-.card {
-  background: var(--card-glass); border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
-  border-radius: 18px; padding: 1.75rem 1.5rem; position: relative; overflow-x: clip;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
-  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-}
-.card::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
-  background-size: 200% 100%; opacity: 0; transition: opacity 0.35s; pointer-events: none; z-index: 0;
-}
-.card:hover { border-color: var(--card-hover); transform: translateY(-4px); box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18); }
-.card:hover::after { opacity: 1; animation: shimmer 0.65s ease forwards; }
-.card > * { position: relative; z-index: 1; }
-.card h3 { color: var(--primary-gold); margin-bottom: 0.5rem; font-size: 1rem; font-weight: 700; }
-.card p { margin-bottom: 0; font-size: 0.9rem; }
-.dd-overview-split .reveal { transform: none; }
-.dd-overview-split .dd-overview-cards { align-self: start; }
-
-/* ═══ GRIDS ═══ */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-@media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-/* ═══ STEPS ═══ */
-.step { display: flex; gap: 1.5rem; margin-bottom: 2rem; }
-.step-num {
-  flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
-  background: linear-gradient(135deg, rgba(201,176,55,0.18), rgba(201,176,55,0.06));
-  border: 1px solid rgba(201,176,55,0.2); color: var(--primary-gold);
-  font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center;
-}
-.step h3 { color: var(--light-text); }
-
-/* ═══ PHONE MOCKUP (from signal pages) ═══ */
-.alert-showcase { display: flex; align-items: center; gap: 3.5rem; margin-top: 2rem; }
-.phone-wrap { position: relative; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
-.phone-glow {
-  position: absolute; width: 300px; height: 300px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(201,176,55,0.15), transparent 70%);
-  animation: pulse 3s ease-in-out infinite; pointer-events: none;
-}
-.phone {
-  position: relative; width: 270px; background: linear-gradient(145deg, #1a1f2e, #0a0e1a);
-  border-radius: 32px; padding: 14px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 8px #0a0e1a, 0 0 0 10px rgba(201,176,55,0.25);
-  z-index: 1;
-}
-.phone-screen { background: #0f1419; border-radius: 22px; overflow-x: clip; }
-.phone-screen img { width: 100%; height: auto; display: block; }
-.alert-showcase-text { flex: 1; }
-@media (max-width: 768px) {
-  .alert-showcase { flex-direction: column; }
-  .phone { width: min(260px, calc(100vw - 4rem)); }
-  .phone-glow { width: min(280px, calc(100vw - 3rem)); height: min(280px, calc(100vw - 3rem)); }
-}
-
-/* ═══ FOUNDER (split card from about.html) ═══ */
-.founder-split {
-  /* overflow:clip (both axes, not just x) so the 24px corners actually clip the
-     photo — overflow-x:clip left the image's square corners poking out. */
-  display: grid; grid-template-columns: 300px 1fr; border-radius: 24px; overflow: clip;
-  border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
-  box-shadow: 0 24px 64px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
-  transition: border-color 0.3s, box-shadow 0.3s; position: relative;
-}
-.founder-split::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
-  background-size: 200% 100%; opacity: 0; transition: opacity 0.35s; pointer-events: none; z-index: 0;
-}
-.founder-split:hover { border-color: var(--card-hover); box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18); }
-.founder-split:hover::after { opacity: 1; animation: shimmer 0.65s ease forwards; }
-/* Stationary portrait. The cell stretches to the card height (grid align-items:
-   stretch) and the image fills it at 100% — so it stays put with no void below,
-   no matter how the story panel is sized. It never scrolls or follows the page. */
-.founder-photo {
-  overflow: clip; position: relative;
-  background: radial-gradient(ellipse at 60% 40%, rgba(201,176,55,0.08), #050810 70%);
-}
-.founder-photo img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center 18%;
-  display: block; transition: transform 6s ease;
-}
-.founder-split:hover .founder-photo img { transform: scale(1.03); }
-.founder-photo::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.03) 0%, transparent 30%),
-    linear-gradient(to right, transparent 60%, rgba(26,31,46,0.55) 100%),
-    linear-gradient(to top, rgba(201,176,55,0.12) 0%, transparent 45%);
+.dd-index-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: rgba(226,207,181,0.7);
+  transform: scaleX(var(--dd-progress, 0));
+  transform-origin: left center;
+  transition: transform 0.08s linear;
   pointer-events: none;
 }
-.founder-info {
-  background: var(--card-glass); border-left: 3px solid var(--primary-gold);
-  padding: 2.5rem; display: flex; flex-direction: column; justify-content: flex-start;
-  position: relative; z-index: 1; min-height: 0;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.founder-info > * { position: relative; z-index: 1; }
-.founder-story { min-height: 0; }
-.founder-more { max-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.4s ease; }
-/* Open: the whole card locks to one bounded space. The full story (teasers +
-   continuation) scrolls INSIDE .founder-story, which flex-fills the leftover
-   height; name/role stay at the top, the button and socials pinned at the
-   bottom. The photo fills the left and stays put — no void, nothing balloons. */
-.founder-split.story-open { height: min(86vh, 640px); }
-.founder-split.story-open .founder-more { max-height: none; overflow: visible; opacity: 1; }
-.founder-split.story-open .founder-story {
-  flex: 1 1 0; min-height: 0;
-  overflow-y: auto; overscroll-behavior: contain; padding-right: 0.7rem;
-  scrollbar-width: thin; scrollbar-color: rgba(201,176,55,0.35) transparent;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-          mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-}
-.founder-split.story-open .founder-story::-webkit-scrollbar { width: 6px; }
-.founder-split.story-open .founder-story::-webkit-scrollbar-track { background: transparent; }
-.founder-split.story-open .founder-story::-webkit-scrollbar-thumb { background: rgba(201,176,55,0.35); border-radius: 999px; }
-.founder-readmore {
-  align-self: flex-start; margin: 0.4rem 0 1rem; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  background: transparent; color: var(--primary-gold);
-  border: 1px solid rgba(201,176,55,0.35); border-radius: 50px;
-  padding: 0.5rem 1.2rem; font-family: inherit; font-size: 0.85rem; font-weight: 600;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s;
-}
-.founder-readmore:hover { background: rgba(201,176,55,0.1); border-color: var(--primary-gold); transform: translateY(-1px); }
-.founder-readmore i { font-size: 0.7rem; transition: transform 0.3s; }
-.founder-readmore.open i { transform: rotate(180deg); }
-.founder-name { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.3rem; }
-.founder-role { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-gold); margin-bottom: 1.2rem; }
-.founder-bio { font-size: 0.92rem; color: var(--gray-text); line-height: 1.75; max-width: 640px; margin-bottom: 0.6rem; }
-.founder-social { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-.founder-social a { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; border-radius: 50px; padding: 0.45rem 1.1rem; color: var(--primary-gold); border: 1px solid rgba(201,176,55,0.35); transition: all 0.2s; }
-.founder-social a:hover { background: rgba(201,176,55,0.1); border-color: var(--primary-gold); transform: translateY(-2px); }
-@media (max-width: 768px) {
-  .founder-split { grid-template-columns: 1fr; }
-  /* Stacked: photo is a banner on top, so don't lock the card height and don't
-     trap the story in an inner scroll — let it expand and page-scroll. */
-  .founder-split.story-open { height: auto; }
-  .founder-photo { height: 320px; }
-  .founder-photo img { height: 100%; object-position: center 20%; }
-  .founder-split.story-open .founder-story {
-    flex: none; overflow: visible; padding-right: 0;
-    -webkit-mask-image: none; mask-image: none;
-  }
-  .founder-info { padding: 2rem 1.5rem; }
-}
-
-/* ═══ RISK BOX ═══ */
-.risk-box {
-  background: var(--card-glass); border: 1px solid var(--card-border); border-left: 3px solid var(--primary-gold);
-  border-radius: 0 18px 18px 0; padding: 2rem; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.risk-box p { color: var(--gray-text); font-size: 0.9rem; }
-.risk-box strong { color: var(--light-text); }
-
-/* ═══ CTA CARD ═══ */
-.cta-card {
-  background: var(--card-glass); border: 1px solid var(--card-border); border-top: 3px solid var(--primary-gold);
-  border-radius: 24px; padding: 4rem 3rem; text-align: center; position: relative; overflow-x: clip;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-.cta-card::before { content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 400px; height: 300px; background: radial-gradient(ellipse, rgba(201,176,55,0.07), transparent 70%); pointer-events: none; z-index: 0; }
-.cta-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%); background-size: 200% 100%; opacity: 0; transition: opacity 0.35s; pointer-events: none; z-index: 0; }
-.cta-card:hover { border-color: var(--card-hover); box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18); }
-.cta-card:hover::after { opacity: 1; animation: shimmer 0.65s ease forwards; }
-.cta-card > * { position: relative; z-index: 1; }
-.cta-card p { max-width: 560px; margin: 0 auto 2rem; }
-
-/* ═══ FLOATING CTA ═══ */
-.floating-cta {
-  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100;
-  opacity: 0; transform: translateY(20px); transition: opacity 0.4s, transform 0.4s;
-  pointer-events: none;
-}
-.floating-cta.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
-.floating-cta a {
-  display: flex; align-items: center; gap: 0.5rem;
-  background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-  color: var(--darker-bg); padding: 0.85rem 1.8rem; border-radius: 50px;
-  font-weight: 700; font-size: 0.9rem; text-decoration: none;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.3s, box-shadow 0.3s;
-}
-.floating-cta a:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(201,176,55,0.35); color: var(--darker-bg); }
-
-/* ═══ DD SECTION WRAPPER ═══ */
-.dd-section { padding: 3.5rem 0; }
-.dd-section + .dd-section { border-top: 1px solid rgba(201,176,55,0.06); }
-
-/*
- * Breadcrumb: use a DIV, not <nav> — global.css applies the main pill bar to ALL nav {}
- */
-.dd-breadcrumb {
-  width: 100%;
-  max-width: min(1060px, calc(100% - 2rem));
+.dd-index {
+  width: min(1120px, calc(100% - 3rem));
   margin: 0 auto;
-  padding: 6.75rem 1.5rem 0.35rem;
-  box-sizing: border-box;
-  text-align: left;
-  font-size: 0.78rem;
-  color: var(--gray-text);
-  position: relative;
-  z-index: 2;
-  line-height: 1.4;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.dd-breadcrumb a { color: var(--primary-gold); font-weight: 600; text-decoration: none; }
-.dd-breadcrumb a:hover { color: var(--secondary-gold); text-decoration: underline; }
-.dd-breadcrumb-sep { margin: 0 0.45rem; opacity: 0.45; user-select: none; }
-.dd-breadcrumb-current { color: rgba(255,255,255,0.55); font-weight: 500; }
+.dd-index::-webkit-scrollbar { display: none; }
+.dd-index a {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 0;
+  padding: 0.9rem 1rem 0.82rem;
+  color: var(--dd-soft);
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dd-index a::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 2px;
+  background: var(--secondary-gold);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+.dd-index a:hover { color: rgba(255,255,255,0.78); }
+.dd-index a.active { color: var(--secondary-gold); }
+.dd-index a.active::after { transform: scaleX(1); }
+
+.dd-main { width: min(1120px, calc(100% - 3rem)); margin: 0 auto; }
+.dd-section {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--dd-line);
+  scroll-margin-top: var(--dd-scroll-margin);
+}
+.dd-section-rail { padding-top: 0.25rem; }
+.dd-section-num {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: var(--primary-gold);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+.dd-section-label {
+  color: var(--dd-soft);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dd-section-body { min-width: 0; }
+.dd-section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(260px, 0.7fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin-bottom: 2rem;
+}
+.dd-section h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.dd-section-head p {
+  margin: 0;
+  color: var(--dd-muted);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.dd-panel {
+  background: rgba(11,15,22,0.78);
+  border: 1px solid var(--dd-line);
+  border-radius: 14px;
+}
+
+/* Keep pre-intersection content readable. Motion adds hierarchy without
+   bringing back the old reveal-driven blank-page failure state. */
+.dd-motion-ready .dd-section-rail,
+.dd-motion-ready .dd-section-head,
+.dd-motion-ready .dd-section-body > *:not(.dd-section-head) {
+  opacity: 0.86;
+  transform: translateY(14px);
+  transition: opacity 0.62s ease, transform 0.62s cubic-bezier(0.22,1,0.36,1);
+}
+.dd-motion-ready .dd-section-head { transition-delay: 0.04s; }
+.dd-motion-ready .dd-section-body > *:not(.dd-section-head) { transition-delay: 0.11s; }
+.dd-motion-ready .dd-section.dd-inview .dd-section-rail,
+.dd-motion-ready .dd-section.dd-inview .dd-section-head,
+.dd-motion-ready .dd-section.dd-inview .dd-section-body > *:not(.dd-section-head) {
+  opacity: 1;
+  transform: translateY(0);
+}
+.dd-truth-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.dd-truth {
+  padding: 1.45rem;
+  border-right: 1px solid var(--dd-line);
+}
+.dd-truth:last-child { border-right: 0; }
+.dd-truth-tag {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: var(--primary-gold);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dd-truth h3 { margin: 0 0 0.55rem; color: #fff; font-size: 1rem; }
+.dd-truth p { margin: 0; color: var(--dd-muted); font-size: 0.82rem; line-height: 1.65; }
+
+.dd-process {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 1rem;
+  border-top: 1px solid var(--dd-line);
+}
+.dd-process-step { padding: 1.15rem 1.2rem 0; border-right: 1px solid var(--dd-line); }
+.dd-process-step:first-child { padding-left: 0; }
+.dd-process-step:last-child { border-right: 0; }
+.dd-process-step span { color: var(--primary-gold); font-size: 0.62rem; font-weight: 850; letter-spacing: 0.12em; }
+.dd-process-step strong { display: block; margin: 0.38rem 0 0.3rem; color: #fff; font-size: 0.82rem; }
+.dd-process-step p { margin: 0; color: var(--dd-soft); font-size: 0.73rem; line-height: 1.55; }
+
+.dd-alert-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.68fr) minmax(0, 1fr);
+  min-height: 520px;
+}
+.dd-alert-artifact {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  border-right: 1px solid var(--dd-line);
+  background: #080c12;
+  overflow-x: clip;
+}
+.dd-alert-artifact::before {
+  content: 'PUBLISHED FORMAT / SAMPLE ALERT';
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: var(--dd-soft);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.dd-alert-artifact img {
+  width: min(100%, 300px);
+  height: auto;
+  max-height: 455px;
+  object-fit: contain;
+  display: block;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.38);
+  transition: transform 0.8s cubic-bezier(0.22,1,0.36,1);
+}
+.dd-motion-ready .dd-section:not(.dd-inview) .dd-alert-artifact img { transform: scale(0.985); }
+.dd-alert-anatomy { padding: 1.1rem 1.5rem; }
+.dd-evidence-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--dd-line);
+}
+.dd-evidence-row:last-child { border-bottom: 0; }
+.dd-evidence-row dt {
+  color: var(--dd-soft);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dd-evidence-row dd { margin: 0; color: rgba(255,255,255,0.76); font-size: 0.8rem; line-height: 1.6; }
+.dd-evidence-row strong { color: #fff; }
+
+.dd-model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.dd-model {
+  padding: 1.25rem;
+  background: rgba(11,15,22,0.78);
+  border: 1px solid var(--dd-line);
+  border-radius: 12px;
+}
+.dd-model small {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: var(--primary-gold);
+  font-size: 0.6rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dd-model h3 { margin: 0 0 0.45rem; color: #fff; font-size: 0.94rem; }
+.dd-model p { margin: 0; color: var(--dd-muted); font-size: 0.78rem; line-height: 1.62; }
+
+.dd-register { margin-top: 0.8rem; }
+.dd-register-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(180px, 0.7fr) 1fr;
+  gap: 1.2rem;
+  align-items: start;
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--dd-line);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.dd-register-row:hover { background: rgba(255,255,255,0.022); box-shadow: inset 2px 0 0 rgba(226,207,181,0.26); }
+.dd-register-row:last-child { border-bottom: 0; }
+.dd-register-status {
+  width: fit-content;
+  padding: 0.23rem 0.5rem;
+  border-radius: 999px;
+  color: #b9d9b2;
+  background: rgba(74,126,64,0.2);
+  border: 1px solid rgba(110,170,99,0.28);
+  font-size: 0.56rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dd-register-status.limit { color: #d6c4a4; background: rgba(179,161,125,0.12); border-color: rgba(179,161,125,0.22); }
+.dd-register-row strong { color: #fff; font-size: 0.8rem; }
+.dd-register-row p { margin: 0; color: var(--dd-muted); font-size: 0.75rem; line-height: 1.55; }
+.dd-register-row a { color: var(--secondary-gold); text-underline-offset: 3px; }
+
+.dd-founder-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  overflow: clip;
+}
+.dd-founder-photo { min-height: 320px; border-right: 1px solid var(--dd-line); background: #080c12; }
+.dd-founder-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 18%; }
+.dd-founder-copy { padding: 1.6rem; }
+.dd-founder-copy h3 { margin: 0; color: #fff; font-size: 1.35rem; }
+.dd-founder-role { margin: 0.25rem 0 1rem; color: var(--primary-gold); font-size: 0.65rem; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase; }
+.dd-founder-copy p { margin: 0 0 0.85rem; color: var(--dd-muted); font-size: 0.84rem; line-height: 1.7; }
+.dd-founder-links { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.1rem; }
+.dd-founder-links a {
+  padding: 0.5rem 0.68rem;
+  border: 1px solid var(--dd-line-strong);
+  border-radius: 7px;
+  color: rgba(255,255,255,0.72);
+  font-size: 0.7rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.dd-founder-links a:hover { color: var(--secondary-gold); border-color: rgba(226,207,181,0.4); }
+
+.dd-story { margin-top: 0.8rem; }
+.dd-story summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.95rem 1.1rem;
+  color: rgba(255,255,255,0.78);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.dd-story summary::-webkit-details-marker { display: none; }
+.dd-story summary::after { content: '+'; float: right; color: var(--primary-gold); font-size: 1rem; line-height: 1; }
+.dd-story[open] summary { border-bottom: 1px solid var(--dd-line); }
+.dd-story[open] summary::after { content: '−'; }
+.dd-story-body { max-width: 760px; padding: 1.25rem 1.5rem 1.55rem; }
+.dd-story-body p { margin: 0 0 0.85rem; color: var(--dd-muted); font-size: 0.82rem; line-height: 1.72; }
+.dd-story-body p:last-child { margin-bottom: 0; }
+
+.dd-policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.dd-policy { padding: 1.25rem; }
+.dd-policy h3 { margin: 0 0 0.55rem; color: #fff; font-size: 0.92rem; }
+.dd-policy p { margin: 0; color: var(--dd-muted); font-size: 0.78rem; line-height: 1.62; }
+.dd-policy-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.2rem;
+}
+.dd-policy-links a {
+  padding: 0.58rem 0.72rem;
+  border-bottom: 1px solid rgba(226,207,181,0.32);
+  color: var(--secondary-gold);
+  font-size: 0.73rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.dd-policy-links a:hover { border-bottom-color: var(--secondary-gold); color: #fff; }
+
+.dd-risk {
+  padding: 1.55rem;
+  border-left: 3px solid rgba(255,59,59,0.68);
+  border-radius: 0 12px 12px 0;
+  background: rgba(35,13,16,0.28);
+}
+.dd-risk strong { color: #fff; }
+.dd-risk p { margin: 0 0 0.85rem; color: rgba(255,255,255,0.63); font-size: 0.82rem; line-height: 1.68; }
+.dd-risk p:last-child { margin-bottom: 0; color: var(--dd-soft); font-size: 0.72rem; }
+
+.dd-close {
+  width: min(1120px, calc(100% - 3rem));
+  margin: 0 auto;
+  padding: 4.5rem 0 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: center;
+}
+.dd-close h2 { margin: 0; color: #fff; font-size: clamp(1.7rem, 3.5vw, 2.7rem); letter-spacing: -0.035em; }
+.dd-close p { max-width: 620px; margin: 0.75rem 0 0; color: var(--dd-muted); font-size: 0.86rem; line-height: 1.65; }
+.dd-close-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; }
+
+#footer-placeholder { min-height: 120px; }
+
+@media (max-width: 900px) {
+  :root { --dd-nav-offset: 90px; --dd-scroll-margin: 136px; }
+  .dd-hero-grid { grid-template-columns: 1fr; gap: 2rem; align-items: start; }
+  .dd-snapshot { max-width: 620px; }
+  .dd-facts { grid-template-columns: 1fr 1fr; }
+  .dd-fact:nth-child(2) { border-right: 0; }
+  .dd-fact:nth-child(-n+2) { border-bottom: 1px solid var(--dd-line); }
+  .dd-fact:nth-child(3) { padding-left: 0; }
+  .dd-section { grid-template-columns: 110px minmax(0, 1fr); gap: 2rem; }
+  .dd-section-head { grid-template-columns: 1fr; gap: 0.8rem; }
+  .dd-register-row { grid-template-columns: 6.5rem 0.7fr 1fr; gap: 0.8rem; }
+}
+
+@media (max-width: 700px) {
+  :root { --dd-nav-offset: 80px; --dd-scroll-margin: 128px; }
+  .dd-boundary, .dd-main, .dd-index, .dd-close, .dd-breadcrumb { width: min(100% - 2rem, 1120px); }
+  .dd-breadcrumb { padding-top: 6.35rem; }
+  .dd-hero { padding-top: 1.65rem; }
+  .dd-hero h1 { font-size: clamp(2.6rem, 14vw, 4rem); }
+  .dd-hero-lede { font-size: 0.9rem; }
+  .dd-actions { align-items: stretch; }
+  .dd-action { flex: 1 1 145px; }
+  .dd-index-wrap { margin-top: 1.2rem; }
+  .dd-index a { flex: 0 0 auto; padding: 0.82rem 0.9rem 0.75rem; font-size: 0.63rem; }
+  .dd-section { display: block; padding: 3.2rem 0; }
+  .dd-section-rail { display: flex; gap: 0.65rem; align-items: baseline; margin-bottom: 0.9rem; }
+  .dd-section-num { margin: 0; }
+  .dd-section-head { margin-bottom: 1.4rem; }
+  .dd-section h2 { font-size: 2rem; }
+  .dd-truth-grid, .dd-model-grid, .dd-policy-grid { grid-template-columns: 1fr; }
+  .dd-truth { border-right: 0; border-bottom: 1px solid var(--dd-line); }
+  .dd-truth:last-child { border-bottom: 0; }
+  .dd-process { grid-template-columns: 1fr; }
+  .dd-process-step { padding: 0.9rem 0; border-right: 0; border-bottom: 1px solid var(--dd-line); }
+  .dd-process-step:last-child { border-bottom: 0; }
+  .dd-alert-grid { grid-template-columns: 1fr; min-height: 0; }
+  .dd-alert-artifact { min-height: 500px; border-right: 0; border-bottom: 1px solid var(--dd-line); }
+  .dd-alert-artifact img { max-height: 430px; }
+  .dd-evidence-row { grid-template-columns: 6.2rem 1fr; gap: 0.8rem; }
+  .dd-register-row { grid-template-columns: 1fr; gap: 0.5rem; }
+  .dd-founder-grid { grid-template-columns: 1fr; }
+  .dd-founder-photo { height: 300px; min-height: 0; border-right: 0; border-bottom: 1px solid var(--dd-line); }
+  .dd-founder-photo img { object-position: center 20%; }
+  .dd-policy-links { grid-column: auto; }
+  .dd-close { display: block; padding: 3.5rem 0 4rem; }
+  .dd-close-actions { justify-content: flex-start; margin-top: 1.4rem; }
+  #footer-placeholder { min-height: 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .dd-motion-ready .dd-section-rail,
+  .dd-motion-ready .dd-section-head,
+  .dd-motion-ready .dd-section-body > *:not(.dd-section-head) { opacity: 1; transform: none; }
+}
 </style>
 </head>
 <body>
-
 <div id="nav-placeholder" data-nav-type="public" data-base="../"></div>
 <script src="../assets/js/nav-component.js"></script>
 
-<div class="page-wrap">
+<main class="dd-page">
+  <div class="dd-breadcrumb" aria-label="Breadcrumb">
+    <a href="../about">About</a><span aria-hidden="true">/</span>Due Diligence
+  </div>
 
-<div class="dd-breadcrumb" role="navigation" aria-label="Breadcrumb">
-  <a href="../about">About</a><span class="dd-breadcrumb-sep" aria-hidden="true">/</span><span class="dd-breadcrumb-current">Due Diligence</span>
-</div>
+  <header class="dd-hero">
+    <div class="dd-boundary">
+      <div class="dd-hero-grid">
+        <div>
+          <span class="dd-kicker">Due diligence / BCS-01</span>
+          <h1>Start with <span>the facts.</span></h1>
+          <p class="dd-hero-lede">What the service is, how alerts are documented, what the public record shows, what you control, and what Blue Chip Signals does not claim.</p>
+          <div class="dd-actions">
+            <a class="dd-action primary" href="../track-record">Review Public Track Record</a>
+            <a class="dd-action secondary" href="https://calendly.com/bluechipsignals/30min">Book a Live Demo</a>
+          </div>
+        </div>
 
-<!-- ═══ HERO ═══ -->
-<section class="hero">
-  <div class="hero-inner">
-    <img src="../assets/images/logo.png" alt="Blue Chip Signals" class="hero-logo">
-    <span class="section-label">Due Diligence</span>
-    <h1>Algorithmic Options Alerts,<br><em>built for clarity.</em></h1>
-    <p>Structured trade alerts on the most liquid large-cap names, delivered to Telegram with defined entries, defined risk, and zero ambiguity.</p>
-    <div class="hero-ctas">
-      <a href="https://calendly.com/bluechipsignals/30min" class="btn btn-primary">Book a Demo</a>
-      <a href="#dd-overview" class="btn btn-outline">Review Due Diligence</a>
+        <aside class="dd-snapshot" aria-label="Service snapshot">
+          <div class="dd-snapshot-head"><span>Service snapshot</span><span>Public brief</span></div>
+          <dl>
+            <div class="dd-snapshot-row"><dt>Service</dt><dd>Algorithmic options alerts</dd></div>
+            <div class="dd-snapshot-row"><dt>Coverage</dt><dd>AAPL, AMZN, META, NVDA, SPY, TSLA</dd></div>
+            <div class="dd-snapshot-row"><dt>Delivery</dt><dd>Private Telegram channels</dd></div>
+            <div class="dd-snapshot-row"><dt>Execution</dt><dd>Your brokerage, your capital, your decision</dd></div>
+            <div class="dd-snapshot-row"><dt>Operator</dt><dd>Founder-led service and platform</dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="dd-facts" aria-label="Core operating facts">
+        <div class="dd-fact"><strong>6 liquid names</strong><span>Focused coverage, not an open-ended watchlist.</span></div>
+        <div class="dd-fact"><strong>Structured alerts</strong><span>Contract details, entry context, and chart support.</span></div>
+        <div class="dd-fact"><strong>Public closed record</strong><span>Wins, losses, stop-outs, and methodology.</span></div>
+        <div class="dd-fact"><strong>Self-directed execution</strong><span>No custody, account access, or managed trading.</span></div>
+      </div>
     </div>
-    <div class="hero-badges">
-      <span class="hero-badge"><i class="fas fa-shield-alt" style="font-size:0.7rem"></i> Large-Cap Focus</span>
-      <span class="hero-badge"><i class="fas fa-check-circle" style="font-size:0.7rem"></i> Defined Risk Structure</span>
-      <span class="hero-badge"><i class="fab fa-telegram-plane" style="font-size:0.7rem"></i> Telegram Delivery</span>
-      <span class="hero-badge"><i class="fas fa-chart-line" style="font-size:0.7rem"></i> 6 Core Tickers</span>
+  </header>
+
+  <div class="dd-index-wrap">
+    <div class="dd-index" role="navigation" aria-label="Due diligence sections">
+      <a class="dd-link active" href="#dd-service" data-section="dd-service" aria-current="true">Service</a>
+      <a class="dd-link" href="#dd-alert" data-section="dd-alert">Alert</a>
+      <a class="dd-link" href="#dd-evidence" data-section="dd-evidence">Evidence</a>
+      <a class="dd-link" href="#dd-founder" data-section="dd-founder">Founder</a>
+      <a class="dd-link" href="#dd-policies" data-section="dd-policies">Policies</a>
+      <a class="dd-link" href="#dd-risk" data-section="dd-risk">Risk</a>
     </div>
   </div>
-</section>
 
-<hr class="section-divider">
-
-<!-- ═══ MAIN LAYOUT WITH SIDEBAR ═══ -->
-<div class="dd-layout" style="padding-top: 3rem; padding-bottom: 5rem;">
-
-  <!-- Sticky sidebar -->
-  <aside class="dd-sidebar">
-    <div class="dd-sidebar-label">Sections</div>
-    <ul class="dd-nav">
-      <li><a href="#dd-overview" class="dd-link active" data-section="dd-overview">Overview</a></li>
-      <li><a href="#dd-process" class="dd-link" data-section="dd-process">Process</a></li>
-      <li><a href="#dd-alerts" class="dd-link" data-section="dd-alerts">Alerts</a></li>
-      <li><a href="#dd-founder" class="dd-link" data-section="dd-founder">Founder</a></li>
-      <li><a href="#dd-methodology" class="dd-link" data-section="dd-methodology">Methodology</a></li>
-      <li><a href="#dd-trust" class="dd-link" data-section="dd-trust">Trust</a></li>
-      <li><a href="#dd-faq" class="dd-link" data-section="dd-faq">FAQ</a></li>
-      <li><a href="#dd-refund" class="dd-link" data-section="dd-refund">Refund Policy</a></li>
-      <li><a href="#dd-risk" class="dd-link" data-section="dd-risk">Risk</a></li>
-    </ul>
-  </aside>
-
-  <!-- Main content -->
-  <div class="dd-content">
-
-    <!-- OVERVIEW -->
-    <div class="dd-section" id="dd-overview">
-      <div class="reveal dd-overview-label-row">
-        <span class="section-label">Service Overview</span>
-      </div>
-      <div class="grid-2 dd-overview-split" style="margin-top: 1rem;">
-        <div class="reveal">
-          <h2>What Blue Chip Signals Is</h2>
-          <div class="gold-rule"></div>
-          <p style="color: var(--light-text); font-size: 1.02rem; line-height: 1.8;">Blue Chip Signals is a premium algorithmic alert service that identifies options setups on highly liquid large-cap tickers (SPY, TSLA, META, NVDA, AAPL, and AMZN) and delivers them to Telegram with clearly defined entries, contract details, and risk parameters.</p>
-          <p>Each alert is generated by a rules-based strategy developed and maintained by a single founder. This is a decision-support tool for self-directed traders who want more structure and less noise. It is not financial advice, not a managed account, and not a guarantee of returns.</p>
+  <div class="dd-main">
+    <section class="dd-section" id="dd-service">
+      <div class="dd-section-rail"><span class="dd-section-num">01</span><span class="dd-section-label">Service</span></div>
+      <div class="dd-section-body">
+        <div class="dd-section-head">
+          <h2>Decision support, not direction.</h2>
+          <p>Blue Chip Signals identifies options setups on 6 liquid large-cap names and publishes a consistent alert format. It does not know your finances, choose your size, place trades, or manage positions for you.</p>
         </div>
-        <div class="dd-overview-cards">
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>Built For</h3><p>Self-directed options traders who want defined entries, structured risk, and real-time delivery on names with deep liquidity, without ambiguity or guesswork.</p></div>
-          <div class="card reveal"><h3>Not Built For</h3><p>Anyone seeking guaranteed profits, a shortcut around personal research, or a service that replaces independent judgment. If you are not comfortable with the inherent risks of options trading, this service is not appropriate.</p></div>
+
+        <div class="dd-panel dd-truth-grid">
+          <article class="dd-truth">
+            <span class="dd-truth-tag">What it is</span>
+            <h3>A structured alert service</h3>
+            <p>Rules-based options setups delivered to Telegram with ticker, direction, contract details, entry context, and supporting chart information.</p>
+          </article>
+          <article class="dd-truth">
+            <span class="dd-truth-tag">What it is not</span>
+            <h3>Advice, custody, or a managed account</h3>
+            <p>No alert is personalized. Blue Chip Signals never holds member funds, connects to member brokerages, or guarantees a trading outcome.</p>
+          </article>
+        </div>
+
+        <div class="dd-process" aria-label="How the service works">
+          <div class="dd-process-step"><span>01 / Connect</span><strong>Access the relevant channel</strong><p>Membership determines which ticker channels are available.</p></div>
+          <div class="dd-process-step"><span>02 / Review</span><strong>Receive the structured alert</strong><p>Evaluate the setup, contract, chart, and risk in real time.</p></div>
+          <div class="dd-process-step"><span>03 / Decide</span><strong>Execute at your discretion</strong><p>Choose whether to act, how much to risk, and when to exit.</p></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- PROCESS -->
-    <div class="dd-section" id="dd-process">
-      <div class="reveal"><span class="section-label">Process</span><h2>How It Works</h2><div class="gold-rule"></div></div>
-      <div style="max-width: 640px; margin-top: 1.2rem;">
-        <div class="step reveal"><div class="step-num">1</div><div><h3>Subscribe and Connect</h3><p>After onboarding, you receive access to the private Blue Chip Signals Telegram channel. All alerts are delivered here in real time.</p></div></div>
-        <div class="step reveal"><div class="step-num">2</div><div><h3>Receive Structured Alerts</h3><p>Each alert includes the ticker, direction, contract details (strike, expiration, premium), entry context, and a supporting chart. The format is consistent and designed for immediate readability.</p></div></div>
-        <div class="step reveal"><div class="step-num">3</div><div><h3>Execute at Your Discretion</h3><p>You evaluate each alert independently, manage your own position sizing, and execute through your own brokerage. You are in full control at all times.</p></div></div>
-      </div>
-    </div>
-
-    <!-- ALERTS -->
-    <div class="dd-section" id="dd-alerts">
-      <div class="reveal"><span class="section-label">Membership</span><h2>What Members Receive</h2><div class="gold-rule"></div></div>
-      <div class="alert-showcase reveal">
-        <div class="phone-wrap">
-          <div class="phone-glow"></div>
-          <div class="phone"><div class="phone-screen"><img src="../assets/images/AMZN_ALERT.png" alt="AMZN Call Reversal Bounce Signal delivered via Telegram" loading="lazy"></div></div>
+    <section class="dd-section" id="dd-alert">
+      <div class="dd-section-rail"><span class="dd-section-num">02</span><span class="dd-section-label">Alert</span></div>
+      <div class="dd-section-body">
+        <div class="dd-section-head">
+          <h2>See the product before you judge it.</h2>
+          <p>The alert is the product. Each one uses a repeatable information hierarchy so a self-directed trader can inspect the setup quickly without decoding commentary.</p>
         </div>
-        <div class="alert-showcase-text">
-          <h3 style="color: var(--primary-gold); font-size: 1.1rem; margin-bottom: 0.7rem;">Anatomy of a Live Alert</h3>
-          <p style="color: var(--light-text);">Every alert follows a standardized format: ticker identification, current price relative to VWAP, momentum indicators, and a suggested contract with strike, premium, volume, and expiration, accompanied by a branded chart for visual context.</p>
-          <p>There are no vague calls to action. No ambiguous commentary. Each alert is structured so you can evaluate the setup and make a decision in seconds.</p>
-        </div>
-      </div>
-      <div class="grid-3" style="margin-top: 2rem;">
-        <div class="card reveal reveal-delay-1"><h3>Large-Cap Liquidity</h3><p>Coverage restricted to SPY, TSLA, META, NVDA, AAPL, and AMZN. Deep options chains, tighter spreads, more efficient execution.</p></div>
-        <div class="card reveal reveal-delay-2"><h3>Defined Entry and Risk</h3><p>Every alert specifies entry context, strike, premium, and expiration. Risk framing is built into the format, not treated as an afterthought.</p></div>
-        <div class="card reveal reveal-delay-3"><h3>Telegram Delivery</h3><p>Push notifications the moment an alert fires. No dashboards to check, no emails to wait for. Mobile-first, immediate delivery.</p></div>
-        <div class="card reveal reveal-delay-1"><h3>Chart Context</h3><p>Each alert includes a branded 10-minute chart with VWAP bands and MFI readings, providing technical context alongside the trade idea.</p></div>
-        <div class="card reveal reveal-delay-2"><h3>Consistent Format</h3><p>Alerts follow a uniform structure across every ticker. You develop pattern recognition, not confusion.</p></div>
-        <div class="card reveal reveal-delay-3"><h3>One Source, No Noise</h3><p>A single, focused signal channel. No chatroom debates, no conflicting opinions, no entertainment disguised as analysis.</p></div>
-      </div>
-    </div>
 
-    <!-- FOUNDER -->
-    <div class="dd-section" id="dd-founder">
-      <div class="reveal"><span class="section-label">Leadership</span><h2>One Person. One Vision.</h2><div class="gold-rule"></div><p style="max-width: 560px;">Blue Chip Signals was built entirely by one person, from strategy development to platform engineering. No committee, no fluff, just a trader who built exactly what he wished existed.</p></div>
-      <div class="founder-split reveal" style="margin-top: 1.5rem;">
-        <div class="founder-photo"><img src="../assets/images/Hamza%20H.png" alt="Hamza Hanifi" loading="lazy"></div>
-        <div class="founder-info">
-          <div class="founder-name">Hamza Hanifi</div>
-          <div class="founder-role">Founder &amp; Architect</div>
-          <div class="founder-story" id="founderStory">
-          <p class="founder-bio">Hamza doesn't lose well. Never has. Ask anyone who's ever lined up across from him in anything.</p>
-          <p class="founder-bio">He was seventeen when a high school history teacher decided to run a week-long paper trading competition. Most of the class treated it like a free period. Hamza treated it like a championship game. He studied tickers between classes, checked prices at lunch, made trades with the kind of focus his teachers probably wished he'd give to homework.</p>
-          <p class="founder-bio">He placed sixth.</p>
-          <div class="founder-more" id="founderMore">
-          <p class="founder-bio">By the weekend, every other student had moved on. Hamza went home, opened a real brokerage account, and started reading everything he could find about how markets actually move. Not because he loved finance. Because sixth place felt like a splinter he couldn't pull out.</p>
-          <p class="founder-bio">That's the thing about a competitive mind. It never asks should I keep going? It only asks what did I get wrong?</p>
-          <p class="founder-bio">Within a year, he'd discovered options trading. Within two, he'd lost over $20,000. Not in some spectacular blowup. Slowly. The kind of bleeding that doesn't announce itself until you finally sit down, pull up the numbers, and feel your stomach drop. His long-term portfolio was underperforming. His short-term plays were reckless. And the hardest truth was the simplest one: the problem was never the market. The problem was trying to trade like someone with eight free hours a day while splitting every waking minute between college and a job. He had the eye. He had the stomach for risk. What he didn't have was time.</p>
-          <p class="founder-bio">So he made the kind of decision that only makes sense to someone who refuses to accept a ceiling. He dropped out. Not to trade full time. To build something that could trade the way he would if he never had to look away from the screen.</p>
-          <p class="founder-bio">He taught himself to code from scratch. No bootcamp. No mentor. Just documentation, trial and error, and a stubbornness that borders on unreasonable. Two years later, the first version of what would become Blue Chip Signals was alive. Rough around the edges. Ugly, probably. But it worked. A system born from one stubborn, obsessive question: How do you win when you can't be in the room?</p>
-          <p class="founder-bio">He built it for himself. That was the entire plan. Start to finish. Full stop.</p>
-          <p class="founder-bio">Then he made the mistake of showing it to friends and family. They saw the signals firing. They saw the logic holding up in live markets. And they wouldn't let him keep it in his own hands. So he spent the next several years doing something harder than building the first version. He tore it apart and rebuilt it for someone who isn't him. Not for a self-taught coder who understood every variable under the hood, but for real traders with real capital and real lives pulling them in ten directions before the opening bell. Traders who needed the system to think so they could breathe.</p>
-          <p class="founder-bio">That's when the real Blue Chip Signals was born.</p>
-          <p class="founder-bio">Every signal. Every feature. Every line of code. All of it traces back to one person. A student athlete who couldn't stomach sixth place in a game nobody else remembers, and never stopped building until the answer was right.</p>
+        <div class="dd-panel dd-alert-grid">
+          <div class="dd-alert-artifact">
+            <img src="../assets/images/AMZN_ALERT.png" alt="Sample AMZN options alert in the Blue Chip Signals Telegram format" width="429" height="582" loading="lazy">
           </div>
+          <dl class="dd-alert-anatomy">
+            <div class="dd-evidence-row"><dt>Setup</dt><dd><strong>Ticker and direction first.</strong> The trade idea is identifiable before any supporting detail.</dd></div>
+            <div class="dd-evidence-row"><dt>Contract</dt><dd>Strike, expiration, premium, and relevant contract activity are presented in one consistent block.</dd></div>
+            <div class="dd-evidence-row"><dt>Context</dt><dd>Price position, VWAP context, and momentum readings explain why the setup is active.</dd></div>
+            <div class="dd-evidence-row"><dt>Chart</dt><dd>A branded 10-minute chart provides visual context next to the written alert.</dd></div>
+            <div class="dd-evidence-row"><dt>Delivery</dt><dd>Telegram push delivery makes the alert available when it is published. Individual fills still depend on timing and execution.</dd></div>
+            <div class="dd-evidence-row"><dt>Coverage</dt><dd>AAPL, AMZN, META, NVDA, SPY, and TSLA. The limited universe favors liquid options chains and repeatable monitoring.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="dd-section" id="dd-evidence">
+      <div class="dd-section-rail"><span class="dd-section-num">03</span><span class="dd-section-label">Evidence</span></div>
+      <div class="dd-section-body">
+        <div class="dd-section-head">
+          <h2>Separate the record from the model.</h2>
+          <p>Every published performance surface needs a clear basis. The public track record and the modeled replay answer different questions and remain labeled as different evidence.</p>
+        </div>
+
+        <div class="dd-model-grid">
+          <article class="dd-model">
+            <small>Measured record</small>
+            <h3>Resolved closed alerts</h3>
+            <p>The public track record lists closed signals, including wins, losses, and stop-outs. It measures the published alert record from market data. Open positions remain excluded until they close.</p>
+          </article>
+          <article class="dd-model">
+            <small>Modeled illustration</small>
+            <h3>Chronological risk replay</h3>
+            <p>The Risk Simulator applies stated sizing and exit assumptions to resolved signals. It is not a real account, not a measured fill, and not a guarantee of future performance.</p>
+          </article>
+        </div>
+
+        <div class="dd-panel dd-register" aria-label="Evidence register">
+          <div class="dd-register-row"><span class="dd-register-status">Public</span><strong>Closed-signal track record</strong><p>Review the cumulative record and methodology on the <a href="../track-record">Track Record page</a>.</p></div>
+          <div class="dd-register-row"><span class="dd-register-status">Public</span><strong>Methodology and risk fences</strong><p>Outcome definitions, modeled assumptions, fill limitations, and past-performance language are published with the figures.</p></div>
+          <div class="dd-register-row"><span class="dd-register-status">Available</span><strong>Live service walkthrough</strong><p>A demo can show the alert format, channel structure, strategy framework, and member workflow directly.</p></div>
+          <div class="dd-register-row"><span class="dd-register-status">Available</span><strong>Founder access</strong><p>Questions can be addressed directly with the person who built and operates the service.</p></div>
+          <div class="dd-register-row"><span class="dd-register-status limit">Not claimed</span><strong>Member fill parity</strong><p>Published alert prices do not prove that every member received or executed the same fill. Timing, liquidity, slippage, and member decisions vary.</p></div>
+          <div class="dd-register-row"><span class="dd-register-status limit">Not claimed</span><strong>Guaranteed profitability</strong><p>No service can eliminate trading risk. Blue Chip Signals does not guarantee profits or represent alerts as personalized financial advice.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dd-section" id="dd-founder">
+      <div class="dd-section-rail"><span class="dd-section-num">04</span><span class="dd-section-label">Founder</span></div>
+      <div class="dd-section-body">
+        <div class="dd-section-head">
+          <h2>One accountable operator.</h2>
+          <p>Blue Chip Signals is founder-led. Strategy development, product decisions, and platform engineering trace back to one operator instead of an anonymous publishing team.</p>
+        </div>
+
+        <div class="dd-panel dd-founder-grid" id="founder">
+          <div class="dd-founder-photo"><img src="../assets/images/Hamza%20H.png" alt="Hamza Hanifi, founder of Blue Chip Signals" width="1206" height="1806" loading="lazy"></div>
+          <div class="dd-founder-copy">
+            <h3>Hamza Hanifi</h3>
+            <p class="dd-founder-role">Founder and Architect</p>
+            <p>Hamza built Blue Chip Signals after learning firsthand that discretionary options trading without a repeatable process can become expensive. The service began as a system he built for his own time constraints, then rebuilt for self-directed traders who needed a clearer workflow.</p>
+            <p>The public commitment is simple: show the alert format, document the process, publish the limitations, and never manufacture trust through fake reviews or unsupported claims.</p>
+            <div class="dd-founder-links">
+              <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer">Telegram</a>
+              <a href="mailto:hamza@bluechipsignals.online">Email</a>
+            </div>
           </div>
-          <button type="button" class="founder-readmore" id="founderReadmore" aria-expanded="false" aria-controls="founderMore"><span>Read the full story</span> <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-          <div class="founder-social">
-            <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
-            <a href="https://t.me/hhisdagovy" target="_blank"><i class="fab fa-telegram-plane"></i> Telegram</a>
-            <a href="mailto:hamza@bluechipsignals.online"><i class="fas fa-envelope"></i> Email</a>
+        </div>
+
+        <details class="dd-panel dd-story">
+          <summary>Read the full founder story</summary>
+          <div class="dd-story-body">
+            <p>Hamza was seventeen when a high school history teacher ran a week-long paper trading competition. Most of the class treated it like a free period. Hamza studied tickers between classes, checked prices at lunch, and placed sixth.</p>
+            <p>By the weekend, every other student had moved on. Hamza opened a real brokerage account and started reading everything he could find about how markets move. Within a year, he discovered options trading. Within two, he had lost more than $20,000.</p>
+            <p>The losses were gradual. His long-term portfolio underperformed. His short-term plays were reckless. The problem was trying to trade like someone with eight free hours a day while splitting every waking minute between college and a job.</p>
+            <p>He dropped out, not to trade full time, but to build something that could monitor the market the way he would if he never had to look away from the screen.</p>
+            <p>He taught himself to code from documentation, trial and error, and repetition. Two years later, the first version of what became Blue Chip Signals was running. It was built to answer one question: how do you maintain a repeatable process when you cannot watch every move?</p>
+            <p>The first version was for him. Friends and family saw the signals and pushed him to make it usable for people who did not understand every variable under the hood. He spent the next several years rebuilding the system around clearer alerts, defined workflows, and the needs of traders with real capital and limited time.</p>
+            <p>Every signal, feature, and line of code traces back to that process. The result is a founder-led service with one person accountable for how it works and how it is represented.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="dd-section" id="dd-policies">
+      <div class="dd-section-rail"><span class="dd-section-num">05</span><span class="dd-section-label">Policies</span></div>
+      <div class="dd-section-body">
+        <div class="dd-section-head">
+          <h2>Know the commercial terms before joining.</h2>
+          <p>Refunds are evaluated case by case. Technical delivery failures and billing errors are different from dissatisfaction with alert frequency, direction, or trading outcomes.</p>
+        </div>
+
+        <div class="dd-policy-grid">
+          <article class="dd-panel dd-policy">
+            <h3>May qualify</h3>
+            <p>Verified backend delivery failures, extended service outages, channel access failures caused by Blue Chip Signals, or billing errors. Each request is reviewed individually.</p>
+          </article>
+          <article class="dd-panel dd-policy">
+            <h3>Does not qualify</h3>
+            <p>Disagreement with a trade direction, dissatisfaction with alert frequency, losses on positions you chose to enter, or a change of mind after receiving access.</p>
+          </article>
+          <div class="dd-policy-links">
+            <a href="../refund">Refund Policy</a>
+            <a href="../cancellation">Cancellation and Renewal</a>
+            <a href="../terms">Terms of Service</a>
+            <a href="../privacy">Privacy Policy</a>
+            <a href="../faq#cat-duediligence">Due Diligence FAQ</a>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- METHODOLOGY -->
-    <div class="dd-section" id="dd-methodology">
-      <div class="reveal dd-overview-label-row">
-        <span class="section-label">How We Track Outcomes</span>
-      </div>
-      <div class="grid-2 dd-overview-split" style="margin-top: 1rem;">
-        <div class="reveal">
-          <h2>Alert Methodology Framework</h2>
-          <div class="gold-rule"></div>
-          <p style="color: var(--light-text);">Transparency about how we evaluate our own alerts is just as important as the alerts themselves. This section explains the framework we use to track outcomes, so you know what we measure and what we do not claim.</p>
-          <p>Every alert is logged at the time of publication with a timestamp, entry price, and contract details. We track whether the suggested contract reached a predefined profit target or hit a loss threshold within the relevant timeframe.</p>
-          <p>We do not retroactively edit alerts or selectively report winners. The log is cumulative. We track all published alerts, not a curated subset.</p>
-          <p>Before we share any performance context, we review the full signal history with the same tools applied consistently: chronological replay of when trades opened and closed, total and same-direction exposure limits, and conservative stress assumptions. These are analytical tools, not guarantees of future results.</p>
+    <section class="dd-section" id="dd-risk">
+      <div class="dd-section-rail"><span class="dd-section-num">06</span><span class="dd-section-label">Risk</span></div>
+      <div class="dd-section-body">
+        <div class="dd-section-head">
+          <h2>Options risk remains yours.</h2>
+          <p>The service supplies information. You decide whether an alert is suitable, how much capital to risk, how to execute, and when to exit.</p>
         </div>
-        <div class="dd-overview-cards">
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>What We Track</h3><p>Entry time, alert price, contract details, whether the position reached its target or stop level, and the timeframe in which the outcome occurred. All data is based on the published alert, not on hypothetical optimizations.</p></div>
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>What We Do Not Claim</h3><p>We do not guarantee that members executed at the published price. Slippage, timing, and individual execution vary. Our tracking reflects the alert as published, not any individual member's results.</p></div>
-          <div class="card reveal"><h3>Why This Matters</h3><p>A methodology framework holds us accountable to a consistent standard. If we share performance context in the future, this is the basis on which it will be measured. No cherry-picking, no hindsight adjustments.</p></div>
+
+        <div class="dd-risk">
+          <p><strong>Options trading involves substantial risk and is not appropriate for all investors.</strong> You can lose some or all of your invested capital on any individual trade. Past performance of any alert, whether shared or implied, is not an indicator or guarantee of future results.</p>
+          <p>Blue Chip Signals provides algorithmic trade alert ideas for informational and educational purposes only. Alerts are not personalized investment advice and should not be treated as instructions to trade. Every alert represents a trade idea, not a directive.</p>
+          <p>You are solely responsible for evaluating each alert, determining its suitability for your financial situation and risk tolerance, and managing your own positions. Blue Chip Signals has no knowledge of your financial circumstances, objectives, or risk capacity.</p>
+          <p>Do not trade with capital you cannot afford to lose. Do not treat any signal service as a substitute for independent due diligence and professional financial guidance.</p>
+          <p>Blue Chip Signals operates from the United States. The service is not intended for residents of jurisdictions where options trading or trade alert services are restricted or prohibited. Users are responsible for complying with applicable local laws.</p>
         </div>
       </div>
-    </div>
-
-    <!-- TRUST -->
-    <div class="dd-section" id="dd-trust">
-      <div class="reveal dd-overview-label-row">
-        <span class="section-label">Trust and Transparency</span>
-      </div>
-      <div class="grid-2 dd-overview-split" style="margin-top: 1rem;">
-        <div class="reveal">
-          <h2>An Honest Assessment of Where We Stand</h2>
-          <div class="gold-rule"></div>
-          <p style="color: var(--light-text);">If you are evaluating Blue Chip Signals for the first time, you may not find a long trail of third-party reviews, press coverage, or years of documented history. We prefer to address this directly rather than obscure it.</p>
-          <p>Blue Chip Signals is a developing brand built by a sole founder. Our public footprint is growing intentionally. We prioritize service quality over marketing volume.</p>
-          <p>In the interim, we earn trust through the quality of our alerts, the consistency of our process, our willingness to take a demo call and answer questions directly, and our refusal to fabricate social proof.</p>
-          <p style="color: var(--primary-gold); font-weight: 500;">We would rather have zero reviews than fake ones.</p>
-        </div>
-        <div class="dd-overview-cards">
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>What We Can Show You</h3><p>A live demo of the alert format, the strategy framework, the Telegram channel structure, and direct conversation with the founder.</p></div>
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>What Is In Development</h3><p>Third-party review platform profiles, member testimonials with proper attribution, and performance methodology documentation.</p></div>
-          <div class="card reveal"><h3>What We Will Not Do</h3><p>Fabricate testimonials, purchase reviews, inflate credentials, or make performance claims we cannot support with transparent methodology.</p></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FAQ -->
-    <div class="dd-section" id="dd-faq">
-      <div class="reveal"><span class="section-label">Questions</span><h2>Due Diligence FAQ</h2><div class="gold-rule"></div></div>
-      <div class="reveal" style="margin-top: 1.2rem;">
-        <p style="color: var(--light-text); max-width: 620px;">Pricing, risk, financial-advice status, and how execution stays in your hands are answered in full on our FAQ. We keep every question in one place so the answers never drift.</p>
-        <a href="../faq#cat-duediligence" class="btn btn-outline" style="margin-top: 0.4rem;">Read the Due Diligence FAQ</a>
-      </div>
-    </div>
-
-    <!-- REFUND POLICY -->
-    <div class="dd-section" id="dd-refund">
-      <div class="reveal dd-overview-label-row">
-        <span class="section-label">Refund Policy</span>
-      </div>
-      <div class="grid-2 dd-overview-split" style="margin-top: 1rem;">
-        <div class="reveal">
-          <h2>What Qualifies and What Does Not</h2>
-          <div class="gold-rule"></div>
-          <p style="color: var(--light-text);">Blue Chip Signals evaluates refund requests on a case-by-case basis. We want every member to feel confident in their subscription, and we handle disputes fairly and transparently.</p>
-          <p>If you experience a verifiable service disruption (for example, you do not receive any alerts during your first week due to a backend or delivery issue on our end), that may constitute a justifiable reason for a refund. We take delivery reliability seriously, and technical failures that prevent you from receiving the product you paid for are treated accordingly.</p>
-          <p>However, dissatisfaction with the content, frequency, or outcome of alerts does not constitute grounds for a refund. Trading results vary, and the service delivers information, not guaranteed outcomes. A signal you disagree with or a trade that does not go your way is not a service failure.</p>
-        </div>
-        <div class="dd-overview-cards">
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>May Qualify</h3><p>Backend delivery failures, extended service outages, inability to access the Telegram channel due to a technical issue on our end, or billing errors. Each situation is reviewed individually.</p></div>
-          <div class="card reveal" style="margin-bottom: 1.25rem;"><h3>Does Not Qualify</h3><p>Dissatisfaction with alert frequency, disagreement with trade direction, losses on positions you chose to enter, or a change of mind about the subscription after receiving access.</p></div>
-          <div class="card reveal"><h3>Full Policy</h3><p>For the complete refund and cancellation policies, including dispute procedures and annual renewal terms, please review our <a href="https://bluechipsignals.online/refund" style="color: var(--primary-gold);">Refund Policy</a> and <a href="https://bluechipsignals.online/cancellation" style="color: var(--primary-gold);">Cancellation &amp; Renewal Policy</a>.</p></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- RISK -->
-    <div class="dd-section" id="dd-risk">
-      <div class="reveal"><span class="section-label">Risk Disclosure</span><h2>Important Information</h2><div class="gold-rule"></div></div>
-      <div class="risk-box reveal">
-        <p><strong>Options trading involves substantial risk and is not appropriate for all investors.</strong> You can lose some or all of your invested capital on any individual trade. Past performance of any alert, whether shared or implied, is not an indicator or guarantee of future results.</p>
-        <p>Blue Chip Signals provides algorithmic trade alert ideas for informational and educational purposes only. Alerts are not personalized investment advice and should not be treated as instructions to trade. Every alert represents a trade idea, not a directive.</p>
-        <p>You are solely responsible for evaluating each alert, determining its suitability for your financial situation and risk tolerance, and managing your own positions. Blue Chip Signals has no knowledge of your financial circumstances, objectives, or risk capacity.</p>
-        <p>Do not trade with capital you cannot afford to lose. Do not treat any signal service, including this one, as a substitute for independent due diligence and professional financial guidance.</p>
-        <p>By subscribing, you acknowledge that you understand the risks inherent in options trading and accept full responsibility for your own trading decisions and outcomes.</p>
-        <p style="font-size: 0.82rem; color: rgba(179,161,125,0.5);">Blue Chip Signals operates from the United States. This service is not intended for residents of jurisdictions where options trading or the provision of trade alert services is restricted or prohibited. Users are responsible for ensuring compliance with applicable local laws and regulations. Nothing on this page constitutes an offer or solicitation in any jurisdiction where such offer or solicitation would be unlawful.</p>
-      </div>
-    </div>
-
-  </div><!-- end dd-content -->
-</div><!-- end dd-layout -->
-
-<!-- CTA -->
-<div style="padding: 0 2rem 5rem; position: relative; z-index: 1;">
-  <div class="cta-card reveal" style="max-width: 1100px; margin: 0 auto;">
-    <span class="section-label">Next Step</span>
-    <h2>Evaluate the Service Directly</h2>
-    <div class="gold-rule" style="margin: 0.8rem auto 1rem;"></div>
-    <p>Book a demo with the founder. No sales pressure, no urgency tactics. A direct conversation about the service, the methodology, and whether Blue Chip Signals is the right fit for your trading.</p>
-    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-      <a href="https://calendly.com/bluechipsignals/30min" class="btn btn-primary">Book a Demo</a>
-      <a href="../assets/download/BCS_Due_Diligence.pdf" class="btn btn-outline" download="BCS_Due_Diligence.pdf">Request PDF</a>
-    </div>
+    </section>
   </div>
-</div>
 
-<!-- Floating CTA -->
-<div class="floating-cta" id="floatingCta">
-  <a href="https://calendly.com/bluechipsignals/30min"><i class="fas fa-calendar-check"></i> Book a Demo</a>
-</div>
-
-</div><!-- end page-wrap -->
+  <section class="dd-close" aria-labelledby="dd-close-title">
+    <div>
+      <span class="dd-kicker">Verify it yourself</span>
+      <h2 id="dd-close-title">Review the record. See the product. Ask directly.</h2>
+      <p>No urgency tactics. Use the public evidence, download the diligence brief, or book a direct walkthrough with the founder.</p>
+    </div>
+    <div class="dd-close-actions">
+      <a class="dd-action secondary" href="../assets/download/BCS_Due_Diligence.pdf" download="BCS_Due_Diligence.pdf">Download PDF</a>
+      <a class="dd-action primary" href="https://calendly.com/bluechipsignals/30min">Book a Live Demo</a>
+    </div>
+  </section>
+</main>
 
 <div id="footer-placeholder" data-footer-type="back-to-home" data-base="../"></div>
 <script src="../assets/js/footer-component.js"></script>
 
 <script>
-/* Scroll reveal */
-var revealObs = new IntersectionObserver(function(entries) {
-  entries.forEach(function(entry) {
-    if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObs.unobserve(entry.target); }
-  });
-}, { threshold: 0.06 });
-document.querySelectorAll('.reveal').forEach(function(el) { revealObs.observe(el); });
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.dd-link'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.dd-section'));
+  var nav = document.querySelector('.dd-index');
+  var indexWrap = document.querySelector('.dd-index-wrap');
+  var activeId = 'dd-service';
+  var ticking = false;
 
-/* Sidebar: scroll-spy + smooth jump (syncs highlight with scroll position) */
-var ddLinks = document.querySelectorAll('.dd-link');
-var ddSections = document.querySelectorAll('.dd-section');
+  function scrollMargin() {
+    var value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dd-scroll-margin'));
+    return Number.isFinite(value) ? value : 148;
+  }
 
-function getScrollPad() {
-  var raw = getComputedStyle(document.documentElement).getPropertyValue('--dd-scroll-margin').trim();
-  var n = parseFloat(raw);
-  return isNaN(n) ? 112 : n;
-}
-
-function getDocumentY(el) {
-  var r = el.getBoundingClientRect();
-  return r.top + window.scrollY;
-}
-
-var ddScrollTick = false;
-function updateActiveLink() {
-  if (!ddSections.length) return;
-  var pad = getScrollPad();
-  var y = window.scrollY;
-  var docEl = document.documentElement;
-  var nearBottom = y + window.innerHeight >= docEl.scrollHeight - 4;
-  var currentId;
-  if (nearBottom) {
-    currentId = ddSections[ddSections.length - 1].id;
-  } else {
-    var probe = y + pad;
-    currentId = ddSections[0].id;
-    for (var i = 0; i < ddSections.length; i++) {
-      var sec = ddSections[i];
-      var top = getDocumentY(sec);
-      if (top <= probe + 2) {
-        currentId = sec.id;
-      }
+  function setActive(id) {
+    if (!id || id === activeId) return;
+    activeId = id;
+    links.forEach(function (link) {
+      var active = link.dataset.section === id;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    var activeLink = links.find(function (link) { return link.dataset.section === id; });
+    if (activeLink && nav) {
+      var target = activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2;
+      nav.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
     }
   }
-  ddLinks.forEach(function(a) {
-    var on = a.dataset.section === currentId;
-    a.classList.toggle('active', on);
-    if (on) { a.setAttribute('aria-current', 'true'); }
-    else { a.removeAttribute('aria-current'); }
+
+  function updateActive() {
+    ticking = false;
+    if (!sections.length) return;
+    if (indexWrap) {
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      indexWrap.style.setProperty('--dd-progress', progress.toFixed(4));
+    }
+    var probe = window.scrollY + scrollMargin() + 4;
+    var current = sections[0].id;
+    sections.forEach(function (section) {
+      if (section.offsetTop <= probe) current = section.id;
+    });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1].id;
+    }
+    setActive(current);
+  }
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateActive);
+  }
+
+  links.forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var target = document.getElementById(link.dataset.section);
+      if (!target) return;
+      event.preventDefault();
+      setActive(target.id);
+      window.scrollTo({ top: Math.max(0, target.offsetTop - scrollMargin()), behavior: 'smooth' });
+      history.replaceState(null, '', '#' + target.id);
+    });
   });
-}
 
-function onDdScroll() {
-  if (ddScrollTick) return;
-  ddScrollTick = true;
-  window.requestAnimationFrame(function() {
-    ddScrollTick = false;
-    updateActiveLink();
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('dd-motion-ready');
+    var motionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('dd-inview');
+        motionObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    sections.forEach(function (section) { motionObserver.observe(section); });
+  }
+
+  document.querySelectorAll('details').forEach(function (details) {
+    details.addEventListener('toggle', requestUpdate);
   });
-}
 
-window.addEventListener('scroll', onDdScroll, { passive: true });
-window.addEventListener('resize', updateActiveLink);
-window.addEventListener('load', updateActiveLink);
-if (document.readyState === 'complete') {
-  updateActiveLink();
-} else {
-  document.addEventListener('DOMContentLoaded', updateActiveLink);
-}
-
-/* Smooth scroll from sidebar; highlight updates via scroll event */
-ddLinks.forEach(function(link) {
-  link.addEventListener('click', function(e) {
-    e.preventDefault();
-    var sectionId = this.dataset.section;
-    var target = document.getElementById(sectionId);
-    if (!target) return;
-    ddLinks.forEach(function(a) { a.classList.remove('active'); });
-    this.classList.add('active');
-    var targetTop = getDocumentY(target) - getScrollPad();
-    window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-    /* Re-sync after smooth scroll ends (browsers vary) */
-    setTimeout(updateActiveLink, 400);
-    setTimeout(updateActiveLink, 900);
-  });
-});
-
-/* Founder bio: read full story toggle */
-var founderBtn = document.getElementById('founderReadmore');
-var founderMore = document.getElementById('founderMore');
-if (founderBtn && founderMore) {
-  var founderSplit = founderMore.closest('.founder-split');
-  founderBtn.addEventListener('click', function() {
-    var open = founderMore.classList.toggle('open');
-    if (founderSplit) founderSplit.classList.toggle('story-open', open);
-    founderBtn.classList.toggle('open', open);
-    founderBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    founderBtn.querySelector('span').textContent = open ? 'Show less' : 'Read the full story';
-    /* Reset the inner scroll to the top each time it opens */
-    if (open) { var st = document.getElementById('founderStory'); if (st) st.scrollTop = 0; }
-  });
-}
-
-/* Floating CTA visibility */
-var floatCta = document.getElementById('floatingCta');
-window.addEventListener('scroll', function() {
-  if (window.scrollY > 600) { floatCta.classList.add('visible'); } else { floatCta.classList.remove('visible'); }
-});
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  window.addEventListener('load', updateActive);
+  updateActive();
+})();
 </script>
 </body>
 </html>
