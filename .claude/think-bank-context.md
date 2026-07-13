@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  217 nodes / 374 edges
+BCS CONTEXT CARD  2026-07-13  |  218 nodes / 379 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -103,6 +103,7 @@ See CLAUDE.md.
   [stale think bank link / retire node / append-only correction] → An append-only knowledge store still needs a first-class way to correct history. (append-only-memory-needs-retirement-events)
   [why we exited / exit reason / signal story] → Member-facing signal reasoning has two composers with different trust models. (signal-story-two-composers)
   [black screenshot / pane timeout / state changed between calls] → When verifying stateful UI through a remote browser pane, run the whole interacti… (atomic-js-verification-in-flaky-panes)
+  [reference design / design prompt / fictional logos] → When a reference prompt assumes another stack or invented proof, preserve its com… (reference-designs-translate-through-product-truth)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
