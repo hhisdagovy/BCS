@@ -171,12 +171,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-weight: 800;
   letter-spacing: 0.04em;
   text-decoration: none;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .dd-action.primary { background: var(--secondary-gold); color: #080b0f; border: 1px solid var(--secondary-gold); }
-.dd-action.primary:hover { background: #fff; border-color: #fff; color: #080b0f; }
+.dd-action.primary:hover { background: #fff; border-color: #fff; color: #080b0f; transform: translateY(-1px); }
 .dd-action.secondary { background: transparent; color: rgba(255,255,255,0.78); border: 1px solid var(--dd-line-strong); }
-.dd-action.secondary:hover { border-color: rgba(226,207,181,0.55); color: var(--secondary-gold); }
+.dd-action.secondary:hover { border-color: rgba(226,207,181,0.55); color: var(--secondary-gold); transform: translateY(-1px); }
+
+@keyframes dd-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dd-hero .dd-kicker { animation: dd-enter 0.58s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+.dd-hero h1 { animation: dd-enter 0.66s cubic-bezier(0.22,1,0.36,1) 0.11s both; }
+.dd-hero-lede { animation: dd-enter 0.66s cubic-bezier(0.22,1,0.36,1) 0.18s both; }
+.dd-actions { animation: dd-enter 0.66s cubic-bezier(0.22,1,0.36,1) 0.25s both; }
+.dd-snapshot { animation: dd-enter 0.72s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+.dd-facts { animation: dd-enter 0.72s cubic-bezier(0.22,1,0.36,1) 0.32s both; }
 
 .dd-snapshot {
   border-top: 1px solid rgba(226,207,181,0.42);
@@ -201,7 +212,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   gap: 1rem;
   padding: 0.68rem 0;
   border-bottom: 1px solid rgba(255,255,255,0.055);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
+.dd-snapshot-row:hover { background: rgba(255,255,255,0.022); box-shadow: inset 2px 0 0 rgba(226,207,181,0.32); }
 .dd-snapshot-row:last-child { border-bottom: 0; }
 .dd-snapshot-row dt {
   color: var(--dd-soft);
@@ -240,6 +253,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border-top: 1px solid var(--dd-line);
   border-bottom: 1px solid var(--dd-line);
   box-shadow: 0 12px 22px rgba(0,0,0,0.38);
+}
+.dd-index-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: rgba(226,207,181,0.7);
+  transform: scaleX(var(--dd-progress, 0));
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+  pointer-events: none;
 }
 .dd-index {
   width: min(1120px, calc(100% - 3rem));
@@ -331,6 +357,24 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border: 1px solid var(--dd-line);
   border-radius: 14px;
 }
+
+/* Keep pre-intersection content readable. Motion adds hierarchy without
+   bringing back the old reveal-driven blank-page failure state. */
+.dd-motion-ready .dd-section-rail,
+.dd-motion-ready .dd-section-head,
+.dd-motion-ready .dd-section-body > *:not(.dd-section-head) {
+  opacity: 0.86;
+  transform: translateY(14px);
+  transition: opacity 0.62s ease, transform 0.62s cubic-bezier(0.22,1,0.36,1);
+}
+.dd-motion-ready .dd-section-head { transition-delay: 0.04s; }
+.dd-motion-ready .dd-section-body > *:not(.dd-section-head) { transition-delay: 0.11s; }
+.dd-motion-ready .dd-section.dd-inview .dd-section-rail,
+.dd-motion-ready .dd-section.dd-inview .dd-section-head,
+.dd-motion-ready .dd-section.dd-inview .dd-section-body > *:not(.dd-section-head) {
+  opacity: 1;
+  transform: translateY(0);
+}
 .dd-truth-grid { display: grid; grid-template-columns: 1fr 1fr; }
 .dd-truth {
   padding: 1.45rem;
@@ -395,7 +439,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 9px;
   box-shadow: 0 18px 40px rgba(0,0,0,0.38);
+  transition: transform 0.8s cubic-bezier(0.22,1,0.36,1);
 }
+.dd-motion-ready .dd-section:not(.dd-inview) .dd-alert-artifact img { transform: scale(0.985); }
 .dd-alert-anatomy { padding: 1.1rem 1.5rem; }
 .dd-evidence-row {
   display: grid;
@@ -442,7 +488,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: start;
   padding: 0.95rem 1.1rem;
   border-bottom: 1px solid var(--dd-line);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
+.dd-register-row:hover { background: rgba(255,255,255,0.022); box-shadow: inset 2px 0 0 rgba(226,207,181,0.26); }
 .dd-register-row:last-child { border-bottom: 0; }
 .dd-register-status {
   width: fit-content;
@@ -599,7 +647,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .dd-motion-ready .dd-section-rail,
+  .dd-motion-ready .dd-section-head,
+  .dd-motion-ready .dd-section-body > *:not(.dd-section-head) { opacity: 1; transform: none; }
 }
 </style>
 </head>
@@ -849,6 +900,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   var links = Array.prototype.slice.call(document.querySelectorAll('.dd-link'));
   var sections = Array.prototype.slice.call(document.querySelectorAll('.dd-section'));
   var nav = document.querySelector('.dd-index');
+  var indexWrap = document.querySelector('.dd-index-wrap');
   var activeId = 'dd-service';
   var ticking = false;
 
@@ -876,6 +928,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   function updateActive() {
     ticking = false;
     if (!sections.length) return;
+    if (indexWrap) {
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      indexWrap.style.setProperty('--dd-progress', progress.toFixed(4));
+    }
     var probe = window.scrollY + scrollMargin() + 4;
     var current = sections[0].id;
     sections.forEach(function (section) {
@@ -902,6 +959,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
       window.scrollTo({ top: Math.max(0, target.offsetTop - scrollMargin()), behavior: 'smooth' });
       history.replaceState(null, '', '#' + target.id);
     });
+  });
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('dd-motion-ready');
+    var motionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('dd-inview');
+        motionObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    sections.forEach(function (section) { motionObserver.observe(section); });
+  }
+
+  document.querySelectorAll('details').forEach(function (details) {
+    details.addEventListener('toggle', requestUpdate);
   });
 
   window.addEventListener('scroll', requestUpdate, { passive: true });

@@ -344,3 +344,5 @@
 {"from":"global-nav-selector-collides-with-local-nav","to":"nav-footer-injection","rel":"refines"}
 {"from":"global-nav-selector-collides-with-local-nav","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"global-nav-selector-collides-with-local-nav","to":"due-diligence-trust-builder","rel":"supports"}
+{"from":"scroll-motion-must-degrade-visible","to":"due-diligence-trust-builder","rel":"supports"}
+{"from":"scroll-motion-must-degrade-visible","to":"verify-in-a-real-browser","rel":"supports"}

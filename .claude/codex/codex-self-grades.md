@@ -141,3 +141,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `due-diligence-trust-builder`, `css / sticky`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
 - What I did: Traced the apparent transparency to the local semantic nav inheriting the site-wide fixed `nav` rules. Replaced it with a scoped navigation container, gave the sticky wrapper a solid background, removed backdrop transparency, and verified a 47px opaque sticky bar at the user's 993x908 viewport.
 - What cost the points: The first CSS-only opacity patch did not catch the collapsed 2px wrapper. Browser geometry exposed the global selector collision immediately afterward. A 10 would inspect the wrapper height before assuming opacity was the only cause.
+
+### 2026-07-12 · Due diligence motion layer
+- Task: Add animation to the modernized due-diligence page without making it distracting or fragile.
+- Self-grade: **9/10**
+- Applied prior lessons: `due-diligence-trust-builder`, `verify-in-a-real-browser`, `no-gold-outline-panel-borders`, and `never claim done unseen`.
+- What I did: Added staggered hero entrance, progressive chapter settling, an index reading-progress line, restrained hover feedback, and alert-image scale motion. Kept pre-intersection content 86% visible, preserved the solid sticky index, and disabled every animation and transition under reduced-motion. Verified the actual computed animation states at 993x908 and 390x844 with no console errors or overflow.
+- What cost the points: Verification used Chromium instead of Safari on the target Mac. A 10 requires confirming the same timing and reduced-motion behavior in live Safari after merge.
