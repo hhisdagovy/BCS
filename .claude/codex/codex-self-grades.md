@@ -113,3 +113,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `software-factory-goal`, `hygiene-scan-pipeline`, `weak-model-strong-rails`, and `fix the firing mechanism, not the resting state`.
 - What I did: Limited scans to real repository inputs, corrected stack, secret, deploy, test, and code-quality heuristics, isolated scheduled outputs, made scanner tests execute in CI, and encoded 10 BCS-specific proof, access, signal, Telegram, mailer, queue, and Pages invariants. The same repository moved from a false 0/100 to a justified blocked report with 15 evidence-backed findings.
 - What cost the points: Static invariants cover the highest-confidence audit findings but do not replace live RLS, Edge deployment, Stripe ordering, or authenticated journey verification.
+
+### 2026-07-12 · Per-ticker modeled replay scope
+- Task: Let visitors isolate modeled returns to one ticker on the homepage Risk Simulator and Track Record page.
+- Self-grade: **9/10**
+- Applied prior lessons: `bcs-replay-engine`, `track-record-two-models`, `performance-numbers-must-be-fenced`, `dont-hardcode-derived-data`, `sim-chart-plot-insets`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
+- What I did: Added one shared ticker-scope helper before the chronological replay, wired a 7-option single-select control into the homepage receipt, chart, counts, and labels, made the existing Track Record ticker tabs recompute the modeled total, added pressed states, and verified exact All-to-META totals at 1440x900 and 390x844. The replay suite passed 60 checks, the Track Record audit passed 1,883 assertions, and the legal and methodology guards passed.
+- What cost the points: Browser verification used the committed 206-trade fixture because this isolated worktree had no usable live Supabase rows. A 10 requires a post-merge production check against the current live dataset in Safari on the target Mac.

@@ -55,6 +55,18 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   contractPricing: false,
 });
 
+/**
+ * Scope a normalized replay dataset to one ticker without changing its order.
+ * `ALL` preserves the full array so both replay surfaces share one selection
+ * rule and cannot report different modeled totals for the same ticker.
+ */
+export function filterReplayTradesByTicker(trades, ticker = 'ALL') {
+  if (!Array.isArray(trades)) return [];
+  const selected = String(ticker || 'ALL').trim().toUpperCase();
+  if (!selected || selected === 'ALL') return trades;
+  return trades.filter((trade) => String(trade?.ticker || '').trim().toUpperCase() === selected);
+}
+
 const BUCKET_RANGE_KEY = {
   TP1: 'tp1',
   TP2: 'tp2',

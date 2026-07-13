@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-12  |  203 nodes / 313 edges
+BCS CONTEXT CARD  2026-07-13  |  214 nodes / 334 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -22,7 +22,6 @@ See CLAUDE.md.
   • Net-positive gate before agreeing: Do not be a yes-man.
   • Design every routine for the weakest model that will run it: Design every routine for the weakest model that will run it.
   • First principles before any action: Before any action, drop to first principles: what is actually true here, what is the real…
-  • Grok memory: git hooks + CI enforce grade+bank: When a protocol is cited but still violated, add a rail not another paragraph.
   • Client service need first: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
@@ -86,12 +85,9 @@ See CLAUDE.md.
   [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
   [mobile / nav / footer] → A fixed mobile overlay inside a transformed ancestor can stop behaving like a vie… (fixed-overlays-need-viewport-containing-block; +1: mobile-split-labels-have-two-surfaces)
   [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
+  [scheduled task / automated pipeline / git checkout -b] → Recurred a 7th+8th time in the 2026-07-08→11 window despite last week's distillat… (shared-working-tree-collisions-need-isolation)
   [earnings / catalyst / calendar] → The Earnings tool exists so a busy BCS member can answer in under a minute: when … (earnings-desk-not-research-page; +2: earnings-desk-scan-then-expand, earnings-hybrid-hero-blotter-cards)
   [AIish / hero / design] → For member decision tools, avoid AI-template patterns: radial gold glow heroes, g… (member-tool-not-saas-landing)
-
-◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (19): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
-  [scheduled task / automated pipeline / git checkout -b] → Recurred a 7th+8th time in the 2026-07-08→11 window despite last week's distillat… (shared-working-tree-collisions-need-isolation)
   [pages artifact / static hosting / rsync] → Build static-hosting artifacts from an explicit public file set. (static-hosting-artifacts-use-allowlists)
   [proof data / fallback trades / live metric] → When live proof data is empty or unavailable, render an explicit unavailable stat… (proof-surfaces-fail-empty-not-fake)
   [readiness scan / production score / false positive] → A readiness score is trustworthy only when generic heuristics are calibrated agai… (readiness-scanners-need-domain-invariants)
@@ -101,7 +97,7 @@ See CLAUDE.md.
   [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
 
 ◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (19): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
+  • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin
