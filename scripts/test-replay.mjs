@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { runReplay, normalizeSignals, DEFAULT_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
+import { runReplay, normalizeSignals, filterReplayTradesByTicker, DEFAULT_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const trades = JSON.parse(readFileSync(join(here, 'replay-fixture-206.json'), 'utf8'));
@@ -145,6 +145,16 @@ near('pipeline ending equity', rNorm.summary.endingEquity, 30520.7, 1e-3);
 near('pipeline max drawdown', rNorm.summary.maxDrawdown, -0.178765958526866, 1e-9);
 near('pipeline stress ending equity', rNorm.summary.stressEndingEquity, 20100.125, 1e-3);
 near('pipeline one-contract total P&L', rNorm.oneContract.totalPnl, 12264.775, 1e-3);
+
+console.log('\nTicker-scoped replay');
+const allTrades = filterReplayTradesByTicker(normalized, 'ALL');
+const metaTrades = filterReplayTradesByTicker(normalized, 'meta');
+eq('ALL preserves the complete replay set', allTrades.length, normalized.length);
+ok('META scope contains resolved trades', metaTrades.length > 0);
+ok('META scope excludes every other ticker', metaTrades.every((trade) => trade.ticker === 'META'));
+eq('unknown ticker returns an empty replay set', filterReplayTradesByTicker(normalized, 'GOOGL').length, 0);
+eq('invalid input returns an empty replay set', filterReplayTradesByTicker(null, 'META').length, 0);
+eq('META replay count matches selected trades', runReplay(metaTrades, DEFAULT_ASSUMPTIONS).rows.length, metaTrades.length);
 
 // ---------------------------------------------------------------------------
 console.log(`\n${passed} passed, ${failed} failed\n`);

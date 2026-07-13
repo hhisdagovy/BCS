@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals } from '/assets/js/bcs-replay.mjs';
+        import { runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -331,9 +331,13 @@
             if (!wrap) return;
             placeTabInd(wrap);
             wrap.querySelectorAll('.tr-tab').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
                 btn.addEventListener('click', () => {
-                    wrap.querySelectorAll('.tr-tab').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
+                    wrap.querySelectorAll('.tr-tab').forEach(b => {
+                        const active = b === btn;
+                        b.classList.toggle('active', active);
+                        b.setAttribute('aria-pressed', String(active));
+                    });
                     placeTabInd(wrap);
                     onChange(btn.dataset[prop]);
                     _displayN = PAGE_SIZE;
@@ -383,7 +387,7 @@
             _replayMap = new Map();
             _replaySummary = null;
             const resolved = _allRows.filter(r => r.exit_reason != null && String(r.exit_reason).trim() !== '');
-            const trades = normalizeSignals(resolved);
+            const trades = filterReplayTradesByTicker(normalizeSignals(resolved), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
             const result = runReplay(trades, {
                 startingAccount: Math.max(1, _modelAccount),
@@ -417,6 +421,8 @@
         function updateModeledReadout() {
             const el = mdlEl('trModeledAmt');
             if (!el) return;
+            const scopeEl = mdlEl('trModeledCap');
+            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : _filterTicker + ' Only') + ' · 10% Base Risk';
             if (!_replaySummary) {
                 if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
                 el.textContent = '—';
@@ -526,7 +532,7 @@
 
         /* ---- boot ---- */
         (async function init() {
-            wireTabs('trTickerTabs',   'ticker',  v => _filterTicker  = v);
+            wireTabs('trTickerTabs',   'ticker',  v => { _filterTicker = v; buildReplayMap(); });
             wireTabs('trDirTabs',      'dir',     v => _filterDir     = v);
             wireTabs('trOutcomeTabs',  'outcome', v => _filterOutcome = v);
             wireLoadMore();

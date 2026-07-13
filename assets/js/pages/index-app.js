@@ -592,13 +592,14 @@
 
 // Risk Simulator — receipt + equity-chart modeled replay of resolved signals
 // (getSupabase import shared with the section above)
-        import { runReplay, normalizeSignals } from '/assets/js/bcs-replay.mjs';
+        import { runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs';
 
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
         let _simReady  = false;
         let _exitMode  = 'actual';
         let _timeframe = 'ALL';
+        let _ticker    = 'ALL';
         let _lastAccount = 10000;
 
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -714,13 +715,14 @@
         // Window the resolved trades relative to the latest closed trade (the data
         // anchor), never wall-clock "now" — the record runs Mar–Jun 2026.
         function filterTrades() {
-            if (_timeframe === 'ALL' || !_simTrades.length) return _simTrades;
+            const tickerTrades = filterReplayTradesByTicker(_simTrades, _ticker);
+            if (_timeframe === 'ALL' || !tickerTrades.length) return tickerTrades;
             const days = TF_DAYS[_timeframe];
-            if (!days) return _simTrades;
+            if (!days) return tickerTrades;
             let anchor = 0;
-            for (const t of _simTrades) { const e = toEpochLocal(t.closed_at) || toEpochLocal(t.entry_at); if (e > anchor) anchor = e; }
+            for (const t of tickerTrades) { const e = toEpochLocal(t.closed_at) || toEpochLocal(t.entry_at); if (e > anchor) anchor = e; }
             const cutoff = anchor - days * MS_DAY;
-            return _simTrades.filter(t => (toEpochLocal(t.entry_at) || toEpochLocal(t.closed_at)) >= cutoff);
+            return tickerTrades.filter(t => (toEpochLocal(t.entry_at) || toEpochLocal(t.closed_at)) >= cutoff);
         }
 
         const fmtMY = ms => new Date(ms).toLocaleString('en-US', { month: 'short', year: 'numeric' });
@@ -739,10 +741,10 @@
         }
 
         const EXIT_SCENARIO = {
-            actual: ' · every resolved signal',
-            tp1: ' · if every winner exited at TP1',
-            tp2: ' · if every trade held for TP2',
-            scaled: ' · scaling out 50 / 25 / 25',
+            actual: 'resolved signals',
+            tp1: 'winners exited at TP1',
+            tp2: 'trades held for TP2',
+            scaled: 'scaled 50 / 25 / 25',
         };
         const EXIT_FINE = {
             actual: 'BALANCED RISK, ACTUAL EXITS.',
@@ -941,7 +943,9 @@
             if (rangeEl) rangeEl.textContent = (span.minE && span.maxC) ? (fmtMYShort(span.minE) + ' – ' + fmtMYShort(span.maxC)) : '—';
             const exitLine = simReceipt.querySelector('[data-exitline]');
             if (exitLine) exitLine.textContent = EXIT_FINE[_exitMode] || EXIT_FINE.actual;
-            simEl('simScenario').textContent = EXIT_SCENARIO[_exitMode] || EXIT_SCENARIO.actual;
+            setText('[data-ticker]', _ticker === 'ALL' ? 'ALL 6' : _ticker + ' ONLY');
+            const tickerScope = _ticker === 'ALL' ? 'all tickers' : _ticker + ' only';
+            simEl('simScenario').textContent = ' · ' + tickerScope + ' · ' + (EXIT_SCENARIO[_exitMode] || EXIT_SCENARIO.actual);
 
             if (!trades.length) {
                 // Window with no resolved trades: flat line at the account, honest counts.
@@ -981,10 +985,17 @@
         function bindSeg(segId, key, apply) {
             const seg = simEl(segId);
             if (!seg) return;
+            seg.querySelectorAll('.sim-seg-btn').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active')));
+            });
             seg.addEventListener('click', e => {
                 const btn = e.target.closest('.sim-seg-btn');
                 if (!btn || btn.classList.contains('is-active')) return;
-                seg.querySelectorAll('.sim-seg-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+                seg.querySelectorAll('.sim-seg-btn').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', String(active));
+                });
                 apply(btn.dataset[key]);
                 recomputeSim(true);
             });
@@ -1010,6 +1021,7 @@
             cInput.addEventListener('input', () => { const d = cInput.value.replace(/[^0-9]/g, ''); cInput.value = d ? (+d).toLocaleString() : ''; });
             bindSeg('simTfSeg', 'tf', v => { _timeframe = v; });
             bindSeg('simExitSeg', 'exit', v => { _exitMode = v; });
+            bindSeg('simTickerSeg', 'ticker', v => { _ticker = v; });
 
             // Desktop: re-measure on window resize. Touch: lock chart dims after first
             // paint and only unlock on orientationchange — visualViewport resize on iOS
