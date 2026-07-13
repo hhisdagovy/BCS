@@ -1,361 +1,148 @@
-// Page interaction logic
-        /* Smooth scrolling for any anchor link */
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const href = this.getAttribute('href');
-                if (!href || href === '#') return; // bare '#' is not a valid selector
-                const target = document.querySelector(href);
-                if (!target) return;
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth' });
+// Homepage interaction logic
+
+document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+    anchor.addEventListener('click', function (event) {
+        var href = this.getAttribute('href');
+        if (!href || href === '#') return;
+        var target = document.querySelector(href);
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+(function initHeroVideoLoop() {
+    var video = document.getElementById('bcsHeroVideo');
+    if (!video) return;
+
+    var fadeSeconds = 0.5;
+    var replayDelayMs = 100;
+    var frameId = 0;
+    var replayTimer = 0;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function cancelFrame() {
+        if (!frameId) return;
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+    }
+
+    function setStaticFrame() {
+        window.clearTimeout(replayTimer);
+        cancelFrame();
+        video.pause();
+        video.style.opacity = video.readyState >= 2 ? '0.68' : '0';
+    }
+
+    function paintOpacity() {
+        if (video.paused || video.ended || !Number.isFinite(video.duration)) {
+            frameId = 0;
+            return;
+        }
+
+        var fadeIn = Math.min(1, video.currentTime / fadeSeconds);
+        var fadeOut = Math.min(1, (video.duration - video.currentTime) / fadeSeconds);
+        var opacity = Math.max(0, Math.min(fadeIn, fadeOut));
+        video.style.opacity = opacity.toFixed(3);
+        frameId = window.requestAnimationFrame(paintOpacity);
+    }
+
+    function startFadeLoop() {
+        if (reduceMotion.matches) {
+            setStaticFrame();
+            return;
+        }
+        cancelFrame();
+        frameId = window.requestAnimationFrame(paintOpacity);
+    }
+
+    function playFromStart() {
+        if (reduceMotion.matches) {
+            setStaticFrame();
+            return;
+        }
+
+        window.clearTimeout(replayTimer);
+        cancelFrame();
+        video.style.opacity = '0';
+        video.currentTime = 0;
+
+        var playAttempt = video.play();
+        if (playAttempt && typeof playAttempt.then === 'function') {
+            playAttempt.then(startFadeLoop).catch(function () {
+                video.style.opacity = '0';
             });
-        });
+        } else {
+            startFadeLoop();
+        }
+    }
 
-        /* ============================================================
-           SCRUBBER DRAG — sets --split on .tape-hero
-           ============================================================ */
-        (function () {
-            const hero    = document.getElementById('tapeHero');
-            const handle  = document.getElementById('tapeHandle');
-            if (!hero || !handle) return;
+    function handleReady() {
+        if (reduceMotion.matches) {
+            setStaticFrame();
+            return;
+        }
+        if (video.paused) playFromStart();
+        else startFadeLoop();
+    }
 
-            const MIN = 0;
-            const MAX = 100;
-            const DEFAULT = 50;
-            const REST = 5; // resting split: mostly "with BCS", a sliver of chaos left as a reminder
+    video.addEventListener('loadeddata', handleReady, { once: true });
+    video.addEventListener('play', startFadeLoop);
+    video.addEventListener('ended', function () {
+        cancelFrame();
+        video.style.opacity = '0';
+        replayTimer = window.setTimeout(playFromStart, replayDelayMs);
+    });
+    video.addEventListener('error', function () {
+        window.clearTimeout(replayTimer);
+        cancelFrame();
+        video.style.opacity = '0';
+    });
 
-            /* Ease-in-out: ramps up from a standstill and settles back down, instead
-               of snapping to full speed instantly (which read as abrupt on load). */
-            function easeInOutCubic(t) {
-                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-            }
+    function handleMotionPreference() {
+        if (reduceMotion.matches) setStaticFrame();
+        else playFromStart();
+    }
 
-            let dragging = false;
-            let demoTimer = null;
+    if (reduceMotion.addEventListener) {
+        reduceMotion.addEventListener('change', handleMotionPreference);
+    } else if (reduceMotion.addListener) {
+        reduceMotion.addListener(handleMotionPreference);
+    }
 
-            const chaosLabel   = hero.querySelector('.tape-pane-label.chaos-label');
-            const clarityLabel = hero.querySelector('.tape-pane-label.clarity-label');
+    if (video.readyState >= 2) handleReady();
 
-            /* Clip each centered label at the live divider x, so the pill only shows
-               "Without" on the chaos side of the divider and "With" on the clarity
-               side. Percent insets can't express this (they're relative to each
-               pill's own box, not the stage), so we compute pixel insets from the
-               divider's position within each label's bounding box. */
-            function updateLabels(clamped) {
-                if (!chaosLabel || !clarityLabel) return;
-                const heroRect  = hero.getBoundingClientRect();
-                if (!heroRect.width) return;
-                const dividerX  = heroRect.left + (clamped / 100) * heroRect.width;
+    window.addEventListener('pagehide', function () {
+        window.clearTimeout(replayTimer);
+        cancelFrame();
+    }, { once: true });
+})();
 
-                const cRect = chaosLabel.getBoundingClientRect();
-                const cLeft = Math.max(0, Math.min(cRect.width, dividerX - cRect.left));
-                // chaos reveals the portion left of the divider
-                chaosLabel.style.clipPath = 'inset(0 ' + (cRect.width - cLeft) + 'px 0 0)';
+(function initMarketStatus() {
+    var status = document.getElementById('marketStatus');
+    if (!status) return;
 
-                const gRect = clarityLabel.getBoundingClientRect();
-                const gLeft = Math.max(0, Math.min(gRect.width, dividerX - gRect.left));
-                // clarity reveals the portion right of the divider
-                clarityLabel.style.clipPath = 'inset(0 0 0 ' + gLeft + 'px)';
-            }
+    function update() {
+        var now = new Date();
+        var ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+        var day = ny.getDay();
+        var minutes = ny.getHours() * 60 + ny.getMinutes();
+        var open = 9 * 60 + 30;
+        var close = 16 * 60;
+        var isWeekday = day >= 1 && day <= 5;
+        var isOpen = isWeekday && minutes >= open && minutes < close;
 
-            function setSplit(pct) {
-                const clamped = Math.max(MIN, Math.min(MAX, pct));
-                hero.style.setProperty('--split', clamped + '%');
-                handle.setAttribute('aria-valuenow', Math.round(clamped));
-                updateLabels(clamped);
-            }
+        if (isOpen) {
+            var remaining = close - minutes;
+            var hours = Math.floor(remaining / 60);
+            var mins = remaining % 60;
+            status.innerHTML = '<span class="dot-open">●</span> Markets Open · '
+                + (hours ? hours + 'h ' : '') + mins + 'm to close';
+        } else {
+            status.innerHTML = '<span class="dot-closed">●</span> Markets Closed';
+        }
+    }
 
-            function pctFromEvent(ev) {
-                const rect = hero.getBoundingClientRect();
-                const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
-                return (x / rect.width) * 100;
-            }
-
-            function onDown(ev) {
-                if (window.matchMedia('(max-width: 768px)').matches) return;
-                dragging = true;
-                clearTimeout(demoTimer);
-                handle.style.transition = 'none';
-                document.body.style.cursor = 'grabbing';
-                if (ev.pointerId !== undefined) handle.setPointerCapture(ev.pointerId);
-                ev.preventDefault();
-            }
-
-            function onMove(ev) {
-                if (!dragging) return;
-                setSplit(pctFromEvent(ev));
-            }
-
-            function onUp(ev) {
-                if (!dragging) return;
-                dragging = false;
-                document.body.style.cursor = '';
-                handle.style.transition = '';
-                /* The divider stays exactly where the user released it. */
-            }
-
-            /* Pointer events (covers mouse + touch in modern browsers) */
-            handle.addEventListener('pointerdown', onDown);
-            window.addEventListener('pointermove', onMove);
-            window.addEventListener('pointerup', onUp);
-            window.addEventListener('pointercancel', onUp);
-
-            /* Click anywhere on the hero to glide the split there — and keep it. */
-            hero.addEventListener('click', function (ev) {
-                if (ev.target.closest('.tape-cta')) return;
-                if (ev.target === handle || ev.target.parentElement === handle) return;
-                if (window.matchMedia('(max-width: 768px)').matches) return;
-                const pct = pctFromEvent(ev);
-                const startVal = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
-                const startTs = performance.now();
-                const duration = 380;
-                function tick(now) {
-                    const t = Math.min(1, (now - startTs) / duration);
-                    setSplit(startVal + (pct - startVal) * easeInOutCubic(t));
-                    if (t < 1) requestAnimationFrame(tick);
-                }
-                requestAnimationFrame(tick);
-            });
-
-            /* Keyboard support */
-            handle.addEventListener('keydown', function (ev) {
-                const current = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
-                if (ev.key === 'ArrowLeft')  { setSplit(current - 5); ev.preventDefault(); }
-                if (ev.key === 'ArrowRight') { setSplit(current + 5); ev.preventDefault(); }
-                if (ev.key === 'Home')       { setSplit(MIN); ev.preventDefault(); }
-                if (ev.key === 'End')        { setSplit(MAX); ev.preventDefault(); }
-            });
-
-            /* Brief demo sweep after load to teach the gesture: start (50) → full
-               "without BCS" (100, held) → full "with BCS" (0) → settle at REST, a
-               thin sliver of chaos left showing on the left as a reminder of what
-               they're avoiding. */
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-                !window.matchMedia('(max-width: 768px)').matches) {
-                demoTimer = setTimeout(function () {
-                    const stops = [
-                        { from: 50,  to: 100, dur: 850  },  // sweep right: life without BCS
-                        { from: 100, to: 100, dur: 550  },  // hold
-                        { from: 100, to: 0,   dur: 1100 },  // sweep left: life with BCS
-                        { from: 0,   to: REST, dur: 700  }  // settle at rest
-                    ];
-                    let i = 0;
-                    let startTs = performance.now();
-                    function tick(now) {
-                        if (dragging) return;
-                        const stop = stops[i];
-                        const t = Math.min(1, (now - startTs) / stop.dur);
-                        setSplit(stop.from + (stop.to - stop.from) * easeInOutCubic(t));
-                        if (t < 1) { requestAnimationFrame(tick); return; }
-                        i++;
-                        if (i < stops.length) { startTs = now; requestAnimationFrame(tick); }
-                        else setSplit(REST);
-                    }
-                    requestAnimationFrame(tick);
-                }, 1400);
-            }
-
-            /* Align the labels to the initial split on load, and re-align on resize
-               (the pill boxes and hero width both change with the viewport).
-               Note: a split of 0 is valid, so guard with isNaN, not `|| DEFAULT`. */
-            function currentSplit() {
-                const v = parseFloat(getComputedStyle(hero).getPropertyValue('--split'));
-                return isNaN(v) ? DEFAULT : v;
-            }
-            updateLabels(currentSplit());
-            window.addEventListener('resize', function () {
-                updateLabels(currentSplit());
-            });
-
-            /* Mobile pane slider — opens on the left label, then glides to the right label. */
-            const toggle = document.getElementById('tapeMobileToggle');
-            const track  = document.getElementById('tapeTrack');
-            let introTimer = null;
-
-            function showMobilePane(target) {
-                if (track) track.classList.toggle('show-clarity', target === 'clarity');
-                if (toggle) {
-                    toggle.querySelectorAll('.tmt-btn').forEach(function (b) {
-                        b.classList.toggle('active', b.dataset.target === target);
-                    });
-                }
-            }
-
-            if (toggle) {
-                toggle.querySelectorAll('.tmt-btn').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        if (introTimer) { clearTimeout(introTimer); introTimer = null; }
-                        showMobilePane(btn.dataset.target);
-                    });
-                });
-            }
-
-            /* Intro on mobile: hold on the chaos side, then glide to clarity. */
-            if (window.matchMedia('(max-width: 768px)').matches) {
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    showMobilePane('clarity');
-                } else {
-                    showMobilePane('chaos');
-                    introTimer = setTimeout(function () {
-                        showMobilePane('clarity');
-                        introTimer = null;
-                    }, 1900);
-                }
-            }
-        })();
-
-        /* ============================================================
-           CHAOS MESSAGE RAIN — seamless doomscroll loops
-           ============================================================ */
-        (function () {
-            const columns = document.querySelectorAll('.chaos-message-col');
-            if (!columns.length) return;
-            columns.forEach(function (column) {
-                if (column.dataset.loopReady === 'true') return;
-                const messages = Array.from(column.children);
-                if (!messages.length) return;
-                const segmentHtml = messages.map(function (node) { return node.outerHTML; }).join('');
-                column.innerHTML =
-                    '<div class="chaos-message-segment">' + segmentHtml + '</div>' +
-                    '<div class="chaos-message-segment" aria-hidden="true">' + segmentHtml + '</div>' +
-                    '<div class="chaos-message-segment" aria-hidden="true">' + segmentHtml + '</div>';
-                column.dataset.loopReady = 'true';
-            });
-        })();
-
-        /* ============================================================
-           ANATOMY OF AN ALERT
-           Desktop: hover a callout (or card part) to spotlight its pair.
-           Mobile:  the hover becomes an auto-advancing tour — one callout
-                    at a time, each spotlighting the matching card part.
-           ============================================================ */
-        (function () {
-            const diagram = document.querySelector('.anatomy-diagram');
-            if (!diagram) return;
-            const card = diagram.querySelector('.alert-card');
-            const callouts = Array.prototype.slice.call(
-                diagram.querySelectorAll('.callout[data-target]'));
-
-            function setHi(targetId, on) {
-                diagram.querySelectorAll('[data-part="' + targetId + '"]').forEach(function (p) {
-                    p.classList.toggle('highlighted', on);
-                });
-                const co = diagram.querySelector('.callout[data-target="' + targetId + '"]');
-                if (co) co.classList.toggle('highlighted', on);
-                if (targetId === 'part-card' && card) card.classList.toggle('part-glow', on);
-            }
-
-            /* ---- Desktop hover (pauses auto-tour while hovering) ---- */
-            callouts.forEach(function (co) {
-                const t = co.getAttribute('data-target');
-                co.addEventListener('mouseenter', function () {
-                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                    setHi(t, true);
-                });
-                co.addEventListener('mouseleave', function () {
-                    setHi(t, false);
-                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
-                });
-            });
-            diagram.querySelectorAll('[data-part]').forEach(function (part) {
-                const t = part.getAttribute('data-part');
-                part.addEventListener('mouseenter', function () {
-                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                    setHi(t, true);
-                });
-                part.addEventListener('mouseleave', function () {
-                    setHi(t, false);
-                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
-                });
-            });
-
-            /* ---- Mobile auto-tour ---- */
-            const dotsWrap = document.getElementById('anatomyTourDots');
-            const mqMobile = window.matchMedia('(max-width: 980px)');
-            const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const isHeroDiagram = !!diagram.closest('.hero-anatomy-stage');
-            let tourIdx = 0;
-            let tourTimer = null;
-
-            function goToStep(i) {
-                tourIdx = (i + callouts.length) % callouts.length;
-                callouts.forEach(function (co, n) {
-                    const on = n === tourIdx;
-                    co.classList.toggle('is-current', on);
-                    setHi(co.getAttribute('data-target'), on);
-                });
-                if (dotsWrap) {
-                    Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
-                        dot.classList.toggle('active', n === tourIdx);
-                    });
-                }
-            }
-            function restartTimer() {
-                if (tourTimer) clearInterval(tourTimer);
-                tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
-            }
-            function stopTour() {
-                if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                callouts.forEach(function (co) {
-                    co.classList.remove('is-current');
-                    setHi(co.getAttribute('data-target'), false);
-                });
-            }
-            function syncTour() {
-                if (mqMobile.matches || isHeroDiagram) {
-                    goToStep(tourIdx);
-                    if (!mqReduce.matches) restartTimer();
-                } else {
-                    stopTour();
-                }
-            }
-
-            if (dotsWrap && !dotsWrap.children.length) {
-                callouts.forEach(function (co, i) {
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = 'atd-dot';
-                    dot.setAttribute('aria-label', 'Show alert detail ' + (i + 1));
-                    dot.addEventListener('click', function () {
-                        goToStep(i);
-                        if (!mqReduce.matches) restartTimer();
-                    });
-                    dotsWrap.appendChild(dot);
-                });
-            }
-
-            syncTour();
-            if (mqMobile.addEventListener) mqMobile.addEventListener('change', syncTour);
-            else if (mqMobile.addListener) mqMobile.addListener(syncTour);
-        })();
-
-        /* ============================================================
-           MARKET STATUS (US Eastern, NYSE hours, Mon-Fri 9:30-16:00)
-           ============================================================ */
-        (function () {
-            const el = document.getElementById('marketStatus');
-            if (!el) return;
-
-            function update() {
-                const now = new Date();
-                const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-                const dow = ny.getDay();   /* 0 Sun ... 6 Sat */
-                const minutes = ny.getHours() * 60 + ny.getMinutes();
-                const open  = 9 * 60 + 30;
-                const close = 16 * 60;
-                const isWeekday = dow >= 1 && dow <= 5;
-                const isOpen = isWeekday && minutes >= open && minutes < close;
-
-                if (isOpen) {
-                    const left = close - minutes;
-                    const h = Math.floor(left / 60);
-                    const m = left % 60;
-                    el.innerHTML = '<span class="dot-open">●</span> Markets Open · '
-                        + (h ? h + 'h ' : '') + m + 'm to close';
-                } else {
-                    el.innerHTML = '<span class="dot-closed">●</span> Markets Closed';
-                }
-            }
-            update();
-            setInterval(update, 60000);
-        })();
+    update();
+    window.setInterval(update, 60000);
+})();
