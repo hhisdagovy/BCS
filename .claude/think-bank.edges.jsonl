@@ -349,3 +349,5 @@
 {"from":"floating-menus-need-owned-surfaces","to":"nav-footer-injection","rel":"supports"}
 {"from":"floating-menus-need-owned-surfaces","to":"no-gold-outline-panel-borders","rel":"refines"}
 {"from":"floating-menus-need-owned-surfaces","to":"explicit-bg-and-match-the-neighbor","rel":"example-of"}
+{"from":"graph-needs-map-ledger-health","to":"web-shaped-memory","rel":"refines"}
+{"from":"graph-needs-map-ledger-health","to":"declutter-labels-on-a-canvas","rel":"complements"}

@@ -66,6 +66,127 @@ function dedupeBy(records, keyFn) {
   return [...map.values()];
 }
 
+const CATEGORY_ALIASES = {
+  debug: 'bug',
+};
+
+const RELATION_ALIASES = {
+  related: 'relates-to',
+  'related-to': 'relates-to',
+  reinforces: 'supports',
+  sharpens: 'refines',
+  extends: 'refines',
+  'extends-rule': 'refines',
+  'sibling-css-gotcha': 'sibling',
+  'discovered-in-same-session': 'relates-to',
+};
+
+const TITLE_STOP_WORDS = new Set(['should', 'must', 'its', 'own']);
+const TITLE_ACRONYMS = new Map([
+  ['ai', 'AI'], ['api', 'API'], ['bcs', 'BCS'], ['ci', 'CI'], ['cls', 'CLS'],
+  ['crm', 'CRM'], ['css', 'CSS'], ['dom', 'DOM'], ['e2e', 'E2E'], ['faq', 'FAQ'],
+  ['html', 'HTML'], ['js', 'JS'], ['json', 'JSON'], ['jsonl', 'JSONL'], ['lcp', 'LCP'],
+  ['mcp', 'MCP'], ['og', 'OG'], ['pkce', 'PKCE'], ['pr', 'PR'], ['qa', 'QA'],
+  ['rls', 'RLS'], ['seo', 'SEO'], ['sql', 'SQL'], ['svg', 'SVG'], ['ttfb', 'TTFB'],
+  ['ui', 'UI'], ['url', 'URL'], ['ux', 'UX'],
+]);
+const TITLE_OVERRIDES = new Map([
+  ['autonomous-scheduled-tasks-validate-secrets-first', 'Scheduled Tasks Validate Secrets'],
+  ['fixed-overlays-need-viewport-containing-block', 'Fixed Overlay Viewport Scope'],
+  ['global-nav-selector-collides-with-local-nav', 'Global and Local Nav Collision'],
+  ['inspect-data-model-before-writing-the-query', 'Inspect Data Before Querying'],
+  ['shared-working-tree-collisions-need-isolation', 'Shared Worktree Isolation'],
+]);
+
+function compactTitle(node) {
+  if (node.shortName) return node.shortName;
+  if (TITLE_OVERRIDES.has(node.id)) return TITLE_OVERRIDES.get(node.id);
+  const source = String(node.id || node.name || 'Untitled thought')
+    .replace(/^(?:perf|hygiene-edge)-\d{4}-\d{2}-\d{2}-/, '')
+    .replace(/^\d{4}-\d{2}-\d{2}-/, '');
+  const words = source.split('-').filter(Boolean);
+  const compact = words.filter((word, index) => index === 0 || !TITLE_STOP_WORDS.has(word));
+  return compact.map((word, index) => {
+    const lower = word.toLowerCase();
+    if (TITLE_ACRONYMS.has(lower)) return TITLE_ACRONYMS.get(lower);
+    if (index > 0 && ['and', 'for', 'from', 'in', 'of', 'on', 'to', 'vs', 'with'].includes(lower)) return lower;
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }).join(' ');
+}
+
+function normalizeNode(node) {
+  const category = CATEGORY_ALIASES[node.category] || node.category;
+  return { ...node, category, shortName: compactTitle(node) };
+}
+
+function normalizeEdge(edge) {
+  const raw = edge.rel || edge.relation || edge.type || 'relates-to';
+  return {
+    from: edge.from,
+    to: edge.to,
+    rel: RELATION_ALIASES[raw] || raw,
+  };
+}
+
+function graphHealth(nodes, edges, orphanEdges, categoryAliasCount) {
+  const degrees = Object.fromEntries(nodes.map(node => [node.id, 0]));
+  const adjacency = Object.fromEntries(nodes.map(node => [node.id, []]));
+  for (const edge of edges) {
+    degrees[edge.from] += 1;
+    degrees[edge.to] += 1;
+    adjacency[edge.from].push(edge.to);
+    adjacency[edge.to].push(edge.from);
+  }
+
+  const seen = new Set();
+  const componentSizes = [];
+  for (const node of nodes) {
+    if (seen.has(node.id)) continue;
+    const pending = [node.id];
+    let size = 0;
+    seen.add(node.id);
+    while (pending.length) {
+      const current = pending.pop();
+      size += 1;
+      for (const neighbor of adjacency[current]) {
+        if (seen.has(neighbor)) continue;
+        seen.add(neighbor);
+        pending.push(neighbor);
+      }
+    }
+    componentSizes.push(size);
+  }
+  componentSizes.sort((a, b) => b - a);
+
+  const tierCounts = { 1: 0, 2: 0, 3: 0 };
+  nodes.forEach(node => { tierCounts[node.tier ?? 3] = (tierCounts[node.tier ?? 3] || 0) + 1; });
+  const isolatedNodes = nodes.filter(node => degrees[node.id] === 0).length;
+  const fullNamesOver42 = nodes.filter(node => String(node.name || '').length > 42).length;
+  const compactNamesOver42 = nodes.filter(node => String(node.shortName || '').length > 42).length;
+  const latestUpdate = nodes.reduce((latest, node) => {
+    const date = node.updated || node.created || '';
+    return date > latest ? date : latest;
+  }, '');
+
+  return {
+    nodeCount: nodes.length,
+    edgeCount: edges.length,
+    connectedNodes: nodes.length - isolatedNodes,
+    isolatedNodes,
+    orphanEdgesSkipped: orphanEdges.length,
+    componentCount: componentSizes.length,
+    largestComponent: componentSizes[0] || 0,
+    largestComponentCoverage: nodes.length ? Math.round(((componentSizes[0] || 0) / nodes.length) * 100) : 0,
+    relationTypes: new Set(edges.map(edge => edge.rel)).size,
+    tierCounts,
+    tier1Limit: 15,
+    fullNamesOver42,
+    compactNamesOver42,
+    normalizedCategoryAliases: categoryAliasCount,
+    latestUpdate,
+  };
+}
+
 // Scan the repo and build the feature inventory automatically.
 // Called every assemble run — always reflects the current state of the filesystem.
 // No maintenance required: adding a page or edge function makes it appear automatically.
@@ -124,12 +245,21 @@ function buildInventory() {
 }
 
 const categories = dedupeBy(readJsonl(CATS_JSONL), c => c.id);
-const nodes      = dedupeBy(readJsonl(NODES_JSONL), n => n.id);
-const edges      = dedupeBy(readJsonl(EDGES_JSONL), e => `${e.from}|${e.to}|${e.rel}`);
+const rawNodes   = dedupeBy(readJsonl(NODES_JSONL), n => n.id);
+const nodes      = rawNodes.map(normalizeNode);
+const categoryAliasCount = rawNodes.filter(node => CATEGORY_ALIASES[node.category]).length;
+const nodeIds    = new Set(nodes.map(node => node.id));
+const edgeCandidates = dedupeBy(
+  readJsonl(EDGES_JSONL).map(normalizeEdge),
+  edge => `${edge.from}|${edge.to}|${edge.rel}`,
+);
+const orphanEdges = edgeCandidates.filter(edge => !nodeIds.has(edge.from) || !nodeIds.has(edge.to));
+const edges = edgeCandidates.filter(edge => nodeIds.has(edge.from) && nodeIds.has(edge.to));
 
 const machine = {
   summary: 'See CLAUDE.md.',
   inventory: buildInventory(),
+  health: graphHealth(nodes, edges, orphanEdges, categoryAliasCount),
 };
 
 const data = { categories, nodes, edges, machine };

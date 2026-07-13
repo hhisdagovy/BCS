@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 const ROOT = process.env.CLAUDE_PROJECT_DIR || '.';
 const data  = JSON.parse(readFileSync(`${ROOT}/.claude/think-bank.json`, 'utf8'));
 const { nodes = [], edges = [], machine = {} } = data;
+const health = machine.health || {};
 
 const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
 const tier1 = nodes.filter(n => n.tier === 1);
@@ -77,7 +78,10 @@ const lines = [
   machine.summary ?? 'See CLAUDE.md.',
   '',
   '◆ ALWAYS-ON  (tier 1 — hold for every response)',
-  ...tier1.map(n => `  • ${n.name}: ${oneLiner(n)}`),
+  ...tier1.map(n => `  • ${n.shortName || n.name}: ${oneLiner(n)}`),
+  '',
+  '◆ MEMORY HEALTH  (derived from the current graph build)',
+  `  • ${health.largestComponentCoverage ?? 0}% in the main web · ${health.isolatedNodes ?? 0} unlinked thoughts · ${health.orphanEdgesSkipped ?? 0} source links skipped · tier 1: ${(health.tierCounts || {})[1] ?? 0}/${health.tier1Limit ?? 15}`,
   '',
   '◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)',
   '  For features: match the task description. For issues/bugs: match the symptom keywords',

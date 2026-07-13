@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  217 nodes / 345 edges
+BCS CONTEXT CARD  2026-07-13  |  218 nodes / 335 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -7,22 +7,24 @@ Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 See CLAUDE.md.
 
 ◆ ALWAYS-ON  (tier 1 — hold for every response)
-  • No unnecessary icons: The user dislikes decorative icons.
-  • Default to smaller text: I have a standing tendency to size text larger than needed — reverse that bias and pick t…
-  • Density is a feature: Empty or under-used space reads as unfinished, not premium.
-  • Never claim done unseen; verify with the cheapest real signal: Never claim done unseen; verify with the cheapest real signal before reporting.
-  • Grade + bank in the same turn, to your own log: A self-grade counts only when persisted in the same turn as the work: an entry in your su…
-  • Reach for the bold concept on the first pass: Hamza wants the bold, complete, on-brand solution on the FIRST pass.
-  • You propose the simpler root fix when I layer band-aids: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes …
-  • Hamza thinks in compounding systems, not one-offs: Hamza invests in compounding systems and automation: the think bank, the memory flywheel,…
-  • Fix the firing mechanism, not the resting state: When something appears 'every time X happens', find the code that runs on X and gate THAT…
-  • Read the actual thing before writing against it: Read the actual thing before writing against it — schema, code path, object shape, existi…
-  • Scan the trigger index before your first tool call — especially for issues: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
-  • Always diff state files (perf-state.json, hygiene-state.json) against HEAD before acting: On-disk state files can reflect a prior session's staged edits or a different branch.
-  • Net-positive gate before agreeing: Do not be a yes-man.
-  • Design every routine for the weakest model that will run it: Design every routine for the weakest model that will run it.
-  • First principles before any action: Before any action, drop to first principles: what is actually true here, what is the real…
-  • Client service need first: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
+  • No Unnecessary Icons: The user dislikes decorative icons.
+  • Default to Smaller Text: I have a standing tendency to size text larger than needed — reverse that bias and pick t…
+  • Density Is A Feature: Empty or under-used space reads as unfinished, not premium.
+  • Verify in A Real Browser: Never claim done unseen; verify with the cheapest real signal before reporting.
+  • Persist Self Grades: A self-grade counts only when persisted in the same turn as the work: an entry in your su…
+  • Operator Reach on First Pass: Hamza wants the bold, complete, on-brand solution on the FIRST pass.
+  • Operator Prefers Simplest Root Fix: When I stack band-aids (sticky over aspect-ratio over a max-height hack), Hamza proposes …
+  • Operator Thinks in Systems: Hamza invests in compounding systems and automation: the think bank, the memory flywheel,…
+  • Fix The Mechanism Not The Symptom: When something appears 'every time X happens', find the code that runs on X and gate THAT…
+  • Inspect Data Before Querying: Read the actual thing before writing against it — schema, code path, object shape, existi…
+  • Scan Triggers Before First Tool: Before making any tool call — and especially when an issue, bug, or unexpected behavior i…
+  • Operator Net Positive Gate: Do not be a yes-man.
+  • Weak Model Strong Rails: Design every routine for the weakest model that will run it.
+  • First Principles First: Before any action, drop to first principles: what is actually true here, what is the real…
+  • Client Service Need First: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
+
+◆ MEMORY HEALTH  (derived from the current graph build)
+  • 84% in the main web · 32 unlinked thoughts · 12 source links skipped · tier 1: 15/15
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -65,6 +67,7 @@ See CLAUDE.md.
   [find prune / path prune / worktree] → When using `find <dir> -path '*/.claude/*' -prune` to exclude the .claude config … (hook-worktree-path-prune-bug)
   [stop hook / worktree / self-grade enforcement] → CLAUDE_PROJECT_DIR is always the main repo root, even in worktree sessions. (hook-worktree-detection)
   [password reset / PKCE / exchangeCodeForSession] → With detectSessionInUrl:true (Supabase default), the SDK auto-exchanges the PKCE … (pkce-double-exchange-race; +1: recovery-pkce-landing-redirect)
+  [perf cycle / state file / perf-state.json] → Before a staged performance or hygiene sweep, read the committed state from the b… (perf-state-check-head-vs-disk)
   [dashboard-v2 / bottom nav / floating nav] → dashboard-v2 bottom tabs looked like they floated over content because CSS used p… (v2-nav-in-flow-not-fixed-overlay)
   [market intelligence map / v2-map / command view] → The v2 command map used absolute % positioning and ::before rotated bars for conn… (v2-map-grid-svg-spokes)
   [border / panel / card border] → A 1px gold border plus a thick gold top stripe on a dark panel reads as generic A… (no-gold-outline-panel-borders; +1: play-cards-spine-not-stripe)
@@ -98,6 +101,7 @@ See CLAUDE.md.
   [local nav / sticky index / transparent navigation] → global.css styles the bare nav element as the fixed site header. (global-nav-selector-collides-with-local-nav)
   [page feels static / scroll animation / reveal] → On long evidence and trust pages, intersection motion must never set unseen conte… (scroll-motion-must-degrade-visible)
   [dropdown blends / menu background / box around options] → A dropdown over a complex page must own a solid neutral surface, but that surface… (floating-menus-need-owned-surfaces)
+  [knowledge graph / think bank / 3D graph] → A useful knowledge graph separates three operator jobs. (graph-needs-map-ledger-health)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
