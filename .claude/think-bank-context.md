@@ -89,6 +89,7 @@ See CLAUDE.md.
   [proof data / fallback trades / live metric] → When live proof data is empty or unavailable, render an explicit unavailable stat… (proof-surfaces-fail-empty-not-fake)
   [readiness scan / production score / false positive] → A readiness score is trustworthy only when generic heuristics are calibrated agai… (readiness-scanners-need-domain-invariants)
   [git checkout -b / shared working directory / commit race] → When two Claude Code sessions share the same non-worktree repo checkout, a `git c… (shared-repo-commit-race-not-worktree)
+  [legal review weekly batch / fallback trade data / known_floor] → When a week's diff REMOVES a liability (fake fallback trade data, a hardcoded flo… (legal-guard-fence-removal-vs-addition)
   [distill-lessons / tier-1 cap / tier1_count] → The 2026-07-07 distillation report asserted tier-1 was held at 15, but a fresh de… (distill-command-should-verify-its-own-invariants)
   [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
 
