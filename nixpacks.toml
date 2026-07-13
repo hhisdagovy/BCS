@@ -5,4 +5,4 @@ nixPkgs = ["python311", "python311Packages.pip"]
 cmds = ["pip install -r backend/requirements.txt"]
 
 [start]
-cmd = "cd backend && python main_flask.py"
+cmd = "cd backend && gunicorn main_flask:app --bind 0.0.0.0:$PORT"

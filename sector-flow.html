@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sector Rotation Flow - Blue Chip Signals</title>
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="assets/css/pages/sector-flow.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <div id="nav-placeholder" data-nav-type="internal"></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <!-- Slim Page Header -->
+    <div class="sf-page-header">
+        <div class="sf-page-header-row">
+            <div>
+                <h1 class="sf-page-title">Sector Rotation Flow</h1>
+                <p class="sf-page-sub">Estimated rotation pressure across the eleven S&amp;P 500 sectors, measured against SPY.</p>
+            </div>
+            <div class="sf-status-block">
+                <span class="sf-market-chip" id="sf-market-chip" data-state="closed">—</span>
+                <span class="sf-updated" id="sf-updated"></span>
+            </div>
+        </div>
+    </div>
+
+    <main class="sf-main">
+        <!-- Timeframe controls + state note -->
+        <div class="sf-controls">
+            <div class="sf-tf-bar" role="group" aria-label="Timeframe">
+                <button type="button" class="sf-tf-btn" data-tf="5m" aria-pressed="false">5M</button>
+                <button type="button" class="sf-tf-btn" data-tf="30m" aria-pressed="false">30M</button>
+                <button type="button" class="sf-tf-btn" data-tf="1h" aria-pressed="false">1H</button>
+                <button type="button" class="sf-tf-btn sf-tf-active" data-tf="session" aria-pressed="true">Today</button>
+            </div>
+            <p class="sf-state-note" id="sf-state-note" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Desktop: rotation map + side panels -->
+        <div class="sf-layout">
+            <section class="sf-map-panel" aria-label="Sector rotation map">
+                <div class="sf-map-wrap" id="sf-map-wrap">
+                    <svg id="sf-map" viewBox="0 0 980 640" role="group"
+                         aria-label="Sector rotation map: eleven sector nodes with arrows from outflow-pressure sectors toward inflow-pressure sectors"></svg>
+                    <div class="sf-tooltip" id="sf-tooltip" role="tooltip" hidden></div>
+                    <div class="sf-overlay" id="sf-overlay" hidden></div>
+                </div>
+                <p class="sf-map-hint">Arrows point from estimated outflow-pressure sectors toward inflow-pressure sectors. Thickness is rotation strength; opacity is model confidence. Select any sector for detail.</p>
+            </section>
+
+            <aside class="sf-side">
+                <section class="sf-side-card" aria-label="Strongest inflow pressure">
+                    <h2 class="sf-side-title">Strongest Inflow Pressure</h2>
+                    <ol class="sf-flow-list" id="sf-inflows"></ol>
+                </section>
+                <section class="sf-side-card" aria-label="Strongest outflow pressure">
+                    <h2 class="sf-side-title">Strongest Outflow Pressure</h2>
+                    <ol class="sf-flow-list" id="sf-outflows"></ol>
+                </section>
+                <section class="sf-side-card" aria-label="Selected sector detail">
+                    <h2 class="sf-side-title">Sector Detail</h2>
+                    <div id="sf-detail"></div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- Mobile: ranked heat list + top relationships + detail -->
+        <div class="sf-mobile">
+            <section aria-label="Sector heat ranking">
+                <h2 class="sf-side-title">Sector Heat Ranking</h2>
+                <ol class="sf-rank-list" id="sf-rank-list"></ol>
+            </section>
+            <section aria-label="Selected sector detail" class="sf-side-card sf-mobile-detail-card">
+                <h2 class="sf-side-title">Sector Detail</h2>
+                <div id="sf-mobile-detail"></div>
+            </section>
+            <section aria-label="Top rotation relationships">
+                <h2 class="sf-side-title">Top Rotation Relationships</h2>
+                <ol class="sf-mobile-edge-list" id="sf-mobile-edges"></ol>
+            </section>
+        </div>
+
+        <!-- Methodology + disclosure -->
+        <section class="sf-method" aria-label="Methodology and disclosure">
+            <h2 class="sf-side-title">Methodology</h2>
+            <p>Each sector's heat score combines three measurements over the selected window: return relative to SPY (50%), volume versus the typical volume for the same point in the session (30%), and directional pressure from where prices close within their ranges (20%). The blend is scored across all eleven sectors and bounded between -100 and +100. Positive scores indicate inflow pressure, negative scores indicate outflow pressure, and values near zero are neutral. Rotation arrows are drawn only between sectors with meaningful opposite pressure, capped at six, and each carries a Model Confidence value built from data completeness, sample quality, timeframe agreement, signal strength, and freshness. Methodology version: sector_rotation_v1. Data source: delayed consolidated market data.</p>
+            <p class="sf-disclosure">Rotation relationships are model generated estimates based on relative performance, volume, liquidity, and directional market pressure. They do not represent directly observed transfers of capital between sectors.</p>
+            <p class="sf-method-links">This tool is market information, not trading advice. Read the <a href="disclaimer">Risk Disclaimer</a>.</p>
+        </section>
+    </main>
+
+    <script src="assets/js/footer-component.js"></script>
+    <script type="module" src="assets/js/pages/sector-flow-app.js"></script>
+</body>
+</html>

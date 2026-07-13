@@ -11,6 +11,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  agent-system:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run controller routing tests
+        run: PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router
+
+      - name: Run readiness scanner tests
+        run: PYTHONPATH=. python -m agent_system.scanner.tests.smoke_checks
+
   backend-pytest:
     runs-on: ubuntu-latest
     defaults:
@@ -66,6 +81,49 @@ jobs:
 
       - name: Verify Edge Function deploy manifest
         run: node scripts/check-edge-function-manifest.mjs
+
+  pages-artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify tracked sources contain placeholders only
+        run: bash scripts/check-secrets.sh
+
+      - name: Build and verify public Pages artifact
+        run: |
+          node --enable-source-maps .claude/hooks/think-bank-assemble.mjs
+          node --enable-source-maps .claude/hooks/think-bank-render.mjs
+          npm ci --prefix src/modules/thought-web
+          npm run build --prefix src/modules/thought-web
+          node scripts/build-pages-artifact.mjs
+          node scripts/build-pages-artifact.mjs --verify-only
+
+      - name: Verify missing deploy values fail closed
+        run: |
+          if node scripts/inject-config.mjs --write --root _site --strict; then
+            echo "Strict injection unexpectedly accepted missing values."
+            exit 1
+          fi
+
+      - name: Verify artifact-only config injection
+        env:
+          POLYGON_API_KEY: test_polygon
+          POLYGON_API_KEY_2: test_polygon_2
+          ALPHA_VANTAGE_KEY: test_alpha
+          BLS_API_KEY: test_bls
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: test_publishable
+          TWELVE_DATA_API: test_twelve
+          FINNHUB_API: test_finnhub
+        run: |
+          node scripts/inject-config.mjs --write --root _site --strict
+          node scripts/build-pages-artifact.mjs --verify-only --require-injected
+          bash scripts/check-secrets.sh
 
   e2e-smoke:
     runs-on: ubuntu-latest

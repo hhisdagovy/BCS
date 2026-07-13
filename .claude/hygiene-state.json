@@ -14,6 +14,9 @@
     "guide-pages",
     "root-html"
   ],
+  "visited": [],
+  "cycle_start": "2026-07-12",
+  "clean_log": [],
   "visited": [
     "backend",
     "edge",
@@ -31,10 +34,6 @@
     "2026-07-06 edge: clean — 19 functions + _shared (5 modules) read/checked, standing MEDIUM-001 (platform-snapshot/hygiene-notify caller auth) confirmed resolved, all dual-admin checks intact, no new functions since 2026-06-30, no credentials, overflow:hidden only in email HTML templates (correct)",
     "2026-07-06 auth-js: clean — dual staff/admin check intact, no rogue Supabase client, no credentials, only sub-threshold dead export (already @deprecated)",
     "2026-07-06 admin-pages: clean — prior HIGH-001 (agents/index.html overflow:hidden x5) confirmed resolved, dual check intact on both admin.html and agents/index.html",
-    "2026-07-08 js: clean — 33 files (excl. auth-js) re-scanned fresh post per-page-JS-extraction refactors, all exports live, no credentials, no overflow:hidden violations",
-    "2026-07-08 crm: clean — full re-scan post monolith→module decomposition (core/panels/events/services), prior overflow:hidden HIGH-001 (2026-06-10) reconfirmed fixed",
-    "2026-07-08 css: clean — verified against existing 2026-07-02 report, prior HIGH-001 (signal-channels.css:428) reconfirmed already fixed, no fresh full scan needed",
-    "2026-07-08 src-lib: clean — first-ever scan, supabase-browser.js confirmed sole live client, supabase.ts intentional dead Vite client, no credentials, no dead exports"
     "2026-07-07 js: clean — scanned all 34 files in assets/js/ (excluding auth files), no credentials, no overflow violations, no hardcoded nav/footer, dead-code protocol run on gauge.js/stats-period.js/demo-data.js — all confirmed live",
     "2026-07-07 crm: clean — checked overflow (pre-approved calendar-week-shell exception), credentials, fetch error handling, both known duplication pairs confirmed resolved/intentional",
     "2026-07-07 css: clean — scanned all 8 top-level stylesheets + 11 page-specific stylesheets (18,894 lines), no overflow:hidden violations, no credentials, no hardcoded nav/footer",
@@ -54,6 +53,7 @@
     "signal-pages": "pages/signals/*.html — nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html — nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
-    "_cycle3_complete": "2026-07-04: Cycle 3 finished. All 12 sections scanned, fully clean (0 findings across cycle, including a prior HIGH-001 on guide-pages auth-load-order that was already resolved, and prior root-html overflow:hidden HIGH-001/002 already fixed on main). Cycle 4 starts from backend."
+    "_cycle4_complete": "2026-07-12: Cycle 4 finished. guide-pages clean (4th consecutive confirmation of the resolved auth-load-order fix). root-html found HIGH-001 — body{overflow-x:hidden} duplicated across 7 legal/marketing pages (pricing, legal, disclaimer, refund, cancellation, privacy, terms), same bug class as cycle 3's index.html chart-wrap fix. Auto-fixed to overflow-x:clip, PR pending. Cycle 5 starts from backend. Note: this file had a JSON syntax error (missing comma before the 2026-07-07 duplicate clean_log entries) fixed during this write — the duplicate 07-07 entries from a prior malformed write were dropped since the 07-08 entries superseded them anyway."
+    "_cycle4_complete": "2026-07-11: Cycle 4 finished. All 12 sections scanned, fully clean (0 findings across cycle). guide-pages: 17 files, prior auth-load-order HIGH-001 (2026-06-18) reconfirmed resolved via bcs-auth-pending gate on all 17. root-html: 16 files, prior overflow:hidden HIGH-001/002 (2026-06-30, index.html chart wrapper) reconfirmed resolved; reset-password.html investigated for missing nav-placeholder — confirmed intentional minimal standalone auth page (no hardcoded nav present, just absent by design), not flagged. State file JSON repaired this run (missing comma had made it unparseable on both main and this branch since ~2026-07-08). Cycle 5 starts from backend."
   }
 }

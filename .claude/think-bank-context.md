@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-09  |  199 nodes / 314 edges
+BCS CONTEXT CARD  2026-07-12  |  203 nodes / 313 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -46,7 +46,7 @@ See CLAUDE.md.
   [css / overflow / sticky] → overflow:hidden creates a new containing block that breaks position:sticky in all… (overflow-x-clip-rule)
   [dashboard / journal / planner] → The member portal has five pages, each auth + membership gated: (1) dashboard.htm… (member-portal-features)
   [crm / email / staff] → The CRM (crm/index.html, crm/scripts/app.js, crm/styles.css) is internal-only, st… (crm-internal; +3: crm-factory-orphan-deps, crm-shell-before-bootstrap, crm-panel-explicit-deps)
-  [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection)
+  [nav / footer / navigation] → Nav and footer are JavaScript components injected at runtime. (nav-footer-injection; +1: hover-bridge-pseudo-doesnt-catch-hits)
   [hygiene / scan / report] → Code hygiene runs as a monthly sequential scan across sections (root-html → js → … (hygiene-scan-pipeline)
   [legal / hygiene / schedule] → Four recurring ops run weekly as scheduled Claude Code sessions: (1) /hygiene [ne… (weekly-ops-cadence)
   [testimonial / social-proof / signal-log] → BCS originally had fabricated testimonials and cherry-picked social proof. (authenticity-refactor)
@@ -82,6 +82,7 @@ See CLAUDE.md.
   [orphan edge / think bank edge / node id] → When adding think-bank edges, copy the target id from think-bank.nodes.jsonl — ne… (edge-ids-from-jsonl-not-display-names)
   [retry / not ready / polygon] → The post-market briefing script exited 2 ('bar not rolled, retry in a few minutes… (retry-loops-mask-entitlement-errors)
   [edge function / migration / deploy drift] → When BCS rules forbid the agent from running the dangerous action, such as `supab… (human-gated-ops-need-ci-drift-contracts)
+  [grok / self-grade / bank] → Demoted to tier-2 2026-07-12 (narrow to Grok's own grade/bank enforcement, not a … (grok-memory-git-gates)
   [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
   [mobile / nav / footer] → A fixed mobile overlay inside a transformed ancestor can stop behaving like a vie… (fixed-overlays-need-viewport-containing-block; +1: mobile-split-labels-have-two-surfaces)
   [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
@@ -90,6 +91,17 @@ See CLAUDE.md.
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (19): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, terms, track-record
+  [scheduled task / automated pipeline / git checkout -b] → Recurred a 7th+8th time in the 2026-07-08→11 window despite last week's distillat… (shared-working-tree-collisions-need-isolation)
+  [pages artifact / static hosting / rsync] → Build static-hosting artifacts from an explicit public file set. (static-hosting-artifacts-use-allowlists)
+  [proof data / fallback trades / live metric] → When live proof data is empty or unavailable, render an explicit unavailable stat… (proof-surfaces-fail-empty-not-fake)
+  [readiness scan / production score / false positive] → A readiness score is trustworthy only when generic heuristics are calibrated agai… (readiness-scanners-need-domain-invariants)
+  [git checkout -b / shared working directory / commit race] → When two Claude Code sessions share the same non-worktree repo checkout, a `git c… (shared-repo-commit-race-not-worktree)
+  [legal review weekly batch / fallback trade data / known_floor] → When a week's diff REMOVES a liability (fake fallback trade data, a hardcoded flo… (legal-guard-fence-removal-vs-addition)
+  [distill-lessons / tier-1 cap / tier1_count] → The 2026-07-07 distillation report asserted tier-1 was held at 15, but a fresh de… (distill-command-should-verify-its-own-invariants)
+  [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
+
+◆ WHAT EXISTS  (feature inventory)
+  • PUBLIC pages (19): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin
@@ -98,7 +110,7 @@ See CLAUDE.md.
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
   • EDGE FUNCTIONS (20): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, send-test-welcome-email, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot, tests
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
-  • BACKEND: backend/main_flask.py (Railway/Python Flask), 35 Supabase migrations
+  • BACKEND: backend/main_flask.py (Railway/Python Flask), 36 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

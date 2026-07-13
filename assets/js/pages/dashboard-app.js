@@ -455,6 +455,7 @@
 
                 updateDashboard(state);
                 loadJournalStats();
+                loadSectorFlowPreview();
                 try {
                     applyChannelAvailability(window.__bcsSignalsChannelMap);
                 } catch (e) {
@@ -468,6 +469,80 @@
                 banner.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${error.message || 'Unable to load your membership. Please refresh.'}`;
                 const main = document.querySelector('.main-content');
                 if (main) main.insertBefore(banner, main.firstChild);
+            }
+        }
+
+        // Sector Rotation preview card. Read-only, session timeframe, never
+        // blocks dashboard init: any error (including tables not provisioned
+        // yet) degrades to an honest "Not available" state — no fake data.
+        async function loadSectorFlowPreview() {
+            const stateEl = document.getElementById('sfp-state');
+            const rowsEl = document.getElementById('sfp-rows');
+            const updatedEl = document.getElementById('sfp-updated');
+            if (!stateEl || !rowsEl) return;
+            const fail = (message) => {
+                stateEl.textContent = message;
+                stateEl.hidden = false;
+                rowsEl.hidden = true;
+            };
+            try {
+                const latest = await supabase
+                    .from('sector_flow_snapshots')
+                    .select('captured_at')
+                    .eq('timeframe', 'session')
+                    .order('captured_at', { ascending: false })
+                    .limit(1);
+                if (latest.error) throw latest.error;
+                if (!latest.data || !latest.data.length) {
+                    fail('No rotation snapshot yet. Data publishes during market hours.');
+                    return;
+                }
+                const capturedAt = latest.data[0].captured_at;
+                const snap = await supabase
+                    .from('sector_flow_snapshots')
+                    .select('sector_name,etf,heat_score,captured_at')
+                    .eq('timeframe', 'session')
+                    .eq('captured_at', capturedAt);
+                if (snap.error) throw snap.error;
+                const rows = (snap.data || []).filter(
+                    (r) => r && r.captured_at === capturedAt && Number.isFinite(Number(r.heat_score))
+                );
+                if (!rows.length) {
+                    fail('No rotation snapshot yet. Data publishes during market hours.');
+                    return;
+                }
+                const sorted = [...rows].sort((a, b) => Number(b.heat_score) - Number(a.heat_score));
+                const top = sorted[0];
+                const bottom = sorted[sorted.length - 1];
+                const fmt = (r) =>
+                    `${r.sector_name} ${Number(r.heat_score) > 0 ? '+' : ''}${Math.round(Number(r.heat_score))}`;
+                const strongPos = rows.filter((r) => Number(r.heat_score) > 15).length;
+                const strongNeg = rows.filter((r) => Number(r.heat_score) < -15).length;
+                let regime = 'Neutral / quiet';
+                if (strongPos >= 2 && strongNeg >= 2) regime = 'Active rotation';
+                else if (strongPos >= 2) regime = 'Broad inflow tilt';
+                else if (strongNeg >= 2) regime = 'Broad outflow tilt';
+                else if (strongPos === 1 && strongNeg === 1) regime = 'Narrow rotation';
+
+                document.getElementById('sfp-inflow').textContent =
+                    Number(top.heat_score) > 15 ? fmt(top) : 'None above threshold';
+                document.getElementById('sfp-outflow').textContent =
+                    Number(bottom.heat_score) < -15 ? fmt(bottom) : 'None below threshold';
+                document.getElementById('sfp-regime').textContent = regime;
+
+                const ageMin = Math.floor((Date.now() - new Date(capturedAt).getTime()) / 60000);
+                if (updatedEl) {
+                    updatedEl.textContent =
+                        ageMin < 1 ? 'updated <1m ago'
+                        : ageMin < 60 ? `updated ${ageMin}m ago`
+                        : ageMin < 60 * 24 ? `updated ${Math.floor(ageMin / 60)}h ago`
+                        : `updated ${Math.floor(ageMin / (60 * 24))}d ago`;
+                }
+                stateEl.hidden = true;
+                rowsEl.hidden = false;
+            } catch (error) {
+                console.warn('Sector flow preview:', error?.message || error);
+                fail('Not available yet.');
             }
         }
 
