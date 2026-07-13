@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  214 nodes / 337 edges
+BCS CONTEXT CARD  2026-07-13  |  215 nodes / 340 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -95,6 +95,7 @@ See CLAUDE.md.
   [legal review weekly batch / fallback trade data / known_floor] → When a week's diff REMOVES a liability (fake fallback trade data, a hardcoded flo… (legal-guard-fence-removal-vs-addition)
   [distill-lessons / tier-1 cap / tier1_count] → The 2026-07-07 distillation report asserted tier-1 was held at 15, but a fresh de… (distill-command-should-verify-its-own-invariants)
   [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
+  [local nav / sticky index / transparent navigation] → global.css styles the bare nav element as the fixed site header. (global-nav-selector-collides-with-local-nav)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

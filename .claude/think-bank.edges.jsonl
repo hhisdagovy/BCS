@@ -341,3 +341,6 @@
 {"from":"due-diligence-trust-builder","to":"track-record-two-models","rel":"supports"}
 {"from":"due-diligence-trust-builder","to":"no-gold-outline-panel-borders","rel":"refines"}
 {"from":"due-diligence-trust-builder","to":"refine-deletes-before-it-polishes","rel":"example-of"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"nav-footer-injection","rel":"refines"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"due-diligence-trust-builder","rel":"supports"}

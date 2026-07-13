@@ -236,11 +236,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   top: var(--dd-nav-offset);
   z-index: 40;
   margin-top: 1.6rem;
-  background: rgba(5,8,16,0.94);
+  background: #050810;
   border-top: 1px solid var(--dd-line);
   border-bottom: 1px solid var(--dd-line);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 22px rgba(0,0,0,0.38);
 }
 .dd-index {
   width: min(1120px, calc(100% - 3rem));
@@ -648,14 +647,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   </header>
 
   <div class="dd-index-wrap">
-    <nav class="dd-index" aria-label="Due diligence sections">
+    <div class="dd-index" role="navigation" aria-label="Due diligence sections">
       <a class="dd-link active" href="#dd-service" data-section="dd-service" aria-current="true">Service</a>
       <a class="dd-link" href="#dd-alert" data-section="dd-alert">Alert</a>
       <a class="dd-link" href="#dd-evidence" data-section="dd-evidence">Evidence</a>
       <a class="dd-link" href="#dd-founder" data-section="dd-founder">Founder</a>
       <a class="dd-link" href="#dd-policies" data-section="dd-policies">Policies</a>
       <a class="dd-link" href="#dd-risk" data-section="dd-risk">Risk</a>
-    </nav>
+    </div>
   </div>
 
   <div class="dd-main">

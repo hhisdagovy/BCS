@@ -134,3 +134,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `codex-casual-turns-still-route` and `verify with the cheapest real signal`.
 - What I did: Started the project server on all interfaces and exposed the current worktree at the Mac's LAN address.
 - What cost the points: Nothing. The server started successfully on the requested interface.
+
+### 2026-07-12 · Opaque due-diligence section index
+- Task: Stop the sticky due-diligence section index from blending into page text.
+- Self-grade: **9/10**
+- Applied prior lessons: `due-diligence-trust-builder`, `css / sticky`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Traced the apparent transparency to the local semantic nav inheriting the site-wide fixed `nav` rules. Replaced it with a scoped navigation container, gave the sticky wrapper a solid background, removed backdrop transparency, and verified a 47px opaque sticky bar at the user's 993x908 viewport.
+- What cost the points: The first CSS-only opacity patch did not catch the collapsed 2px wrapper. Browser geometry exposed the global selector collision immediately afterward. A 10 would inspect the wrapper height before assuming opacity was the only cause.
