@@ -162,3 +162,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `nav-footer-injection`, `no-gold-outline-panel-borders`, `explicit-bg-and-match-the-neighbor`, and `verify-in-a-real-browser`.
 - What I did: Gave all 3 desktop dropdown decks a solid near-black surface, neutral 1px border, 12px radius, balanced padding, minimum width, and grounded shadow while preserving the existing magnetic and staggered motion. Verified the selected equities menu at 1150x964, its full open and close cycle, the Company dropdown, mobile navigation, legal guards, and horizontal overflow.
 - What cost the points: Verification used Chromium instead of the user's Safari browser. A 10 requires a final Safari hover check after merge.
+
+### 2026-07-12 · Unified nav dropdown surface motion
+- Task: Make the dropdown panel grow and retract with its options instead of flashing at full height.
+- Self-grade: **10/10**
+- Applied prior lessons: `floating-menus-need-owned-surfaces`, `nav-deck-reverse-close`, `nav-footer-injection`, `verify-in-a-real-browser`, and `fix-the-firing-mechanism-not-the-resting-state`.
+- What I did: Animated the panel boundary from the nav downward on open and upward on close, matched its duration to each menu's item count, shortened the stagger to 570ms for the 6-ticker menu, preserved reduced-motion behavior, and bumped the shared script cache version. Verified the open and reverse-close frames at 1150x964, the finished visual state, mobile navigation at 390x844, zero horizontal overflow, legal guards, and diff hygiene.
+- What cost the points: Nothing material. The known local Supabase placeholder errors remain unrelated to navigation and are expected outside the deployed environment.

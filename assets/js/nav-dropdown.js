@@ -10,8 +10,8 @@
     var MAX_TRANSLATE_Y = 5;
     var MAGNETIC_SCALE = 1.04;
     var HOVER_CLOSE_DELAY = 380;
-    var DECK_REVEAL_DURATION_MS = 620;
-    var DECK_REVEAL_STEP_MS = 140;
+    var DECK_REVEAL_DURATION_MS = 220;
+    var DECK_REVEAL_STEP_MS = 70;
 
     var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
     var closingTimersFallback = {};
@@ -263,6 +263,7 @@
         if (menu.classList.contains('magnetic-dropdown--deck')) {
             var deckCount = menu.children.length;
             menu.style.setProperty('--deck-max', Math.max(0, deckCount - 1));
+            menu.style.setProperty('--deck-panel-duration', getDeckCloseDuration(dropdown) + 'ms');
         }
 
         getLinks(dropdown).forEach(function (link) {

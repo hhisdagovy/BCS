@@ -97,7 +97,7 @@ See CLAUDE.md.
   [svg arrowhead / marker-end / stroke width data] → SVG marker-end defaults to markerUnits=strokeWidth, so when stroke width encodes … (svg-marker-userspace-for-data-strokes)
   [local nav / sticky index / transparent navigation] → global.css styles the bare nav element as the fixed site header. (global-nav-selector-collides-with-local-nav)
   [page feels static / scroll animation / reveal] → On long evidence and trust pages, intersection motion must never set unseen conte… (scroll-motion-must-degrade-visible)
-  [dropdown blends / menu background / box around options] → A dropdown floating over a visually complex page must own a solid background, neu… (floating-menus-need-owned-surfaces)
+  [dropdown blends / menu background / box around options] → A dropdown over a complex page must own a solid neutral surface, but that surface… (floating-menus-need-owned-surfaces)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

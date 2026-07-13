@@ -698,7 +698,7 @@ footer {
             drop-shadow(0 2px 10px rgba(179, 161, 125, 0.32));
     }
 
-    /* Nav dropdowns — sequential reveal (SPY first, then next; no stack overlap) */
+    /* Nav dropdowns reveal as one surface, with the panel edge tracking the options. */
     .nav-stocks-dropdown.magnetic-dropdown--deck,
     .nav-about-dropdown.magnetic-dropdown--deck,
     .nav-admin-dropdown.magnetic-dropdown--deck {
@@ -712,11 +712,15 @@ footer {
         border: 1px solid rgba(255, 255, 255, 0.13);
         border-radius: 12px;
         box-shadow: 0 16px 34px rgba(0, 0, 0, 0.52);
+        clip-path: inset(0 0 100% 0 round 12px);
+        transform-origin: top;
+        will-change: clip-path;
     }
 
     .magnetic-dropdown--deck {
-        --deck-reveal-duration: 0.62s;
-        --deck-reveal-step: 0.14s;
+        --deck-reveal-duration: 0.22s;
+        --deck-reveal-step: 0.07s;
+        --deck-panel-duration: 0.57s;
         --deck-max: 5;
     }
 
@@ -735,14 +739,32 @@ footer {
 
     .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--deck > li {
         pointer-events: auto;
-        animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation: bcs-deck-reveal var(--deck-reveal-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
         animation-delay: calc(var(--deck-slot) * var(--deck-reveal-step));
+    }
+
+    .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--deck {
+        animation: bcs-deck-panel-open var(--deck-panel-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .magnetic-dropdown.is-closing .magnetic-dropdown--deck > li {
         pointer-events: none;
-        animation: bcs-deck-collapse var(--deck-reveal-duration) cubic-bezier(0.4, 0, 0.85, 1) both;
+        animation: bcs-deck-collapse var(--deck-reveal-duration) cubic-bezier(0.4, 0, 0.8, 1) both;
         animation-delay: calc((var(--deck-max) - var(--deck-slot)) * var(--deck-reveal-step));
+    }
+
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck {
+        animation: bcs-deck-panel-close var(--deck-panel-duration) cubic-bezier(0.4, 0, 0.8, 1) both;
+    }
+
+    @keyframes bcs-deck-panel-open {
+        from { clip-path: inset(0 0 100% 0 round 12px); }
+        to { clip-path: inset(0 0 0 0 round 12px); }
+    }
+
+    @keyframes bcs-deck-panel-close {
+        from { clip-path: inset(0 0 0 0 round 12px); }
+        to { clip-path: inset(0 0 100% 0 round 12px); }
     }
 
     @keyframes bcs-deck-reveal {
@@ -923,6 +945,12 @@ footer {
         pointer-events: auto;
         animation: none !important;
         transform: none;
+    }
+
+    .magnetic-dropdown.is-open .magnetic-dropdown--deck,
+    .magnetic-dropdown.is-closing .magnetic-dropdown--deck {
+        clip-path: none;
+        animation: none !important;
     }
 
     .magnetic-dropdown.is-closing .magnetic-dropdown--deck > li {

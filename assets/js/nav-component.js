@@ -372,7 +372,7 @@ function buildNav(navType, base, opts) {
         }
         var dropdownScript = document.createElement('script');
         dropdownScript.id = scriptId;
-        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=12';
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=13';
         dropdownScript.onload = boot;
         document.head.appendChild(dropdownScript);
     })();
