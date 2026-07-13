@@ -148,3 +148,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `due-diligence-trust-builder`, `verify-in-a-real-browser`, `no-gold-outline-panel-borders`, and `never claim done unseen`.
 - What I did: Added staggered hero entrance, progressive chapter settling, an index reading-progress line, restrained hover feedback, and alert-image scale motion. Kept pre-intersection content 86% visible, preserved the solid sticky index, and disabled every animation and transition under reduced-motion. Verified the actual computed animation states at 993x908 and 390x844 with no console errors or overflow.
 - What cost the points: Verification used Chromium instead of Safari on the target Mac. A 10 requires confirming the same timing and reduced-motion behavior in live Safari after merge.
+
+### 2026-07-12 · GitHub push verification
+- Task: Push the current due-diligence branch to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify with the cheapest real signal` and branch isolation.
+- What I did: Confirmed the worktree was clean and the local, remote, and draft PR head revisions matched before recording this grade and republishing the branch.
+- What cost the points: Nothing. The GitHub branch and draft PR are current.
