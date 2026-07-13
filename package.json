@@ -7,6 +7,7 @@
     "inject-config": "node scripts/inject-config.mjs --write --root _site --strict",
     "build:pages": "node scripts/build-pages-artifact.mjs",
     "build:think-bank": "node --enable-source-maps .claude/hooks/think-bank-assemble.mjs && node --enable-source-maps .claude/hooks/think-bank-render.mjs",
+    "verify:think-bank": "node --enable-source-maps .claude/hooks/think-bank-assemble.mjs && node scripts/verify-think-bank-health.mjs",
     "build:fa-subset": "node scripts/build-fa-subset.mjs",
     "build:favicons": "python3 scripts/generate-favicons.py",
     "build:thought-web": "npm ci --prefix src/modules/thought-web && npm run build --prefix src/modules/thought-web",

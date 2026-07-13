@@ -62,6 +62,23 @@ Edge: append `{"from":"<id>","to":"<id>","rel":"<relation>"}` as one line in
 `think-bank.edges.jsonl`. Add a new `category` (one line `{"id","name","color"}` in
 `think-bank.categories.jsonl`) only when a thought genuinely fits none of the existing ones.
 
+### Retiring bad history without rewriting it
+
+JSONL stays append-only even when a node or edge is wrong. Retire the active record by
+appending a newer line with the same identity and `"active":false`, plus `updated` and a
+plain `reason`. For a superseded node, also set `supersededBy` to the canonical node id.
+The assembler removes retired records from the active graph while preserving the source
+history and reporting retirement counts in System Health.
+
+```json
+{"from":"old-id","to":"target-id","rel":"supports","active":false,"updated":"YYYY-MM-DD","reason":"Replaced by the canonical edge."}
+{"id":"old-node","active":false,"updated":"YYYY-MM-DD","supersededBy":"canonical-node","reason":"Duplicate lesson."}
+```
+
+Never add a placeholder node solely to make an invalid edge resolve. Never edit or delete
+the old JSONL line. Append the retirement event and, when the relationship still matters,
+append the corrected edge using ids copied from `think-bank.nodes.jsonl`.
+
 ## Self-grading feeds the bank too
 
 Self-grading is a first-class source, not a separate silo. Whenever the Self-Grading
