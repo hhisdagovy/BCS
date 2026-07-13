@@ -219,6 +219,156 @@
         return { label: raw, dataStatus: 'open', cls: 'open' };
     }
 
+    /* ── Entry/exit story composer (also used by dashboard channel trade rows) ──
+     * Narratives derived ONLY from data the Algo logged on the signal row.
+     * Entry prefers the AI story in context_json (fenced as AI-generated);
+     * everything else is deterministic — nothing is invented.
+     */
+    function _fmtStoryDate(ts) {
+        var d = parseSignalDate(ts);
+        if (!d) return '';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    }
+
+    function signalIsClosed(s) {
+        var lower = String((s && s.status) || '').toLowerCase();
+        return !!(s && (s.closed_at || s.exit_price != null || lower === 'closed' || lower === 'stopped'));
+    }
+
+    function _dirWord(s) {
+        var t = String(((s && s.contract) || {}).type || '').toLowerCase();
+        return t === 'put' ? 'put' : 'call';
+    }
+
+    function composeEntryStory(s) {
+        if (!s) return null;
+        var ctx = s.context_json || null;
+        var aiStory = ctx && (ctx.story_member || ctx.story_draft);
+        if (aiStory) return { text: String(aiStory), ai: true };
+
+        var parts = [];
+        var dir = _dirWord(s);
+        var title = s.signal_title ? String(s.signal_title) : (dir === 'put' ? 'Put' : 'Call') + ' setup';
+        var entry = parseFloat(s.price);
+        var when = _fmtStoryDate(s.timestamp);
+        parts.push((s.stock || '') + ' fired a ' + title + ' signal' + (when ? ' on ' + when : '') +
+            (isNaN(entry) ? '.' : ' with shares at $' + entry.toFixed(2) + '.'));
+
+        var vwap = parseFloat(s.vwap);
+        if (!isNaN(entry) && !isNaN(vwap) && vwap) {
+            var pct = (entry - vwap) / vwap * 100;
+            if (pct > 0.15)       parts.push('Price was trading ' + pct.toFixed(2) + '% above the session average at the trigger — buyers were in control.');
+            else if (pct < -0.15) parts.push('Price was ' + Math.abs(pct).toFixed(2) + '% below the session average at the trigger.');
+            else                  parts.push('Price was hugging the session average — a balanced tape before the trigger fired.');
+        }
+        var mfi = parseFloat(s.mfi);
+        if (!isNaN(mfi)) {
+            if (mfi >= 70)      parts.push('Participation was elevated — flow leaned aggressive into the move.');
+            else if (mfi >= 55) parts.push('Participation was healthy — enough flow to support the entry.');
+            else if (mfi >= 40) parts.push('Participation was moderate — not overheated, but sufficient for the setup.');
+            else                parts.push('Participation was light — structure and timing still aligned.');
+        }
+        var c = s.contract || {};
+        if (c.strike != null) {
+            var line = 'The live alert used the $' + parseFloat(c.strike) + ' ' + dir;
+            if (c.expiration) line += ' expiring ' + formatExp(c.expiration);
+            line += '.';
+            if (c.premium != null) line += ' Entry premium was $' + parseFloat(c.premium).toFixed(2) + '.';
+            parts.push(line);
+        }
+        return parts.length ? { text: parts.join(' '), ai: false } : null;
+    }
+
+    function composeExitStory(s) {
+        if (!s || !signalIsClosed(s)) return null;
+        var dir = _dirWord(s);
+        var reason = String(s.exit_reason || '').trim();
+        var rl = reason.toLowerCase();
+        var parts = [];
+
+        if (/stop/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' at its protective stop — the move went against the position past the level the system tolerates.');
+        } else if (/tp\s*3|final/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' after price ran through the final profit target.');
+        } else if (/tp\s*2/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' at the second profit target.');
+        } else if (/tp\s*1/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' at the first profit target.');
+        } else if (/fail|continuation/.test(rl)) {
+            parts.push('The next session did not confirm the move, so the Algo cut this ' + s.stock + ' ' + dir + ' rather than hold a fading setup.');
+        } else if (/expir/.test(rl)) {
+            parts.push('This ' + s.stock + ' ' + dir + ' reached contract expiry and the Algo closed it.');
+        } else {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + '.');
+        }
+        if (reason) parts.push('Logged exit reason: "' + reason + '".');
+
+        var entry = parseFloat(s.price);
+        var exit = s.exit_price != null ? parseFloat(s.exit_price) : NaN;
+        if (!isNaN(entry) && !isNaN(exit) && entry) {
+            var movePct = (exit - entry) / entry * 100;
+            var favorable = dir === 'put' ? movePct < 0 : movePct > 0;
+            parts.push('Shares exited at $' + exit.toFixed(2) + ', ' + Math.abs(movePct).toFixed(2) + '% ' +
+                (movePct >= 0 ? 'above' : 'below') + ' the $' + entry.toFixed(2) + ' entry — ' +
+                (favorable ? 'in favor of' : 'against') + ' the ' + dir + ' side.');
+        }
+
+        var tps = [];
+        if (s.tp1_at) tps.push('TP1' + (_fmtStoryDate(s.tp1_at) ? ' on ' + _fmtStoryDate(s.tp1_at) : ''));
+        if (s.tp2_at) tps.push('TP2' + (_fmtStoryDate(s.tp2_at) ? ' on ' + _fmtStoryDate(s.tp2_at) : ''));
+        if (tps.length) parts.push('The position reached ' + tps.join(' and ') + ' before the exit.');
+        else if (!/tp/.test(rl)) parts.push('No profit target was reached before the exit.');
+
+        var d0 = parseSignalDate(s.timestamp), d1 = parseSignalDate(s.closed_at);
+        if (d0 && d1 && d1 > d0) {
+            var mins = Math.round((d1 - d0) / 60000);
+            var span;
+            if (mins < 60) span = mins + (mins === 1 ? ' minute' : ' minutes');
+            else if (mins < 1440) { var h = Math.round(mins / 60); span = h + (h === 1 ? ' hour' : ' hours'); }
+            else { var days = Math.round(mins / 1440); span = days + (days === 1 ? ' day' : ' days'); }
+            parts.push('The position was open for ' + span + '.');
+        }
+        return { text: parts.join(' ') };
+    }
+
+    window.BCSSignalStory = {
+        entry: composeEntryStory,
+        exit: composeExitStory,
+        isClosed: signalIsClosed
+    };
+
+    /* ── Story strip under the featured carousel card (dashboard only) ── */
+    function _renderStoryStrip(signal) {
+        var strip = document.getElementById('sig-story-strip');
+        if (!strip) return;
+        var labelEl = strip.querySelector('.sig-story-label');
+        var textEl  = strip.querySelector('.sig-story-text');
+        var fenceEl = strip.querySelector('.sig-story-fence');
+        var story = null, label = '', fence = '';
+        if (signal) {
+            if (signalIsClosed(signal)) {
+                story = composeExitStory(signal);
+                label = 'Why this position closed';
+                fence = 'Derived from the Algo’s logged exit data';
+            } else {
+                story = composeEntryStory(signal);
+                label = 'Why this position opened';
+                fence = story && story.ai
+                    ? 'AI-generated context · may contain inaccuracies'
+                    : 'Derived from the signal’s logged entry data';
+            }
+        }
+        if (!story || !story.text) {
+            strip.hidden = true;
+            if (textEl) textEl.textContent = '';
+            return;
+        }
+        if (labelEl) labelEl.textContent = label;
+        if (textEl)  textEl.textContent = story.text;
+        if (fenceEl) fenceEl.textContent = fence;
+        strip.hidden = false;
+    }
+
     function signalHasTpHit(s) {
         var statusLower = String(s.status || '').toLowerCase();
         var reasonLower = String(s.exit_reason || '').toLowerCase();
@@ -502,6 +652,7 @@
             });
         }
 
+        _renderStoryStrip(_carouselSignals[index] || null);
         _syncCommandFeaturedHeight();
     }
 
@@ -738,6 +889,7 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-circle-exclamation"></i> Could not reach signals server. Retrying…</p>';
             _renderActivityList([]);
+            _renderStoryStrip(null);
             var footer = document.querySelector('.sig-carousel-footer');
             if (footer) footer.style.display = 'none';
             return;
@@ -748,6 +900,7 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-hourglass-half"></i> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
             _renderActivityList([]);
+            _renderStoryStrip(null);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';
             if (badge) badge.textContent = '0';
@@ -796,6 +949,7 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
             _renderActivityList([]);
+            _renderStoryStrip(null);
             var footer2 = document.querySelector('.sig-carousel-footer');
             if (footer2) footer2.style.display = 'none';
             return;

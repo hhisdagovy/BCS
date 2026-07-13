@@ -416,7 +416,8 @@
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-detail {
-    max-height: 460px;
+    /* Roomy cap: recent-trade rows expand entry/exit reason panels inside */
+    max-height: 1100px;
 }
 
 @media (min-width: 1201px) {
