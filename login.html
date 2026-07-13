@@ -20,48 +20,7 @@
             background: var(--darker-bg);
         }
 
-        .login-stage {
-            min-height: calc(100vh - 1px);
-            padding: 132px 24px 64px;
-            background:
-                linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 34%),
-                var(--darker-bg);
-        }
-
-        .login-shell {
-            width: min(960px, 100%);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: minmax(0, 0.86fr) minmax(390px, 1.14fr);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            background: rgba(8, 11, 15, 0.96);
-            box-shadow: 0 24px 72px rgba(0, 0, 0, 0.26);
-        }
-
-        .login-panel,
-        .login-context {
-            min-width: 0;
-        }
-
-        .login-panel {
-            grid-column: 2;
-            grid-row: 1;
-            padding: 40px;
-            background: rgba(255, 255, 255, 0.018);
-        }
-
-        .login-context {
-            grid-column: 1;
-            grid-row: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 40px;
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .login-kicker,
-        .context-kicker {
+        .login-kicker {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -74,8 +33,7 @@
             text-transform: uppercase;
         }
 
-        .login-kicker::before,
-        .context-kicker::before {
+        .login-kicker::before {
             content: '';
             width: 6px;
             height: 6px;
@@ -204,7 +162,6 @@
         .login-button:focus-visible,
         .access-button:focus-visible,
         .signup-link a:focus-visible,
-        .context-support a:focus-visible,
         .fp-close:focus-visible,
         .fp-submit:focus-visible {
             outline: 2px solid var(--secondary-gold);
@@ -340,75 +297,14 @@
             text-align: center;
         }
 
-        .signup-link a,
-        .context-support a {
+        .signup-link a {
             color: var(--primary-gold);
             font-weight: 650;
             text-decoration: none;
         }
 
-        .signup-link a:hover,
-        .context-support a:hover {
+        .signup-link a:hover {
             color: var(--secondary-gold);
-        }
-
-        .login-context h2 {
-            max-width: 10ch;
-            margin: 0;
-            color: var(--light-text);
-            font-size: clamp(1.65rem, 3vw, 2.15rem);
-            font-weight: 700;
-            letter-spacing: -0.035em;
-            line-height: 1.08;
-        }
-
-        .context-lead {
-            max-width: 31ch;
-            margin: 14px 0 30px;
-            color: var(--gray-text);
-            font-size: 0.87rem;
-            line-height: 1.58;
-        }
-
-        .context-list {
-            margin: auto 0 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .context-row {
-            display: grid;
-            grid-template-columns: 36px 1fr;
-            gap: 10px;
-            padding: 14px 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .context-index {
-            color: var(--primary-gold);
-            font-size: 0.66rem;
-            font-weight: 750;
-            letter-spacing: 0.08em;
-        }
-
-        .context-row strong {
-            display: block;
-            margin: 0 0 2px;
-            color: rgba(255, 255, 255, 0.86);
-            font-size: 0.78rem;
-            font-weight: 650;
-        }
-
-        .context-row span:last-child {
-            color: rgba(160, 160, 160, 0.78);
-            font-size: 0.73rem;
-            line-height: 1.45;
-        }
-
-        .context-support {
-            margin: 22px 0 0;
-            color: rgba(160, 160, 160, 0.78);
-            font-size: 0.75rem;
-            line-height: 1.5;
         }
 
         .fp-backdrop {
@@ -529,55 +425,6 @@
             border: 0;
         }
 
-        @media (max-width: 760px) {
-            .login-stage {
-                padding: 94px 16px 40px;
-            }
-
-            .login-shell {
-                grid-template-columns: 1fr;
-                border-radius: 14px;
-            }
-
-            .login-panel,
-            .login-context {
-                grid-column: 1;
-            }
-
-            .login-panel {
-                grid-row: 1;
-                padding: 26px 22px;
-            }
-
-            .login-context {
-                grid-row: 2;
-                padding: 24px 22px 26px;
-                border-top: 1px solid rgba(255, 255, 255, 0.08);
-                border-right: 0;
-            }
-
-            .login-panel h1 {
-                font-size: 2rem;
-            }
-
-            .login-lead {
-                margin-bottom: 22px;
-            }
-
-            .login-context h2 {
-                max-width: 16ch;
-                font-size: 1.45rem;
-            }
-
-            .context-lead {
-                margin-bottom: 18px;
-            }
-
-            .context-list {
-                margin-top: 0;
-            }
-        }
-
         @media (max-width: 430px) {
             .form-options {
                 align-items: flex-start;
@@ -594,6 +441,211 @@
                 transition-duration: 0.01ms !important;
             }
         }
+
+        .login-stage {
+            position: relative;
+            isolation: isolate;
+            min-height: calc(100vh - 1px);
+            display: grid;
+            place-items: center;
+            overflow-x: clip;
+            padding: 116px 24px 64px;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(201, 176, 55, 0.13), transparent 34%),
+                radial-gradient(circle at 18% 72%, rgba(201, 176, 55, 0.045), transparent 28%),
+                linear-gradient(180deg, #090b10 0%, var(--darker-bg) 72%);
+        }
+
+        .login-stage::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.2;
+            background-image: radial-gradient(rgba(201, 176, 55, 0.28) 0.7px, transparent 0.7px);
+            background-size: 26px 26px;
+            -webkit-mask-image: linear-gradient(to bottom, black, transparent 74%);
+            mask-image: linear-gradient(to bottom, black, transparent 74%);
+        }
+
+        .login-shell {
+            position: relative;
+            display: block;
+            width: min(470px, 100%);
+            margin: 0 auto;
+            overflow: clip;
+            border: 1px solid rgba(201, 176, 55, 0.28);
+            border-radius: 22px;
+            background:
+                linear-gradient(145deg, rgba(201, 176, 55, 0.08), transparent 28%),
+                rgba(9, 12, 18, 0.97);
+            box-shadow:
+                0 30px 90px rgba(0, 0, 0, 0.5),
+                0 0 42px rgba(201, 176, 55, 0.07),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            animation: login-arrive 0.5s ease-out both;
+        }
+
+        .login-shell::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+        }
+
+        .login-panel {
+            display: block;
+            padding: 34px 38px 32px;
+            background: transparent;
+            text-align: center;
+        }
+
+        .login-crest {
+            display: block;
+            width: 104px;
+            height: auto;
+            margin: 0 auto 12px;
+            filter: drop-shadow(0 10px 22px rgba(201, 176, 55, 0.16));
+        }
+
+        .login-kicker {
+            justify-content: center;
+            margin-bottom: 9px;
+        }
+
+        .login-kicker::before {
+            display: none;
+        }
+
+        .login-panel h1 {
+            font-size: clamp(2rem, 7vw, 2.55rem);
+            font-weight: 760;
+            letter-spacing: -0.04em;
+        }
+
+        .login-lead {
+            max-width: none;
+            margin: 9px 0 25px;
+            font-size: 0.88rem;
+        }
+
+        .login-panel form,
+        .status-message {
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group input,
+        .fp-input {
+            border-color: rgba(201, 176, 55, 0.18);
+            background: rgba(17, 21, 31, 0.92);
+        }
+
+        .login-button,
+        .fp-submit {
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            box-shadow: 0 10px 24px rgba(201, 176, 55, 0.18);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+
+        .login-button:hover,
+        .fp-submit:hover {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            box-shadow: 0 14px 30px rgba(201, 176, 55, 0.28);
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .access-divider {
+            margin: 21px 0 12px;
+        }
+
+        .access-paths {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .access-button {
+            min-height: 46px;
+            justify-content: center;
+            border-color: rgba(201, 176, 55, 0.16);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .access-button:hover {
+            border-color: rgba(201, 176, 55, 0.38);
+            background: rgba(201, 176, 55, 0.06);
+        }
+
+        .access-button-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .access-button-logo {
+            width: 21px;
+            height: 21px;
+            object-fit: contain;
+        }
+
+        .access-status {
+            font-size: 0.58rem;
+        }
+
+        @keyframes login-arrive {
+            from {
+                opacity: 0.94;
+                transform: translateY(10px) scale(0.995);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .login-stage {
+                display: block;
+                padding: 92px 14px 38px;
+            }
+
+            .login-shell {
+                border-radius: 18px;
+            }
+
+            .login-panel {
+                padding: 27px 20px 25px;
+            }
+
+            .login-crest {
+                width: 88px;
+                margin-bottom: 9px;
+            }
+
+            .login-panel h1 {
+                font-size: 2rem;
+            }
+
+            .login-lead {
+                margin-bottom: 22px;
+            }
+
+            .access-paths {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .login-shell {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -603,9 +655,10 @@
     <main class="login-stage">
         <section class="login-shell" aria-labelledby="login-title">
             <div class="login-panel">
-                <p class="login-kicker">Member access</p>
-                <h1 id="login-title">Welcome back.</h1>
-                <p class="login-lead">Sign in to continue to your eligible signals, workspace, and account.</p>
+                <img src="assets/images/Crest logo.png" alt="Blue Chip Signals" class="login-crest" fetchpriority="high">
+                <p class="login-kicker">Member login</p>
+                <h1 id="login-title">Welcome back</h1>
+                <p class="login-lead">Sign in to access your Blue Chip Signals account.</p>
 
                 <div class="status-message error-message" id="errorMessage" role="alert" aria-live="assertive">
                     Invalid email or password. Please try again.
@@ -644,11 +697,11 @@
 
                 <div class="access-paths">
                     <button type="button" class="access-button" id="googleLogin">
-                        <span>Google sign-in</span>
+                        <span class="access-button-main"><i class="fab fa-google" aria-hidden="true"></i> Google</span>
                         <span class="access-status">Unavailable</span>
                     </button>
                     <a class="access-button" id="employeeLogin" href="https://bluechipsignals.online/crm">
-                        <span>Employee login</span>
+                        <span class="access-button-main"><img src="assets/images/Crest logo.png" alt="" class="access-button-logo"> Employee</span>
                         <span class="access-status">CRM</span>
                     </a>
                 </div>
@@ -657,29 +710,6 @@
                     Need an account? <a href="https://calendly.com/bluechipsignals/30min" target="_blank" rel="noopener">Book a demo</a>
                 </p>
             </div>
-
-            <aside class="login-context" aria-label="Member workspace details">
-                <p class="context-kicker">Blue Chip Signals</p>
-                <h2>One account. Your workspace.</h2>
-                <p class="context-lead">Your access follows your membership. Sign in once to reach the channels and tools included with your plan.</p>
-
-                <div class="context-list">
-                    <div class="context-row">
-                        <span class="context-index">01</span>
-                        <span><strong>Signal access</strong><span>Your eligible real-time channels.</span></span>
-                    </div>
-                    <div class="context-row">
-                        <span class="context-index">02</span>
-                        <span><strong>Member workspace</strong><span>Your dashboard and included tools.</span></span>
-                    </div>
-                    <div class="context-row">
-                        <span class="context-index">03</span>
-                        <span><strong>Account details</strong><span>Your plan, profile, and setup status.</span></span>
-                    </div>
-                </div>
-
-                <p class="context-support">Access issue? Contact <a href="mailto:support@bluechipsignals.online">support@bluechipsignals.online</a>.</p>
-            </aside>
         </section>
     </main>
 
