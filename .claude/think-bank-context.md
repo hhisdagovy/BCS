@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  218 nodes / 335 edges
+BCS CONTEXT CARD  2026-07-13  |  219 nodes / 339 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -102,6 +102,7 @@ See CLAUDE.md.
   [page feels static / scroll animation / reveal] → On long evidence and trust pages, intersection motion must never set unseen conte… (scroll-motion-must-degrade-visible)
   [dropdown blends / menu background / box around options] → A dropdown over a complex page must own a solid neutral surface, but that surface… (floating-menus-need-owned-surfaces)
   [knowledge graph / think bank / 3D graph] → A useful knowledge graph separates three operator jobs. (graph-needs-map-ledger-health)
+  [login page / upgrade page / auth page] → On login and plan-gate pages, keep the member's next action visible on first pain… (auth-transition-surfaces-lead-with-task)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

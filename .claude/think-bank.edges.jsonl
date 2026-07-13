@@ -351,3 +351,7 @@
 {"from":"floating-menus-need-owned-surfaces","to":"explicit-bg-and-match-the-neighbor","rel":"example-of"}
 {"from":"graph-needs-map-ledger-health","to":"web-shaped-memory","rel":"refines"}
 {"from":"graph-needs-map-ledger-health","to":"declutter-labels-on-a-canvas","rel":"complements"}
+{"from":"auth-transition-surfaces-lead-with-task","to":"member-journey-funnel","rel":"refines"}
+{"from":"auth-transition-surfaces-lead-with-task","to":"client-service-need-first","rel":"supports"}
+{"from":"auth-transition-surfaces-lead-with-task","to":"scroll-motion-must-degrade-visible","rel":"example-of"}
+{"from":"auth-transition-surfaces-lead-with-task","to":"verify-in-a-real-browser","rel":"supports"}
