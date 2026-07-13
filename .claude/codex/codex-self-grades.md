@@ -155,3 +155,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify with the cheapest real signal` and branch isolation.
 - What I did: Confirmed the worktree was clean and the local, remote, and draft PR head revisions matched before recording this grade and republishing the branch.
 - What cost the points: Nothing. The GitHub branch and draft PR are current.
+
+### 2026-07-12 · Boxed desktop nav dropdowns
+- Task: Add a visible box around the Supported Equities dropdown because the uncontained options blended into the page background.
+- Self-grade: **9/10**
+- Applied prior lessons: `nav-footer-injection`, `no-gold-outline-panel-borders`, `explicit-bg-and-match-the-neighbor`, and `verify-in-a-real-browser`.
+- What I did: Gave all 3 desktop dropdown decks a solid near-black surface, neutral 1px border, 12px radius, balanced padding, minimum width, and grounded shadow while preserving the existing magnetic and staggered motion. Verified the selected equities menu at 1150x964, its full open and close cycle, the Company dropdown, mobile navigation, legal guards, and horizontal overflow.
+- What cost the points: Verification used Chromium instead of the user's Safari browser. A 10 requires a final Safari hover check after merge.
