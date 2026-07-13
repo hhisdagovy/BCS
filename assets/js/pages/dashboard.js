@@ -237,36 +237,79 @@
             return { terminal: terminal, win: win, label: label, cls: cls };
         }
 
-        /* A contract is "current/live" until it is fully closed or stopped.
-           A TP1/TP2 runner has taken partial profit but is still open, so it stays
-           eligible here — scStatusInfo() marks TP as terminal for win-rate math only. */
-        function scPickOpenSignal(mine) {
-            var open = mine.filter(function (s) {
-                var st = String(s.status || 'Open').toLowerCase();
-                var done = st === 'closed' || st.indexOf('stop') !== -1 ||
-                           s.closed_at != null || s.exit_price != null;
-                return !done;
-            });
-            open.sort(function (a, b) {
-                var da = scParseTs(a.timestamp), db = scParseTs(b.timestamp);
-                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
-            });
-            return open[0] || null;
+        /* ── Recent-trade rows: real trade info + expandable entry/exit reasoning ── */
+        var _scOpenTrades = {};   // signal id → true (reason panel expanded, survives re-renders)
+
+        function scEsc(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        function scRenderContext(scope, signal) {
-            var block = scope.querySelector('[data-context]');
-            if (!block) return;
-            var storyEl = block.querySelector('[data-context-story]');
-            var ctx = signal && signal.context_json ? signal.context_json : null;
-            var story = ctx && (ctx.story_member || ctx.story_draft) ? (ctx.story_member || ctx.story_draft) : '';
-            if (!story) {
-                block.hidden = true;
-                if (storyEl) storyEl.textContent = '';
-                return;
-            }
-            block.hidden = false;
-            if (storyEl) storyEl.textContent = story;
+        function scMoney(v) {
+            var n = parseFloat(v);
+            return isNaN(n) ? '' : '$' + n.toFixed(2);
+        }
+
+        function scContractLabel(s) {
+            var c = s.contract || {};
+            var side = scDir(s) === 'put' ? 'Put' : 'Call';
+            if (c.strike == null) return side;
+            return '$' + parseFloat(c.strike) + ' ' + side;
+        }
+
+        function scExpLabel(exp) {
+            if (!exp) return '';
+            var d = new Date(exp + 'T12:00:00');
+            return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function scTradeRow(s) {
+            var dir = scDir(s);
+            var info = scStatusInfo(s);
+            var d = scParseTs(s.timestamp);
+            var dateStr = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+            var c = s.contract || {};
+            var bits = [];
+            if (scMoney(c.premium)) bits.push(scMoney(c.premium) + ' prem');
+            if (scExpLabel(c.expiration)) bits.push('Exp ' + scExpLabel(c.expiration));
+            if (s.exit_price != null && scMoney(s.exit_price)) bits.push('Exit ' + scMoney(s.exit_price));
+            var sid = s.id != null ? String(s.id) : '';
+            var open = !!(sid && _scOpenTrades[sid]);
+
+            var story = window.BCSSignalStory || null;
+            var entry = story ? story.entry(s) : null;
+            var exit  = story ? story.exit(s) : null;
+
+            var entryHtml = entry
+                ? '<p class="sc-trade-story">' + scEsc(entry.text) + '</p>' +
+                  '<span class="sc-trade-fence">' + (entry.ai
+                      ? 'AI-generated context · may contain inaccuracies'
+                      : 'Derived from the signal&#8217;s logged entry data') + '</span>'
+                : '<p class="sc-trade-story muted">Entry context is not available for this signal.</p>';
+            var exitHtml = exit
+                ? '<p class="sc-trade-story">' + scEsc(exit.text) + '</p>' +
+                  '<span class="sc-trade-fence">Derived from the Algo&#8217;s logged exit data</span>'
+                : '<p class="sc-trade-story muted">Position is still open. The exit reasoning appears here once the Algo closes it.</p>';
+
+            return '<div class="sc-trade' + (open ? ' expanded' : '') + '" data-sid="' + scEsc(sid) + '">' +
+                '<button type="button" class="sc-trade-head" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+                    '<span class="sc-recent-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
+                    '<span class="sc-trade-contract">' + scEsc(scContractLabel(s)) + '</span>' +
+                    '<span class="sc-trade-meta">' + scEsc(bits.join(' · ')) + '</span>' +
+                    '<span class="sc-recent-status ' + info.cls + '">' + scEsc(info.label) + '</span>' +
+                    '<span class="sc-recent-date">' + scEsc(dateStr) + '</span>' +
+                    '<i class="fas fa-chevron-down sc-trade-chev"></i>' +
+                '</button>' +
+                '<div class="sc-trade-expand">' +
+                    '<div class="sc-trade-reason">' +
+                        '<div class="sc-trade-reason-label">Why we entered</div>' + entryHtml +
+                    '</div>' +
+                    '<div class="sc-trade-reason">' +
+                        '<div class="sc-trade-reason-label">Why we exited</div>' + exitHtml +
+                    '</div>' +
+                '</div>' +
+            '</div>';
         }
 
         /* Detail panel for the selected carousel channel lives in .sc2-detail-slot, not inside .stock-row */
@@ -318,24 +361,12 @@
                 }
                 if (wrSub) wrSub.textContent = terminal ? (wins + ' / ' + terminal + ' closed') : 'No closed trades';
 
-                scRenderContext(scope, scPickOpenSignal(mine));
-
                 var recentEl = scope.querySelector('[data-recent]');
                 if (recentEl) {
                     if (!recent.length) {
                         recentEl.innerHTML = '<div class="sc-recent-empty">No signals yet for ' + tk + '</div>';
                     } else {
-                        recentEl.innerHTML = recent.map(function (s) {
-                            var dir  = scDir(s);
-                            var info = scStatusInfo(s);
-                            var d    = scParseTs(s.timestamp);
-                            var dateStr = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-                            return '<div class="sc-recent-item">' +
-                                '<span class="sc-recent-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
-                                '<span class="sc-recent-status ' + info.cls + '">' + info.label + '</span>' +
-                                '<span class="sc-recent-date">' + dateStr + '</span>' +
-                            '</div>';
-                        }).join('');
+                        recentEl.innerHTML = recent.map(scTradeRow).join('');
                     }
                 }
             });
@@ -348,6 +379,23 @@
             if (e.target.closest('button, a, [data-telegram-button]')) return;
             var row = main.closest('.stock-row');
             if (row && !row.classList.contains('row-locked')) row.classList.toggle('expanded');
+        });
+
+        /* Expand/collapse a recent-trade row (delegated: the detail panel is
+           reparented into .sc2-detail-slot when a channel is selected) */
+        document.addEventListener('click', function (e) {
+            var head = e.target.closest('.sc-trade-head');
+            if (!head) return;
+            var trade = head.closest('.sc-trade');
+            if (!trade) return;
+            var nowOpen = !trade.classList.contains('expanded');
+            trade.classList.toggle('expanded', nowOpen);
+            head.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+            var sid = trade.getAttribute('data-sid');
+            if (sid) {
+                if (nowOpen) _scOpenTrades[sid] = true;
+                else delete _scOpenTrades[sid];
+            }
         });
 
         document.addEventListener('DOMContentLoaded', function () {

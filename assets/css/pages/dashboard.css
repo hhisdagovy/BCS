@@ -566,48 +566,63 @@
             color: rgba(255,255,255,0.35); font-weight: 700; margin-bottom: 0.45rem;
         }
         .sc-recent-list { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
-        .sc-recent-item {
-            display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem;
-            padding: 0.3rem 0.5rem; background: rgba(255,255,255,0.02); border-radius: 7px;
-        }
-        .sc-recent-dir { font-weight: 700; padding: 0.1rem 0.42rem; border-radius: 5px; font-size: 0.62rem; }
+        .sc-recent-dir { font-weight: 700; padding: 0.1rem 0.42rem; border-radius: 5px; font-size: 0.62rem; flex-shrink: 0; }
         .sc-recent-dir.call { color: #4ade80; background: rgba(74,222,128,0.1); }
         .sc-recent-dir.put  { color: #f87171; background: rgba(248,113,113,0.1); }
-        .sc-recent-status { color: rgba(255,255,255,0.6); font-weight: 600; }
+        .sc-recent-status { color: rgba(255,255,255,0.6); font-weight: 600; white-space: nowrap; }
         .sc-recent-status.open  { color: #4ade80; }
         .sc-recent-status.win   { color: #4ade80; }
         .sc-recent-status.loss  { color: #f87171; }
-        .sc-recent-date { margin-left: auto; color: rgba(255,255,255,0.3); font-size: 0.66rem; white-space: nowrap; }
+        .sc-recent-date { color: rgba(255,255,255,0.3); font-size: 0.66rem; white-space: nowrap; }
         .sc-recent-empty { font-size: 0.72rem; color: rgba(255,255,255,0.25); padding: 0.2rem 0; }
 
-        .sc-context {
+        /* Recent-trade row: dir · contract · premium/expiry/exit · status · date, expands to reasons */
+        .sc-trade {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            overflow-x: clip;
+        }
+        .sc-trade-head {
+            width: 100%;
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.38rem 0.55rem;
+            background: transparent; border: 0; color: inherit;
+            font-size: 0.72rem; font-family: inherit; text-align: left; cursor: pointer;
+        }
+        .sc-trade-head:hover { background: rgba(255,255,255,0.03); }
+        .sc-trade-contract { font-weight: 700; color: rgba(255,255,255,0.88); white-space: nowrap; }
+        .sc-trade-meta {
+            flex: 1; min-width: 0;
+            font-size: 0.66rem; color: rgba(255,255,255,0.42);
+            overflow-x: clip; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .sc-trade-chev {
+            font-size: 0.6rem; color: rgba(255,255,255,0.3);
+            transition: transform 0.22s, color 0.22s; flex-shrink: 0;
+        }
+        .sc-trade.expanded .sc-trade-chev { transform: rotate(180deg); color: var(--primary-gold); }
+        .sc-trade-expand { display: none; padding: 0.15rem 0.55rem 0.6rem; }
+        .sc-trade.expanded .sc-trade-expand { display: flex; flex-direction: column; gap: 0.5rem; }
+        .sc-trade-reason {
             position: relative;
-            margin-bottom: 0.85rem;
-            padding: 0.65rem 0.75rem 1.4rem;
-            border-radius: 10px;
-            border: 1px solid rgba(179, 161, 125, 0.14);
+            padding: 0.55rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid rgba(179, 161, 125, 0.12);
             background: rgba(8, 11, 15, 0.55);
         }
-        .sc-context[hidden] { display: none !important; }
-        .sc-context-label {
-            font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em;
-            color: rgba(179, 161, 125, 0.85); font-weight: 700; margin-bottom: 0.45rem;
+        .sc-trade-reason:has(.sc-trade-fence) { padding-bottom: 1.25rem; }
+        .sc-trade-reason-label {
+            font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.08em;
+            color: rgba(179, 161, 125, 0.85); font-weight: 700; margin-bottom: 0.35rem;
         }
-        .sc-context-story {
-            font-size: 0.76rem; line-height: 1.55; color: rgba(220, 224, 230, 0.92);
-            margin: 0;
-        }
-        .sc-context-ai-disclaimer {
-            position: absolute;
-            right: 0.75rem;
-            bottom: 0.42rem;
-            font-size: 0.5rem;
-            letter-spacing: 0.02em;
-            color: rgba(255, 255, 255, 0.24);
-            font-weight: 500;
-            line-height: 1.2;
-            pointer-events: none;
-            user-select: none;
+        .sc-trade-story { font-size: 0.72rem; line-height: 1.55; color: rgba(220, 224, 230, 0.92); margin: 0; }
+        .sc-trade-story.muted { color: rgba(255,255,255,0.38); }
+        .sc-trade-fence {
+            position: absolute; right: 0.65rem; bottom: 0.4rem;
+            font-size: 0.5rem; letter-spacing: 0.02em;
+            color: rgba(255,255,255,0.24); font-weight: 500; line-height: 1.2;
+            pointer-events: none; user-select: none;
         }
 
         .sc-detail-actions {
@@ -2085,6 +2100,31 @@
         .sig-command-center .sig-featured-card .sig-card-actions {
             margin-top: 0;
             padding-top: 1rem;
+        }
+
+        /* Story strip under the featured card: why opened while open, why closed once closed */
+        .sig-story-strip {
+            position: relative;
+            margin-top: 0.85rem;
+            padding: 0.8rem 1rem 1.5rem;
+            border-radius: 14px;
+            border: 1px solid rgba(179, 161, 125, 0.14);
+            background: rgba(8, 11, 15, 0.55);
+        }
+        .sig-story-strip[hidden] { display: none !important; }
+        .sig-story-label {
+            font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
+            color: rgba(179, 161, 125, 0.85); font-weight: 700; margin-bottom: 0.45rem;
+        }
+        .sig-story-text {
+            font-size: 0.78rem; line-height: 1.6;
+            color: rgba(220, 224, 230, 0.92); margin: 0;
+        }
+        .sig-story-fence {
+            position: absolute; right: 1rem; bottom: 0.5rem;
+            font-size: 0.5rem; letter-spacing: 0.02em;
+            color: rgba(255,255,255,0.24); font-weight: 500; line-height: 1.2;
+            pointer-events: none; user-select: none;
         }
 
         .sig-activity-panel {
