@@ -73,7 +73,8 @@
     "track-record",
     "signal-aapl",
     "signal-amzn",
-    "signal-meta"
+    "signal-meta",
+    "signal-nvda"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
@@ -82,7 +83,8 @@
     "2026-07-08 track-record: clean \u2014 perf 99 (median), FCP 823ms, LCP 845ms, TBT 0ms, TTFB 9.4ms, 311.6KB/42 requests",
     "2026-07-09 signal-aapl: clean \u2014 perf 99 (median), FCP 827ms, LCP 850ms, TBT 0ms, TTFB 48.1ms, 139.3KB/20 requests",
     "2026-07-10 signal-amzn: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-06-26 perf 100",
-    "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests"
+    "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests",
+    "2026-07-13 signal-nvda: clean \u2014 perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 requests"
   ],
   "baselines": {
     "home": {
@@ -166,17 +168,17 @@
       "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-06-27 (100/326ms LCP, 88.6KB/14 req) grew to 142.3KB/20 req, still well within targets. No fix needed."
     },
     "signal-nvda": {
-      "date": "2026-06-30",
+      "date": "2026-07-13",
       "perf_score": 99,
-      "fcp_ms": 817,
-      "lcp_ms": 817,
+      "fcp_ms": 825.99,
+      "lcp_ms": 825.99,
       "tbt_ms": 0,
-      "cls": 0.0006,
-      "ttfb_ms": 10,
-      "total_bytes": 134838,
-      "request_count": 19,
+      "cls": 0.000634,
+      "ttfb_ms": 13.59,
+      "total_bytes": 141748,
+      "request_count": 20,
       "fix_applied": null,
-      "note": "All targets met. 135KB/19 requests \u2014 slightly heavier than other signal pages (88KB/14) due to NVDA-specific assets. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-06-30 (99/817ms LCP, 135KB/19 req) grew slightly to 141.7KB/20 req, still well within targets. No fix needed."
     },
     "signal-spy": {
       "date": "2026-07-01",

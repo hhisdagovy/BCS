@@ -773,3 +773,11 @@ Read-receipt: applied `dont-hardcode-derived-data` (every update/date label deri
 - AI-premium tells: 9 — dense small text, no decorative icons, restrained borders; the first screenshot pass caught SVG arrowheads scaling with data-encoded stroke widths and a dead void under the map panel; both fixed and re-shot.
 - Efficiency: 8 — two engine test failures were genuine catches (independent rounding broke the stored relative==sector−spy invariant; Number(null)===0 made formatSignedPct print 0.00% for missing data). One wasted Playwright launch against the version-mismatched bundled browser before using the documented executablePath fallback.
 Self-grade: **9/10 (A)**. The gap to 10: the engine could not be run against live market data from this environment, so the first real dry run happens on the VPS rather than inside the PR evidence.
+
+## 2026-07-13 — perf-optimize (scheduled, signal-nvda)
+Read-receipt: applied `pre-commit-branch-reverify` (verify `git branch --show-current` and `git status --short` immediately before committing in this shared, non-worktree repo, not just after checkout) and the Chrome-fallback lesson (tried real Lighthouse via `CHROME_PATH` pointing at the installed Google Chrome.app before falling back to static-analysis — it worked, full Lighthouse median obtained).
+- Solved the ask: 10 — ran a real 3-run Lighthouse median against `/pages/signals/nvda-signal`, confirmed all targets pass (perf 99, FCP/LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 req), wrote report + updated state.
+- BCS conventions: 10 — no code touched (clean section), only perf-state.json + reports written, no auth/secrets/config/deploy.yml touched, no push to main (state-only change, no PR needed per routine step 5).
+- AI-premium tells: n/a — no UI change.
+- Efficiency: 10 — single measurement pass, no wasted retries, verified branch state before any git operation given the known shared-repo race risk.
+Self-grade: **10/10 (A+)**. Clean section, no fix needed, applied the Chrome-fallback and branch-reverify lessons proactively instead of rediscovering them.
