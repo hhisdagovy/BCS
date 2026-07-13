@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-13  |  215 nodes / 368 edges
+BCS CONTEXT CARD  2026-07-13  |  217 nodes / 374 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -101,6 +101,8 @@ See CLAUDE.md.
   [dropdown blends / menu background / box around options] → A dropdown over a complex page must own a solid neutral surface, but that surface… (floating-menus-need-owned-surfaces)
   [knowledge graph / think bank / 3D graph] → A useful knowledge graph separates three operator jobs. (graph-needs-map-ledger-health)
   [stale think bank link / retire node / append-only correction] → An append-only knowledge store still needs a first-class way to correct history. (append-only-memory-needs-retirement-events)
+  [why we exited / exit reason / signal story] → Member-facing signal reasoning has two composers with different trust models. (signal-story-two-composers)
+  [black screenshot / pane timeout / state changed between calls] → When verifying stateful UI through a remote browser pane, run the whole interacti… (atomic-js-verification-in-flaky-panes)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
