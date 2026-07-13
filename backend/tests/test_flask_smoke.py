@@ -20,6 +20,10 @@ def test_api_health_reports_supabase_and_version(client, monkeypatch):
         "version": "1234567890ab",
     }
 
+    ready = client.get("/api/ready")
+    assert ready.status_code == 200
+    assert ready.get_json() == body
+
 
 def test_api_health_handles_missing_supabase(client, fake_supabase):
     import main_flask as app_module
@@ -31,6 +35,11 @@ def test_api_health_handles_missing_supabase(client, fake_supabase):
     assert body["ok"] is True
     assert body["supabase"] is False
     assert body["version"]
+
+    ready = client.get("/api/ready")
+    assert ready.status_code == 503
+    assert ready.get_json()["ok"] is False
+    assert ready.get_json()["supabase"] is False
     app_module._supabase = fake_supabase
 
 

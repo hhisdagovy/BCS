@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
-# Runs on every push to main, or can be triggered manually
+# Automatic deploys run only after the Test workflow succeeds on main.
 on:
-  push:
+  workflow_run:
+    workflows: ["Test"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -19,6 +21,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
@@ -27,23 +30,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      # ─────────────────────────────────────────────────────────────
-      # Inject API secrets -  replaces %%PLACEHOLDER%% tokens in
-      # source files with the real values from GitHub Secrets.
-      # The source on GitHub only ever shows the placeholder tokens.
-      # ─────────────────────────────────────────────────────────────
-      - name: Inject API secrets
-        env:
-          POLYGON_API_KEY:              ${{ secrets.POLYGON_API_KEY }}
-          POLYGON_API_KEY_2:            ${{ secrets.POLYGON_API_KEY_2 }}
-          ALPHA_VANTAGE_KEY:            ${{ secrets.ALPHA_VANTAGE_KEY }}
-          BLS_API_KEY:                  ${{ secrets.BLS_API_KEY }}
-          VITE_SUPABASE_URL:            ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          TWELVE_DATA_API:              ${{ secrets.TWELVE_DATA_API }}
-          FINNHUB_API:                  ${{ secrets.FINNHUB_API }}
-        run: node scripts/inject-config.mjs --write
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       # ─────────────────────────────────────────────────────────────
       # Build the staff-gated /think-bank page fresh from its JSON source.
@@ -97,18 +85,23 @@ jobs:
         run: node scripts/build-signal-pages.mjs --check
 
       - name: Prepare Pages artifact
-        run: |
-          mkdir -p _site
-          rsync -av ./ _site/ \
-            --exclude '.git/' \
-            --exclude '.github/' \
-            --exclude '.claude/' \
-            --exclude '.env' \
-            --exclude '.env.local' \
-            --exclude '.env.*.local' \
-            --exclude '_site/' \
-            --exclude 'node_modules/' \
-            --exclude '*.log'
+        run: node scripts/build-pages-artifact.mjs
+
+      # Inject only into the generated artifact. Tracked source keeps placeholders.
+      - name: Inject API secrets into artifact
+        env:
+          POLYGON_API_KEY:               ${{ secrets.POLYGON_API_KEY }}
+          POLYGON_API_KEY_2:             ${{ secrets.POLYGON_API_KEY_2 }}
+          ALPHA_VANTAGE_KEY:             ${{ secrets.ALPHA_VANTAGE_KEY }}
+          BLS_API_KEY:                   ${{ secrets.BLS_API_KEY }}
+          VITE_SUPABASE_URL:             ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          TWELVE_DATA_API:               ${{ secrets.TWELVE_DATA_API }}
+          FINNHUB_API:                   ${{ secrets.FINNHUB_API }}
+        run: node scripts/inject-config.mjs --write --root _site --strict
+
+      - name: Verify public artifact
+        run: node scripts/build-pages-artifact.mjs --verify-only --require-injected
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

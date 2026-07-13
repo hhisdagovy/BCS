@@ -23,7 +23,7 @@
     'use strict';
 
     /* Dedicated Polygon key for charting — replaced at build time by deploy.yml
-       (see CLAUDE.md). Separate from the site-wide %%POLYGON_API_KEY%% so chart
+       (see CLAUDE.md). Separate from the site-wide POLYGON_API_KEY so chart
        traffic has its own rate-limit budget. */
     var POLYGON_API_KEY = '%%POLYGON_API_KEY_2%%';
 
