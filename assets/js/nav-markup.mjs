@@ -158,6 +158,7 @@ export function internalNav(base, opts) {
                 historyLi +
                 '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
                 '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
+                '<li><a href="' + base + 'earnings-calendar">EARNINGS</a></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 adminBlock +
                 '<li class="nav-auth-gap" aria-hidden="true"></li>' +

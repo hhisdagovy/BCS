@@ -14,6 +14,9 @@
     "guide-pages",
     "root-html"
   ],
+  "visited": [],
+  "cycle_start": "2026-07-12",
+  "clean_log": [],
   "visited": [
     "backend",
     "edge",
@@ -50,6 +53,7 @@
     "signal-pages": "pages/signals/*.html — nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html — nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
+    "_cycle4_complete": "2026-07-12: Cycle 4 finished. guide-pages clean (4th consecutive confirmation of the resolved auth-load-order fix). root-html found HIGH-001 — body{overflow-x:hidden} duplicated across 7 legal/marketing pages (pricing, legal, disclaimer, refund, cancellation, privacy, terms), same bug class as cycle 3's index.html chart-wrap fix. Auto-fixed to overflow-x:clip, PR pending. Cycle 5 starts from backend. Note: this file had a JSON syntax error (missing comma before the 2026-07-07 duplicate clean_log entries) fixed during this write — the duplicate 07-07 entries from a prior malformed write were dropped since the 07-08 entries superseded them anyway."
     "_cycle4_complete": "2026-07-11: Cycle 4 finished. All 12 sections scanned, fully clean (0 findings across cycle). guide-pages: 17 files, prior auth-load-order HIGH-001 (2026-06-18) reconfirmed resolved via bcs-auth-pending gate on all 17. root-html: 16 files, prior overflow:hidden HIGH-001/002 (2026-06-30, index.html chart wrapper) reconfirmed resolved; reset-password.html investigated for missing nav-placeholder — confirmed intentional minimal standalone auth page (no hardcoded nav present, just absent by design), not flagged. State file JSON repaired this run (missing comma had made it unparseable on both main and this branch since ~2026-07-08). Cycle 5 starts from backend."
   }
 }

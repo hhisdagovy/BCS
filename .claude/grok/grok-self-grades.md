@@ -374,6 +374,69 @@ Entry format (match the style of the other logs exactly):
 - What cost the points: n/a
 - Banked: grok-memory-git-gates, grok-bank-on-every-grade
 
+### 2026-07-09 · Q3 Earnings Calendar + 10 advanced guides (no options flow)
+- Task: Approved plan — build Earnings Calendar (true scenarios+history) and Expanded Guide Library; defer Options Flow (no APIs).
+- Self-grade: **9/10**
+- Applied prior lessons: q3-calendar-lag-vs-edge-priority, roadmap-receipts-require-product-proof, performance-numbers-must-be-fenced, six-ticker-depth, member-retention-value-stack, guide-pages-auth-loads-late.
+- What I did: Member earnings-calendar.html + core event-study module + Finnhub dates/Polygon history; bullish/bearish playbooks; nav+chip wiring; 10 advanced guides (27 total); unit+surface tests PASS; options flow not built.
+- What cost the points: Historical study depends on live Finnhub/Polygon keys in injected config — not browser-verified in this turn; guide content is solid but factory-generated density may need Hamza polish pass.
+- Banked: earnings-calendar-not-just-chips
+
+### 2026-07-09 · Serve Q3 earnings page on LAN
+- Task: Open BCS on LAN (short).
+- Self-grade: **10/10**
+- Applied prior lessons: serve-local injects config (not python http.server).
+- What I did: serve-local --host 0.0.0.0 --port 8010; opened /earnings-calendar (HTTP 200).
+- What cost the points: n/a
+- Banked: play-cards-spine-not-stripe
+
+### 2026-07-09 · Remove bad guides + fix Tools Earnings nav
+- Task: User rejected factory guide pages; Earnings missing from Tools dropdown.
+- Self-grade: **10/10**
+- Applied prior lessons: read the actual thing (nav loads JSON source of truth); roadmap-receipts.
+- What I did: Deleted 10 guides; restored guide-nav/dashboard; fixed assets/data/nav-manifest.json + sync; tests PASS.
+- What cost the points: n/a
+- Banked: nav-tools-source-is-json-manifest
+
+### 2026-07-09 · Earnings desk redesign + client-service-need rule for all agents
+- Task: /think client-first rule for all agents; redesign earnings calendar (function + design) for potential clients.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, earnings-desk-not-research-page, density-is-a-feature, performance-numbers-must-be-fenced, operator-reach-on-first-pass.
+- What I did: Banked tier-1 client-service-need-first + earnings-desk-not-research-page; wrote Rule 15 into CLAUDE.md / AGENTS.md / .grok rules + bcs skill; rebuilt earnings as Catalyst Desk (14-day rail, next-up, posture checklist, plain-English history bars, if-rip/if-dump, sticky actions). Tests 43+43 PASS.
+- What cost the points: No authenticated browser screenshot of live Finnhub/Polygon data this turn; design validated by structure + LAN 200.
+- Banked: client-service-need-first, earnings-desk-not-research-page
+
+### 2026-07-09 · Earnings play-card border redesign
+- Task: Raise If it rips / If it dumps card borders/design (user rated 4/10).
+- Self-grade: **9/10**
+- Applied prior lessons: no-gold-outline-panel-borders, density-is-a-feature, client-service-need-first.
+- What I did: Replaced cheap top stripe with dual border (hairline + inset), left spine gradient, soft corner wash, direction pill tags, matched CTAs; fallback for no color-mix.
+- What cost the points: No browser screenshot proof this turn.
+- Banked: play-cards-spine-not-stripe
+
+### 2026-07-09 · Earnings desk polish: no sticky bar, hero space, expand copy
+- Task: Remove bottom action bar; buffer nav→hero; collapse long copy; improve hero.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, density-is-a-feature, play-cards-spine-not-stripe.
+- What I did: Deleted sticky action bar; hero padding ~8.75rem + glow/stats/next-up tile; details/summary for prep steps, history context, play setup/risk, SPY note; plan links inline in focus.
+- What cost the points: No live browser visual proof this turn.
+- Banked: earnings-desk-scan-then-expand
+
+### 2026-07-09 · Earnings blotter redesign (anti-AI-template)
+- Task: Design still too AIish; rethink design + functionality outside the box.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, density-is-a-feature, no-gold-outline-panel-borders, earnings-desk-scan-then-expand.
+- What I did: Killed marketing hero/glow/gradient text/dual play cards/14-day day-grid. Rebuilt as trader blotter: full equity table sorted by print, typical day-after column, inspect drawer with posture + history + rip/dump tabs, expand for depth. Flat dark field, utility type.
+- What cost the points: No authenticated browser visual pass this turn.
+- Banked: member-tool-not-saas-landing
+
+### 2026-07-09 · Earnings hybrid polish (hero+cards+blotter)
+- Task: Remove glow; bigger text; restore old header; keep schedule; wire redesigned play cards; old legal.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, member-tool-not-saas-landing, play-cards-spine-not-stripe.
+- What I did: Hero without glow; type bumped (~0.9–0.95 body); blotter retained; dual spine play cards under inspect; full disclaimer restored.
+- What cost the points: No live browser visual check this turn.
+- Banked: earnings-hybrid-hero-blotter-cards
 ### 2026-07-09 · AAPL guides Field Desk redesign
 - Task: User said cleaned guides were "okay but nothing to write home about" — redesign on-brand, outside the box.
 - Self-grade: **9/10**
