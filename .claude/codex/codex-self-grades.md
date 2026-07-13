@@ -127,3 +127,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `due-diligence-trust-builder`, `default-to-smaller-text`, `density-is-a-feature`, `no-gold-outline-panel-borders`, `member-tool-not-saas-landing`, `refine-deletes-before-it-polishes`, `track-record-two-models`, and `verify-in-a-real-browser`.
 - What I did: Replaced the oversized logo hero and 9-section promotional card stack with a fact-first evidence brief. The new page has 6 indexed chapters, an actual alert artifact, explicit measured-versus-modeled evidence, a status register, a compact founder section with the full story preserved in a native disclosure, consolidated policies, and a plain risk block. Removed glow, shimmer, floating CTA, lift-on-hover cards, decorative icons, and reveal-driven blank states. Verified the canonical and redirect routes, all 14 internal destinations, sticky index offsets, founder disclosure, nav/footer injection, legal guards, console state, and horizontal overflow at 1440x900 and 390x844. Page height fell about 40% at both widths.
 - What cost the points: Verification used Chromium rather than Safari on the target Mac, and production rendering still depends on the human merge and deploy. A 10 requires the post-merge Safari check on the live route.
+
+### 2026-07-12 · LAN preview
+- Task: Open the current due-diligence preview on the local network.
+- Self-grade: **10/10**
+- Applied prior lessons: `codex-casual-turns-still-route` and `verify with the cheapest real signal`.
+- What I did: Started the project server on all interfaces and exposed the current worktree at the Mac's LAN address.
+- What cost the points: Nothing. The server started successfully on the requested interface.
