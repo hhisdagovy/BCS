@@ -29,11 +29,8 @@
             display: grid;
             place-items: center;
             overflow-x: clip;
-            padding: 112px 24px 62px;
-            background:
-                radial-gradient(circle at 50% 12%, rgba(201, 176, 55, 0.14), transparent 34%),
-                radial-gradient(circle at 84% 68%, rgba(201, 176, 55, 0.045), transparent 25%),
-                linear-gradient(180deg, #090b10 0%, var(--darker-bg) 76%);
+            padding: 106px 24px 56px;
+            background: linear-gradient(180deg, #080a0e 0%, var(--darker-bg) 100%);
         }
 
         .up-stage::before {
@@ -42,154 +39,106 @@
             inset: 0;
             z-index: -1;
             pointer-events: none;
-            opacity: 0.18;
-            background-image: radial-gradient(rgba(201, 176, 55, 0.3) 0.7px, transparent 0.7px);
-            background-size: 28px 28px;
-            -webkit-mask-image: linear-gradient(to bottom, black, transparent 78%);
-            mask-image: linear-gradient(to bottom, black, transparent 78%);
+            background: radial-gradient(circle at 50% 8%, rgba(179, 161, 125, 0.075), transparent 38%);
         }
 
         .up-shell {
-            width: min(760px, 100%);
+            width: min(720px, 100%);
             text-align: center;
-            animation: up-arrive 0.52s ease-out both;
         }
 
         .up-icon {
-            width: 68px;
-            height: 68px;
+            width: 46px;
+            height: 46px;
             display: grid;
             place-items: center;
-            margin: 0 auto 17px;
-            border: 1px solid rgba(201, 176, 55, 0.32);
-            border-radius: 20px;
-            background:
-                linear-gradient(145deg, rgba(201, 176, 55, 0.16), rgba(201, 176, 55, 0.035)),
-                rgba(9, 12, 18, 0.82);
+            margin: 0 auto 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.025);
             color: var(--primary-gold);
-            font-size: 1.55rem;
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), 0 0 30px rgba(201, 176, 55, 0.08);
+            font-size: 1rem;
         }
 
         .up-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin: 0 0 12px;
-            padding: 6px 12px;
-            border: 1px solid rgba(201, 176, 55, 0.24);
-            border-radius: 999px;
-            background: rgba(201, 176, 55, 0.07);
+            margin: 0 0 10px;
             color: var(--primary-gold);
-            font-size: 0.67rem;
-            font-weight: 750;
-            letter-spacing: 0.13em;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
             line-height: 1.2;
             text-transform: uppercase;
-        }
-
-        .up-kicker::before {
-            content: '';
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 10px rgba(201, 176, 55, 0.65);
         }
 
         .up-shell h1 {
             margin: 0;
             color: var(--light-text);
-            font-size: clamp(2.25rem, 6vw, 3.45rem);
-            font-weight: 800;
-            letter-spacing: -0.045em;
-            line-height: 1.02;
+            font-size: clamp(2.1rem, 5vw, 3rem);
+            font-weight: 720;
+            letter-spacing: -0.04em;
+            line-height: 1.04;
         }
 
         .up-shell h1 em {
-            display: inline-block;
-            padding-bottom: 0.08em;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            -webkit-text-fill-color: transparent;
+            color: var(--secondary-gold);
             font-style: normal;
         }
 
         .up-lead {
-            max-width: 54ch;
-            margin: 13px auto 27px;
+            max-width: 50ch;
+            margin: 12px auto 25px;
             color: rgba(240, 236, 224, 0.64);
-            font-size: 0.94rem;
-            line-height: 1.58;
+            font-size: 0.88rem;
+            line-height: 1.55;
         }
 
         .up-plans {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-            margin: 0 0 25px;
+            gap: 12px;
+            margin: 0 0 22px;
             text-align: left;
         }
 
         .up-plan-card {
             position: relative;
             min-width: 0;
-            padding: 22px 22px 20px;
+            padding: 21px 20px 20px;
             overflow: clip;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            background: rgba(9, 12, 18, 0.9);
-            box-shadow: 0 20px 56px rgba(0, 0, 0, 0.23);
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            border-radius: 14px;
+            background: rgba(9, 12, 17, 0.92);
+            transition: border-color 0.18s ease;
         }
 
         .up-plan-card:hover {
             border-color: rgba(255, 255, 255, 0.18);
-            transform: translateY(-3px);
         }
 
         .up-plan-card.featured {
-            border-color: rgba(201, 176, 55, 0.38);
-            background:
-                linear-gradient(145deg, rgba(201, 176, 55, 0.105), transparent 54%),
-                rgba(9, 12, 18, 0.94);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28), 0 0 32px rgba(201, 176, 55, 0.06);
+            border-color: rgba(201, 176, 55, 0.28);
+            background: rgba(10, 13, 18, 0.96);
         }
 
         .up-plan-card.featured:hover {
-            border-color: rgba(201, 176, 55, 0.58);
+            border-color: rgba(201, 176, 55, 0.42);
         }
 
         .up-plan-card.featured::before {
-            content: 'FULL ACCESS';
+            content: '';
             position: absolute;
             top: 0;
-            right: 18px;
-            padding: 5px 9px;
-            border-radius: 0 0 8px 8px;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: #0d0d0d;
-            font-size: 0.57rem;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-        }
-
-        .up-plan-name {
-            margin: 0 0 5px;
-            color: rgba(240, 236, 224, 0.44);
-            font-size: 0.65rem;
-            font-weight: 750;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: rgba(226, 207, 181, 0.62);
         }
 
         .up-plan-title {
-            margin: 0 0 15px;
+            margin: 0 0 16px;
             color: var(--light-text);
-            font-size: 1.18rem;
-            font-weight: 720;
+            font-size: 1.02rem;
+            font-weight: 700;
             letter-spacing: -0.02em;
         }
 
@@ -199,40 +148,34 @@
 
         .up-plan-features {
             display: grid;
-            gap: 9px;
+            gap: 10px;
             margin: 0;
             padding: 0;
             list-style: none;
         }
 
         .up-plan-features li {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
+            display: grid;
+            grid-template-columns: 7px 1fr;
+            gap: 8px;
             color: rgba(240, 236, 224, 0.68);
             font-size: 0.78rem;
             line-height: 1.42;
         }
 
-        .up-plan-features i {
-            margin-top: 3px;
-            color: var(--primary-gold);
-            font-size: 0.66rem;
-            flex: 0 0 auto;
-        }
-
-        .up-plan-features .limited {
-            color: rgba(240, 236, 224, 0.36);
-        }
-
-        .up-plan-features .limited i {
-            color: rgba(240, 236, 224, 0.3);
+        .up-plan-features li::before {
+            content: '';
+            width: 3px;
+            height: 3px;
+            margin-top: 6px;
+            border-radius: 50%;
+            background: var(--primary-gold);
         }
 
         .up-actions {
             display: flex;
             justify-content: center;
-            gap: 11px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
@@ -242,26 +185,24 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
             padding: 0 22px;
-            border-radius: 999px;
+            border-radius: 10px;
             font-size: 0.82rem;
             font-weight: 750;
             line-height: 1.2;
             text-decoration: none;
-            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
         }
 
         .up-btn-primary {
             border: 1px solid var(--secondary-gold);
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            background: var(--secondary-gold);
             color: var(--darker-bg);
-            box-shadow: 0 10px 26px rgba(201, 176, 55, 0.22);
         }
 
         .up-btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(201, 176, 55, 0.33);
+            border-color: #eadbc7;
+            background: #eadbc7;
         }
 
         .up-btn-secondary {
@@ -272,7 +213,6 @@
         .up-btn-secondary:hover {
             border-color: rgba(255, 255, 255, 0.26);
             color: var(--light-text);
-            transform: translateY(-2px);
         }
 
         .up-btn-primary:focus-visible,
@@ -288,33 +228,22 @@
             line-height: 1.45;
         }
 
-        @keyframes up-arrive {
-            from {
-                opacity: 0.94;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
         @media (max-width: 620px) {
             .up-stage {
                 display: block;
-                padding: 94px 15px 42px;
+                padding: 86px 14px 38px;
             }
 
             .up-icon {
-                width: 58px;
-                height: 58px;
+                width: 42px;
+                height: 42px;
                 margin-bottom: 14px;
-                border-radius: 17px;
-                font-size: 1.3rem;
+                border-radius: 12px;
+                font-size: 0.9rem;
             }
 
             .up-shell h1 {
-                font-size: 2.25rem;
+                font-size: 2rem;
             }
 
             .up-lead {
@@ -326,7 +255,7 @@
             }
 
             .up-plan-card {
-                padding: 20px;
+                padding: 19px 18px 18px;
             }
 
             .up-actions {
@@ -347,9 +276,6 @@
                 transition-duration: 0.01ms !important;
             }
 
-            .up-shell {
-                animation: none;
-            }
         }
     </style>
 </head>
@@ -366,33 +292,29 @@
 
             <div class="up-plans" aria-label="Single Channel and Full Bundle access comparison">
                 <article class="up-plan-card">
-                    <p class="up-plan-name">Single Channel</p>
-                    <h2 class="up-plan-title">Focused access</h2>
+                    <h2 class="up-plan-title">Single Channel</h2>
                     <ul class="up-plan-features">
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> 1 chosen signal channel</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Real-time alerts</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Guides for your chosen ticker</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Member dashboard access</li>
-                        <li class="limited"><i class="fas fa-lock" aria-hidden="true"></i> Bundle tools not included</li>
+                        <li>1 chosen signal channel</li>
+                        <li>Real-time alerts</li>
+                        <li>Guides for your chosen ticker</li>
+                        <li>Member dashboard access</li>
                     </ul>
                 </article>
 
                 <article class="up-plan-card featured">
-                    <p class="up-plan-name">Full Bundle</p>
-                    <h2 class="up-plan-title">Everything included</h2>
+                    <h2 class="up-plan-title">Full Bundle</h2>
                     <ul class="up-plan-features">
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> All 6 signal channels</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Guides for all supported tickers</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Full portfolio dashboard</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Signal History</li>
-                        <li><i class="fas fa-check-circle" aria-hidden="true"></i> Trading Journal and Planner</li>
+                        <li>All 6 signal channels</li>
+                        <li>Guides for all supported tickers</li>
+                        <li>Full portfolio dashboard</li>
+                        <li>Signal History, Journal, and Planner</li>
                     </ul>
                 </article>
             </div>
 
             <div class="up-actions">
-                <a href="pricing" class="up-btn-primary"><i class="fas fa-arrow-up" aria-hidden="true"></i> Review Full Bundle</a>
-                <a href="javascript:history.back()" class="up-btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Go back</a>
+                <a href="pricing" class="up-btn-primary">Review Full Bundle</a>
+                <a href="javascript:history.back()" class="up-btn-secondary">Go back</a>
             </div>
             <p class="up-fine-print">Pricing and checkout details are shown before purchase.</p>
         </section>

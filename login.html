@@ -20,28 +20,6 @@
             background: var(--darker-bg);
         }
 
-        .login-kicker {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 0 0 12px;
-            color: var(--primary-gold);
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            line-height: 1.2;
-            text-transform: uppercase;
-        }
-
-        .login-kicker::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            flex: 0 0 auto;
-        }
-
         .login-panel h1 {
             margin: 0;
             color: var(--light-text);
@@ -425,14 +403,6 @@
             border: 0;
         }
 
-        @media (max-width: 430px) {
-            .form-options {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 10px;
-            }
-        }
-
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -449,11 +419,8 @@
             display: grid;
             place-items: center;
             overflow-x: clip;
-            padding: 116px 24px 64px;
-            background:
-                radial-gradient(circle at 50% 18%, rgba(201, 176, 55, 0.13), transparent 34%),
-                radial-gradient(circle at 18% 72%, rgba(201, 176, 55, 0.045), transparent 28%),
-                linear-gradient(180deg, #090b10 0%, var(--darker-bg) 72%);
+            padding: 112px 24px 60px;
+            background: linear-gradient(180deg, #080a0e 0%, var(--darker-bg) 100%);
         }
 
         .login-stage::before {
@@ -462,73 +429,54 @@
             inset: 0;
             z-index: -1;
             pointer-events: none;
-            opacity: 0.2;
-            background-image: radial-gradient(rgba(201, 176, 55, 0.28) 0.7px, transparent 0.7px);
-            background-size: 26px 26px;
-            -webkit-mask-image: linear-gradient(to bottom, black, transparent 74%);
-            mask-image: linear-gradient(to bottom, black, transparent 74%);
+            background: radial-gradient(circle at 50% 9%, rgba(179, 161, 125, 0.075), transparent 36%);
         }
 
         .login-shell {
             position: relative;
             display: block;
-            width: min(470px, 100%);
+            width: min(440px, 100%);
             margin: 0 auto;
             overflow: clip;
-            border: 1px solid rgba(201, 176, 55, 0.28);
-            border-radius: 22px;
-            background:
-                linear-gradient(145deg, rgba(201, 176, 55, 0.08), transparent 28%),
-                rgba(9, 12, 18, 0.97);
-            box-shadow:
-                0 30px 90px rgba(0, 0, 0, 0.5),
-                0 0 42px rgba(201, 176, 55, 0.07),
-                inset 0 1px 0 rgba(255, 255, 255, 0.04);
-            animation: login-arrive 0.5s ease-out both;
+            border: 1px solid rgba(255, 255, 255, 0.105);
+            border-radius: 18px;
+            background: rgba(8, 11, 15, 0.97);
+            box-shadow: 0 26px 72px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.035);
         }
 
         .login-shell::before {
             content: '';
             position: absolute;
             inset: 0 0 auto;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+            height: 1px;
+            background: linear-gradient(90deg, transparent 12%, rgba(226, 207, 181, 0.72), transparent 88%);
         }
 
         .login-panel {
             display: block;
-            padding: 34px 38px 32px;
+            padding: 32px 34px 28px;
             background: transparent;
             text-align: center;
         }
 
         .login-crest {
             display: block;
-            width: 104px;
+            width: 76px;
             height: auto;
-            margin: 0 auto 12px;
-            filter: drop-shadow(0 10px 22px rgba(201, 176, 55, 0.16));
-        }
-
-        .login-kicker {
-            justify-content: center;
-            margin-bottom: 9px;
-        }
-
-        .login-kicker::before {
-            display: none;
+            margin: 0 auto 16px;
+            opacity: 0.92;
         }
 
         .login-panel h1 {
-            font-size: clamp(2rem, 7vw, 2.55rem);
-            font-weight: 760;
-            letter-spacing: -0.04em;
+            font-size: clamp(1.95rem, 6vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.035em;
         }
 
         .login-lead {
             max-width: none;
-            margin: 9px 0 25px;
-            font-size: 0.88rem;
+            margin: 8px 0 24px;
+            font-size: 0.84rem;
         }
 
         .login-panel form,
@@ -542,108 +490,87 @@
 
         .form-group input,
         .fp-input {
-            border-color: rgba(201, 176, 55, 0.18);
-            background: rgba(17, 21, 31, 0.92);
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(14, 18, 26, 0.94);
         }
 
         .login-button,
         .fp-submit {
-            border-radius: 11px;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            box-shadow: 0 10px 24px rgba(201, 176, 55, 0.18);
-            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            border-radius: 10px;
+            background: var(--secondary-gold);
+            box-shadow: none;
+            transition: background 0.18s ease, transform 0.18s ease;
         }
 
         .login-button:hover,
         .fp-submit:hover {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            box-shadow: 0 14px 30px rgba(201, 176, 55, 0.28);
-            filter: brightness(1.06);
+            background: #eadbc7;
             transform: translateY(-1px);
         }
 
         .access-divider {
-            margin: 21px 0 12px;
+            margin: 20px 0 11px;
         }
 
         .access-paths {
-            grid-template-columns: 1fr 1fr;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
         }
 
         .access-button {
-            min-height: 46px;
-            justify-content: center;
-            border-color: rgba(201, 176, 55, 0.16);
-            background: rgba(255, 255, 255, 0.02);
+            width: auto;
+            min-height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.58);
+            font-size: 0.73rem;
         }
 
         .access-button:hover {
-            border-color: rgba(201, 176, 55, 0.38);
-            background: rgba(201, 176, 55, 0.06);
-        }
-
-        .access-button-main {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .access-button-logo {
-            width: 21px;
-            height: 21px;
-            object-fit: contain;
+            border-color: transparent;
+            background: transparent;
+            color: var(--secondary-gold);
         }
 
         .access-status {
-            font-size: 0.58rem;
-        }
-
-        @keyframes login-arrive {
-            from {
-                opacity: 0.94;
-                transform: translateY(10px) scale(0.995);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            margin-left: 5px;
+            font-size: 0.52rem;
         }
 
         @media (max-width: 520px) {
             .login-stage {
                 display: block;
-                padding: 92px 14px 38px;
+                padding: 84px 12px 34px;
             }
 
             .login-shell {
-                border-radius: 18px;
+                border-radius: 16px;
             }
 
             .login-panel {
-                padding: 27px 20px 25px;
+                padding: 25px 20px 24px;
             }
 
             .login-crest {
-                width: 88px;
-                margin-bottom: 9px;
+                width: 68px;
+                margin-bottom: 14px;
             }
 
             .login-panel h1 {
-                font-size: 2rem;
+                font-size: 1.9rem;
             }
 
             .login-lead {
                 margin-bottom: 22px;
             }
 
-            .access-paths {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .login-shell {
-                animation: none;
+            .form-options {
+                gap: 8px;
+                font-size: 0.74rem;
             }
         }
     </style>
@@ -656,7 +583,6 @@
         <section class="login-shell" aria-labelledby="login-title">
             <div class="login-panel">
                 <img src="assets/images/Crest logo.png" alt="Blue Chip Signals" class="login-crest" fetchpriority="high">
-                <p class="login-kicker">Member login</p>
                 <h1 id="login-title">Welcome back</h1>
                 <p class="login-lead">Sign in to access your Blue Chip Signals account.</p>
 
@@ -697,12 +623,10 @@
 
                 <div class="access-paths">
                     <button type="button" class="access-button" id="googleLogin">
-                        <span class="access-button-main"><i class="fab fa-google" aria-hidden="true"></i> Google</span>
-                        <span class="access-status">Unavailable</span>
+                        Google <span class="access-status">Unavailable</span>
                     </button>
                     <a class="access-button" id="employeeLogin" href="https://bluechipsignals.online/crm">
-                        <span class="access-button-main"><img src="assets/images/Crest logo.png" alt="" class="access-button-logo"> Employee</span>
-                        <span class="access-status">CRM</span>
+                        Employee login
                     </a>
                 </div>
 
