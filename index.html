@@ -68,98 +68,6 @@
             font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
 
-        .index-page nav.nav-premium {
-            top: 0;
-            left: 0;
-            width: 100%;
-            max-width: none;
-            height: 82px;
-            transform: none;
-            border-radius: 0;
-        }
-        .index-page nav.nav-premium .nav-shimmer-shell,
-        .index-page nav.nav-premium .nav-shell-inner {
-            border-radius: 0;
-        }
-        .index-page nav.nav-premium .nav-shimmer-ring {
-            display: none;
-        }
-        .index-page nav.nav-premium .nav-shell-inner {
-            height: 100%;
-            margin: 0;
-            padding: 1.25rem 2rem;
-            background: rgba(3, 3, 10, 0.16);
-            border: 0;
-            box-shadow: none;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-        }
-        .index-page nav.nav-premium .nav-shell-inner::after {
-            content: '';
-            position: absolute;
-            left: 2rem;
-            right: 2rem;
-            bottom: -3px;
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(245, 244, 241, 0.2), transparent);
-            pointer-events: none;
-        }
-        .index-page nav.nav-premium .nav-container {
-            width: min(1440px, 100%);
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: 0;
-        }
-        .index-page nav.nav-premium .nav-links {
-            font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
-        .index-page nav.nav-premium .nav-links > li > a,
-        .index-page nav.nav-premium .nav-links > li > button {
-            color: rgba(245, 244, 241, 0.9);
-        }
-        .index-page nav.nav-premium .nav-brand-crest img {
-            width: 38px;
-            height: 38px;
-            max-height: 38px;
-            filter: none;
-        }
-        .index-page nav.nav-premium .nav-brand-divider {
-            height: 2rem;
-            background: rgba(245, 244, 241, 0.16);
-        }
-        .index-page nav.nav-premium .nav-brand-wordmark {
-            font-family: 'General Sans', 'Geist Sans', sans-serif;
-        }
-        .index-page nav.nav-premium .nav-brand-line-1 {
-            font-size: 0.86rem;
-            font-weight: 600;
-        }
-        .index-page nav.nav-premium .nav-brand-line-2 {
-            color: var(--secondary-gold);
-            font-size: 0.54rem;
-            font-weight: 500;
-        }
-        .index-page nav.nav-premium .nav-auth-chip {
-            min-height: 38px;
-            padding: 0 1rem;
-            color: hsl(var(--index-foreground)) !important;
-            background: rgba(255, 255, 255, 0.04);
-            border-color: rgba(255, 255, 255, 0.18);
-            box-shadow: none;
-        }
-        .index-page nav.nav-premium .nav-auth-chip i {
-            color: var(--secondary-gold);
-        }
-        .index-page nav.nav-premium .nav-auth-chip:hover {
-            color: hsl(var(--index-background)) !important;
-            background: hsl(var(--index-foreground));
-            border-color: hsl(var(--index-foreground));
-            box-shadow: none;
-        }
-        .index-page nav.nav-premium .nav-auth-chip:hover i {
-            color: hsl(var(--index-background));
-        }
-
         .bcs-hero-shell {
             position: relative;
             min-height: 100vh;
@@ -407,38 +315,6 @@
         }
 
         @media (max-width: 768px) {
-            .index-page nav.nav-premium {
-                top: 0;
-                left: 0;
-                right: 0;
-                width: 100%;
-                height: 68px;
-                padding: 0;
-                border-radius: 0;
-            }
-            .index-page nav.nav-premium .nav-shimmer-shell,
-            .index-page nav.nav-premium .nav-shell-inner {
-                border-radius: 0;
-            }
-            .index-page nav.nav-premium .nav-shell-inner {
-                padding: 0.5rem 1rem;
-                background: rgba(3, 3, 10, 0.32);
-            }
-            .index-page nav.nav-premium.menu-open .nav-shell-inner {
-                background: transparent;
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-            }
-            .index-page nav.nav-premium .nav-shell-inner::after {
-                left: 1rem;
-                right: 1rem;
-                bottom: 0;
-            }
-            .index-page nav.nav-premium .nav-brand-crest img {
-                width: 38px;
-                height: 38px;
-                max-height: 38px;
-            }
             .bcs-hero-content {
                 padding: 7.5rem 1.15rem 2.25rem;
             }
@@ -526,13 +402,16 @@
            LIVE CLOSED-SIGNAL TAPE STRIP
         ================================================================ */
         .closed-tape-section {
-            background: rgba(8,11,15,0.97);
-            border-top: 1px solid rgba(201,176,55,0.12);
-            border-bottom: 1px solid rgba(201,176,55,0.08);
+            background: rgba(3, 3, 10, 0.28);
+            border-top: 1px solid rgba(245, 244, 241, 0.11);
+            border-bottom: 1px solid rgba(245, 244, 241, 0.08);
+            backdrop-filter: blur(14px) saturate(120%);
+            -webkit-backdrop-filter: blur(14px) saturate(120%);
             padding: 0.8rem 0;
             margin-top: 0;
             position: relative;
             overflow-x: clip;
+            isolation: isolate;
         }
         .closed-tape-section::before {
             content: '';
@@ -540,9 +419,14 @@
             inset: 0;
             background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
             background-size: 38px 38px;
-            opacity: 0.45;
+            opacity: 0.32;
             pointer-events: none;
             z-index: 0;
+        }
+        .closed-tape-head,
+        .closed-tape-wrap {
+            position: relative;
+            z-index: 1;
         }
         .closed-tape-head {
             display: flex;

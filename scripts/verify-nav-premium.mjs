@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Premium nav verification — two gates: nav-markup.mjs builders + Playwright DOM probe.
+ * Shared glass nav verification — nav-markup.mjs builders + Playwright DOM probe.
  * harness-touch: 2026-06-28 round-9 — step2 vm parity, step3 waitForSelector (no promise await)
  * goal-tracked: scripts/verify-nav-premium.mjs — drives SHIPPED_ROOT via env
  * Runs against goal/shipped/BCS when SHIPPED_ROOT is set; otherwise BCS repo root.
@@ -47,6 +47,8 @@ function step1SourceInspection() {
         ["nav.className = 'nav-premium'", navComponent],
         ['window.__bcsNavBuilders', navComponent],
         ['@import url("nav-premium.css")', globalCss],
+        ['backdrop-filter: blur(14px)', premiumCss],
+        ['.nav-shell-inner::after', premiumCss],
         ['prefers-reduced-motion', premiumCss]
     ];
     const forbidden = [
@@ -178,7 +180,7 @@ function checkAuthContract() {
 
 function checkReducedMotion() {
     const css = read('assets/css/nav-premium.css');
-    const lines = ['=== STEP 6: reduced-motion + shimmer safety ==='];
+    const lines = ['=== STEP 6: reduced-motion + glass safety ==='];
     assert(css.includes('@media (prefers-reduced-motion: reduce)'), 'missing reduced-motion');
     assert(css.includes('pointer-events: none'), 'missing pointer-events none');
     lines.push('PASS reduced-motion + pointer-events:none');
@@ -271,11 +273,19 @@ async function probeLiveNav(page) {
         const nav = document.querySelector('nav.nav-premium');
         const brand = nav ? nav.querySelector('.nav-brand-lockup') : null;
         const chip = nav ? nav.querySelector('.nav-auth-chip') : null;
+        const shell = nav ? nav.querySelector('.nav-shell-inner') : null;
+        const shimmer = nav ? nav.querySelector('.nav-shimmer-ring') : null;
+        const shellStyle = shell ? getComputedStyle(shell) : null;
+        const navRect = nav ? nav.getBoundingClientRect() : null;
         return {
             navPresent: !!nav,
             placeholderGone: !document.getElementById('nav-placeholder'),
             brandHref: brand ? brand.getAttribute('href') : '',
-            hasShimmer: !!(nav && nav.querySelector('.nav-shimmer-ring')),
+            hasGlassShell: !!shell,
+            shimmerHidden: !shimmer || getComputedStyle(shimmer).display === 'none',
+            shellBackdrop: shellStyle ? (shellStyle.backdropFilter || shellStyle.webkitBackdropFilter) : '',
+            navWidth: navRect ? Math.round(navRect.width) : 0,
+            viewportWidth: document.documentElement.clientWidth,
             hasSupportedEquities: nav ? nav.innerHTML.includes('SUPPORTED EQUITIES') : false,
             hasHistory: nav ? nav.innerHTML.includes('HISTORY') : false,
             authTag: chip ? chip.tagName.toLowerCase() : '',
@@ -315,7 +325,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
 
             const targetUrl = base + spec.file;
             await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
-            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { timeout: 8000 });
+            await page.waitForSelector('nav.nav-premium .nav-shell-inner', { state: 'attached', timeout: 8000 });
             const finalUrl = page.url();
 
             lines.push('--- ' + spec.file + ' run ' + i + ' ---');
@@ -333,7 +343,10 @@ async function step3PlaywrightPageLoads(server, chromium) {
 
             assert(probe.navPresent, spec.file + ' run ' + i + ': nav missing');
             assert(probe.placeholderGone, spec.file + ' run ' + i + ': placeholder still present');
-            assert(probe.hasShimmer, spec.file + ' run ' + i + ': shimmer missing');
+            assert(probe.hasGlassShell, spec.file + ' run ' + i + ': glass shell missing');
+            assert(probe.shimmerHidden, spec.file + ' run ' + i + ': legacy shimmer must stay hidden');
+            assert(probe.shellBackdrop.includes('blur'), spec.file + ' run ' + i + ': backdrop blur missing');
+            assert(Math.abs(probe.navWidth - probe.viewportWidth) <= 1, spec.file + ' run ' + i + ': nav not edge-to-edge');
             if (spec.navType === 'public') {
                 assert(probe.brandHref.includes('index'), 'public brand href');
                 assert(probe.hasSupportedEquities, 'public missing equities');
@@ -367,8 +380,13 @@ async function step5Screenshots(server, chromium) {
     ]) {
         for (let i = 1; i <= 2; i++) {
             await page.goto(spec.url, { waitUntil: 'networkidle' });
-            if (spec.name === 'dashboard') assert(page.url().includes('dashboard.html'), 'dashboard redirect');
-            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { timeout: 8000 });
+            if (spec.name === 'dashboard') {
+                assert(page.url().includes('dashboard.html'), 'dashboard redirect');
+                // The screenshot gate only evaluates nav rendering. The DOM probe above
+                // separately verifies the authenticated dashboard route and markup.
+                await page.evaluate(() => document.documentElement.classList.remove('bcs-auth-pending'));
+            }
+            await page.waitForSelector('nav.nav-premium .nav-shell-inner', { state: 'visible', timeout: 8000 });
             const shotPath = path.join(SCRATCH, 'nav-desktop-' + spec.name + '-run' + i + '.png');
             await page.locator('nav.nav-premium').screenshot({ path: shotPath });
             lines.push('PASS ' + path.basename(shotPath) + ' (' + fs.statSync(shotPath).size + ' bytes)');

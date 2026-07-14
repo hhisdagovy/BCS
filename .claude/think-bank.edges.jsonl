@@ -407,3 +407,6 @@
 {"from":"reference-designs-translate-through-product-truth","to":"index-inline-css-cls-exception","rel":"complements"}
 {"from":"reference-designs-translate-through-product-truth","to":"client-service-need-first","rel":"supports"}
 {"from":"reference-designs-translate-through-product-truth","to":"fixed-overlays-need-viewport-containing-block","rel":"example-of"}
+{"from":"promote-proven-shared-ui-to-owner","to":"nav-footer-injection","rel":"refines"}
+{"from":"promote-proven-shared-ui-to-owner","to":"weak-model-strong-rails","rel":"supports"}
+{"from":"promote-proven-shared-ui-to-owner","to":"verify-in-a-real-browser","rel":"supports"}

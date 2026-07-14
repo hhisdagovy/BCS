@@ -1,30 +1,29 @@
-/* Premium command bar: traveling border glow, brand lockup, auth chip */
-
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
-
-@property --nav-border-glow-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-}
+/* Shared edge-to-edge glass navigation, brand lockup, auth chip */
 
 nav.nav-premium {
     --nav-zone-gap: 2.25rem;
     --nav-dropdown-drop: 2.45rem;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 82px;
+    transform: none;
     background: transparent;
     border: none;
+    border-radius: 0;
     box-shadow: none;
     padding: 0;
     overflow: visible;
-    height: 88px;
-    max-width: 1120px;
-    border-radius: 66px;
 }
 
 nav.nav-premium .nav-container {
+    width: min(1440px, 100%);
+    max-width: 1440px;
+    margin: 0 auto;
     justify-content: flex-start;
     gap: var(--nav-zone-gap);
-    padding: 0 0.25rem;
+    padding: 0;
 }
 
 nav.nav-premium .nav-links {
@@ -33,6 +32,7 @@ nav.nav-premium .nav-links {
     gap: 0;
     min-width: 0;
     font-size: 0.78rem;
+    font-family: 'General Sans', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 nav.nav-premium .nav-links > li > a,
@@ -58,58 +58,42 @@ nav.nav-premium .nav-auth-gap {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 66px;
+    border-radius: 0;
     overflow: visible;
     isolation: isolate;
 }
 
 .nav-shimmer-ring {
-    --nav-border-glow-angle: 0deg;
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    z-index: 0;
-    background: conic-gradient(
-        from var(--nav-border-glow-angle),
-        rgba(179, 161, 125, 0.24) 0deg,
-        rgba(179, 161, 125, 0.24) 302deg,
-        rgba(179, 161, 125, 0.38) 316deg,
-        rgba(226, 207, 181, 0.72) 326deg,
-        rgba(179, 161, 125, 0.38) 336deg,
-        rgba(179, 161, 125, 0.24) 360deg
-    );
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    animation: nav-border-glow-travel 14s linear infinite;
-}
-
-@keyframes nav-border-glow-travel {
-    to { --nav-border-glow-angle: 360deg; }
+    display: none;
 }
 
 .nav-shell-inner {
     position: relative;
     z-index: 1;
-    margin: 1px;
-    height: calc(100% - 2px);
-    border-radius: 64px;
-    background: var(--darker-bg);
-    box-shadow:
-        0 8px 32px rgba(0, 0, 0, 0.45),
-        inset 0 0 0 1px rgba(179, 161, 125, 0.26);
+    margin: 0;
+    height: 100%;
+    border-radius: 0;
+    background: rgba(3, 3, 10, 0.18);
+    border: 0;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
     display: flex;
     align-items: center;
-    padding: 0.5rem 1.5rem;
+    padding: 1.25rem 2rem;
     box-sizing: border-box;
     overflow: visible;
+}
+
+.nav-shell-inner::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgba(245, 244, 241, 0.13);
+    pointer-events: none;
 }
 
 .nav-brand-lockup {
@@ -127,21 +111,21 @@ nav.nav-premium .nav-auth-gap {
 
 nav.nav-premium .logo img,
 .nav-brand-crest img {
-    width: 52px;
-    height: 52px;
-    max-height: 52px;
+    width: 38px;
+    height: 38px;
+    max-height: 38px;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 6px rgba(201, 176, 55, 0.22));
+    filter: none;
     transition: transform 0.3s ease;
 }
 
 .nav-brand-divider {
     display: block;
     width: 1px;
-    height: 2.5rem;
+    height: 2rem;
     flex-shrink: 0;
-    background: rgba(179, 161, 125, 0.14);
+    background: rgba(245, 244, 241, 0.16);
     box-shadow: none;
 }
 
@@ -151,13 +135,13 @@ nav.nav-premium .logo img,
     align-items: center;
     gap: 0.12rem;
     line-height: 1.05;
-    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-family: 'General Sans', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .nav-brand-line-1 {
     color: var(--light-text);
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-size: 0.86rem;
+    font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
@@ -171,9 +155,9 @@ nav.nav-premium .logo img,
     align-items: center;
     justify-content: center;
     gap: 0.36rem;
-    color: var(--primary-gold);
-    font-size: 0.64rem;
-    font-weight: 600;
+    color: var(--secondary-gold);
+    font-size: 0.54rem;
+    font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
 }
@@ -189,10 +173,10 @@ nav.nav-premium .logo img,
 .nav-auth-chip,
 .login-btn,
 .logout-btn {
-    background: rgba(5, 8, 16, 0.82);
-    color: var(--primary-gold) !important;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--light-text) !important;
     min-height: 38px;
-    padding: 0 1.15rem;
+    padding: 0 1rem;
     border-radius: 50px;
     font-weight: 600;
     font-size: 0.74rem;
@@ -203,10 +187,8 @@ nav.nav-premium .logo img,
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    border: 1px solid rgba(179, 161, 125, 0.58);
-    box-shadow:
-        0 0 14px rgba(179, 161, 125, 0.28),
-        0 0 4px rgba(179, 161, 125, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: none;
     cursor: pointer;
     font-family: inherit;
     text-decoration: none;
@@ -225,37 +207,38 @@ nav.nav-premium .logo img,
 .nav-auth-chip:hover,
 .login-btn:hover,
 .logout-btn:hover {
-    background: rgba(8, 12, 18, 0.9);
-    border-color: rgba(226, 207, 181, 0.72);
-    box-shadow:
-        0 0 18px rgba(179, 161, 125, 0.38),
-        0 0 6px rgba(179, 161, 125, 0.2);
-    color: var(--secondary-gold) !important;
+    background: var(--light-text);
+    border-color: var(--light-text);
+    box-shadow: none;
+    color: var(--darker-bg) !important;
 }
 
-/* Index tape-hero: gap from fixed nav bottom to With/Without pill (desktop labels). */
-body:has(nav.nav-premium) .tape-pane-label {
-    top: calc(20px + 88px + 0.7rem);
+.nav-auth-chip:hover i,
+.login-btn:hover i,
+.logout-btn:hover i {
+    color: var(--darker-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .nav-shimmer-ring {
-        animation: none;
-        background: transparent;
-    }
-
-    .nav-shell-inner {
-        box-shadow:
-            0 8px 32px rgba(0, 0, 0, 0.45),
-            inset 0 0 0 1px rgba(179, 161, 125, 0.38);
+    .nav-brand-crest img,
+    .nav-auth-chip,
+    .login-btn,
+    .logout-btn {
+        transition: none;
     }
 }
 
 @media screen and (max-width: 768px) {
     nav.nav-premium {
-        height: auto;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 64px;
         max-width: none;
-        border-radius: 50px;
+        transform: none;
+        padding: 0;
+        border-radius: 0;
     }
 
     nav.nav-premium .nav-container {
@@ -279,11 +262,22 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
 
     .nav-shimmer-shell {
-        border-radius: 50px;
+        border-radius: 0;
     }
 
-    .nav-shimmer-ring {
-        animation-duration: 20s;
+    .nav-shell-inner {
+        border-radius: 0;
+        padding: 0.5rem 1rem;
+        background: rgba(3, 3, 10, 0.32);
+        backdrop-filter: blur(10px) saturate(115%);
+        -webkit-backdrop-filter: blur(10px) saturate(115%);
+    }
+
+    nav.nav-premium.menu-open .nav-shell-inner {
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     .nav-brand-divider,
@@ -292,8 +286,8 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
 
     .nav-brand-crest img {
-        width: 46px;
-        height: 46px;
-        max-height: 46px;
+        width: 38px;
+        height: 38px;
+        max-height: 38px;
     }
 }

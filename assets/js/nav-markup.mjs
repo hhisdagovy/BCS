@@ -108,45 +108,82 @@ export function publicNav(base) {
     );
 }
 
-export function internalNav(base, opts) {
-    opts = opts || {};
-    var isAdmin = !!opts.isAdmin;
-    var navPlan = String(opts.navPlan || '').toLowerCase();
-
-    var historyLi = navPlan === 'single'
-        ? ''
-        : '<li><a href="' + base + 'signal-history">HISTORY</a></li>';
-
-    var adminLinks = isAdmin
-        ? [
+function getMemberNavManifest() {
+    return {
+        memberLinks: [
+            { label: 'HISTORY', href: 'signal-history', hideWhenPlan: 'single' },
+            { label: 'BRIEFINGS', href: 'briefings' }
+        ],
+        toolsLinks: [
+            { label: 'Journal', href: 'trading-journal' },
+            { label: 'Planner', href: 'trade-planner' },
+            { label: 'Earnings', href: 'earnings-calendar' }
+        ],
+        adminLinks: [
             { label: 'Admin Panel', href: 'admin' },
             { label: 'Agents', href: 'agents' },
             { label: 'Connections', href: 'agents/thought-web' },
             { label: 'Think Bank', href: 'think-bank' }
         ]
-        : [];
+    };
+}
+
+function adminLinkClass(href) {
+    if (href === 'agents') return 'agents-nav-link';
+    if (href === 'admin') return 'admin-nav-link';
+    return '';
+}
+
+function buildAdminNavBlock(base, manifest) {
+    var links = manifest.adminLinks || [];
     var gold = 'color:var(--primary-gold);font-weight:700;';
-    var adminDesktopItems = adminLinks.map(function (link) {
-        var cls = link.href === 'agents' ? 'agents-nav-link' : 'admin-nav-link';
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link ' + cls + '" role="menuitem">' + link.label + '</a></li>';
+    var desktopItems = links.map(function (link) {
+        var cls = adminLinkClass(link.href);
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link' +
+            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
     }).join('');
-    var adminMobileItems = adminLinks.map(function (link) {
-        var cls = link.href === 'agents' ? 'agents-nav-link' : 'admin-nav-link';
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link ' + cls + '" role="menuitem">' + link.label + '</a></li>';
+    var mobileItems = links.map(function (link) {
+        var cls = adminLinkClass(link.href);
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link' +
+            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
     }).join('');
-    var adminBlock = adminLinks.length
-        ? '<li class="nav-admin-item magnetic-dropdown">' +
-            '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
-            '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + adminDesktopItems + '</ul>' +
-          '</li>' +
-          '<li class="nav-admin-mobile-li"><button class="nav-admin-mobile-btn" style="' + gold + '">ADMIN <span>&#8250;</span></button></li>'
-        : '';
-    var adminSubPanel = adminLinks.length
-        ? '<div class="nav-sub-panel nav-admin-sub-panel">' +
-            '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
-            '<ul class="sub-panel-list">' + adminMobileItems + '</ul>' +
-          '</div>'
-        : '';
+
+    return {
+        navItems:
+            '<li class="nav-admin-item magnetic-dropdown">' +
+                '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
+                '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopItems + '</ul>' +
+            '</li>' +
+            '<li class="nav-admin-mobile-li"><button class="nav-admin-mobile-btn" style="' + gold + '">ADMIN <span>&#8250;</span></button></li>',
+        subPanel:
+            '<div class="nav-sub-panel nav-admin-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' + mobileItems + '</ul>' +
+            '</div>'
+    };
+}
+
+export function internalNav(base, opts) {
+    opts = opts || {};
+    var isAdmin = !!opts.isAdmin;
+    var navPlan = String(opts.navPlan || '').toLowerCase();
+    var manifest = getMemberNavManifest();
+
+    var memberLinks = (manifest.memberLinks || []).filter(function (link) {
+        return !(link.hideWhenPlan && link.hideWhenPlan === navPlan);
+    }).map(function (link) {
+        return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+    }).join('');
+
+    var toolsLinks = manifest.toolsLinks || [];
+    var toolsDesktopItems = toolsLinks.map(function (link) {
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+    var toolsMobileItems = toolsLinks.map(function (link) {
+        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
+    }).join('');
+
+    var adminBlock = isAdmin ? buildAdminNavBlock(base, manifest) : null;
 
     return wrapNavShell(
         '<div class="nav-container">' +
@@ -155,16 +192,22 @@ export function internalNav(base, opts) {
                 '<span class="bar"></span><span class="bar"></span><span class="bar"></span>' +
             '</button>' +
             '<ul class="nav-links">' +
-                historyLi +
-                '<li><a href="' + base + 'trading-journal">JOURNAL</a></li>' +
-                '<li><a href="' + base + 'trade-planner">PLANNER</a></li>' +
-                '<li><a href="' + base + 'earnings-calendar">EARNINGS</a></li>' +
+                memberLinks +
+                '<li class="nav-about-item magnetic-dropdown">' +
+                    '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">TOOLS <span class="stocks-caret">&#9660;</span></a>' +
+                    '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + toolsDesktopItems + '</ul>' +
+                '</li>' +
+                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                adminBlock +
+                (adminBlock ? adminBlock.navItems : '') +
                 '<li class="nav-auth-gap" aria-hidden="true"></li>' +
                 '<li>' + buildAuthChipLogout() + '</li>' +
             '</ul>' +
-            adminSubPanel +
+            '<div class="nav-sub-panel nav-about-sub-panel">' +
+                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
+                '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
+            '</div>' +
+            (adminBlock ? adminBlock.subPanel : '') +
         '</div>'
     );
 }
