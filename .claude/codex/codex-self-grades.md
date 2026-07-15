@@ -190,3 +190,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `compact-over-stacked`, and `verify-in-a-real-browser`.
 - What I did: Moved call and put counts between each ticker and total, reduced ticker text by exactly 10%, cut card height to 87px, collapsed Tickers at 1280px then Direction and Status as width decreases, and replaced the mobile filter stack with a 2×2 select grid whose custom dates expand only on demand. Verified 6 viewport widths, filter synchronization, date presets, Clear reset, nav/footer injection, zero overflow, zero console errors, zero failed requests, syntax, legal guards, and secret guards.
 - What cost the points: Nothing. The implementation matches the requested progression and the target 13-inch and mobile layouts passed browser verification.
+
+### 2026-07-15 · Signal History LAN preview
+- Task: Open the current Signal History branch on the local network.
+- Self-grade: **10/10**
+- Applied prior lessons: `codex-casual-turns-still-route`, `verify-in-a-real-browser`, and verify with the cheapest real signal.
+- What I did: Rebound the existing preview server from localhost to all interfaces and confirmed the Signal History route returns HTTP 200 at the Mac's LAN address.
+- What cost the points: Nothing. The requested LAN preview is live and verified.
