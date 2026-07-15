@@ -133,7 +133,16 @@
             <div class="hfc-body">
                 <!-- Ticker -->
                 <div class="hfc-group" id="hist-ticker-group">
-                    <div class="hfc-group-label">Ticker</div>
+                    <label class="hfc-group-label" for="hist-ticker-select">Tickers</label>
+                    <select class="hfc-select" id="hist-ticker-select" aria-label="Ticker filter">
+                        <option value="ALL">All tickers</option>
+                        <option value="SPY">SPY</option>
+                        <option value="TSLA">TSLA</option>
+                        <option value="META">META</option>
+                        <option value="AAPL">AAPL</option>
+                        <option value="NVDA">NVDA</option>
+                        <option value="AMZN">AMZN</option>
+                    </select>
                     <div class="hfc-pills">
                         <button class="hfc-pill active" data-ticker="ALL">All</button>
                         <button class="hfc-pill t-spy" data-ticker="SPY"><span class="hfc-dot spy"></span>SPY</button>
@@ -148,8 +157,13 @@
                 <div class="hfc-divider" id="hist-ticker-divider"></div>
 
                 <!-- Direction -->
-                <div class="hfc-group">
-                    <div class="hfc-group-label">Direction</div>
+                <div class="hfc-group" id="hist-direction-group">
+                    <label class="hfc-group-label" for="hist-direction-select">Direction</label>
+                    <select class="hfc-select" id="hist-direction-select" aria-label="Direction filter">
+                        <option value="ALL">All directions</option>
+                        <option value="CALL">Calls</option>
+                        <option value="PUT">Puts</option>
+                    </select>
                     <div class="hfc-pills">
                         <button class="hfc-pill active" data-dir="ALL">All</button>
                         <button class="hfc-pill call" data-dir="CALL"><i class="fas fa-arrow-trend-up"></i> Calls</button>
@@ -160,8 +174,13 @@
                 <div class="hfc-divider"></div>
 
                 <!-- Status -->
-                <div class="hfc-group">
-                    <div class="hfc-group-label">Status</div>
+                <div class="hfc-group" id="hist-status-group">
+                    <label class="hfc-group-label" for="hist-status-select">Status</label>
+                    <select class="hfc-select" id="hist-status-select" aria-label="Status filter">
+                        <option value="ALL">All statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
                     <div class="hfc-pills">
                         <button class="hfc-pill active" data-status="ALL">All</button>
                         <button class="hfc-pill" data-status="Open">Open</button>
@@ -173,16 +192,25 @@
 
                 <!-- Date Range -->
                 <div class="hfc-group hfc-date-group">
-                    <div class="hfc-group-label">Date Range</div>
-                    <div class="hfc-date-row">
-                        <input type="date" class="hfc-date-input" id="hist-date-from">
-                        <span class="hfc-date-arrow">→</span>
-                        <input type="date" class="hfc-date-input" id="hist-date-to">
-                    </div>
-                    <div class="hfc-presets">
-                        <button class="hfc-preset" data-preset="today">Today</button>
-                        <button class="hfc-preset" data-preset="week">This Week</button>
-                        <button class="hfc-preset" data-preset="month">This Month</button>
+                    <label class="hfc-group-label" for="hist-date-preset">Date Range</label>
+                    <select class="hfc-select hfc-date-select" id="hist-date-preset" aria-label="Date range filter">
+                        <option value="ALL">All dates</option>
+                        <option value="TODAY">Today</option>
+                        <option value="WEEK">This week</option>
+                        <option value="MONTH">This month</option>
+                        <option value="CUSTOM">Custom range</option>
+                    </select>
+                    <div class="hfc-date-custom" id="hist-date-custom">
+                        <div class="hfc-date-row">
+                            <input type="date" class="hfc-date-input" id="hist-date-from" aria-label="Start date">
+                            <span class="hfc-date-arrow">→</span>
+                            <input type="date" class="hfc-date-input" id="hist-date-to" aria-label="End date">
+                        </div>
+                        <div class="hfc-presets">
+                            <button class="hfc-preset" data-preset="today">Today</button>
+                            <button class="hfc-preset" data-preset="week">This Week</button>
+                            <button class="hfc-preset" data-preset="month">This Month</button>
+                        </div>
                     </div>
                 </div>
             </div>

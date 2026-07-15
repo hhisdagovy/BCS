@@ -247,7 +247,11 @@
                 return `<div class="hsp-ticker-card" data-popup-ticker="${ticker}" title="Click for ${ticker} breakdown">
                     <div class="hsp-card-header">
                         <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
-                        <span class="hsp-card-sigcount">${combinedStats.total}</span>
+                        <div class="hsp-card-positions" aria-label="${callStats.total} calls and ${putStats.total} puts">
+                            <span class="hsp-calls-pill">▲ ${callStats.total}</span>
+                            <span class="hsp-puts-pill">▼ ${putStats.total}</span>
+                        </div>
+                        <span class="hsp-card-sigcount" aria-label="${combinedStats.total} total signals">${combinedStats.total}</span>
                     </div>
                     <div class="hsp-card-kpis">
                         <div class="hsp-kpi">
@@ -258,10 +262,6 @@
                             <span class="hsp-kpi-val${noData ? ' muted' : ''}">${winDisp}</span>
                             <span class="hsp-kpi-label">Win Rate</span>
                         </div>
-                    </div>
-                    <div class="hsp-card-footer">
-                        <span class="hsp-calls-pill">▲ ${callStats.total}</span>
-                        <span class="hsp-puts-pill">▼ ${putStats.total}</span>
                     </div>
                 </div>`;
             }).join('');
@@ -864,8 +864,35 @@
             }
         }
 
+        function setDateRangeMode(mode) {
+            const select = document.getElementById('hist-date-preset');
+            const group = document.querySelector('.hfc-date-group');
+            const value = mode || 'ALL';
+            if (select) select.value = value;
+            if (group) group.classList.toggle('is-custom', value === 'CUSTOM');
+        }
+
+        function syncCompactFilterControls() {
+            const tickerSelect = document.getElementById('hist-ticker-select');
+            const directionSelect = document.getElementById('hist-direction-select');
+            const statusSelect = document.getElementById('hist-status-select');
+            if (tickerSelect) tickerSelect.value = _filterTicker;
+            if (directionSelect) directionSelect.value = _filterDirection;
+            if (statusSelect) statusSelect.value = _filterStatus;
+        }
+
         function wireFilters() {
             const filterCard = document.getElementById('hist-filters');
+            const tickerSelect = document.getElementById('hist-ticker-select');
+            const directionSelect = document.getElementById('hist-direction-select');
+            const statusSelect = document.getElementById('hist-status-select');
+            const dateSelect = document.getElementById('hist-date-preset');
+
+            syncCompactFilterControls();
+            if (_allowedTicker && tickerSelect) {
+                tickerSelect.value = _allowedTicker;
+                tickerSelect.disabled = true;
+            }
 
             /* Ticker pills */
             document.getElementById('hist-ticker-group').addEventListener('click', e => {
@@ -874,9 +901,14 @@
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterTicker = pill.dataset.ticker;
+                if (tickerSelect) tickerSelect.value = _filterTicker;
                 updateActiveCount();
                 computeAndRenderStats();
                 fetchPage(true);
+            });
+
+            tickerSelect?.addEventListener('change', e => {
+                filterCard.querySelector(`[data-ticker="${e.target.value}"]`)?.click();
             });
 
             /* Direction pills */
@@ -886,9 +918,14 @@
                 document.querySelectorAll('[data-dir]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterDirection = pill.dataset.dir;
+                if (directionSelect) directionSelect.value = _filterDirection;
                 updateActiveCount();
                 computeAndRenderStats();
                 fetchPage(true);
+            });
+
+            directionSelect?.addEventListener('change', e => {
+                filterCard.querySelector(`[data-dir="${e.target.value}"]`)?.click();
             });
 
             /* Status pills */
@@ -898,22 +935,50 @@
                 document.querySelectorAll('[data-status]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterStatus = pill.dataset.status;
+                if (statusSelect) statusSelect.value = _filterStatus;
                 updateActiveCount();
                 fetchPage(true);
+            });
+
+            statusSelect?.addEventListener('change', e => {
+                filterCard.querySelector(`[data-status="${e.target.value}"]`)?.click();
             });
 
             /* Date range */
             document.getElementById('hist-date-from').addEventListener('change', e => {
                 _filterFrom = e.target.value ? new Date(e.target.value + 'T00:00:00') : null;
+                setDateRangeMode('CUSTOM');
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
             });
             document.getElementById('hist-date-to').addEventListener('change', e => {
                 _filterTo = e.target.value ? new Date(e.target.value + 'T23:59:59') : null;
+                setDateRangeMode('CUSTOM');
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
+            });
+
+            dateSelect?.addEventListener('change', e => {
+                const value = e.target.value;
+                if (value === 'CUSTOM') {
+                    setDateRangeMode('CUSTOM');
+                    document.getElementById('hist-date-from')?.focus();
+                    return;
+                }
+                if (value === 'ALL') {
+                    _filterFrom = null;
+                    _filterTo = null;
+                    document.getElementById('hist-date-from').value = '';
+                    document.getElementById('hist-date-to').value = '';
+                    setDateRangeMode('ALL');
+                    updateActiveCount();
+                    fetchPage(true);
+                    fetchStatsDataset();
+                    return;
+                }
+                filterCard.querySelector(`[data-preset="${value.toLowerCase()}"]`)?.click();
             });
 
             /* Date presets */
@@ -938,6 +1003,7 @@
                 document.getElementById('hist-date-to').value   = fmt(to);
                 _filterFrom = new Date(fmt(from) + 'T00:00:00');
                 _filterTo   = new Date(fmt(to)   + 'T23:59:59');
+                setDateRangeMode(btn.dataset.preset.toUpperCase());
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
@@ -955,6 +1021,8 @@
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.toggle('active', p.dataset.ticker === _filterTicker));
                 document.querySelectorAll('[data-dir]').forEach(p => p.classList.toggle('active', p.dataset.dir === 'ALL'));
                 document.querySelectorAll('[data-status]').forEach(p => p.classList.toggle('active', p.dataset.status === 'ALL'));
+                syncCompactFilterControls();
+                setDateRangeMode('ALL');
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
@@ -1317,6 +1385,7 @@
                     if (toInput)   toInput.value   = fmt(end);
                     _filterFrom = new Date(fmt(start) + 'T00:00:00');
                     _filterTo   = new Date(fmt(end)   + 'T23:59:59');
+                    setDateRangeMode('CUSTOM');
                     updateActiveCount();
                     fetchPage(true);
                     // Scroll to table
