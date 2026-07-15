@@ -197,3 +197,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `premium-brand-video-is-controlled-coherence`, `client-service-need-first`, `refine-deletes-before-it-polishes`, `verify-in-a-real-browser`, and branch isolation.
 - What I did: Verified David with Eleven Multilingual v2 at 0.95 speed, 0.50 stability, 0.81 similarity, 0.02 style, and speaker boost. Generated all 7 final scene reads and confirmed them in ElevenLabs History in scene order. Preserved the 6-cue sound plan and prepared the local normalization and assembly path.
 - What cost the points: The in-app browser keeps ElevenLabs audio in protected blob URLs and does not expose its download artifact to the shared filesystem. The final 7 reads still need one user download pass before local normalization, audio-only review, Studio approval, and render. A 10 requires completing those checks with the exact David files.
+
+### 2026-07-15 · Updated HyperFrames Studio preview
+- Task: Open the existing HyperFrames video and show the current premium-audio updates.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `client-service-need-first`, `operator-reach-on-first-pass`, and `premium-brand-video-is-controlled-coherence`.
+- What I did: Ran the required HyperFrames check, confirmed 0 runtime, motion, layout, and contrast errors with all 300 WCAG checks passing, started the Studio server on port 3017, verified it was reachable, and opened the exact project timeline for review. Clearly identified that the preview contains the revised score and 6-cue sound design while the local narration remains provisional pending the David downloads.
+- What cost the points: Nothing for the requested preview operation. Final render approval remains a separate gate after the David files are assembled.
