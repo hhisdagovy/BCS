@@ -87,6 +87,7 @@
     "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests",
     "2026-07-13 signal-nvda: clean \u2014 perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 requests",
     "2026-07-15 signal-spy: clean \u2014 perf 99 (median), FCP 794ms, LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests"
+    "2026-07-14 signal-spy: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-07-01 perf 99"
   ],
   "baselines": {
     "home": {
@@ -193,7 +194,14 @@
       "total_bytes": 138337,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests \u2014 same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed."
+      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests \u2014 same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed.",
+      "cycle2_recheck": {
+        "date": "2026-07-14",
+        "method": "static-analysis",
+        "prior_lighthouse_date": "2026-07-01",
+        "fix_applied": null,
+        "note": "Chrome/Lighthouse unavailable this run; static-analysis confirms template still matches other verified-clean signal pages (local FA subset, correctly lazy/non-lazy image loading, no render-blocking head scripts). Estimated bytes grew (~138KB->~174KB, not a like-for-like transfer comparison) in line with nav-dropdown-panel additions this cycle (#481/#476/#466/#464), matching growth seen on signal-aapl/meta/nvda. Recommend fresh Lighthouse pass next time Chrome is available."
+      }
     },
     "signal-spy-2026-07-15": {
       "date": "2026-07-15",
