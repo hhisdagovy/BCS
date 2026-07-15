@@ -403,3 +403,5 @@
 {"from": "atomic-js-verification-in-flaky-panes", "to": "verify-in-a-real-browser", "rel": "supports"}
 {"from": "atomic-js-verification-in-flaky-panes", "to": "laptop-hero-overlap-needs-browser-proof", "rel": "relates-to"}
 {"from":"compact-over-stacked","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"lan-member-preview-needs-render-proof","to":"verify-in-a-real-browser","rel":"refines"}
+{"from":"lan-member-preview-needs-render-proof","to":"client-gating-hides-ui-not-source","rel":"example-of"}

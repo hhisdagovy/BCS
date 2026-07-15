@@ -197,3 +197,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `codex-casual-turns-still-route`, `verify-in-a-real-browser`, and verify with the cheapest real signal.
 - What I did: Rebound the existing preview server from localhost to all interfaces and confirmed the Signal History route returns HTTP 200 at the Mac's LAN address.
 - What cost the points: Nothing. The requested LAN preview is live and verified.
+
+### 2026-07-15 · Blank LAN member preview repair
+- Task: Fix the Signal History LAN preview after it rendered as a blank page.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-gating-hides-ui-not-source`, `verify-in-a-real-browser`, and `fix-the-mechanism-not-the-symptom`.
+- What I did: Confirmed the static file loaded but the member auth gate stayed active without local Supabase configuration, replaced only the LAN server's client module with a demo-session stub, and verified the actual LAN URL at 390px renders 6 cards with visible body content and zero console errors.
+- What cost the points: The prior turn treated HTTP 200 as proof that a member page rendered. A 10/10 exchange would have opened the LAN URL in a fresh browser before sharing it.
