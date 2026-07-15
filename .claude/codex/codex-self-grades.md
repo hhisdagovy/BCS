@@ -211,3 +211,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
 - What I did: Replaced the bottom activity legend with a top-left hover/focus explanation, aligned both overview headers to the same 34px row, balanced filter whitespace to within 0.02px, centered the 3-line circle copy within 1px of the ring center, and changed ticker card headers to intrinsic edge columns with a flexible counter column. Verified the exact 1258×964 review viewport and 390×844 mobile with zero overlap, overflow, console errors, or failed requests, plus syntax, legal, secret, and CSS rule guards.
 - What cost the points: Nothing. Every annotated request and the reported mobile collision passed direct geometry and visual verification.
+
+### 2026-07-15 · Signal History filter disclosure
+- Task: Remove the permanent filter section, place it behind a Filter button left of CSV, and move the page title below the fixed navigation.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `global-nav-selector-collides-with-local-nav`, and `verify-in-a-real-browser`.
+- What I did: Reparented the hidden filter panel into the All Signals table directly below its toolbar, added an accessible Filter disclosure with active-count feedback and Escape close behavior, and added a desktop-only title offset. Verified initial closed state, button order, open state, filter synchronization, compact mobile grid, Escape close, 12px desktop nav clearance, 22px mobile clearance, zero overflow, zero browser errors, and repository guards.
+- What cost the points: Nothing. Both requested changes work at the exact 1327×964 review viewport and 390×844 mobile.

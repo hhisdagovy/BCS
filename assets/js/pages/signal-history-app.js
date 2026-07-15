@@ -883,10 +883,30 @@
 
         function wireFilters() {
             const filterCard = document.getElementById('hist-filters');
+            const filterToggle = document.getElementById('hist-filter-toggle');
+            const tableMeta = document.querySelector('.hist-table-meta');
             const tickerSelect = document.getElementById('hist-ticker-select');
             const directionSelect = document.getElementById('hist-direction-select');
             const statusSelect = document.getElementById('hist-status-select');
             const dateSelect = document.getElementById('hist-date-preset');
+
+            if (filterCard && tableMeta) tableMeta.insertAdjacentElement('afterend', filterCard);
+
+            const setFilterPanelOpen = open => {
+                if (!filterCard || !filterToggle) return;
+                filterCard.hidden = !open;
+                filterToggle.setAttribute('aria-expanded', String(open));
+            };
+
+            filterToggle?.addEventListener('click', () => {
+                setFilterPanelOpen(filterToggle.getAttribute('aria-expanded') !== 'true');
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key !== 'Escape' || filterCard?.hidden) return;
+                setFilterPanelOpen(false);
+                filterToggle?.focus();
+            });
 
             syncCompactFilterControls();
             if (_allowedTicker && tickerSelect) {

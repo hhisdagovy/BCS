@@ -36,7 +36,7 @@
            SLIM PAGE HEADER
         ================================================================ */
         .sh-page-header {
-            padding: 5.5rem 2rem 1.5rem;
+            padding: 7.5rem 2rem 1.5rem;
         }
         .sh-page-title {
             font-size: clamp(1.6rem, 3vw, 2.2rem);
@@ -66,6 +66,24 @@
             margin-bottom: 1.25rem;
             overflow-x: clip;
             position: relative;
+        }
+
+        .hist-filter-card[hidden] { display: none; }
+
+        .hist-table-card > .hist-filter-card {
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            border-bottom: 1px solid rgba(201,176,55,0.1);
+            background: rgba(10,14,22,0.82);
+            animation: histFilterPanelIn 0.18s ease-out both;
+        }
+
+        .hist-table-card > .hist-filter-card::before { display: none; }
+
+        @keyframes histFilterPanelIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .hist-filter-card::before {
@@ -334,6 +352,12 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
+        }
+
+        .hist-table-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
         }
 
         .hist-table-title {
@@ -773,6 +797,7 @@
 
         @media (max-width: 768px) {
             .main-content { padding: 0 1rem 2rem; }
+            .sh-page-header { padding: 5.5rem 1rem 1.25rem; }
 
             .hfc-header { padding: 0.72rem 1rem; }
 
@@ -1765,6 +1790,7 @@
         }
 
         /* CSV export button */
+        .hist-filter-toggle,
         .hist-export-btn {
             display: inline-flex;
             align-items: center;
@@ -1780,10 +1806,22 @@
             cursor: pointer;
             transition: all 0.18s;
         }
+        .hist-filter-toggle:hover,
         .hist-export-btn:hover {
             border-color: rgba(201,176,55,0.5);
             color: var(--primary-gold);
             background: rgba(201,176,55,0.13);
+        }
+
+        .hist-filter-toggle[aria-expanded="true"] {
+            border-color: rgba(201,176,55,0.5);
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.13);
+        }
+
+        .hist-filter-toggle .hfc-active-count {
+            padding: 0.04rem 0.34rem;
+            font-size: 0.55rem;
         }
 
         /* Row accent border */

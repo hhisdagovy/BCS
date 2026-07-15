@@ -109,11 +109,10 @@
         </div>
         </div>
         <!-- Filters -->
-        <div class="hist-filter-card" id="hist-filters">
+        <div class="hist-filter-card" id="hist-filters" hidden>
             <div class="hfc-header">
                 <div class="hfc-title">
                     <i class="fas fa-sliders"></i> Filters
-                    <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
                 </div>
                 <button class="hfc-clear-btn" id="hist-clear-btn">
                     <i class="fas fa-xmark"></i> Clear
@@ -212,9 +211,15 @@
                     <span class="hist-table-title">All Signals</span>
                     <span class="hist-count-badge" id="hist-row-count">—</span>
                 </div>
-                <button class="hist-export-btn" id="hist-export-btn" title="Export visible signals to CSV">
-                    <i class="fas fa-download"></i> CSV
-                </button>
+                <div class="hist-table-actions">
+                    <button class="hist-filter-toggle" id="hist-filter-toggle" type="button" aria-controls="hist-filters" aria-expanded="false">
+                        <i class="fas fa-sliders"></i> Filter
+                        <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
+                    </button>
+                    <button class="hist-export-btn" id="hist-export-btn" title="Export visible signals to CSV">
+                        <i class="fas fa-download"></i> CSV
+                    </button>
+                </div>
             </div>
 
             <div class="hist-table-scroll">
