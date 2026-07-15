@@ -1,0 +1,18 @@
+{
+  "date": "2026-07-14",
+  "section": "signal-spy",
+  "method": "static-analysis",
+  "urls": ["/pages/signals/spy-signal"],
+  "chrome_unavailable": true,
+  "prior_lighthouse_baseline": {"date": "2026-07-01", "perf_score": 99, "total_bytes": 138337, "request_count": 19},
+  "findings": {
+    "render_blocking_cdn": false,
+    "fontawesome": "local subset (assets/css/fontawesome-subset.css), not CDN",
+    "above_fold_hero_img": "assets/images/telegramlogo.png, not lazy-loaded (correct — above fold), sized 36x36 via CSS so no CLS risk despite missing HTML width/height attrs",
+    "below_fold_imgs_lazy": true,
+    "estimated_bytes_this_pass": 174296,
+    "note": "Estimated bytes include shared assets (css/js/nav) also used site-wide and cached across pages; not a like-for-like transfer-size comparison to the 2026-07-01 Lighthouse baseline, but directionally consistent with the same growth seen on signal-aapl/meta/nvda this cycle (driven by nav dropdown panel additions: PRs #481, #476, #466, #464)."
+  },
+  "verdict": "clean",
+  "fix_applied": null
+}

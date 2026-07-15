@@ -789,3 +789,11 @@ Read-receipt: applied `carousel-dom-scope-moves` (document-level delegation + si
 - AI-premium tells: 10 — dense small text, existing surface language reused, fences kept out of the visual skin's way but always present.
 - Efficiency: 8 — the build itself was single-pass, but verification burned ~6 tool calls chasing a phantom bug: clicked a row in one call, read state in the next, and the harness page had reloaded in between (pane was already timing out with black screenshots). One atomic javascript_exec block (select → click → assert) settled it instantly; should have switched to atomic verification the moment the pane first timed out.
 Self-grade: **9/10 (A)**. The point went to verification efficiency; the fix is banked as think-bank node `atomic-js-verification-in-flaky-panes` (feature architecture banked as `signal-story-two-composers`).
+
+### 2026-07-14 · BCS Perf Cycle — signal-spy section (scheduled task)
+- Task: staged daily perf sweep, section `signal-spy`.
+- Read-receipt: applied prior lesson from signal-tsla/signal-amzn precedent (static-analysis fallback is valid when Chrome is unavailable; compare structurally against already-verified-clean sibling pages rather than halting).
+- Self-grade: **8/10**
+- Solved the ask: verified signal-spy against the 5 other already-clean signal pages (local FA subset, correct lazy/non-lazy image split, no render-blocking head scripts), found no deviation, recorded clean, advanced state correctly to the real next unvisited section (had to self-correct mid-run after discovering I'd started from a stale branch that lacked the real perf-state.json/perf-optimize.md — main was already 7 sections into cycle 2).
+- Efficiency cost: burned a full pass building a fix for `home` (FA CDN preload swap) before noticing main had already replaced FA with a local subset there — that work was discarded. Fix for next time: verify current branch is up to date with `origin/main` and re-read `.claude/perf-state.json` from HEAD *before* diagnosing anything, not after.
+- No fix needed this run (section clean); no PR opened per the routine's own rule (clean section = no PR needed).
