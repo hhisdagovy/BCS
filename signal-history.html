@@ -82,10 +82,18 @@
 
             <!-- Header bar -->
             <div class="pa-header">
-                <span class="pa-header-label">
-                    <i class="fas fa-compass"></i>
-                    <span id="pa-year-label">Signal Activity · 2026 ring</span>
-                </span>
+                <div class="pa-header-copy">
+                    <span class="pa-header-label">
+                        <i class="fas fa-compass"></i>
+                        <span id="pa-year-label">Signal Activity · 2026 ring</span>
+                    </span>
+                    <button class="pa-info-btn" type="button" aria-label="How to read Signal Activity" aria-describedby="pa-info-tooltip">
+                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    </button>
+                    <div class="pa-info-tooltip" id="pa-info-tooltip" role="tooltip">
+                        Inner ring is Friday. Outer ring is Monday. Brighter cells mean more signals. Select any week to filter the table.
+                    </div>
+                </div>
                 <div class="pa-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
 
@@ -96,25 +104,6 @@
                         <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
                     </div>
                 </div>
-            </div>
-
-            <!-- Legend strip -->
-            <div class="pa-legend">
-                <span class="pa-legend-label">Inner ring · Friday</span>
-                <span class="pa-legend-rule"></span>
-                <span class="pa-legend-scale">
-                    <span class="pa-legend-word">Less</span>
-                    <span class="pa-legend-swatch" style="background:rgba(255,255,255,0.025);"></span>
-                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.30);"></span>
-                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.58);"></span>
-                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.85);"></span>
-                    <span class="pa-legend-swatch" style="background:#E2CFB5;"></span>
-                    <span class="pa-legend-word">More</span>
-                </span>
-                <span class="pa-legend-rule"></span>
-                <span class="pa-legend-label">Outer ring · Monday</span>
-                <span class="pa-legend-rule"></span>
-                <span class="pa-legend-label" style="color:rgba(179,161,125,0.5);">Click a week to filter</span>
             </div>
 
         </div>

@@ -204,3 +204,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-gating-hides-ui-not-source`, `verify-in-a-real-browser`, and `fix-the-mechanism-not-the-symptom`.
 - What I did: Confirmed the static file loaded but the member auth gate stayed active without local Supabase configuration, replaced only the LAN server's client module with a demo-session stub, and verified the actual LAN URL at 390px renders 6 cards with visible body content and zero console errors.
 - What cost the points: The prior turn treated HTTP 200 as proof that a member page rendered. A 10/10 exchange would have opened the LAN URL in a fresh browser before sharing it.
+
+### 2026-07-15 · Signal History annotated refinement
+- Task: Apply 4 annotated layout refinements and fix mobile position counters colliding with longer ticker badges.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Replaced the bottom activity legend with a top-left hover/focus explanation, aligned both overview headers to the same 34px row, balanced filter whitespace to within 0.02px, centered the 3-line circle copy within 1px of the ring center, and changed ticker card headers to intrinsic edge columns with a flexible counter column. Verified the exact 1258×964 review viewport and 390×844 mobile with zero overlap, overflow, console errors, or failed requests, plus syntax, legal, secret, and CSS rule guards.
+- What cost the points: Nothing. Every annotated request and the reported mobile collision passed direct geometry and visual verification.

@@ -405,3 +405,5 @@
 {"from":"compact-over-stacked","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"lan-member-preview-needs-render-proof","to":"verify-in-a-real-browser","rel":"refines"}
 {"from":"lan-member-preview-needs-render-proof","to":"client-gating-hides-ui-not-source","rel":"example-of"}
+{"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
+{"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}

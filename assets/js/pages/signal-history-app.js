@@ -1279,14 +1279,14 @@
             /* Center figures */
             svg.appendChild(paSvg('text', {
                 id: 'pa-center-num',
-                x: PA_CX, y: PA_CY - 8,
+                x: PA_CX, y: PA_CY + 10,
                 'font-size': '78', 'font-weight': '900',
                 'font-family': 'var(--font-sans, sans-serif)',
                 fill: '#fff', 'text-anchor': 'middle', 'letter-spacing': '-0.04em'
             }, '0'));
 
             svg.appendChild(paSvg('text', {
-                x: PA_CX, y: PA_CY + 22,
+                x: PA_CX, y: PA_CY + 40,
                 'font-size': '10', 'font-weight': '700',
                 'font-family': 'var(--font-sans, sans-serif)',
                 fill: 'rgba(179,161,125,0.95)',
@@ -1294,7 +1294,7 @@
             }, 'SIGNALS'));
 
             svg.appendChild(paSvg('text', {
-                x: PA_CX, y: PA_CY + 44,
+                x: PA_CX, y: PA_CY + 62,
                 'font-size': '9', 'font-weight': '600',
                 'font-family': 'var(--font-sans, sans-serif)',
                 fill: 'rgba(160,160,160,0.65)',
