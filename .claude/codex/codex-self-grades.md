@@ -190,3 +190,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `compact-over-stacked`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Added a selected-ticker-aware header guide action, removed 2 earnings tags and all 6 favorite controls, standardized ticker/name spacing, and added a 1201px quote-position breakpoint. Verified 1327px, 1229px, and 390px layouts, ticker selection, Grid View, zero overflow, and zero page errors after the widget loaded.
 - What cost the points: Nothing. All 6 annotated requests work while dashboard state and trading-tool persistence remain unchanged.
+
+### 2026-07-15 · Combined LAN preview and compact economic cards
+- Task: Restore the completed Signal History preview, remove Economic Dashboard live labels, and put every mobile economic card on one line.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `compact-over-stacked`, and `fix-the-mechanism-not-the-symptom`.
+- What I did: Changed the LAN server into a combined preview that routes Signal History files from PR #494 and Dashboard files from PR #495, removed 4 Economic Dashboard live labels, and converted all 4 mobile economic cards into aligned 49px rows. Re-ran the Signal History mobile table and header tests plus dashboard checks at 1327px and 406px with zero overflow or browser errors.
+- What cost the points: The prior dashboard preview switch temporarily hid the Signal History branch changes. A 10/10 run would have configured the combined preview before handing off the dashboard URL.
