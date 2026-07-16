@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  227 nodes / 391 edges
+BCS CONTEXT CARD  2026-07-16  |  228 nodes / 392 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -113,6 +113,7 @@ See CLAUDE.md.
   [mobile row alignment / ticker columns / status columns] → Repeated mobile rows only align when every row uses the same explicit column trac… (mobile-rows-need-shared-explicit-tracks)
   [move admin into avatar / admin member menu / duplicate mobile admin] → When an avatar disclosure is the canonical identity surface, role-specific destin… (admin-tools-belong-with-member-identity)
   [duplicate loading / empty skeleton background / loading activity] → When adjacent panels load the same dataset, show one explicit loading message and… (one-owner-for-loading-feedback)
+  [filter overlap / collapsed popover / popover too narrow] → Anchor a compact popover to its icon only when the panel should match that icon's… (popover-anchor-must-match-panel-scope)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

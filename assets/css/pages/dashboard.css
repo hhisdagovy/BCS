@@ -4145,11 +4145,23 @@
                 gap: 0.35rem;
             }
 
-            .sig-filter-menu,
+            .sig-filter-menu {
+                position: static;
+                flex: 0 0 auto;
+                min-width: 0;
+            }
+
             .sig-search-menu {
                 position: relative;
                 flex: 0 0 auto;
                 min-width: 0;
+            }
+
+            .sig-filter-menu .sig-bottom-controls {
+                top: calc(100% + 0.45rem);
+                right: 0;
+                left: 0;
+                width: auto;
             }
 
             .sig-filter-trigger,
