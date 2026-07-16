@@ -260,3 +260,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser` and exact geometry over visual guessing.
 - What I did: Removed the chart icon and added a mobile-only title inset matching the period button padding. Verified a 0px horizontal offset at the exact 422×964 review viewport, with zero overflow or browser errors.
 - What cost the points: Nothing. The requested characters align exactly.
+
+### 2026-07-15 · Matched overview headings
+- Task: Remove the Signal Activity icon and match its heading size and thickness to Signal Performance.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and exact computed-style comparison.
+- What I did: Removed the compass icon and matched both headings at 13.76px, weight 700, and 0.8256px letter spacing. Verified a 0px left offset at the exact 439×964 review viewport with zero overflow or browser errors.
+- What cost the points: Nothing. Both overview headings now use identical typography and alignment.
