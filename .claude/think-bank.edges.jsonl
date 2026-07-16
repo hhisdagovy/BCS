@@ -407,3 +407,4 @@
 {"from":"lan-member-preview-needs-render-proof","to":"client-gating-hides-ui-not-source","rel":"example-of"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}
+{"from": "perf-cli-chrome-path-env", "to": "perf-lighthouse-chrome-fallback", "rel": "supports"}
