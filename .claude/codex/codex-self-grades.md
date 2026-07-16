@@ -294,3 +294,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `range-gates-not-head-commits`, `fix-the-mechanism-not-the-symptom`, and verify deployed assets against current main.
 - What I did: Proved PR #495 merged into main, compared current main with live dashboard assets, traced the skipped Pages deployment to the failed memory-flywheel job, and prepared the required post-merge grade and bank update.
 - What cost the points: The feature PR's branch-level memory commits were collapsed into the merge range, leaving no later memory-only commit and preventing deployment. A 10/10 workflow would create the required follow-up before expecting the live site to update.
+
+### 2026-07-15 · Dashboard signal command center refinement
+- Task: Compact the dashboard signal filters, search, featured card, actions, borders, and progress layout across desktop and mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Moved status and direction controls into a Filter disclosure beside a compact search field and live update time, removed the duplicate header history link, neutralized decorative card borders, tightened the featured signal hierarchy, reduced the 3 actions to intrinsic controls, and removed the mobile progress track's forced overflow. Verified with the signed-in real-data LAN at desktop and a 467px phone viewport, including a contained filter menu, zero card or progress overflow, and the repository signal-page guard.
+- What cost the points: Nothing. All 6 annotated requests passed live-data visual, interaction, geometry, syntax, and generated-signal checks.
