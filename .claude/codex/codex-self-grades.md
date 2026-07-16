@@ -384,3 +384,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: branch isolation, generated-context regeneration, and safe force-push.
 - What I did: Rebasing the 9 dashboard commits onto current origin/main, resolved only the generated think-bank context at each replay, regenerated that context from the merged append-only sources, reran syntax and signal-page checks, and updated the PR with force-with-lease.
 - What cost the points: Nothing. Source JSONL merged automatically, generated context was rebuilt, and feature code required no lossy conflict choice.
+
+### 2026-07-16 · Pages artifact source-category rail
+- Task: Fix PR #503's recurring Pages artifact failure and prevent the same class of failure from reaching CI again.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `memory-rails-all-branches`, and `range-gates-not-head-commits`.
+- What I did: Traced the failure to one undefined Think Bank category, corrected the append-only node, made CI name invalid nodes, added staged-source validation to pre-commit, and added a regression proving undefined categories are blocked locally.
+- What cost the points: Nothing. The full Think Bank health check and hook regression suite pass before push.

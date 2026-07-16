@@ -425,3 +425,4 @@
 {"from":"breakpoint-state-should-not-persist-native-open","to":"popover-anchor-must-match-panel-scope","rel":"supports"}
 {"from":"new-pr-needs-new-head-branch","to":"branch-isolation-posture","rel":"supports"}
 {"from":"rebase-generated-context-from-sources","to":"range-gates-not-head-commits","rel":"supports"}
+{"from":"validate-think-bank-sources-before-ci","to":"memory-rails-all-branches","rel":"refines"}
