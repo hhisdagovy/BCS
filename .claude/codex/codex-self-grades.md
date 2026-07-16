@@ -287,3 +287,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser` and exact computed-style comparison.
 - What I did: Removed the compass icon and matched both headings at 13.76px, weight 700, and 0.8256px letter spacing. Verified a 0px left offset at the exact 439×964 review viewport with zero overflow or browser errors.
 - What cost the points: Nothing. Both overview headings now use identical typography and alignment.
+
+### 2026-07-15 · Dashboard deployment gate repair
+- Task: Diagnose why merged Dashboard changes were absent from production and restore deployment eligibility.
+- Self-grade: **9/10**
+- Applied prior lessons: `range-gates-not-head-commits`, `fix-the-mechanism-not-the-symptom`, and verify deployed assets against current main.
+- What I did: Proved PR #495 merged into main, compared current main with live dashboard assets, traced the skipped Pages deployment to the failed memory-flywheel job, and prepared the required post-merge grade and bank update.
+- What cost the points: The feature PR's branch-level memory commits were collapsed into the merge range, leaving no later memory-only commit and preventing deployment. A 10/10 workflow would create the required follow-up before expecting the live site to update.
