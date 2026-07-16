@@ -3948,6 +3948,21 @@
             flex: 0 0 auto;
         }
 
+        .sig-search-menu {
+            position: relative;
+            flex: 0 1 340px;
+            min-width: 180px;
+        }
+
+        .sig-search-menu summary { display: none; list-style: none; }
+        .sig-search-menu summary::-webkit-details-marker { display: none; }
+        .sig-search-popover { display: block !important; }
+
+        .sig-search-menu .sig-search-wrap {
+            width: 100%;
+            min-width: 0;
+        }
+
         .sig-filter-menu summary {
             list-style: none;
         }
@@ -4119,14 +4134,63 @@
             }
 
             .signals-section-header {
-                flex-wrap: wrap;
+                flex-wrap: nowrap;
+                gap: 0.4rem;
             }
 
             .signals-header-right {
-                width: 100%;
+                width: auto;
+                flex: 0 0 auto;
+                margin-left: auto;
+                gap: 0.35rem;
             }
 
-            .signals-header-right .sig-search-wrap {
+            .sig-filter-menu,
+            .sig-search-menu {
+                position: relative;
+                flex: 0 0 auto;
+                min-width: 0;
+            }
+
+            .sig-filter-trigger,
+            .sig-search-trigger {
+                width: 2rem;
+                min-width: 2rem;
+                min-height: 2rem;
+                padding: 0;
+            }
+
+            .sig-filter-trigger span { display: none; }
+
+            .sig-search-menu summary.sig-search-trigger {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid rgba(255,255,255,0.11);
+                border-radius: 8px;
+                background: rgba(255,255,255,0.04);
+                color: rgba(255,255,255,0.7);
+                cursor: pointer;
+            }
+
+            .sig-search-popover {
+                position: absolute;
+                z-index: 30;
+                top: calc(100% + 0.45rem);
+                right: 0;
+                width: min(280px, calc(100vw - 3.7rem));
+                padding: 0.55rem;
+                border: 1px solid rgba(201,176,55,0.22);
+                border-radius: 10px;
+                background: #0b1019;
+                box-shadow: 0 16px 36px rgba(0,0,0,0.42);
+            }
+
+            .sig-search-menu:not([open]) > .sig-search-popover {
+                display: none !important;
+            }
+
+            .sig-search-menu .sig-search-wrap {
                 min-height: 2rem;
             }
 
@@ -4141,6 +4205,11 @@
                 flex-direction: row;
                 align-items: center;
             }
+
+            .sig-command-center .sig-card-top .sig-ticker-badge { font-size: 0.78rem; font-weight: 900; }
+            .sig-command-center .sig-card-top .sig-contract-type { font-size: 0.68rem; font-weight: 800; }
+            .sig-command-center .sig-card-top .sig-signal-type { font-size: 0.62rem; font-weight: 650; color: rgba(255,255,255,0.58); }
+            .sig-command-center .sig-card-top .sig-status-badge { font-size: 0.58rem; font-weight: 800; }
 
             .sig-command-center .sig-card-right {
                 width: auto;
