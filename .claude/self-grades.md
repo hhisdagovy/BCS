@@ -789,3 +789,18 @@ Read-receipt: applied `carousel-dom-scope-moves` (document-level delegation + si
 - AI-premium tells: 10 — dense small text, existing surface language reused, fences kept out of the visual skin's way but always present.
 - Efficiency: 8 — the build itself was single-pass, but verification burned ~6 tool calls chasing a phantom bug: clicked a row in one call, read state in the next, and the harness page had reloaded in between (pane was already timing out with black screenshots). One atomic javascript_exec block (select → click → assert) settled it instantly; should have switched to atomic verification the moment the pane first timed out.
 Self-grade: **9/10 (A)**. The point went to verification efficiency; the fix is banked as think-bank node `atomic-js-verification-in-flaky-panes` (feature architecture banked as `signal-story-two-composers`).
+
+## 2026-07-15 — perf-optimize (signal-spy)
+Section: signal-spy, static-analysis (no Chrome available). Result: clean, no fix needed. State advanced (visited: +signal-spy).
+Self-grade: 9/10 — correct routine execution; docked for third consecutive Chrome-unavailable run forcing static-analysis fallback (flagged for Hamza: consider provisioning headless Chrome in the scheduled-task environment).
+
+### 2026-07-15 — perf-optimize (signal-spy) — corrected to real Lighthouse
+Read-receipt: applied `perf-lighthouse-chrome-fallback` — checked cached Puppeteer/Playwright Chromium dirs before finalizing the static-analysis draft (my earlier entry above was premature), found chromium-1228, set CHROME_PATH, ran 3 real Lighthouse runs. Result: median perf 99, FCP/LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests — clean, all targets met, no fix needed. Overwrote the static-analysis report/state entries with the real data.
+Self-grade: 10/10 — applied the exact lesson the think bank flagged, avoided shipping a CLS-blind static-analysis report as the final artifact, corrected course before committing anything to a branch. Banked a supporting node (`perf-cli-chrome-path-env`) with the concrete CHROME_PATH mechanism.
+### 2026-07-14 · BCS Perf Cycle — signal-spy section (scheduled task)
+- Task: staged daily perf sweep, section `signal-spy`.
+- Read-receipt: applied prior lesson from signal-tsla/signal-amzn precedent (static-analysis fallback is valid when Chrome is unavailable; compare structurally against already-verified-clean sibling pages rather than halting).
+- Self-grade: **8/10**
+- Solved the ask: verified signal-spy against the 5 other already-clean signal pages (local FA subset, correct lazy/non-lazy image split, no render-blocking head scripts), found no deviation, recorded clean, advanced state correctly to the real next unvisited section (had to self-correct mid-run after discovering I'd started from a stale branch that lacked the real perf-state.json/perf-optimize.md — main was already 7 sections into cycle 2).
+- Efficiency cost: burned a full pass building a fix for `home` (FA CDN preload swap) before noticing main had already replaced FA with a local subset there — that work was discarded. Fix for next time: verify current branch is up to date with `origin/main` and re-read `.claude/perf-state.json` from HEAD *before* diagnosing anything, not after.
+- No fix needed this run (section clean); no PR opened per the routine's own rule (clean section = no PR needed).

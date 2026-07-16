@@ -34,7 +34,7 @@
         <div class="hist-stats-card" id="hist-stats-card">
             <div class="hist-stats-header">
                 <div class="hist-stats-title">
-                    <i class="fas fa-chart-bar"></i> Signal Performance
+                    Signal Performance
                     <button class="hsp-method-btn" id="hsp-method-btn" aria-label="How stats are calculated" title="">
                         <i class="fas fa-circle-question"></i>
                     </button>
@@ -82,10 +82,17 @@
 
             <!-- Header bar -->
             <div class="pa-header">
-                <span class="pa-header-label">
-                    <i class="fas fa-compass"></i>
-                    <span id="pa-year-label">Signal Activity · 2026 ring</span>
-                </span>
+                <div class="pa-header-copy">
+                    <span class="pa-header-label">
+                        <span id="pa-year-label">Signal Activity · 2026 ring</span>
+                    </span>
+                    <button class="pa-info-btn" type="button" aria-label="How to read Signal Activity" aria-describedby="pa-info-tooltip">
+                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    </button>
+                    <div class="pa-info-tooltip" id="pa-info-tooltip" role="tooltip">
+                        Inner ring is Friday. Outer ring is Monday. Brighter cells mean more signals. Select any week to filter the table.
+                    </div>
+                </div>
                 <div class="pa-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
 
@@ -98,33 +105,13 @@
                 </div>
             </div>
 
-            <!-- Legend strip -->
-            <div class="pa-legend">
-                <span class="pa-legend-label">Inner ring · Friday</span>
-                <span class="pa-legend-rule"></span>
-                <span class="pa-legend-scale">
-                    <span class="pa-legend-word">Less</span>
-                    <span class="pa-legend-swatch" style="background:rgba(255,255,255,0.025);"></span>
-                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.30);"></span>
-                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.58);"></span>
-                    <span class="pa-legend-swatch" style="background:rgba(179,161,125,0.85);"></span>
-                    <span class="pa-legend-swatch" style="background:#E2CFB5;"></span>
-                    <span class="pa-legend-word">More</span>
-                </span>
-                <span class="pa-legend-rule"></span>
-                <span class="pa-legend-label">Outer ring · Monday</span>
-                <span class="pa-legend-rule"></span>
-                <span class="pa-legend-label" style="color:rgba(179,161,125,0.5);">Click a week to filter</span>
-            </div>
-
         </div>
         </div>
         <!-- Filters -->
-        <div class="hist-filter-card" id="hist-filters">
+        <div class="hist-filter-card" id="hist-filters" hidden>
             <div class="hfc-header">
                 <div class="hfc-title">
                     <i class="fas fa-sliders"></i> Filters
-                    <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
                 </div>
                 <button class="hfc-clear-btn" id="hist-clear-btn">
                     <i class="fas fa-xmark"></i> Clear
@@ -133,7 +120,16 @@
             <div class="hfc-body">
                 <!-- Ticker -->
                 <div class="hfc-group" id="hist-ticker-group">
-                    <div class="hfc-group-label">Ticker</div>
+                    <label class="hfc-group-label" for="hist-ticker-select">Tickers</label>
+                    <select class="hfc-select" id="hist-ticker-select" aria-label="Ticker filter">
+                        <option value="ALL">All tickers</option>
+                        <option value="SPY">SPY</option>
+                        <option value="TSLA">TSLA</option>
+                        <option value="META">META</option>
+                        <option value="AAPL">AAPL</option>
+                        <option value="NVDA">NVDA</option>
+                        <option value="AMZN">AMZN</option>
+                    </select>
                     <div class="hfc-pills">
                         <button class="hfc-pill active" data-ticker="ALL">All</button>
                         <button class="hfc-pill t-spy" data-ticker="SPY"><span class="hfc-dot spy"></span>SPY</button>
@@ -148,8 +144,13 @@
                 <div class="hfc-divider" id="hist-ticker-divider"></div>
 
                 <!-- Direction -->
-                <div class="hfc-group">
-                    <div class="hfc-group-label">Direction</div>
+                <div class="hfc-group" id="hist-direction-group">
+                    <label class="hfc-group-label" for="hist-direction-select">Direction</label>
+                    <select class="hfc-select" id="hist-direction-select" aria-label="Direction filter">
+                        <option value="ALL">All directions</option>
+                        <option value="CALL">Calls</option>
+                        <option value="PUT">Puts</option>
+                    </select>
                     <div class="hfc-pills">
                         <button class="hfc-pill active" data-dir="ALL">All</button>
                         <button class="hfc-pill call" data-dir="CALL"><i class="fas fa-arrow-trend-up"></i> Calls</button>
@@ -160,8 +161,13 @@
                 <div class="hfc-divider"></div>
 
                 <!-- Status -->
-                <div class="hfc-group">
-                    <div class="hfc-group-label">Status</div>
+                <div class="hfc-group" id="hist-status-group">
+                    <label class="hfc-group-label" for="hist-status-select">Status</label>
+                    <select class="hfc-select" id="hist-status-select" aria-label="Status filter">
+                        <option value="ALL">All statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
                     <div class="hfc-pills">
                         <button class="hfc-pill active" data-status="ALL">All</button>
                         <button class="hfc-pill" data-status="Open">Open</button>
@@ -173,16 +179,25 @@
 
                 <!-- Date Range -->
                 <div class="hfc-group hfc-date-group">
-                    <div class="hfc-group-label">Date Range</div>
-                    <div class="hfc-date-row">
-                        <input type="date" class="hfc-date-input" id="hist-date-from">
-                        <span class="hfc-date-arrow">→</span>
-                        <input type="date" class="hfc-date-input" id="hist-date-to">
-                    </div>
-                    <div class="hfc-presets">
-                        <button class="hfc-preset" data-preset="today">Today</button>
-                        <button class="hfc-preset" data-preset="week">This Week</button>
-                        <button class="hfc-preset" data-preset="month">This Month</button>
+                    <label class="hfc-group-label" for="hist-date-preset">Date Range</label>
+                    <select class="hfc-select hfc-date-select" id="hist-date-preset" aria-label="Date range filter">
+                        <option value="ALL">All dates</option>
+                        <option value="TODAY">Today</option>
+                        <option value="WEEK">This week</option>
+                        <option value="MONTH">This month</option>
+                        <option value="CUSTOM">Custom range</option>
+                    </select>
+                    <div class="hfc-date-custom" id="hist-date-custom">
+                        <div class="hfc-date-row">
+                            <input type="date" class="hfc-date-input" id="hist-date-from" aria-label="Start date">
+                            <span class="hfc-date-arrow">→</span>
+                            <input type="date" class="hfc-date-input" id="hist-date-to" aria-label="End date">
+                        </div>
+                        <div class="hfc-presets">
+                            <button class="hfc-preset" data-preset="today">Today</button>
+                            <button class="hfc-preset" data-preset="week">This Week</button>
+                            <button class="hfc-preset" data-preset="month">This Month</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -195,9 +210,15 @@
                     <span class="hist-table-title">All Signals</span>
                     <span class="hist-count-badge" id="hist-row-count">—</span>
                 </div>
-                <button class="hist-export-btn" id="hist-export-btn" title="Export visible signals to CSV">
-                    <i class="fas fa-download"></i> CSV
-                </button>
+                <div class="hist-table-actions">
+                    <button class="hist-filter-toggle" id="hist-filter-toggle" type="button" aria-controls="hist-filters" aria-expanded="false">
+                        <i class="fas fa-sliders"></i> Filter
+                        <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
+                    </button>
+                    <button class="hist-export-btn" id="hist-export-btn" title="Export visible signals to CSV">
+                        <i class="fas fa-download"></i> CSV
+                    </button>
+                </div>
             </div>
 
             <div class="hist-table-scroll">

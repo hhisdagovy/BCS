@@ -1,0 +1,34 @@
+{
+  "date": "2026-07-15",
+  "section": "signal-spy",
+  "method": "lighthouse",
+  "note": "Cached Playwright Chromium found at ~/Library/Caches/ms-playwright/chromium-1228 (CHROME_PATH), used for real Lighthouse per think-bank lesson perf-lighthouse-chrome-fallback (check cached binaries before static-analysis).",
+  "runs": [
+    {"perf_score": 99, "fcp_ms": 819.66, "lcp_ms": 843.1, "tbt_ms": 0, "cls": 0.0006336232381051298, "ttfb_ms": 30.98, "total_bytes": 142200, "request_count": 20},
+    {"perf_score": 100, "fcp_ms": 495.998, "lcp_ms": 495.998, "tbt_ms": 0, "cls": 0.0006336232381051298, "ttfb_ms": 11.856, "total_bytes": 142164, "request_count": 20},
+    {"perf_score": 99, "fcp_ms": 794.24, "lcp_ms": 794.24, "tbt_ms": 0, "cls": 0.0006336232381051298, "ttfb_ms": 8.29, "total_bytes": 142160, "request_count": 20}
+  ],
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 794.24,
+    "lcp_ms": 794.24,
+    "tbt_ms": 0,
+    "cls": 0.0006336232381051298,
+    "ttfb_ms": 11.856,
+    "total_bytes": 142164,
+    "request_count": 20
+  },
+  "prior_baseline": {
+    "date": "2026-07-01",
+    "perf_score": 99,
+    "fcp_ms": 773.145,
+    "lcp_ms": 773.145,
+    "tbt_ms": 0,
+    "cls": 0.0006336232381051298,
+    "ttfb_ms": 37.306,
+    "total_bytes": 138337,
+    "request_count": 19
+  },
+  "result": "clean",
+  "fix_applied": null
+}

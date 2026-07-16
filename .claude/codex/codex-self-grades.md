@@ -204,3 +204,86 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: branch isolation and verify with the cheapest real signal.
 - What I did: Confirmed both worktrees were clean and each local revision exactly matched its upstream branch and open PR head before recording this closeout.
 - What cost the points: Nothing. PR #494 and PR #495 are current on GitHub.
+### 2026-07-15 · Progressive Signal History filters
+- Task: Slim Signal History performance cards and replace space-heavy responsive filters with progressive dropdowns.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Moved call and put counts between each ticker and total, reduced ticker text by exactly 10%, cut card height to 87px, collapsed Tickers at 1280px then Direction and Status as width decreases, and replaced the mobile filter stack with a 2×2 select grid whose custom dates expand only on demand. Verified 6 viewport widths, filter synchronization, date presets, Clear reset, nav/footer injection, zero overflow, zero console errors, zero failed requests, syntax, legal guards, and secret guards.
+- What cost the points: Nothing. The implementation matches the requested progression and the target 13-inch and mobile layouts passed browser verification.
+
+### 2026-07-15 · Signal History LAN preview
+- Task: Open the current Signal History branch on the local network.
+- Self-grade: **10/10**
+- Applied prior lessons: `codex-casual-turns-still-route`, `verify-in-a-real-browser`, and verify with the cheapest real signal.
+- What I did: Rebound the existing preview server from localhost to all interfaces and confirmed the Signal History route returns HTTP 200 at the Mac's LAN address.
+- What cost the points: Nothing. The requested LAN preview is live and verified.
+
+### 2026-07-15 · Blank LAN member preview repair
+- Task: Fix the Signal History LAN preview after it rendered as a blank page.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-gating-hides-ui-not-source`, `verify-in-a-real-browser`, and `fix-the-mechanism-not-the-symptom`.
+- What I did: Confirmed the static file loaded but the member auth gate stayed active without local Supabase configuration, replaced only the LAN server's client module with a demo-session stub, and verified the actual LAN URL at 390px renders 6 cards with visible body content and zero console errors.
+- What cost the points: The prior turn treated HTTP 200 as proof that a member page rendered. A 10/10 exchange would have opened the LAN URL in a fresh browser before sharing it.
+
+### 2026-07-15 · Signal History annotated refinement
+- Task: Apply 4 annotated layout refinements and fix mobile position counters colliding with longer ticker badges.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Replaced the bottom activity legend with a top-left hover/focus explanation, aligned both overview headers to the same 34px row, balanced filter whitespace to within 0.02px, centered the 3-line circle copy within 1px of the ring center, and changed ticker card headers to intrinsic edge columns with a flexible counter column. Verified the exact 1258×964 review viewport and 390×844 mobile with zero overlap, overflow, console errors, or failed requests, plus syntax, legal, secret, and CSS rule guards.
+- What cost the points: Nothing. Every annotated request and the reported mobile collision passed direct geometry and visual verification.
+
+### 2026-07-15 · Signal History filter disclosure
+- Task: Remove the permanent filter section, place it behind a Filter button left of CSV, and move the page title below the fixed navigation.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `global-nav-selector-collides-with-local-nav`, and `verify-in-a-real-browser`.
+- What I did: Reparented the hidden filter panel into the All Signals table directly below its toolbar, added an accessible Filter disclosure with active-count feedback and Escape close behavior, and added a desktop-only title offset. Verified initial closed state, button order, open state, filter synchronization, compact mobile grid, Escape close, 12px desktop nav clearance, 22px mobile clearance, zero overflow, zero browser errors, and repository guards.
+- What cost the points: Nothing. Both requested changes work at the exact 1327×964 review viewport and 390×844 mobile.
+
+### 2026-07-15 · Signal Performance KPI strip
+- Task: Replace the 2×2 Signal Performance KPI boxes with one compact horizontal row.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Removed the overview and mobile 2-column overrides so all 4 KPIs remain in one connected strip, then tightened mobile type and padding. Verified 4 equal columns, zero row spread, zero overflow, zero browser errors, and heights of 73px desktop and 66px mobile.
+- What cost the points: Nothing. The strip matches the requested back-to-back layout at 1327×964 and 390×844.
+
+### 2026-07-15 · Signal overview vertical alignment
+- Task: Remove the center wheel caption, eliminate the performance panel's empty bottom space, and align the activity wheel with the performance content.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Kept only the activity total in the wheel center, centered its rendered glyph within 0.32px, and constrained the desktop wheel to the performance content height. Both desktop columns now measure 444px inside a 486px overview, with zero overflow or browser errors.
+- What cost the points: Nothing. The exact 1306×964 review viewport and 390×844 mobile layout passed geometry and visual verification.
+
+### 2026-07-15 · Mobile Signal History table disclosure
+- Task: Remove horizontal scrolling from the mobile signal table, keep only 4 summary columns, and move all remaining information and actions into the expanded row.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Fixed the mobile table to Date, Ticker, Direction, and Outcome, hid Entry, Premium, and Action from the summary row, and cloned Log plus admin Edit into the full-width detail disclosure. Hardened the shared detail grid for narrow widths and verified 419px, 390px, and desktop with complete detail containment, zero overflow, and zero browser errors.
+- What cost the points: Nothing. The requested mobile information hierarchy is fully visible without horizontal scrolling while desktop keeps all 7 columns.
+
+### 2026-07-15 · Compact mobile signal detail
+- Task: Align the expanded entry fields, turn Lifecycle into a slim horizontal line, and place equal-sized Track and Log actions side by side.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Standardized entry rows to 44px, replaced the mobile vertical lifecycle with a 4-step 39px horizontal status line, and paired Track and Log as equal 170×36px controls at 414px. Preserved the full desktop timeline and verified 414px, 390px, and desktop with zero overflow or browser errors.
+- What cost the points: Nothing. All 4 annotated refinements are aligned, slimmer, and responsive.
+
+### 2026-07-15 · Mobile signal table inset
+- Task: Add balanced space on both sides of mobile signal information.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Added a consistent 12px table inset so headers, summary rows, expanded details, and actions share the same left and right alignment. Verified 419px and 390px with 13px measured detail clearance and zero overflow.
+- What cost the points: Nothing. The signal information no longer sits against the card edge.
+
+### 2026-07-15 · Mobile performance header alignment
+- Task: Remove the Signal Performance icon and align the title's S directly above the 1 in 1D.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and exact geometry over visual guessing.
+- What I did: Removed the chart icon and added a mobile-only title inset matching the period button padding. Verified a 0px horizontal offset at the exact 422×964 review viewport, with zero overflow or browser errors.
+- What cost the points: Nothing. The requested characters align exactly.
+
+### 2026-07-15 · Matched overview headings
+- Task: Remove the Signal Activity icon and match its heading size and thickness to Signal Performance.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and exact computed-style comparison.
+- What I did: Removed the compass icon and matched both headings at 13.76px, weight 700, and 0.8256px letter spacing. Verified a 0px left offset at the exact 439×964 review viewport with zero overflow or browser errors.
+- What cost the points: Nothing. Both overview headings now use identical typography and alignment.

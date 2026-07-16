@@ -402,3 +402,9 @@
 {"from": "signal-story-two-composers", "to": "carousel-dom-scope-moves", "rel": "relates-to"}
 {"from": "atomic-js-verification-in-flaky-panes", "to": "verify-in-a-real-browser", "rel": "supports"}
 {"from": "atomic-js-verification-in-flaky-panes", "to": "laptop-hero-overlap-needs-browser-proof", "rel": "relates-to"}
+{"from":"compact-over-stacked","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"lan-member-preview-needs-render-proof","to":"verify-in-a-real-browser","rel":"refines"}
+{"from":"lan-member-preview-needs-render-proof","to":"client-gating-hides-ui-not-source","rel":"example-of"}
+{"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
+{"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}
+{"from": "perf-cli-chrome-path-env", "to": "perf-lighthouse-chrome-fallback", "rel": "supports"}
