@@ -391,3 +391,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `memory-rails-all-branches`, and `range-gates-not-head-commits`.
 - What I did: Traced the failure to one undefined Think Bank category, corrected the append-only node, made CI name invalid nodes, added staged-source validation to pre-commit, and added a regression proving undefined categories are blocked locally.
 - What cost the points: Nothing. The full Think Bank health check and hook regression suite pass before push.
+
+### 2026-07-16 · Dashboard trade-switch gap repair
+- Task: Fix the large blank gap that appeared when selecting the next dashboard trade on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `density-is-a-feature`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
+- What I did: Traced the gap to a mobile positioning override that put hidden carousel cards back into normal flow, restored absolute positioning, and verified SPY, META, TSLA, and AAPL selection at 396px and 1440px.
+- What cost the points: Nothing. Every selected card remained at a 0px track offset, all inactive cards stayed out of flow, and neither viewport overflowed horizontally.

@@ -3875,7 +3875,7 @@
             .sig-activity-side .sig-status-badge { font-size: 0.56rem; padding: 0.18rem 0.38rem; }
             .sig-activity-side .sig-time { font-size: 0.56rem; }
 
-            .sig-command-center .sig-featured-card { position: relative; padding-bottom: 2rem; }
+            .sig-command-center .sig-featured-card { position: absolute; padding-bottom: 2rem; }
             .sig-command-center .sig-card-top { flex-direction: row; align-items: center; gap: 0.4rem; }
             .sig-command-center .sig-card-left { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; gap: 0.35rem; }
             .sig-command-center .sig-card-right { width: auto; flex: 0 0 auto; }
