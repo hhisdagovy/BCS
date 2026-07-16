@@ -420,3 +420,4 @@
 {"from":"mobile-rows-need-shared-explicit-tracks","to":"density-is-a-feature","rel":"supports"}
 {"from":"admin-tools-belong-with-member-identity","to":"member-identity-one-surface","rel":"refines"}
 {"from":"one-owner-for-loading-feedback","to":"density-is-a-feature","rel":"supports"}
+{"from":"popover-anchor-must-match-panel-scope","to":"compact-over-stacked","rel":"supports"}

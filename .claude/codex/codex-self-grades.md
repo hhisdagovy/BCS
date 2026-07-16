@@ -349,3 +349,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Removed the empty featured-card skeleton so Recent Signal Activity owns loading feedback, made filter and search icon-only controls beside the refresh pill, added a contained search disclosure, centered both channel action icons, and set an explicit ticker, direction, description, status hierarchy.
 - What cost the points: Nothing. The 400px signed-in browser verified the clean loading state, contained search expansion, real-data hierarchy, and zero horizontal growth.
+
+### 2026-07-16 · Mobile filter popover containment
+- Task: Fix the mobile signal filter collapsing and overlapping the featured card.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
+- What I did: Separated the filter and search positioning contexts so the filter anchors to the full header instead of its 32px icon, while search remains anchored to its own trigger.
+- What cost the points: Nothing. The 400px live browser showed a contained full-width panel with 4 aligned status controls and 3 aligned direction controls.
