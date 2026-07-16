@@ -370,3 +370,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `one-mobile-heading-token`, `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
 - What I did: Added one shared desktop heading size with the existing unified mobile override, mirrored the desktop header to the command-center columns, placed Filter at the right-column edge with search beside it, and replaced persisted native disclosure state with an explicit mobile-only search class.
 - What cost the points: Nothing. Mobile reloaded icon-only with search closed, syntax and signal generation passed, and desktop layout is governed by the same column tracks as the content below.
+
+### 2026-07-16 · Fresh dashboard polish PR
+- Task: Create a new pull request for the completed dashboard work.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, intentional publishing, and clean PR scope.
+- What I did: Confirmed PR #502 remained open, created a distinct isolated branch at the verified commit, pushed it without staging generated scratch files, and opened draft PR #503 to main with full scope and validation notes.
+- What cost the points: Nothing. The previous PR remains untouched and the new PR has an independent head branch.

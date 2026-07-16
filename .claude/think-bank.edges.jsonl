@@ -423,3 +423,4 @@
 {"from":"popover-anchor-must-match-panel-scope","to":"compact-over-stacked","rel":"supports"}
 {"from":"one-mobile-heading-token","to":"density-is-a-feature","rel":"supports"}
 {"from":"breakpoint-state-should-not-persist-native-open","to":"popover-anchor-must-match-panel-scope","rel":"supports"}
+{"from":"new-pr-needs-new-head-branch","to":"branch-isolation-posture","rel":"supports"}
