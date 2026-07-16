@@ -417,3 +417,4 @@
 {"from":"perf-state-json-merge-corruption","to":"perf-state-check-head-vs-disk","rel":"refines"}
 {"from":"display-current-rate-not-range-start","to":"dont-hardcode-derived-data","rel":"supports"}
 {"from":"preview-cache-must-not-mask-code","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"mobile-rows-need-shared-explicit-tracks","to":"density-is-a-feature","rel":"supports"}

@@ -328,3 +328,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser` and `preview-cache-must-not-mask-code`.
 - What I did: Confirmed port 8766 served commit 056663e from the correct worktree, traced the mismatch to repeated 304 responses, added no-store headers to the real-data preview server, restarted it, and navigated the claimed in-app tab to a unique URL that rendered the updated disclosure and member menu.
 - What cost the points: Nothing. The correct branch is now served without browser asset caching.
+
+### 2026-07-16 · Mobile dashboard column alignment
+- Task: Align mobile signal fields and macro values, relocate signal age, standardize section headings, and remove the Sentiment live badge.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Restored edge-to-edge label/value alignment for entry and contract rows, compressed the featured header to one line, anchored age beside the action footer, assigned explicit ticker/direction/status tracks to activity rows, aligned all macro values to one fixed column, capitalized the requested headings, and removed the redundant Live badge.
+- What cost the points: Nothing. The signed-in 440px browser check showed correct real-data alignment with no horizontal overflow.
