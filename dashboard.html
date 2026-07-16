@@ -190,11 +190,12 @@
                         <div class="bento-card-title section-title-premium">Signal Channels</div>
                         <div class="sc2-head-meta">
                             <span class="sc2-user-chip" id="sc2-user-chip"><i class="fas fa-chevron-down"></i> @member</span>
-                            <span class="sc2-tag-pill">Earnings</span>
-                            <span class="sc2-tag-pill soon" id="sc2-earnings-soon" hidden>—</span>
                         </div>
                     </div>
-                    <button type="button" class="sc2-grid-toggle" id="sc2-grid-toggle"><i class="fas fa-table-cells"></i> Grid View</button>
+                    <div class="sc2-header-actions">
+                        <button type="button" class="signals-link" id="sc2-guide-btn" data-ticker="SPY"><i class="fas fa-book-open"></i> View Guide</button>
+                        <button type="button" class="sc2-grid-toggle" id="sc2-grid-toggle"><i class="fas fa-table-cells"></i> Grid View</button>
+                    </div>
                 </div>
 
                 <!-- Telegram connect / access state (populated by renderTelegramConnect) -->
@@ -236,9 +237,6 @@
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('SPY')"><i class="fas fa-book-open"></i> View Guide</button>
-                        </div>
                     </div></div>
                 </div>
 
@@ -257,9 +255,6 @@
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('TSLA')"><i class="fas fa-book-open"></i> View Guide</button>
-                        </div>
                     </div></div>
                 </div>
 
@@ -278,9 +273,6 @@
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('META')"><i class="fas fa-book-open"></i> View Guide</button>
-                        </div>
                     </div></div>
                 </div>
 
@@ -299,9 +291,6 @@
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('AAPL')"><i class="fas fa-book-open"></i> View Guide</button>
-                        </div>
                     </div></div>
                 </div>
 
@@ -320,9 +309,6 @@
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('NVDA')"><i class="fas fa-book-open"></i> View Guide</button>
-                        </div>
                     </div></div>
                 </div>
 
@@ -341,9 +327,6 @@
                         </div>
                         <div class="sc-recent-label">Recent Signals</div>
                         <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions">
-                            <button class="signals-link" onclick="openGuideModal('AMZN')"><i class="fas fa-book-open"></i> View Guide</button>
-                        </div>
                     </div></div>
                 </div>
 

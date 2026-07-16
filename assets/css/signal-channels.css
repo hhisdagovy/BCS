@@ -25,6 +25,29 @@
     width: 100%;
 }
 
+.sc2-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sc2-header-actions .signals-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(201, 176, 55, 0.28);
+    background: rgba(201, 176, 55, 0.08);
+    color: var(--primary-gold);
+    font-size: 0.68rem;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
 .sc2-user-chip {
     display: inline-flex;
     align-items: center;
@@ -220,29 +243,18 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.sc2-fav-btn {
-    position: absolute;
-    top: 0.55rem;
-    right: 0.55rem;
-    border: 0;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.28);
-    font-size: 0.72rem;
-    cursor: pointer;
-    padding: 0.15rem;
-    transition: color 0.18s;
-}
-
-.sc2-fav-btn:hover,
-.sc2-fav-btn.is-on {
-    color: var(--primary-gold);
-}
-
 .sc2-card-head {
     display: flex;
     align-items: center;
     gap: 0.55rem;
     padding-right: 1rem;
+}
+
+.sc2-card-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.16rem;
 }
 
 .sc2-card-head .stock-ticker-icon {
@@ -437,6 +449,19 @@
     .sc2-card-face {
         height: 100%;
     }
+
+    .sc2-card-head { padding-right: 3.25rem; }
+
+    .sc2-quote-block {
+        position: absolute;
+        top: 0.72rem;
+        right: 0.75rem;
+        align-items: flex-end;
+        gap: 0.05rem;
+    }
+
+    .sc2-quote-block .sc-price { font-size: 0.92rem; }
+    .sc2-quote-block .sc-change { font-size: 0.62rem; }
 }
 
 @media (max-width: 1200px) {
