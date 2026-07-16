@@ -1837,9 +1837,9 @@
 
             .econ-stat {
                 display: grid;
-                grid-template-columns: 26px 105px 105px minmax(0, 1fr);
+                grid-template-columns: 24px 92px 90px minmax(0, 1fr);
                 align-items: center;
-                gap: 0.45rem;
+                gap: 0.32rem;
                 min-height: 48px;
                 padding: 0.65rem 0.75rem;
             }
@@ -1856,7 +1856,7 @@
                 gap: 0.25rem;
                 white-space: nowrap;
                 justify-self: start;
-                width: 105px;
+                width: 90px;
             }
             .econ-stat-value { font-size: 1rem; }
             .econ-stat-trend { font-size: 0.55rem; }
@@ -1865,6 +1865,7 @@
                 white-space: nowrap;
                 text-align: right;
             }
+            #econ-fed-date { font-size: 0.5rem; }
             .fomc-s-badge { display: none; }
         }
 
@@ -3775,6 +3776,13 @@
         }
 
         @media (max-width: 520px) {
+            .section-title-premium,
+            .dmc-panel-header .section-title-premium,
+            .bento-card-title.section-title-premium,
+            .sig-activity-header .section-title-premium {
+                font-size: 0.9rem !important;
+            }
+
             .sig-carousel-track {
                 min-height: 450px;
             }

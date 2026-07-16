@@ -356,3 +356,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
 - What I did: Separated the filter and search positioning contexts so the filter anchors to the full header instead of its 32px icon, while search remains anchored to its own trigger.
 - What cost the points: Nothing. The 400px live browser showed a contained full-width panel with 4 aligned status controls and 3 aligned direction controls.
+
+### 2026-07-16 · Unified mobile section typography
+- Task: Make all dashboard section titles the same size and fix the clipped Fed midpoint label.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `dont-hardcode-derived-data`, and `verify-in-a-real-browser`.
+- What I did: Applied one 0.9rem mobile heading token across all section-title contexts, rebalanced the economic row grid, and shortened the precise Fed freshness copy to Current midpoint.
+- What cost the points: Nothing. Browser-computed styles confirmed all 7 dashboard titles at 14.4px, and the complete Fed label fits with 13px of right clearance.
