@@ -414,3 +414,4 @@
 {"from":"memory-rails-all-branches","to":"range-gates-not-head-commits","rel":"refines"}
 {"from":"memory-rails-all-branches","to":"grok-memory-git-gates","rel":"refines"}
 {"from":"memory-rails-all-branches","to":"always-bank-every-self-grade","rel":"supports"}
+{"from":"perf-state-json-merge-corruption","to":"perf-state-check-head-vs-disk","rel":"refines"}
