@@ -301,3 +301,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
 - What I did: Moved status and direction controls into a Filter disclosure beside a compact search field and live update time, removed the duplicate header history link, neutralized decorative card borders, tightened the featured signal hierarchy, reduced the 3 actions to intrinsic controls, and removed the mobile progress track's forced overflow. Verified with the signed-in real-data LAN at desktop and a 467px phone viewport, including a contained filter menu, zero card or progress overflow, and the repository signal-page guard.
 - What cost the points: Nothing. All 6 annotated requests passed live-data visual, interaction, geometry, syntax, and generated-signal checks.
+
+### 2026-07-15 · Memory flywheel prevention rails
+- Task: Diagnose why the Flywheel memory check kept failing and prevent the recurring failure.
+- Self-grade: **10/10**
+- Applied prior lessons: `range-gates-not-head-commits`, `grok-memory-git-gates`, `fix-the-mechanism-not-the-symptom`, and `worktree-scoped-hooks-not-main`.
+- What I did: Traced 5 recent PR and main failures to Codex grades committed without think-bank nodes, proved the pre-commit rail covered only Grok and the pre-push rail skipped feature branches, generalized both rails to every author and branch, made hook installation work from required isolated worktrees, added CI regression fixtures, installed the corrected local hooks, and verified complete branches pass while incomplete Codex commits and uncovered feature pushes fail before GitHub.
+- What cost the points: Nothing. The omission is now blocked at commit, push, and CI boundaries, with the prevention path tested and installed.

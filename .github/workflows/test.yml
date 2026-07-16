@@ -180,6 +180,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Test memory flywheel hooks
+        run: bash scripts/test-memory-flywheel-hooks.sh
+
       - name: Verify memory flywheel on production changes
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
