@@ -321,3 +321,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `dont-hardcode-derived-data`, `client-service-need-first`, and `verify-in-a-real-browser`.
 - What I did: Removed economic-card accent rails, converted the target range to one midpoint value, replaced the misleading range-start date with a current-value label, aligned contract label/value pairs, centered entry price, kept mobile activity rows on one line, and made the position explanation a phone-collapsed disclosure. Verified real signal data and the 3.63% midpoint in the in-app browser, plus syntax and diff checks.
 - What cost the points: The in-app browser reverted to a desktop viewport during the final pass, so the exact 450px result was validated from responsive rules and prior live mobile evidence rather than a fresh final screenshot.
+
+### 2026-07-16 · Uncached localhost dashboard preview
+- Task: Fix the in-app browser showing stale dashboard code.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and `preview-cache-must-not-mask-code`.
+- What I did: Confirmed port 8766 served commit 056663e from the correct worktree, traced the mismatch to repeated 304 responses, added no-store headers to the real-data preview server, restarted it, and navigated the claimed in-app tab to a unique URL that rendered the updated disclosure and member menu.
+- What cost the points: Nothing. The correct branch is now served without browser asset caching.

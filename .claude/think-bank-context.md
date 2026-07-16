@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  223 nodes / 387 edges
+BCS CONTEXT CARD  2026-07-16  |  224 nodes / 388 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -109,6 +109,7 @@ See CLAUDE.md.
   [avatar menu / member dropdown / account nav] → Member name, plan, connected-channel identity, settings, workspace switchers, and… (member-identity-one-surface)
   [memory flywheel / memory check / grade without node] → A CI memory gate is too late if local rails cover only one AI or only direct push… (memory-rails-all-branches)
   [single fed funds number / stale rate date / target range midpoint] → When a service returns a policy target range and the interface needs one number, … (display-current-rate-not-range-start)
+  [old website code / stale localhost / browser shows old changes] → A long-running local preview that serves changing HTML, CSS, or JavaScript should… (preview-cache-must-not-mask-code)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
