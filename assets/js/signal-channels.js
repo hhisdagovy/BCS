@@ -157,9 +157,8 @@ import { TWELVE_DATA_API } from './config.js';
 
     function buildCardFace(sym) {
         return '<div class="sc2-card-face" role="button" tabindex="0" aria-label="' + sym + ' channel">' +
-            '<button type="button" class="sc2-fav-btn" aria-label="Favorite ' + sym + '"><i class="far fa-star"></i></button>' +
             '<div class="sc2-card-head">' + (ICON_HTML[sym] || '') +
-                '<div><div class="sc2-card-sym">' + sym + '</div>' +
+                '<div class="sc2-card-copy"><div class="sc2-card-sym">' + sym + '</div>' +
                 '<div class="sc2-card-name">' + (NAMES[sym] || sym) + '</div></div>' +
             '</div>' +
             '<div class="sc2-quote-block sc-quote loading" data-quote>' +
@@ -229,6 +228,8 @@ import { TWELVE_DATA_API } from './config.js';
 
     function selectChannel(row, panel) {
         if (!row || row.classList.contains('row-locked')) return;
+        var guideBtn = panel.querySelector('#sc2-guide-btn');
+        if (guideBtn) guideBtn.dataset.ticker = row.dataset.ticker;
         if (panel.classList.contains('sc2-grid-mode')) {
             row.classList.toggle('expanded');
             return;
@@ -274,19 +275,6 @@ import { TWELVE_DATA_API } from './config.js';
         if (username) paintUserChip({ telegram: String(username).replace(/^@/, '') });
     };
 
-    function syncEarningsTag() {
-        var tag = document.getElementById('sc2-earnings-soon');
-        if (!tag) return;
-        var soon = document.querySelector('#earnings-row .earnings-chip.soon');
-        if (soon) {
-            tag.textContent = soon.textContent.trim();
-            tag.classList.add('soon');
-            tag.hidden = false;
-        } else {
-            tag.hidden = true;
-        }
-    }
-
     function bindCarousel(panel) {
         var viewport = panel.querySelector('.sc2-carousel-viewport');
         var prevBtn = panel.querySelector('.sc2-nav-prev');
@@ -314,22 +302,9 @@ import { TWELVE_DATA_API } from './config.js';
         var first = panel.querySelector('.stock-row[data-ticker]');
         if (first) selectChannel(first, panel);
         paintUserChip();
-        syncEarningsTag();
         loadSparklines();
 
         panel.addEventListener('click', function (e) {
-            var fav = e.target.closest('.sc2-fav-btn');
-            if (fav) {
-                e.stopPropagation();
-                fav.classList.toggle('is-on');
-                var icon = fav.querySelector('i');
-                if (icon) {
-                    icon.classList.toggle('far', !fav.classList.contains('is-on'));
-                    icon.classList.toggle('fas', fav.classList.contains('is-on'));
-                }
-                return;
-            }
-
             var face = e.target.closest('.sc2-card-face');
             if (face && !panel.classList.contains('sc2-grid-mode')) {
                 selectChannel(face.closest('.stock-row'), panel);
@@ -337,6 +312,14 @@ import { TWELVE_DATA_API } from './config.js';
         });
 
         var gridBtn = panel.querySelector('.sc2-grid-toggle');
+        var guideBtn = panel.querySelector('#sc2-guide-btn');
+        if (guideBtn) {
+            guideBtn.addEventListener('click', function () {
+                if (typeof global.openGuideModal === 'function') {
+                    global.openGuideModal(guideBtn.dataset.ticker || 'SPY');
+                }
+            });
+        }
         if (gridBtn) {
             gridBtn.addEventListener('click', function () {
                 var on = panel.classList.toggle('sc2-grid-mode');
@@ -357,10 +340,6 @@ import { TWELVE_DATA_API } from './config.js';
             });
         }
 
-        var earnRow = document.getElementById('earnings-row');
-        if (earnRow && typeof MutationObserver !== 'undefined') {
-            new MutationObserver(syncEarningsTag).observe(earnRow, { childList: true, subtree: true });
-        }
     }
 
     global.sc2OnQuotesUpdate = updateCardQuotes;

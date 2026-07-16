@@ -1002,32 +1002,6 @@
             gap: 0.6rem;
         }
 
-        .econ-live-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.67rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            color: #4ade80;
-            border: 1px solid rgba(74,222,128,0.3);
-            background: rgba(74,222,128,0.07);
-            padding: 0.18rem 0.55rem;
-            border-radius: 50px;
-        }
-
-        .econ-live-dot {
-            width: 5px; height: 5px;
-            border-radius: 50%;
-            background: #4ade80;
-            animation: econPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes econPulse {
-            0%, 100% { opacity: 1; }
-            50%       { opacity: 0.25; }
-        }
-
         .econ-timestamp {
             font-size: 0.67rem;
             color: rgba(255,255,255,0.25);
@@ -1102,7 +1076,6 @@
             border: 1px solid;
         }
 
-        .live-s-badge { color: #4ade80; border-color: rgba(74,222,128,0.3);  background: rgba(74,222,128,0.07); }
         .fomc-s-badge { color: var(--primary-gold); border-color: rgba(201,176,55,0.3); background: rgba(201,176,55,0.07); }
 
         .econ-stat-label {
@@ -1872,8 +1845,37 @@
         @media (max-width: 480px) {
             .stats-tile-grid { grid-template-columns: 1fr 1fr; }
             .bento-card { padding: 1rem; }
-            /* Stack econ cards on very small phones */
             .econ-stat-grid { grid-template-columns: 1fr; }
+
+            .econ-stat {
+                display: grid;
+                grid-template-columns: 26px minmax(76px, 0.8fr) auto auto;
+                align-items: center;
+                gap: 0.45rem;
+                min-height: 48px;
+                padding: 0.65rem 0.75rem;
+            }
+
+            .econ-stat-top { display: contents; }
+            .econ-stat-label,
+            .econ-stat-value-row { margin: 0; }
+            .econ-stat-label {
+                font-size: 0.56rem;
+                white-space: nowrap;
+            }
+            .econ-stat-value-row {
+                flex-wrap: nowrap;
+                gap: 0.25rem;
+                white-space: nowrap;
+            }
+            .econ-stat-value { font-size: 1rem; }
+            .econ-stat-trend { font-size: 0.55rem; }
+            .econ-stat-date {
+                font-size: 0.55rem;
+                white-space: nowrap;
+                text-align: right;
+            }
+            .fomc-s-badge { display: none; }
         }
 
         /* ---- Trading Activity Heatmap ---- */

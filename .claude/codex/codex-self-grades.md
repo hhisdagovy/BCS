@@ -184,6 +184,26 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Audited every disconnected component and stale edge, archived 4 duplicate or contradictory captures, added 30 defensible semantic links, introduced append-only retirement events for nodes and edges, taught the assembler and Supabase sync to honor explicit retirements, added a CI health gate, and verified the active graph at 100% coverage with 0 unlinked thoughts and 0 unresolved links. Confirmed the gate rejects a broken 99% fixture, synced all active records, removed only explicit retired records, read the result back from Supabase, and verified System Health at 1440x900 and 390x844 with no console or overflow errors.
 - What cost the points: I initially routed through the generic hygiene and distillation commands before recognizing that the complete repair crossed their documented file boundaries and required the broad orchestrator lane. A 10/10 run would classify that cross-boundary ownership immediately and avoid the route correction plus two minor inspection retries.
 
+### 2026-07-15 · Dashboard Signal Channels refinement
+- Task: Move View Guide beside Grid View, remove earnings tags and favorites, improve card title spacing, and move quotes into the former star position only on wide screens.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `compact-over-stacked`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Added a selected-ticker-aware header guide action, removed 2 earnings tags and all 6 favorite controls, standardized ticker/name spacing, and added a 1201px quote-position breakpoint. Verified 1327px, 1229px, and 390px layouts, ticker selection, Grid View, zero overflow, and zero page errors after the widget loaded.
+- What cost the points: Nothing. All 6 annotated requests work while dashboard state and trading-tool persistence remain unchanged.
+
+### 2026-07-15 · Combined LAN preview and compact economic cards
+- Task: Restore the completed Signal History preview, remove Economic Dashboard live labels, and put every mobile economic card on one line.
+- Self-grade: **9/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `compact-over-stacked`, and `fix-the-mechanism-not-the-symptom`.
+- What I did: Changed the LAN server into a combined preview that routes Signal History files from PR #494 and Dashboard files from PR #495, removed 4 Economic Dashboard live labels, and converted all 4 mobile economic cards into aligned 49px rows. Re-ran the Signal History mobile table and header tests plus dashboard checks at 1327px and 406px with zero overflow or browser errors.
+- What cost the points: The prior dashboard preview switch temporarily hid the Signal History branch changes. A 10/10 run would have configured the combined preview before handing off the dashboard URL.
+
+### 2026-07-15 · GitHub push verification
+- Task: Push all completed Signal History and Dashboard work to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation and verify with the cheapest real signal.
+- What I did: Confirmed both worktrees were clean and each local revision exactly matched its upstream branch and open PR head before recording this closeout.
+- What cost the points: Nothing. PR #494 and PR #495 are current on GitHub.
 ### 2026-07-15 · Progressive Signal History filters
 - Task: Slim Signal History performance cards and replace space-heavy responsive filters with progressive dropdowns.
 - Self-grade: **10/10**
