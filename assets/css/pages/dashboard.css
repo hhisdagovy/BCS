@@ -1836,7 +1836,7 @@
 
             .econ-stat {
                 display: grid;
-                grid-template-columns: 26px minmax(76px, 0.8fr) auto auto;
+                grid-template-columns: 26px 105px 105px minmax(0, 1fr);
                 align-items: center;
                 gap: 0.45rem;
                 min-height: 48px;
@@ -1854,6 +1854,8 @@
                 flex-wrap: nowrap;
                 gap: 0.25rem;
                 white-space: nowrap;
+                justify-self: start;
+                width: 105px;
             }
             .econ-stat-value { font-size: 1rem; }
             .econ-stat-trend { font-size: 0.55rem; }
@@ -3785,15 +3787,15 @@
             }
 
             .sig-command-center .sig-entry-block {
-                justify-content: center;
-                text-align: center;
+                justify-content: space-between;
+                text-align: left;
                 gap: 0.55rem;
             }
 
             .sig-contract-cell {
                 display: flex;
                 align-items: baseline;
-                justify-content: center;
+                justify-content: space-between;
                 gap: 0.35rem;
                 white-space: nowrap;
             }
@@ -3842,19 +3844,28 @@
             }
 
             .sig-activity-row {
-                grid-template-columns: auto minmax(0, 1fr) auto;
+                grid-template-columns: 3rem minmax(0, 1fr) 5.35rem;
                 align-items: center;
                 gap: 0.35rem;
                 padding: 0.65rem 0.55rem;
             }
 
-            .sig-activity-ticker { min-width: 2.85rem; min-height: 1.5rem; padding: 0.25rem 0.4rem; font-size: 0.68rem; }
-            .sig-activity-top { gap: 0.3rem; overflow: hidden; }
+            .sig-activity-ticker { width: 3rem; min-width: 0; min-height: 1.5rem; padding: 0.25rem 0.3rem; font-size: 0.68rem; }
+            .sig-activity-top { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); gap: 0.25rem; overflow: hidden; }
             .sig-activity-dir { font-size: 0.62rem; }
             .sig-activity-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.62rem; }
-            .sig-activity-side { grid-column: auto; flex-direction: row; align-items: center; gap: 0.3rem; white-space: nowrap; }
+            .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; gap: 0.3rem; white-space: nowrap; }
             .sig-activity-side .sig-status-badge { font-size: 0.56rem; padding: 0.18rem 0.38rem; }
             .sig-activity-side .sig-time { font-size: 0.56rem; }
+
+            .sig-command-center .sig-featured-card { position: relative; padding-bottom: 2rem; }
+            .sig-command-center .sig-card-top { flex-direction: row; align-items: center; gap: 0.4rem; }
+            .sig-command-center .sig-card-left { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; gap: 0.35rem; }
+            .sig-command-center .sig-card-right { width: auto; flex: 0 0 auto; }
+            .sig-command-center .sig-card-top .sig-ticker-badge,
+            .sig-command-center .sig-card-top .sig-direction-badge { flex: 0 0 auto; }
+            .sig-command-center .sig-card-top .sig-signal-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.64rem; }
+            .sig-command-center .sig-card-top .sig-time { position: absolute; right: 0.85rem; bottom: 0.55rem; font-size: 0.6rem; }
 
             .sig-story-strip { padding: 0.75rem 0.85rem; }
             .sig-story-strip:not([open]) { margin-top: 0.65rem; }
