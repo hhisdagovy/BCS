@@ -408,6 +408,9 @@
 {"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}
 {"from": "perf-cli-chrome-path-env", "to": "perf-lighthouse-chrome-fallback", "rel": "supports"}
+{"from":"member-identity-one-surface","to":"nav-footer-injection","rel":"refines"}
+{"from":"member-identity-one-surface","to":"member-portal-features","rel":"organizes"}
+{"from":"member-identity-one-surface","to":"client-service-need-first","rel":"supports"}
 {"from":"memory-rails-all-branches","to":"range-gates-not-head-commits","rel":"refines"}
 {"from":"memory-rails-all-branches","to":"grok-memory-git-gates","rel":"refines"}
 {"from":"memory-rails-all-branches","to":"always-bank-every-self-grade","rel":"supports"}

@@ -255,20 +255,14 @@ import { TWELVE_DATA_API } from './config.js';
     }
 
     function paintUserChip(opts) {
-        var chip = document.getElementById('sc2-user-chip');
-        if (!chip) return;
         opts = opts || {};
         if (opts.telegram) {
-            chip.classList.add('is-linked');
-            chip.innerHTML = '<i class="fab fa-telegram"></i> @' + opts.telegram + '<span class="sc2-tg-dot"></span>';
+            var telegram = String(opts.telegram).replace(/^@/, '');
+            try { sessionStorage.setItem('bcs_nav_telegram', telegram); } catch (_) {}
+            if (typeof global.BCSUpdateMemberMenu === 'function') global.BCSUpdateMemberMenu({ telegram: telegram });
             return;
         }
-        chip.classList.remove('is-linked');
-        var name = document.getElementById('welcomeName');
-        var handle = name && name.textContent && name.textContent !== 'there'
-            ? '@' + name.textContent.toLowerCase().replace(/\s+/g, '')
-            : '@member';
-        chip.innerHTML = '<i class="fas fa-chevron-down"></i> ' + handle;
+        if (typeof global.BCSUpdateMemberMenu === 'function') global.BCSUpdateMemberMenu({ telegram: '' });
     }
 
     global.sc2SetTelegramUser = function (username) {

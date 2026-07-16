@@ -73,7 +73,8 @@ function assertNavTypeDeltas(pub, internal, run) {
     assert(pub.includes('SUPPORTED EQUITIES'), 'run ' + run + ' public missing SUPPORTED EQUITIES');
     assert(internal.includes('HISTORY'), 'run ' + run + ' internal missing HISTORY');
     assert(internal.includes('dashboard'), 'run ' + run + ' internal brand must href dashboard');
-    assert(internal.includes('<button type="button" class="nav-auth-chip"'), 'run ' + run + ' internal logout button');
+    assert(internal.includes('class="nav-member-menu"'), 'run ' + run + ' internal member menu');
+    assert(internal.includes('Sign out'), 'run ' + run + ' internal sign out action');
 }
 
 function step2BuilderGate() {
@@ -271,6 +272,7 @@ async function probeLiveNav(page) {
         const nav = document.querySelector('nav.nav-premium');
         const brand = nav ? nav.querySelector('.nav-brand-lockup') : null;
         const chip = nav ? nav.querySelector('.nav-auth-chip') : null;
+        const memberMenu = nav ? nav.querySelector('.nav-member-menu') : null;
         return {
             navPresent: !!nav,
             placeholderGone: !document.getElementById('nav-placeholder'),
@@ -280,6 +282,10 @@ async function probeLiveNav(page) {
             hasHistory: nav ? nav.innerHTML.includes('HISTORY') : false,
             authTag: chip ? chip.tagName.toLowerCase() : '',
             authLabel: chip ? (chip.querySelector('span')?.textContent || '') : '',
+            hasMemberMenu: !!memberMenu,
+            hasSignOut: !!(memberMenu && memberMenu.querySelector('.nav-member-signout')),
+            hasMenuSettings: !!(memberMenu && memberMenu.querySelector('a[href*="account"]')),
+            hasTopLevelAccount: !!(nav && nav.querySelector('.nav-links > li > a[href*="account"]')),
             magneticDropdown: nav ? nav.innerHTML.includes('magnetic-dropdown') : false
         };
     });
@@ -315,7 +321,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
 
             const targetUrl = base + spec.file;
             await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
-            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { timeout: 8000 });
+            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { state: 'attached', timeout: 8000 });
             const finalUrl = page.url();
 
             lines.push('--- ' + spec.file + ' run ' + i + ' ---');
@@ -334,6 +340,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
             assert(probe.navPresent, spec.file + ' run ' + i + ': nav missing');
             assert(probe.placeholderGone, spec.file + ' run ' + i + ': placeholder still present');
             assert(probe.hasShimmer, spec.file + ' run ' + i + ': shimmer missing');
+            assert(runErrors.length === 0, 'errors before interaction: ' + runErrors.join('; '));
             if (spec.navType === 'public') {
                 assert(probe.brandHref.includes('index'), 'public brand href');
                 assert(probe.hasSupportedEquities, 'public missing equities');
@@ -341,7 +348,12 @@ async function step3PlaywrightPageLoads(server, chromium) {
             } else {
                 assert(probe.brandHref.includes('dashboard'), 'internal brand href');
                 assert(probe.hasHistory, 'internal missing HISTORY');
-                assert(probe.authTag === 'button' && probe.authLabel === 'Logout', 'internal logout chip');
+                assert(probe.hasMemberMenu && probe.hasSignOut && probe.hasMenuSettings, 'internal member menu');
+                assert(!probe.hasTopLevelAccount, 'internal top-level Account link removed');
+                await page.locator('.nav-member-menu').evaluate((menu) => { menu.open = true; });
+                assert(await page.locator('.nav-member-menu').getAttribute('open') !== null, 'member menu opens');
+                await page.keyboard.press('Escape');
+                assert(await page.locator('.nav-member-menu').getAttribute('open') === null, 'member menu closes on Escape');
             }
             assert(runErrors.length === 0, 'errors: ' + runErrors.join('; '));
             assert(runWarns.length === 0, 'warns: ' + runWarns.join('; '));
@@ -368,12 +380,42 @@ async function step5Screenshots(server, chromium) {
         for (let i = 1; i <= 2; i++) {
             await page.goto(spec.url, { waitUntil: 'networkidle' });
             if (spec.name === 'dashboard') assert(page.url().includes('dashboard.html'), 'dashboard redirect');
-            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { timeout: 8000 });
+            if (spec.name === 'dashboard') await page.evaluate(() => document.documentElement.classList.remove('bcs-auth-pending'));
+            await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { state: 'attached', timeout: 8000 });
             const shotPath = path.join(SCRATCH, 'nav-desktop-' + spec.name + '-run' + i + '.png');
             await page.locator('nav.nav-premium').screenshot({ path: shotPath });
             lines.push('PASS ' + path.basename(shotPath) + ' (' + fs.statSync(shotPath).size + ' bytes)');
         }
     }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base + '/dashboard.html', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.documentElement.classList.remove('bcs-auth-pending'));
+    await page.evaluate(() => window.BCSUpdateMemberMenu({
+        name: 'Hamza',
+        telegram: 'hhisdagovy',
+        plan: 'Full Bundle',
+        showBeta: true
+    }));
+    await page.locator('.nav-member-menu').evaluate((menu) => { menu.open = true; });
+    assert(await page.locator('[data-member-name]').textContent() === 'Hamza', 'member name binding');
+    assert(await page.locator('[data-member-telegram]').textContent() === '@hhisdagovy', 'member Telegram binding');
+    assert(await page.locator('[data-member-plan]').textContent() === 'Full Bundle', 'member plan binding');
+    assert(await page.locator('[data-member-beta]').isVisible(), 'staff Updated Desktop link');
+    const mobileGeometry = await page.evaluate(() => {
+        const menu = document.querySelector('.nav-member-dropdown').getBoundingClientRect();
+        return {
+            viewport: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            menuLeft: menu.left,
+            menuRight: menu.right
+        };
+    });
+    assert(mobileGeometry.documentWidth <= mobileGeometry.viewport, 'mobile nav horizontal overflow');
+    assert(mobileGeometry.menuLeft >= 0 && mobileGeometry.menuRight <= mobileGeometry.viewport, 'mobile member menu containment');
+    const mobileShot = path.join(SCRATCH, 'nav-mobile-dashboard-menu-open.png');
+    await page.screenshot({ path: mobileShot });
+    lines.push('PASS ' + path.basename(mobileShot) + ' (' + fs.statSync(mobileShot).size + ' bytes)');
     await browser.close();
     fs.writeFileSync(path.join(SCRATCH, 'playwright-limitation.txt'), 'playwright OK; sync nav-component.js\n');
     return lines;
