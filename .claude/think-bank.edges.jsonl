@@ -411,3 +411,6 @@
 {"from":"member-identity-one-surface","to":"nav-footer-injection","rel":"refines"}
 {"from":"member-identity-one-surface","to":"member-portal-features","rel":"organizes"}
 {"from":"member-identity-one-surface","to":"client-service-need-first","rel":"supports"}
+{"from":"memory-rails-all-branches","to":"range-gates-not-head-commits","rel":"refines"}
+{"from":"memory-rails-all-branches","to":"grok-memory-git-gates","rel":"refines"}
+{"from":"memory-rails-all-branches","to":"always-bank-every-self-grade","rel":"supports"}

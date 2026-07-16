@@ -3884,6 +3884,249 @@
             .ticker-track { animation: none; }
         }
 
+        /* Dashboard signal command center: compact controls and information-dense card. */
+        .signals-section-header {
+            flex-wrap: nowrap;
+            margin-bottom: 0.85rem;
+        }
+
+        .signals-header-right {
+            flex: 1 1 auto;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        .signals-header-right .sig-search-wrap {
+            flex: 0 1 340px;
+            min-width: 180px;
+            min-height: 2.1rem;
+            margin-left: 0;
+        }
+
+        .sig-filter-menu {
+            position: relative;
+            flex: 0 0 auto;
+        }
+
+        .sig-filter-menu summary {
+            list-style: none;
+        }
+
+        .sig-filter-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .sig-filter-trigger {
+            min-height: 2.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.7rem;
+            border: 1px solid rgba(255,255,255,0.11);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .sig-filter-menu[open] .sig-filter-trigger {
+            border-color: rgba(201,176,55,0.4);
+            color: #f0dfb5;
+        }
+
+        .sig-filter-menu .sig-bottom-controls {
+            position: absolute;
+            z-index: 30;
+            top: calc(100% + 0.45rem);
+            right: 0;
+            width: min(560px, calc(100vw - 4rem));
+            display: grid;
+            gap: 0.65rem;
+            margin: 0;
+            padding: 0.75rem;
+            border: 1px solid rgba(201,176,55,0.22);
+            border-radius: 10px;
+            background: #0b1019;
+            box-shadow: 0 16px 36px rgba(0,0,0,0.42);
+        }
+
+        .sig-filter-menu .sig-control-group {
+            flex-wrap: nowrap;
+        }
+
+        .sig-filter-menu .sig-filter-btn {
+            min-width: 0;
+            min-height: 2rem;
+            flex: 1 1 0;
+            padding: 0.35rem 0.58rem;
+        }
+
+        .sig-command-center .sig-featured-card,
+        .sig-activity-panel {
+            border-color: rgba(255,255,255,0.085);
+            box-shadow: none;
+        }
+
+        .sig-command-center .sig-featured-card::before {
+            display: none;
+        }
+
+        .sig-command-center .sig-card[data-status] {
+            border-left-width: 1px;
+            border-left-color: rgba(255,255,255,0.085);
+        }
+
+        .sig-command-center .sig-featured-card {
+            padding: 0.9rem;
+        }
+
+        .sig-command-center .sig-card-top {
+            margin-bottom: 0.7rem;
+        }
+
+        .sig-command-center .sig-featured-body {
+            grid-template-columns: minmax(145px, 0.65fr) minmax(0, 1.6fr);
+            gap: 0.65rem;
+        }
+
+        .sig-command-center .sig-entry-block,
+        .sig-command-center .sig-contract-cell,
+        .sig-command-center .sig-metric-cell {
+            padding: 0.58rem 0.65rem;
+        }
+
+        .sig-command-center .sig-entry-price {
+            font-size: 1.8rem;
+        }
+
+        .sig-command-center .sig-featured-details {
+            gap: 0.5rem;
+        }
+
+        .sig-command-center .sig-progress-row {
+            margin-top: 0.65rem;
+            padding-top: 0.65rem;
+            overflow: visible;
+        }
+
+        .sig-command-center .sig-progress-label {
+            margin-bottom: 0.55rem;
+        }
+
+        .sig-command-center .sig-progress-track {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .sig-command-center .sig-card-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 0.45rem;
+            padding-top: 0.65rem;
+        }
+
+        .sig-command-center .sig-action-btn {
+            flex: 0 0 auto;
+            min-height: 2rem;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 768px) {
+            .signals-section-header {
+                align-items: center;
+                gap: 0.6rem;
+            }
+
+            .signals-section-left {
+                flex: 0 0 auto;
+            }
+
+            .signals-header-right {
+                gap: 0.45rem;
+            }
+
+            .signals-header-right .sig-search-wrap {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .sig-filter-menu {
+                position: static;
+            }
+
+            .sig-filter-menu .sig-bottom-controls {
+                right: 0;
+                left: 0;
+                width: auto;
+            }
+
+            .sig-command-center .sig-featured-body {
+                grid-template-columns: 1fr;
+            }
+
+            .sig-command-center .sig-entry-block {
+                padding: 0.48rem 0.65rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .signals-section {
+                padding: 0.85rem;
+            }
+
+            .signals-section-header {
+                flex-wrap: wrap;
+            }
+
+            .signals-header-right {
+                width: 100%;
+            }
+
+            .signals-header-right .sig-search-wrap {
+                min-height: 2rem;
+            }
+
+            .sig-filter-menu .sig-control-group {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 1fr;
+                width: 100%;
+            }
+
+            .sig-command-center .sig-card-top {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .sig-command-center .sig-card-right {
+                width: auto;
+                justify-content: flex-end;
+            }
+
+            .sig-command-center .sig-progress-row {
+                overflow: visible;
+                padding-bottom: 0;
+            }
+
+            .sig-command-center .sig-progress-track {
+                min-width: 0;
+            }
+
+            .sig-command-center .sig-progress-step-value,
+            .sig-command-center .sig-progress-step-date,
+            .sig-command-center .sig-progress-step-time {
+                font-size: 0.5rem;
+            }
+
+            .sig-command-center .sig-card-actions {
+                flex-wrap: wrap;
+            }
+        }
+
         /* CLS guard: footer is injected at runtime by footer-component.js. Reserve
            its rendered height so the swap does not shift the page bottom. Nav is
            position:fixed, so its placeholder needs no reserved space. */

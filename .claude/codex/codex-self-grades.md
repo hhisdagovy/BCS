@@ -301,3 +301,16 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `member-portal-features`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Added one shared member identity disclosure to the injected internal nav, bound it to the existing dashboard profile, entitlement, staff, and Telegram state, removed Account from the nav manifest, removed the duplicated Dashboard identity stack and Signal Channels handle, and expanded the nav regression harness to cover menu interaction, state binding, mobile containment, and overflow at 390px.
 - What cost the points: Nothing. The shared member menu passed runtime builder parity, desktop and mobile screenshots, state-binding assertions, Escape close behavior, syntax checks, and signal-page generation checks without changing auth or entitlement rules.
+### 2026-07-15 · Dashboard signal command center refinement
+- Task: Compact the dashboard signal filters, search, featured card, actions, borders, and progress layout across desktop and mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Moved status and direction controls into a Filter disclosure beside a compact search field and live update time, removed the duplicate header history link, neutralized decorative card borders, tightened the featured signal hierarchy, reduced the 3 actions to intrinsic controls, and removed the mobile progress track's forced overflow. Verified with the signed-in real-data LAN at desktop and a 467px phone viewport, including a contained filter menu, zero card or progress overflow, and the repository signal-page guard.
+- What cost the points: Nothing. All 6 annotated requests passed live-data visual, interaction, geometry, syntax, and generated-signal checks.
+
+### 2026-07-15 · Memory flywheel prevention rails
+- Task: Diagnose why the Flywheel memory check kept failing and prevent the recurring failure.
+- Self-grade: **10/10**
+- Applied prior lessons: `range-gates-not-head-commits`, `grok-memory-git-gates`, `fix-the-mechanism-not-the-symptom`, and `worktree-scoped-hooks-not-main`.
+- What I did: Traced 5 recent PR and main failures to Codex grades committed without think-bank nodes, proved the pre-commit rail covered only Grok and the pre-push rail skipped feature branches, generalized both rails to every author and branch, made hook installation work from required isolated worktrees, added CI regression fixtures, installed the corrected local hooks, and verified complete branches pass while incomplete Codex commits and uncovered feature pushes fail before GitHub.
+- What cost the points: Nothing. The omission is now blocked at commit, push, and CI boundaries, with the prevention path tested and installed.

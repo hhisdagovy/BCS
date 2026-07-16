@@ -57,26 +57,27 @@
                     <span class="signals-refresh-note" id="signals-refresh-note"><i class="fas fa-rotate"></i> Loading…</span>
                 </div>
                 <div class="signals-header-right">
-                    <a href="signal-history" class="sig-header-action">View All Signals <i class="fas fa-arrow-right"></i></a>
+                    <details class="sig-filter-menu">
+                        <summary class="sig-filter-trigger"><i class="fas fa-sliders"></i> Filter</summary>
+                        <div class="sig-bottom-controls" id="sig-bottom-controls" aria-label="Signal filters">
+                            <div class="sig-control-group" aria-label="Status filter">
+                                <button type="button" class="sig-filter-btn active" data-sig-status="ALL">All Signals</button>
+                                <button type="button" class="sig-filter-btn open" data-sig-status="OPEN">Open</button>
+                                <button type="button" class="sig-filter-btn tp" data-sig-status="TP_HIT">TP Hit</button>
+                                <button type="button" class="sig-filter-btn closed" data-sig-status="CLOSED">Closed</button>
+                            </div>
+                            <div class="sig-control-group" aria-label="Direction filter">
+                                <button type="button" class="sig-filter-btn active" data-sig-dir="ALL">All</button>
+                                <button type="button" class="sig-filter-btn call" data-sig-dir="CALL"><i class="fas fa-arrow-trend-up"></i> Calls</button>
+                                <button type="button" class="sig-filter-btn put" data-sig-dir="PUT"><i class="fas fa-arrow-trend-down"></i> Puts</button>
+                            </div>
+                        </div>
+                    </details>
+                    <label class="sig-search-wrap" for="sig-ticker-search">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input type="search" id="sig-ticker-search" placeholder="Ticker or company" autocomplete="off" spellcheck="false">
+                    </label>
                 </div>
-            </div>
-            <div class="sig-bottom-controls" id="sig-bottom-controls" aria-label="Signal filters">
-                <div class="sig-control-group" aria-label="Status filter">
-                    <button type="button" class="sig-filter-btn active" data-sig-status="ALL">All Signals</button>
-                    <button type="button" class="sig-filter-btn open" data-sig-status="OPEN">Open</button>
-                    <button type="button" class="sig-filter-btn tp" data-sig-status="TP_HIT">TP Hit</button>
-                    <button type="button" class="sig-filter-btn closed" data-sig-status="CLOSED">Closed</button>
-                </div>
-                <div class="sig-control-divider"></div>
-                <div class="sig-control-group" aria-label="Direction filter">
-                    <button type="button" class="sig-filter-btn active" data-sig-dir="ALL">All</button>
-                    <button type="button" class="sig-filter-btn call" data-sig-dir="CALL"><i class="fas fa-arrow-trend-up"></i> Calls</button>
-                    <button type="button" class="sig-filter-btn put" data-sig-dir="PUT"><i class="fas fa-arrow-trend-down"></i> Puts</button>
-                </div>
-                <label class="sig-search-wrap" for="sig-ticker-search">
-                    <i class="fas fa-magnifying-glass"></i>
-                    <input type="search" id="sig-ticker-search" placeholder="Filter by ticker or company" autocomplete="off" spellcheck="false">
-                </label>
             </div>
             <div class="sig-command-center">
                 <div class="sig-command-featured">

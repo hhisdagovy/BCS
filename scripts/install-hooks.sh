@@ -4,10 +4,13 @@
 
 set -euo pipefail
 
-if [ ! -d ".git" ]; then
-  echo "❌ No .git directory found — run this from the repo root."
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "❌ No Git worktree found — run this from the repo root."
   exit 1
 fi
+
+HOOKS_DIR="$(git rev-parse --git-path hooks)"
+mkdir -p "$HOOKS_DIR"
 
 install_hook() {
   local src="$1"
@@ -21,11 +24,11 @@ install_hook() {
   echo "✅ $(basename "$dest") hook installed at $dest"
 }
 
-install_hook "scripts/pre-commit" ".git/hooks/pre-commit"
-install_hook "scripts/pre-push" ".git/hooks/pre-push"
+install_hook "scripts/pre-commit" "$HOOKS_DIR/pre-commit"
+install_hook "scripts/pre-push" "$HOOKS_DIR/pre-push"
 
 chmod +x scripts/verify-grok-grade-entry.sh scripts/verify-memory-flywheel-ci.sh 2>/dev/null || true
 
 echo ""
-echo "   Hooks run automatically on commit and push to main."
+echo "   Hooks run automatically on commit and every branch push."
 echo "   Memory pattern: ship code → grade+bank → chore(memory) commit → push."
