@@ -285,7 +285,7 @@ function renderFed(fed) {
     ? `${((Number(bounds[1]) + Number(bounds[2])) / 2).toFixed(2)}%`
     : fed.range;
   if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = displayRate; }
-  if (dateEl) dateEl.textContent = 'Current target midpoint';
+  if (dateEl) dateEl.textContent = 'Current midpoint';
 
   const ctxEl = document.getElementById('econ-fed-interp');
   const ctx   = fedContext(fed.range);
