@@ -58,7 +58,7 @@
                 </div>
                 <div class="signals-header-right">
                     <details class="sig-filter-menu">
-                        <summary class="sig-filter-trigger"><i class="fas fa-sliders"></i> Filter</summary>
+                        <summary class="sig-filter-trigger" aria-label="Filter signals" title="Filter signals"><i class="fas fa-sliders"></i><span>Filter</span></summary>
                         <div class="sig-bottom-controls" id="sig-bottom-controls" aria-label="Signal filters">
                             <div class="sig-control-group" aria-label="Status filter">
                                 <button type="button" class="sig-filter-btn active" data-sig-status="ALL">All Signals</button>
@@ -73,20 +73,22 @@
                             </div>
                         </div>
                     </details>
-                    <label class="sig-search-wrap" for="sig-ticker-search">
-                        <i class="fas fa-magnifying-glass"></i>
-                        <input type="search" id="sig-ticker-search" placeholder="Ticker or company" autocomplete="off" spellcheck="false">
-                    </label>
+                    <details class="sig-search-menu">
+                        <summary class="sig-search-trigger" aria-label="Search signals" title="Search signals"><i class="fas fa-magnifying-glass"></i></summary>
+                        <div class="sig-search-popover">
+                            <label class="sig-search-wrap" for="sig-ticker-search">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input type="search" id="sig-ticker-search" placeholder="Ticker or company" autocomplete="off" spellcheck="false">
+                            </label>
+                        </div>
+                    </details>
                 </div>
             </div>
             <div class="sig-command-center">
                 <div class="sig-command-featured">
                     <div class="sig-carousel-outer">
                         <div class="sig-carousel-track" id="latest-signals-list">
-                            <!-- Skeleton loading cards -->
-                            <div class="sig-card sig-card-skeleton active"></div>
-                            <div class="sig-card sig-card-skeleton next"></div>
-                            <div class="sig-card sig-card-skeleton hidden"></div>
+                            <!-- Recent Signal Activity carries the shared loading state. -->
                         </div>
                     </div>
                     <!-- Story for the featured signal: why opened while open, why closed once closed -->

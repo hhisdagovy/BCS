@@ -342,3 +342,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `member-identity-one-surface`, `mobile-rows-need-shared-explicit-tracks`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Anchored the plan at the identity card's top-right, moved all 4 admin destinations below Telegram in the avatar disclosure, removed the duplicate mobile Admin row, centered activity descriptions and entry labels, closed the story gap, converted channel actions to accessible icon controls, and centered the mobile greeting.
 - What cost the points: Nothing. Runtime and mirror nav builders passed the full verification harness, and the signed-in mobile browser confirmed plan placement, admin expansion, and removal of the old menu row.
+
+### 2026-07-16 · Mobile signal controls and loading cleanup
+- Task: Remove redundant signal loading chrome, center the Grid icon, compact filter and search into one mobile row, and fix featured-card text hierarchy.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the empty featured-card skeleton so Recent Signal Activity owns loading feedback, made filter and search icon-only controls beside the refresh pill, added a contained search disclosure, centered both channel action icons, and set an explicit ticker, direction, description, status hierarchy.
+- What cost the points: Nothing. The 400px signed-in browser verified the clean loading state, contained search expansion, real-data hierarchy, and zero horizontal growth.

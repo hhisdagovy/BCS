@@ -142,7 +142,12 @@
         width: 2rem;
         min-width: 2rem;
         padding: 0;
+        justify-content: center;
+        text-align: center;
     }
+
+    .sc2-header-actions .signals-link i,
+    .sc2-header-actions .sc2-grid-toggle i { margin: 0; }
 
     .sc2-header-actions .signals-link span,
     .sc2-header-actions .sc2-grid-toggle span { display: none; }

@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  226 nodes / 390 edges
+BCS CONTEXT CARD  2026-07-16  |  227 nodes / 391 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -112,6 +112,7 @@ See CLAUDE.md.
   [old website code / stale localhost / browser shows old changes] → A long-running local preview that serves changing HTML, CSS, or JavaScript should… (preview-cache-must-not-mask-code)
   [mobile row alignment / ticker columns / status columns] → Repeated mobile rows only align when every row uses the same explicit column trac… (mobile-rows-need-shared-explicit-tracks)
   [move admin into avatar / admin member menu / duplicate mobile admin] → When an avatar disclosure is the canonical identity surface, role-specific destin… (admin-tools-belong-with-member-identity)
+  [duplicate loading / empty skeleton background / loading activity] → When adjacent panels load the same dataset, show one explicit loading message and… (one-owner-for-loading-feedback)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
