@@ -377,3 +377,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: branch isolation, intentional publishing, and clean PR scope.
 - What I did: Confirmed PR #502 remained open, created a distinct isolated branch at the verified commit, pushed it without staging generated scratch files, and opened draft PR #503 to main with full scope and validation notes.
 - What cost the points: Nothing. The previous PR remains untouched and the new PR has an independent head branch.
+
+### 2026-07-16 · PR 503 conflict resolution
+- Task: Resolve PR #503 branch conflicts before merge.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, generated-context regeneration, and safe force-push.
+- What I did: Rebasing the 9 dashboard commits onto current origin/main, resolved only the generated think-bank context at each replay, regenerated that context from the merged append-only sources, reran syntax and signal-page checks, and updated the PR with force-with-lease.
+- What cost the points: Nothing. Source JSONL merged automatically, generated context was rebuilt, and feature code required no lossy conflict choice.
