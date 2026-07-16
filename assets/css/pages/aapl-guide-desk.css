@@ -154,7 +154,7 @@
   gap: 0;
   border: 1px solid var(--agd-line);
   border-radius: 10px;
-  overflow: hidden;
+  overflow: clip;
   background: var(--agd-field);
 }
 
@@ -259,7 +259,7 @@
   border: 1px solid var(--agd-line);
   border-radius: 10px;
   padding: 0;
-  overflow: hidden;
+  overflow: clip;
   min-width: 0;
 }
 
@@ -346,7 +346,7 @@
   border: 1px solid var(--agd-line);
   border-radius: 12px;
   background: var(--agd-field);
-  overflow: hidden;
+  overflow: clip;
   margin-top: 0.75rem;
 }
 
@@ -633,7 +633,7 @@
   grid-template-columns: 4.25rem minmax(0, 1fr);
   border: 1px solid var(--agd-line);
   border-radius: 10px;
-  overflow: hidden;
+  overflow: clip;
   background: var(--agd-field);
 }
 
@@ -675,7 +675,7 @@
   border: 1px solid var(--agd-line);
   border-radius: 12px;
   background: var(--agd-field);
-  overflow: hidden;
+  overflow: clip;
   margin-top: 0.75rem;
 }
 
@@ -862,7 +862,7 @@
   list-style: none !important;
   border: 1px solid var(--agd-line);
   border-radius: 10px;
-  overflow: hidden;
+  overflow: clip;
   background: var(--agd-field);
 }
 
