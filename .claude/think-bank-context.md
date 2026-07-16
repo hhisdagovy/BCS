@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-15  |  218 nodes / 375 edges
+BCS CONTEXT CARD  2026-07-15  |  219 nodes / 379 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -103,7 +103,8 @@ See CLAUDE.md.
   [stale think bank link / retire node / append-only correction] → An append-only knowledge store still needs a first-class way to correct history. (append-only-memory-needs-retirement-events)
   [why we exited / exit reason / signal story] → Member-facing signal reasoning has two composers with different trust models. (signal-story-two-composers)
   [black screenshot / pane timeout / state changed between calls] → When verifying stateful UI through a remote browser pane, run the whole interacti… (atomic-js-verification-in-flaky-panes)
-  [chrome not found / lighthouse chrome-launcher error / no chrome binary] → When no system chrome/chromium/google-chrome binary is on PATH but a cached Playw… (perf-cli-chrome-path-env)
+  [LAN preview / blank member page / local preview] → HTTP 200 only proves that a member page file was served. (lan-member-preview-needs-render-proof)
+  [mobile card collision / ticker overlap / three-part header] → In a compact three-part header such as ticker, counters, and total, equal 1fr edg… (compact-three-part-header-intrinsic-edges)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

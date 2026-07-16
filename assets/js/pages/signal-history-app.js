@@ -247,7 +247,11 @@
                 return `<div class="hsp-ticker-card" data-popup-ticker="${ticker}" title="Click for ${ticker} breakdown">
                     <div class="hsp-card-header">
                         <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
-                        <span class="hsp-card-sigcount">${combinedStats.total}</span>
+                        <div class="hsp-card-positions" aria-label="${callStats.total} calls and ${putStats.total} puts">
+                            <span class="hsp-calls-pill">▲ ${callStats.total}</span>
+                            <span class="hsp-puts-pill">▼ ${putStats.total}</span>
+                        </div>
+                        <span class="hsp-card-sigcount" aria-label="${combinedStats.total} total signals">${combinedStats.total}</span>
                     </div>
                     <div class="hsp-card-kpis">
                         <div class="hsp-kpi">
@@ -258,10 +262,6 @@
                             <span class="hsp-kpi-val${noData ? ' muted' : ''}">${winDisp}</span>
                             <span class="hsp-kpi-label">Win Rate</span>
                         </div>
-                    </div>
-                    <div class="hsp-card-footer">
-                        <span class="hsp-calls-pill">▲ ${callStats.total}</span>
-                        <span class="hsp-puts-pill">▼ ${putStats.total}</span>
                     </div>
                 </div>`;
             }).join('');
@@ -837,11 +837,21 @@
                 try { signal = JSON.parse(tr.dataset.fullSignal || '{}'); } catch (_) {}
                 const expRow = document.createElement('tr');
                 expRow.className = 'hist-expansion-row';
+                expRow.dataset.fullSignal = tr.dataset.fullSignal;
                 const expCell = document.createElement('td');
                 expCell.colSpan = 7;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell)
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
+                const detailActions = document.createElement('div');
+                detailActions.className = 'hist-detail-actions';
+                const trackButton = expCell.querySelector('.sig-track-btn');
+                const logButton = tr.querySelector('.hist-log-btn');
+                const editButton = tr.querySelector('.hist-edit-btn');
+                if (trackButton) detailActions.appendChild(trackButton.cloneNode(true));
+                if (logButton) detailActions.appendChild(logButton.cloneNode(true));
+                if (editButton) detailActions.appendChild(editButton.cloneNode(true));
+                if (detailActions.children.length) expCell.appendChild(detailActions);
                 expRow.appendChild(expCell);
                 tr.classList.add('expanded');
                 tr.parentNode.insertBefore(expRow, tr.nextSibling);
@@ -864,8 +874,55 @@
             }
         }
 
+        function setDateRangeMode(mode) {
+            const select = document.getElementById('hist-date-preset');
+            const group = document.querySelector('.hfc-date-group');
+            const value = mode || 'ALL';
+            if (select) select.value = value;
+            if (group) group.classList.toggle('is-custom', value === 'CUSTOM');
+        }
+
+        function syncCompactFilterControls() {
+            const tickerSelect = document.getElementById('hist-ticker-select');
+            const directionSelect = document.getElementById('hist-direction-select');
+            const statusSelect = document.getElementById('hist-status-select');
+            if (tickerSelect) tickerSelect.value = _filterTicker;
+            if (directionSelect) directionSelect.value = _filterDirection;
+            if (statusSelect) statusSelect.value = _filterStatus;
+        }
+
         function wireFilters() {
             const filterCard = document.getElementById('hist-filters');
+            const filterToggle = document.getElementById('hist-filter-toggle');
+            const tableMeta = document.querySelector('.hist-table-meta');
+            const tickerSelect = document.getElementById('hist-ticker-select');
+            const directionSelect = document.getElementById('hist-direction-select');
+            const statusSelect = document.getElementById('hist-status-select');
+            const dateSelect = document.getElementById('hist-date-preset');
+
+            if (filterCard && tableMeta) tableMeta.insertAdjacentElement('afterend', filterCard);
+
+            const setFilterPanelOpen = open => {
+                if (!filterCard || !filterToggle) return;
+                filterCard.hidden = !open;
+                filterToggle.setAttribute('aria-expanded', String(open));
+            };
+
+            filterToggle?.addEventListener('click', () => {
+                setFilterPanelOpen(filterToggle.getAttribute('aria-expanded') !== 'true');
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key !== 'Escape' || filterCard?.hidden) return;
+                setFilterPanelOpen(false);
+                filterToggle?.focus();
+            });
+
+            syncCompactFilterControls();
+            if (_allowedTicker && tickerSelect) {
+                tickerSelect.value = _allowedTicker;
+                tickerSelect.disabled = true;
+            }
 
             /* Ticker pills */
             document.getElementById('hist-ticker-group').addEventListener('click', e => {
@@ -874,9 +931,14 @@
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterTicker = pill.dataset.ticker;
+                if (tickerSelect) tickerSelect.value = _filterTicker;
                 updateActiveCount();
                 computeAndRenderStats();
                 fetchPage(true);
+            });
+
+            tickerSelect?.addEventListener('change', e => {
+                filterCard.querySelector(`[data-ticker="${e.target.value}"]`)?.click();
             });
 
             /* Direction pills */
@@ -886,9 +948,14 @@
                 document.querySelectorAll('[data-dir]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterDirection = pill.dataset.dir;
+                if (directionSelect) directionSelect.value = _filterDirection;
                 updateActiveCount();
                 computeAndRenderStats();
                 fetchPage(true);
+            });
+
+            directionSelect?.addEventListener('change', e => {
+                filterCard.querySelector(`[data-dir="${e.target.value}"]`)?.click();
             });
 
             /* Status pills */
@@ -898,22 +965,50 @@
                 document.querySelectorAll('[data-status]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterStatus = pill.dataset.status;
+                if (statusSelect) statusSelect.value = _filterStatus;
                 updateActiveCount();
                 fetchPage(true);
+            });
+
+            statusSelect?.addEventListener('change', e => {
+                filterCard.querySelector(`[data-status="${e.target.value}"]`)?.click();
             });
 
             /* Date range */
             document.getElementById('hist-date-from').addEventListener('change', e => {
                 _filterFrom = e.target.value ? new Date(e.target.value + 'T00:00:00') : null;
+                setDateRangeMode('CUSTOM');
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
             });
             document.getElementById('hist-date-to').addEventListener('change', e => {
                 _filterTo = e.target.value ? new Date(e.target.value + 'T23:59:59') : null;
+                setDateRangeMode('CUSTOM');
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
+            });
+
+            dateSelect?.addEventListener('change', e => {
+                const value = e.target.value;
+                if (value === 'CUSTOM') {
+                    setDateRangeMode('CUSTOM');
+                    document.getElementById('hist-date-from')?.focus();
+                    return;
+                }
+                if (value === 'ALL') {
+                    _filterFrom = null;
+                    _filterTo = null;
+                    document.getElementById('hist-date-from').value = '';
+                    document.getElementById('hist-date-to').value = '';
+                    setDateRangeMode('ALL');
+                    updateActiveCount();
+                    fetchPage(true);
+                    fetchStatsDataset();
+                    return;
+                }
+                filterCard.querySelector(`[data-preset="${value.toLowerCase()}"]`)?.click();
             });
 
             /* Date presets */
@@ -938,6 +1033,7 @@
                 document.getElementById('hist-date-to').value   = fmt(to);
                 _filterFrom = new Date(fmt(from) + 'T00:00:00');
                 _filterTo   = new Date(fmt(to)   + 'T23:59:59');
+                setDateRangeMode(btn.dataset.preset.toUpperCase());
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
@@ -955,6 +1051,8 @@
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.toggle('active', p.dataset.ticker === _filterTicker));
                 document.querySelectorAll('[data-dir]').forEach(p => p.classList.toggle('active', p.dataset.dir === 'ALL'));
                 document.querySelectorAll('[data-status]').forEach(p => p.classList.toggle('active', p.dataset.status === 'ALL'));
+                syncCompactFilterControls();
+                setDateRangeMode('ALL');
                 updateActiveCount();
                 fetchPage(true);
                 fetchStatsDataset();
@@ -1211,27 +1309,11 @@
             /* Center figures */
             svg.appendChild(paSvg('text', {
                 id: 'pa-center-num',
-                x: PA_CX, y: PA_CY - 8,
+                x: PA_CX, y: PA_CY + 8,
                 'font-size': '78', 'font-weight': '900',
                 'font-family': 'var(--font-sans, sans-serif)',
-                fill: '#fff', 'text-anchor': 'middle', 'letter-spacing': '-0.04em'
+                fill: '#fff', 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'letter-spacing': '-0.04em'
             }, '0'));
-
-            svg.appendChild(paSvg('text', {
-                x: PA_CX, y: PA_CY + 22,
-                'font-size': '10', 'font-weight': '700',
-                'font-family': 'var(--font-sans, sans-serif)',
-                fill: 'rgba(179,161,125,0.95)',
-                'text-anchor': 'middle', 'letter-spacing': '3.5'
-            }, 'SIGNALS'));
-
-            svg.appendChild(paSvg('text', {
-                x: PA_CX, y: PA_CY + 44,
-                'font-size': '9', 'font-weight': '600',
-                'font-family': 'var(--font-sans, sans-serif)',
-                fill: 'rgba(160,160,160,0.65)',
-                'text-anchor': 'middle', 'letter-spacing': '2.5'
-            }, `IN ${year}`));
 
             return svg;
         }
@@ -1317,6 +1399,7 @@
                     if (toInput)   toInput.value   = fmt(end);
                     _filterFrom = new Date(fmt(start) + 'T00:00:00');
                     _filterTo   = new Date(fmt(end)   + 'T23:59:59');
+                    setDateRangeMode('CUSTOM');
                     updateActiveCount();
                     fetchPage(true);
                     // Scroll to table
