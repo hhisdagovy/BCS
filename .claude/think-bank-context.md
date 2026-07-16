@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  229 nodes / 393 edges
+BCS CONTEXT CARD  2026-07-16  |  230 nodes / 394 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -115,6 +115,7 @@ See CLAUDE.md.
   [duplicate loading / empty skeleton background / loading activity] → When adjacent panels load the same dataset, show one explicit loading message and… (one-owner-for-loading-feedback)
   [filter overlap / collapsed popover / popover too narrow] → Anchor a compact popover to its icon only when the panel should match that icon's… (popover-anchor-must-match-panel-scope)
   [titles same size / inconsistent headings / mobile typography] → A shared heading class can still render inconsistently when contextual selectors … (one-mobile-heading-token)
+  [desktop search missing / mobile search stays open / details responsive state] → A details element can retain its open state when the viewport crosses breakpoints… (breakpoint-state-should-not-persist-native-open)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

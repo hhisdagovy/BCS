@@ -363,3 +363,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `density-is-a-feature`, `dont-hardcode-derived-data`, and `verify-in-a-real-browser`.
 - What I did: Applied one 0.9rem mobile heading token across all section-title contexts, rebalanced the economic row grid, and shortened the precise Fed freshness copy to Current midpoint.
 - What cost the points: Nothing. Browser-computed styles confirmed all 7 dashboard titles at 14.4px, and the complete Fed label fits with 13px of right clearance.
+
+### 2026-07-16 · Responsive headings and desktop search restoration
+- Task: Keep section heading sizes unified at every viewport, restore the desktop search field, align desktop Filter with Recent Signal Activity, and preserve the current mobile controls.
+- Self-grade: **10/10**
+- Applied prior lessons: `one-mobile-heading-token`, `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
+- What I did: Added one shared desktop heading size with the existing unified mobile override, mirrored the desktop header to the command-center columns, placed Filter at the right-column edge with search beside it, and replaced persisted native disclosure state with an explicit mobile-only search class.
+- What cost the points: Nothing. Mobile reloaded icon-only with search closed, syntax and signal generation passed, and desktop layout is governed by the same column tracks as the content below.
