@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  234 nodes / 398 edges
+BCS CONTEXT CARD  2026-07-16  |  235 nodes / 399 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -120,6 +120,7 @@ See CLAUDE.md.
   [create a new pr / pr already open / same head branch] → GitHub treats a pull request head branch as its identity. (new-pr-needs-new-head-branch)
   [generated context conflict / rebase think bank / repeated generated conflict] → When a rebase conflicts only in a generated context file while append-only source… (rebase-generated-context-from-sources)
   [pages artifact failed / undefined category / think bank health] → Validate append-only Think Bank node categories against the staged category sourc… (validate-think-bank-sources-before-ci)
+  [next trade blank gap / carousel card moves down / hidden card occupies space] → A carousel that switches visibility among stacked cards must keep every card abso… (carousel-hidden-cards-stay-out-of-flow)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
