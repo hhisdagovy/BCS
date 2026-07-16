@@ -90,11 +90,13 @@
                         </div>
                     </div>
                     <!-- Story for the featured signal: why opened while open, why closed once closed -->
-                    <div class="sig-story-strip" id="sig-story-strip" hidden>
-                        <div class="sig-story-label">Why this position opened</div>
-                        <p class="sig-story-text"></p>
-                        <span class="sig-story-fence"></span>
-                    </div>
+                    <details class="sig-story-strip" id="sig-story-strip" hidden>
+                        <summary class="sig-story-label">Why this position opened</summary>
+                        <div class="sig-story-content">
+                            <p class="sig-story-text"></p>
+                            <span class="sig-story-fence"></span>
+                        </div>
+                    </details>
                 </div>
                 <aside class="sig-activity-panel" aria-label="Recent Signal Activity">
                     <div class="sig-activity-header">
@@ -381,7 +383,7 @@
                         <div class="econ-stat-value-row">
                             <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
                         </div>
-                        <div class="econ-stat-date">Target Range · Dec 2024</div>
+                        <div class="econ-stat-date" id="econ-fed-date">FOMC · Jun 2026</div>
                     </div>
                 </div>
 
@@ -528,7 +530,7 @@
     <script src="assets/js/footer-component.js"></script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20260716" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js"></script>

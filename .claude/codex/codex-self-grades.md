@@ -314,3 +314,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `range-gates-not-head-commits`, `grok-memory-git-gates`, `fix-the-mechanism-not-the-symptom`, and `worktree-scoped-hooks-not-main`.
 - What I did: Traced 5 recent PR and main failures to Codex grades committed without think-bank nodes, proved the pre-commit rail covered only Grok and the pre-push rail skipped feature branches, generalized both rails to every author and branch, made hook installation work from required isolated worktrees, added CI regression fixtures, installed the corrected local hooks, and verified complete branches pass while incomplete Codex commits and uncovered feature pushes fail before GitHub.
 - What cost the points: Nothing. The omission is now blocked at commit, push, and CI boundaries, with the prevention path tested and installed.
+
+### 2026-07-16 · Mobile dashboard density and Fed rate repair
+- Task: Tighten the mobile signal card and activity rows, collapse the position story, and repair the stale Fed funds display.
+- Self-grade: **9/10**
+- Applied prior lessons: `compact-over-stacked`, `dont-hardcode-derived-data`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Removed economic-card accent rails, converted the target range to one midpoint value, replaced the misleading range-start date with a current-value label, aligned contract label/value pairs, centered entry price, kept mobile activity rows on one line, and made the position explanation a phone-collapsed disclosure. Verified real signal data and the 3.63% midpoint in the in-app browser, plus syntax and diff checks.
+- What cost the points: The in-app browser reverted to a desktop viewport during the final pass, so the exact 450px result was validated from responsive rules and prior live mobile evidence rather than a fresh final screenshot.
