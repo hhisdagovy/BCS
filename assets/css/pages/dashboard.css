@@ -1663,6 +1663,7 @@
 
             .dmc-greeting-left {
                 width: 100%;
+                text-align: center;
             }
 
             .dash-greeting-pill {
@@ -3788,6 +3789,7 @@
 
             .sig-command-center .sig-entry-block {
                 justify-content: space-between;
+                align-items: center;
                 text-align: left;
                 gap: 0.55rem;
             }
@@ -3853,7 +3855,7 @@
             .sig-activity-ticker { width: 3rem; min-width: 0; min-height: 1.5rem; padding: 0.25rem 0.3rem; font-size: 0.68rem; }
             .sig-activity-top { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); gap: 0.25rem; overflow: hidden; }
             .sig-activity-dir { font-size: 0.62rem; }
-            .sig-activity-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.62rem; }
+            .sig-activity-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.62rem; text-align: center; }
             .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; gap: 0.3rem; white-space: nowrap; }
             .sig-activity-side .sig-status-badge { font-size: 0.56rem; padding: 0.18rem 0.38rem; }
             .sig-activity-side .sig-time { font-size: 0.56rem; }
@@ -3868,8 +3870,10 @@
             .sig-command-center .sig-card-top .sig-time { position: absolute; right: 0.85rem; bottom: 0.55rem; font-size: 0.6rem; }
 
             .sig-story-strip { padding: 0.75rem 0.85rem; }
-            .sig-story-strip:not([open]) { margin-top: 0.65rem; }
+            .sig-story-strip:not([open]) { margin-top: 0.3rem; }
             .sig-story-fence { position: static; display: block; margin-top: 0.45rem; text-align: right; }
+
+            .sig-command-center .sig-carousel-track { min-height: 0; }
 
             /* Compact segmented filter bars instead of full-width stacked buttons */
             .sig-control-group {

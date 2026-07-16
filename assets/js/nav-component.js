@@ -32,6 +32,14 @@ function buildAuthChipLogin(base) {
 
 function buildMemberMenu(base, opts) {
     opts = opts || {};
+    var adminMenu = opts.isAdmin
+        ? '<details class="nav-member-admin"><summary>Admin</summary>' +
+            '<a href="' + base + 'admin">Admin Panel</a>' +
+            '<a href="' + base + 'agents">Agents</a>' +
+            '<a href="' + base + 'agents/thought-web">Connections</a>' +
+            '<a href="' + base + 'think-bank">Think Bank</a>' +
+          '</details>'
+        : '';
     return '<details class="nav-member-menu">' +
         '<summary class="nav-member-avatar" aria-label="Open member menu"><span data-member-avatar>M</span></summary>' +
         '<div class="nav-member-dropdown">' +
@@ -39,6 +47,7 @@ function buildMemberMenu(base, opts) {
                 '<strong data-member-name>Member</strong>' +
                 '<span data-member-telegram>Telegram not linked</span>' +
                 '<span class="nav-member-plan" data-member-plan>Membership</span>' +
+                adminMenu +
             '</div>' +
             '<a href="' + base + 'account" class="nav-member-link">Settings</a>' +
             '<a href="' + base + 'dashboard-v2.html" class="nav-member-link" data-member-beta' + (opts.isAdmin ? '' : ' hidden') + '>Updated Desktop <span>Beta</span></a>' +
@@ -129,7 +138,7 @@ function buildAdminNavBlock(base, manifest) {
                 '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
                 '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopItems + '</ul>' +
             '</li>' +
-            '<li class="nav-admin-mobile-li"><button class="nav-admin-mobile-btn" style="' + gold + '">ADMIN <span>&#8250;</span></button></li>',
+            '',
         subPanel:
             '<div class="nav-sub-panel nav-admin-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
