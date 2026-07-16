@@ -367,6 +367,7 @@
         if (textEl)  textEl.textContent = story.text;
         if (fenceEl) fenceEl.textContent = fence;
         strip.hidden = false;
+        strip.open = !window.matchMedia('(max-width: 520px)').matches;
     }
 
     function signalHasTpHit(s) {

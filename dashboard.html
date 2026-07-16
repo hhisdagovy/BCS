@@ -58,7 +58,7 @@
                 </div>
                 <div class="signals-header-right">
                     <details class="sig-filter-menu">
-                        <summary class="sig-filter-trigger"><i class="fas fa-sliders"></i> Filter</summary>
+                        <summary class="sig-filter-trigger" aria-label="Filter signals" title="Filter signals"><i class="fas fa-sliders"></i><span>Filter</span></summary>
                         <div class="sig-bottom-controls" id="sig-bottom-controls" aria-label="Signal filters">
                             <div class="sig-control-group" aria-label="Status filter">
                                 <button type="button" class="sig-filter-btn active" data-sig-status="ALL">All Signals</button>
@@ -73,28 +73,32 @@
                             </div>
                         </div>
                     </details>
-                    <label class="sig-search-wrap" for="sig-ticker-search">
-                        <i class="fas fa-magnifying-glass"></i>
-                        <input type="search" id="sig-ticker-search" placeholder="Ticker or company" autocomplete="off" spellcheck="false">
-                    </label>
+                    <div class="sig-search-menu">
+                        <button type="button" class="sig-search-trigger" aria-label="Search signals" title="Search signals" aria-expanded="false"><i class="fas fa-magnifying-glass"></i></button>
+                        <div class="sig-search-popover">
+                            <label class="sig-search-wrap" for="sig-ticker-search">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input type="search" id="sig-ticker-search" placeholder="Ticker or company" autocomplete="off" spellcheck="false">
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="sig-command-center">
                 <div class="sig-command-featured">
                     <div class="sig-carousel-outer">
                         <div class="sig-carousel-track" id="latest-signals-list">
-                            <!-- Skeleton loading cards -->
-                            <div class="sig-card sig-card-skeleton active"></div>
-                            <div class="sig-card sig-card-skeleton next"></div>
-                            <div class="sig-card sig-card-skeleton hidden"></div>
+                            <!-- Recent Signal Activity carries the shared loading state. -->
                         </div>
                     </div>
                     <!-- Story for the featured signal: why opened while open, why closed once closed -->
-                    <div class="sig-story-strip" id="sig-story-strip" hidden>
-                        <div class="sig-story-label">Why this position opened</div>
-                        <p class="sig-story-text"></p>
-                        <span class="sig-story-fence"></span>
-                    </div>
+                    <details class="sig-story-strip" id="sig-story-strip" hidden>
+                        <summary class="sig-story-label">Why this position opened</summary>
+                        <div class="sig-story-content">
+                            <p class="sig-story-text"></p>
+                            <span class="sig-story-fence"></span>
+                        </div>
+                    </details>
                 </div>
                 <aside class="sig-activity-panel" aria-label="Recent Signal Activity">
                     <div class="sig-activity-header">
@@ -174,11 +178,11 @@
             <div class="bento-card card-stocks sc2-panel">
                 <div class="sc2-header">
                     <div>
-                        <div class="bento-card-title section-title-premium">Signal Channels</div>
+                        <div class="bento-card-title section-title-premium">SIGNAL CHANNELS</div>
                     </div>
                     <div class="sc2-header-actions">
-                        <button type="button" class="signals-link" id="sc2-guide-btn" data-ticker="SPY"><i class="fas fa-book-open"></i> View Guide</button>
-                        <button type="button" class="sc2-grid-toggle" id="sc2-grid-toggle"><i class="fas fa-table-cells"></i> Grid View</button>
+                        <button type="button" class="signals-link" id="sc2-guide-btn" data-ticker="SPY" aria-label="View Guide" title="View Guide"><i class="fas fa-book-open"></i><span>View Guide</span></button>
+                        <button type="button" class="sc2-grid-toggle" id="sc2-grid-toggle" aria-label="Grid View" title="Grid View"><i class="fas fa-table-cells"></i><span>Grid View</span></button>
                     </div>
                 </div>
 
@@ -326,7 +330,7 @@
             <div class="bento-card card-econ">
                 <div class="econ-header">
                     <div class="econ-header-left">
-                        <span class="bento-card-title section-title-premium" style="margin:0;">Economic Dashboard</span>
+                        <span class="bento-card-title section-title-premium" style="margin:0;">ECONOMIC DASHBOARD</span>
                     </div>
                     <span class="econ-timestamp" id="econ-last-updated">Fetching…</span>
                 </div>
@@ -381,7 +385,7 @@
                         <div class="econ-stat-value-row">
                             <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
                         </div>
-                        <div class="econ-stat-date">Target Range · Dec 2024</div>
+                        <div class="econ-stat-date" id="econ-fed-date">Current midpoint</div>
                     </div>
                 </div>
 
@@ -391,8 +395,7 @@
             <!-- Fear & Greed Gauge -->
             <div class="bento-card card-fg">
                 <div class="fg-card-top">
-                    <span class="fg-card-live"><span class="fg-card-live-dot"></span>Live</span>
-                    <div class="bento-card-title section-title-premium" style="margin:0;">Sentiment Gauge</div>
+                    <div class="bento-card-title section-title-premium" style="margin:0;">SENTIMENT GAUGE</div>
                 </div>
 
                 <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
@@ -436,7 +439,7 @@
             <!-- Sector Rotation Flow — preview card -->
             <div class="bento-card card-sector-flow">
                 <div class="sfp-head">
-                    <div class="bento-card-title section-title-premium" style="margin:0;">Sector Rotation</div>
+                    <div class="bento-card-title section-title-premium" style="margin:0;">SECTOR ROTATION</div>
                     <span class="sfp-updated" id="sfp-updated"></span>
                 </div>
                 <div class="sfp-body">
@@ -528,7 +531,7 @@
     <script src="assets/js/footer-component.js"></script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20260716" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js"></script>

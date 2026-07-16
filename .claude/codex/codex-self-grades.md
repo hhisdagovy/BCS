@@ -314,3 +314,80 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `range-gates-not-head-commits`, `grok-memory-git-gates`, `fix-the-mechanism-not-the-symptom`, and `worktree-scoped-hooks-not-main`.
 - What I did: Traced 5 recent PR and main failures to Codex grades committed without think-bank nodes, proved the pre-commit rail covered only Grok and the pre-push rail skipped feature branches, generalized both rails to every author and branch, made hook installation work from required isolated worktrees, added CI regression fixtures, installed the corrected local hooks, and verified complete branches pass while incomplete Codex commits and uncovered feature pushes fail before GitHub.
 - What cost the points: Nothing. The omission is now blocked at commit, push, and CI boundaries, with the prevention path tested and installed.
+
+### 2026-07-16 · Mobile dashboard density and Fed rate repair
+- Task: Tighten the mobile signal card and activity rows, collapse the position story, and repair the stale Fed funds display.
+- Self-grade: **9/10**
+- Applied prior lessons: `compact-over-stacked`, `dont-hardcode-derived-data`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Removed economic-card accent rails, converted the target range to one midpoint value, replaced the misleading range-start date with a current-value label, aligned contract label/value pairs, centered entry price, kept mobile activity rows on one line, and made the position explanation a phone-collapsed disclosure. Verified real signal data and the 3.63% midpoint in the in-app browser, plus syntax and diff checks.
+- What cost the points: The in-app browser reverted to a desktop viewport during the final pass, so the exact 450px result was validated from responsive rules and prior live mobile evidence rather than a fresh final screenshot.
+
+### 2026-07-16 · Uncached localhost dashboard preview
+- Task: Fix the in-app browser showing stale dashboard code.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and `preview-cache-must-not-mask-code`.
+- What I did: Confirmed port 8766 served commit 056663e from the correct worktree, traced the mismatch to repeated 304 responses, added no-store headers to the real-data preview server, restarted it, and navigated the claimed in-app tab to a unique URL that rendered the updated disclosure and member menu.
+- What cost the points: Nothing. The correct branch is now served without browser asset caching.
+
+### 2026-07-16 · Mobile dashboard column alignment
+- Task: Align mobile signal fields and macro values, relocate signal age, standardize section headings, and remove the Sentiment live badge.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Restored edge-to-edge label/value alignment for entry and contract rows, compressed the featured header to one line, anchored age beside the action footer, assigned explicit ticker/direction/status tracks to activity rows, aligned all macro values to one fixed column, capitalized the requested headings, and removed the redundant Live badge.
+- What cost the points: Nothing. The signed-in 440px browser check showed correct real-data alignment with no horizontal overflow.
+
+### 2026-07-16 · Mobile menu and dashboard spacing polish
+- Task: Reposition member plan and admin controls, refine signal alignment and spacing, simplify channel actions, and center the mobile greeting.
+- Self-grade: **10/10**
+- Applied prior lessons: `member-identity-one-surface`, `mobile-rows-need-shared-explicit-tracks`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Anchored the plan at the identity card's top-right, moved all 4 admin destinations below Telegram in the avatar disclosure, removed the duplicate mobile Admin row, centered activity descriptions and entry labels, closed the story gap, converted channel actions to accessible icon controls, and centered the mobile greeting.
+- What cost the points: Nothing. Runtime and mirror nav builders passed the full verification harness, and the signed-in mobile browser confirmed plan placement, admin expansion, and removal of the old menu row.
+
+### 2026-07-16 · Mobile signal controls and loading cleanup
+- Task: Remove redundant signal loading chrome, center the Grid icon, compact filter and search into one mobile row, and fix featured-card text hierarchy.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the empty featured-card skeleton so Recent Signal Activity owns loading feedback, made filter and search icon-only controls beside the refresh pill, added a contained search disclosure, centered both channel action icons, and set an explicit ticker, direction, description, status hierarchy.
+- What cost the points: Nothing. The 400px signed-in browser verified the clean loading state, contained search expansion, real-data hierarchy, and zero horizontal growth.
+
+### 2026-07-16 · Mobile filter popover containment
+- Task: Fix the mobile signal filter collapsing and overlapping the featured card.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
+- What I did: Separated the filter and search positioning contexts so the filter anchors to the full header instead of its 32px icon, while search remains anchored to its own trigger.
+- What cost the points: Nothing. The 400px live browser showed a contained full-width panel with 4 aligned status controls and 3 aligned direction controls.
+
+### 2026-07-16 · Unified mobile section typography
+- Task: Make all dashboard section titles the same size and fix the clipped Fed midpoint label.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `dont-hardcode-derived-data`, and `verify-in-a-real-browser`.
+- What I did: Applied one 0.9rem mobile heading token across all section-title contexts, rebalanced the economic row grid, and shortened the precise Fed freshness copy to Current midpoint.
+- What cost the points: Nothing. Browser-computed styles confirmed all 7 dashboard titles at 14.4px, and the complete Fed label fits with 13px of right clearance.
+
+### 2026-07-16 · Responsive headings and desktop search restoration
+- Task: Keep section heading sizes unified at every viewport, restore the desktop search field, align desktop Filter with Recent Signal Activity, and preserve the current mobile controls.
+- Self-grade: **10/10**
+- Applied prior lessons: `one-mobile-heading-token`, `compact-over-stacked`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
+- What I did: Added one shared desktop heading size with the existing unified mobile override, mirrored the desktop header to the command-center columns, placed Filter at the right-column edge with search beside it, and replaced persisted native disclosure state with an explicit mobile-only search class.
+- What cost the points: Nothing. Mobile reloaded icon-only with search closed, syntax and signal generation passed, and desktop layout is governed by the same column tracks as the content below.
+
+### 2026-07-16 · Fresh dashboard polish PR
+- Task: Create a new pull request for the completed dashboard work.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, intentional publishing, and clean PR scope.
+- What I did: Confirmed PR #502 remained open, created a distinct isolated branch at the verified commit, pushed it without staging generated scratch files, and opened draft PR #503 to main with full scope and validation notes.
+- What cost the points: Nothing. The previous PR remains untouched and the new PR has an independent head branch.
+
+### 2026-07-16 · PR 503 conflict resolution
+- Task: Resolve PR #503 branch conflicts before merge.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, generated-context regeneration, and safe force-push.
+- What I did: Rebasing the 9 dashboard commits onto current origin/main, resolved only the generated think-bank context at each replay, regenerated that context from the merged append-only sources, reran syntax and signal-page checks, and updated the PR with force-with-lease.
+- What cost the points: Nothing. Source JSONL merged automatically, generated context was rebuilt, and feature code required no lossy conflict choice.
+
+### 2026-07-16 · Pages artifact source-category rail
+- Task: Fix PR #503's recurring Pages artifact failure and prevent the same class of failure from reaching CI again.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `memory-rails-all-branches`, and `range-gates-not-head-commits`.
+- What I did: Traced the failure to one undefined Think Bank category, corrected the append-only node, made CI name invalid nodes, added staged-source validation to pre-commit, and added a regression proving undefined categories are blocked locally.
+- What cost the points: Nothing. The full Think Bank health check and hook regression suite pass before push.
