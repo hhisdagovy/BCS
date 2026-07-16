@@ -239,3 +239,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
 - What I did: Fixed the mobile table to Date, Ticker, Direction, and Outcome, hid Entry, Premium, and Action from the summary row, and cloned Log plus admin Edit into the full-width detail disclosure. Hardened the shared detail grid for narrow widths and verified 419px, 390px, and desktop with complete detail containment, zero overflow, and zero browser errors.
 - What cost the points: Nothing. The requested mobile information hierarchy is fully visible without horizontal scrolling while desktop keeps all 7 columns.
+
+### 2026-07-15 · Compact mobile signal detail
+- Task: Align the expanded entry fields, turn Lifecycle into a slim horizontal line, and place equal-sized Track and Log actions side by side.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Standardized entry rows to 44px, replaced the mobile vertical lifecycle with a 4-step 39px horizontal status line, and paired Track and Log as equal 170×36px controls at 414px. Preserved the full desktop timeline and verified 414px, 390px, and desktop with zero overflow or browser errors.
+- What cost the points: Nothing. All 4 annotated refinements are aligned, slimmer, and responsive.

@@ -22,13 +22,6 @@
             +   'border-top:1px solid rgba(255,255,255,0.06);'
             +   'border-bottom:1px solid rgba(255,255,255,0.06);'
             + '}'
-            + '@media (max-width:720px){'
-            +   '.sig-detail{grid-template-columns:1fr;gap:1.25rem;padding:1rem;min-width:0;}'
-            +   '.sig-detail-section,.sig-detail-grid>div{min-width:0;}'
-            +   '.sig-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0.65rem 0.75rem;}'
-            +   '.sig-detail-grid .value{overflow-wrap:anywhere;}'
-            + '}'
-
             /* ── Stats grid ── */
             + '.sig-detail-section h4 {'
             +   'margin:0 0 0.7rem 0; font-size:0.75rem; font-weight:700;'
@@ -117,6 +110,21 @@
             +   'border:5px solid transparent; border-top-color:#0d1120;'
             + '}'
             + '.sig-tip.open .sig-tip-bubble { display:block; }'
+            + '@media (max-width:720px){'
+            +   '.sig-detail{grid-template-columns:1fr;gap:1.25rem;padding:1rem;min-width:0;}'
+            +   '.sig-detail-section,.sig-detail-grid>div{min-width:0;}'
+            +   '.sig-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:44px;gap:0.5rem 0.9rem;}'
+            +   '.sig-detail-grid>div{display:grid;grid-template-rows:16px 1fr;align-items:start;}'
+            +   '.sig-detail-grid .value{overflow-wrap:anywhere;}'
+            +   '.sig-detail-section+.sig-detail-section{padding-top:1rem;}'
+            +   '.sig-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0.2rem 0 0;}'
+            +   '.sig-timeline::before{left:10%;right:10%;top:0.55rem;bottom:auto;width:auto;height:2px;}'
+            +   '.sig-step,.sig-step:last-child{padding:1.45rem 0.15rem 0;text-align:center;min-width:0;}'
+            +   '.sig-step::before{left:50%;top:0.18rem;transform:translateX(-50%);}'
+            +   '.sig-step-title{font-size:0.62rem;line-height:1.25;}'
+            +   '.sig-step-meta,.sig-step-reason{display:none;}'
+            +   '.sig-track-wrap{display:none;}'
+            + '}'
             + '';
         var s = document.createElement('style');
         s.setAttribute('data-source', 'signal-detail.js');
@@ -333,7 +341,7 @@
         if (s.strike  != null) params.set('strike', s.strike);
         if (s.expiration)      params.set('expiry', s.expiration);
         var href = 'trade-planner?' + params.toString();
-        return '<div style="padding:0.85rem 1.5rem 1rem;border-top:1px solid rgba(255,255,255,0.05);">'
+        return '<div class="sig-track-wrap" style="padding:0.85rem 1.5rem 1rem;border-top:1px solid rgba(255,255,255,0.05);">'
              + '<a href="' + escapeHtml(href) + '" class="sig-track-btn">'
              + '<i class="fas fa-crosshairs"></i> Track this signal →'
              + '</a></div>';
