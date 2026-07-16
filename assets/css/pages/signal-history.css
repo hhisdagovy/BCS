@@ -575,6 +575,8 @@
 
         .hist-action-cell { display: flex; align-items: center; gap: 0.4rem; }
 
+        .hist-detail-actions { display: none; }
+
         .hist-edit-btn {
             display: inline-flex;
             align-items: center;
@@ -845,6 +847,50 @@
 
             table.hist-table thead th,
             table.hist-table tbody td { padding: 0.6rem 0.75rem; }
+
+            .hist-table-scroll { overflow-x: clip; }
+
+            table.hist-table {
+                table-layout: fixed;
+                min-width: 0;
+            }
+
+            table.hist-table thead th,
+            table.hist-table tbody td {
+                padding: 0.6rem 0.35rem;
+                overflow-x: clip;
+            }
+
+            table.hist-table thead th:nth-child(1) { width: 29%; }
+            table.hist-table thead th:nth-child(2) { width: 20%; }
+            table.hist-table thead th:nth-child(3) { width: 27%; }
+            table.hist-table thead th:nth-child(4) { width: 24%; }
+
+            table.hist-table thead th:nth-child(n+5),
+            table.hist-table tbody tr.hist-data-row td:nth-child(n+5) {
+                display: none;
+            }
+
+            table.hist-table thead th .sort-icon { display: none; }
+            .hist-signal-type { display: none; }
+            .hist-date { font-size: 0.7rem; }
+            .hist-time { font-size: 0.58rem; }
+            .hist-ticker-badge,
+            .hist-dir-badge { padding-inline: 0.38rem; }
+
+            table.hist-table tbody tr.hist-expansion-row > td {
+                padding: 0;
+                white-space: normal;
+            }
+
+            .hist-detail-actions {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0 1rem 1rem;
+                background: rgba(255,255,255,0.02);
+                border-bottom: 1px solid rgba(255,255,255,0.06);
+            }
         }
 
         /* ── Signal Activity Polar Year Clock ── */

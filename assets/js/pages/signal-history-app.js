@@ -837,11 +837,19 @@
                 try { signal = JSON.parse(tr.dataset.fullSignal || '{}'); } catch (_) {}
                 const expRow = document.createElement('tr');
                 expRow.className = 'hist-expansion-row';
+                expRow.dataset.fullSignal = tr.dataset.fullSignal;
                 const expCell = document.createElement('td');
                 expCell.colSpan = 7;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell)
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
+                const detailActions = document.createElement('div');
+                detailActions.className = 'hist-detail-actions';
+                const logButton = tr.querySelector('.hist-log-btn');
+                const editButton = tr.querySelector('.hist-edit-btn');
+                if (logButton) detailActions.appendChild(logButton.cloneNode(true));
+                if (editButton) detailActions.appendChild(editButton.cloneNode(true));
+                if (detailActions.children.length) expCell.appendChild(detailActions);
                 expRow.appendChild(expCell);
                 tr.classList.add('expanded');
                 tr.parentNode.insertBefore(expRow, tr.nextSibling);

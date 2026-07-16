@@ -22,7 +22,12 @@
             +   'border-top:1px solid rgba(255,255,255,0.06);'
             +   'border-bottom:1px solid rgba(255,255,255,0.06);'
             + '}'
-            + '@media (max-width:720px){ .sig-detail{ grid-template-columns:1fr; gap:1.25rem;} }'
+            + '@media (max-width:720px){'
+            +   '.sig-detail{grid-template-columns:1fr;gap:1.25rem;padding:1rem;min-width:0;}'
+            +   '.sig-detail-section,.sig-detail-grid>div{min-width:0;}'
+            +   '.sig-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0.65rem 0.75rem;}'
+            +   '.sig-detail-grid .value{overflow-wrap:anywhere;}'
+            + '}'
 
             /* ── Stats grid ── */
             + '.sig-detail-section h4 {'

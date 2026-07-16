@@ -232,3 +232,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
 - What I did: Kept only the activity total in the wheel center, centered its rendered glyph within 0.32px, and constrained the desktop wheel to the performance content height. Both desktop columns now measure 444px inside a 486px overview, with zero overflow or browser errors.
 - What cost the points: Nothing. The exact 1306×964 review viewport and 390×844 mobile layout passed geometry and visual verification.
+
+### 2026-07-15 · Mobile Signal History table disclosure
+- Task: Remove horizontal scrolling from the mobile signal table, keep only 4 summary columns, and move all remaining information and actions into the expanded row.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Fixed the mobile table to Date, Ticker, Direction, and Outcome, hid Entry, Premium, and Action from the summary row, and cloned Log plus admin Edit into the full-width detail disclosure. Hardened the shared detail grid for narrow widths and verified 419px, 390px, and desktop with complete detail containment, zero overflow, and zero browser errors.
+- What cost the points: Nothing. The requested mobile information hierarchy is fully visible without horizontal scrolling while desktop keeps all 7 columns.
