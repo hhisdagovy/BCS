@@ -1553,6 +1553,7 @@
         .hsp-method-tooltip.visible { display: block; }
 
         @media (max-width: 640px) {
+            .hist-stats-title { padding-left: 0.6rem; }
             .hsh-kpi { padding: 0.65rem 0.25rem; }
             .hsh-kpi-val { font-size: 1.15rem; }
             .hsh-kpi-label {

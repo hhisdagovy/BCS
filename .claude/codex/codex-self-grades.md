@@ -253,3 +253,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `density-is-a-feature`, `compact-over-stacked`, and `verify-in-a-real-browser`.
 - What I did: Added a consistent 12px table inset so headers, summary rows, expanded details, and actions share the same left and right alignment. Verified 419px and 390px with 13px measured detail clearance and zero overflow.
 - What cost the points: Nothing. The signal information no longer sits against the card edge.
+
+### 2026-07-15 · Mobile performance header alignment
+- Task: Remove the Signal Performance icon and align the title's S directly above the 1 in 1D.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and exact geometry over visual guessing.
+- What I did: Removed the chart icon and added a mobile-only title inset matching the period button padding. Verified a 0px horizontal offset at the exact 422×964 review viewport, with zero overflow or browser errors.
+- What cost the points: Nothing. The requested characters align exactly.
