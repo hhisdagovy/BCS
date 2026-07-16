@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-15  |  219 nodes / 379 edges
+BCS CONTEXT CARD  2026-07-16  |  220 nodes / 380 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -83,7 +83,7 @@ See CLAUDE.md.
   [retry / not ready / polygon] → The post-market briefing script exited 2 ('bar not rolled, retry in a few minutes… (retry-loops-mask-entitlement-errors)
   [edge function / migration / deploy drift] → When BCS rules forbid the agent from running the dangerous action, such as `supab… (human-gated-ops-need-ci-drift-contracts)
   [grok / self-grade / bank] → Demoted to tier-2 2026-07-12 (narrow to Grok's own grade/bank enforcement, not a … (grok-memory-git-gates)
-  [memory-flywheel / merge commit / HEAD is not a memory commit] → A CI or push gate that says it validates BASE..HEAD must inspect the introduced c… (range-gates-not-head-commits)
+  [memory-flywheel / merge commit / deployment skipped] → Treat production changes as memory debt across the introduced commit range. (range-gates-not-head-commits)
   [mobile / nav / footer] → A fixed mobile overlay inside a transformed ancestor can stop behaving like a vie… (fixed-overlays-need-viewport-containing-block; +1: mobile-split-labels-have-two-surfaces)
   [roadmap / q3 / goals] → For BCS roadmap work, do not treat a public status card as the deliverable. (roadmap-receipts-require-product-proof)
   [scheduled task / automated pipeline / git checkout -b] → Recurred a 7th+8th time in the 2026-07-08→11 window despite last week's distillat… (shared-working-tree-collisions-need-isolation)
@@ -105,6 +105,7 @@ See CLAUDE.md.
   [black screenshot / pane timeout / state changed between calls] → When verifying stateful UI through a remote browser pane, run the whole interacti… (atomic-js-verification-in-flaky-panes)
   [LAN preview / blank member page / local preview] → HTTP 200 only proves that a member page file was served. (lan-member-preview-needs-render-proof)
   [mobile card collision / ticker overlap / three-part header] → In a compact three-part header such as ticker, counters, and total, equal 1fr edg… (compact-three-part-header-intrinsic-edges)
+  [chrome not found / lighthouse chrome-launcher error / no chrome binary] → When no system chrome/chromium/google-chrome binary is on PATH but a cached Playw… (perf-cli-chrome-path-env)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
