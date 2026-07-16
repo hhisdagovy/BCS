@@ -1,0 +1,18 @@
+{
+  "date": "2026-07-16",
+  "section": "signal-tsla",
+  "method": "lighthouse",
+  "urls": ["/pages/signals/tsla-signal"],
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 799.14,
+    "lcp_ms": 799.14,
+    "tbt_ms": 0,
+    "cls": 0.0006336232381051298,
+    "ttfb_ms": 20.71,
+    "total_bytes": 144429,
+    "request_count": 21
+  },
+  "result": "clean",
+  "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Prior baseline 2026-07-02 was static-analysis (est. 170968 bytes); this is the first real Lighthouse measurement for signal-tsla. 144.4KB/21 requests, in line with sibling signal pages (aapl/meta/nvda/spy all 139-144KB/20-21 req). No fix needed. Also repaired malformed perf-state.json on main (missing comma + duplicate signal-spy clean_log entry from a bad merge)."
+}
