@@ -19,13 +19,18 @@
     "edge",
     "auth-js",
     "admin-pages",
-    "member-pages"
+    "member-pages",
+    "js",
+    "crm",
+    "css"
   ],
   "cycle_start": "2026-07-14",
   "clean_log": [
     "2026-07-15 auth-js: clean \u2014 requireAuth/redirectIfLoggedIn/requirePlan all await session check before revealing gated content, isStaffUser dual check intact, single supabase client import, loadAndEvaluateUserProfileSupabase confirmed dead but under 20-line threshold (not flagged)",
     "2026-07-15 admin-pages: clean \u2014 admin.html delegates guard to admin-app.js guardAdmin(), dual check via shared isStaffUser (bcs_site_staff OR profiles.role), gate hidden until check passes, no overflow:hidden, nav-placeholder present. check-admin.html does not exist in this repo (not a real file)",
-    "2026-07-15 member-pages: clean \u2014 all 7 pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade, track-record) gate correctly via bcs-auth-pending + explicit removal after session/entitlement check; track-record.html correctly ungated (public, per 2026-06-07 reclassification); no overflow:hidden, no committed credentials"
+    "2026-07-15 member-pages: clean \u2014 all 7 pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade, track-record) gate correctly via bcs-auth-pending + explicit removal after session/entitlement check; track-record.html correctly ungated (public, per 2026-06-07 reclassification); no overflow:hidden, no committed credentials",
+    "2026-07-16 js: clean \u2014 32 non-auth files in assets/js/ scanned fresh, no credentials/overflow/hardcoded nav, prior _buildCarousel/_renderCarousel dead code confirmed fully removed, all newer files (v2-pure.js, v2-workspace.mjs, bd-hero.mjs, etc.) confirmed live",
+    "2026-07-16 crm: clean \u2014 full post-decomposition crm/ tree scanned (31 JS modules across core/panels/events/render/services/utils/data/import + styles.css + index.html), no credentials/overflow/dead code/duplication/hardcoded nav"
   ],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
