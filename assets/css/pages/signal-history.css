@@ -1371,11 +1371,7 @@
             font-size: 0.86rem;
             letter-spacing: 0.06em;
         }
-        .hist-overview .hsh-kpis { grid-template-columns: repeat(2, 1fr); margin-bottom: 1rem; }
-        .hist-overview .hsh-kpi:first-child { border-radius: 12px 0 0 0; }
-        .hist-overview .hsh-kpi:nth-child(2) { border-radius: 0 12px 0 0; }
-        .hist-overview .hsh-kpi:nth-child(3) { border-radius: 0 0 0 12px; }
-        .hist-overview .hsh-kpi:last-child  { border-radius: 0 0 12px 0; }
+        .hist-overview .hsh-kpis { margin-bottom: 1rem; }
         @media (max-width: 900px) {
             .hist-overview { grid-template-columns: 1fr; padding: 1.1rem; }
             .hist-overview > .hist-stats-card {
@@ -1486,11 +1482,13 @@
         .hsp-method-tooltip.visible { display: block; }
 
         @media (max-width: 640px) {
-            .hsh-kpis { grid-template-columns: repeat(2, 1fr); }
-            .hsh-kpi:first-child { border-radius: 12px 0 0 0; }
-            .hsh-kpi:nth-child(2) { border-radius: 0 12px 0 0; }
-            .hsh-kpi:nth-child(3) { border-radius: 0 0 0 12px; }
-            .hsh-kpi:last-child  { border-radius: 0 0 12px 0; }
+            .hsh-kpi { padding: 0.65rem 0.25rem; }
+            .hsh-kpi-val { font-size: 1.15rem; }
+            .hsh-kpi-label {
+                font-size: 0.5rem;
+                letter-spacing: 0.06em;
+                line-height: 1.25;
+            }
         }
 
         /* Period filter bar — mirrors equity-period-btn from trading-journal */

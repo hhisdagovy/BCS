@@ -218,3 +218,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `global-nav-selector-collides-with-local-nav`, and `verify-in-a-real-browser`.
 - What I did: Reparented the hidden filter panel into the All Signals table directly below its toolbar, added an accessible Filter disclosure with active-count feedback and Escape close behavior, and added a desktop-only title offset. Verified initial closed state, button order, open state, filter synchronization, compact mobile grid, Escape close, 12px desktop nav clearance, 22px mobile clearance, zero overflow, zero browser errors, and repository guards.
 - What cost the points: Nothing. Both requested changes work at the exact 1327×964 review viewport and 390×844 mobile.
+
+### 2026-07-15 · Signal Performance KPI strip
+- Task: Replace the 2×2 Signal Performance KPI boxes with one compact horizontal row.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Removed the overview and mobile 2-column overrides so all 4 KPIs remain in one connected strip, then tightened mobile type and padding. Verified 4 equal columns, zero row spread, zero overflow, zero browser errors, and heights of 73px desktop and 66px mobile.
+- What cost the points: Nothing. The strip matches the requested back-to-back layout at 1327×964 and 390×844.
