@@ -246,3 +246,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
 - What I did: Standardized entry rows to 44px, replaced the mobile vertical lifecycle with a 4-step 39px horizontal status line, and paired Track and Log as equal 170×36px controls at 414px. Preserved the full desktop timeline and verified 414px, 390px, and desktop with zero overflow or browser errors.
 - What cost the points: Nothing. All 4 annotated refinements are aligned, slimmer, and responsive.
+
+### 2026-07-15 · Mobile signal table inset
+- Task: Add balanced space on both sides of mobile signal information.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Added a consistent 12px table inset so headers, summary rows, expanded details, and actions share the same left and right alignment. Verified 419px and 390px with 13px measured detail clearance and zero overflow.
+- What cost the points: Nothing. The signal information no longer sits against the card edge.
