@@ -804,3 +804,10 @@ Self-grade: 10/10 — applied the exact lesson the think bank flagged, avoided s
 - Solved the ask: verified signal-spy against the 5 other already-clean signal pages (local FA subset, correct lazy/non-lazy image split, no render-blocking head scripts), found no deviation, recorded clean, advanced state correctly to the real next unvisited section (had to self-correct mid-run after discovering I'd started from a stale branch that lacked the real perf-state.json/perf-optimize.md — main was already 7 sections into cycle 2).
 - Efficiency cost: burned a full pass building a fix for `home` (FA CDN preload swap) before noticing main had already replaced FA with a local subset there — that work was discarded. Fix for next time: verify current branch is up to date with `origin/main` and re-read `.claude/perf-state.json` from HEAD *before* diagnosing anything, not after.
 - No fix needed this run (section clean); no PR opened per the routine's own rule (clean section = no PR needed).
+
+## 2026-07-16 — perf_agent signal-tsla cycle
+Applied from memory: repair perf-state.json branch drift by comparing against main before proceeding (codehygiene lesson, generalized here to perf-state.json corruption).
+Solved the ask: 10/10. Measured signal-tsla with real Lighthouse (upgraded from stale static-analysis baseline), confirmed clean, and fixed a real blocking bug (corrupted JSON on main from a bad merge) that would have broken every future run touching that file.
+BCS conventions: 10/10. Branch naming, PR template, state schema, clean_log format all match prior runs.
+AI-premium tells: 10/10 — no UI changes made, N/A.
+Efficiency: 10/10 — one Lighthouse pass (3 runs), one state fix, one PR, no wasted turns.

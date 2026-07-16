@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  221 nodes / 383 edges
+BCS CONTEXT CARD  2026-07-16  |  223 nodes / 386 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -24,7 +24,7 @@ See CLAUDE.md.
   • Client Service Need First: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
 
 ◆ MEMORY HEALTH  (derived from the current graph build)
-  • 100% in the main web · 0 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
+  • 100% in the main web · 1 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -108,6 +108,7 @@ See CLAUDE.md.
   [chrome not found / lighthouse chrome-launcher error / no chrome binary] → When no system chrome/chromium/google-chrome binary is on PATH but a cached Playw… (perf-cli-chrome-path-env)
   [avatar menu / member dropdown / account nav] → Member name, plan, connected-channel identity, settings, workspace switchers, and… (member-identity-one-surface)
   [memory flywheel / memory check / grade without node] → A CI memory gate is too late if local rails cover only one AI or only direct push… (memory-rails-all-branches)
+  [perf-state.json / KeyError visited / JSONDecodeError] → perf-state.json on main was invalid JSON (missing comma between two clean_log arr… (perf-state-json-merge-corruption)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
