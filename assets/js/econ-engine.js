@@ -19,7 +19,7 @@ const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
 const CACHE_VERSION = 'v7';
 const CACHE_TTL     = 12 * 60 * 60 * 1000; // 12 hours
 
-const FED_FALLBACK = { range: '3.50–3.75%', since: null };
+const FED_FALLBACK = { range: '3.50–3.75%', since: '2026-06-17' };
 
 // BLS series → card IDs + rollup weights.
 // Core CPI ×3 (what the Fed targets), Headline ×2, PPI ×1 (leading, noisy).
@@ -280,8 +280,12 @@ function renderAll(data, fromCache, config) {
 function renderFed(fed) {
   const valEl  = document.getElementById('econ-fed-value');
   const dateEl = document.getElementById('econ-fed-date');
-  if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = fed.range; }
-  if (dateEl) dateEl.textContent = fed.since ? `Target Range · since ${formatMonthYear(fed.since)}` : 'Target Range';
+  const bounds = String(fed.range || '').match(/([\d.]+)\s*[–-]\s*([\d.]+)%/);
+  const displayRate = bounds
+    ? `${((Number(bounds[1]) + Number(bounds[2])) / 2).toFixed(2)}%`
+    : fed.range;
+  if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = displayRate; }
+  if (dateEl) dateEl.textContent = 'Current target midpoint';
 
   const ctxEl = document.getElementById('econ-fed-interp');
   const ctx   = fedContext(fed.range);

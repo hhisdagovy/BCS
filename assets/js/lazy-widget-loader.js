@@ -49,7 +49,7 @@
             root: '.card-econ',
             group: 'econ-monitor',
             scripts: [
-                { src: 'assets/js/bls-data.js', type: 'module' }
+                { src: 'assets/js/bls-data.js?v=20260716b', type: 'module' }
             ]
         },
         {
@@ -59,7 +59,7 @@
                 { src: 'assets/js/signal-detail.js', defer: true },
                 { src: 'assets/js/signal-chart.js', defer: true },
                 { src: 'assets/js/signal-channels.js', type: 'module' },
-                { src: 'assets/js/backend-signals.js', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20260716', defer: true }
             ]
         }
     ];
