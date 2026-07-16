@@ -197,3 +197,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `compact-over-stacked`, and `fix-the-mechanism-not-the-symptom`.
 - What I did: Changed the LAN server into a combined preview that routes Signal History files from PR #494 and Dashboard files from PR #495, removed 4 Economic Dashboard live labels, and converted all 4 mobile economic cards into aligned 49px rows. Re-ran the Signal History mobile table and header tests plus dashboard checks at 1327px and 406px with zero overflow or browser errors.
 - What cost the points: The prior dashboard preview switch temporarily hid the Signal History branch changes. A 10/10 run would have configured the combined preview before handing off the dashboard URL.
+
+### 2026-07-15 · GitHub push verification
+- Task: Push all completed Signal History and Dashboard work to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation and verify with the cheapest real signal.
+- What I did: Confirmed both worktrees were clean and each local revision exactly matched its upstream branch and open PR head before recording this closeout.
+- What cost the points: Nothing. PR #494 and PR #495 are current on GitHub.
