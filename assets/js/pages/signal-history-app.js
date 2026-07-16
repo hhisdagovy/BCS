@@ -1299,27 +1299,11 @@
             /* Center figures */
             svg.appendChild(paSvg('text', {
                 id: 'pa-center-num',
-                x: PA_CX, y: PA_CY + 10,
+                x: PA_CX, y: PA_CY + 8,
                 'font-size': '78', 'font-weight': '900',
                 'font-family': 'var(--font-sans, sans-serif)',
-                fill: '#fff', 'text-anchor': 'middle', 'letter-spacing': '-0.04em'
+                fill: '#fff', 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'letter-spacing': '-0.04em'
             }, '0'));
-
-            svg.appendChild(paSvg('text', {
-                x: PA_CX, y: PA_CY + 40,
-                'font-size': '10', 'font-weight': '700',
-                'font-family': 'var(--font-sans, sans-serif)',
-                fill: 'rgba(179,161,125,0.95)',
-                'text-anchor': 'middle', 'letter-spacing': '3.5'
-            }, 'SIGNALS'));
-
-            svg.appendChild(paSvg('text', {
-                x: PA_CX, y: PA_CY + 62,
-                'font-size': '9', 'font-weight': '600',
-                'font-family': 'var(--font-sans, sans-serif)',
-                fill: 'rgba(160,160,160,0.65)',
-                'text-anchor': 'middle', 'letter-spacing': '2.5'
-            }, `IN ${year}`));
 
             return svg;
         }

@@ -1372,12 +1372,14 @@
             letter-spacing: 0.06em;
         }
         .hist-overview .hsh-kpis { margin-bottom: 1rem; }
+        .hist-overview .pa-wheel-container { max-width: 370px; }
         @media (max-width: 900px) {
             .hist-overview { grid-template-columns: 1fr; padding: 1.1rem; }
             .hist-overview > .hist-stats-card {
                 border-left: 0; padding-left: 0;
                 border-top: 1px solid rgba(201,176,55,0.1); padding-top: 1.25rem;
             }
+            .hist-overview .pa-wheel-container { max-width: 560px; }
         }
 
         .hist-stats-card {

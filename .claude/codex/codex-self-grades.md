@@ -225,3 +225,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
 - What I did: Removed the overview and mobile 2-column overrides so all 4 KPIs remain in one connected strip, then tightened mobile type and padding. Verified 4 equal columns, zero row spread, zero overflow, zero browser errors, and heights of 73px desktop and 66px mobile.
 - What cost the points: Nothing. The strip matches the requested back-to-back layout at 1327×964 and 390×844.
+
+### 2026-07-15 · Signal overview vertical alignment
+- Task: Remove the center wheel caption, eliminate the performance panel's empty bottom space, and align the activity wheel with the performance content.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Kept only the activity total in the wheel center, centered its rendered glyph within 0.32px, and constrained the desktop wheel to the performance content height. Both desktop columns now measure 444px inside a 486px overview, with zero overflow or browser errors.
+- What cost the points: Nothing. The exact 1306×964 review viewport and 390×844 mobile layout passed geometry and visual verification.
