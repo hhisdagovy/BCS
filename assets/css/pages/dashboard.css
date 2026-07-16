@@ -2160,6 +2160,13 @@
             text-transform: uppercase;
         }
 
+        .section-title-premium,
+        .dmc-panel-header .section-title-premium,
+        .bento-card-title.section-title-premium,
+        .sig-activity-header .section-title-premium {
+            font-size: 1rem !important;
+        }
+
         .sig-activity-list {
             display: flex;
             flex-direction: column;
@@ -3951,6 +3958,25 @@
             margin-left: 0;
         }
 
+        @media (min-width: 769px) {
+            .signals-section-header {
+                display: grid;
+                grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.88fr);
+                gap: 1rem;
+            }
+
+            .signals-header-right {
+                display: grid;
+                grid-template-columns: auto minmax(180px, 1fr);
+                justify-content: stretch;
+                gap: 0.55rem;
+            }
+
+            .sig-filter-menu { justify-self: start; }
+            .sig-search-menu { width: 100%; max-width: none; }
+            .sig-search-menu .sig-search-wrap { max-width: none; }
+        }
+
         .sig-filter-menu {
             position: relative;
             flex: 0 0 auto;
@@ -3962,8 +3988,7 @@
             min-width: 180px;
         }
 
-        .sig-search-menu summary { display: none; list-style: none; }
-        .sig-search-menu summary::-webkit-details-marker { display: none; }
+        .sig-search-trigger { display: none; }
         .sig-search-popover { display: block !important; }
 
         .sig-search-menu .sig-search-wrap {
@@ -4182,7 +4207,7 @@
 
             .sig-filter-trigger span { display: none; }
 
-            .sig-search-menu summary.sig-search-trigger {
+            .sig-search-menu .sig-search-trigger {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -4206,8 +4231,12 @@
                 box-shadow: 0 16px 36px rgba(0,0,0,0.42);
             }
 
-            .sig-search-menu:not([open]) > .sig-search-popover {
+            .sig-search-menu > .sig-search-popover {
                 display: none !important;
+            }
+
+            .sig-search-menu.is-open > .sig-search-popover {
+                display: block !important;
             }
 
             .sig-search-menu .sig-search-wrap {

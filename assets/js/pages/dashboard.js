@@ -112,6 +112,32 @@
 
 // Hero meta: date, greeting, US equity session (NYSE regular hours, ET)
     (function () {
+        var searchMenu = document.querySelector('.sig-search-menu');
+        if (!searchMenu || !window.matchMedia) return;
+        var searchTrigger = searchMenu.querySelector('.sig-search-trigger');
+        var mobileSearch = window.matchMedia('(max-width: 520px)');
+        function syncSearchDisclosure() {
+            searchMenu.classList.remove('is-open');
+            if (searchTrigger) searchTrigger.setAttribute('aria-expanded', 'false');
+        }
+        syncSearchDisclosure();
+        if (searchTrigger) {
+            searchTrigger.addEventListener('click', function () {
+                if (!mobileSearch.matches) return;
+                var isOpen = searchMenu.classList.toggle('is-open');
+                searchTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                if (isOpen) {
+                    var input = searchMenu.querySelector('input');
+                    if (input) input.focus();
+                }
+            });
+        }
+        if (mobileSearch.addEventListener) mobileSearch.addEventListener('change', syncSearchDisclosure);
+        else if (mobileSearch.addListener) mobileSearch.addListener(syncSearchDisclosure);
+    })();
+
+// Hero meta: date, greeting, US equity session (NYSE regular hours, ET)
+    (function () {
         var TZ = 'America/New_York';
 
         function nyWeekdayAndMinutes(d) {
