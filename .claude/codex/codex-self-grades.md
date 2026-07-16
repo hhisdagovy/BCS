@@ -294,3 +294,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `range-gates-not-head-commits`, `fix-the-mechanism-not-the-symptom`, and verify deployed assets against current main.
 - What I did: Proved PR #495 merged into main, compared current main with live dashboard assets, traced the skipped Pages deployment to the failed memory-flywheel job, and prepared the required post-merge grade and bank update.
 - What cost the points: The feature PR's branch-level memory commits were collapsed into the merge range, leaving no later memory-only commit and preventing deployment. A 10/10 workflow would create the required follow-up before expecting the live site to update.
+
+### 2026-07-15 · Unified member avatar menu
+- Task: Replace the internal-nav Logout control with a client avatar menu and consolidate Account, Settings, plan, Telegram handle, Updated Desktop, and Sign out into it.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `member-portal-features`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Added one shared member identity disclosure to the injected internal nav, bound it to the existing dashboard profile, entitlement, staff, and Telegram state, removed Account from the nav manifest, removed the duplicated Dashboard identity stack and Signal Channels handle, and expanded the nav regression harness to cover menu interaction, state binding, mobile containment, and overflow at 390px.
+- What cost the points: Nothing. The shared member menu passed runtime builder parity, desktop and mobile screenshots, state-binding assertions, Escape close behavior, syntax checks, and signal-page generation checks without changing auth or entitlement rules.

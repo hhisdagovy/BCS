@@ -408,3 +408,6 @@
 {"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}
 {"from": "perf-cli-chrome-path-env", "to": "perf-lighthouse-chrome-fallback", "rel": "supports"}
+{"from":"member-identity-one-surface","to":"nav-footer-injection","rel":"refines"}
+{"from":"member-identity-one-surface","to":"member-portal-features","rel":"organizes"}
+{"from":"member-identity-one-surface","to":"client-service-need-first","rel":"supports"}

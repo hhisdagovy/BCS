@@ -140,36 +140,35 @@
             } catch (_) { /* ignore */ }
             const profile = state.profile || {};
             const plan = state.plan || '';
-            const welcomeMessage = document.getElementById('welcomeMessage');
-            const subscriptionStatus = document.getElementById('subscriptionStatus');
-            const subBadge = subscriptionStatus ? subscriptionStatus.closest('.sub-badge') : null;
             const firstName = profile.firstName || 'there';
+            const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ') || firstName;
 
             const welcomeName = document.getElementById('welcomeName');
             if (welcomeName) welcomeName.textContent = firstName;
-            const avatarEl = document.getElementById('dashAvatar');
-            if (avatarEl) avatarEl.textContent = firstName.charAt(0).toUpperCase();
+
+            let planLabel = 'Membership review needed';
 
             const chMap = typeof window.__bcsSignalsChannelMap !== 'undefined' ? window.__bcsSignalsChannelMap : null;
             if (plan === 'bundle') {
-                if (subBadge) subBadge.classList.remove('single-plan');
-                subscriptionStatus.textContent = 'Full Bundle';
+                planLabel = 'Full Bundle';
                 initBcsSignals({ supabase, tickerFilter: null, channelEnabled: chMap });
             } else if (plan === 'single') {
-                if (subBadge) subBadge.classList.add('single-plan');
                 const ticker = (state.allowedTicker || '').toUpperCase();
                 if (state.pendingTickerSelection || !ticker) {
-                    subscriptionStatus.textContent = 'Single Channel · Pending selection';
+                    planLabel = 'Single Channel · Pending selection';
                     initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
                 } else {
-                    subscriptionStatus.textContent = `Single Channel · ${ticker}`;
+                    planLabel = `Single Channel · ${ticker}`;
                     initBcsSignals({ supabase, tickerFilter: ticker, channelEnabled: chMap });
                     applyPlanRestrictions(ticker, state);
                 }
             } else {
-                if (subBadge) subBadge.classList.remove('single-plan');
-                subscriptionStatus.textContent = 'Membership review needed';
                 initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
+            }
+
+            try { sessionStorage.setItem('bcs_nav_plan_label', planLabel); } catch (_) {}
+            if (typeof window.BCSUpdateMemberMenu === 'function') {
+                window.BCSUpdateMemberMenu({ name: fullName, plan: planLabel });
             }
 
             /* qstatStatus and qstatSince are now owned by backend-signals.js (signal counts)
@@ -421,19 +420,17 @@
 
                 try {
                     const staff = await isStaffUser(supabase);
-                    const betaBtn = document.getElementById('betaSwitchBtn');
                     if (staff) {
                         localStorage.setItem('bluechip_is_admin', '1');
-                        if (betaBtn) betaBtn.hidden = false;
+                        if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: true });
                         window.dispatchEvent(new Event('adminConfirmed'));
                     } else {
                         localStorage.removeItem('bluechip_is_admin');
-                        if (betaBtn) betaBtn.hidden = true;
+                        if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: false });
                     }
                 } catch (_) {
                     localStorage.removeItem('bluechip_is_admin');
-                    const betaBtn = document.getElementById('betaSwitchBtn');
-                    if (betaBtn) betaBtn.hidden = true;
+                    if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: false });
                 }
 
                 const state = await invokeMember('fetch_state');
@@ -557,7 +554,7 @@
                 sessionStorage.removeItem('bcs_post_setup');
                 window.location.replace('login.html');
             } catch (error) {
-                console.error('Logout error:', error);
+                console.error('Sign out error:', error);
                 alert('Error logging out. Please try again.');
             }
         };

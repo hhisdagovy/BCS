@@ -30,10 +30,21 @@ function buildAuthChipLogin(base) {
     '</a>';
 }
 
-function buildAuthChipLogout() {
-    return '<button type="button" class="nav-auth-chip" onclick="logout()">' +
-        '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>' +
-    '</button>';
+function buildMemberMenu(base, opts) {
+    opts = opts || {};
+    return '<details class="nav-member-menu">' +
+        '<summary class="nav-member-avatar" aria-label="Open member menu"><span data-member-avatar>M</span></summary>' +
+        '<div class="nav-member-dropdown">' +
+            '<div class="nav-member-identity">' +
+                '<strong data-member-name>Member</strong>' +
+                '<span data-member-telegram>Telegram not linked</span>' +
+                '<span class="nav-member-plan" data-member-plan>Membership</span>' +
+            '</div>' +
+            '<a href="' + base + 'account" class="nav-member-link">Settings</a>' +
+            '<a href="' + base + 'dashboard-v2.html" class="nav-member-link" data-member-beta' + (opts.isAdmin ? '' : ' hidden') + '>Updated Desktop <span>Beta</span></a>' +
+            '<button type="button" class="nav-member-signout" onclick="logout()">Sign out</button>' +
+        '</div>' +
+    '</details>';
 }
 
 function wrapNavShell(innerHtml) {
@@ -223,9 +234,8 @@ function internalNav(base, opts) {
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
                 (adminBlock ? adminBlock.navItems : '') +
-                '<li class="nav-auth-gap" aria-hidden="true"></li>' +
-                '<li>' + buildAuthChipLogout() + '</li>' +
             '</ul>' +
+            buildMemberMenu(base, opts) +
             '<div class="nav-sub-panel nav-about-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
@@ -356,6 +366,49 @@ function buildNav(navType, base, opts) {
     nav.innerHTML = buildNav(type, base, readNavContext());
     /* sync inject: nav.nav-premium in DOM when this classic script returns */
     placeholder.parentNode.replaceChild(nav, placeholder);
+
+    var memberMenu = nav.querySelector('.nav-member-menu');
+    if (memberMenu) {
+        window.BCSUpdateMemberMenu = function (details) {
+            details = details || {};
+            var avatar = memberMenu.querySelector('[data-member-avatar]');
+            var nameEl = memberMenu.querySelector('[data-member-name]');
+            var telegramEl = memberMenu.querySelector('[data-member-telegram]');
+            var planEl = memberMenu.querySelector('[data-member-plan]');
+            var betaEl = memberMenu.querySelector('[data-member-beta]');
+            if (Object.prototype.hasOwnProperty.call(details, 'name')) {
+                var name = String(details.name || '').trim() || 'Member';
+                if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
+                if (nameEl) nameEl.textContent = name;
+            }
+            if (Object.prototype.hasOwnProperty.call(details, 'telegram')) {
+                var telegram = String(details.telegram || '').trim().replace(/^@/, '');
+                if (telegramEl) telegramEl.textContent = telegram ? '@' + telegram : 'Telegram not linked';
+            }
+            if (Object.prototype.hasOwnProperty.call(details, 'plan')) {
+                var plan = String(details.plan || '').trim() || 'Membership';
+                if (planEl) planEl.textContent = plan;
+            }
+            if (betaEl && typeof details.showBeta === 'boolean') betaEl.hidden = !details.showBeta;
+        };
+        try {
+            var storedEmail = localStorage.getItem('bluechip_user_email') || sessionStorage.getItem('bluechip_user_email') || '';
+            var storedTelegram = sessionStorage.getItem('bcs_nav_telegram') || '';
+            var storedPlan = sessionStorage.getItem('bcs_nav_plan_label') || sessionStorage.getItem('bcs_nav_plan') || '';
+            window.BCSUpdateMemberMenu({
+                name: storedEmail ? storedEmail.split('@')[0] : 'Member',
+                telegram: storedTelegram,
+                plan: storedPlan,
+                showBeta: readNavContext().isAdmin
+            });
+        } catch (_) {}
+        document.addEventListener('click', function (event) {
+            if (memberMenu.open && !memberMenu.contains(event.target)) memberMenu.open = false;
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') memberMenu.open = false;
+        });
+    }
 
     (function loadMagneticDropdowns() {
         var scriptId = 'bcs-nav-dropdown-js';
@@ -534,7 +587,7 @@ function buildNav(navType, base, opts) {
             var manifest = getNavManifest();
             var adminBlock = buildAdminNavBlock(base, manifest);
             var authGap = links.querySelector('.nav-auth-gap');
-            var insertBefore = authGap || links.lastElementChild;
+            var insertBefore = authGap || null;
             var wrapper = document.createElement('div');
             wrapper.innerHTML = adminBlock.navItems;
             while (wrapper.firstChild) {
@@ -568,7 +621,7 @@ function buildNav(navType, base, opts) {
     window.__bcsNavBuilders = {
         buildBrandLockup: function (href) { return buildBrandLockup(href, base); },
         buildAuthChipLogin: function () { return buildAuthChipLogin(base); },
-        buildAuthChipLogout: buildAuthChipLogout,
+        buildMemberMenu: function () { return buildMemberMenu(base, readNavContext()); },
         wrapNavShell: wrapNavShell,
         publicNav: function () { return publicNav(base); },
         internalNav: function () { return internalNav(base, readNavContext()); }

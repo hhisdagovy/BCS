@@ -71,10 +71,6 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "BRIEFINGS",
             "href": "briefings"
-        },
-        {
-            "label": "ACCOUNT",
-            "href": "account"
         }
     ],
     "toolsLinks": [
