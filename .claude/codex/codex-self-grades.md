@@ -335,3 +335,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `density-is-a-feature`, `client-service-need-first`, and `verify-in-a-real-browser`.
 - What I did: Restored edge-to-edge label/value alignment for entry and contract rows, compressed the featured header to one line, anchored age beside the action footer, assigned explicit ticker/direction/status tracks to activity rows, aligned all macro values to one fixed column, capitalized the requested headings, and removed the redundant Live badge.
 - What cost the points: Nothing. The signed-in 440px browser check showed correct real-data alignment with no horizontal overflow.
+
+### 2026-07-16 · Mobile menu and dashboard spacing polish
+- Task: Reposition member plan and admin controls, refine signal alignment and spacing, simplify channel actions, and center the mobile greeting.
+- Self-grade: **10/10**
+- Applied prior lessons: `member-identity-one-surface`, `mobile-rows-need-shared-explicit-tracks`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Anchored the plan at the identity card's top-right, moved all 4 admin destinations below Telegram in the avatar disclosure, removed the duplicate mobile Admin row, centered activity descriptions and entry labels, closed the story gap, converted channel actions to accessible icon controls, and centered the mobile greeting.
+- What cost the points: Nothing. Runtime and mirror nav builders passed the full verification harness, and the signed-in mobile browser confirmed plan placement, admin expansion, and removal of the old menu row.
