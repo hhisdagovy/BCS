@@ -87,11 +87,11 @@ function nodeAriaLabel(row) {
     return core.describeSector(row);
 }
 
-function buildNode(row, pos, { selectedEtf, onSelect }) {
+function buildNode(row, pos, { selectedEtf, onSelect, enter, enterIndex }) {
     const { width: w, height: h } = core.NODE_SIZE;
     const tier = core.heatTier(row.heat_score);
     const g = svgEl('g', {
-        class: `sf-node sf-heat-${tier}${row.etf === selectedEtf ? ' sf-node-selected' : ''}`,
+        class: `sf-node sf-heat-${tier}${row.etf === selectedEtf ? ' sf-node-selected' : ''}${enter ? ' sf-node-enter' : ''}`,
         transform: `translate(${pos.x - w / 2}, ${pos.y - h / 2})`,
         tabindex: '0',
         role: 'button',
@@ -99,6 +99,7 @@ function buildNode(row, pos, { selectedEtf, onSelect }) {
         'aria-pressed': row.etf === selectedEtf ? 'true' : 'false',
         'data-etf': row.etf,
     });
+    if (enter) g.style.animationDelay = `${enterIndex * 40}ms`;
     g.appendChild(svgEl('rect', { class: 'sf-node-box', width: w, height: h, rx: 10 }));
 
     const etf = svgEl('text', { class: 'sf-node-etf', x: 12, y: 24 });
@@ -153,7 +154,19 @@ function buildEdge(edge, positionByEtf, tooltip) {
     path.addEventListener('mouseleave', tooltip.hide);
     path.addEventListener('focus', () => tooltip.showPinned(core.describeEdge(edge)));
     path.addEventListener('blur', tooltip.hide);
-    return path;
+
+    // Flow layer: dots drifting along the same path, source toward target.
+    const flow = svgEl('path', {
+        class: 'sf-edge-flow',
+        d: path.getAttribute('d'),
+        'stroke-width': Math.max(1.4, core.edgeStrokeWidth(edge.rotation_strength) * 0.8).toFixed(2),
+        fill: 'none',
+        'aria-hidden': 'true',
+    });
+
+    const group = svgEl('g', { class: 'sf-edge-group' });
+    group.append(path, flow);
+    return group;
 }
 
 export function createTooltip(el, container) {
@@ -177,7 +190,7 @@ export function createTooltip(el, container) {
     };
 }
 
-export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onSelect }) {
+export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onSelect, enter }) {
     const previousFocus = document.activeElement && svg.contains(document.activeElement)
         ? (document.activeElement.dataset.etf || document.activeElement.dataset.edge)
         : null;
@@ -187,11 +200,14 @@ export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onS
 
     const defs = svgEl('defs');
     const marker = svgEl('marker', {
-        id: 'sf-arrow', viewBox: '0 0 10 10', refX: '8.5', refY: '5',
-        markerWidth: '12', markerHeight: '12', orient: 'auto-start-reverse',
+        id: 'sf-arrow', viewBox: '0 0 10 10', refX: '7', refY: '5',
+        markerWidth: '8', markerHeight: '8', orient: 'auto-start-reverse',
         markerUnits: 'userSpaceOnUse',
     });
-    marker.appendChild(svgEl('path', { d: 'M 0 1 L 9 5 L 0 9 z', class: 'sf-arrowhead' }));
+    marker.appendChild(svgEl('path', {
+        d: 'M 1.5 1.5 L 7.5 5 L 1.5 8.5', class: 'sf-arrowhead',
+        fill: 'none', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    }));
     defs.appendChild(marker);
     svg.appendChild(defs);
 
@@ -200,7 +216,7 @@ export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onS
     const positionByEtf = {};
     ordered.forEach((row, i) => { positionByEtf[row.etf] = positions[i]; });
 
-    const edgeLayer = svgEl('g', { class: 'sf-edge-layer' });
+    const edgeLayer = svgEl('g', { class: `sf-edge-layer${enter ? ' sf-edge-layer-enter' : ''}` });
     for (const edge of edges) {
         const path = buildEdge(edge, positionByEtf, tooltip);
         if (path) edgeLayer.appendChild(path);
@@ -209,7 +225,7 @@ export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onS
 
     const nodeLayer = svgEl('g', { class: 'sf-node-layer' });
     ordered.forEach((row, i) => {
-        nodeLayer.appendChild(buildNode(row, positions[i], { selectedEtf, onSelect }));
+        nodeLayer.appendChild(buildNode(row, positions[i], { selectedEtf, onSelect, enter, enterIndex: i }));
     });
     svg.appendChild(nodeLayer);
 
@@ -230,6 +246,11 @@ function heatBadge(row) {
     sr.textContent = ` ${core.heatDirectionLabel(row.heat_score)}`;
     badge.appendChild(sr);
     return badge;
+}
+
+function markEnter(el, index) {
+    el.classList.add('sf-enter');
+    el.style.animationDelay = `${index * 30}ms`;
 }
 
 function flowListItem(row, onSelect) {
@@ -255,13 +276,21 @@ function flowListItem(row, onSelect) {
     return li;
 }
 
-export function renderFlowLists(inflowsEl, outflowsEl, rows, onSelect) {
+export function renderFlowLists(inflowsEl, outflowsEl, rows, onSelect, enter) {
     clear(inflowsEl);
     clear(outflowsEl);
     const inflows = core.topInflows(rows);
     const outflows = core.topOutflows(rows);
-    for (const row of inflows) inflowsEl.appendChild(flowListItem(row, onSelect));
-    for (const row of outflows) outflowsEl.appendChild(flowListItem(row, onSelect));
+    inflows.forEach((row, i) => {
+        const li = flowListItem(row, onSelect);
+        if (enter) markEnter(li, i);
+        inflowsEl.appendChild(li);
+    });
+    outflows.forEach((row, i) => {
+        const li = flowListItem(row, onSelect);
+        if (enter) markEnter(li, i);
+        outflowsEl.appendChild(li);
+    });
     if (!inflows.length) inflowsEl.appendChild(emptyItem('No sector clears the inflow threshold.'));
     if (!outflows.length) outflowsEl.appendChild(emptyItem('No sector clears the outflow threshold.'));
 }
@@ -288,8 +317,13 @@ function detailRow(label, value) {
     return div;
 }
 
-export function renderDetail(el, row, timeframeLabel) {
+export function renderDetail(el, row, timeframeLabel, animate) {
     clear(el);
+    el.classList.remove('sf-detail-anim');
+    if (animate) {
+        void el.offsetWidth;
+        el.classList.add('sf-detail-anim');
+    }
     if (!row) {
         const hint = document.createElement('p');
         hint.className = 'sf-detail-hint';
@@ -325,11 +359,12 @@ export function renderDetail(el, row, timeframeLabel) {
 
 /* ── Mobile ranked list + top relationships ──────────────────────── */
 
-export function renderRankList(el, rows, selectedEtf, onSelect) {
+export function renderRankList(el, rows, selectedEtf, onSelect, enter) {
     clear(el);
     const ordered = core.sortedByHeat(rows);
     ordered.forEach((row, index) => {
         const li = document.createElement('li');
+        if (enter) markEnter(li, index);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `sf-rank-item${row.etf === selectedEtf ? ' sf-rank-selected' : ''}`;
@@ -356,16 +391,17 @@ export function renderRankList(el, rows, selectedEtf, onSelect) {
     });
 }
 
-export function renderMobileEdges(el, edges) {
+export function renderMobileEdges(el, edges, enter) {
     clear(el);
     const top = core.topEdges(edges, 3);
     if (!top.length) {
         el.appendChild(emptyItem('No rotation relationship clears the model thresholds right now.'));
         return;
     }
-    for (const edge of top) {
+    top.forEach((edge, index) => {
         const li = document.createElement('li');
         li.className = 'sf-mobile-edge';
+        if (enter) markEnter(li, index);
         const route = document.createElement('span');
         route.className = 'sf-mobile-edge-route';
         route.textContent = `${edge.source_sector} → ${edge.destination_sector}`;
@@ -375,5 +411,5 @@ export function renderMobileEdges(el, edges) {
         li.setAttribute('aria-label', core.describeEdge(edge));
         li.append(route, meta);
         el.appendChild(li);
-    }
+    });
 }

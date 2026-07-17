@@ -132,7 +132,7 @@ const pathB = core.edgePath(positions[1], positions[6]);
 check('edgePath is a cubic path', /^M [\d.]+ [\d.]+ C /.test(pathA));
 check('edgePath distinct per pair', pathA !== pathB);
 check('edge width scales with strength', core.edgeStrokeWidth(100) > core.edgeStrokeWidth(10));
-check('edge width bounded', approx(core.edgeStrokeWidth(0), 1.5) && approx(core.edgeStrokeWidth(100), 6.5));
+check('edge width bounded', approx(core.edgeStrokeWidth(0), 1.1) && approx(core.edgeStrokeWidth(100), 3.2));
 check('edge opacity scales with confidence', core.edgeOpacity(0.9) > core.edgeOpacity(0.3));
 
 /* ── Formatting helpers ── */

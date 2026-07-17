@@ -208,22 +208,32 @@ export function edgePath(src, dst, viewBox = MAP_VIEWBOX) {
     const pull = 0.42;
     const c1 = { x: src.x + (cx - src.x) * pull, y: src.y + (cy - src.y) * pull };
     const c2 = { x: dst.x + (cx - dst.x) * pull, y: dst.y + (cy - dst.y) * pull };
-    // Trim the start/end so the arrowhead lands at the node border, not its center.
-    const trim = (from, to, distance) => {
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
+    // Trim the start/end to the node's rectangular border plus a uniform gap,
+    // so every edge starts and ends exactly at the card edge regardless of the
+    // approach angle. A fixed radial distance lands inside the card for
+    // horizontal approaches and outside it for vertical ones.
+    const trim = (from, toward, gap) => {
+        const dx = toward.x - from.x;
+        const dy = toward.y - from.y;
         const len = Math.hypot(dx, dy) || 1;
-        return { x: from.x + (dx / len) * distance, y: from.y + (dy / len) * distance };
+        const ux = dx / len;
+        const uy = dy / len;
+        const toBorder = Math.min(
+            ux === 0 ? Infinity : (NODE_SIZE.width / 2) / Math.abs(ux),
+            uy === 0 ? Infinity : (NODE_SIZE.height / 2) / Math.abs(uy)
+        );
+        const t = toBorder + gap;
+        return { x: from.x + ux * t, y: from.y + uy * t };
     };
-    const start = trim(src, c1, NODE_SIZE.height * 0.72);
-    const end = trim(dst, c2, NODE_SIZE.height * 0.86);
+    const start = trim(src, c1, 6);
+    const end = trim(dst, c2, 10);
     return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} `
         + `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, `
         + `${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 }
 
 export function edgeStrokeWidth(rotationStrength) {
-    return 1.5 + (Math.max(0, Math.min(100, Number(rotationStrength) || 0)) / 100) * 5;
+    return 1.1 + (Math.max(0, Math.min(100, Number(rotationStrength) || 0)) / 100) * 2.1;
 }
 
 export function edgeOpacity(confidence) {

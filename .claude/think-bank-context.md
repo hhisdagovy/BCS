@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-17  |  240 nodes / 411 edges
+BCS CONTEXT CARD  2026-07-17  |  244 nodes / 413 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -24,7 +24,7 @@ See CLAUDE.md.
   • Client Service Need First: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
 
 ◆ MEMORY HEALTH  (derived from the current graph build)
-  • 100% in the main web · 0 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
+  • 99% in the main web · 3 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -125,9 +125,12 @@ See CLAUDE.md.
   [small fix / debugging / over-verification] → Start with the narrowest likely root cause, run the cheapest focused test that ca… (conclusive-evidence-is-the-stop-condition)
   [edge function 500 / webhook failed / customer email missing] → supabase functions deploy bundles with esbuild and never runs the TypeScript chec… (edge-function-deploy-skips-type-check)
   [generate design options / mockup images / No site is open in this tab] → For visual design options, build one HTML file carrying the real BCS tokens with … (design-mockups-headless-chrome-render)
+  [sector flow not updating / empty feed table / no snapshots] → sector-flow.html reads sector_flow_snapshots/sector_flow_edges from Supabase, but… (sector-flow-producer-on-vps)
+  [preview member page / localhost redirects to login / verify gated page UI] → Member-gated pages redirect to login on localhost when the in-app browser has no … (localhost-preview-auth-gated-pages)
+  [looks tinted / overlay stuck / clicks not registering] → The HTML hidden attribute is only a UA-stylesheet display:none, so any author rul… (hidden-attr-loses-to-display-rule)
 
 ◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
+  • PUBLIC pages (21): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow-preview.local, sector-flow, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin
