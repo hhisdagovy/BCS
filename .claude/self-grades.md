@@ -805,6 +805,13 @@ Self-grade: 10/10 — applied the exact lesson the think bank flagged, avoided s
 - Efficiency cost: burned a full pass building a fix for `home` (FA CDN preload swap) before noticing main had already replaced FA with a local subset there — that work was discarded. Fix for next time: verify current branch is up to date with `origin/main` and re-read `.claude/perf-state.json` from HEAD *before* diagnosing anything, not after.
 - No fix needed this run (section clean); no PR opened per the routine's own rule (clean section = no PR needed).
 
+## 2026-07-16 — codehygiene (scheduled, js + crm + css sections, cycle 6)
+Read-receipt: applied `codehygiene` memory's practice of re-verifying prior findings fresh rather than trusting stale reports (js report was 5+ weeks old, crm report predated the monolith decomposition, css report was 2 weeks old and missed 2 newly-split page CSS files) and `memory-rails-all-branches` (staged this grade + think-bank node together before pushing the fix branch, not as an afterthought).
+- Solved the ask: 10 — ran the scheduled hygiene pipeline correctly: js clean (advanced), crm clean (advanced), css surfaced 1 HIGH (8 bare `overflow: hidden` violations in two new page-split CSS files not covered by any prior scan), stopped advancing per the rule, auto-fixed the automatable HIGH (overflow:hidden → overflow:clip), verified with grep, committed, and opened a PR.
+- BCS conventions: 10 — used `overflow: clip` (both axes) not `overflow-x: clip` alone, matching the `.chart-svg-wrap` precedent for corner-clip and sr-only cases; flagged the `text-overflow: ellipsis` case for a human visual check rather than assuming safe; never touched auth/security/migrations/edge functions; PR stops at open, no auto-merge.
+- AI-premium tells: n/a — no UI/visual change, pure CSS property value swap.
+- Efficiency: 9 — three focused subagent scans instead of one broad pass kept context tight; docked one point for not having the memory-flywheel gate requirement in mind before the first push attempt, costing one extra round trip.
+Self-grade: **9/10 (A)**. Clean execution of the scan→fix→PR pipeline; the only friction was discovering the memory-flywheel push gate reactively instead of proactively staging the grade+node before attempting to push.
 ## 2026-07-16 — perf_agent signal-tsla cycle
 Applied from memory: repair perf-state.json branch drift by comparing against main before proceeding (codehygiene lesson, generalized here to perf-state.json corruption).
 Solved the ask: 10/10. Measured signal-tsla with real Lighthouse (upgraded from stale static-analysis baseline), confirmed clean, and fixed a real blocking bug (corrupted JSON on main from a bad merge) that would have broken every future run touching that file.
