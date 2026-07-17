@@ -68,7 +68,7 @@
     },
     "stripe-checkout-fulfillment": {
       "entrypoint": "supabase/functions/stripe-checkout-fulfillment/index.ts",
-      "sha256": "ad06cd4907559ed19acf91362cfc373127f70966a0c03d95b815fb378dff89a2"
+      "sha256": "92af235f01595a20e6753e56af6a5b46dc640a28f74a0e8109f9384b9bc5634b"
     },
     "stripe-lifecycle": {
       "entrypoint": "supabase/functions/stripe-lifecycle/index.ts",

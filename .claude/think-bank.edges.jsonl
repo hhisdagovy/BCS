@@ -428,3 +428,7 @@
 {"from":"validate-think-bank-sources-before-ci","to":"memory-rails-all-branches","rel":"refines"}
 {"from":"carousel-hidden-cards-stay-out-of-flow","to":"density-is-a-feature","rel":"supports"}
 {"from": "perf-about-2026-07-17-clean", "to": "perf-state-json-merge-corruption", "rel": "confirms"}
+{"from": "edge-function-deploy-skips-type-check", "to": "edge-functions-never-auto", "rel": "refines"}
+{"from": "edge-function-deploy-skips-type-check", "to": "edit-tool-persistence-must-be-verified", "rel": "supports"}
+{"from": "css-page-split-overflow-drift", "to": "overflow-x-clip-rule", "rel": "refines"}
+{"from": "css-page-split-overflow-drift", "to": "overflow-single-axis-scan", "rel": "supports"}
