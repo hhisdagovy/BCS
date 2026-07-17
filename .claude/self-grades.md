@@ -833,3 +833,19 @@ Read-receipt: applied `codehygiene` fresh-verification practice (diffed the depl
 - AI-premium tells: n/a — no UI change.
 - Efficiency: 9 — direct path (code → Resend → edge logs → function console logs via management API), but the first push attempt hit the memory gate reactively again.
 Self-grade: **9/10 (A)**. The one-point loss is the repeated reactive discovery of the push gate; the durable fix is banking the lesson that a refactor moving code into a narrower scope must re-check every later reference (TS would have caught it — `supabase functions deploy` never type-checks).
+
+## 2026-07-17 — dashboard welcome-header redesign options (design ideation, images delivered)
+Read-receipt: applied `member-tool-not-saas-landing` (rejected the hero-style pill + oversized italic h1 diagnosis-first), `no-gold-outline-panel-borders`, `dont-hardcode-derived-data` (every mock value maps to an existing runtime source), and the /design layout doctrine (the current section's dead right column was the core defect all four options fix).
+- Solved the ask: 10 — four distinct, on-brand options rendered as real HTML in the BCS token system and delivered as individual images for the operator to choose; each option is directly buildable (all data shown already exists in dashboard.js/dashboard-app.js).
+- BCS conventions: 10 — tokens only, house shadows, reserved gradient text kept to the name, no new frameworks, mockup confined to scratchpad, nothing shipped.
+- AI-premium tells: 10 — no glows on resting surfaces, no gradient on data, state carried by color and micro-labels.
+- Efficiency: 8 — lost ~6 tool calls to the browser pane refusing to screenshot a file:// static snapshot before pivoting to cached headless-shell + PIL crops; the pivot itself was one pass. Fix banked as think-bank node `design-mockups-headless-chrome-render`: go straight to headless Chrome for mockup rendering.
+Self-grade: **9/10 (A)**. Point lost to the pane detour; durable fix banked.
+
+## 2026-07-17 — dashboard welcome-header hybrid (option 2+3) shipped
+Read-receipt: applied `member-tool-not-saas-landing` (killed the hero pill and oversized italic h1), `dont-hardcode-derived-data` (session state, rail cursor, countdown, P&L, win rate all runtime-derived; rail mapping is piecewise so the cursor stays honest against evenly spaced marks), `no-gold-outline-panel-borders` (chips wear the house glass surface, single state accent), `edge-ids-from-jsonl-not-display-names` (verified edge targets, though my grep pattern initially missed the compact-JSON form), and `lan-member-preview-needs-render-proof` (member page verified via a real-markup harness with frozen Date, not an HTTP 200).
+- Solved the ask: 10 — hybrid built exactly as mocked: date eyebrow + greeting left, Session/P&L/Win-Rate chips right, full-width session rail with live cursor. Verified at five market states plus 375px mobile, all correct. Dead greeting-right CSS (avatar, sub-badge, settings, beta-switch, ~130 lines) removed with usage greps proving deadness.
+- BCS conventions: 10 — branch cut from main, stops at open PR; tokens and house shadows only; overflow-x clip; no em dashes in copy or comments; data-portfolio-value painter reused instead of a new fetch.
+- AI-premium tells: 10 — no glows on resting surfaces, gradient text only on the name, color carries session state.
+- Efficiency: 8 — two avoidable stumbles: (1) pushed before the memory commit and hit the flywheel gate reactively AGAIN (same loss as the 2026-07-16 and earlier entries; the fix is ordering, not knowledge: stage grade+bank BEFORE the first push, every time); (2) banked my think-bank node into generated think-bank.json instead of the canonical .jsonl store, so the build wiped it and I re-did it.
+Self-grade: **9/10 (A)**. Durable fixes: node updated with the harness-verification pattern; the jsonl-is-canonical fact is now in this entry and the node context.
