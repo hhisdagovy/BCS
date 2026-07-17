@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-17  |  238 nodes / 404 edges
+BCS CONTEXT CARD  2026-07-17  |  239 nodes / 408 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -113,7 +113,7 @@ See CLAUDE.md.
   [single fed funds number / stale rate date / target range midpoint] → When a service returns a policy target range and the interface needs one number, … (display-current-rate-not-range-start)
   [old website code / stale localhost / browser shows old changes] → A long-running local preview that serves changing HTML, CSS, or JavaScript should… (preview-cache-must-not-mask-code)
   [mobile row alignment / ticker columns / status columns] → Repeated mobile rows only align when every row uses the same explicit column trac… (mobile-rows-need-shared-explicit-tracks)
-  [move admin into avatar / admin member menu / duplicate mobile admin] → When an avatar disclosure is the canonical identity surface, role-specific destin… (admin-tools-belong-with-member-identity)
+  [move admin into avatar / admin member menu / duplicate admin nav] → When an avatar disclosure is the canonical identity surface, role-specific destin… (admin-tools-belong-with-member-identity)
   [duplicate loading / empty skeleton background / loading activity] → When adjacent panels load the same dataset, show one explicit loading message and… (one-owner-for-loading-feedback)
   [filter overlap / collapsed popover / popover too narrow] → Anchor a compact popover to its icon only when the panel should match that icon's… (popover-anchor-must-match-panel-scope)
   [titles same size / inconsistent headings / mobile typography] → A shared heading class can still render inconsistently when contextual selectors … (one-mobile-heading-token)
@@ -122,6 +122,7 @@ See CLAUDE.md.
   [generated context conflict / rebase think bank / repeated generated conflict] → When a rebase conflicts only in a generated context file while append-only source… (rebase-generated-context-from-sources)
   [pages artifact failed / undefined category / think bank health] → Validate append-only Think Bank node categories against the staged category sourc… (validate-think-bank-sources-before-ci)
   [next trade blank gap / carousel card moves down / hidden card occupies space] → A carousel that switches visibility among stacked cards must keep every card abso… (carousel-hidden-cards-stay-out-of-flow)
+  [small fix / debugging / over-verification] → Start with the narrowest likely root cause, run the cheapest focused test that ca… (conclusive-evidence-is-the-stop-condition)
   [edge function 500 / webhook failed / customer email missing] → supabase functions deploy bundles with esbuild and never runs the TypeScript chec… (edge-function-deploy-skips-type-check)
 
 ◆ WHAT EXISTS  (feature inventory)

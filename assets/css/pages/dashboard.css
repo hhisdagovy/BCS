@@ -754,6 +754,10 @@
             margin-bottom: 1.1rem;
         }
 
+        .mobile-portfolio-summary {
+            display: none;
+        }
+
         .stats-tile {
             background: rgba(15, 19, 32, 0.65);
             border: 1px solid rgba(255,255,255,0.06);
@@ -763,19 +767,6 @@
             overflow-x: clip;
         }
 
-        .stats-tile::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            border-radius: 11px 11px 0 0;
-        }
-
-        #st-pnl::before       { background: linear-gradient(90deg, #4ade80, #22c55e); }
-        #st-winrate::before   { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
-        #st-trades::before    { background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold)); }
-        #st-open::before      { background: linear-gradient(90deg, #f97316, #fb923c); }
-
         .stats-tile-label {
             font-size: 0.63rem;
             font-weight: 600;
@@ -783,6 +774,7 @@
             text-transform: uppercase;
             color: rgba(255,255,255,0.35);
             margin-bottom: 0.3rem;
+            white-space: nowrap;
         }
 
         .stats-tile-value {
@@ -1689,6 +1681,27 @@
                 width: 100%;
                 gap: 0.45rem;
                 order: 2;
+            }
+
+            .mobile-portfolio-summary {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.5rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .mobile-portfolio-summary .stats-tile {
+                min-width: 0;
+                padding: 0.65rem 0.75rem;
+                border-color: rgba(255,255,255,0.075);
+            }
+
+            .mobile-portfolio-summary .stats-tile-value {
+                font-size: 1.5rem;
+            }
+
+            .portfolio-panel {
+                display: none;
             }
 
             .beta-switch-btn {

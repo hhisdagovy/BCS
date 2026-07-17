@@ -276,15 +276,13 @@
             const wrStr = winRate !== null ? `${winRate.toFixed(0)}%` : '—';
 
             /* Stats panel (if present) */
-            const pnlEl = document.getElementById('stats-pnl-val');
-            const pnlSub = document.getElementById('stats-pnl-sub');
-            if (pnlEl) { pnlEl.textContent = pnlStr; pnlEl.style.color = pnlColor; }
-            if (pnlSub) pnlSub.textContent = `${closedTrades.length} closed trade${closedTrades.length !== 1 ? 's' : ''}`;
-
-            const wrEl = document.getElementById('stats-wr-val');
-            const wrSub = document.getElementById('stats-wr-sub');
-            if (wrEl) wrEl.textContent = wrStr;
-            if (wrSub) wrSub.textContent = `${winningTrades.length} wins / ${closedTrades.length} closed`;
+            document.querySelectorAll('[data-portfolio-value="pnl"]').forEach((el) => {
+                el.textContent = pnlStr;
+                el.style.color = pnlColor;
+            });
+            document.querySelectorAll('[data-portfolio-value="winrate"]').forEach((el) => {
+                el.textContent = wrStr;
+            });
 
             const tradesVal = document.getElementById('stats-trades-val');
             if (tradesVal) tradesVal.textContent = trades.length || '0';

@@ -398,3 +398,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `density-is-a-feature`, `mobile-rows-need-shared-explicit-tracks`, and `verify-in-a-real-browser`.
 - What I did: Traced the gap to a mobile positioning override that put hidden carousel cards back into normal flow, restored absolute positioning, and verified SPY, META, TSLA, and AAPL selection at 396px and 1440px.
 - What cost the points: Nothing. Every selected card remained at a 0px track offset, all inactive cards stayed out of flow, and neither viewport overflowed horizontally.
+
+### 2026-07-17 · Shared Admin menu and mobile portfolio summary
+- Task: Remove the duplicate Admin navigation, restore Admin inside the avatar menu on every internal page, and simplify the mobile portfolio snapshot while preserving desktop metrics.
+- Self-grade: **10/10**
+- Applied prior lessons: `admin-tools-belong-with-member-identity`, `dual-admin-check`, `density-is-a-feature`, `nav-footer-injection`, and `conclusive-evidence-is-the-stop-condition`.
+- What I did: Redirected the shared asynchronous staff confirmation to the canonical avatar menu, removed the retired desktop and mobile Admin nav builders, added safe staff-state synchronization, removed portfolio accent rails and subheaders, kept all 4 desktop metrics, and added a 2-card mobile P&L and Win Rate summary above signals while hiding mobile trade counts.
+- What cost the points: Nothing. The focused browser harness verified Dashboard and Account member menus, 390px mobile ordering and visibility, 1400px desktop preservation, neutral card styling, no overflow, and source/runtime nav parity.
