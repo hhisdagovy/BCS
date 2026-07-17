@@ -171,32 +171,32 @@
                     <div class="dmc-market-countdown" id="qstatSince" style="margin-top:0.5rem;">—</div>
                 </div>
 
-                <!-- Panel 2: Portfolio (quick-glance tiles) -->
-                <div class="dmc-panel portfolio-panel">
+                <!-- Panel 2: Sector Rotation Flow -->
+                <div class="dmc-panel sector-flow-panel">
                     <div class="dmc-panel-header">
-                        <span class="section-title-premium">Portfolio Snapshot</span>
+                        <span class="section-title-premium">Sector Rotation</span>
+                        <span class="sfp-updated" id="sfp-updated" style="margin-left:auto;"></span>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <div class="stats-tile-grid">
-                        <div class="stats-tile" id="st-pnl">
-                            <div class="stats-tile-label">Total P&amp;L</div>
-                            <div class="stats-tile-value" id="stats-pnl-val" data-portfolio-value="pnl">—</div>
-                        </div>
-                        <div class="stats-tile" id="st-winrate">
-                            <div class="stats-tile-label">Win Rate</div>
-                            <div class="stats-tile-value" id="stats-wr-val" data-portfolio-value="winrate">—</div>
-                        </div>
-                        <div class="stats-tile" id="st-trades">
-                            <div class="stats-tile-label">Total Trades</div>
-                            <div class="stats-tile-value" id="stats-trades-val">0</div>
-                        </div>
-                        <div class="stats-tile" id="st-open">
-                            <div class="stats-tile-label">Open Positions</div>
-                            <div class="stats-tile-value" id="stats-open-val">0</div>
+                    <div class="sfp-body">
+                        <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
+                        <div class="sfp-rows" id="sfp-rows" hidden>
+                            <div class="sfp-row">
+                                <span class="sfp-label">Top inflow</span>
+                                <span class="sfp-value sfp-pos" id="sfp-inflow">—</span>
+                            </div>
+                            <div class="sfp-row">
+                                <span class="sfp-label">Top outflow</span>
+                                <span class="sfp-value sfp-neg" id="sfp-outflow">—</span>
+                            </div>
+                            <div class="sfp-row">
+                                <span class="sfp-label">Rotation state</span>
+                                <span class="sfp-value" id="sfp-regime">—</span>
+                            </div>
                         </div>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <a href="trading-journal" class="dmc-panel-footer">Open Journal →</a>
+                    <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
                 </div>
 
             </div>
@@ -465,32 +465,6 @@
                 <div id="fg-delta" class="fg-delta" style="font-size:0.72rem;color:rgba(255,255,255,0.35);text-align:center;margin-top:0.35rem;min-height:1rem;"></div>
 
                 <p class="fg-card-note"><i class="fas fa-circle-info"></i> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
-            </div>
-
-            <!-- Sector Rotation Flow — preview card -->
-            <div class="bento-card card-sector-flow">
-                <div class="sfp-head">
-                    <div class="bento-card-title section-title-premium" style="margin:0;">SECTOR ROTATION</div>
-                    <span class="sfp-updated" id="sfp-updated"></span>
-                </div>
-                <div class="sfp-body">
-                    <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
-                    <div class="sfp-rows" id="sfp-rows" hidden>
-                        <div class="sfp-row">
-                            <span class="sfp-label">Top inflow</span>
-                            <span class="sfp-value sfp-pos" id="sfp-inflow">—</span>
-                        </div>
-                        <div class="sfp-row">
-                            <span class="sfp-label">Top outflow</span>
-                            <span class="sfp-value sfp-neg" id="sfp-outflow">—</span>
-                        </div>
-                        <div class="sfp-row">
-                            <span class="sfp-label">Rotation state</span>
-                            <span class="sfp-value" id="sfp-regime">—</span>
-                        </div>
-                    </div>
-                </div>
-                <a href="sector-flow" class="sfp-footer-link">Open Sector Rotation Flow &rarr;</a>
             </div>
 
         </div>
