@@ -26,7 +26,7 @@ body::before {
 
 /* ── Slim page header ─────────────────────────────────────────────── */
 
-.sf-page-header { padding: 5.5rem 2rem 1.1rem; }
+.sf-page-header { padding: 7rem 2rem 1.1rem; }
 
 .sf-page-header-row {
     display: flex;
@@ -132,10 +132,11 @@ body::before {
     padding: 0.42rem 0.9rem;
     min-height: 32px;
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
+    transition: color 0.15s ease, background 0.15s ease, transform 0.12s ease;
 }
 
-.sf-tf-btn:hover { color: var(--light-text); }
+.sf-tf-btn:hover { color: var(--light-text); background: rgba(255, 255, 255, 0.04); }
+.sf-tf-btn:active { transform: scale(0.96); }
 
 .sf-tf-btn.sf-tf-active {
     color: var(--secondary-gold);
@@ -203,53 +204,66 @@ body::before {
 .sf-node { cursor: pointer; outline: none; }
 
 .sf-node-box {
-    fill: rgba(26, 31, 46, 0.82);
-    stroke: var(--sf-border-soft);
+    fill: rgba(32, 38, 56, 0.96);
+    stroke: rgba(255, 255, 255, 0.16);
     stroke-width: 1;
     transition: stroke 0.15s ease, fill 0.15s ease;
 }
 
 /* Inflow tiers (green intensity scales with heat) */
-.sf-heat-pos-1 .sf-node-box { fill: rgba(34, 197, 94, 0.10); stroke: rgba(74, 222, 128, 0.30); }
-.sf-heat-pos-2 .sf-node-box { fill: rgba(34, 197, 94, 0.17); stroke: rgba(74, 222, 128, 0.48); }
-.sf-heat-pos-3 .sf-node-box { fill: rgba(34, 197, 94, 0.26); stroke: rgba(74, 222, 128, 0.70); }
+.sf-heat-pos-1 .sf-node-box { fill: rgba(34, 197, 94, 0.16); stroke: rgba(74, 222, 128, 0.45); }
+.sf-heat-pos-2 .sf-node-box { fill: rgba(34, 197, 94, 0.24); stroke: rgba(74, 222, 128, 0.62); }
+.sf-heat-pos-3 .sf-node-box { fill: rgba(34, 197, 94, 0.34); stroke: rgba(74, 222, 128, 0.85); }
 
 /* Outflow tiers (red intensity scales with heat) */
-.sf-heat-neg-1 .sf-node-box { fill: rgba(255, 59, 59, 0.10); stroke: rgba(255, 107, 107, 0.30); }
-.sf-heat-neg-2 .sf-node-box { fill: rgba(255, 59, 59, 0.17); stroke: rgba(255, 107, 107, 0.48); }
-.sf-heat-neg-3 .sf-node-box { fill: rgba(255, 59, 59, 0.26); stroke: rgba(255, 107, 107, 0.70); }
+.sf-heat-neg-1 .sf-node-box { fill: rgba(255, 59, 59, 0.16); stroke: rgba(255, 107, 107, 0.45); }
+.sf-heat-neg-2 .sf-node-box { fill: rgba(255, 59, 59, 0.24); stroke: rgba(255, 107, 107, 0.62); }
+.sf-heat-neg-3 .sf-node-box { fill: rgba(255, 59, 59, 0.34); stroke: rgba(255, 107, 107, 0.85); }
 
 .sf-node-selected .sf-node-box,
 .sf-node:focus-visible .sf-node-box,
 .sf-node:hover .sf-node-box { stroke: var(--primary-gold); stroke-width: 1.6; }
 
-.sf-node-etf { fill: var(--light-text); font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
-.sf-node-heat { fill: var(--sf-muted); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sf-node-etf { fill: var(--light-text); font-size: 17px; font-weight: 800; letter-spacing: 0.02em; }
+.sf-node-heat { fill: rgba(255, 255, 255, 0.6); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sf-heat-pos-1 .sf-node-heat, .sf-heat-pos-2 .sf-node-heat, .sf-heat-pos-3 .sf-node-heat { fill: var(--sf-pos-text); }
 .sf-heat-neg-1 .sf-node-heat, .sf-heat-neg-2 .sf-node-heat, .sf-heat-neg-3 .sf-node-heat { fill: var(--sf-neg-text); }
-.sf-node-name { fill: var(--gray-text); font-size: 10px; }
-.sf-node-rel { fill: rgba(255, 255, 255, 0.72); font-size: 10.5px; font-variant-numeric: tabular-nums; }
-.sf-node-conf { fill: var(--sf-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.sf-node-name { fill: rgba(255, 255, 255, 0.78); font-size: 10.5px; }
+.sf-node-rel { fill: rgba(255, 255, 255, 0.94); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sf-node-conf { fill: rgba(255, 255, 255, 0.66); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 
 /* ── SVG edges ────────────────────────────────────────────────────── */
 
 .sf-edge {
-    stroke: var(--secondary-gold);
+    stroke: rgba(201, 176, 55, 0.75);
+    stroke-linecap: round;
     outline: none;
     cursor: help;
+    transition: stroke 0.15s ease;
 }
 
-.sf-edge:hover, .sf-edge:focus-visible { stroke: #fff; opacity: 1 !important; }
+.sf-edge:hover, .sf-edge:focus-visible { stroke: var(--secondary-gold); opacity: 1 !important; }
 
-.sf-arrowhead { fill: var(--secondary-gold); }
+.sf-arrowhead { stroke: rgba(201, 176, 55, 0.85); }
 
-.sf-edges-animated .sf-edge {
-    stroke-dasharray: 7 9;
-    animation: sf-edge-flow 1.4s linear infinite;
+/* Flow layer: a steady stream of dots drifting from source to target.
+   Visible only while the map is in its animated (live) state. */
+.sf-edge-flow {
+    stroke: var(--secondary-gold);
+    stroke-linecap: round;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.sf-edges-animated .sf-edge-flow {
+    opacity: 0.95;
+    stroke-dasharray: 6 14;
+    animation: sf-edge-flow 1.6s linear infinite;
 }
 
 @keyframes sf-edge-flow {
-    to { stroke-dashoffset: -16; }
+    to { stroke-dashoffset: -20; }
 }
 
 /* ── Tooltip + overlay ────────────────────────────────────────────── */
@@ -267,6 +281,8 @@ body::before {
     pointer-events: none;
     z-index: 5;
 }
+
+.sf-overlay[hidden] { display: none; }
 
 .sf-overlay {
     position: absolute;
@@ -327,11 +343,14 @@ body::before {
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .sf-flow-item { grid-template-columns: minmax(0, 1fr) auto auto auto; }
-.sf-flow-item:hover, .sf-rank-item:hover { border-color: var(--sf-border-gold); }
+.sf-flow-item:hover, .sf-rank-item:hover {
+    border-color: var(--sf-border-gold);
+    background: rgba(26, 31, 46, 0.75);
+}
 
 .sf-flow-name, .sf-rank-name {
     font-size: 0.78rem;
@@ -458,7 +477,7 @@ body::before {
 }
 
 @media (max-width: 860px) {
-    .sf-page-header { padding: 5rem 1rem 0.9rem; }
+    .sf-page-header { padding: 6.25rem 1rem 0.9rem; }
     .sf-main { padding: 0 1rem 2.5rem; }
     .sf-layout { display: none; }
     .sf-mobile { display: flex; flex-direction: column; gap: 1.1rem; }
@@ -469,10 +488,64 @@ body::before {
     .sf-status-block { padding-bottom: 0; flex-wrap: wrap; }
 }
 
+/* ── Motion ───────────────────────────────────────────────────────── */
+
+@keyframes sf-fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes sf-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Entrance choreography: starts when the auth gate lifts, plays once. */
+html:not(.bcs-auth-pending) .sf-page-header-row { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+html:not(.bcs-auth-pending) .sf-controls { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s backwards; }
+html:not(.bcs-auth-pending) .sf-map-panel { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+html:not(.bcs-auth-pending) .sf-side-card:nth-child(1) { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards; }
+html:not(.bcs-auth-pending) .sf-side-card:nth-child(2) { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+html:not(.bcs-auth-pending) .sf-side-card:nth-child(3) { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards; }
+html:not(.bcs-auth-pending) .sf-mobile > * { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+html:not(.bcs-auth-pending) .sf-method { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards; }
+
+/* Data-arrival motion: applied by render only on first load and timeframe
+   switch (never on background polls). Per-item delay is set inline. */
+.sf-enter { animation: sf-fade-up 0.35s ease-out backwards; }
+.sf-node-enter { animation: sf-fade 0.4s ease-out backwards; }
+.sf-edge-layer-enter { animation: sf-fade 0.5s ease-out 0.35s backwards; }
+
+/* Selection crossfade on the detail panel. */
+.sf-detail-anim { animation: sf-fade-up 0.22s ease-out; }
+
+/* Tooltip fade on reveal (mousemove repositions without retriggering). */
+.sf-tooltip:not([hidden]) { animation: sf-fade 0.15s ease-out; }
+
+/* Overlay fade on state change (loading / empty / error). */
+.sf-overlay:not([hidden]) { animation: sf-fade 0.25s ease-out; }
+
+/* Fresh-snapshot blip on the timestamp. */
+@keyframes sf-updated-blip {
+    0% { color: var(--secondary-gold); }
+    100% { color: var(--sf-muted); }
+}
+
+.sf-updated-blip { animation: sf-updated-blip 1.4s ease-out; }
+
 /* ── Reduced motion ───────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-    .sf-edges-animated .sf-edge { animation: none; stroke-dasharray: none; }
+    .sf-edges-animated .sf-edge-flow { animation: none; opacity: 0; }
     .sf-market-chip[data-state="live"]::before { animation: none; }
     .sf-tf-btn, .sf-flow-item, .sf-rank-item, .sf-node-box { transition: none; }
+    html:not(.bcs-auth-pending) .sf-page-header-row,
+    html:not(.bcs-auth-pending) .sf-controls,
+    html:not(.bcs-auth-pending) .sf-map-panel,
+    html:not(.bcs-auth-pending) .sf-side-card,
+    html:not(.bcs-auth-pending) .sf-mobile > *,
+    html:not(.bcs-auth-pending) .sf-method,
+    .sf-enter, .sf-node-enter, .sf-edge-layer-enter,
+    .sf-detail-anim, .sf-tooltip:not([hidden]), .sf-overlay:not([hidden]),
+    .sf-updated-blip { animation: none; }
 }

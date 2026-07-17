@@ -29,6 +29,9 @@ const state = {
     pollTimer: null,
     statusTimer: null,
     reducedMotion: false,
+    enterNext: false,
+    detailAnimNext: false,
+    lastBlippedCapture: null,
 };
 
 const els = {};
@@ -77,6 +80,13 @@ function paintStatus() {
             partial: state.partial,
         }
     );
+    if (state.capturedAtMs && state.lastBlippedCapture !== null
+        && state.capturedAtMs !== state.lastBlippedCapture) {
+        els.updated.classList.remove('sf-updated-blip');
+        void els.updated.offsetWidth;
+        els.updated.classList.add('sf-updated-blip');
+    }
+    if (state.capturedAtMs) state.lastBlippedCapture = state.capturedAtMs;
 }
 
 function paint() {
@@ -87,16 +97,19 @@ function paint() {
     if (state.rows.length) {
         paintStatus();
         const animate = core.shouldAnimate({ dataState, reducedMotion: state.reducedMotion });
+        const enter = state.enterNext && !state.reducedMotion;
+        state.enterNext = false;
         render.renderMap(els.map, render.createTooltip(els.tooltip, els.mapWrap), {
             rows: state.rows,
             edges: state.edges,
             selectedEtf: state.selectedEtf,
             animate,
             onSelect: selectSector,
+            enter,
         });
-        render.renderFlowLists(els.inflows, els.outflows, state.rows, selectSector);
-        render.renderRankList(els.rankList, state.rows, state.selectedEtf, selectSector);
-        render.renderMobileEdges(els.mobileEdges, state.edges);
+        render.renderFlowLists(els.inflows, els.outflows, state.rows, selectSector, enter);
+        render.renderRankList(els.rankList, state.rows, state.selectedEtf, selectSector, enter);
+        render.renderMobileEdges(els.mobileEdges, state.edges, enter);
         paintDetail();
     } else {
         els.chip.dataset.state = 'closed';
@@ -108,12 +121,15 @@ function paint() {
 
 function paintDetail() {
     const row = state.rows.find((r) => r.etf === state.selectedEtf) || null;
-    render.renderDetail(els.detail, row, timeframeLabel());
-    render.renderDetail(els.mobileDetail, row, timeframeLabel());
+    const animate = state.detailAnimNext && !state.reducedMotion;
+    state.detailAnimNext = false;
+    render.renderDetail(els.detail, row, timeframeLabel(), animate);
+    render.renderDetail(els.mobileDetail, row, timeframeLabel(), animate);
 }
 
 function selectSector(etf) {
     state.selectedEtf = state.selectedEtf === etf ? null : etf;
+    state.detailAnimNext = true;
     paint();
 }
 
@@ -191,6 +207,7 @@ async function loadTimeframe({ showLoading = false } = {}) {
             return;
         }
 
+        if (showLoading) state.enterNext = true;
         applyResult(seq, {
             rows: snap.data,
             edges: core.validateEdgeRows(edg.data || [], check.capturedAt),

@@ -850,6 +850,18 @@ Read-receipt: applied `member-tool-not-saas-landing` (killed the hero pill and o
 - Efficiency: 8 — two avoidable stumbles: (1) pushed before the memory commit and hit the flywheel gate reactively AGAIN (same loss as the 2026-07-16 and earlier entries; the fix is ordering, not knowledge: stage grade+bank BEFORE the first push, every time); (2) banked my think-bank node into generated think-bank.json instead of the canonical .jsonl store, so the build wiped it and I re-did it.
 Self-grade: **9/10 (A)**. Durable fixes: node updated with the harness-verification pattern; the jsonl-is-canonical fact is now in this entry and the node context.
 
+## 2026-07-17 — Sector Flow not updating (diagnose + fix)
+Self-grade: 9/10. Traced empty page → 0 rows in sector_flow_snapshots → no writer in repo → VPS cron crashing on missing `exchange_calendars` (venv vs .venv mismatch in /root/app/run_sector_flow.sh). Installed package in /root/app/venv, verified clean run + rows in Supabase. -1: initially proposed building a new Edge Function producer before asking where data was meant to come from; the VPS producer already existed.
+Lesson: when a feed table is empty, first ask/check where the producer runs (VPS crons at /root/app) before designing a new one.
+
+## 2026-07-17 — Sector Flow UI elevation (/design)
+Self-grade: 9/10. Staged plan executed: entrance choreography keyed off the auth-gate lift, data-arrival stagger only on load/timeframe switch (never polls), selection crossfade, tooltip/overlay fades, timestamp blip, hover/active polish. All gated behind prefers-reduced-motion; 89/89 sector-flow assertions pass. Verified in-browser via a .local fixture harness (page is auth-gated; worktree had no .env, and serve-local caches the env read, so a server restart was needed after copying it). -1: first enterNext placement would have animated stale rows on timeframe switch; caught and fixed before verify, but it cost a rework cycle.
+
+## 2026-07-17 — Sector Flow "tint" bug (overlay covering map)
+Self-grade: 8/10. Root cause: .sf-overlay sets display:flex, which overrides the UA [hidden] display:none, so the overlay's rgba(8,11,15,0.72) background permanently covered the map and blocked node clicks; fixed with .sf-overlay[hidden]{display:none}. -2: I explained the dimness away twice (screenshot scaling, node palette) before running the decisive test; elementsFromPoint at a map coordinate found it in one call. Lesson: when a region looks tinted/unclickable, run elementsFromPoint first, and check pseudo-elements too; never trust the hidden attribute on an element whose class sets display.
+
+## 2026-07-17 — Sector Flow edge redesign
+Self-grade: 10/10. Thick 1.5-6.5px beige ropes → 1.1-3.2px gold hairlines with round caps and a small open chevron arrowhead; hover brightens to secondary-gold. Updated the design-bound assertions in test-sector-flow.mjs deliberately (presentation redesign, not engine math); 89/89 pass; verified in preview.
 ## 2026-07-17 — Dashboard: replace Portfolio Snapshot with Sector Rotation panel
 - Solve the ask: 10 · BCS conventions: 10 · No AI-premium tells: 10 · Efficiency: 9
 - Score: 9.5/10. Point lost: attempted navigate without tabId (one wasted call) and could not visually verify because the local file view is auth-gated; should have gone straight to tabs_context and stated the verification limit up front.
