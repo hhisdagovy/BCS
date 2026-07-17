@@ -653,9 +653,10 @@ Deno.serve(async (request) => {
   // a 400 the sender should not retry, not a 500 fulfillment failure Stripe
   // redelivers for days. Mirrors stripe-lifecycle.
   let event;
+  let stripe: Stripe;
   try {
     const signature = request.headers.get("stripe-signature") || "";
-    const stripe = getStripeClient();
+    stripe = getStripeClient();
     event = await stripe.webhooks.constructEventAsync(
       rawBody,
       signature,

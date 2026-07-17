@@ -825,3 +825,11 @@ Solved the ask: 10/10. Measured `/about` with real Lighthouse (3 runs, Chrome av
 BCS conventions: 10/10 — report format, clean_log format, baseline schema all match prior entries.
 AI-premium tells: 10/10 — no UI changes made, N/A.
 Efficiency: 10/10 — single Lighthouse pass, no wasted diagnosis since section was clean, no fix branch needed.
+
+## 2026-07-17 — stripe-checkout-fulfillment "customer email missing" debug
+Read-receipt: applied `codehygiene` fresh-verification practice (diffed the deployed edge function v48 against the repo instead of assuming drift — they were identical, which redirected the hunt from "stale deploy" to "bug in current code") and the memory-flywheel push-gate lesson from the 2026-07-16 codehygiene entry (this grade+node staged before the second push attempt; still lost a round trip to the first blocked push).
+- Solved the ask: 10 — traced the missing welcome email end to end (Resend: no customer send; Supabase: three 500s from stripe-checkout-fulfillment, no order/event rows; Stripe side reconstructed from the webhook payload in function logs). Root cause: commit 9a7ce75 scoped `const stripe` inside the new signature-verification try block while the fulfillment body still calls `stripe.checkout.sessions.retrieve` — every live checkout since the Jul 4 deploy throws `stripe is not defined`. Found the secondary latent bug the logs surfaced: all three failure-path upserts write `bcs_orders.provisioning_error`, a column that does not exist, so failed checkouts could never even record their failure state. Fixed the scoping, wrote the migration (manual review), verified `deno check` error count unchanged (4 pre-existing), PR opened.
+- BCS conventions: 10 — no auto-deploy of the edge function, migration flagged for manual `supabase db push`, branch stops at an open PR.
+- AI-premium tells: n/a — no UI change.
+- Efficiency: 9 — direct path (code → Resend → edge logs → function console logs via management API), but the first push attempt hit the memory gate reactively again.
+Self-grade: **9/10 (A)**. The one-point loss is the repeated reactive discovery of the push gate; the durable fix is banking the lesson that a refactor moving code into a narrower scope must re-check every later reference (TS would have caught it — `supabase functions deploy` never type-checks).
