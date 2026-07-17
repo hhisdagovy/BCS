@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-17  |  236 nodes / 400 edges
+BCS CONTEXT CARD  2026-07-17  |  238 nodes / 400 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -24,7 +24,7 @@ See CLAUDE.md.
   • Client Service Need First: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
 
 ◆ MEMORY HEALTH  (derived from the current graph build)
-  • 100% in the main web · 0 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
+  • 99% in the main web · 2 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords
@@ -108,6 +108,7 @@ See CLAUDE.md.
   [chrome not found / lighthouse chrome-launcher error / no chrome binary] → When no system chrome/chromium/google-chrome binary is on PATH but a cached Playw… (perf-cli-chrome-path-env)
   [avatar menu / member dropdown / account nav] → Member name, plan, connected-channel identity, settings, workspace switchers, and… (member-identity-one-surface)
   [memory flywheel / memory check / grade without node] → A CI memory gate is too late if local rails cover only one AI or only direct push… (memory-rails-all-branches)
+  [overflow: hidden / assets/css/pages / page split css scan] → When a page migrates from inline styles to a split assets/css/pages/<page>.css fi… (css-page-split-overflow-drift)
   [perf-state.json / KeyError visited / JSONDecodeError] → perf-state.json on main was invalid JSON (missing comma between two clean_log arr… (perf-state-json-merge-corruption)
   [single fed funds number / stale rate date / target range midpoint] → When a service returns a policy target range and the interface needs one number, … (display-current-rate-not-range-start)
   [old website code / stale localhost / browser shows old changes] → A long-running local preview that serves changing HTML, CSS, or JavaScript should… (preview-cache-must-not-mask-code)
@@ -121,6 +122,7 @@ See CLAUDE.md.
   [generated context conflict / rebase think bank / repeated generated conflict] → When a rebase conflicts only in a generated context file while append-only source… (rebase-generated-context-from-sources)
   [pages artifact failed / undefined category / think bank health] → Validate append-only Think Bank node categories against the staged category sourc… (validate-think-bank-sources-before-ci)
   [next trade blank gap / carousel card moves down / hidden card occupies space] → A carousel that switches visibility among stacked cards must keep every card abso… (carousel-hidden-cards-stay-out-of-flow)
+  [edge function 500 / webhook failed / customer email missing] → supabase functions deploy bundles with esbuild and never runs the TypeScript chec… (edge-function-deploy-skips-type-check)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record
@@ -132,7 +134,7 @@ See CLAUDE.md.
   • STAFF tools: crm/index.html (CRM), agents/index.html (Agents Command Center, staff-gated)
   • EDGE FUNCTIONS (20): admin-create-employee, admin-create-member, admin-delete-member, briefing-desk-send, briefing-desk-unsubscribe, crm-save-mailbox, crm-save-profile-preferences, crm-send-email, crm-sync-email, hygiene-notify, member-onboarding, morning-brief-notify, operator-model, platform-snapshot, send-password-reset, send-test-welcome-email, stripe-checkout-fulfillment, stripe-lifecycle, telegram-bot, tests
   • KEY JS: nav-component.js (every page nav), footer-component.js, supabase-auth-check.js, supabase-member-access.js, supabase-browser.js (single Supabase client), bcs-replay.mjs (risk replay engine), config.js (%%PLACEHOLDER%% tokens only)
-  • BACKEND: backend/main_flask.py (Railway/Python Flask), 36 Supabase migrations
+  • BACKEND: backend/main_flask.py (Railway/Python Flask), 37 Supabase migrations
   • AGENT SYSTEM: agent_system/scanner/ (producer), agent_system/controller/ (router), .claude/agents/ (Claude Code subagent defs)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
