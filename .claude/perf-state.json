@@ -76,7 +76,8 @@
     "signal-meta",
     "signal-nvda",
     "signal-spy",
-    "signal-tsla"
+    "signal-tsla",
+    "about"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
@@ -88,7 +89,8 @@
     "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests",
     "2026-07-13 signal-nvda: clean \u2014 perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 requests",
     "2026-07-15 signal-spy: clean \u2014 perf 99 (median), FCP 794ms, LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests",
-    "2026-07-16 signal-tsla: clean \u2014 perf 99 (median), FCP 799ms, LCP 799ms, TBT 0ms, TTFB 20.7ms, 144.4KB/21 requests"
+    "2026-07-16 signal-tsla: clean \u2014 perf 99 (median), FCP 799ms, LCP 799ms, TBT 0ms, TTFB 20.7ms, 144.4KB/21 requests",
+    "2026-07-17 about: clean \u2014 perf 100 (median), FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.8ms, 121.7KB/18 requests"
   ],
   "baselines": {
     "home": {
@@ -231,17 +233,17 @@
       "note": "All targets met (median of 3 Lighthouse runs, live prod URL). First real Lighthouse measurement for this page; prior baseline 2026-07-02 was static-analysis estimate (170968 bytes). 144.4KB/21 requests, in line with sibling signal pages. No fix needed."
     },
     "about": {
-      "date": "2026-07-03",
-      "perf_score": 99,
-      "fcp_ms": 758.7,
-      "lcp_ms": 758.7,
+      "date": "2026-07-17",
+      "perf_score": 100,
+      "fcp_ms": 514.68,
+      "lcp_ms": 816.09,
       "tbt_ms": 0,
-      "cls": 0.0006,
-      "ttfb_ms": 47.2,
-      "total_bytes": 117076,
-      "request_count": 16,
+      "cls": 0.0006336232381051298,
+      "ttfb_ms": 10.75,
+      "total_bytes": 121704,
+      "request_count": 18,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 117KB/16 requests \u2014 lean. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-07-03 (99/758.7ms LCP, 117KB/16 req) improved slightly to perf 100/816ms LCP/121.7KB/18 req. No fix needed."
     },
     "faq": {
       "date": "2026-07-04",

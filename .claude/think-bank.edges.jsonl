@@ -427,3 +427,4 @@
 {"from":"rebase-generated-context-from-sources","to":"range-gates-not-head-commits","rel":"supports"}
 {"from":"validate-think-bank-sources-before-ci","to":"memory-rails-all-branches","rel":"refines"}
 {"from":"carousel-hidden-cards-stay-out-of-flow","to":"density-is-a-feature","rel":"supports"}
+{"from": "perf-about-2026-07-17-clean", "to": "perf-state-json-merge-corruption", "rel": "confirms"}

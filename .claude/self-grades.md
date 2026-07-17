@@ -811,3 +811,10 @@ Solved the ask: 10/10. Measured signal-tsla with real Lighthouse (upgraded from 
 BCS conventions: 10/10. Branch naming, PR template, state schema, clean_log format all match prior runs.
 AI-premium tells: 10/10 — no UI changes made, N/A.
 Efficiency: 10/10 — one Lighthouse pass (3 runs), one state fix, one PR, no wasted turns.
+
+## 2026-07-17 — perf_agent about cycle
+Read-receipt: applied `codehygiene` state-branch-drift lesson (compared local perf-state.json against origin/main before diagnosing) — local main ref was stale but origin/main was valid, no repair needed this run.
+Solved the ask: 10/10. Measured `/about` with real Lighthouse (3 runs, Chrome available this run — no fallback needed), all targets passed (perf 100, FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.75ms), recorded clean, advanced state (visited: +about, 10/14).
+BCS conventions: 10/10 — report format, clean_log format, baseline schema all match prior entries.
+AI-premium tells: 10/10 — no UI changes made, N/A.
+Efficiency: 10/10 — single Lighthouse pass, no wasted diagnosis since section was clean, no fix branch needed.
