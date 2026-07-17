@@ -849,3 +849,8 @@ Read-receipt: applied `member-tool-not-saas-landing` (killed the hero pill and o
 - AI-premium tells: 10 — no glows on resting surfaces, gradient text only on the name, color carries session state.
 - Efficiency: 8 — two avoidable stumbles: (1) pushed before the memory commit and hit the flywheel gate reactively AGAIN (same loss as the 2026-07-16 and earlier entries; the fix is ordering, not knowledge: stage grade+bank BEFORE the first push, every time); (2) banked my think-bank node into generated think-bank.json instead of the canonical .jsonl store, so the build wiped it and I re-did it.
 Self-grade: **9/10 (A)**. Durable fixes: node updated with the harness-verification pattern; the jsonl-is-canonical fact is now in this entry and the node context.
+
+## 2026-07-17 — Dashboard: replace Portfolio Snapshot with Sector Rotation panel
+- Solve the ask: 10 · BCS conventions: 10 · No AI-premium tells: 10 · Efficiency: 9
+- Score: 9.5/10. Point lost: attempted navigate without tabId (one wasted call) and could not visually verify because the local file view is auth-gated; should have gone straight to tabs_context and stated the verification limit up front.
+- Fix: on member-gated pages, verify structurally (grep IDs/JS guards) and say so, instead of attempting a browser render that auth will hide.
