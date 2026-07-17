@@ -862,3 +862,7 @@ Self-grade: 8/10. Root cause: .sf-overlay sets display:flex, which overrides the
 
 ## 2026-07-17 — Sector Flow edge redesign
 Self-grade: 10/10. Thick 1.5-6.5px beige ropes → 1.1-3.2px gold hairlines with round caps and a small open chevron arrowhead; hover brightens to secondary-gold. Updated the design-bound assertions in test-sector-flow.mjs deliberately (presentation redesign, not engine math); 89/89 pass; verified in preview.
+## 2026-07-17 — Dashboard: replace Portfolio Snapshot with Sector Rotation panel
+- Solve the ask: 10 · BCS conventions: 10 · No AI-premium tells: 10 · Efficiency: 9
+- Score: 9.5/10. Point lost: attempted navigate without tabId (one wasted call) and could not visually verify because the local file view is auth-gated; should have gone straight to tabs_context and stated the verification limit up front.
+- Fix: on member-gated pages, verify structurally (grep IDs/JS guards) and say so, instead of attempting a browser render that auth will hide.
