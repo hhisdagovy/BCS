@@ -75,6 +75,8 @@ function assertNavTypeDeltas(pub, internal, run) {
     assert(internal.includes('dashboard'), 'run ' + run + ' internal brand must href dashboard');
     assert(internal.includes('class="nav-member-menu"'), 'run ' + run + ' internal member menu');
     assert(internal.includes('Sign out'), 'run ' + run + ' internal sign out action');
+    assert(internal.includes('data-member-admin hidden'), 'run ' + run + ' internal hidden member Admin menu');
+    assert(!internal.includes('class="nav-admin-item'), 'run ' + run + ' internal top-level Admin must be removed');
 }
 
 function step2BuilderGate() {
@@ -89,6 +91,11 @@ function step2BuilderGate() {
     }
     assert(outputs[0].pub === outputs[1].pub, 'publicNav not deterministic');
     assert(outputs[0].internal === outputs[1].internal, 'internalNav not deterministic');
+
+    const adminInternal = internalNav('', { isAdmin: true, navPlan: '' });
+    assert(adminInternal.includes('data-member-admin><summary>Admin</summary>'), 'admin member menu visible');
+    assert(!adminInternal.includes('data-member-admin hidden'), 'admin member menu must not stay hidden');
+    assert(!adminInternal.includes('class="nav-admin-item'), 'admin top-level nav must stay removed');
 
     const navSrc = read('assets/js/nav-component.js');
     const sandbox = createNavVmSandbox();
@@ -285,6 +292,9 @@ async function probeLiveNav(page) {
             hasMemberMenu: !!memberMenu,
             hasSignOut: !!(memberMenu && memberMenu.querySelector('.nav-member-signout')),
             hasMenuSettings: !!(memberMenu && memberMenu.querySelector('a[href*="account"]')),
+            hasMemberAdmin: !!(memberMenu && memberMenu.querySelector('[data-member-admin]')),
+            memberAdminHidden: !!(memberMenu && memberMenu.querySelector('[data-member-admin]')?.hidden),
+            hasTopLevelAdmin: !!(nav && nav.querySelector('.nav-admin-item')),
             hasTopLevelAccount: !!(nav && nav.querySelector('.nav-links > li > a[href*="account"]')),
             magneticDropdown: nav ? nav.innerHTML.includes('magnetic-dropdown') : false
         };
@@ -303,7 +313,8 @@ async function step3PlaywrightPageLoads(server, chromium) {
 
     for (const spec of [
         { file: 'index.html', navType: 'public', needsAuth: false },
-        { file: 'dashboard.html', navType: 'internal', needsAuth: true }
+        { file: 'dashboard.html', navType: 'internal', needsAuth: true },
+        { file: 'account.html', navType: 'internal', needsAuth: true }
     ]) {
         if (spec.needsAuth) await page.addInitScript(dashboardAuthInitScript());
 
@@ -327,8 +338,8 @@ async function step3PlaywrightPageLoads(server, chromium) {
             lines.push('--- ' + spec.file + ' run ' + i + ' ---');
             lines.push('finalUrl: ' + finalUrl);
             if (spec.needsAuth) {
-                assert(finalUrl.includes('dashboard.html'), 'dashboard redirected to ' + finalUrl);
-                lines.push('ASSERT stayed on dashboard.html: PASS');
+                assert(finalUrl.includes(spec.file), spec.file + ' redirected to ' + finalUrl);
+                lines.push('ASSERT stayed on ' + spec.file + ': PASS');
             }
 
             const probe = await probeLiveNav(page);
@@ -349,7 +360,12 @@ async function step3PlaywrightPageLoads(server, chromium) {
                 assert(probe.brandHref.includes('dashboard'), 'internal brand href');
                 assert(probe.hasHistory, 'internal missing HISTORY');
                 assert(probe.hasMemberMenu && probe.hasSignOut && probe.hasMenuSettings, 'internal member menu');
+                assert(probe.hasMemberAdmin && probe.memberAdminHidden, 'internal member Admin starts safely hidden');
+                assert(!probe.hasTopLevelAdmin, 'internal top-level Admin removed');
                 assert(!probe.hasTopLevelAccount, 'internal top-level Account link removed');
+                await page.evaluate(() => window.dispatchEvent(new Event('adminConfirmed')));
+                assert(await page.locator('[data-member-admin]').getAttribute('hidden') === null, 'staff confirmation reveals member Admin menu');
+                assert(await page.locator('.nav-admin-item').count() === 0, 'staff confirmation does not restore top-level Admin');
                 await page.locator('.nav-member-menu').evaluate((menu) => { menu.open = true; });
                 assert(await page.locator('.nav-member-menu').getAttribute('open') !== null, 'member menu opens');
                 await page.keyboard.press('Escape');
@@ -382,9 +398,29 @@ async function step5Screenshots(server, chromium) {
             if (spec.name === 'dashboard') assert(page.url().includes('dashboard.html'), 'dashboard redirect');
             if (spec.name === 'dashboard') await page.evaluate(() => document.documentElement.classList.remove('bcs-auth-pending'));
             await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { state: 'attached', timeout: 8000 });
+            if (spec.name === 'dashboard') {
+                const desktopPortfolio = await page.evaluate(() => ({
+                    mobileSummaryDisplay: getComputedStyle(document.querySelector('.mobile-portfolio-summary')).display,
+                    portfolioPanelDisplay: getComputedStyle(document.querySelector('.portfolio-panel')).display,
+                    totalTradesDisplay: getComputedStyle(document.querySelector('#st-trades')).display,
+                    openPositionsDisplay: getComputedStyle(document.querySelector('#st-open')).display,
+                    accentContent: getComputedStyle(document.querySelector('#st-pnl'), '::before').content,
+                    topLevelAdmin: !!document.querySelector('.nav-admin-item')
+                }));
+                assert(desktopPortfolio.mobileSummaryDisplay === 'none', 'desktop mobile portfolio summary hidden');
+                assert(desktopPortfolio.portfolioPanelDisplay !== 'none', 'desktop portfolio panel visible');
+                assert(desktopPortfolio.totalTradesDisplay !== 'none' && desktopPortfolio.openPositionsDisplay !== 'none', 'desktop trade counts preserved');
+                assert(desktopPortfolio.accentContent === 'none', 'desktop portfolio accent rails removed');
+                assert(!desktopPortfolio.topLevelAdmin, 'desktop top-level Admin removed');
+            }
             const shotPath = path.join(SCRATCH, 'nav-desktop-' + spec.name + '-run' + i + '.png');
             await page.locator('nav.nav-premium').screenshot({ path: shotPath });
             lines.push('PASS ' + path.basename(shotPath) + ' (' + fs.statSync(shotPath).size + ' bytes)');
+            if (spec.name === 'dashboard' && i === 1) {
+                const portfolioShot = path.join(SCRATCH, 'dashboard-desktop-portfolio-panel.png');
+                await page.locator('.portfolio-panel').screenshot({ path: portfolioShot });
+                lines.push('PASS ' + path.basename(portfolioShot) + ' (' + fs.statSync(portfolioShot).size + ' bytes)');
+            }
         }
     }
 
@@ -395,13 +431,37 @@ async function step5Screenshots(server, chromium) {
         name: 'Hamza',
         telegram: 'hhisdagovy',
         plan: 'Full Bundle',
-        showBeta: true
+        showBeta: true,
+        showAdmin: true
     }));
     await page.locator('.nav-member-menu').evaluate((menu) => { menu.open = true; });
     assert(await page.locator('[data-member-name]').textContent() === 'Hamza', 'member name binding');
     assert(await page.locator('[data-member-telegram]').textContent() === '@hhisdagovy', 'member Telegram binding');
     assert(await page.locator('[data-member-plan]').textContent() === 'Full Bundle', 'member plan binding');
     assert(await page.locator('[data-member-beta]').isVisible(), 'staff Updated Desktop link');
+    assert(await page.locator('[data-member-admin]').getAttribute('hidden') === null, 'staff Admin menu in member dropdown');
+    assert(await page.locator('.nav-admin-item').count() === 0, 'mobile top-level Admin removed');
+    const mobilePortfolio = await page.evaluate(() => {
+        const summary = document.querySelector('.mobile-portfolio-summary');
+        const signals = document.querySelector('.signals-section');
+        return {
+            summaryDisplay: getComputedStyle(summary).display,
+            summaryTop: summary.getBoundingClientRect().top,
+            summaryBottom: summary.getBoundingClientRect().bottom,
+            signalsTop: signals.getBoundingClientRect().top,
+            portfolioPanelDisplay: getComputedStyle(document.querySelector('.portfolio-panel')).display,
+            totalTradeTileVisible: document.querySelector('#st-trades').getClientRects().length > 0,
+            openPositionTileVisible: document.querySelector('#st-open').getClientRects().length > 0,
+            summaryTileCount: summary.querySelectorAll('.stats-tile').length,
+            subheaderCount: document.querySelectorAll('.stats-tile-sub').length
+        };
+    });
+    assert(mobilePortfolio.summaryDisplay === 'grid', 'mobile portfolio summary visible');
+    assert(mobilePortfolio.summaryBottom <= mobilePortfolio.signalsTop, 'mobile portfolio summary above signals');
+    assert(mobilePortfolio.portfolioPanelDisplay === 'none', 'mobile desktop portfolio panel hidden');
+    assert(!mobilePortfolio.totalTradeTileVisible && !mobilePortfolio.openPositionTileVisible, 'mobile trade count tiles removed');
+    assert(mobilePortfolio.summaryTileCount === 2, 'mobile summary contains only P&L and win rate');
+    assert(mobilePortfolio.subheaderCount === 0, 'portfolio subheaders removed');
     const mobileGeometry = await page.evaluate(() => {
         const menu = document.querySelector('.nav-member-dropdown').getBoundingClientRect();
         return {
@@ -416,6 +476,10 @@ async function step5Screenshots(server, chromium) {
     const mobileShot = path.join(SCRATCH, 'nav-mobile-dashboard-menu-open.png');
     await page.screenshot({ path: mobileShot });
     lines.push('PASS ' + path.basename(mobileShot) + ' (' + fs.statSync(mobileShot).size + ' bytes)');
+    await page.locator('.nav-member-menu').evaluate((menu) => { menu.open = false; });
+    const mobilePortfolioShot = path.join(SCRATCH, 'dashboard-mobile-portfolio-summary.png');
+    await page.screenshot({ path: mobilePortfolioShot });
+    lines.push('PASS ' + path.basename(mobilePortfolioShot) + ' (' + fs.statSync(mobilePortfolioShot).size + ' bytes)');
     await browser.close();
     fs.writeFileSync(path.join(SCRATCH, 'playwright-limitation.txt'), 'playwright OK; sync nav-component.js\n');
     return lines;

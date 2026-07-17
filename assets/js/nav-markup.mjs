@@ -30,14 +30,12 @@ export function buildAuthChipLogin(base) {
 
 export function buildMemberMenu(base, opts) {
     opts = opts || {};
-    var adminMenu = opts.isAdmin
-        ? '<details class="nav-member-admin"><summary>Admin</summary>' +
+    var adminMenu = '<details class="nav-member-admin" data-member-admin' + (opts.isAdmin ? '' : ' hidden') + '><summary>Admin</summary>' +
             '<a href="' + base + 'admin">Admin Panel</a>' +
             '<a href="' + base + 'agents">Agents</a>' +
             '<a href="' + base + 'agents/thought-web">Connections</a>' +
             '<a href="' + base + 'think-bank">Think Bank</a>' +
-          '</details>'
-        : '';
+          '</details>';
     return '<details class="nav-member-menu">' +
         '<summary class="nav-member-avatar" aria-label="Open member menu"><span data-member-avatar>M</span></summary>' +
         '<div class="nav-member-dropdown">' +
@@ -130,7 +128,6 @@ export function publicNav(base) {
 
 export function internalNav(base, opts) {
     opts = opts || {};
-    var isAdmin = !!opts.isAdmin;
     var navPlan = String(opts.navPlan || '').toLowerCase();
 
     var memberLinks = [
@@ -153,35 +150,6 @@ export function internalNav(base, opts) {
         return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
     }).join('');
 
-    var adminLinks = [
-        { label: 'Admin Panel', href: 'admin' },
-        { label: 'Agents', href: 'agents' },
-        { label: 'Connections', href: 'agents/thought-web' },
-        { label: 'Think Bank', href: 'think-bank' }
-    ];
-    var gold = 'color:var(--primary-gold);font-weight:700;';
-    var adminDesktopItems = adminLinks.map(function (link) {
-        var cls = link.href === 'agents' ? 'agents-nav-link' : link.href === 'admin' ? 'admin-nav-link' : '';
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link' + (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
-    }).join('');
-    var adminMobileItems = adminLinks.map(function (link) {
-        var cls = link.href === 'agents' ? 'agents-nav-link' : link.href === 'admin' ? 'admin-nav-link' : '';
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link' + (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
-    }).join('');
-    var adminBlock = isAdmin
-        ? '<li class="nav-admin-item magnetic-dropdown">' +
-            '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
-            '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + adminDesktopItems + '</ul>' +
-          '</li>' +
-          ''
-        : '';
-    var adminSubPanel = isAdmin
-        ? '<div class="nav-sub-panel nav-admin-sub-panel">' +
-            '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
-            '<ul class="sub-panel-list">' + adminMobileItems + '</ul>' +
-          '</div>'
-        : '';
-
     return wrapNavShell(
         '<div class="nav-container">' +
             '<div class="logo">' + buildBrandLockup(base + 'dashboard', base) + '</div>' +
@@ -196,14 +164,12 @@ export function internalNav(base, opts) {
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                adminBlock +
             '</ul>' +
             buildMemberMenu(base, opts) +
             '<div class="nav-sub-panel nav-about-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
             '</div>' +
-            adminSubPanel +
         '</div>'
     );
 }

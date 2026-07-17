@@ -50,6 +50,17 @@
             <button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button>
         </div>
 
+        <section class="mobile-portfolio-summary" aria-label="Portfolio snapshot">
+            <div class="stats-tile">
+                <div class="stats-tile-label">Total P&amp;L</div>
+                <div class="stats-tile-value" data-portfolio-value="pnl">—</div>
+            </div>
+            <div class="stats-tile">
+                <div class="stats-tile-label">Win Rate</div>
+                <div class="stats-tile-value" data-portfolio-value="winrate">—</div>
+            </div>
+        </section>
+
         <!-- Latest Signals -->
         <section class="signals-section">
             <div class="signals-section-header">
@@ -139,7 +150,7 @@
                 </div>
 
                 <!-- Panel 2: Portfolio (quick-glance tiles) -->
-                <div class="dmc-panel">
+                <div class="dmc-panel portfolio-panel">
                     <div class="dmc-panel-header">
                         <span class="section-title-premium">Portfolio Snapshot</span>
                     </div>
@@ -147,13 +158,11 @@
                     <div class="stats-tile-grid">
                         <div class="stats-tile" id="st-pnl">
                             <div class="stats-tile-label">Total P&amp;L</div>
-                            <div class="stats-tile-value" id="stats-pnl-val">—</div>
-                            <div class="stats-tile-sub" id="stats-pnl-sub">No closed trades</div>
+                            <div class="stats-tile-value" id="stats-pnl-val" data-portfolio-value="pnl">—</div>
                         </div>
                         <div class="stats-tile" id="st-winrate">
                             <div class="stats-tile-label">Win Rate</div>
-                            <div class="stats-tile-value" id="stats-wr-val">—</div>
-                            <div class="stats-tile-sub" id="stats-wr-sub">0 wins / 0 closed</div>
+                            <div class="stats-tile-value" id="stats-wr-val" data-portfolio-value="winrate">—</div>
                         </div>
                         <div class="stats-tile" id="st-trades">
                             <div class="stats-tile-label">Total Trades</div>

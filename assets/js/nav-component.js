@@ -32,14 +32,12 @@ function buildAuthChipLogin(base) {
 
 function buildMemberMenu(base, opts) {
     opts = opts || {};
-    var adminMenu = opts.isAdmin
-        ? '<details class="nav-member-admin"><summary>Admin</summary>' +
+    var adminMenu = '<details class="nav-member-admin" data-member-admin' + (opts.isAdmin ? '' : ' hidden') + '><summary>Admin</summary>' +
             '<a href="' + base + 'admin">Admin Panel</a>' +
             '<a href="' + base + 'agents">Agents</a>' +
             '<a href="' + base + 'agents/thought-web">Connections</a>' +
             '<a href="' + base + 'think-bank">Think Bank</a>' +
-          '</details>'
-        : '';
+          '</details>';
     return '<details class="nav-member-menu">' +
         '<summary class="nav-member-avatar" aria-label="Open member menu"><span data-member-avatar>M</span></summary>' +
         '<div class="nav-member-dropdown">' +
@@ -105,48 +103,6 @@ function getNavManifest() {
     };
 }
 
-function adminLinkClass(href) {
-    if (href === 'agents') return 'agents-nav-link';
-    if (href === 'admin') return 'admin-nav-link';
-    return '';
-}
-
-function buildAdminNavBlock(base, manifest) {
-    var links = manifest.adminLinks || [
-        { label: 'Admin Panel', href: 'admin' },
-        { label: 'Agents', href: 'agents' },
-        { label: 'Connections', href: 'agents/thought-web' },
-        { label: 'Think Bank', href: 'think-bank' }
-    ];
-    var gold = 'color:var(--primary-gold);font-weight:700;';
-
-    var desktopItems = links.map(function (link) {
-        var cls = adminLinkClass(link.href);
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link' +
-            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
-    }).join('');
-
-    var mobileItems = links.map(function (link) {
-        var cls = adminLinkClass(link.href);
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link' +
-            (cls ? ' ' + cls : '') + '" role="menuitem">' + link.label + '</a></li>';
-    }).join('');
-
-    return {
-        navItems:
-            '<li class="nav-admin-item magnetic-dropdown">' +
-                '<a href="#" class="nav-admin-trigger" role="button" aria-haspopup="true" aria-expanded="false" style="' + gold + '">ADMIN <span class="stocks-caret">&#9660;</span></a>' +
-                '<ul class="nav-admin-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + desktopItems + '</ul>' +
-            '</li>' +
-            '',
-        subPanel:
-            '<div class="nav-sub-panel nav-admin-sub-panel">' +
-                '<button class="sub-panel-back sub-panel-admin-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' + mobileItems + '</ul>' +
-            '</div>'
-    };
-}
-
 function publicNav(base) {
     var manifest = getNavManifest();
     var stocks = manifest.stocks || [];
@@ -208,7 +164,6 @@ function publicNav(base) {
 
 function internalNav(base, opts) {
     opts = opts || {};
-    var isAdmin = !!opts.isAdmin;
     var navPlan = String(opts.navPlan || '').toLowerCase();
     var manifest = getNavManifest();
 
@@ -226,8 +181,6 @@ function internalNav(base, opts) {
         return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
     }).join('');
 
-    var adminBlock = isAdmin ? buildAdminNavBlock(base, manifest) : null;
-
     return wrapNavShell(
         '<div class="nav-container">' +
             '<div class="logo">' + buildBrandLockup(base + 'dashboard', base) + '</div>' +
@@ -242,14 +195,12 @@ function internalNav(base, opts) {
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
-                (adminBlock ? adminBlock.navItems : '') +
             '</ul>' +
             buildMemberMenu(base, opts) +
             '<div class="nav-sub-panel nav-about-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
             '</div>' +
-            (adminBlock ? adminBlock.subPanel : '') +
         '</div>'
     );
 }
@@ -385,6 +336,7 @@ function buildNav(navType, base, opts) {
             var telegramEl = memberMenu.querySelector('[data-member-telegram]');
             var planEl = memberMenu.querySelector('[data-member-plan]');
             var betaEl = memberMenu.querySelector('[data-member-beta]');
+            var adminEl = memberMenu.querySelector('[data-member-admin]');
             if (Object.prototype.hasOwnProperty.call(details, 'name')) {
                 var name = String(details.name || '').trim() || 'Member';
                 if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
@@ -399,6 +351,7 @@ function buildNav(navType, base, opts) {
                 if (planEl) planEl.textContent = plan;
             }
             if (betaEl && typeof details.showBeta === 'boolean') betaEl.hidden = !details.showBeta;
+            if (adminEl && typeof details.showAdmin === 'boolean') adminEl.hidden = !details.showAdmin;
         };
         try {
             var storedEmail = localStorage.getItem('bluechip_user_email') || sessionStorage.getItem('bluechip_user_email') || '';
@@ -408,7 +361,8 @@ function buildNav(navType, base, opts) {
                 name: storedEmail ? storedEmail.split('@')[0] : 'Member',
                 telegram: storedTelegram,
                 plan: storedPlan,
-                showBeta: readNavContext().isAdmin
+                showBeta: readNavContext().isAdmin,
+                showAdmin: readNavContext().isAdmin
             });
         } catch (_) {}
         document.addEventListener('click', function (event) {
@@ -481,19 +435,16 @@ function buildNav(navType, base, opts) {
     var navLinks = nav.querySelector('.nav-links');
     var subPanelEl = nav.querySelector('.nav-sub-panel');
     var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
-    var adminSubPanelEl = nav.querySelector('.nav-admin-sub-panel');
 
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
             navLinks.classList.remove('stocks-open');
             navLinks.classList.remove('about-open');
-            navLinks.classList.remove('admin-open');
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
-            if (adminSubPanelEl) adminSubPanelEl.classList.remove('active');
             unlockBodyScroll();
         }
     }
@@ -507,10 +458,8 @@ function buildNav(navType, base, opts) {
             else {
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
-                if (adminSubPanelEl) adminSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
                 navLinks.classList.remove('about-open');
-                navLinks.classList.remove('admin-open');
                 unlockBodyScroll();
             }
         });
@@ -549,21 +498,6 @@ function buildNav(navType, base, opts) {
         });
     }
 
-    var mobileAdminBtn = nav.querySelector('.nav-admin-mobile-btn');
-    var subPanelAdminBack = nav.querySelector('.sub-panel-admin-back');
-    if (mobileAdminBtn && adminSubPanelEl) {
-        mobileAdminBtn.addEventListener('click', function () {
-            adminSubPanelEl.classList.add('active');
-            navLinks.classList.add('admin-open');
-        });
-    }
-    if (subPanelAdminBack && adminSubPanelEl) {
-        subPanelAdminBack.addEventListener('click', function () {
-            adminSubPanelEl.classList.remove('active');
-            navLinks.classList.remove('admin-open');
-        });
-    }
-
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
             localStorage.removeItem('bluechip_logged_in');
@@ -592,38 +526,8 @@ function buildNav(navType, base, opts) {
             if (v2StaffLinks) v2StaffLinks.hidden = false;
             return;
         }
-        if (!links.querySelector('.nav-admin-item')) {
-            var manifest = getNavManifest();
-            var adminBlock = buildAdminNavBlock(base, manifest);
-            var authGap = links.querySelector('.nav-auth-gap');
-            var insertBefore = authGap || null;
-            var wrapper = document.createElement('div');
-            wrapper.innerHTML = adminBlock.navItems;
-            while (wrapper.firstChild) {
-                links.insertBefore(wrapper.firstChild, insertBefore);
-            }
-            var container = nav.querySelector('.nav-container');
-            if (container && !nav.querySelector('.nav-admin-sub-panel')) {
-                container.insertAdjacentHTML('beforeend', adminBlock.subPanel);
-                var mobileAdminBtn = nav.querySelector('.nav-admin-mobile-btn');
-                var adminSubPanelEl = nav.querySelector('.nav-admin-sub-panel');
-                var subPanelAdminBack = nav.querySelector('.sub-panel-admin-back');
-                if (mobileAdminBtn && adminSubPanelEl) {
-                    mobileAdminBtn.addEventListener('click', function () {
-                        adminSubPanelEl.classList.add('active');
-                        links.classList.add('admin-open');
-                    });
-                }
-                if (subPanelAdminBack && adminSubPanelEl) {
-                    subPanelAdminBack.addEventListener('click', function () {
-                        adminSubPanelEl.classList.remove('active');
-                        links.classList.remove('admin-open');
-                    });
-                }
-            }
-            if (typeof window.initBcsMagneticDropdowns === 'function') {
-                window.initBcsMagneticDropdowns(nav);
-            }
+        if (typeof window.BCSUpdateMemberMenu === 'function') {
+            window.BCSUpdateMemberMenu({ showAdmin: true, showBeta: true });
         }
     });
 
