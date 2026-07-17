@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-17  |  239 nodes / 408 edges
+BCS CONTEXT CARD  2026-07-17  |  240 nodes / 411 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -124,6 +124,7 @@ See CLAUDE.md.
   [next trade blank gap / carousel card moves down / hidden card occupies space] → A carousel that switches visibility among stacked cards must keep every card abso… (carousel-hidden-cards-stay-out-of-flow)
   [small fix / debugging / over-verification] → Start with the narrowest likely root cause, run the cheapest focused test that ca… (conclusive-evidence-is-the-stop-condition)
   [edge function 500 / webhook failed / customer email missing] → supabase functions deploy bundles with esbuild and never runs the TypeScript chec… (edge-function-deploy-skips-type-check)
+  [generate design options / mockup images / No site is open in this tab] → For visual design options, build one HTML file carrying the real BCS tokens with … (design-mockups-headless-chrome-render)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

@@ -436,3 +436,6 @@
 {"from": "edge-function-deploy-skips-type-check", "to": "edit-tool-persistence-must-be-verified", "rel": "supports"}
 {"from": "css-page-split-overflow-drift", "to": "overflow-x-clip-rule", "rel": "refines"}
 {"from": "css-page-split-overflow-drift", "to": "overflow-single-axis-scan", "rel": "supports"}
+{"from": "design-mockups-headless-chrome-render", "to": "atomic-js-verification-in-flaky-panes", "rel": "supports"}
+{"from": "design-mockups-headless-chrome-render", "to": "perf-cli-chrome-path-env", "rel": "complements"}
+{"from": "design-mockups-headless-chrome-render", "to": "lan-member-preview-needs-render-proof", "rel": "complements"}

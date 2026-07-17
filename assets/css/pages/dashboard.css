@@ -37,57 +37,84 @@
             position: relative;
             max-width: 1760px;
             margin: 0 auto;
+        }
+
+        .dmc-greeting-top {
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: space-between;
             gap: 1.5rem;
+            margin-bottom: 1.15rem;
         }
 
         .dmc-greeting-left { flex: 1; min-width: 0; }
 
-        .dash-greeting-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
+        .dmc-greeting-eyebrow {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.17em;
             text-transform: uppercase;
-            color: var(--primary-gold);
-            background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.2);
-            padding: 0.28rem 0.78rem;
-            border-radius: 100px;
-            margin-bottom: 0.85rem;
+            color: rgba(255,255,255,0.38);
+            margin-bottom: 0.5rem;
         }
 
-        .dash-greeting-pill i { font-size: 0.65rem; }
-        .dmc-date-sep { color: rgba(201,176,55,0.4); margin: 0 0.15rem; }
-
         .dmc-greeting h1 {
-            font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+            font-size: clamp(1.45rem, 2.4vw, 1.9rem);
             font-weight: 900;
             color: rgba(255,255,255,0.95);
-            line-height: 1.15;
-            margin-bottom: 0.75rem;
+            line-height: 1.1;
             letter-spacing: -0.02em;
         }
 
         .dmc-greeting h1 em {
-            font-style: italic;
+            font-style: normal;
             background: linear-gradient(135deg, var(--primary-gold) 0%, var(--secondary-gold) 55%, var(--primary-gold) 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .dmc-market-row {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.8rem;
-            font-weight: 600;
+        .dmc-glance-chips {
+            display: flex;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .dmc-glance-chip {
+            min-width: 126px;
+            background: rgba(10,14,22,0.6);
+            border: 1px solid rgba(201,176,55,0.16);
+            border-radius: 12px;
+            padding: 0.6rem 0.95rem;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+
+        .dmc-glance-k {
+            font-size: 0.52rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
             color: rgba(255,255,255,0.38);
+            margin-bottom: 0.3rem;
+        }
+
+        .dmc-glance-v {
+            font-size: 1.02rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            white-space: nowrap;
+        }
+
+        .dmc-glance-sub {
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.35);
+            margin-top: 0.18rem;
+            white-space: nowrap;
         }
 
         .market-dot {
@@ -105,108 +132,62 @@
 
         .market-dot.closed { background: rgba(255,255,255,0.22); }
 
+        .market-dot.pre {
+            background: #e8c66a;
+            box-shadow: 0 0 6px rgba(232,198,106,0.5);
+        }
+
         @keyframes marketPulse {
             0%, 100% { opacity: 1; box-shadow: 0 0 4px var(--success-green); }
             50%       { opacity: 0.45; box-shadow: 0 0 10px var(--success-green); }
         }
 
-        .dmc-greeting-right {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 0.6rem;
-            flex-shrink: 0;
+        /* Session rail: the trading day drawn under the greeting */
+        .dmc-session-rail-wrap { position: relative; }
+
+        .dmc-session-rail {
+            height: 4px;
+            border-radius: 99px;
+            overflow-x: clip;
+            background: rgba(255,255,255,0.06);
         }
 
-        .dash-avatar {
-            width: 52px;
-            height: 52px;
+        .dmc-session-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: rgba(201,176,55,0.55);
+        }
+
+        .dmc-session-cursor {
+            position: absolute;
+            top: -3px;
+            left: 0;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            background: linear-gradient(135deg, rgba(179,161,125,0.2), rgba(226,207,181,0.06));
-            border: 1.5px solid rgba(201,176,55,0.3);
+            transform: translateX(-50%);
+            background: var(--secondary-gold);
+            box-shadow: 0 0 0 3px rgba(201,176,55,0.15);
+        }
+
+        .dmc-session-rail-wrap.closed .dmc-session-cursor { display: none; }
+
+        .dmc-session-marks {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+
+        .dmc-session-mark {
+            font-size: 0.56rem;
             font-weight: 800;
-            color: var(--primary-gold);
-            box-shadow: 0 0 18px rgba(201,176,55,0.1);
-        }
-
-        .sub-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            background: rgba(42, 87, 31, 0.15);
-            border: 1px solid var(--success-green);
-            color: var(--success-green);
-            padding: 0.35rem 0.9rem;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .sub-badge i { font-size: 0.68rem; }
-
-        .dmc-settings-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.38rem;
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.03em;
-            color: rgba(255,255,255,0.35);
-            text-decoration: none;
-            padding: 0.3rem 0.75rem;
-            border-radius: 100px;
-            border: 1px solid rgba(255,255,255,0.08);
-            background: rgba(255,255,255,0.03);
-            transition: color 0.2s, border-color 0.2s, background 0.2s;
-        }
-
-        .dmc-settings-btn:hover {
-            color: var(--primary-gold);
-            border-color: rgba(201,176,55,0.25);
-            background: rgba(201,176,55,0.06);
-        }
-
-        /* Updated Desktop Beta switch button */
-        .beta-switch-btn[hidden] {
-            display: none !important;
-        }
-
-        .beta-switch-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.13em;
             text-transform: uppercase;
-            color: var(--primary-gold);
-            background: rgba(201,176,55,0.1);
-            border: 1px solid rgba(201,176,55,0.35);
-            padding: 0.32rem 0.85rem;
-            border-radius: 999px;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            white-space: nowrap;
+            color: rgba(255,255,255,0.3);
         }
-        .beta-switch-btn:hover {
-            background: rgba(201,176,55,0.18);
-            border-color: var(--primary-gold);
-            transform: translateY(-1px);
-        }
-        .beta-switch-btn .beta {
-            background: var(--primary-gold);
-            color: #0a0e16;
-            font-size: 0.58rem;
-            font-weight: 800;
-            padding: 0.05rem 0.4rem;
-            border-radius: 4px;
-            letter-spacing: 0.1em;
-        }
+
+        .dmc-session-mark.now { color: rgba(201,176,55,0.9); }
 
         /* ─── Mission panels ─── */
         .dmc-panels-outer {
@@ -1617,6 +1598,11 @@
         }
 
         /* ---- Responsive ---- */
+        /* ─── 860px: portfolio chips hand off to the snapshot panel / mobile tiles ─── */
+        @media (max-width: 860px) {
+            .dmc-chip-portfolio { display: none; }
+        }
+
         /* ─── 768px: single-column bento, adjust content ─── */
         @media (max-width: 768px) {
             .main-content {
@@ -1647,41 +1633,35 @@
             .dmc-greeting { padding: 5.2rem 1rem 1rem; }
             .dmc-panels-outer { padding: 0 1rem 1.25rem; }
 
-            .dmc-greeting-inner {
+            .dmc-greeting-top {
                 flex-direction: column;
-                align-items: flex-start;
-                gap: 0.7rem;
-            }
-
-            .dmc-greeting-left {
-                width: 100%;
-                text-align: center;
-            }
-
-            .dash-greeting-pill {
-                max-width: 100%;
-                margin-bottom: 0;
-                padding: 0.34rem 0.8rem;
-                gap: 0.32rem;
-                font-size: 0.62rem;
-                letter-spacing: 0.11em;
-                line-height: 1.1;
-                white-space: nowrap;
-            }
-
-            .dmc-greeting h1,
-            .dmc-market-row {
-                display: none;
-            }
-
-            .dmc-greeting-right {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
                 align-items: stretch;
-                width: 100%;
-                gap: 0.45rem;
-                order: 2;
+                gap: 0.7rem;
+                margin-bottom: 0.9rem;
             }
+
+            .dmc-greeting-left { text-align: center; }
+
+            .dmc-greeting-eyebrow { margin-bottom: 0.3rem; }
+
+            .dmc-greeting h1 { font-size: 1.2rem; }
+
+            .dmc-glance-chips { width: 100%; }
+
+            .dmc-chip-session {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.6rem;
+                padding: 0.5rem 0.85rem;
+            }
+
+            .dmc-chip-session .dmc-glance-k { display: none; }
+            .dmc-chip-session .dmc-glance-sub { margin-top: 0; }
+
+            .dmc-session-mark { font-size: 0.5rem; letter-spacing: 0.1em; }
+            .dmc-mark-t { display: none; }
 
             .mobile-portfolio-summary {
                 display: grid;
@@ -1703,53 +1683,12 @@
             .portfolio-panel {
                 display: none;
             }
-
-            .beta-switch-btn {
-                display: none;
-            }
-
-            .dash-avatar {
-                display: none;
-            }
-
-            .sub-badge,
-            .dmc-settings-btn {
-                min-width: 0;
-                height: 34px;
-                justify-content: center;
-                border-radius: 999px;
-            }
-
-            .sub-badge {
-                width: 100%;
-                padding: 0.28rem 0.6rem;
-                font-size: 0.68rem;
-                overflow-x: clip;
-                overflow-y: visible;
-            }
-
-            .sub-badge span {
-                min-width: 0;
-                overflow-x: clip;
-                overflow-y: visible;
-                text-overflow: ellipsis;
-            }
-
-            .dmc-settings-btn {
-                padding: 0.3rem 0.68rem;
-                font-size: 0.68rem;
-            }
         }
 
         @media (max-width: 390px) {
-            .dash-greeting-pill {
-                font-size: 0.58rem;
-                letter-spacing: 0.09em;
-                padding-inline: 0.68rem;
-            }
-
-            .dmc-settings-btn span {
-                display: none;
+            .dmc-session-mark {
+                font-size: 0.48rem;
+                letter-spacing: 0.08em;
             }
         }
 
