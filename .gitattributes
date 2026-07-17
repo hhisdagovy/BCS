@@ -8,5 +8,20 @@
 .claude/think-bank.edges.jsonl      merge=union
 .claude/think-bank.categories.jsonl merge=union
 
+# Self-grade logs are append-only entries. `union` keeps both sides' new lines when
+# two PRs grade in parallel, instead of forcing a hand merge of the same tail.
+# Prefer one complete grade entry per append; do not rewrite earlier entries.
+.claude/self-grades.md              merge=union
+.claude/grok/grok-self-grades.md    merge=union
+.claude/codex/codex-self-grades.md  merge=union
+
+# Generated Think Bank context card — never hand-merge. `ours` keeps the current
+# branch copy on conflict; always regenerate after merge/rebase with:
+#   bash .claude/hooks/think-bank.sh build
+# Prefer not committing this file (see .gitignore). Kept for older branches that
+# still track it so rebases stop thrashing on every regenerated line.
+.claude/think-bank-context.md       merge=ours
+.claude/think-bank-context.md       linguist-generated=true
+
 # Generated artifact — flagged so diffs/reviews collapse it.
 .claude/think-bank.json             linguist-generated=true

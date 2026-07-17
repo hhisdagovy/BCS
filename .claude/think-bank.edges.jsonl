@@ -441,3 +441,12 @@
 {"from": "design-mockups-headless-chrome-render", "to": "lan-member-preview-needs-render-proof", "rel": "complements"}
 {"from": "design-consistency-non-negotiable", "to": "operator-prompt-style", "rel": "refines"}
 {"from": "design-consistency-non-negotiable", "to": "client-service-need-first", "rel": "supports"}
+{"from":"sector-flow-producer-on-vps","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
+{"from":"localhost-preview-auth-gated-pages","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
+{"from":"hidden-attr-loses-to-display-rule","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
+{"from":"think-bank-connectivity-soft-ship-gate","to":"jsonl-union-collision-resistant-store","rel":"refines"}
+{"from":"think-bank-connectivity-soft-ship-gate","to":"rebase-generated-context-from-sources","rel":"complements"}
+{"from":"think-bank-connectivity-soft-ship-gate","to":"validate-think-bank-sources-before-ci","rel":"complements"}
+{"from":"think-bank-connectivity-soft-ship-gate","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"think-bank-connectivity-soft-ship-gate","to":"shared-working-tree-collisions-need-isolation","rel":"relates-to"}
+{"from":"think-bank-connectivity-soft-ship-gate","to":"append-only-memory-needs-retirement-events","rel":"refines"}

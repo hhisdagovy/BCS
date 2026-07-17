@@ -120,6 +120,19 @@ if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/think-bank\.(nodes|categori
   fi
 fi
 
+# ── 7. Auto-link unlinked Think Bank nodes (multi-PR safety rail) ───────────
+# New nodes without edges become islands. When nodes are staged AND sources are
+# valid, append hub edges so the graph stays one web. Skip when earlier checks
+# already failed so we do not dirty edges.jsonl on a blocked commit.
+# Soft connectivity is non-blocking in CI; this keeps local memory clean.
+
+if [ "$FAILED" -eq 0 ] && printf '%s\n' "$STAGED_ALL" | grep -qxF '.claude/think-bank.nodes.jsonl'; then
+  if ! node scripts/think-bank-ensure-links.mjs --write --staged; then
+    echo -e "${YELLOW}⚠️  Think Bank ensure-links could not auto-link (non-blocking)${NC}"
+    WARNED=1
+  fi
+fi
+
 # ── Result ───────────────────────────────────────────────────────────────────
 
 echo ""

@@ -59,7 +59,12 @@ preview-*.html
 # now generated (assembled from the JSONL), so it is no longer committed — that monolithic
 # file was what merged badly and broke the deploy. The deployed /think-bank page is built
 # fresh in deploy.yml. Never track these.
+#
+# think-bank-context.md is also generated (think-bank.sh build → card.mjs). Committing
+# it caused a full-file conflict on every multi-PR rebase. SessionStart runs `card`
+# live from JSONL; agents that want the file on disk run build first.
 .claude/think-bank.json
 .claude/think-bank.html
 .claude/think-bank-3d.html
+.claude/think-bank-context.md
 /think-bank.html
