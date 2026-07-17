@@ -281,6 +281,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-member-identity {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -309,7 +310,9 @@ nav.nav-premium .logo img,
 }
 
 .nav-member-plan {
-    margin-top: 0.35rem;
+    position: absolute;
+    top: 0.62rem;
+    right: 0.7rem;
     padding: 0.2rem 0.48rem;
     border-radius: 999px;
     background: rgba(179,161,125,0.11);
@@ -317,6 +320,43 @@ nav.nav-premium .logo img,
     font-size: 0.62rem;
     font-weight: 750;
 }
+
+.nav-member-identity strong {
+    max-width: calc(100% - 5.4rem);
+}
+
+.nav-member-admin {
+    width: 100%;
+    margin-top: 0.3rem;
+}
+
+.nav-member-admin summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    color: var(--secondary-gold);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+}
+
+.nav-member-admin summary::-webkit-details-marker { display: none; }
+.nav-member-admin summary::after { content: '›'; font-size: 1rem; }
+.nav-member-admin[open] summary::after { transform: rotate(90deg); }
+
+.nav-member-admin a {
+    display: block;
+    padding: 0.32rem 0.45rem;
+    border-radius: 5px;
+    color: rgba(255,255,255,0.62);
+    font-size: 0.68rem;
+    text-decoration: none;
+}
+
+.nav-member-admin a:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.92); }
 
 .nav-member-link,
 .nav-member-signout {

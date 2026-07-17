@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-16  |  221 nodes / 383 edges
+BCS CONTEXT CARD  2026-07-17  |  236 nodes / 400 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -108,6 +108,19 @@ See CLAUDE.md.
   [chrome not found / lighthouse chrome-launcher error / no chrome binary] → When no system chrome/chromium/google-chrome binary is on PATH but a cached Playw… (perf-cli-chrome-path-env)
   [avatar menu / member dropdown / account nav] → Member name, plan, connected-channel identity, settings, workspace switchers, and… (member-identity-one-surface)
   [memory flywheel / memory check / grade without node] → A CI memory gate is too late if local rails cover only one AI or only direct push… (memory-rails-all-branches)
+  [perf-state.json / KeyError visited / JSONDecodeError] → perf-state.json on main was invalid JSON (missing comma between two clean_log arr… (perf-state-json-merge-corruption)
+  [single fed funds number / stale rate date / target range midpoint] → When a service returns a policy target range and the interface needs one number, … (display-current-rate-not-range-start)
+  [old website code / stale localhost / browser shows old changes] → A long-running local preview that serves changing HTML, CSS, or JavaScript should… (preview-cache-must-not-mask-code)
+  [mobile row alignment / ticker columns / status columns] → Repeated mobile rows only align when every row uses the same explicit column trac… (mobile-rows-need-shared-explicit-tracks)
+  [move admin into avatar / admin member menu / duplicate mobile admin] → When an avatar disclosure is the canonical identity surface, role-specific destin… (admin-tools-belong-with-member-identity)
+  [duplicate loading / empty skeleton background / loading activity] → When adjacent panels load the same dataset, show one explicit loading message and… (one-owner-for-loading-feedback)
+  [filter overlap / collapsed popover / popover too narrow] → Anchor a compact popover to its icon only when the panel should match that icon's… (popover-anchor-must-match-panel-scope)
+  [titles same size / inconsistent headings / mobile typography] → A shared heading class can still render inconsistently when contextual selectors … (one-mobile-heading-token)
+  [desktop search missing / mobile search stays open / details responsive state] → A details element can retain its open state when the viewport crosses breakpoints… (breakpoint-state-should-not-persist-native-open)
+  [create a new pr / pr already open / same head branch] → GitHub treats a pull request head branch as its identity. (new-pr-needs-new-head-branch)
+  [generated context conflict / rebase think bank / repeated generated conflict] → When a rebase conflicts only in a generated context file while append-only source… (rebase-generated-context-from-sources)
+  [pages artifact failed / undefined category / think bank health] → Validate append-only Think Bank node categories against the staged category sourc… (validate-think-bank-sources-before-ci)
+  [next trade blank gap / carousel card moves down / hidden card occupies space] → A carousel that switches visibility among stacked cards must keep every card abso… (carousel-hidden-cards-stay-out-of-flow)
 
 ◆ WHAT EXISTS  (feature inventory)
   • PUBLIC pages (20): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow, terms, track-record

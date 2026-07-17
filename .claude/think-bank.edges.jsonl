@@ -414,3 +414,17 @@
 {"from":"memory-rails-all-branches","to":"range-gates-not-head-commits","rel":"refines"}
 {"from":"memory-rails-all-branches","to":"grok-memory-git-gates","rel":"refines"}
 {"from":"memory-rails-all-branches","to":"always-bank-every-self-grade","rel":"supports"}
+{"from":"perf-state-json-merge-corruption","to":"perf-state-check-head-vs-disk","rel":"refines"}
+{"from":"display-current-rate-not-range-start","to":"dont-hardcode-derived-data","rel":"supports"}
+{"from":"preview-cache-must-not-mask-code","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"mobile-rows-need-shared-explicit-tracks","to":"density-is-a-feature","rel":"supports"}
+{"from":"admin-tools-belong-with-member-identity","to":"member-identity-one-surface","rel":"refines"}
+{"from":"one-owner-for-loading-feedback","to":"density-is-a-feature","rel":"supports"}
+{"from":"popover-anchor-must-match-panel-scope","to":"compact-over-stacked","rel":"supports"}
+{"from":"one-mobile-heading-token","to":"density-is-a-feature","rel":"supports"}
+{"from":"breakpoint-state-should-not-persist-native-open","to":"popover-anchor-must-match-panel-scope","rel":"supports"}
+{"from":"new-pr-needs-new-head-branch","to":"branch-isolation-posture","rel":"supports"}
+{"from":"rebase-generated-context-from-sources","to":"range-gates-not-head-commits","rel":"supports"}
+{"from":"validate-think-bank-sources-before-ci","to":"memory-rails-all-branches","rel":"refines"}
+{"from":"carousel-hidden-cards-stay-out-of-flow","to":"density-is-a-feature","rel":"supports"}
+{"from": "perf-about-2026-07-17-clean", "to": "perf-state-json-merge-corruption", "rel": "confirms"}

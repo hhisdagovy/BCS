@@ -127,6 +127,32 @@
     color: var(--primary-gold);
 }
 
+@media (max-width: 520px) {
+    .sc2-header {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    .sc2-header .bento-card-title { margin-bottom: 0; }
+
+    .sc2-header-actions { margin-left: auto; gap: 0.35rem; }
+
+    .sc2-header-actions .signals-link,
+    .sc2-header-actions .sc2-grid-toggle {
+        width: 2rem;
+        min-width: 2rem;
+        padding: 0;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .sc2-header-actions .signals-link i,
+    .sc2-header-actions .sc2-grid-toggle i { margin: 0; }
+
+    .sc2-header-actions .signals-link span,
+    .sc2-header-actions .sc2-grid-toggle span { display: none; }
+}
+
 .card-stocks.sc2-panel .earnings-row {
     position: absolute;
     width: 1px;

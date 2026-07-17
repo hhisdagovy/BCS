@@ -26,7 +26,12 @@ if ((health.tierCounts?.[1] || 0) > (health.tier1Limit || 15)) failures.push('ti
 if (health.compactNamesOver42 !== 0) failures.push(`${health.compactNamesOver42} compact titles exceed 42 characters`);
 if ((graph.nodes || []).some(node => !node.id || !node.name || !node.learned)) failures.push('an active node is missing id, name, or learned text');
 if ((graph.nodes || []).some(node => ![1, 2, 3].includes(node.tier))) failures.push('an active node has an invalid tier');
-if ((graph.nodes || []).some(node => !categoryIds.has(node.category))) failures.push('an active node has an undefined category');
+const nodesWithUndefinedCategories = (graph.nodes || [])
+  .filter(node => !categoryIds.has(node.category))
+  .map(node => `${node.id} (${node.category || 'missing'})`);
+if (nodesWithUndefinedCategories.length) {
+  failures.push(`active nodes have undefined categories: ${nodesWithUndefinedCategories.join(', ')}`);
+}
 if ((graph.edges || []).some(edge => !nodeIds.has(edge.from) || !nodeIds.has(edge.to) || !edge.rel)) failures.push('an active edge has an invalid endpoint or relation');
 if ((retired.nodes || []).some(node => !node.id || !node.reason || !node.supersededBy)) failures.push('a retired node lacks its reason or canonical successor');
 if ((retired.edges || []).some(edge => !edge.from || !edge.to || !edge.rel || !edge.reason)) failures.push('a retired edge lacks its identity or reason');

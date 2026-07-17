@@ -111,6 +111,15 @@ if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/(grok/grok-self-grades|code
   fi
 fi
 
+# ── 6. Validate staged Think Bank sources before they reach CI ───────────────
+
+if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/think-bank\.(nodes|categories)\.jsonl$'; then
+  if ! node scripts/verify-think-bank-sources.mjs --staged; then
+    echo -e "${RED}❌ BLOCKED: Invalid Think Bank source data${NC}"
+    FAILED=1
+  fi
+fi
+
 # ── Result ───────────────────────────────────────────────────────────────────
 
 echo ""

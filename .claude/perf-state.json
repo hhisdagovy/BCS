@@ -75,7 +75,9 @@
     "signal-amzn",
     "signal-meta",
     "signal-nvda",
-    "signal-spy"
+    "signal-spy",
+    "signal-tsla",
+    "about"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
@@ -86,8 +88,9 @@
     "2026-07-10 signal-amzn: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-06-26 perf 100",
     "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests",
     "2026-07-13 signal-nvda: clean \u2014 perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 requests",
-    "2026-07-15 signal-spy: clean \u2014 perf 99 (median), FCP 794ms, LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests"
-    "2026-07-14 signal-spy: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-07-01 perf 99"
+    "2026-07-15 signal-spy: clean \u2014 perf 99 (median), FCP 794ms, LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests",
+    "2026-07-16 signal-tsla: clean \u2014 perf 99 (median), FCP 799ms, LCP 799ms, TBT 0ms, TTFB 20.7ms, 144.4KB/21 requests",
+    "2026-07-17 about: clean \u2014 perf 100 (median), FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.8ms, 121.7KB/18 requests"
   ],
   "baselines": {
     "home": {
@@ -217,24 +220,30 @@
       "note": "All targets met (median of 3 Lighthouse runs, live prod URL, cached Playwright Chromium). Cycle 2 remeasure — prior baseline 2026-07-01 (99/773ms LCP, 138KB/19 req) grew slightly to 142.2KB/20 req, still well within targets. No fix needed."
     },
     "signal-tsla": {
-      "date": "2026-07-02",
-      "method": "static-analysis",
-      "estimated_total_bytes": 170968,
+      "date": "2026-07-16",
+      "perf_score": 99,
+      "fcp_ms": 799.14,
+      "lcp_ms": 799.14,
+      "tbt_ms": 0,
+      "cls": 0.0006336232381051298,
+      "ttfb_ms": 20.71,
+      "total_bytes": 144429,
+      "request_count": 21,
       "fix_applied": null,
-      "note": "Chrome/Lighthouse unavailable in this run environment; used static-analysis fallback per routine step 3. Page is structurally identical to signal-aapl/amzn/meta/nvda/spy templates (all previously verified clean via Lighthouse): local fontawesome-subset.css, no render-blocking head scripts, below-fold images lazy-loaded, no CDN Font Awesome. No deviation found that would newly fail targets. Recommend a Lighthouse re-check next time Chrome is available to confirm exact scores."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). First real Lighthouse measurement for this page; prior baseline 2026-07-02 was static-analysis estimate (170968 bytes). 144.4KB/21 requests, in line with sibling signal pages. No fix needed."
     },
     "about": {
-      "date": "2026-07-03",
-      "perf_score": 99,
-      "fcp_ms": 758.7,
-      "lcp_ms": 758.7,
+      "date": "2026-07-17",
+      "perf_score": 100,
+      "fcp_ms": 514.68,
+      "lcp_ms": 816.09,
       "tbt_ms": 0,
-      "cls": 0.0006,
-      "ttfb_ms": 47.2,
-      "total_bytes": 117076,
-      "request_count": 16,
+      "cls": 0.0006336232381051298,
+      "ttfb_ms": 10.75,
+      "total_bytes": 121704,
+      "request_count": 18,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). 117KB/16 requests \u2014 lean. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-07-03 (99/758.7ms LCP, 117KB/16 req) improved slightly to perf 100/816ms LCP/121.7KB/18 req. No fix needed."
     },
     "faq": {
       "date": "2026-07-04",
