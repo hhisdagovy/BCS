@@ -156,17 +156,6 @@
             return { wd: wd, mins: H * 60 + M };
         }
 
-        function nyseSessionLabel(d) {
-            var x = nyWeekdayAndMinutes(d);
-            var weekend = x.wd === 'Sat' || x.wd === 'Sun';
-            var openM = 9 * 60 + 30;
-            var closeM = 16 * 60;
-            if (weekend) return { open: false, label: 'Markets closed · Weekend' };
-            if (x.mins < openM) return { open: false, label: 'Pre-market · Opens 9:30 AM ET' };
-            if (x.mins >= closeM) return { open: false, label: 'After hours · NYSE closed' };
-            return { open: true, label: 'US market open · NYSE' };
-        }
-
         function nyseSessionCountdown(d) {
             var x = nyWeekdayAndMinutes(d);
             var weekend = x.wd === 'Sat' || x.wd === 'Sun';
@@ -181,13 +170,38 @@
             return { text: 'Closes in ' + fmt(closeM - x.mins), color: '#4ade80' };
         }
 
+        function nyseSessionState(d) {
+            var x = nyWeekdayAndMinutes(d);
+            var weekend = x.wd === 'Sat' || x.wd === 'Sun';
+            var openM = 9 * 60 + 30;
+            var closeM = 16 * 60;
+            if (weekend)          return { code: 'weekend', label: 'Weekend', mins: x.mins };
+            if (x.mins < openM)   return { code: 'pre', label: 'Pre-market', mins: x.mins };
+            if (x.mins >= closeM) return { code: 'after', label: 'After Hours', mins: x.mins };
+            return { code: 'open', label: 'Market Open', mins: x.mins };
+        }
+
+        /* Maps ET minutes onto the rail. The five marks are evenly spaced, so each
+           real-time segment (4:00-9:30, 9:30-12:45, 12:45-3:00, 3:00-4:00) maps to
+           an even 25% of the width to keep the cursor aligned with the labels. */
+        function sessRailPct(mins) {
+            var pts = [4 * 60, 9 * 60 + 30, 12 * 60 + 45, 15 * 60, 16 * 60];
+            if (mins <= pts[0]) return 0;
+            if (mins >= pts[4]) return 100;
+            for (var i = 0; i < 4; i++) {
+                if (mins < pts[i + 1]) {
+                    return (i + (mins - pts[i]) / (pts[i + 1] - pts[i])) * 25;
+                }
+            }
+            return 100;
+        }
+
         function paintHeroMeta() {
             var now = new Date();
             var dashDate = document.getElementById('dashDate');
             var marketLabel = document.getElementById('marketLabel');
             var marketDot = document.getElementById('marketDot');
             var greetingText = document.getElementById('greetingText');
-            var greetingIcon = document.getElementById('greetingIcon');
 
             if (dashDate) {
                 dashDate.textContent = now.toLocaleDateString('en-US', {
@@ -204,22 +218,53 @@
                 else if (h < 17) greetingText.textContent = 'Good Afternoon';
                 else greetingText.textContent = 'Good Evening';
             }
-            if (greetingIcon) {
-                greetingIcon.className = (h >= 6 && h < 18) ? 'fas fa-sun' : 'fas fa-moon';
-            }
 
-            var sess = nyseSessionLabel(now);
+            /* Session chip */
+            var st = nyseSessionState(now);
+            var stateColors = {
+                pre: '#e8c66a',
+                open: '#7adf85',
+                after: 'rgba(255,255,255,0.6)',
+                weekend: 'rgba(255,255,255,0.6)'
+            };
             if (marketLabel) {
-                marketLabel.textContent = sess.label;
-                marketLabel.style.color = sess.open ? 'rgba(180, 220, 180, 0.85)' : 'rgba(255,255,255,0.38)';
+                marketLabel.textContent = st.label;
+                marketLabel.style.color = stateColors[st.code];
             }
             if (marketDot) {
-                marketDot.classList.remove('open', 'closed');
-                marketDot.classList.add(sess.open ? 'open' : 'closed');
+                marketDot.classList.remove('open', 'closed', 'pre');
+                marketDot.classList.add(st.code === 'open' ? 'open' : (st.code === 'pre' ? 'pre' : 'closed'));
+            }
+
+            var countdown = nyseSessionCountdown(now);
+            var sessSub = document.getElementById('sessCountdown');
+            if (sessSub) {
+                if (st.code === 'after') sessSub.textContent = 'Reopens 9:30 AM ET';
+                else if (st.code === 'weekend') sessSub.textContent = 'Reopens Mon 9:30 AM ET';
+                else sessSub.textContent = countdown.text;
+            }
+
+            /* Session rail: fill, cursor, and active mark */
+            var railWrap = document.getElementById('sessRailWrap');
+            if (railWrap) {
+                var fill = document.getElementById('sessRailFill');
+                var cursor = document.getElementById('sessRailCursor');
+                var marks = document.querySelectorAll('#sessRailMarks .dmc-session-mark');
+                var isWeekend = st.code === 'weekend';
+                railWrap.classList.toggle('closed', isWeekend);
+                var pct = isWeekend ? 0 : sessRailPct(st.mins);
+                if (fill) fill.style.width = pct + '%';
+                if (cursor) cursor.style.left = pct + '%';
+                var openM = 9 * 60 + 30, midM = 12 * 60 + 45, powM = 15 * 60, closeM = 16 * 60;
+                var idx = isWeekend ? -1
+                    : st.mins < openM ? 0
+                    : st.mins < midM ? 1
+                    : st.mins < powM ? 2
+                    : st.mins < closeM ? 3 : 4;
+                for (var i = 0; i < marks.length; i++) marks[i].classList.toggle('now', i === idx);
             }
 
             /* Populate market countdown in quick-stats strip */
-            var countdown = nyseSessionCountdown(now);
             var qstatSince = document.getElementById('qstatSince');
             if (qstatSince) {
                 qstatSince.textContent = countdown.text;

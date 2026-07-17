@@ -23,21 +23,43 @@
     <!-- Mission Control Greeting -->
     <section class="dmc-greeting">
         <div class="dmc-greeting-inner">
-            <!-- Left: greeting pill + name + market status -->
-            <div class="dmc-greeting-left">
-                <div class="dash-greeting-pill">
-                    <i class="fas fa-sun" id="greetingIcon"></i>
-                    <span id="greetingText">Good Morning</span>
-                    <span class="dmc-date-sep">·</span>
-                    <span id="dashDate"></span>
+            <div class="dmc-greeting-top">
+                <!-- Left: date eyebrow + greeting -->
+                <div class="dmc-greeting-left">
+                    <div class="dmc-greeting-eyebrow" id="dashDate"></div>
+                    <h1 id="welcomeMessage"><span id="greetingText">Good Morning</span>, <em id="welcomeName">there</em></h1>
                 </div>
-                <h1 id="welcomeMessage">Welcome back, <em id="welcomeName">there</em>!</h1>
-                <div class="dmc-market-row">
-                    <span class="market-dot closed" id="marketDot"></span>
-                    <span id="marketLabel">Loading…</span>
+                <!-- Right: day-at-a-glance chips -->
+                <div class="dmc-glance-chips">
+                    <div class="dmc-glance-chip dmc-chip-session">
+                        <div class="dmc-glance-k">Session</div>
+                        <div class="dmc-glance-v" id="marketState"><span class="market-dot closed" id="marketDot"></span><span id="marketLabel">Loading…</span></div>
+                        <div class="dmc-glance-sub" id="sessCountdown">—</div>
+                    </div>
+                    <div class="dmc-glance-chip dmc-chip-portfolio">
+                        <div class="dmc-glance-k">Total P&amp;L</div>
+                        <div class="dmc-glance-v" data-portfolio-value="pnl">—</div>
+                        <div class="dmc-glance-sub">closed journal trades</div>
+                    </div>
+                    <div class="dmc-glance-chip dmc-chip-portfolio">
+                        <div class="dmc-glance-k">Win Rate</div>
+                        <div class="dmc-glance-v" data-portfolio-value="winrate">—</div>
+                        <div class="dmc-glance-sub">closed journal trades</div>
+                    </div>
                 </div>
             </div>
-
+            <!-- Session rail: the trading day, cursor at current ET time -->
+            <div class="dmc-session-rail-wrap" id="sessRailWrap">
+                <div class="dmc-session-rail"><div class="dmc-session-fill" id="sessRailFill"></div></div>
+                <div class="dmc-session-cursor" id="sessRailCursor"></div>
+                <div class="dmc-session-marks" id="sessRailMarks">
+                    <span class="dmc-session-mark">Pre-market</span>
+                    <span class="dmc-session-mark">Open <span class="dmc-mark-t">9:30</span></span>
+                    <span class="dmc-session-mark">Midday</span>
+                    <span class="dmc-session-mark">Power Hour <span class="dmc-mark-t">3:00</span></span>
+                    <span class="dmc-session-mark">Close <span class="dmc-mark-t">4:00</span></span>
+                </div>
+            </div>
         </div>
     </section>
 
