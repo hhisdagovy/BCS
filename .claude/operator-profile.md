@@ -54,7 +54,7 @@ the strongest are `tier: 1` so the SessionStart card shows them as ALWAYS-ON.
 |---|----------|----------|--------------------|
 | T1 | **Wants the bold, complete, on-brand concept on the FIRST pass.** Under-reaching forces a second ask ("think bigger"). | 2026-06-16 chart graded 6/10 because the first pass was conventional; "had to ask twice". | On premium/"wow" surfaces, default to the boldest on-brand idea first; keep the safe version as fallback, not the opener. |
 | T2 | **Checks the actual rendered result and will catch "sound by construction".** | Recurring across ~15 grades: "user caught both", the standing point-loss is claiming done without seeing it render. | Verify in a real browser / via getComputedStyle / numeric simulation before claiming done. Never say "done" on an unrendered visual. |
-| T3 | **Prefers the simplest root fix; proposes the cleaner deletion himself when I layer band-aids. A cited-but-still-violated lesson is itself a band-aid — expects escalation to a hard rail, not a fourth re-banking.** | "user proposed the better solution"; "user had to suggest the cleaner approach"; refine-deletes-before-it-polishes; the perf-state.json branch-check miss logged 2026-07-06 then re-violated 2026-07-09 despite citation ("logged 3 times without becoming a hard first step"). | Lead with the root fix; cut before polishing; prune redundant insurance instead of leaving it. When a self-grade shows the same cited lesson violated a 2nd time, build the script/hook gate that same run instead of re-citing it. |
+| T3 | **Prefers the simplest root fix; proposes the cleaner deletion himself when I layer band-aids. A cited-but-still-violated lesson is itself a band-aid — expects escalation to a hard rail, not a fourth re-banking. Threshold tightened: a recommended-but-unbuilt rail cited twice (even for two different underlying misses) is already the trigger — don't wait for a third.** | "user proposed the better solution"; "user had to suggest the cleaner approach"; refine-deletes-before-it-polishes; the perf-state.json branch-check miss logged 2026-07-06 then re-violated 2026-07-09 ("logged 3 times without becoming a hard first step"); the pre-commit-branch-reverify rail recommended 2026-07-11 and again 2026-07-12, still unbuilt a week later. | Lead with the root fix; cut before polishing; prune redundant insurance instead of leaving it. The moment a recommended rail shows up in two separate sessions without being built, spawn/build it in that same session — don't write a third recommendation. |
 | T4 | **Thinks in compounding systems and automation, not one-offs.** Sharper as of 2026-07-04: prove a fix/refactor on 2-3 instances, document it as convention (e.g. CLAUDE.md's app-page split rule, PR #420), then mechanize the rest without re-litigating — 10 pages split to the same pattern, zero re-derivation. | This very request; the think bank, the flywheel, "understand before I do", software-factory goal; the week's 10-page inline-split rollout. | Given a one-off, also offer the systemic/automated version. Once a pattern proves out ~2-3 times, write it down as the convention and mechanically apply it to the rest — don't re-justify each instance. |
 | T5 | **Prompts are terse, ambitious, open-ended; expects initiative and scope-filling, not clarifying ping-pong.** | "Run in a continuous loop until 10/10"; "go through the whole codebase and create a protocol". | Pick the bold, sensible interpretation and proceed. Reserve questions for genuine forks. State the route in one line and act. |
 | T6 | **Notices and enforces the self-grade / memory protocol.** | 2026-06-21 7/10: "skipped self-grading until the user explicitly asked — the exact anti-pattern". | Never skip the protocol. Write the grade to its store in the same turn, not at session end. |
@@ -120,7 +120,7 @@ block below). Keep each to one line. `[status]` is `hypothesis` / `confirmed` / 
 - [rule] You will check the rendered result; never claim a visual is done unseen (T2).
 - [rule] You want the bold, complete concept on the first pass, not after "think bigger" (T1).
 - [rule] You enforce the self-grade/memory protocol; write it in-turn, never skip it (T6).
-- [confirmed] When I layer band-aids you propose the simpler root fix; lead with the root fix, and a lesson cited-but-re-violated gets a hard rail, not a re-citation (T3).
+- [confirmed] When I layer band-aids you propose the simpler root fix; lead with the root fix, and a lesson cited-but-re-violated gets a hard rail, not a re-citation — a rail recommended twice without being built is already the trigger, no third citation needed (T3).
 - [confirmed] You think in compounding systems; given a one-off, also offer the automated version; once a pattern proves out ~2-3 times, expect it documented as convention and the rest mechanized (T4).
 - [hypothesis] You prefer I pick the bold interpretation and proceed over asking to clarify scope (T5).
 - [hypothesis] Smaller-than-default text, but never below a ~11px legibility floor (T7).
@@ -218,3 +218,13 @@ One line per confirmed/refuted prediction or newly captured tendency. Newest at 
   itself a band-aid — the expected move is a hard rail (script/hook gate) the run it
   repeats, not another citation. All 7 Live Model lines held this week (0 refutations);
   T3's wording is now sharper, not new.
+- 2026-07-18 · Weekly review: `operator-mine.mjs` again found zero direct user
+  corrections, but the self-grade log surfaced a second confirmed instance of T3's core
+  pattern — a *different* recommended rail (`pre-commit-branch-reverify`, for the
+  git-branch-race that cost a 7/10 on 2026-07-11) got cited again in the 2026-07-12
+  distillation report and was still not built a week later. Tightened T3's threshold: a
+  rail cited twice (even across two different underlying misses) is already the
+  escalation trigger — don't wait for a third citation of the *same* lesson. Enacted the
+  tightened rule in this same run: spawned a background task to build the
+  pre-commit-branch-reverify rail instead of writing a third recommendation. All 7 Live
+  Model lines held this week (0 refutations).
