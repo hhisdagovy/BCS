@@ -262,6 +262,7 @@ nav.nav-premium .logo img,
     font-weight: 800;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
+    /* clip both axes so the photo fills the circle with no side gutters */
     overflow-x: clip;
     overflow-y: clip;
     padding: 0;
@@ -281,6 +282,7 @@ nav.nav-premium .logo img,
     font-weight: 800;
 }
 
+/* Photo must cover the full circle — global img max-width/height:auto would letterbox */
 .nav-member-avatar [data-member-avatar] img {
     position: absolute;
     inset: 0;
