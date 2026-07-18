@@ -2272,9 +2272,19 @@ button {
     background: transparent;
     color: var(--light-text);
     text-align: left;
+    text-decoration: none;
+    box-sizing: border-box;
+    font: inherit;
+    cursor: pointer;
     opacity: 0;
     transform: translateY(14px);
     transition: background 0.24s ease, color 0.24s ease, transform 0.24s ease, opacity 0.24s ease;
+}
+
+a.crm-desktop-nav-link-external {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-top: 0.25rem;
+    border-radius: 0 0 18px 18px;
 }
 
 .crm-desktop-nav.is-open .crm-desktop-nav-link {
@@ -9174,12 +9184,22 @@ button {
         border: none;
         color: var(--light-text);
         text-align: left;
+        text-decoration: none;
         padding: 0.45rem 0;
+        font: inherit;
         font-size: clamp(1.05rem, 4.5vw, 1.3rem);
         font-weight: 600;
         letter-spacing: 0.02em;
         text-transform: uppercase;
         line-height: 1.2;
+        cursor: pointer;
+    }
+
+    a.crm-mobile-menu-link-external {
+        margin-top: 0.55rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--secondary-gold);
     }
 
     .crm-mobile-menu-panel.active .crm-mobile-menu-link {

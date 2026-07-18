@@ -832,7 +832,9 @@ function getPrimaryNavItems() {
         hasActiveAdminProfile()
             ? { view: 'admin', label: 'Admin', icon: 'fa-shield-halved', badge: null }
             : null,
-        { view: 'settings', label: getSettingsNavLabel(), icon: 'fa-user', badge: null }
+        { view: 'settings', label: getSettingsNavLabel(), icon: 'fa-user', badge: null },
+        /* Leave CRM for the member signal desktop (not the CRM overview). */
+        { href: '../dashboard', label: 'BCS Signals', icon: 'fa-satellite-dish', badge: null, external: true }
     ].filter(Boolean);
 }
 
@@ -915,22 +917,38 @@ function renderDesktopPrimaryNav(items = getPrimaryNavItems(), activeView = getA
                 </button>
 
                 <div class="crm-desktop-nav-panel" role="menu" aria-label="CRM navigation menu">
-                    ${items.map((item, index) => `
+                    ${items.map((item, index) => {
+                        const icon = escapeHtml(item.icon || 'fa-circle');
+                        const label = escapeHtml(item.label);
+                        const badge = item.badge
+                            ? `<span class="crm-desktop-nav-link-badge">${escapeHtml(item.badge)}</span>`
+                            : '';
+                        const body = `
+                            <span class="crm-desktop-nav-link-icon">
+                                <i class="fa-solid ${icon}"></i>
+                            </span>
+                            <span class="crm-desktop-nav-link-label">${label}</span>
+                            ${badge}
+                        `;
+                        if (item.href) {
+                            return `
+                        <a
+                            class="crm-desktop-nav-link crm-desktop-nav-link-external"
+                            href="${escapeHtml(item.href)}"
+                            style="--crm-nav-index:${index};"
+                            role="menuitem"
+                        >${body}</a>`;
+                        }
+                        return `
                         <button
                             class="crm-desktop-nav-link ${activeView === item.view ? 'active' : ''}"
                             type="button"
                             data-action="set-view"
-                            data-view="${item.view}"
+                            data-view="${escapeHtml(item.view)}"
                             style="--crm-nav-index:${index};"
                             role="menuitem"
-                        >
-                            <span class="crm-desktop-nav-link-icon">
-                                <i class="fa-solid ${escapeHtml(item.icon || 'fa-circle')}"></i>
-                            </span>
-                            <span class="crm-desktop-nav-link-label">${escapeHtml(item.label)}</span>
-                            ${item.badge ? `<span class="crm-desktop-nav-link-badge">${escapeHtml(item.badge)}</span>` : ''}
-                        </button>
-                    `).join('')}
+                        >${body}</button>`;
+                    }).join('')}
                 </div>
             </div>
         </div>
