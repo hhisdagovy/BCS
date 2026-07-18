@@ -14,24 +14,9 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [
-    "backend",
-    "edge",
-    "auth-js",
-    "admin-pages",
-    "member-pages",
-    "js",
-    "crm",
-    "css"
-  ],
-  "cycle_start": "2026-07-14",
-  "clean_log": [
-    "2026-07-15 auth-js: clean \u2014 requireAuth/redirectIfLoggedIn/requirePlan all await session check before revealing gated content, isStaffUser dual check intact, single supabase client import, loadAndEvaluateUserProfileSupabase confirmed dead but under 20-line threshold (not flagged)",
-    "2026-07-15 admin-pages: clean \u2014 admin.html delegates guard to admin-app.js guardAdmin(), dual check via shared isStaffUser (bcs_site_staff OR profiles.role), gate hidden until check passes, no overflow:hidden, nav-placeholder present. check-admin.html does not exist in this repo (not a real file)",
-    "2026-07-15 member-pages: clean \u2014 all 7 pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade, track-record) gate correctly via bcs-auth-pending + explicit removal after session/entitlement check; track-record.html correctly ungated (public, per 2026-06-07 reclassification); no overflow:hidden, no committed credentials",
-    "2026-07-16 js: clean \u2014 32 non-auth files in assets/js/ scanned fresh, no credentials/overflow/hardcoded nav, prior _buildCarousel/_renderCarousel dead code confirmed fully removed, all newer files (v2-pure.js, v2-workspace.mjs, bd-hero.mjs, etc.) confirmed live",
-    "2026-07-16 crm: clean \u2014 full post-decomposition crm/ tree scanned (31 JS modules across core/panels/events/render/services/utils/data/import + styles.css + index.html), no credentials/overflow/dead code/duplication/hardcoded nav"
-  ],
+  "visited": [],
+  "cycle_start": "2026-07-18",
+  "clean_log": [],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ \u2014 Edge Functions, payment, member auth",
@@ -45,6 +30,6 @@
     "signal-pages": "pages/signals/*.html \u2014 nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html \u2014 nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
-    "_history": "Cycle 5 completed 2026-07-14: state file JSON was corrupted by duplicate top-level keys from prior unmerged writes; repaired keeping the cycle-5-in-progress state (backend..signal-pages already clean 2026-07-04 to 07-07) as ground truth. This run scanned the remaining two sections: guide-pages clean (17 member-gated pages, bcs-auth-pending gate present on all), root-html clean (prior HIGH-001 body{overflow-x:hidden} on 7 legal pages reconfirmed fixed to overflow-x:clip, no new findings). All 12 sections now visited \u2014 cycle 6 starts fresh from backend on 2026-07-14."
+    "_history": "Cycle 6 completed 2026-07-18: this run scanned the final 4 unvisited sections (src-lib, signal-pages, guide-pages, root-html), all clean. All 12 sections now visited \u2014 cycle 7 starts fresh from backend on 2026-07-18."
   }
 }
