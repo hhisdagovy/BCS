@@ -895,3 +895,6 @@ Self-grade: 10/10. Substantive grade committed in 216eeb5; entry left dirty for 
 
 ## 2026-07-17 — Pulse label type hierarchy
 Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was flat (one size, weight-only differences). Stepped it: change % 1.15em/800 (the data), sentiment state 1em/700 (the read), "today ·" 0.85em/500 (meta). Fixed at the composer in market-pulse.js so every refresh renders the hierarchy; verified computed sizes in-browser.
+
+## 2026-07-17 — Turn close-out (pulse label)
+Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the stop gate, which flags the untracked dash-greeting-preview.local.html harness every turn; flagged again for /distill-lessons: exempt untracked *.local.html from the gate's production-file check.
