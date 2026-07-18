@@ -126,11 +126,10 @@ See CLAUDE.md.
   [edge function 500 / webhook failed / customer email missing] → supabase functions deploy bundles with esbuild and never runs the TypeScript chec… (edge-function-deploy-skips-type-check)
   [generate design options / mockup images / No site is open in this tab] → For visual design options, build one HTML file carrying the real BCS tokens with … (design-mockups-headless-chrome-render)
   [sector flow not updating / empty feed table / no snapshots] → sector-flow.html reads sector_flow_snapshots/sector_flow_edges from Supabase, but… (sector-flow-producer-on-vps)
-  [preview member page / localhost redirects to login / verify gated page UI] → Member-gated pages redirect to login on localhost when the in-app browser has no … (localhost-preview-auth-gated-pages)
   [looks tinted / overlay stuck / clicks not registering] → The HTML hidden attribute is only a UA-stylesheet display:none, so any author rul… (hidden-attr-loses-to-display-rule)
 
 ◆ WHAT EXISTS  (feature inventory)
-  • PUBLIC pages (21): about, book-demo, briefing, briefings, cancellation, contact, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow-preview.local, sector-flow, terms, track-record
+  • PUBLIC pages (22): about, book-demo, briefing, briefings, cancellation, contact, dash-greeting-preview.local, dashboard-v2, dd, disclaimer, earnings-calendar, faq, index, legal, pricing, privacy, refund, roadmap, sector-flow-preview.local, sector-flow, terms, track-record
   • AUTH pages: login, reset-password, welcome-setup
   • MEMBER pages (auth + paid): account, dashboard, signal-history, trade-planner, trading-journal, upgrade
   • ADMIN pages (dual staff check): admin

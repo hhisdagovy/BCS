@@ -874,3 +874,6 @@ Lesson: SVG motion must be tuned at the rendered scale (viewBox units shrink ~0.
 - Solve the ask: 10 · BCS conventions: 10 · No AI-premium tells: 10 · Efficiency: 9
 - Score: 9.5/10. Point lost: attempted navigate without tabId (one wasted call) and could not visually verify because the local file view is auth-gated; should have gone straight to tabs_context and stated the verification limit up front.
 - Fix: on member-gated pages, verify structurally (grep IDs/JS guards) and say so, instead of attempting a browser render that auth will hide.
+
+## 2026-07-17 — Dashboard glance chips slimmed to pill row + pages-artifact permanent fix
+Self-grade: 9/10. (1) CI: traced recurring pages-artifact failures to orphan think-bank nodes failing verify-think-bank-health; linked orphans and wired the identical health check into scripts/pre-commit (edges jsonl now in the trigger pattern too) so it can never reach CI red again. (2) Chips: 84px stacked cards → 31.6px single-line pills, top-aligned with the date eyebrow (both at y=144.0, verified in harness). -1: the merge conflict in self-grades.md cost a round trip; append-only logs should have a union merge attribute.
