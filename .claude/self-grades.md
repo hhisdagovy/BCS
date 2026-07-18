@@ -898,3 +898,6 @@ Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was fla
 
 ## 2026-07-17 — Turn close-out (pulse label)
 Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the stop gate, which flags the untracked dash-greeting-preview.local.html harness every turn; flagged again for /distill-lessons: exempt untracked *.local.html from the gate's production-file check.
+
+## 2026-07-18 — GitHub usage diagnosis + CI path filters
+Self-grade: 9/10. Diagnosed the June-to-July Actions usage jump (test.yml added 2026-07-01: 9 jobs on every push and PR of a private repo) from git history and workflow runs, then shipped dorny/paths-filter gating for the heavy jobs on branch claude/github-usage-comparison-bdtdwd. Guard jobs stay always-on; workflow file included in every filter. Lost a point: first pass used a hyphenated filter output (track-record) that breaks dot-notation expressions; caught and renamed to track_record before pushing, but should have known the constraint up front.
