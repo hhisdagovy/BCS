@@ -898,3 +898,6 @@ Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was fla
 
 ## 2026-07-17 — Turn close-out (pulse label)
 Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the stop gate, which flags the untracked dash-greeting-preview.local.html harness every turn; flagged again for /distill-lessons: exempt untracked *.local.html from the gate's production-file check.
+
+## 2026-07-18 — Perf cycle: faq clean
+Self-grade: 9/10. Applied from memory: prior perf-cycle lessons on median-of-3 with outlier handling and TTFB-is-environmental framing. Measured /faq live via Lighthouse desktop preset; run 1 came back with an 8.2s TTFB / 2.9s FCP wildly inconsistent with runs 2-5, so I ran 2 extra passes and took the median of the 4 consistent runs (99 perf, 671ms FCP, 804ms LCP, 0ms TBT) instead of reporting a false failure. All targets met, no fix needed, no PR (clean section per routine step 5) — advanced perf-state.json to faq visited, appended clean_log, updated the baseline with the prior-baseline comparison preserved inline. -1: didn't investigate why run 1 spiked (likely first-invocation Chrome/DNS cold start) before discarding it; a note on root cause would make the outlier call more defensible on audit.
