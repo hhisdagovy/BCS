@@ -37,6 +37,10 @@ something worth keeping ──[/think: name it, categorize it, link it]──►
 5. **Build + push + confirm.** Run `bash .claude/hooks/think-bank.sh build` (assembles the
    JSONL → think-bank.json, then renders), then `bash .claude/hooks/think-bank.sh push` to
    sync to Supabase. Echo the node name and its links in one line so the user can correct it.
+   Always add ≥1 edge to a stable main-web node (copy ids from the JSONL). If a multi-PR
+   merge leaves islands, run `bash .claude/hooks/think-bank.sh heal`. Connectivity debt is
+   soft in CI (does not block product ship); undefined categories and missing fields still
+   hard-fail.
 
 ## Node schema (one compact line in `think-bank.nodes.jsonl`)
 

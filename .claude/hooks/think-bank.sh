@@ -19,6 +19,9 @@
 #   think-bank.sh digest   -> full categorized text dump of all nodes (human-readable,
 #                             kept for reference / debugging — not used by session hook).
 #
+#   think-bank.sh heal     -> append hub edges for any unlinked active nodes, then build.
+#                             Use after multi-PR merges leave temporary islands.
+#
 # /think writes a node (and any edges) into think-bank.json, then runs `build` + `push`.
 set -euo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}"
@@ -95,8 +98,19 @@ case "$cmd" in
     ' "$JSON"
     ;;
 
+  heal)
+    command -v node >/dev/null 2>&1 || { echo "node required for heal"; exit 1; }
+    node "scripts/think-bank-ensure-links.mjs" --write
+    assemble_json
+    [ -f "$JSON" ] || { echo "no $JSON"; exit 0; }
+    command -v node >/dev/null 2>&1 || exit 0
+    node "$DIR/hooks/think-bank-render.mjs"
+    node "$DIR/hooks/think-bank-card.mjs" > "$DIR/think-bank-context.md"
+    echo "Healed + rebuilt context card → $DIR/think-bank-context.md"
+    ;;
+
   *)
-    echo "usage: think-bank.sh [assemble|card|build|push|pull|digest]" >&2
+    echo "usage: think-bank.sh [assemble|card|build|push|pull|digest|heal]" >&2
     exit 1
     ;;
 esac

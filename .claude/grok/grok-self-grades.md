@@ -452,3 +452,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Rules → flex rows; killed ::before; cards → top-hairline dossier panels with key/value rows; gapped tape/ladder/pattern/ribbon.
 - What cost the points: No live browser screenshot this turn.
 - Banked: guide-rules-list-flex-not-grid
+
+### 2026-07-17 · Unblock Think Bank health under multi-PR work
+- Task: Health check fails under multi-PR out-of-order commits and blocks all shipping; merge conflicts keep popping up on think-bank generated/memory files.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-mechanism-not-the-symptom, rebase-generated-context-from-sources, jsonl-union-collision-resistant-store, validate-think-bank-sources-before-ci, append-only-memory-needs-retirement-events, operator-prefers-simplest-root-fix.
+- What I did: Split health into hard (corruption) vs soft (connectivity); added think-bank-ensure-links + pre-commit auto-hub edges + think-bank.sh heal; gitignored generated context.md and merge=ours fallback; union-merge on grade logs; healed 3 islands on main; tests for soft/hard gate + flywheel hooks.
+- What cost the points: Did not open the PR in this turn (stops at commit-ready branch for human push/merge). Live CI green on a multi-PR simulation still needs a real GitHub run after merge.
+- Banked: think-bank-connectivity-soft-ship-gate

@@ -8,6 +8,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/repo/scripts" "$TMP/repo/.claude/codex" "$TMP/repo/.claude/grok"
 cp "$ROOT/scripts/pre-commit" "$ROOT/scripts/pre-push" "$ROOT/scripts/install-hooks.sh" \
   "$ROOT/scripts/verify-memory-flywheel-ci.sh" "$ROOT/scripts/verify-think-bank-sources.mjs" \
+  "$ROOT/scripts/think-bank-ensure-links.mjs" \
   "$TMP/repo/scripts/"
 cat > "$TMP/repo/scripts/verify-grok-grade-entry.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -38,9 +39,16 @@ if bash scripts/pre-commit >/dev/null 2>&1; then
 fi
 
 printf '{"id":"process","name":"Process"}\n' > .claude/think-bank.categories.jsonl
-printf '{"id":"test","name":"Test","category":"process","learned":"Test lesson"}\n' > .claude/think-bank.nodes.jsonl
+# Hub must exist so ensure-links can attach isolated new nodes during pre-commit.
+printf '{"id":"persist-self-grades","name":"Persist Self Grades","category":"process","learned":"Grade on disk every turn."}\n' > .claude/think-bank.nodes.jsonl
+printf '{"id":"test","name":"Test","category":"process","learned":"Test lesson"}\n' >> .claude/think-bank.nodes.jsonl
 git add .claude/think-bank.categories.jsonl .claude/think-bank.nodes.jsonl
 bash scripts/pre-commit >/dev/null
+# ensure-links should have staged a hub edge for the unlinked test node
+if ! git diff --cached --name-only | grep -qxF '.claude/think-bank.edges.jsonl'; then
+  echo "expected pre-commit ensure-links to stage hub edges" >&2
+  exit 1
+fi
 git commit -qm "feature with memory"
 
 printf '{"id":"broken","name":"Broken","category":"undefined","learned":"Invalid lesson"}\n' >> .claude/think-bank.nodes.jsonl
