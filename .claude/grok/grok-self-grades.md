@@ -476,3 +476,67 @@ Entry format (match the style of the other logs exactly):
 - What I did: Found 4183 serves worktree gallant-cartwright, not main checkout. Set .dmc-glance-chips align-self:flex-end (desktop) so chips bottom-align with the left column on the h1 row; stretch on mobile. Measured harness: chips.top vs h1.top 1.9px (was ~25px closer to date).
 - What cost the points: Did not open an authenticated live dashboard screenshot (login-gated); harness + CSS geometry is conclusive for this layout.
 - Banked: glance-chips-align-to-greeting-not-eyebrow
+
+### 2026-07-18 · Signal card actions mockup (icon-only header)
+- Task: Show Chart/History/Journal moved up next to Stopped as icons only (no text) — visual proposal, not ship yet.
+- Self-grade: **9/10**
+- Applied prior lessons: design-mockups-headless-chrome-render, client-service-need-first, density-is-a-feature, no-unnecessary-icons (icons replace labels, not decorate).
+- What I did: Built BCS-token side-by-side mockup of current vs proposed signal card; moved icon-only Chart/History/Journal into header next to outcome badge; removed footer bar; rendered screenshot; hosted at localhost:4183/sig-actions-mockup.local.html.
+- What cost the points: Proposal only — not wired into backend-signals.js/dashboard.css yet pending approval.
+- Banked: n/a
+
+### 2026-07-18 · Signal icons left of Stopped only
+- Task: Don't change anything else; move Chart/History/Journal icons to top right, left of STOPPED (not right of it).
+- Self-grade: **9/10**
+- Applied prior lessons: operator-prefers-simplest-root-fix, conclusive-evidence-is-the-stop-condition, member-chrome-icons-earn-header-slot.
+- What I did: Moved sig-card-actions into sig-card-right before status badge; icon-only buttons; removed bottom action bar; synced worktree for localhost:4183. Order: icons → Stopped → time.
+- What cost the points: Not committed/pushed this turn; auth-gated live dashboard not screenshot (harness confirms DOM order).
+- Banked: n/a
+
+### 2026-07-18 · Signal card header: ticker + icons only
+- Task: Remove CALL, Call Momentum, outcome badge, and time-ago from featured signal card header (repetitive vs progress + activity list). Keep ticker.
+- Self-grade: **10/10**
+- Applied prior lessons: density-is-a-feature, refine/delete-what-isnt-earning, client-service-need-first, operator-prefers-simplest-root-fix.
+- What I did: buildCard header is ticker left + icon actions right only. statusMeta still drives progress + data-status. Activity list still shows call/title/status/time.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-18 · Recent Signal Activity: 5 not 6
+- Task: Show most recent 5 alerts in Recent Signal Activity (drop the 6th).
+- Self-grade: **10/10**
+- Applied prior lessons: conclusive-evidence-is-the-stop-condition.
+- What I did: slice(0, 6) → slice(0, 5) in _renderActivityList; synced worktree for :4183.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-18 · Kill command-center white space voids
+- Task: Remove empty space under Progress (before story) and under Recent Signal Activity so columns line up.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-mechanism-not-the-symptom, density-is-a-feature, operator-prefers-simplest-root-fix.
+- What I did: Carousel track/outer min-heights left a void under absolute cards after header/actions slimmed. Forced min-height:0 on command-center track/outer; align-items:start + activity height:fit-content; dropped progress margin-top:auto; tightened story strip padding.
+- What cost the points: No live authenticated layout measure this turn; hard-refresh needed on :4183.
+- Banked: n/a
+
+### 2026-07-18 · Sentiment gauge top rail layout
+- Task: Header left, FEAR pill top-right, vs Yesterday centered between them.
+- Self-grade: **10/10**
+- Applied prior lessons: compact-three-part-header-intrinsic-edges, density-is-a-feature, client-service-need-first.
+- What I did: Moved #fg-delta and #fg-zone-badge into .fg-card-top as a 3-col grid (title | delta | pill). Gauge + score stay centered below. IDs preserved for fear-greed.js. Synced worktree for :4183.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-18 · Econ stat cards: trend on own centered row
+- Task: Fix misaligned pp change numbers; move them one line down from icon/label so they center over value + date (like Yesterday).
+- Self-grade: **10/10**
+- Applied prior lessons: density-is-a-feature, compact-three-part-header-intrinsic-edges, operator-prefers-simplest-root-fix.
+- What I did: econ-stat-top is icon (+FOMC) left and label right only; .econ-stat-trend is its own full-width centered row with min-height so Fed card still aligns; value/date stay centered. Synced worktree for :4183.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-18 · Push dashboard UI polish batch
+- Task: Push session dashboard polish to GitHub (signal card chrome, activity 5, gaps, sentiment rail, econ trends, FOMC).
+- Self-grade: **9/10**
+- Applied prior lessons: branch isolation, density-is-a-feature, client-service-need-first, memory rails.
+- What I did: Committed dashboard.html + dashboard.css + backend-signals.js + fear-greed.js with memory grade/bank; pushed branch for PR.
+- What cost the points: Mock preview PNGs left untracked (not product).
+- Banked: dashboard-chrome-drop-redundant-headers

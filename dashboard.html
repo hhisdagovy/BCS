@@ -371,9 +371,9 @@
                     <div class="econ-stat" id="econ-card-cpi">
                         <div class="econ-stat-top">
                             <span class="econ-stat-icon"><i class="fas fa-receipt"></i></span>
-                            <span class="econ-stat-trend" id="econ-cpi-trend"></span>
                             <div class="econ-stat-label">CPI (Y/Y)</div>
                         </div>
+                        <div class="econ-stat-trend" id="econ-cpi-trend"></div>
                         <div class="econ-stat-value-row">
                             <span class="econ-stat-value loading" id="econ-cpi-value">0.0%</span>
                         </div>
@@ -384,9 +384,9 @@
                     <div class="econ-stat" id="econ-card-core">
                         <div class="econ-stat-top">
                             <span class="econ-stat-icon"><i class="fas fa-utensils"></i></span>
-                            <span class="econ-stat-trend" id="econ-core-trend"></span>
                             <div class="econ-stat-label">Core CPI (Y/Y)</div>
                         </div>
+                        <div class="econ-stat-trend" id="econ-core-trend"></div>
                         <div class="econ-stat-value-row">
                             <span class="econ-stat-value loading" id="econ-core-value">0.0%</span>
                         </div>
@@ -397,9 +397,9 @@
                     <div class="econ-stat" id="econ-card-ppi">
                         <div class="econ-stat-top">
                             <span class="econ-stat-icon"><i class="fas fa-industry"></i></span>
-                            <span class="econ-stat-trend" id="econ-ppi-trend"></span>
                             <div class="econ-stat-label">PPI (Y/Y)</div>
                         </div>
+                        <div class="econ-stat-trend" id="econ-ppi-trend"></div>
                         <div class="econ-stat-value-row">
                             <span class="econ-stat-value loading" id="econ-ppi-value">0.0%</span>
                         </div>
@@ -410,9 +410,10 @@
                     <div class="econ-stat" id="econ-card-fed">
                         <div class="econ-stat-top">
                             <span class="econ-stat-icon"><i class="fas fa-landmark"></i></span>
-                            <span class="econ-s-badge fomc-s-badge">FOMC</span>
-                            <span class="econ-stat-trend"></span>
                             <div class="econ-stat-label">Fed Funds Rate</div>
+                        </div>
+                        <div class="econ-stat-trend">
+                            <span class="econ-s-badge fomc-s-badge">FOMC</span>
                         </div>
                         <div class="econ-stat-value-row">
                             <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
@@ -427,8 +428,13 @@
             <!-- Fear & Greed Gauge -->
             <div class="bento-card card-fg">
                 <div class="fg-card-top">
-                    <div class="bento-card-title section-title-premium" style="margin:0;">SENTIMENT GAUGE</div>
+                    <div class="bento-card-title section-title-premium fg-card-title">SENTIMENT GAUGE</div>
+                    <div id="fg-zone-badge" class="fg-zone-badge">
+                        <i class="fas fa-circle-dot" aria-hidden="true"></i>
+                        <span id="fg-class">Loading…</span>
+                    </div>
                 </div>
+                <div id="fg-delta" class="fg-delta"></div>
 
                 <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
                 <svg id="fg-gauge" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
@@ -459,11 +465,6 @@
 
                 <!-- Value display -->
                 <div id="fg-value-num" class="fg-val-num">--</div>
-                <div id="fg-zone-badge" class="fg-zone-badge">
-                    <i class="fas fa-circle-dot" style="font-size:0.6rem;"></i>
-                    <span id="fg-class">Loading…</span>
-                </div>
-                <div id="fg-delta" class="fg-delta" style="font-size:0.72rem;color:rgba(255,255,255,0.35);text-align:center;margin-top:0.35rem;min-height:1rem;"></div>
 
                 <p class="fg-card-note"><i class="fas fa-circle-info"></i> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
             </div>
