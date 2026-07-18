@@ -40,6 +40,26 @@ export async function isStaffUser(supabase) {
     return ['admin', 'staff', 'owner', 'super_admin'].includes(profileRow?.role);
 }
 
+/** CRM employee roles only — not general members. Matches crm auth gate. */
+const CRM_STAFF_ROLES = new Set(['admin', 'sales', 'senior_rep', 'support']);
+
+export async function isCrmStaffUser(supabase) {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid) return false;
+    const { data, error } = await supabase
+        .from('profiles')
+        .select('role, active')
+        .eq('id', uid)
+        .maybeSingle();
+    if (error || !data || data.active !== true) return false;
+    const role = String(data.role ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/-/g, '_');
+    return CRM_STAFF_ROLES.has(role);
+}
+
 /** Site admin — staff row with is_admin = true. */
 export async function isAdminUser(supabase) {
     const { data: u } = await supabase.auth.getUser();

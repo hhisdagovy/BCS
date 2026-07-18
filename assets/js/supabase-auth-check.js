@@ -243,4 +243,4 @@ export async function loadAndEvaluateUserProfileSupabase(uid, options) {
     return evaluateMemberStateAccess(state, options);
 }
 
-export { isStaffUser, isAdminUser, fetchMemberState, evaluateMemberStateAccess } from '/assets/js/supabase-member-access.js';
+export { isStaffUser, isCrmStaffUser, isAdminUser, fetchMemberState, evaluateMemberStateAccess } from '/assets/js/supabase-member-access.js';
