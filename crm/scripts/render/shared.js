@@ -104,16 +104,28 @@ function renderTopbar() {
                 aria-hidden="${state.sidebarOpen ? 'false' : 'true'}"
             >
                 <div class="crm-mobile-menu-links" role="navigation" aria-label="CRM navigation">
-                    ${items.map((item, index) => `
+                    ${items.map((item, index) => {
+                        const label = escapeHtml(item.label);
+                        if (item.href) {
+                            return `
+                        <a
+                            class="crm-mobile-menu-link crm-mobile-menu-link-external"
+                            href="${escapeHtml(item.href)}"
+                            style="--crm-menu-index:${index};"
+                        >
+                            <span>${label}</span>
+                        </a>`;
+                        }
+                        return `
                         <button
                             class="crm-mobile-menu-link ${activeView === item.view ? 'active' : ''}"
                             data-action="set-view"
-                            data-view="${item.view}"
+                            data-view="${escapeHtml(item.view)}"
                             style="--crm-menu-index:${index};"
                         >
-                            <span>${item.label}</span>
-                        </button>
-                    `).join('')}
+                            <span>${label}</span>
+                        </button>`;
+                    }).join('')}
                 </div>
             </div>
         </div>

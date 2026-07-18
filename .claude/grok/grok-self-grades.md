@@ -610,6 +610,13 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed hardcoded .pos on data-ret/data-gain; renderReceipt toggles .pos/.neg from sign (loss → red, gain → green). WORST DRAWDOWN stays .neg.
 - What cost the points: n/a
 - Banked: receipt-sign-colors-from-value
+### 2026-07-18 · CRM nav: BCS Signals back to member dashboard
+- Task: CRM Dashboard goes to CRM overview; need link back to signal desktop labeled BCS Signals.
+- Self-grade: **10/10**
+- Applied prior lessons: crm-internal, member-identity-one-surface, nav-bcs-crm-staff-only, client-service-need-first.
+- What I did: Added external nav item BCS Signals → ../dashboard in getPrimaryNavItems; desktop + mobile render as <a> (not set-view). Subtle separator style for exit link.
+- What cost the points: n/a
+- Banked: crm-bcs-signals-exit-link
 ### 2026-07-18 · BCS CRM link in member menu (CRM staff only)
 - Task: Nav access to CRM above Settings; staff/CRM only, not general members.
 - Self-grade: **9/10**
