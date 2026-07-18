@@ -214,6 +214,7 @@ function mapProfileFromMetadata(metadata: Record<string, any> = {}) {
     tradingExperience: String(metadata.trading_experience ?? metadata.tradingExperience ?? "").trim(),
     primaryInterest: String(metadata.primary_interest ?? metadata.primaryInterest ?? "").trim(),
     setupCompleted: isTruthySetupCompleted(metadata.setup_completed),
+    avatarUrl: String(metadata.avatar_url ?? metadata.avatarUrl ?? "").trim(),
   };
 }
 
