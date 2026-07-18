@@ -460,3 +460,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Split health into hard (corruption) vs soft (connectivity); added think-bank-ensure-links + pre-commit auto-hub edges + think-bank.sh heal; gitignored generated context.md and merge=ours fallback; union-merge on grade logs; healed 3 islands on main; tests for soft/hard gate + flywheel hooks.
 - What cost the points: Did not open the PR in this turn (stops at commit-ready branch for human push/merge). Live CI green on a multi-PR simulation still needs a real GitHub run after merge.
 - Banked: think-bank-connectivity-soft-ship-gate
+
+### 2026-07-18 · Fix memory-flywheel test after PR #512
+- Task: Check recently merged PR and fix the failed test (memory-flywheel on #512 / main).
+- Self-grade: **9/10**
+- Applied prior lessons: conclusive-evidence-is-the-stop-condition, inspect-data-before-querying, fix-the-mechanism-not-the-symptom, think-bank-connectivity-soft-ship-gate, weak-model-strong-rails.
+- What I did: Traced CI to MODULE_NOT_FOUND for think-bank-assemble.mjs. PR #512 added assemble+health to pre-commit without updating the temp-repo fixture in test-memory-flywheel-hooks.sh. Copied assemble + verify-think-bank-health into the fixture; reordered pre-commit so ensure-links runs before health; fixed the misleading hard-fail message (connectivity is soft). Local test now passes.
+- What cost the points: Did not wait for live CI green on the new PR in this same turn; local bash test is the conclusive signal for this failure mode.
+- Banked: pre-commit-test-fixture-tracks-hook-deps

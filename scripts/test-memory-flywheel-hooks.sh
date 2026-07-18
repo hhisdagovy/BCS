@@ -5,11 +5,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-mkdir -p "$TMP/repo/scripts" "$TMP/repo/.claude/codex" "$TMP/repo/.claude/grok"
+mkdir -p "$TMP/repo/scripts" "$TMP/repo/.claude/codex" "$TMP/repo/.claude/grok" "$TMP/repo/.claude/hooks"
 cp "$ROOT/scripts/pre-commit" "$ROOT/scripts/pre-push" "$ROOT/scripts/install-hooks.sh" \
   "$ROOT/scripts/verify-memory-flywheel-ci.sh" "$ROOT/scripts/verify-think-bank-sources.mjs" \
+  "$ROOT/scripts/verify-think-bank-health.mjs" \
   "$ROOT/scripts/think-bank-ensure-links.mjs" \
   "$TMP/repo/scripts/"
+# pre-commit section 6/8 runs assemble + health when think-bank JSONL is staged
+cp "$ROOT/.claude/hooks/think-bank-assemble.mjs" "$TMP/repo/.claude/hooks/"
 cat > "$TMP/repo/scripts/verify-grok-grade-entry.sh" <<'EOF'
 #!/usr/bin/env bash
 exit 0

@@ -460,3 +460,6 @@
 {"from":"think-bank-connectivity-soft-ship-gate","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"think-bank-connectivity-soft-ship-gate","to":"shared-working-tree-collisions-need-isolation","rel":"relates-to"}
 {"from":"think-bank-connectivity-soft-ship-gate","to":"append-only-memory-needs-retirement-events","rel":"refines"}
+{"from":"pre-commit-test-fixture-tracks-hook-deps","to":"memory-rails-all-branches","rel":"example-of"}
+{"from":"pre-commit-test-fixture-tracks-hook-deps","to":"think-bank-connectivity-soft-ship-gate","rel":"relates-to"}
+{"from":"pre-commit-test-fixture-tracks-hook-deps","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
