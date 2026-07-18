@@ -541,26 +541,12 @@
     function buildCard(s) {
         var contract = s.contract || {};
         const style    = STOCK_STYLES[s.stock] || { bg: 'rgba(201,176,55,0.1)', color: '#c9b037', top: 'linear-gradient(90deg,#c9b037,#e2cfb5)' };
-        const typeLower = String(contract.type || '').toLowerCase();
-        const isCall   = typeLower === 'call';
-        const isPut    = typeLower === 'put';
-        const dirClass = isCall ? 'call' : 'put';
-        const dirIcon  = isCall ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
-        const dirLabel = isCall ? 'CALL' : 'PUT';
-        const directionLabel = (isCall || isPut)
-            ? '<span class="sig-contract-type ' + dirClass + '"><i class="fas ' + dirIcon + '"></i> ' + dirLabel + '</span>'
-            : '';
         const strike   = fmtMoney(contract.strike);
         const premium  = fmtMoney(contract.premium);
         const price    = fmtMoney(s.price) || '-';
         const expInfo  = formatExpWithUrgency(contract.expiration);
         const duration = formatDuration(contract.expiration);
         const statusMeta = getStatusMeta(s);
-        const signalTime = timeAgo(s.timestamp);
-
-        const signalTypeLabel = s.signal_title
-            ? '<span class="sig-signal-type">' + escapeHtml(s.signal_title) + '</span>'
-            : '';
 
         var contractDetails = [
             buildDetailCell('Strike', strike),
@@ -576,12 +562,19 @@
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
                     '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
-                    directionLabel +
-                    signalTypeLabel +
                 '</div>' +
                 '<div class="sig-card-right">' +
-                    '<span class="sig-status-badge ' + statusMeta.cls + '">' + escapeHtml(statusMeta.label) + '</span>' +
-                    (signalTime ? '<span class="sig-time">' + escapeHtml(signalTime) + '</span>' : '') +
+                    '<div class="sig-card-actions">' +
+                        '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);" title="Chart" aria-label="Chart">' +
+                            '<i class="fas fa-chart-line" aria-hidden="true"></i>' +
+                        '</button>' +
+                        '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();" title="History" aria-label="History">' +
+                            '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>' +
+                        '</a>' +
+                        '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);" title="Journal" aria-label="Journal">' +
+                            '<i class="fas fa-book-open" aria-hidden="true"></i>' +
+                        '</button>' +
+                    '</div>' +
                 '</div>' +
             '</div>' +
 
@@ -598,18 +591,6 @@
             '</div>' +
 
             buildProgressRow(s, statusMeta) +
-
-            '<div class="sig-card-actions">' +
-                '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);">' +
-                    '<i class="fas fa-chart-line"></i><span>Chart</span>' +
-                '</button>' +
-                '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();">' +
-                    '<i class="fas fa-clock-rotate-left"></i><span>History</span>' +
-                '</a>' +
-                '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);">' +
-                    '<i class="fas fa-book-open"></i><span>Journal</span>' +
-                '</button>' +
-            '</div>' +
 
         '</div>';
     }
@@ -790,7 +771,7 @@
     function _renderActivityList(signals) {
         var list = document.getElementById('sig-activity-list');
         if (!list) return;
-        var recent = (signals || []).slice(0, 6);
+        var recent = (signals || []).slice(0, 5);
         if (!recent.length) {
             list.innerHTML = '<p class="sig-activity-empty">No recent signals.</p>';
             return;
