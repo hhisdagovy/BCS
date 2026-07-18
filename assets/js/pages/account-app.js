@@ -10,6 +10,101 @@
         let sessionUser = null;
         let memberState = null;
         let canSaveProfile = true;
+        let currentAvatarUrl = '';
+
+        const AVATAR_BUCKET = 'member-avatars';
+        const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+        const AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+        function avatarObjectPath(userId, mime) {
+            const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+            return `${userId}/avatar.${ext}`;
+        }
+
+        function setAvatarStatus(msg, kind) {
+            const el = document.getElementById('avatarStatus');
+            if (!el) return;
+            if (!msg) {
+                el.hidden = true;
+                el.textContent = '';
+                el.classList.remove('is-error', 'is-ok');
+                return;
+            }
+            el.hidden = false;
+            el.textContent = msg;
+            el.classList.toggle('is-error', kind === 'error');
+            el.classList.toggle('is-ok', kind === 'ok');
+        }
+
+        function renderAvatarPreview(url, firstName, email) {
+            const letterEl = document.getElementById('avatarPreviewLetter');
+            const imgEl = document.getElementById('avatarPreviewImg');
+            const removeBtn = document.getElementById('avatarRemoveBtn');
+            const initial = String(firstName || (email ? email.split('@')[0] : 'M') || 'M')
+                .charAt(0)
+                .toUpperCase();
+            if (letterEl) letterEl.textContent = initial || 'M';
+            if (imgEl) {
+                if (url) {
+                    imgEl.src = url;
+                    imgEl.hidden = false;
+                    if (letterEl) letterEl.hidden = true;
+                } else {
+                    imgEl.removeAttribute('src');
+                    imgEl.hidden = true;
+                    if (letterEl) letterEl.hidden = false;
+                }
+            }
+            if (removeBtn) removeBtn.hidden = !url;
+            currentAvatarUrl = url || '';
+            if (typeof window.BCSUpdateMemberMenu === 'function') {
+                const name =
+                    String(firstName || '').trim() ||
+                    (email ? email.split('@')[0] : 'Member');
+                window.BCSUpdateMemberMenu({ name, avatarUrl: url || '' });
+            }
+        }
+
+        async function persistAvatarUrl(url) {
+            const { error } = await supabase.auth.updateUser({
+                data: { avatar_url: url || '' }
+            });
+            if (error) throw error;
+            try {
+                if (url) sessionStorage.setItem('bcs_nav_avatar', url);
+                else sessionStorage.removeItem('bcs_nav_avatar');
+            } catch (_) {}
+        }
+
+        async function uploadAvatarFile(file) {
+            if (!sessionUser?.id) throw new Error('Not signed in.');
+            if (!AVATAR_TYPES.has(file.type)) {
+                throw new Error('Use a JPG, PNG, or WebP image.');
+            }
+            if (file.size > AVATAR_MAX_BYTES) {
+                throw new Error('Image must be 2 MB or smaller.');
+            }
+            const path = avatarObjectPath(sessionUser.id, file.type);
+            const { error: upErr } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
+                upsert: true,
+                contentType: file.type,
+                cacheControl: '3600'
+            });
+            if (upErr) throw upErr;
+            const { data } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+            const publicUrl = data?.publicUrl;
+            if (!publicUrl) throw new Error('Could not resolve photo URL.');
+            const busted = publicUrl.split('?')[0] + '?v=' + Date.now();
+            await persistAvatarUrl(busted);
+            return busted;
+        }
+
+        async function removeAvatar() {
+            if (!sessionUser?.id) throw new Error('Not signed in.');
+            const paths = ['jpg', 'png', 'webp'].map((ext) => `${sessionUser.id}/avatar.${ext}`);
+            await supabase.storage.from(AVATAR_BUCKET).remove(paths);
+            await persistAvatarUrl('');
+        }
 
         async function ensureSession() {
             if (!supabase) supabase = await getSupabase();
@@ -47,8 +142,44 @@
             sessionStorage.removeItem('bluechip_logged_in');
             sessionStorage.removeItem('bluechip_user_email');
             sessionStorage.removeItem('bcs_post_setup');
+            sessionStorage.removeItem('bcs_nav_avatar');
             window.location.replace('login.html');
         };
+
+        document.getElementById('avatarFile')?.addEventListener('change', async function (e) {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            await ensureSession();
+            if (!sessionUser) return;
+            setAvatarStatus('Uploading…');
+            try {
+                const url = await uploadAvatarFile(file);
+                const first = document.getElementById('firstName')?.value || '';
+                renderAvatarPreview(url, first, sessionUser.email || '');
+                setAvatarStatus('Photo updated.', 'ok');
+                setTimeout(() => setAvatarStatus(''), 3500);
+            } catch (err) {
+                console.error('Avatar upload failed:', err);
+                setAvatarStatus(err.message || 'Upload failed.', 'error');
+            }
+        });
+
+        document.getElementById('avatarRemoveBtn')?.addEventListener('click', async function () {
+            await ensureSession();
+            if (!sessionUser) return;
+            setAvatarStatus('Removing…');
+            try {
+                await removeAvatar();
+                const first = document.getElementById('firstName')?.value || '';
+                renderAvatarPreview('', first, sessionUser.email || '');
+                setAvatarStatus('Photo removed.', 'ok');
+                setTimeout(() => setAvatarStatus(''), 3500);
+            } catch (err) {
+                console.error('Avatar remove failed:', err);
+                setAvatarStatus(err.message || 'Could not remove photo.', 'error');
+            }
+        });
 
         function showAlert(id, msg) {
             const el = document.getElementById(id);
@@ -98,6 +229,16 @@
             document.getElementById('lastName').value = profile.lastName || '';
             document.getElementById('email').value = authUser?.email || profile.email || '';
             document.getElementById('phone').value = profile.phone || '';
+
+            const meta = authUser?.user_metadata || {};
+            const avatarUrl = String(
+                profile.avatarUrl || meta.avatar_url || meta.avatarUrl || ''
+            ).trim();
+            renderAvatarPreview(
+                avatarUrl,
+                profile.firstName,
+                authUser?.email || profile.email || ''
+            );
 
             const heroDesc = document.getElementById('heroDesc');
             const greetName = profile.firstName || (authUser?.email ? authUser.email.split('@')[0] : '');

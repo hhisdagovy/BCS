@@ -69,6 +69,27 @@
                 </div>
 
                 <form id="profileForm" novalidate>
+                    <div class="acc-avatar-block">
+                        <div class="acc-avatar-preview" id="avatarPreview" aria-hidden="true">
+                            <span id="avatarPreviewLetter">M</span>
+                            <img id="avatarPreviewImg" alt="" hidden>
+                        </div>
+                        <div class="acc-avatar-copy">
+                            <div class="acc-avatar-title">Profile photo</div>
+                            <p class="acc-avatar-hint">Shown as your nav avatar. Square image works best. JPG, PNG, or WebP · max 2&nbsp;MB.</p>
+                            <div class="acc-avatar-actions">
+                                <label class="btn btn-secondary acc-avatar-upload-btn" for="avatarFile">
+                                    <i class="fas fa-upload" aria-hidden="true"></i> Upload photo
+                                </label>
+                                <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" hidden>
+                                <button type="button" class="btn btn-secondary" id="avatarRemoveBtn" hidden>
+                                    <i class="fas fa-trash" aria-hidden="true"></i> Remove
+                                </button>
+                            </div>
+                            <p class="acc-avatar-status" id="avatarStatus" hidden></p>
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="firstName">First Name</label>

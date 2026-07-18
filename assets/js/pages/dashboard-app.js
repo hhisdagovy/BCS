@@ -167,8 +167,15 @@
             }
 
             try { sessionStorage.setItem('bcs_nav_plan_label', planLabel); } catch (_) {}
+            let avatarUrl = String(profile.avatarUrl || '').trim();
+            if (!avatarUrl) {
+                try { avatarUrl = String(sessionStorage.getItem('bcs_nav_avatar') || '').trim(); } catch (_) {}
+            }
+            if (avatarUrl) {
+                try { sessionStorage.setItem('bcs_nav_avatar', avatarUrl); } catch (_) {}
+            }
             if (typeof window.BCSUpdateMemberMenu === 'function') {
-                window.BCSUpdateMemberMenu({ name: fullName, plan: planLabel });
+                window.BCSUpdateMemberMenu({ name: fullName, plan: planLabel, avatarUrl: avatarUrl });
             }
 
             /* qstatStatus and qstatSince are now owned by backend-signals.js (signal counts)
@@ -550,6 +557,7 @@
                 sessionStorage.removeItem('bluechip_logged_in');
                 sessionStorage.removeItem('bluechip_user_email');
                 sessionStorage.removeItem('bcs_post_setup');
+                sessionStorage.removeItem('bcs_nav_avatar');
                 window.location.replace('login.html');
             } catch (error) {
                 console.error('Sign out error:', error);

@@ -540,3 +540,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Committed dashboard.html + dashboard.css + backend-signals.js + fear-greed.js with memory grade/bank; pushed branch for PR.
 - What cost the points: Mock preview PNGs left untracked (not product).
 - Banked: dashboard-chrome-drop-redundant-headers
+
+### 2026-07-18 · Member profile photo upload → nav avatar
+- Task: Settings upload for profile picture that renders as nav avatar.
+- Self-grade: **9/10**
+- Applied prior lessons: member-identity-one-surface, supabase-single-client, inspect-data-before-querying, edge-functions-never-auto, migrations-append-only.
+- What I did: Migration for public member-avatars bucket with per-user folder RLS; account Profile tab upload/remove (2MB jpg/png/webp); store avatar_url in auth user_metadata; BCSUpdateMemberMenu renders img or initial; sessionStorage bcs_nav_avatar for fast paint; member-onboarding profile.avatarUrl; dashboard passes avatarUrl. Flag: human must run migration (and optional edge redeploy for fetch_state avatarUrl).
+- What cost the points: Cannot verify upload against live Supabase without migration applied; edge redeploy still manual for avatarUrl on fetch_state (client also reads metadata).
+- Banked: member-avatar-storage-user-folder

@@ -337,11 +337,44 @@ function buildNav(navType, base, opts) {
             var planEl = memberMenu.querySelector('[data-member-plan]');
             var betaEl = memberMenu.querySelector('[data-member-beta]');
             var adminEl = memberMenu.querySelector('[data-member-admin]');
+            var displayName = (nameEl && nameEl.textContent) ? nameEl.textContent : 'Member';
+
             if (Object.prototype.hasOwnProperty.call(details, 'name')) {
-                var name = String(details.name || '').trim() || 'Member';
-                if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
-                if (nameEl) nameEl.textContent = name;
+                displayName = String(details.name || '').trim() || 'Member';
+                if (nameEl) nameEl.textContent = displayName;
             }
+
+            /* Avatar photo or letter initial */
+            if (avatar) {
+                var hasAvatarKey = Object.prototype.hasOwnProperty.call(details, 'avatarUrl');
+                var avatarUrl = hasAvatarKey
+                    ? String(details.avatarUrl || '').trim()
+                    : (avatar.getAttribute('data-photo-url') || '');
+                if (hasAvatarKey) {
+                    if (avatarUrl) {
+                        try { sessionStorage.setItem('bcs_nav_avatar', avatarUrl); } catch (_) {}
+                    } else {
+                        try { sessionStorage.removeItem('bcs_nav_avatar'); } catch (_) {}
+                    }
+                } else if (!avatarUrl) {
+                    try { avatarUrl = sessionStorage.getItem('bcs_nav_avatar') || ''; } catch (_) {}
+                }
+
+                if (avatarUrl) {
+                    avatar.setAttribute('data-photo-url', avatarUrl);
+                    avatar.textContent = '';
+                    var img = document.createElement('img');
+                    img.src = avatarUrl;
+                    img.alt = '';
+                    img.decoding = 'async';
+                    img.referrerPolicy = 'no-referrer';
+                    avatar.appendChild(img);
+                } else {
+                    avatar.removeAttribute('data-photo-url');
+                    avatar.textContent = String(displayName || 'M').charAt(0).toUpperCase();
+                }
+            }
+
             if (Object.prototype.hasOwnProperty.call(details, 'telegram')) {
                 var telegram = String(details.telegram || '').trim().replace(/^@/, '');
                 if (telegramEl) telegramEl.textContent = telegram ? '@' + telegram : 'Telegram not linked';
@@ -357,10 +390,12 @@ function buildNav(navType, base, opts) {
             var storedEmail = localStorage.getItem('bluechip_user_email') || sessionStorage.getItem('bluechip_user_email') || '';
             var storedTelegram = sessionStorage.getItem('bcs_nav_telegram') || '';
             var storedPlan = sessionStorage.getItem('bcs_nav_plan_label') || sessionStorage.getItem('bcs_nav_plan') || '';
+            var storedAvatar = sessionStorage.getItem('bcs_nav_avatar') || '';
             window.BCSUpdateMemberMenu({
                 name: storedEmail ? storedEmail.split('@')[0] : 'Member',
                 telegram: storedTelegram,
                 plan: storedPlan,
+                avatarUrl: storedAvatar,
                 showBeta: readNavContext().isAdmin,
                 showAdmin: readNavContext().isAdmin
             });
