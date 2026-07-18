@@ -556,3 +556,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: #516 merged with stale manifest; branch from main fixes manifest hash for member-onboarding and primary “Upload profile photo” CTA. Synced files into localhost:4183 worktree. Note: migration still required for storage upload.
 - What cost the points: Live Supabase migration still human-gated.
 - Banked: edge-manifest-update-with-function-source
+
+### 2026-07-18 · Nav avatar black side gutters
+- Task: Fix black vertical strips on sides of nav profile photo.
+- Self-grade: **10/10**
+- Applied prior lessons: overflow-x-clip-rule, fix-the-mechanism-not-the-symptom, density-is-a-feature.
+- What I did: Absolute-fill img inside circular summary with object-fit:cover + object-position:center; max-width/height:none so global img rules cannot letterbox; clip both axes; same treatment on account preview.
+- What cost the points: n/a
+- Banked: nav-avatar-photo-cover-fill

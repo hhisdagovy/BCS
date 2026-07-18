@@ -248,6 +248,8 @@ nav.nav-premium .logo img,
 }
 
 .nav-member-avatar {
+    position: relative;
+    box-sizing: border-box;
     width: 42px;
     height: 42px;
     display: grid;
@@ -260,34 +262,55 @@ nav.nav-premium .logo img,
     font-weight: 800;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
+    /* clip both axes so the photo fills the circle with no side gutters */
     overflow-x: clip;
     overflow-y: clip;
     padding: 0;
+    line-height: 0;
 }
 
 .nav-member-avatar [data-member-avatar] {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
     border-radius: 50%;
     overflow-x: clip;
     overflow-y: clip;
     line-height: 1;
+    font-size: 0.92rem;
+    font-weight: 800;
 }
 
+/* Photo must cover the full circle — global img max-width/height:auto would letterbox */
 .nav-member-avatar [data-member-avatar] img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    max-width: none;
+    max-height: none;
     object-fit: cover;
+    object-position: center;
     display: block;
+    border: 0;
     border-radius: 50%;
+    background: transparent;
+}
+
+.nav-member-avatar:has([data-member-avatar] img) {
+    background: #0a0e14;
 }
 
 .nav-member-avatar:hover,
 .nav-member-menu[open] .nav-member-avatar {
     border-color: var(--secondary-gold);
     background: rgba(179,161,125,0.2);
+}
+
+.nav-member-avatar:has([data-member-avatar] img):hover,
+.nav-member-menu[open] .nav-member-avatar:has([data-member-avatar] img) {
+    background: #0a0e14;
 }
 
 .nav-member-dropdown {

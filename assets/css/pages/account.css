@@ -243,6 +243,8 @@
         }
 
         .acc-avatar-preview {
+            position: relative;
+            box-sizing: border-box;
             width: 72px;
             height: 72px;
             border-radius: 50%;
@@ -256,13 +258,25 @@
             font-weight: 800;
             overflow-x: clip;
             overflow-y: clip;
+            line-height: 0;
         }
 
         .acc-avatar-preview img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
+            max-width: none;
+            max-height: none;
             object-fit: cover;
+            object-position: center;
             display: block;
+            border: 0;
+            border-radius: 50%;
+        }
+
+        .acc-avatar-preview:has(img:not([hidden])) {
+            background: #0a0e14;
         }
 
         .acc-avatar-copy { min-width: 0; flex: 1; }
