@@ -344,33 +344,58 @@ function buildNav(navType, base, opts) {
                 if (nameEl) nameEl.textContent = displayName;
             }
 
-            /* Avatar photo or letter initial */
+            /* Avatar photo or letter initial (+ vertical focus for crop) */
             if (avatar) {
                 var hasAvatarKey = Object.prototype.hasOwnProperty.call(details, 'avatarUrl');
+                var hasPosKey = Object.prototype.hasOwnProperty.call(details, 'avatarPosY');
                 var avatarUrl = hasAvatarKey
                     ? String(details.avatarUrl || '').trim()
                     : (avatar.getAttribute('data-photo-url') || '');
+                var posY = 35;
+                if (hasPosKey) {
+                    posY = Number(details.avatarPosY);
+                    if (!isFinite(posY)) posY = 35;
+                    posY = Math.max(0, Math.min(100, Math.round(posY)));
+                } else {
+                    try {
+                        var storedPos = sessionStorage.getItem('bcs_nav_avatar_pos_y');
+                        if (storedPos != null && storedPos !== '') {
+                            posY = Math.max(0, Math.min(100, Math.round(Number(storedPos))));
+                            if (!isFinite(posY)) posY = 35;
+                        }
+                    } catch (_) {}
+                }
+
                 if (hasAvatarKey) {
                     if (avatarUrl) {
                         try { sessionStorage.setItem('bcs_nav_avatar', avatarUrl); } catch (_) {}
                     } else {
-                        try { sessionStorage.removeItem('bcs_nav_avatar'); } catch (_) {}
+                        try {
+                            sessionStorage.removeItem('bcs_nav_avatar');
+                            sessionStorage.removeItem('bcs_nav_avatar_pos_y');
+                        } catch (_) {}
                     }
                 } else if (!avatarUrl) {
                     try { avatarUrl = sessionStorage.getItem('bcs_nav_avatar') || ''; } catch (_) {}
                 }
+                if (hasPosKey && avatarUrl) {
+                    try { sessionStorage.setItem('bcs_nav_avatar_pos_y', String(posY)); } catch (_) {}
+                }
 
                 if (avatarUrl) {
                     avatar.setAttribute('data-photo-url', avatarUrl);
+                    avatar.setAttribute('data-photo-pos-y', String(posY));
                     avatar.textContent = '';
                     var img = document.createElement('img');
                     img.src = avatarUrl;
                     img.alt = '';
                     img.decoding = 'async';
                     img.referrerPolicy = 'no-referrer';
+                    img.style.objectPosition = '50% ' + posY + '%';
                     avatar.appendChild(img);
                 } else {
                     avatar.removeAttribute('data-photo-url');
+                    avatar.removeAttribute('data-photo-pos-y');
                     avatar.textContent = String(displayName || 'M').charAt(0).toUpperCase();
                 }
             }
@@ -391,11 +416,13 @@ function buildNav(navType, base, opts) {
             var storedTelegram = sessionStorage.getItem('bcs_nav_telegram') || '';
             var storedPlan = sessionStorage.getItem('bcs_nav_plan_label') || sessionStorage.getItem('bcs_nav_plan') || '';
             var storedAvatar = sessionStorage.getItem('bcs_nav_avatar') || '';
+            var storedPosY = sessionStorage.getItem('bcs_nav_avatar_pos_y');
             window.BCSUpdateMemberMenu({
                 name: storedEmail ? storedEmail.split('@')[0] : 'Member',
                 telegram: storedTelegram,
                 plan: storedPlan,
                 avatarUrl: storedAvatar,
+                avatarPosY: storedPosY != null && storedPosY !== '' ? Number(storedPosY) : 35,
                 showBeta: readNavContext().isAdmin,
                 showAdmin: readNavContext().isAdmin
             });

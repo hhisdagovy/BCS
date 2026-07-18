@@ -76,7 +76,7 @@
                         </div>
                         <div class="acc-avatar-copy">
                             <div class="acc-avatar-title">Profile photo</div>
-                            <p class="acc-avatar-hint">Shown as your nav avatar. Square image works best. JPG, PNG, or WebP · max 2&nbsp;MB.</p>
+                            <p class="acc-avatar-hint">Shown as your nav avatar. JPG, PNG, or WebP · max 2&nbsp;MB. Use the slider to keep your face in frame.</p>
                             <div class="acc-avatar-actions">
                                 <label class="btn btn-primary acc-avatar-upload-btn" for="avatarFile">
                                     <i class="fas fa-camera" aria-hidden="true"></i> Upload profile photo
@@ -85,6 +85,15 @@
                                 <button type="button" class="btn btn-secondary" id="avatarRemoveBtn" hidden>
                                     <i class="fas fa-trash" aria-hidden="true"></i> Remove
                                 </button>
+                            </div>
+                            <div class="acc-avatar-position" id="avatarPositionWrap" hidden>
+                                <label class="acc-avatar-pos-label" for="avatarPosY">Face position (up / down)</label>
+                                <div class="acc-avatar-pos-row">
+                                    <span class="acc-avatar-pos-end" aria-hidden="true">Top</span>
+                                    <input type="range" id="avatarPosY" min="0" max="100" value="35" step="1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
+                                    <span class="acc-avatar-pos-end" aria-hidden="true">Bottom</span>
+                                </div>
+                                <p class="acc-avatar-pos-hint">Drag if the top of your head is cut off — move toward <strong>Top</strong>.</p>
                             </div>
                             <p class="acc-avatar-status" id="avatarStatus" hidden></p>
                         </div>

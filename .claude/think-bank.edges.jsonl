@@ -475,3 +475,6 @@
 {"from":"member-avatar-storage-user-folder","to":"supabase-single-client","rel":"example-of"}
 {"from":"member-avatar-storage-user-folder","to":"client-service-need-first","rel":"example-of"}
 {"from":"edge-manifest-update-with-function-source","to":"human-gated-ops-need-ci-drift-contracts","rel":"example-of"}
+{"from":"avatar-object-position-y-editor","to":"nav-avatar-photo-cover-fill","rel":"refines"}
+{"from":"avatar-object-position-y-editor","to":"member-avatar-storage-user-folder","rel":"supports"}
+{"from":"avatar-object-position-y-editor","to":"client-service-need-first","rel":"example-of"}

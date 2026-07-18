@@ -556,3 +556,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: #516 merged with stale manifest; branch from main fixes manifest hash for member-onboarding and primary “Upload profile photo” CTA. Synced files into localhost:4183 worktree. Note: migration still required for storage upload.
 - What cost the points: Live Supabase migration still human-gated.
 - Banked: edge-manifest-update-with-function-source
+
+### 2026-07-18 · Avatar vertical face position slider
+- Task: Photo cuts off top of head; need edit up/down and render in nav.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, member-avatar-storage-user-folder, nav-avatar-photo-cover-fill.
+- What I did: Account Profile shows Face position slider (Top↔Bottom) when a photo exists; live preview + nav via object-position 50% Y%; saves avatar_pos_y on user_metadata (debounced); sessionStorage cache; member-onboarding maps avatarPosY; default 35% for faces. Absolute-fill cover CSS on nav/account.
+- What cost the points: No authenticated browser drag test this turn; operator should verify slider moves head into frame.
+- Banked: avatar-object-position-y-editor
