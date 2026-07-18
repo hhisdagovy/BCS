@@ -488,3 +488,6 @@
 {"from":"hist-status-reason-desktop-only","to":"density-is-a-feature","rel":"supports"}
 {"from":"receipt-sign-colors-from-value","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"receipt-sign-colors-from-value","to":"modeled-disclaimer-outside-the-skin","rel":"relates-to"}
+{"from":"nav-bcs-crm-staff-only","to":"member-identity-one-surface","rel":"supports"}
+{"from":"nav-bcs-crm-staff-only","to":"crm-internal","rel":"example-of"}
+{"from":"nav-bcs-crm-staff-only","to":"admin-tools-belong-with-member-identity","rel":"example-of"}
