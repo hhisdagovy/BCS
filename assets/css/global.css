@@ -284,7 +284,10 @@ nav {
     }
 
 
-    .nav-links > li:last-child {
+    /* Space before auth CTA only — not before a normal last link (e.g. Roadmap). */
+    .nav-links > li:last-child:has(.nav-auth-chip),
+    .nav-links > li:last-child:has(.login-btn),
+    .nav-links > li:last-child:has(.logout-btn) {
         margin-top: 1.8rem;
     }
 
