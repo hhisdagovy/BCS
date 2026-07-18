@@ -656,6 +656,19 @@
             setText('[data-acc]', summary.accepted + ' / ' + total);
             setText('[data-bar]', asciiBar(ratio));
             setText('[data-pct]', Math.round(ratio * 100) + '%');
+            /* Color by sign — losses must not stay green from the static pos class */
+            const retEl = simReceipt.querySelector('[data-ret]');
+            const gainEl = simReceipt.querySelector('[data-gain]');
+            const paintSign = (el, value) => {
+                if (!el) return;
+                el.classList.toggle('pos', value > 0);
+                el.classList.toggle('neg', value < 0);
+                if (value === 0) {
+                    el.classList.remove('pos', 'neg');
+                }
+            };
+            paintSign(retEl, target.ret);
+            paintSign(gainEl, target.gain);
             tween(560, p => {
                 const L = (a, b) => a + (b - a) * p;
                 const gain = L(from.gain, target.gain);

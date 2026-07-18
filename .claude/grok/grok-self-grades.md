@@ -602,3 +602,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: display:none on .hist-status-reason at max-width 768px. Desktop still shows reason under the badge.
 - What cost the points: n/a
 - Banked: hist-status-reason-desktop-only
+
+### 2026-07-18 · Receipt loss color: pos/neg by sign
+- Task: Modeled receipt showed green for negative TOTAL RETURN / MODELED GAIN.
+- Self-grade: **10/10**
+- Applied prior lessons: fix-the-mechanism-not-the-symptom, modeled-disclaimer-outside-the-skin.
+- What I did: Removed hardcoded .pos on data-ret/data-gain; renderReceipt toggles .pos/.neg from sign (loss → red, gain → green). WORST DRAWDOWN stays .neg.
+- What cost the points: n/a
+- Banked: receipt-sign-colors-from-value
