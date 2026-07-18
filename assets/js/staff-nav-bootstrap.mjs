@@ -3,7 +3,7 @@
  * Loaded dynamically from nav-component.js so every internal page exposes the same staff destinations.
  */
 import { getSupabase } from '/src/lib/supabase-browser.js';
-import { isStaffUser } from '/assets/js/supabase-member-access.js';
+import { isStaffUser, isCrmStaffUser } from '/assets/js/supabase-member-access.js';
 
 export async function syncStaffAdminNav() {
     try {
@@ -14,17 +14,24 @@ export async function syncStaffAdminNav() {
                 localStorage.removeItem('bluechip_is_admin');
             } catch (_) {}
             if (typeof window.BCSUpdateMemberMenu === 'function') {
-                window.BCSUpdateMemberMenu({ showAdmin: false, showBeta: false });
+                window.BCSUpdateMemberMenu({ showAdmin: false, showBeta: false, showCrm: false });
             }
             return;
         }
-        const staff = await isStaffUser(supabase);
+        const [staff, crmStaff] = await Promise.all([
+            isStaffUser(supabase),
+            isCrmStaffUser(supabase)
+        ]);
         if (staff) {
             try {
                 localStorage.setItem('bluechip_is_admin', '1');
             } catch (_) {}
             if (typeof window.BCSUpdateMemberMenu === 'function') {
-                window.BCSUpdateMemberMenu({ showAdmin: true, showBeta: true });
+                window.BCSUpdateMemberMenu({
+                    showAdmin: true,
+                    showBeta: true,
+                    showCrm: crmStaff
+                });
             }
             window.dispatchEvent(new Event('adminConfirmed'));
         } else {
@@ -32,7 +39,11 @@ export async function syncStaffAdminNav() {
                 localStorage.removeItem('bluechip_is_admin');
             } catch (_) {}
             if (typeof window.BCSUpdateMemberMenu === 'function') {
-                window.BCSUpdateMemberMenu({ showAdmin: false, showBeta: false });
+                window.BCSUpdateMemberMenu({
+                    showAdmin: false,
+                    showBeta: false,
+                    showCrm: crmStaff
+                });
             }
         }
     } catch (e) {
@@ -41,7 +52,7 @@ export async function syncStaffAdminNav() {
             localStorage.removeItem('bluechip_is_admin');
         } catch (_) {}
         if (typeof window.BCSUpdateMemberMenu === 'function') {
-            window.BCSUpdateMemberMenu({ showAdmin: false, showBeta: false });
+            window.BCSUpdateMemberMenu({ showAdmin: false, showBeta: false, showCrm: false });
         }
     }
 }

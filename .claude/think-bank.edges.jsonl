@@ -486,3 +486,6 @@
 {"from":"hsp-call-put-pills-desktop-only","to":"client-service-need-first","rel":"example-of"}
 {"from":"hist-status-reason-desktop-only","to":"hsp-call-put-pills-desktop-only","rel":"relates-to"}
 {"from":"hist-status-reason-desktop-only","to":"density-is-a-feature","rel":"supports"}
+{"from":"nav-bcs-crm-staff-only","to":"member-identity-one-surface","rel":"supports"}
+{"from":"nav-bcs-crm-staff-only","to":"crm-internal","rel":"example-of"}
+{"from":"nav-bcs-crm-staff-only","to":"admin-tools-belong-with-member-identity","rel":"example-of"}

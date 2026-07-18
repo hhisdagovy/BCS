@@ -45,6 +45,7 @@ export function buildMemberMenu(base, opts) {
                 '<span class="nav-member-plan" data-member-plan>Membership</span>' +
                 adminMenu +
             '</div>' +
+            '<a href="' + base + 'crm/" class="nav-member-link" data-member-crm hidden>BCS CRM</a>' +
             '<a href="' + base + 'account" class="nav-member-link">Settings</a>' +
             '<a href="' + base + 'dashboard-v2.html" class="nav-member-link" data-member-beta' + (opts.isAdmin ? '' : ' hidden') + '>Updated Desktop <span>Beta</span></a>' +
             '<button type="button" class="nav-member-signout" onclick="logout()">Sign out</button>' +

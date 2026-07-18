@@ -47,6 +47,7 @@ function buildMemberMenu(base, opts) {
                 '<span class="nav-member-plan" data-member-plan>Membership</span>' +
                 adminMenu +
             '</div>' +
+            '<a href="' + base + 'crm/" class="nav-member-link" data-member-crm hidden>BCS CRM</a>' +
             '<a href="' + base + 'account" class="nav-member-link">Settings</a>' +
             '<a href="' + base + 'dashboard-v2.html" class="nav-member-link" data-member-beta' + (opts.isAdmin ? '' : ' hidden') + '>Updated Desktop <span>Beta</span></a>' +
             '<button type="button" class="nav-member-signout" onclick="logout()">Sign out</button>' +
@@ -410,6 +411,8 @@ function buildNav(navType, base, opts) {
             }
             if (betaEl && typeof details.showBeta === 'boolean') betaEl.hidden = !details.showBeta;
             if (adminEl && typeof details.showAdmin === 'boolean') adminEl.hidden = !details.showAdmin;
+            var crmEl = memberMenu.querySelector('[data-member-crm]');
+            if (crmEl && typeof details.showCrm === 'boolean') crmEl.hidden = !details.showCrm;
         };
         try {
             var storedEmail = localStorage.getItem('bluechip_user_email') || sessionStorage.getItem('bluechip_user_email') || '';
