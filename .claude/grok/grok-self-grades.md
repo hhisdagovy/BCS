@@ -468,3 +468,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Traced CI to MODULE_NOT_FOUND for think-bank-assemble.mjs. PR #512 added assemble+health to pre-commit without updating the temp-repo fixture in test-memory-flywheel-hooks.sh. Copied assemble + verify-think-bank-health into the fixture; reordered pre-commit so ensure-links runs before health; fixed the misleading hard-fail message (connectivity is soft). Local test now passes.
 - What cost the points: Did not wait for live CI green on the new PR in this same turn; local bash test is the conclusive signal for this failure mode.
 - Banked: pre-commit-test-fixture-tracks-hook-deps
+
+### 2026-07-18 · Dashboard glance chips align with greeting
+- Task: Move Session / TOTAL P&L / WIN RATE down so they sit inline with Good Morning, not the date (localhost:4183).
+- Self-grade: **9/10**
+- Applied prior lessons: inspect-data-before-querying, conclusive-evidence-is-the-stop-condition, fix-the-mechanism-not-the-symptom, client-service-need-first, preview-cache-must-not-mask-code (served from worktree).
+- What I did: Found 4183 serves worktree gallant-cartwright, not main checkout. Set .dmc-glance-chips align-self:flex-end (desktop) so chips bottom-align with the left column on the h1 row; stretch on mobile. Measured harness: chips.top vs h1.top 1.9px (was ~25px closer to date).
+- What cost the points: Did not open an authenticated live dashboard screenshot (login-gated); harness + CSS geometry is conclusive for this layout.
+- Banked: glance-chips-align-to-greeting-not-eyebrow

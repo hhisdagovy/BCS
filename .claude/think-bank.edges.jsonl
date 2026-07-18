@@ -463,3 +463,6 @@
 {"from":"pre-commit-test-fixture-tracks-hook-deps","to":"memory-rails-all-branches","rel":"example-of"}
 {"from":"pre-commit-test-fixture-tracks-hook-deps","to":"think-bank-connectivity-soft-ship-gate","rel":"relates-to"}
 {"from":"pre-commit-test-fixture-tracks-hook-deps","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"glance-chips-align-to-greeting-not-eyebrow","to":"compact-three-part-header-intrinsic-edges","rel":"relates-to"}
+{"from":"glance-chips-align-to-greeting-not-eyebrow","to":"density-is-a-feature","rel":"supports"}
+{"from":"glance-chips-align-to-greeting-not-eyebrow","to":"client-service-need-first","rel":"example-of"}
