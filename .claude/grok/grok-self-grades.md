@@ -640,3 +640,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Confirmed PR #525 was open (main still display:none). Local Chromium iPhone shot shows pills. Strengthened sticky bar under nav + larger type, then merge so GitHub Pages ships it.
 - What cost the points: Opened fix before merge; user looked at production. Fix: ship/merge before claiming visible, or say "not live until merge".
 - Banked: claim-visible-only-after-deploy
+
+### 2026-07-18 · Localhost 4183 stale worktree hid mobile toggles
+- Task: User could not see Without/With pills on localhost (not live site).
+- Self-grade: **10/10**
+- Applied prior lessons: claim-visible-only-after-deploy (wrong surface), inspect-data-before-querying, verify-in-a-real-browser.
+- What I did: Probed :4183 — still display:none. lsof showed serve-local.mjs cwd = .claude/worktrees/gallant-cartwright-d57533, not the fix branch. Patched that worktree index.html with the sticky flex pills so hard-refresh shows them immediately.
+- What cost the points: n/a
+- Banked: localhost-port-may-serve-stale-worktree

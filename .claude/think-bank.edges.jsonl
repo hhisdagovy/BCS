@@ -498,3 +498,6 @@
 {"from": "mobile-hero-toggle-is-not-the-label-layer", "to": "operator-prefers-simplest-root-fix", "rel": "supports"}
 {"from": "claim-visible-only-after-deploy", "to": "verify-it-renders-do-not-assume", "rel": "supports"}
 {"from": "claim-visible-only-after-deploy", "to": "mobile-hero-toggle-is-not-the-label-layer", "rel": "related"}
+{"from": "localhost-port-may-serve-stale-worktree", "to": "claim-visible-only-after-deploy", "rel": "related"}
+{"from": "localhost-port-may-serve-stale-worktree", "to": "inspect-data-before-querying", "rel": "example-of"}
+{"from": "localhost-port-may-serve-stale-worktree", "to": "mobile-hero-toggle-is-not-the-label-layer", "rel": "related"}
