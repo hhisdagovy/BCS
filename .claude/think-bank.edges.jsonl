@@ -474,3 +474,4 @@
 {"from":"member-avatar-storage-user-folder","to":"member-identity-one-surface","rel":"supports"}
 {"from":"member-avatar-storage-user-folder","to":"supabase-single-client","rel":"example-of"}
 {"from":"member-avatar-storage-user-folder","to":"client-service-need-first","rel":"example-of"}
+{"from":"edge-manifest-update-with-function-source","to":"human-gated-ops-need-ci-drift-contracts","rel":"example-of"}

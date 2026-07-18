@@ -44,7 +44,7 @@
     },
     "member-onboarding": {
       "entrypoint": "supabase/functions/member-onboarding/index.ts",
-      "sha256": "e0d5f1e96db8387fc47d8de43f44497870c6a8cebfe19b8aab21e47b4fa6e864"
+      "sha256": "74e938b1a0de4428c8f25d20b24dc44102fbfbb9c31c0d3cb0a852009858b78f"
     },
     "morning-brief-notify": {
       "entrypoint": "supabase/functions/morning-brief-notify/index.ts",

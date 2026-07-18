@@ -548,3 +548,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Migration for public member-avatars bucket with per-user folder RLS; account Profile tab upload/remove (2MB jpg/png/webp); store avatar_url in auth user_metadata; BCSUpdateMemberMenu renders img or initial; sessionStorage bcs_nav_avatar for fast paint; member-onboarding profile.avatarUrl; dashboard passes avatarUrl. Flag: human must run migration (and optional edge redeploy for fetch_state avatarUrl).
 - What cost the points: Cannot verify upload against live Supabase without migration applied; edge redeploy still manual for avatarUrl on fetch_state (client also reads metadata).
 - Banked: member-avatar-storage-user-folder
+
+### 2026-07-18 · Follow-up: avatar UI visibility + edge manifest on main
+- Task: User cannot see upload UI; edge-deploy-drift failed on merged #516.
+- Self-grade: **9/10**
+- Applied prior lessons: edge-manifest-update-with-function-source, new-pr-needs-new-head-branch, preview-cache-must-not-mask-code.
+- What I did: #516 merged with stale manifest; branch from main fixes manifest hash for member-onboarding and primary “Upload profile photo” CTA. Synced files into localhost:4183 worktree. Note: migration still required for storage upload.
+- What cost the points: Live Supabase migration still human-gated.
+- Banked: edge-manifest-update-with-function-source
