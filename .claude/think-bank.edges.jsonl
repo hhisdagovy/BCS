@@ -496,3 +496,5 @@
 {"from": "mobile-hero-toggle-is-not-the-label-layer", "to": "mobile-split-labels-have-two-surfaces", "rel": "corrects"}
 {"from": "mobile-hero-toggle-is-not-the-label-layer", "to": "fix-the-firing-mechanism-not-the-resting-state", "rel": "example-of"}
 {"from": "mobile-hero-toggle-is-not-the-label-layer", "to": "operator-prefers-simplest-root-fix", "rel": "supports"}
+{"from": "claim-visible-only-after-deploy", "to": "verify-it-renders-do-not-assume", "rel": "supports"}
+{"from": "claim-visible-only-after-deploy", "to": "mobile-hero-toggle-is-not-the-label-layer", "rel": "related"}

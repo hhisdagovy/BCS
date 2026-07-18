@@ -632,3 +632,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Traced PR #460 which set `.tape-mobile-toggle { display: none }` while hiding `.tape-label-layer`. Restored `display: flex` at ≤768px, left desktop labels hidden, JS already wired. Branch `grok/2026-07-18/mobile-hero-toggle`.
 - What cost the points: n/a
 - Banked: mobile-hero-toggle-is-not-the-label-layer
+
+### 2026-07-18 · Mobile toggle not on live site
+- Task: User still could not see Without/With pills after prior fix PR.
+- Self-grade: **9/10**
+- Applied prior lessons: verify-in-a-real-browser, mobile-hero-toggle-is-not-the-label-layer.
+- What I did: Confirmed PR #525 was open (main still display:none). Local Chromium iPhone shot shows pills. Strengthened sticky bar under nav + larger type, then merge so GitHub Pages ships it.
+- What cost the points: Opened fix before merge; user looked at production. Fix: ship/merge before claiming visible, or say "not live until merge".
+- Banked: claim-visible-only-after-deploy
