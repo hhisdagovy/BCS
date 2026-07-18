@@ -79,6 +79,8 @@
             align-items: center;
             gap: 0.5rem;
             flex-shrink: 0;
+            /* Sit on the greeting line (h1), not the date eyebrow above it. */
+            align-self: flex-end;
         }
 
         .dmc-glance-chip {
@@ -1661,7 +1663,10 @@
 
             .dmc-greeting h1 { font-size: 1.2rem; }
 
-            .dmc-glance-chips { width: 100%; }
+            .dmc-glance-chips {
+                width: 100%;
+                align-self: stretch;
+            }
 
             .dmc-chip-session {
                 width: 100%;
