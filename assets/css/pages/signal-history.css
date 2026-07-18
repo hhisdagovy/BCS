@@ -1857,6 +1857,20 @@
         @media (max-width: 768px) {
             .hsp-two-col { grid-template-columns: 1fr; }
             .hist-stats-header { flex-direction: column; align-items: flex-start; }
+
+            /* Hide green call / red put count pills on mobile; keep total on the right */
+            .hsp-card-positions {
+                display: none;
+            }
+            .hsp-card-header {
+                grid-template-columns: auto auto;
+                justify-content: space-between;
+            }
+
+            /* Outcome column: STOPPED / CLOSED only — hide exit-reason sublines */
+            .hist-status-reason {
+                display: none;
+            }
         }
 
         /* CSV export button */
