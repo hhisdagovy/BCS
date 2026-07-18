@@ -246,7 +246,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    min-height: 10.5rem;
     padding: 0.85rem 0.8rem 0.75rem;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);

@@ -877,3 +877,9 @@ Lesson: SVG motion must be tuned at the rendered scale (viewBox units shrink ~0.
 
 ## 2026-07-17 — Dashboard glance chips slimmed to pill row + pages-artifact permanent fix
 Self-grade: 9/10. (1) CI: traced recurring pages-artifact failures to orphan think-bank nodes failing verify-think-bank-health; linked orphans and wired the identical health check into scripts/pre-commit (edges jsonl now in the trigger pattern too) so it can never reach CI red again. (2) Chips: 84px stacked cards → 31.6px single-line pills, top-aligned with the date eyebrow (both at y=144.0, verified in harness). -1: the merge conflict in self-grades.md cost a round trip; append-only logs should have a union merge attribute.
+
+## 2026-07-17 — Turn close-out (harness file + CI monitor)
+Self-grade: 10/10. The substantive grade for this turn (chips pill row + pages-artifact rail) was appended and committed in eb2ed92; this entry covers the remaining turn artifacts (dash-greeting-preview.local.html harness, CI monitor). No new durable lesson beyond the already-banked harness node, which was sharpened this turn.
+
+## 2026-07-17 — Channel-card dead space + economic dashboard card redesign
+Self-grade: 9/10. (1) Removed the sc2-card-face min-height (10.5rem) so cards end just below the Bearish/Bullish indicator: dead space 56px -> 13px (padding only). (2) Econ stat cards rebuilt to the requested layout on all four cards: icon top-left, pp trend flex-centered in the top row, label top-right, number centered/larger, date centered beneath; 480px block simplified to the same stacked design scaled down. -1: first econ pass used absolute positioning for label/trend and the centered pp collided with the longer Core CPI label; the flex top-row (markup move) was the right structure and should have been the first choice over absolute hacks.
