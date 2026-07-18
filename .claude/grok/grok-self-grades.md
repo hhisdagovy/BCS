@@ -579,3 +579,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Merged origin/main into avatar-manifest-and-cta; resolved nav-premium + account.css keeping cover-fill absolute layout AND face-position (50% 35%, 88px preview, position slider CSS); regenerated edge-function manifest from sources.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-18 · Hide call/put pills on mobile signal-history cards
+- Task: Remove green and red numbers on mobile only (keep desktop).
+- Self-grade: **10/10**
+- Applied prior lessons: density-is-a-feature, client-service-need-first.
+- What I did: At max-width 768px, hide .hsp-card-positions (▲ calls / ▼ puts); header becomes ticker + total only. Desktop unchanged.
+- What cost the points: n/a
+- Banked: hsp-call-put-pills-desktop-only
