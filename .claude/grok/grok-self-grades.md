@@ -587,3 +587,18 @@ Entry format (match the style of the other logs exactly):
 - What I did: .nav-links > li:last-child { margin-top: 1.8rem } was meant for Login; on member nav last item is Roadmap. Scoped the margin to last-child:has(auth chip/login/logout); zero margin-top on premium mobile last-child.
 - What cost the points: n/a
 - Banked: mobile-nav-last-child-gap-is-auth-only
+### 2026-07-18 · Hide call/put pills on mobile signal-history cards
+- Task: Remove green and red numbers on mobile only (keep desktop).
+- Self-grade: **10/10**
+- Applied prior lessons: density-is-a-feature, client-service-need-first.
+- What I did: At max-width 768px, hide .hsp-card-positions (▲ calls / ▼ puts); header becomes ticker + total only. Desktop unchanged.
+- What cost the points: n/a
+- Banked: hsp-call-put-pills-desktop-only
+
+### 2026-07-18 · Hide outcome reason sublines on mobile history
+- Task: Under outcome, remove sub headings (Initial Stop Hit, TP3 Final Target, etc.) on mobile only; keep STOPPED/CLOSED.
+- Self-grade: **10/10**
+- Applied prior lessons: density-is-a-feature, hsp-call-put-pills-desktop-only.
+- What I did: display:none on .hist-status-reason at max-width 768px. Desktop still shows reason under the badge.
+- What cost the points: n/a
+- Banked: hist-status-reason-desktop-only
