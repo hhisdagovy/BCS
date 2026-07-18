@@ -488,3 +488,6 @@
 {"from":"hist-status-reason-desktop-only","to":"density-is-a-feature","rel":"supports"}
 {"from":"crm-bcs-signals-exit-link","to":"nav-bcs-crm-staff-only","rel":"supports"}
 {"from":"crm-bcs-signals-exit-link","to":"crm-internal","rel":"example-of"}
+{"from":"nav-bcs-crm-staff-only","to":"member-identity-one-surface","rel":"supports"}
+{"from":"nav-bcs-crm-staff-only","to":"crm-internal","rel":"example-of"}
+{"from":"nav-bcs-crm-staff-only","to":"admin-tools-belong-with-member-identity","rel":"example-of"}

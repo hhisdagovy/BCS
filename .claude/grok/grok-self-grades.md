@@ -610,3 +610,10 @@ Entry format (match the style of the other logs exactly):
 - What I did: Added external nav item BCS Signals → ../dashboard in getPrimaryNavItems; desktop + mobile render as <a> (not set-view). Subtle separator style for exit link.
 - What cost the points: n/a
 - Banked: crm-bcs-signals-exit-link
+### 2026-07-18 · BCS CRM link in member menu (CRM staff only)
+- Task: Nav access to CRM above Settings; staff/CRM only, not general members.
+- Self-grade: **9/10**
+- Applied prior lessons: member-identity-one-surface, dual-admin-check, crm-internal, admin-tools-belong-with-member-identity.
+- What I did: Added BCS CRM link (crm/) above Settings, hidden by default. isCrmStaffUser() checks profiles.role in admin|sales|senior_rep|support and active=true. staff-nav-bootstrap sets showCrm. Members never see the link.
+- What cost the points: No live staff-session browser verify this turn.
+- Banked: nav-bcs-crm-staff-only
