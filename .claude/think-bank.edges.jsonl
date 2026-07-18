@@ -450,3 +450,4 @@
 {"from": "hidden-attr-loses-to-display-rule", "to": "overflow-x-clip-rule", "rel": "sibling"}
 {"from": "think-bank-node-needs-edge", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
 {"from": "chip-rows-one-line-mobile", "to": "design-consistency-non-negotiable", "rel": "example-of"}
+{"from": "composite-labels-stepped-type", "to": "design-consistency-non-negotiable", "rel": "complements"}

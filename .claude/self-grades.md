@@ -889,3 +889,9 @@ Self-grade: 10/10. Substantive work this turn (channel-card dead space, econ car
 
 ## 2026-07-17 — Pulse SMA chips one line on mobile
 Self-grade: 10/10. Added a 640px rule: nowrap chip row, chips flex 1 1 0 with centered inline-flex content at 0.55rem, verified at 375px (all three tops equal, no overflow, no clipped text). Single-pass fix, no markup change.
+
+## 2026-07-17 — Turn close-out (SMA chips)
+Self-grade: 10/10. Substantive grade committed in 216eeb5; entry left dirty for the stop gate, which keys on the untracked dash-greeting-preview.local.html harness each turn. Note for /distill-lessons: the gate should ignore untracked *.local.html harness files.
+
+## 2026-07-17 — Pulse label type hierarchy
+Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was flat (one size, weight-only differences). Stepped it: change % 1.15em/800 (the data), sentiment state 1em/700 (the read), "today ·" 0.85em/500 (meta). Fixed at the composer in market-pulse.js so every refresh renders the hierarchy; verified computed sizes in-browser.
