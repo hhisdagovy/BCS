@@ -1866,6 +1866,11 @@
                 grid-template-columns: auto auto;
                 justify-content: space-between;
             }
+
+            /* Outcome column: STOPPED / CLOSED only — hide exit-reason sublines */
+            .hist-status-reason {
+                display: none;
+            }
         }
 
         /* CSV export button */

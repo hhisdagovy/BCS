@@ -482,3 +482,5 @@
 {"from":"avatar-object-position-y-editor","to":"client-service-need-first","rel":"example-of"}
 {"from":"hsp-call-put-pills-desktop-only","to":"density-is-a-feature","rel":"supports"}
 {"from":"hsp-call-put-pills-desktop-only","to":"client-service-need-first","rel":"example-of"}
+{"from":"hist-status-reason-desktop-only","to":"hsp-call-put-pills-desktop-only","rel":"relates-to"}
+{"from":"hist-status-reason-desktop-only","to":"density-is-a-feature","rel":"supports"}
