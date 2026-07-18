@@ -3321,6 +3321,22 @@
         }
         .pulse-chip.above { color: #4ade80; border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.07); }
         .pulse-chip.below { color: #ef4444; border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.07); }
+
+        /* Mobile: all three SMA chips stay on one line */
+        @media (max-width: 640px) {
+            .pulse-chips { flex-wrap: nowrap; gap: 0.25rem; }
+            .pulse-chip {
+                flex: 1 1 0;
+                min-width: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.22rem;
+                font-size: 0.55rem;
+                padding: 0.14rem 0.3rem;
+                white-space: nowrap;
+            }
+        }
         .pulse-note {
             font-size: 0.62rem;
             color: rgba(255,255,255,0.25);

@@ -449,3 +449,4 @@
 {"from": "localhost-preview-auth-gated-pages", "to": "design-mockups-headless-chrome-render", "rel": "complements"}
 {"from": "hidden-attr-loses-to-display-rule", "to": "overflow-x-clip-rule", "rel": "sibling"}
 {"from": "think-bank-node-needs-edge", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
+{"from": "chip-rows-one-line-mobile", "to": "design-consistency-non-negotiable", "rel": "example-of"}

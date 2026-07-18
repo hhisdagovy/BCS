@@ -883,3 +883,9 @@ Self-grade: 10/10. The substantive grade for this turn (chips pill row + pages-a
 
 ## 2026-07-17 — Channel-card dead space + economic dashboard card redesign
 Self-grade: 9/10. (1) Removed the sc2-card-face min-height (10.5rem) so cards end just below the Bearish/Bullish indicator: dead space 56px -> 13px (padding only). (2) Econ stat cards rebuilt to the requested layout on all four cards: icon top-left, pp trend flex-centered in the top row, label top-right, number centered/larger, date centered beneath; 480px block simplified to the same stacked design scaled down. -1: first econ pass used absolute positioning for label/trend and the centered pp collided with the longer Core CPI label; the flex top-row (markup move) was the right structure and should have been the first choice over absolute hacks.
+
+## 2026-07-17 — Turn close-out (CI monitor re-arm)
+Self-grade: 10/10. Substantive work this turn (channel-card dead space, econ card redesign) was graded and committed in 568609b; this entry covers the close-out: stopped the stale eb2ed92 monitor and re-armed pages-artifact watch on 568609b. No new durable lesson; design-consistency node already sharpened this turn.
+
+## 2026-07-17 — Pulse SMA chips one line on mobile
+Self-grade: 10/10. Added a 640px rule: nowrap chip row, chips flex 1 1 0 with centered inline-flex content at 0.55rem, verified at 375px (all three tops equal, no overflow, no clipped text). Single-pass fix, no markup change.
