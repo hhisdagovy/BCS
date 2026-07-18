@@ -509,6 +509,8 @@ body:has(nav.nav-premium) .tape-pane-label {
 
     nav.nav-premium .nav-links > li:last-child {
         margin-left: 0;
+        /* Member menu ends with Roadmap, not Login — do not inherit auth CTA top gap */
+        margin-top: 0;
     }
 
     .nav-shimmer-shell {

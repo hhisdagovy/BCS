@@ -579,3 +579,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Merged origin/main into avatar-manifest-and-cta; resolved nav-premium + account.css keeping cover-fill absolute layout AND face-position (50% 35%, 88px preview, position slider CSS); regenerated edge-function manifest from sources.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-18 · Remove Tools–Roadmap mobile nav gap
+- Task: Gap between TOOLS and ROADMAP in mobile member menu.
+- Self-grade: **10/10**
+- Applied prior lessons: density-is-a-feature, fix-the-mechanism-not-the-symptom, nav-footer-injection.
+- What I did: .nav-links > li:last-child { margin-top: 1.8rem } was meant for Login; on member nav last item is Roadmap. Scoped the margin to last-child:has(auth chip/login/logout); zero margin-top on premium mobile last-child.
+- What cost the points: n/a
+- Banked: mobile-nav-last-child-gap-is-auth-only
