@@ -648,3 +648,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Probed :4183 — still display:none. lsof showed serve-local.mjs cwd = .claude/worktrees/gallant-cartwright-d57533, not the fix branch. Patched that worktree index.html with the sticky flex pills so hard-refresh shows them immediately.
 - What cost the points: n/a
 - Banked: localhost-port-may-serve-stale-worktree
+
+### 2026-07-18 · Push mobile toggle to main
+- Task: User asked push to main.
+- Self-grade: **10/10**
+- Applied prior lessons: claim-visible-only-after-deploy, localhost-port-may-serve-stale-worktree.
+- What I did: Confirmed PR #525 already on main (flex pills in index.html). Fast-forwarded local main, cherry-picked leftover memory commit fccd48e → 9f58497, pushed main.
+- What cost the points: n/a
+- Banked: n/a

@@ -501,3 +501,4 @@
 {"from": "localhost-port-may-serve-stale-worktree", "to": "claim-visible-only-after-deploy", "rel": "related"}
 {"from": "localhost-port-may-serve-stale-worktree", "to": "inspect-data-before-querying", "rel": "example-of"}
 {"from": "localhost-port-may-serve-stale-worktree", "to": "mobile-hero-toggle-is-not-the-label-layer", "rel": "related"}
+{"from": "explicit-push-main-is-operator-override", "to": "claim-visible-only-after-deploy", "rel": "related"}
