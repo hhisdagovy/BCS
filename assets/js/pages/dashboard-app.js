@@ -168,14 +168,32 @@
 
             try { sessionStorage.setItem('bcs_nav_plan_label', planLabel); } catch (_) {}
             let avatarUrl = String(profile.avatarUrl || '').trim();
+            let avatarPosY = Number(profile.avatarPosY);
+            if (!Number.isFinite(avatarPosY)) avatarPosY = 35;
+            avatarPosY = Math.max(0, Math.min(100, Math.round(avatarPosY)));
             if (!avatarUrl) {
                 try { avatarUrl = String(sessionStorage.getItem('bcs_nav_avatar') || '').trim(); } catch (_) {}
             }
+            try {
+                const storedPos = sessionStorage.getItem('bcs_nav_avatar_pos_y');
+                if (storedPos != null && storedPos !== '') {
+                    const n = Number(storedPos);
+                    if (Number.isFinite(n)) avatarPosY = Math.max(0, Math.min(100, Math.round(n)));
+                }
+            } catch (_) {}
             if (avatarUrl) {
-                try { sessionStorage.setItem('bcs_nav_avatar', avatarUrl); } catch (_) {}
+                try {
+                    sessionStorage.setItem('bcs_nav_avatar', avatarUrl);
+                    sessionStorage.setItem('bcs_nav_avatar_pos_y', String(avatarPosY));
+                } catch (_) {}
             }
             if (typeof window.BCSUpdateMemberMenu === 'function') {
-                window.BCSUpdateMemberMenu({ name: fullName, plan: planLabel, avatarUrl: avatarUrl });
+                window.BCSUpdateMemberMenu({
+                    name: fullName,
+                    plan: planLabel,
+                    avatarUrl: avatarUrl,
+                    avatarPosY: avatarPosY
+                });
             }
 
             /* qstatStatus and qstatSince are now owned by backend-signals.js (signal counts)
@@ -558,6 +576,7 @@
                 sessionStorage.removeItem('bluechip_user_email');
                 sessionStorage.removeItem('bcs_post_setup');
                 sessionStorage.removeItem('bcs_nav_avatar');
+                sessionStorage.removeItem('bcs_nav_avatar_pos_y');
                 window.location.replace('login.html');
             } catch (error) {
                 console.error('Sign out error:', error);

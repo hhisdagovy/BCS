@@ -564,3 +564,18 @@ Entry format (match the style of the other logs exactly):
 - What I did: Absolute-fill img inside circular summary with object-fit:cover + object-position:center; max-width/height:none so global img rules cannot letterbox; clip both axes; same treatment on account preview.
 - What cost the points: n/a
 - Banked: nav-avatar-photo-cover-fill
+### 2026-07-18 · Avatar vertical face position slider
+- Task: Photo cuts off top of head; need edit up/down and render in nav.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, member-avatar-storage-user-folder, nav-avatar-photo-cover-fill.
+- What I did: Account Profile shows Face position slider (Top↔Bottom) when a photo exists; live preview + nav via object-position 50% Y%; saves avatar_pos_y on user_metadata (debounced); sessionStorage cache; member-onboarding maps avatarPosY; default 35% for faces. Absolute-fill cover CSS on nav/account.
+- What cost the points: No authenticated browser drag test this turn; operator should verify slider moves head into frame.
+- Banked: avatar-object-position-y-editor
+
+### 2026-07-18 · Resolve PR 518 merge conflicts
+- Task: Cannot merge #518 due to conflicts with main (after #519 face-position landed).
+- Self-grade: **10/10**
+- Applied prior lessons: edge-manifest-update-with-function-source, rebase-generated-context-from-sources.
+- What I did: Merged origin/main into avatar-manifest-and-cta; resolved nav-premium + account.css keeping cover-fill absolute layout AND face-position (50% 35%, 88px preview, position slider CSS); regenerated edge-function manifest from sources.
+- What cost the points: n/a
+- Banked: n/a

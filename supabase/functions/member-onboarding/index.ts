@@ -215,6 +215,12 @@ function mapProfileFromMetadata(metadata: Record<string, any> = {}) {
     primaryInterest: String(metadata.primary_interest ?? metadata.primaryInterest ?? "").trim(),
     setupCompleted: isTruthySetupCompleted(metadata.setup_completed),
     avatarUrl: String(metadata.avatar_url ?? metadata.avatarUrl ?? "").trim(),
+    avatarPosY: (() => {
+      const raw = metadata.avatar_pos_y ?? metadata.avatarPosY;
+      const n = typeof raw === "number" ? raw : parseFloat(String(raw ?? ""));
+      if (!Number.isFinite(n)) return 35;
+      return Math.max(0, Math.min(100, Math.round(n)));
+    })(),
   };
 }
 
