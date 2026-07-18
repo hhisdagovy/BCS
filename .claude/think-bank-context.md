@@ -1,5 +1,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BCS CONTEXT CARD  2026-07-17  |  244 nodes / 413 edges
+BCS CONTEXT CARD  2026-07-18  |  246 nodes / 421 edges
 Full graph: .claude/think-bank.json  |  Visual: .claude/think-bank.html
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -24,7 +24,7 @@ See CLAUDE.md.
   • Client Service Need First: Before any BCS upgrade (UI, feature, copy, tool), form a concrete mental image of the pot…
 
 ◆ MEMORY HEALTH  (derived from the current graph build)
-  • 99% in the main web · 3 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
+  • 100% in the main web · 0 unlinked · 0 unresolved links · 12 retired links · 4 archived thoughts · tier 1: 15/15
 
 ◆ SCAN BEFORE STARTING  (match task keywords → apply insight before first tool call)
   For features: match the task description. For issues/bugs: match the symptom keywords

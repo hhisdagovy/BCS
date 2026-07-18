@@ -113,9 +113,15 @@ fi
 
 # ── 6. Validate staged Think Bank sources before they reach CI ───────────────
 
-if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/think-bank\.(nodes|categories)\.jsonl$'; then
+if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/think-bank\.(nodes|categories|edges)\.jsonl$'; then
   if ! node scripts/verify-think-bank-sources.mjs --staged; then
     echo -e "${RED}❌ BLOCKED: Invalid Think Bank source data${NC}"
+    FAILED=1
+  fi
+  # Run the same health check CI runs (pages-artifact) so unlinked or
+  # disconnected thoughts are caught here, not a week of red checks later.
+  if ! (node .claude/hooks/think-bank-assemble.mjs >/dev/null && node scripts/verify-think-bank-health.mjs); then
+    echo -e "${RED}❌ BLOCKED: Think Bank health check failed. Every new node needs at least one edge in .claude/think-bank.edges.jsonl linking it into the main web.${NC}"
     FAILED=1
   fi
 fi

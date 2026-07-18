@@ -862,3 +862,10 @@ Self-grade: 8/10. Root cause: .sf-overlay sets display:flex, which overrides the
 
 ## 2026-07-17 — Sector Flow edge redesign
 Self-grade: 10/10. Thick 1.5-6.5px beige ropes → 1.1-3.2px gold hairlines with round caps and a small open chevron arrowhead; hover brightens to secondary-gold. Updated the design-bound assertions in test-sector-flow.mjs deliberately (presentation redesign, not engine math); 89/89 pass; verified in preview.
+
+## 2026-07-17 — Edge flow animation + PR #510
+Self-grade: 9/10. Flow layer shipped as a separate pointer-events:none path per edge (solid hairline base + drifting 6/14 gold dashes, LIVE-gated, reduced-motion off), verified motion programmatically (dashoffset -10 -> -15 over 400ms). PR #510 opened with full context including the intentional test-bound change and the out-of-repo VPS fix. -1: first flow attempt used 0.5px dots that were invisible at map scale; should have sized motion elements against the rendered (post-viewBox-scale) size, not the SVG-unit size, before the first preview round.
+
+## 2026-07-17 — Sector Flow edge flow animation + PR #510
+Self-grade: 9/10. Steady dash-flow layer along each edge (source→target, LIVE-gated, reduced-motion off switch), verified drift programmatically; committed and opened PR #510. -1: first dot pass (0.5/17.5 dasharray) was invisible at map scale and needed a second iteration; should have sized motion against the rendered scale, not the viewBox.
+Lesson: SVG motion must be tuned at the rendered scale (viewBox units shrink ~0.7x on screen); check visibility at the final size before calling it done.
