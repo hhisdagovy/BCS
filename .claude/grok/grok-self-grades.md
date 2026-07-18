@@ -602,3 +602,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: display:none on .hist-status-reason at max-width 768px. Desktop still shows reason under the badge.
 - What cost the points: n/a
 - Banked: hist-status-reason-desktop-only
+
+### 2026-07-18 · CRM nav: BCS Signals back to member dashboard
+- Task: CRM Dashboard goes to CRM overview; need link back to signal desktop labeled BCS Signals.
+- Self-grade: **10/10**
+- Applied prior lessons: crm-internal, member-identity-one-surface, nav-bcs-crm-staff-only, client-service-need-first.
+- What I did: Added external nav item BCS Signals → ../dashboard in getPrimaryNavItems; desktop + mobile render as <a> (not set-view). Subtle separator style for exit link.
+- What cost the points: n/a
+- Banked: crm-bcs-signals-exit-link
