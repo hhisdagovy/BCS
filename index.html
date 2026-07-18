@@ -2623,12 +2623,16 @@
             }
             .tape-scrubber, .tape-handle { display: none; }
 
+            /* Mobile-only control: desktop uses the scrubber + .tape-label-layer.
+               PR #460 hid this with the desktop labels; keep labels off, restore the pills. */
             .tape-mobile-toggle {
-                display: none;
+                display: flex;
                 justify-content: center;
                 gap: 0.45rem;
                 padding: 1.2rem 1rem 0.5rem;
                 background: var(--darker-bg);
+                position: relative;
+                z-index: 5;
             }
             .tmt-btn {
                 font-family: inherit;
