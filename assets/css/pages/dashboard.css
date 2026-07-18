@@ -41,7 +41,7 @@
 
         .dmc-greeting-top {
             display: flex;
-            align-items: flex-end;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 1.5rem;
             margin-bottom: 1.15rem;
@@ -76,44 +76,46 @@
 
         .dmc-glance-chips {
             display: flex;
-            gap: 0.75rem;
+            align-items: center;
+            gap: 0.5rem;
             flex-shrink: 0;
         }
 
         .dmc-glance-chip {
-            min-width: 126px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
             background: rgba(10,14,22,0.6);
             border: 1px solid rgba(201,176,55,0.16);
-            border-radius: 12px;
-            padding: 0.6rem 0.95rem;
-            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
+            border-radius: 999px;
+            padding: 0.3rem 0.75rem;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
         }
 
         .dmc-glance-k {
-            font-size: 0.52rem;
+            font-size: 0.5rem;
             font-weight: 800;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.38);
-            margin-bottom: 0.3rem;
+            white-space: nowrap;
         }
 
         .dmc-glance-v {
-            font-size: 1.02rem;
+            font-size: 0.78rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             color: rgba(255,255,255,0.9);
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.35rem;
             white-space: nowrap;
         }
 
         .dmc-glance-sub {
-            font-size: 0.62rem;
+            font-size: 0.56rem;
             font-weight: 600;
             color: rgba(255,255,255,0.35);
-            margin-top: 0.18rem;
             white-space: nowrap;
         }
 
@@ -1009,8 +1011,9 @@
         .econ-stat-top {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
+            justify-content: flex-start;
+            gap: 0.45rem;
+            margin-bottom: 0.55rem;
         }
 
         .econ-stat-icon {
@@ -1038,25 +1041,36 @@
 
         .fomc-s-badge { color: var(--primary-gold); border-color: rgba(201,176,55,0.3); background: rgba(201,176,55,0.07); }
 
+        /* Top row: icon left, trend (pp) centered between, label in the top-right corner */
         .econ-stat-label {
             font-size: 0.65rem;
             font-weight: 600;
             letter-spacing: 0.04em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.38);
-            margin-bottom: 0.28rem;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .econ-stat-trend {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
         }
 
         .econ-stat-value-row {
             display: flex;
             align-items: baseline;
+            justify-content: center;
             gap: 0.4rem;
             flex-wrap: wrap;
             margin-bottom: 0.3rem;
         }
 
         .econ-stat-value {
-            font-size: 1.65rem;
+            font-size: 1.85rem;
             font-weight: 900;
             color: var(--light-text);
             line-height: 1;
@@ -1086,6 +1100,7 @@
         .econ-stat-date {
             font-size: 0.63rem;
             color: rgba(255,255,255,0.22);
+            text-align: center;
         }
 
         .econ-source {
@@ -1787,36 +1802,12 @@
             .bento-card { padding: 1rem; }
             .econ-stat-grid { grid-template-columns: 1fr; }
 
-            .econ-stat {
-                display: grid;
-                grid-template-columns: 24px 92px 90px minmax(0, 1fr);
-                align-items: center;
-                gap: 0.32rem;
-                min-height: 48px;
-                padding: 0.65rem 0.75rem;
-            }
-
-            .econ-stat-top { display: contents; }
-            .econ-stat-label,
-            .econ-stat-value-row { margin: 0; }
-            .econ-stat-label {
-                font-size: 0.56rem;
-                white-space: nowrap;
-            }
-            .econ-stat-value-row {
-                flex-wrap: nowrap;
-                gap: 0.25rem;
-                white-space: nowrap;
-                justify-self: start;
-                width: 90px;
-            }
-            .econ-stat-value { font-size: 1rem; }
+            /* Same stacked design as desktop, scaled down */
+            .econ-stat { padding: 0.65rem 0.75rem; }
+            .econ-stat-label { font-size: 0.56rem; }
+            .econ-stat-value { font-size: 1.25rem; }
             .econ-stat-trend { font-size: 0.55rem; }
-            .econ-stat-date {
-                font-size: 0.55rem;
-                white-space: nowrap;
-                text-align: right;
-            }
+            .econ-stat-date { font-size: 0.55rem; white-space: nowrap; }
             #econ-fed-date { font-size: 0.5rem; }
             .fomc-s-badge { display: none; }
         }
@@ -3330,6 +3321,22 @@
         }
         .pulse-chip.above { color: #4ade80; border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.07); }
         .pulse-chip.below { color: #ef4444; border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.07); }
+
+        /* Mobile: all three SMA chips stay on one line */
+        @media (max-width: 640px) {
+            .pulse-chips { flex-wrap: nowrap; gap: 0.25rem; }
+            .pulse-chip {
+                flex: 1 1 0;
+                min-width: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.22rem;
+                font-size: 0.55rem;
+                padding: 0.14rem 0.3rem;
+                white-space: nowrap;
+            }
+        }
         .pulse-note {
             font-size: 0.62rem;
             color: rgba(255,255,255,0.25);

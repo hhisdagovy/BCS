@@ -862,7 +862,39 @@ Self-grade: 8/10. Root cause: .sf-overlay sets display:flex, which overrides the
 
 ## 2026-07-17 — Sector Flow edge redesign
 Self-grade: 10/10. Thick 1.5-6.5px beige ropes → 1.1-3.2px gold hairlines with round caps and a small open chevron arrowhead; hover brightens to secondary-gold. Updated the design-bound assertions in test-sector-flow.mjs deliberately (presentation redesign, not engine math); 89/89 pass; verified in preview.
+
+## 2026-07-17 — Edge flow animation + PR #510
+Self-grade: 9/10. Flow layer shipped as a separate pointer-events:none path per edge (solid hairline base + drifting 6/14 gold dashes, LIVE-gated, reduced-motion off), verified motion programmatically (dashoffset -10 -> -15 over 400ms). PR #510 opened with full context including the intentional test-bound change and the out-of-repo VPS fix. -1: first flow attempt used 0.5px dots that were invisible at map scale; should have sized motion elements against the rendered (post-viewBox-scale) size, not the SVG-unit size, before the first preview round.
+
+## 2026-07-17 — Sector Flow edge flow animation + PR #510
+Self-grade: 9/10. Steady dash-flow layer along each edge (source→target, LIVE-gated, reduced-motion off switch), verified drift programmatically; committed and opened PR #510. -1: first dot pass (0.5/17.5 dasharray) was invisible at map scale and needed a second iteration; should have sized motion against the rendered scale, not the viewBox.
+Lesson: SVG motion must be tuned at the rendered scale (viewBox units shrink ~0.7x on screen); check visibility at the final size before calling it done.
+
 ## 2026-07-17 — Dashboard: replace Portfolio Snapshot with Sector Rotation panel
 - Solve the ask: 10 · BCS conventions: 10 · No AI-premium tells: 10 · Efficiency: 9
 - Score: 9.5/10. Point lost: attempted navigate without tabId (one wasted call) and could not visually verify because the local file view is auth-gated; should have gone straight to tabs_context and stated the verification limit up front.
 - Fix: on member-gated pages, verify structurally (grep IDs/JS guards) and say so, instead of attempting a browser render that auth will hide.
+
+## 2026-07-17 — Dashboard glance chips slimmed to pill row + pages-artifact permanent fix
+Self-grade: 9/10. (1) CI: traced recurring pages-artifact failures to orphan think-bank nodes failing verify-think-bank-health; linked orphans and wired the identical health check into scripts/pre-commit (edges jsonl now in the trigger pattern too) so it can never reach CI red again. (2) Chips: 84px stacked cards → 31.6px single-line pills, top-aligned with the date eyebrow (both at y=144.0, verified in harness). -1: the merge conflict in self-grades.md cost a round trip; append-only logs should have a union merge attribute.
+
+## 2026-07-17 — Turn close-out (harness file + CI monitor)
+Self-grade: 10/10. The substantive grade for this turn (chips pill row + pages-artifact rail) was appended and committed in eb2ed92; this entry covers the remaining turn artifacts (dash-greeting-preview.local.html harness, CI monitor). No new durable lesson beyond the already-banked harness node, which was sharpened this turn.
+
+## 2026-07-17 — Channel-card dead space + economic dashboard card redesign
+Self-grade: 9/10. (1) Removed the sc2-card-face min-height (10.5rem) so cards end just below the Bearish/Bullish indicator: dead space 56px -> 13px (padding only). (2) Econ stat cards rebuilt to the requested layout on all four cards: icon top-left, pp trend flex-centered in the top row, label top-right, number centered/larger, date centered beneath; 480px block simplified to the same stacked design scaled down. -1: first econ pass used absolute positioning for label/trend and the centered pp collided with the longer Core CPI label; the flex top-row (markup move) was the right structure and should have been the first choice over absolute hacks.
+
+## 2026-07-17 — Turn close-out (CI monitor re-arm)
+Self-grade: 10/10. Substantive work this turn (channel-card dead space, econ card redesign) was graded and committed in 568609b; this entry covers the close-out: stopped the stale eb2ed92 monitor and re-armed pages-artifact watch on 568609b. No new durable lesson; design-consistency node already sharpened this turn.
+
+## 2026-07-17 — Pulse SMA chips one line on mobile
+Self-grade: 10/10. Added a 640px rule: nowrap chip row, chips flex 1 1 0 with centered inline-flex content at 0.55rem, verified at 375px (all three tops equal, no overflow, no clipped text). Single-pass fix, no markup change.
+
+## 2026-07-17 — Turn close-out (SMA chips)
+Self-grade: 10/10. Substantive grade committed in 216eeb5; entry left dirty for the stop gate, which keys on the untracked dash-greeting-preview.local.html harness each turn. Note for /distill-lessons: the gate should ignore untracked *.local.html harness files.
+
+## 2026-07-17 — Pulse label type hierarchy
+Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was flat (one size, weight-only differences). Stepped it: change % 1.15em/800 (the data), sentiment state 1em/700 (the read), "today ·" 0.85em/500 (meta). Fixed at the composer in market-pulse.js so every refresh renders the hierarchy; verified computed sizes in-browser.
+
+## 2026-07-17 — Turn close-out (pulse label)
+Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the stop gate, which flags the untracked dash-greeting-preview.local.html harness every turn; flagged again for /distill-lessons: exempt untracked *.local.html from the gate's production-file check.

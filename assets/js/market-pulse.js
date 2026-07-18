@@ -157,8 +157,8 @@ import { TWELVE_DATA_API } from './config.js';
             var chgColor = up ? '#4ade80' : '#ef4444';
             var chgStr = (up ? '▲ ' : '▼ ') + Math.abs(changePct).toFixed(2) + '%';
             labelEl.innerHTML =
-                '<span style="color:' + chgColor + ';font-weight:700;">' + chgStr + '</span>' +
-                '<span style="color:rgba(255,255,255,0.35);"> today &middot; </span>' +
+                '<span style="color:' + chgColor + ';font-weight:800;font-size:1.15em;">' + chgStr + '</span>' +
+                '<span style="color:rgba(255,255,255,0.35);font-weight:500;font-size:0.85em;"> today &middot; </span>' +
                 '<span style="color:' + meta.color + ';font-weight:700;">' + meta.label + '</span>';
             labelEl.style.color = '';
         }
