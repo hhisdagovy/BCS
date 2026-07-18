@@ -869,3 +869,8 @@ Self-grade: 9/10. Flow layer shipped as a separate pointer-events:none path per 
 ## 2026-07-17 — Sector Flow edge flow animation + PR #510
 Self-grade: 9/10. Steady dash-flow layer along each edge (source→target, LIVE-gated, reduced-motion off switch), verified drift programmatically; committed and opened PR #510. -1: first dot pass (0.5/17.5 dasharray) was invisible at map scale and needed a second iteration; should have sized motion against the rendered scale, not the viewBox.
 Lesson: SVG motion must be tuned at the rendered scale (viewBox units shrink ~0.7x on screen); check visibility at the final size before calling it done.
+
+## 2026-07-17 — Dashboard: replace Portfolio Snapshot with Sector Rotation panel
+- Solve the ask: 10 · BCS conventions: 10 · No AI-premium tells: 10 · Efficiency: 9
+- Score: 9.5/10. Point lost: attempted navigate without tabId (one wasted call) and could not visually verify because the local file view is auth-gated; should have gone straight to tabs_context and stated the verification limit up front.
+- Fix: on member-gated pages, verify structurally (grep IDs/JS guards) and say so, instead of attempting a browser render that auth will hide.
