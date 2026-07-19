@@ -15,7 +15,7 @@
     "root-html"
   ],
   "visited": [],
-  "cycle_start": "2026-07-18",
+  "cycle_start": "2026-07-19",
   "clean_log": [],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
@@ -30,6 +30,6 @@
     "signal-pages": "pages/signals/*.html \u2014 nav component, auth guards, credentials",
     "guide-pages": "pages/guides/*.html \u2014 nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
-    "_history": "Cycle 6 completed 2026-07-18: this run scanned the final 4 unvisited sections (src-lib, signal-pages, guide-pages, root-html), all clean. All 12 sections now visited \u2014 cycle 7 starts fresh from backend on 2026-07-18."
+    "_history": "Cycle 5 completed 2026-07-14: state file JSON was corrupted by duplicate top-level keys from prior unmerged writes; repaired keeping the cycle-5-in-progress state (backend..signal-pages already clean 2026-07-04 to 07-07) as ground truth. This run scanned the remaining two sections: guide-pages clean (17 member-gated pages, bcs-auth-pending gate present on all), root-html clean (prior HIGH-001 body{overflow-x:hidden} on 7 legal pages reconfirmed fixed to overflow-x:clip, no new findings). All 12 sections now visited \u2014 cycle 6 starts fresh from backend on 2026-07-14. Cycle 6 completed 2026-07-19: src-lib clean (unwrapMemberPayload/parseFunctionsHttpError both actively imported, supabase-browser.js sole live client, supabase.ts vestigial createClient reconfirmed dead/documented), signal-pages clean (6 pages, nav-placeholder + no overflow/credentials), guide-pages clean (17 pages, bcs-auth-pending gate reconfirmed), root-html clean (16 pages, no overflow/hardcoded nav/credentials/accidental auth guards). Cycle 7 starts fresh from backend on 2026-07-19."
   }
 }
