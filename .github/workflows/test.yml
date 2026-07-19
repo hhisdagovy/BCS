@@ -11,7 +11,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Detects which areas changed so downstream jobs can skip when their
+  # sources are untouched. Guard jobs (pages-artifact, legal-guards,
+  # memory-flywheel) always run regardless.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      agents: ${{ steps.filter.outputs.agents }}
+      backend: ${{ steps.filter.outputs.backend }}
+      edge: ${{ steps.filter.outputs.edge }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      track_record: ${{ steps.filter.outputs.track_record }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            agents:
+              - 'agent_system/**'
+              - '.github/workflows/test.yml'
+            backend:
+              - 'backend/**'
+              - '.github/workflows/test.yml'
+            edge:
+              - 'supabase/**'
+              - 'scripts/check-edge-function-manifest.mjs'
+              - '.github/workflows/test.yml'
+            frontend:
+              - '*.html'
+              - 'pages/**'
+              - 'assets/**'
+              - 'src/**'
+              - 'crm/**'
+              - 'agents/**'
+              - 'about/**'
+              - 'scripts/**'
+              - '.github/workflows/test.yml'
+            track_record:
+              - 'track-record.html'
+              - 'assets/js/bcs-replay.mjs'
+              - 'assets/js/pages/track-record*'
+              - 'scripts/audit-track-record.mjs'
+              - 'scripts/methodology-check.mjs'
+              - 'scripts/replay-fixture-206.json'
+              - '.github/workflows/test.yml'
+
   agent-system:
+    needs: changes
+    if: needs.changes.outputs.agents == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +76,8 @@ jobs:
         run: PYTHONPATH=. python -m agent_system.scanner.tests.smoke_checks
 
   backend-pytest:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,6 +98,8 @@ jobs:
         run: pytest tests/ -q
 
   edge-shared-deno:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +112,8 @@ jobs:
         run: deno test --allow-env supabase/functions/_shared/
 
   edge-webhook-integration:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +126,8 @@ jobs:
         run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
 
   edge-deploy-drift:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -126,6 +183,8 @@ jobs:
           bash scripts/check-secrets.sh
 
   e2e-smoke:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -148,6 +207,8 @@ jobs:
         run: node scripts/smoke-e2e.mjs
 
   track-record-audit:
+    needs: changes
+    if: needs.changes.outputs.track_record == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -198,6 +259,8 @@ jobs:
           bash scripts/verify-memory-flywheel-ci.sh "$BASE" "$HEAD"
 
   e2e-member:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
