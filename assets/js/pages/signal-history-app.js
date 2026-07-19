@@ -7,8 +7,7 @@
             fetchMemberState,
             evaluateMemberStateAccess,
             isStaffUser,
-            isAdminUser
-        } from '/assets/js/supabase-auth-check.js';
+            isAdminUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { statsPeriodToDates } from '/assets/js/stats-period.js';
 
         const STOCK_STYLES = {
@@ -1116,7 +1115,7 @@
             if (!e.persisted) return;
             const sb = await getSupabase();
             const { data } = await sb.auth.getSession();
-            if (!data?.session) window.location.replace('login.html');
+            if (!data?.session) { redirectToLogin('login.html'); return; }
         });
 
         /* ── Signal Activity Polar Year Clock ── */
@@ -1453,7 +1452,7 @@
             const { data: sess } = await _supabase.auth.getSession();
             const user = sess?.session?.user;
             if (!user) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return;
             }
 

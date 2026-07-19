@@ -63,12 +63,31 @@ export function requireAuth(redirectPath) {
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        if (!data?.session) window.location.href = target;
+        if (!data?.session) {
+            redirectToLogin(target);
+        }
     };
     run();
     window.addEventListener('pageshow', (e) => {
         if (e.persisted) run();
     });
+}
+
+/** Clear legacy nav flags. Safe to call when Supabase session is gone. */
+export function clearLegacyLoginFlags() {
+    try {
+        localStorage.removeItem('bluechip_logged_in');
+        localStorage.removeItem('bluechip_user_email');
+        localStorage.removeItem('bluechip_is_admin');
+        sessionStorage.removeItem('bluechip_logged_in');
+        sessionStorage.removeItem('bluechip_user_email');
+    } catch (_) {}
+}
+
+/** Go to login and drop stale member-nav flags so chrome matches auth state. */
+export function redirectToLogin(loginPath) {
+    clearLegacyLoginFlags();
+    window.location.href = loginPath || 'login.html';
 }
 
 export async function performSupabaseLogout(loginPath) {
@@ -78,13 +97,7 @@ export async function performSupabaseLogout(loginPath) {
     } catch (e) {
         console.error('Logout error:', e);
     }
-    try {
-        localStorage.removeItem('bluechip_logged_in');
-        localStorage.removeItem('bluechip_user_email');
-        localStorage.removeItem('bluechip_is_admin');
-        sessionStorage.removeItem('bluechip_logged_in');
-        sessionStorage.removeItem('bluechip_user_email');
-    } catch (_) {}
+    clearLegacyLoginFlags();
     window.location.replace(loginPath || 'login.html');
 }
 
@@ -111,7 +124,30 @@ export function redirectIfLoggedIn(destination) {
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        if (!data?.session) return;
+        if (!data?.session) {
+            // Session gone but legacy flags may still paint the member nav on login.
+            let hadLegacyFlags = false;
+            try {
+                hadLegacyFlags = !!(
+                    localStorage.getItem('bluechip_logged_in') ||
+                    sessionStorage.getItem('bluechip_logged_in')
+                );
+            } catch (_) {}
+            clearLegacyLoginFlags();
+            // Nav already injected from stale flags — one soft reload rebuilds public chrome.
+            if (
+                hadLegacyFlags &&
+                typeof window !== 'undefined' &&
+                /login/i.test(window.location.pathname || '') &&
+                !window.__bcsClearedStaleLoginNav
+            ) {
+                window.__bcsClearedStaleLoginNav = true;
+                window.location.replace(
+                    window.location.pathname + window.location.search + window.location.hash
+                );
+            }
+            return;
+        }
         if (!(await sessionHasActiveMembership(supabase))) {
             await redirectToInactiveAccount('login.html');
             return;
@@ -138,7 +174,7 @@ function revealAuthGate() {
 
 export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
     const _login = () => {
-        window.location.href = loginPath || '../../login.html';
+        redirectToLogin(loginPath || '../../login.html');
     };
     const _upgrade = () => {
         window.location.href = upgradePath || '../../upgrade.html';

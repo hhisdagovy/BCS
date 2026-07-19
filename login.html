@@ -636,7 +636,14 @@
         import { getSupabase, setSupabaseRememberPreference } from './src/lib/supabase-browser.js';
         import { parseFunctionsHttpError } from './src/lib/parse-functions-http-error.js';
         import { isEntitlementBlocked } from '/assets/js/supabase-member-access.js';
-        import { INACTIVE_ACCOUNT_REASON } from '/assets/js/supabase-auth-check.js';
+        import {
+            INACTIVE_ACCOUNT_REASON,
+            redirectIfLoggedIn
+        } from '/assets/js/supabase-auth-check.js';
+
+        // Real Supabase session → leave login. Stale bluechip_* flags alone stay
+        // on this page until redirectIfLoggedIn clears them (no session path).
+        redirectIfLoggedIn('dashboard.html');
 
         const loginForm = document.getElementById('loginForm');
         const errorMessage = document.getElementById('errorMessage');
@@ -756,6 +763,16 @@
 
             try {
                 setSupabaseRememberPreference(rememberMe);
+                // Session-only login: drop any prior localStorage Supabase tokens so
+                // this tab is not dual-homed with an old "remember me" session.
+                if (!rememberMe) {
+                    try {
+                        for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+                            const key = localStorage.key(i);
+                            if (key && key.indexOf('sb-') === 0) localStorage.removeItem(key);
+                        }
+                    } catch (_e) {}
+                }
                 const supabase = await getSupabase();
                 const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 

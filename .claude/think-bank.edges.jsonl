@@ -502,3 +502,6 @@
 {"from": "localhost-port-may-serve-stale-worktree", "to": "inspect-data-before-querying", "rel": "example-of"}
 {"from": "localhost-port-may-serve-stale-worktree", "to": "mobile-hero-toggle-is-not-the-label-layer", "rel": "related"}
 {"from": "explicit-push-main-is-operator-override", "to": "claim-visible-only-after-deploy", "rel": "related"}
+{"from": "auth-nav-flags-vs-supabase-session", "to": "supabase-single-client", "rel": "related"}
+{"from": "auth-nav-flags-vs-supabase-session", "to": "fix-the-firing-mechanism-not-the-resting-state", "rel": "example-of"}
+{"from": "auth-nav-flags-vs-supabase-session", "to": "pkce-double-exchange-race", "rel": "related"}

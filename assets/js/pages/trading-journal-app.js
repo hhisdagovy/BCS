@@ -6,8 +6,7 @@
             redirectToInactiveAccount,
             fetchMemberState,
             evaluateMemberStateAccess,
-            isStaffUser
-        } from '/assets/js/supabase-auth-check.js';
+            isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
 
         // Trading Journal Application
         let trades = [];
@@ -1868,7 +1867,7 @@
             if (!e.persisted) return;
             const supabase = await getSupabase();
             const { data } = await supabase.auth.getSession();
-            if (!data?.session) window.location.replace('login.html');
+            if (!data?.session) { redirectToLogin('login.html'); return; }
         });
 
         async function initTradingJournal() {
@@ -1876,7 +1875,7 @@
             const { data: sess } = await supabase.auth.getSession();
             const user = sess?.session?.user;
             if (!user) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return;
             }
             try {
