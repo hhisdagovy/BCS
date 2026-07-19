@@ -899,6 +899,15 @@ Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was fla
 ## 2026-07-17 — Turn close-out (pulse label)
 Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the stop gate, which flags the untracked dash-greeting-preview.local.html harness every turn; flagged again for /distill-lessons: exempt untracked *.local.html from the gate's production-file check.
 
+## 2026-07-18 — operator-review (weekly, scheduled)
+Read-receipt: applied T3 (root fix over band-aid; cited-but-unbuilt rail is itself a band-aid), T4 (compounding systems), T6 (never skip the protocol).
+- Solved the ask: 9 — `operator-mine.mjs` found zero direct corrections again, so mined the self-grade log itself for evidence (same discipline as 2026-07-04/07-11). Found a genuine second instance of T3's core pattern: the `pre-commit-branch-reverify` rail (from the 2026-07-11 signal-meta branch-race, 7/10) was cited again in the 2026-07-12 distill report and still not built a week later. Tightened T3's threshold to "twice, any lesson, not just the same one, is the trigger" and — new this run — acted on it by spawning the build task instead of writing a third recommendation.
+- BCS conventions: 10 — scope respected exactly (operator-profile.md, one think-bank node, self-grades.md read-only, week's commits); no product code edited; branch cut from freshly pulled main; PR will not auto-merge.
+- AI-premium tells: n/a.
+- Efficiency: 9 — found leftover uncommitted WIP (hygiene-state.json, screenshot images) from a prior session at start; stashed rather than discarded before pulling, costing one extra step but no lost work.
+- Anticipation: 9 — predicted from T3's own wording that a twice-cited rail should be built now, not re-reported, and acted on it in-session via spawn_task.
+Self-grade: **9/10 (A)**. Held back: the branch-reverify rail is spawned, not yet merged — the loop closes only once that PR lands; next review should verify it shipped.
+
 ## 2026-07-18 — Perf cycle: faq clean
 Self-grade: 9/10. Applied from memory: prior perf-cycle lessons on median-of-3 with outlier handling and TTFB-is-environmental framing. Measured /faq live via Lighthouse desktop preset; run 1 came back with an 8.2s TTFB / 2.9s FCP wildly inconsistent with runs 2-5, so I ran 2 extra passes and took the median of the 4 consistent runs (99 perf, 671ms FCP, 804ms LCP, 0ms TBT) instead of reporting a false failure. All targets met, no fix needed, no PR (clean section per routine step 5) — advanced perf-state.json to faq visited, appended clean_log, updated the baseline with the prior-baseline comparison preserved inline. -1: didn't investigate why run 1 spiked (likely first-invocation Chrome/DNS cold start) before discarding it; a note on root cause would make the outlier call more defensible on audit.
 ## 2026-07-18 — GitHub usage diagnosis + CI path filters
