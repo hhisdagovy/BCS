@@ -16,6 +16,8 @@ jobs:
   # memory-flywheel) always run regardless.
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
     outputs:
       agents: ${{ steps.filter.outputs.agents }}
       backend: ${{ steps.filter.outputs.backend }}

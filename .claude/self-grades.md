@@ -913,6 +913,10 @@ Self-grade: 9/10. Applied from memory: prior perf-cycle lessons on median-of-3 w
 ## 2026-07-18 — GitHub usage diagnosis + CI path filters
 Self-grade: 9/10. Diagnosed the June-to-July Actions usage jump (test.yml added 2026-07-01: 9 jobs on every push and PR of a private repo) from git history and workflow runs, then shipped dorny/paths-filter gating for the heavy jobs on branch claude/github-usage-comparison-bdtdwd. Guard jobs stay always-on; workflow file included in every filter. Lost a point: first pass used a hyphenated filter output (track-record) that breaks dot-notation expressions; caught and renamed to track_record before pushing, but should have known the constraint up front.
 
+## 2026-07-19 — Fix conflicts + merge chore PRs
+- Read-receipt: applied "hygiene-state newer cycle_start wins" lesson when resolving #527 conflict.
+- Merged chore PRs #532, #531, #530, #529, #526; resolved conflicts on #527 (left open, not a chore).
+- Self-grade: 9/10 — one wasted loop pass (merged branches without pushing per-iteration), redone; otherwise sequential re-conflicts handled efficiently.
 ## 2026-07-19 — Perf cycle: faq duplicate detected, no-op
 Read-receipt: applied memory lesson on median-of-3 with outlier handling for Lighthouse runs.
 - Solved the ask: 8 — measured /faq fresh (3 Lighthouse runs, median perf 99/775.75ms LCP/242.3KB), matching prior baseline. But before committing, discovered PR #526 (2026-07-18, still open) already ran this exact section and reached the same clean conclusion — main's perf-state.json hadn't advanced because that PR is unmerged. Correctly avoided opening a duplicate PR/branch; reverted local state edits and reported the finding instead.
