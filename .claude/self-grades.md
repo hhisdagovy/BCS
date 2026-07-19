@@ -901,3 +901,12 @@ Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the s
 
 ## 2026-07-18 — GitHub usage diagnosis + CI path filters
 Self-grade: 9/10. Diagnosed the June-to-July Actions usage jump (test.yml added 2026-07-01: 9 jobs on every push and PR of a private repo) from git history and workflow runs, then shipped dorny/paths-filter gating for the heavy jobs on branch claude/github-usage-comparison-bdtdwd. Guard jobs stay always-on; workflow file included in every filter. Lost a point: first pass used a hyphenated filter output (track-record) that breaks dot-notation expressions; caught and renamed to track_record before pushing, but should have known the constraint up front.
+
+## 2026-07-19 — Perf cycle: faq duplicate detected, no-op
+Read-receipt: applied memory lesson on median-of-3 with outlier handling for Lighthouse runs.
+- Solved the ask: 8 — measured /faq fresh (3 Lighthouse runs, median perf 99/775.75ms LCP/242.3KB), matching prior baseline. But before committing, discovered PR #526 (2026-07-18, still open) already ran this exact section and reached the same clean conclusion — main's perf-state.json hadn't advanced because that PR is unmerged. Correctly avoided opening a duplicate PR/branch; reverted local state edits and reported the finding instead.
+- BCS conventions: 10 — no product files touched, no branch/PR created for redundant work, front-door branch-isolation posture respected (nothing to isolate since nothing shipped).
+- AI-premium tells: n/a.
+- Efficiency: 6 — ran 3 live Lighthouse passes and wrote full report files before checking whether the section was already in flight; should have checked `gh pr list --search "perf_agent"` for open perf PRs against this section BEFORE measuring, not after. Cost: 3 wasted Lighthouse runs.
+- Fix: added think-bank node `perf-open-pr-blocks-state-advance` so future perf-cycle runs check for an open unmerged section PR before re-measuring.
+Self-grade: **7/10 (B+)**. Held back for measuring before checking in-flight PRs — the exact kind of stale-state check the routine's step 1 baseline read should have caught by grepping open branches, not just git log.
