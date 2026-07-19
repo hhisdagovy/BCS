@@ -664,3 +664,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Root cause = dual auth truth: nav uses bluechip_logged_in flags; Supabase tokens moved to sessionStorage on refresh when remember unset, deleting localStorage and orphaning other tabs. login.html never called redirectIfLoggedIn. Fixed storage setItem (stop wiping localStorage on session-only preference), infer remember from existing localStorage token, redirectIfLoggedIn on login + clearLegacyLoginFlags/redirectToLogin on session miss across member apps.
 - What cost the points: No live multi-tab browser proof in this environment; operator should hard-refresh and retest two tabs.
 - Banked: auth-nav-flags-vs-supabase-session
+
+### 2026-07-19 · Logout one tab kills other sessions
+- Task: Logging out of one tab/session also logged out the other (often production vs localhost or multi-tab).
+- Self-grade: **9/10**
+- Applied prior lessons: auth-nav-flags-vs-supabase-session, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: Root cause was default supabase.auth.signOut() scope global (revokes every refresh token for the user) plus removeItem/clear wiping both localStorage and sessionStorage. Switched user logout to scope:local; storage clear respects remember-me; forced inactive/account-issue still global; unified page logouts through performSupabaseLogout.
+- What cost the points: Same-origin tabs with Remember me still share one browser login by design — document that for the operator.
+- Banked: logout-scope-local-not-global

@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
+        import { isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
 
         let supabase = null;
@@ -48,8 +48,7 @@
             const ok = await isStaffUser(supabase);
             if (!ok) {
                 alert('Access denied. Your user must be in public.bcs_site_staff.');
-                await supabase.auth.signOut();
-                redirectToLogin('login.html');
+                await performSupabaseLogout('login.html');
                 return false;
             }
             return true;
@@ -286,16 +285,7 @@
         });
 
         window.logout = async function () {
-            try {
-                await ensureSupabase();
-                await supabase.auth.signOut();
-                localStorage.removeItem('bluechip_logged_in');
-                localStorage.removeItem('bluechip_user_email');
-                localStorage.removeItem('bluechip_is_admin');
-                sessionStorage.removeItem('bluechip_logged_in');
-                sessionStorage.removeItem('bluechip_user_email');
-                window.location.replace('login.html');
-            } catch (e) { console.error(e); }
+            await performSupabaseLogout('login.html');
         };
 
         window.addEventListener('pageshow', async (e) => {

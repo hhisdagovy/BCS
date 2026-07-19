@@ -1,6 +1,10 @@
 // Member-site auth helpers (Supabase)
 // Root-absolute URLs so imports work from any page URL (trailing slashes, rewrites).
-import { getSupabase } from '/src/lib/supabase-browser.js';
+import {
+    getSupabase,
+    getSupabaseRememberPreference,
+    clearSupabaseAuthStorage
+} from '/src/lib/supabase-browser.js';
 import {
     fetchMemberState,
     evaluateMemberStateAccess,
@@ -73,40 +77,71 @@ export function requireAuth(redirectPath) {
     });
 }
 
-/** Clear legacy nav flags. Safe to call when Supabase session is gone. */
-export function clearLegacyLoginFlags() {
+/**
+ * Clear legacy nav flags.
+ * @param {{ all?: boolean }} [opts]
+ *   all=true (default): clear localStorage + sessionStorage flags.
+ *   all=false: only this tab's sessionStorage flags (tab-local logout).
+ */
+export function clearLegacyLoginFlags(opts) {
+    const clearLocal = !opts || opts.all !== false;
     try {
-        localStorage.removeItem('bluechip_logged_in');
-        localStorage.removeItem('bluechip_user_email');
-        localStorage.removeItem('bluechip_is_admin');
         sessionStorage.removeItem('bluechip_logged_in');
         sessionStorage.removeItem('bluechip_user_email');
+        if (clearLocal) {
+            localStorage.removeItem('bluechip_logged_in');
+            localStorage.removeItem('bluechip_user_email');
+            localStorage.removeItem('bluechip_is_admin');
+        }
     } catch (_) {}
 }
 
 /** Go to login and drop stale member-nav flags so chrome matches auth state. */
 export function redirectToLogin(loginPath) {
-    clearLegacyLoginFlags();
+    clearLegacyLoginFlags({ all: true });
     window.location.href = loginPath || 'login.html';
 }
 
-export async function performSupabaseLogout(loginPath) {
+/**
+ * User-initiated logout.
+ * Uses scope:'local' so signing out of production does not revoke the refresh
+ * token used by localhost (or another browser). Default Supabase signOut is
+ * global and kills every session for the user.
+ *
+ * @param {string} [loginPath]
+ * @param {{ scope?: 'local'|'global'|'others' }} [options]
+ */
+export async function performSupabaseLogout(loginPath, options) {
+    const scope = (options && options.scope) || 'local';
+    const remember = getSupabaseRememberPreference();
     try {
         const supabase = await getSupabase();
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: scope });
     } catch (e) {
         console.error('Logout error:', e);
     }
-    clearLegacyLoginFlags();
+    // Belt-and-suspenders: custom storage adapter may leave keys when scope is local.
+    try {
+        clearSupabaseAuthStorage({ all: remember || scope === 'global' });
+    } catch (_) {}
+    // Remember-off: only drop this tab's flags so another tab's remembered chrome stays.
+    clearLegacyLoginFlags({ all: remember || scope === 'global' });
     window.location.replace(loginPath || 'login.html');
 }
 
 export async function redirectToAccountIssue(loginPath) {
-    await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON));
+    // Forced security path: revoke every session for this user.
+    await performSupabaseLogout(
+        buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON),
+        { scope: 'global' }
+    );
 }
 
 export async function redirectToInactiveAccount(loginPath) {
-    await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON));
+    await performSupabaseLogout(
+        buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON),
+        { scope: 'global' }
+    );
 }
 
 export async function sessionHasActiveMembership(supabase) {
