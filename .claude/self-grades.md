@@ -899,6 +899,17 @@ Self-grade: 10/10. The composite "▼ 0.99% today · Mild Bearish" label was fla
 ## 2026-07-17 — Turn close-out (pulse label)
 Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the stop gate, which flags the untracked dash-greeting-preview.local.html harness every turn; flagged again for /distill-lessons: exempt untracked *.local.html from the gate's production-file check.
 
+## 2026-07-18 — operator-review (weekly, scheduled)
+Read-receipt: applied T3 (root fix over band-aid; cited-but-unbuilt rail is itself a band-aid), T4 (compounding systems), T6 (never skip the protocol).
+- Solved the ask: 9 — `operator-mine.mjs` found zero direct corrections again, so mined the self-grade log itself for evidence (same discipline as 2026-07-04/07-11). Found a genuine second instance of T3's core pattern: the `pre-commit-branch-reverify` rail (from the 2026-07-11 signal-meta branch-race, 7/10) was cited again in the 2026-07-12 distill report and still not built a week later. Tightened T3's threshold to "twice, any lesson, not just the same one, is the trigger" and — new this run — acted on it by spawning the build task instead of writing a third recommendation.
+- BCS conventions: 10 — scope respected exactly (operator-profile.md, one think-bank node, self-grades.md read-only, week's commits); no product code edited; branch cut from freshly pulled main; PR will not auto-merge.
+- AI-premium tells: n/a.
+- Efficiency: 9 — found leftover uncommitted WIP (hygiene-state.json, screenshot images) from a prior session at start; stashed rather than discarded before pulling, costing one extra step but no lost work.
+- Anticipation: 9 — predicted from T3's own wording that a twice-cited rail should be built now, not re-reported, and acted on it in-session via spawn_task.
+Self-grade: **9/10 (A)**. Held back: the branch-reverify rail is spawned, not yet merged — the loop closes only once that PR lands; next review should verify it shipped.
+
+## 2026-07-18 — Perf cycle: faq clean
+Self-grade: 9/10. Applied from memory: prior perf-cycle lessons on median-of-3 with outlier handling and TTFB-is-environmental framing. Measured /faq live via Lighthouse desktop preset; run 1 came back with an 8.2s TTFB / 2.9s FCP wildly inconsistent with runs 2-5, so I ran 2 extra passes and took the median of the 4 consistent runs (99 perf, 671ms FCP, 804ms LCP, 0ms TBT) instead of reporting a false failure. All targets met, no fix needed, no PR (clean section per routine step 5) — advanced perf-state.json to faq visited, appended clean_log, updated the baseline with the prior-baseline comparison preserved inline. -1: didn't investigate why run 1 spiked (likely first-invocation Chrome/DNS cold start) before discarding it; a note on root cause would make the outlier call more defensible on audit.
 ## 2026-07-18 — GitHub usage diagnosis + CI path filters
 Self-grade: 9/10. Diagnosed the June-to-July Actions usage jump (test.yml added 2026-07-01: 9 jobs on every push and PR of a private repo) from git history and workflow runs, then shipped dorny/paths-filter gating for the heavy jobs on branch claude/github-usage-comparison-bdtdwd. Guard jobs stay always-on; workflow file included in every filter. Lost a point: first pass used a hyphenated filter output (track-record) that breaks dot-notation expressions; caught and renamed to track_record before pushing, but should have known the constraint up front.
 
@@ -906,3 +917,18 @@ Self-grade: 9/10. Diagnosed the June-to-July Actions usage jump (test.yml added 
 - Read-receipt: applied "hygiene-state newer cycle_start wins" lesson when resolving #527 conflict.
 - Merged chore PRs #532, #531, #530, #529, #526; resolved conflicts on #527 (left open, not a chore).
 - Self-grade: 9/10 — one wasted loop pass (merged branches without pushing per-iteration), redone; otherwise sequential re-conflicts handled efficiently.
+## 2026-07-19 — Perf cycle: faq duplicate detected, no-op
+Read-receipt: applied memory lesson on median-of-3 with outlier handling for Lighthouse runs.
+- Solved the ask: 8 — measured /faq fresh (3 Lighthouse runs, median perf 99/775.75ms LCP/242.3KB), matching prior baseline. But before committing, discovered PR #526 (2026-07-18, still open) already ran this exact section and reached the same clean conclusion — main's perf-state.json hadn't advanced because that PR is unmerged. Correctly avoided opening a duplicate PR/branch; reverted local state edits and reported the finding instead.
+- BCS conventions: 10 — no product files touched, no branch/PR created for redundant work, front-door branch-isolation posture respected (nothing to isolate since nothing shipped).
+- AI-premium tells: n/a.
+- Efficiency: 6 — ran 3 live Lighthouse passes and wrote full report files before checking whether the section was already in flight; should have checked `gh pr list --search "perf_agent"` for open perf PRs against this section BEFORE measuring, not after. Cost: 3 wasted Lighthouse runs.
+- Fix: added think-bank node `perf-open-pr-blocks-state-advance` so future perf-cycle runs check for an open unmerged section PR before re-measuring.
+Self-grade: **7/10 (B+)**. Held back for measuring before checking in-flight PRs — the exact kind of stale-state check the routine's step 1 baseline read should have caught by grepping open branches, not just git log.
+## 2026-07-19 — /distill-lessons weekly run (window 07-13..07-19)
+Read-receipt: applied the 2026-07-12 report's own lesson (recount tier-1 fresh with a script/dedup pass, never trust a prior report's asserted count) — ran a Python id-dedup-by-`updated` pass over `.claude/think-bank.nodes.jsonl` before and after edits instead of trusting the state-file note.
+- Solved the ask: 10 — read all 4 source families for the window (self-grades.md, grok, codex, all 12 agent memory files), found 56 entries total, tallied causes, cleared 2 real ≥2-in-window candidates (push-before-memory-commit ordering x3, jsonl-vs-generated-json x1-in-window/2nd-all-time) and correctly declined 2 more (stale-worktree already self-resolved via a same-week node; no-live-auth-screenshot already covered by tier-1 `verify-in-a-real-browser`, flagged as grading-calibration noise rather than forced into a new node). Sharpened 2 existing nodes (append-only, same id, newer `updated`) rather than adding duplicates. Tier-1 recounted at 15 before and after — no cap action needed. codehygiene.md Operating Lessons reviewed against its 3 in-window entries, correctly left unchanged (all 3 already covered). Build + push both succeeded.
+- BCS conventions: 10 — touched only the files the command scopes (nodes/edges jsonl, distill-state.json, the report, self-grades.md); did not touch hooks, CLAUDE.md, product code, or migrations; two rail recommendations written into the report/node context instead of implemented, per scope.
+- AI-premium tells: n/a — no UI change.
+- Efficiency: 9 — one full pass through all sources, no rework; docked a point for reading the self-grades.md window with a broad `Read offset/limit` instead of a tighter `grep -A` pull, which pulled more context than strictly needed for the tally.
+Self-grade: **9/10 (A)**. Durable finding banked directly into the two sharpened nodes; no new node needed since both candidates already had a home.
