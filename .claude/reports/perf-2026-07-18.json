@@ -1,0 +1,23 @@
+{
+  "date": "2026-07-18",
+  "section": "faq",
+  "method": "lighthouse",
+  "urls": {
+    "/faq": {
+      "runs": 4,
+      "outlier_dropped": {"run": 1, "reason": "TTFB 8224ms, FCP 2875ms — cold-start artifact on first npx/chrome-headless invocation, inconsistent with runs 2-5"},
+      "median": {
+        "perf_score": 99,
+        "ttfb_ms": 16.0,
+        "fcp_ms": 670.7,
+        "lcp_ms": 804.0,
+        "tbt_ms": 0,
+        "cls": 0.0006,
+        "total_bytes": 242353.5,
+        "requests": 36
+      },
+      "targets_met": true
+    }
+  },
+  "result": "clean"
+}

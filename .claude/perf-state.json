@@ -77,7 +77,8 @@
     "signal-nvda",
     "signal-spy",
     "signal-tsla",
-    "about"
+    "about",
+    "faq"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
@@ -90,7 +91,8 @@
     "2026-07-13 signal-nvda: clean \u2014 perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 requests",
     "2026-07-15 signal-spy: clean \u2014 perf 99 (median), FCP 794ms, LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests",
     "2026-07-16 signal-tsla: clean \u2014 perf 99 (median), FCP 799ms, LCP 799ms, TBT 0ms, TTFB 20.7ms, 144.4KB/21 requests",
-    "2026-07-17 about: clean \u2014 perf 100 (median), FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.8ms, 121.7KB/18 requests"
+    "2026-07-17 about: clean \u2014 perf 100 (median), FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.8ms, 121.7KB/18 requests",
+    "2026-07-18 faq: clean \u2014 perf 99 (median of 4, 1 cold-start outlier dropped), FCP 671ms, LCP 804ms, TBT 0ms, TTFB 16ms, 242.4KB/36 requests"
   ],
   "baselines": {
     "home": {
@@ -246,17 +248,27 @@
       "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-07-03 (99/758.7ms LCP, 117KB/16 req) improved slightly to perf 100/816ms LCP/121.7KB/18 req. No fix needed."
     },
     "faq": {
-      "date": "2026-07-04",
+      "date": "2026-07-18",
       "perf_score": 99,
-      "fcp_ms": 828.5,
-      "lcp_ms": 828.5,
+      "fcp_ms": 670.7,
+      "lcp_ms": 804.0,
       "tbt_ms": 0,
-      "cls": 0.0002,
-      "ttfb_ms": 8.6,
-      "total_bytes": 237630,
+      "cls": 0.0006,
+      "ttfb_ms": 16.0,
+      "total_bytes": 242353.5,
       "request_count": 36,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). No fix needed."
+      "note": "All targets met (median of 4 Lighthouse runs, live prod URL; run 1 dropped as an 8.2s-TTFB cold-start outlier inconsistent with runs 2-5). Cycle 2 remeasure — prior baseline 2026-07-04 (99/828.5ms LCP, 237.6KB/36 req) essentially unchanged at 242.4KB/36 req. No fix needed.",
+      "prior_baseline_2026-07-04": {
+        "perf_score": 99,
+        "fcp_ms": 828.5,
+        "lcp_ms": 828.5,
+        "tbt_ms": 0,
+        "cls": 0.0002,
+        "ttfb_ms": 8.6,
+        "total_bytes": 237630,
+        "request_count": 36
+      }
     },
     "roadmap-contact": {
       "date": "2026-07-04",
