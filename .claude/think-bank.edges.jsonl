@@ -505,3 +505,5 @@
 {"from": "auth-nav-flags-vs-supabase-session", "to": "supabase-single-client", "rel": "related"}
 {"from": "auth-nav-flags-vs-supabase-session", "to": "fix-the-firing-mechanism-not-the-resting-state", "rel": "example-of"}
 {"from": "auth-nav-flags-vs-supabase-session", "to": "pkce-double-exchange-race", "rel": "related"}
+{"from": "logout-scope-local-not-global", "to": "auth-nav-flags-vs-supabase-session", "rel": "related"}
+{"from": "logout-scope-local-not-global", "to": "supabase-single-client", "rel": "related"}

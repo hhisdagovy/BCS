@@ -87,7 +87,7 @@
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
         import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
-        import { redirectToInactiveAccount, redirectToLogin } from '/assets/js/supabase-auth-check.js';
+        import { redirectToInactiveAccount, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
         let sessionToken = '';
@@ -567,21 +567,7 @@
         }
 
         window.logout = async function () {
-            try {
-                await ensureSession();
-                await supabase.auth.signOut();
-                localStorage.removeItem('bluechip_logged_in');
-                localStorage.removeItem('bluechip_user_email');
-                sessionStorage.removeItem('bluechip_logged_in');
-                sessionStorage.removeItem('bluechip_user_email');
-                sessionStorage.removeItem('bcs_post_setup');
-                sessionStorage.removeItem('bcs_nav_avatar');
-                sessionStorage.removeItem('bcs_nav_avatar_pos_y');
-                window.location.replace('login.html');
-            } catch (error) {
-                console.error('Sign out error:', error);
-                alert('Error logging out. Please try again.');
-            }
+            await performSupabaseLogout('login.html');
         };
 
         window.addEventListener('pageshow', async (e) => {

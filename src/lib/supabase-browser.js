@@ -52,6 +52,33 @@ export function setSupabaseRememberPreference(remember) {
   }
 }
 
+/**
+ * Clear Supabase auth keys for a user-initiated logout.
+ * - Remember-me on: clear localStorage + sessionStorage (shared browser login).
+ * - Remember-me off: clear only this tab's sessionStorage so a remembered
+ *   session in another tab / localStorage is not wiped.
+ */
+export function clearSupabaseAuthStorage({ all = false } = {}) {
+  const clearStore = (storage) => {
+    try {
+      for (let i = storage.length - 1; i >= 0; i -= 1) {
+        const key = storage.key(i)
+        if (key && key.indexOf('sb-') === 0) storage.removeItem(key)
+      }
+    } catch (_error) {
+      // Ignore storage cleanup failures.
+    }
+  }
+
+  if (all || persistSessionPreference) {
+    clearStore(localStorage)
+    clearStore(sessionStorage)
+    return
+  }
+
+  clearStore(sessionStorage)
+}
+
 async function createSupabaseClient() {
   const config = await getSupabaseConfig()
 
@@ -94,8 +121,14 @@ function createSupabaseAuthStorage() {
       }
     },
     removeItem(key) {
-      removeStorageValue(localStorage, key)
-      removeStorageValue(sessionStorage, key)
+      // Prefer scoped clear so a tab-local (sessionStorage) logout does not
+      // erase a remembered localStorage session used by other tabs.
+      if (persistSessionPreference) {
+        removeStorageValue(localStorage, key)
+        removeStorageValue(sessionStorage, key)
+      } else {
+        removeStorageValue(sessionStorage, key)
+      }
     }
   }
 }

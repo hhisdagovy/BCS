@@ -565,22 +565,15 @@ function buildNav(navType, base, opts) {
 
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
-            localStorage.removeItem('bluechip_logged_in');
-            localStorage.removeItem('bluechip_user_email');
-            localStorage.removeItem('bluechip_is_admin');
-            sessionStorage.removeItem('bluechip_logged_in');
-            sessionStorage.removeItem('bluechip_user_email');
-            try {
-                for (var i = localStorage.length - 1; i >= 0; i--) {
-                    var lk = localStorage.key(i);
-                    if (lk && lk.indexOf('sb-') === 0) localStorage.removeItem(lk);
+            var loginPath = base + 'login.html';
+            import('/assets/js/supabase-auth-check.js').then(function (m) {
+                if (m && typeof m.performSupabaseLogout === 'function') {
+                    return m.performSupabaseLogout(loginPath);
                 }
-                for (var j = sessionStorage.length - 1; j >= 0; j--) {
-                    var sk = sessionStorage.key(j);
-                    if (sk && sk.indexOf('sb-') === 0) sessionStorage.removeItem(sk);
-                }
-            } catch (_) {}
-            window.location.replace(base + 'login');
+                window.location.replace(loginPath);
+            }).catch(function () {
+                window.location.replace(loginPath);
+            });
         };
     }
 

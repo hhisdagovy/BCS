@@ -1,12 +1,11 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { ensureDemoData } from '/assets/js/load-demo-data.js';
-        import {
-            checkPageMaintenance,
+        import { checkPageMaintenance,
             redirectToAccountIssue,
             redirectToInactiveAccount,
             fetchMemberState,
             evaluateMemberStateAccess,
-            isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
+            isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         // Trading Journal Application
         let trades = [];
@@ -1848,19 +1847,8 @@
             }
         };
 
-        window.logout = async function() {
-            try {
-                const supabase = await getSupabase();
-                await supabase.auth.signOut();
-                localStorage.removeItem('bluechip_logged_in');
-                localStorage.removeItem('bluechip_user_email');
-                localStorage.removeItem('bluechip_is_admin');
-                sessionStorage.removeItem('bluechip_logged_in');
-                sessionStorage.removeItem('bluechip_user_email');
-                window.location.replace('login.html');
-            } catch (error) {
-                console.error('Logout error:', error);
-            }
+        window.logout = async function () {
+            await performSupabaseLogout('login.html');
         };
 
         window.addEventListener('pageshow', async (e) => {
