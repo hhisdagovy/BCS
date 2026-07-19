@@ -901,3 +901,8 @@ Self-grade: 10/10. Substantive grade committed in a6e2946. Dirty entry for the s
 
 ## 2026-07-18 — GitHub usage diagnosis + CI path filters
 Self-grade: 9/10. Diagnosed the June-to-July Actions usage jump (test.yml added 2026-07-01: 9 jobs on every push and PR of a private repo) from git history and workflow runs, then shipped dorny/paths-filter gating for the heavy jobs on branch claude/github-usage-comparison-bdtdwd. Guard jobs stay always-on; workflow file included in every filter. Lost a point: first pass used a hyphenated filter output (track-record) that breaks dot-notation expressions; caught and renamed to track_record before pushing, but should have known the constraint up front.
+
+## 2026-07-19 — Fix conflicts + merge chore PRs
+- Read-receipt: applied "hygiene-state newer cycle_start wins" lesson when resolving #527 conflict.
+- Merged chore PRs #532, #531, #530, #529, #526; resolved conflicts on #527 (left open, not a chore).
+- Self-grade: 9/10 — one wasted loop pass (merged branches without pushing per-iteration), redone; otherwise sequential re-conflicts handled efficiently.
