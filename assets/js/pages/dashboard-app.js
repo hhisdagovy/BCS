@@ -87,7 +87,7 @@
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
         import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
-        import { redirectToInactiveAccount } from '/assets/js/supabase-auth-check.js';
+        import { redirectToInactiveAccount, redirectToLogin } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
         let sessionToken = '';
@@ -97,7 +97,7 @@
             if (!supabase) supabase = await getSupabase();
             const { data, error } = await supabase.auth.getSession();
             if (error || !data?.session) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return null;
             }
             sessionToken = data.session.access_token;

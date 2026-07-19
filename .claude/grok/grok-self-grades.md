@@ -656,3 +656,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Confirmed PR #525 already on main (flex pills in index.html). Fast-forwarded local main, cherry-picked leftover memory commit fccd48e → 9f58497, pushed main.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-19 · Login screen with member nav (stale session)
+- Task: Already-logged-in user kept landing on login.html with member avatar nav; often with other tabs open.
+- Self-grade: **9/10**
+- Applied prior lessons: inspect-data-before-querying, fix-the-firing-mechanism-not-the-resting-state, supabase-single-client.
+- What I did: Root cause = dual auth truth: nav uses bluechip_logged_in flags; Supabase tokens moved to sessionStorage on refresh when remember unset, deleting localStorage and orphaning other tabs. login.html never called redirectIfLoggedIn. Fixed storage setItem (stop wiping localStorage on session-only preference), infer remember from existing localStorage token, redirectIfLoggedIn on login + clearLegacyLoginFlags/redirectToLogin on session miss across member apps.
+- What cost the points: No live multi-tab browser proof in this environment; operator should hard-refresh and retest two tabs.
+- Banked: auth-nav-flags-vs-supabase-session

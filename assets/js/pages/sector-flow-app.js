@@ -9,8 +9,7 @@ import {
     redirectToInactiveAccount,
     fetchMemberState,
     evaluateMemberStateAccess,
-    isStaffUser,
-} from '/assets/js/supabase-auth-check.js';
+    isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
 import * as core from '/assets/js/pages/sector-flow-core.mjs';
 import * as render from '/assets/js/pages/sector-flow-render.mjs';
 
@@ -300,7 +299,7 @@ async function initSectorFlow() {
     const { data: sess } = await supabase.auth.getSession();
     const user = sess?.session?.user;
     if (!user) {
-        window.location.href = 'login.html';
+        redirectToLogin('login.html');
         return;
     }
 
@@ -317,7 +316,7 @@ async function initSectorFlow() {
                 memberState = res.state;
             } catch (err) {
                 console.error('[sector-flow] member state fetch error', err);
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return;
             }
 

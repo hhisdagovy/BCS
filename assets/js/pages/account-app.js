@@ -1,4 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
+import { redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
 
@@ -179,7 +180,7 @@
             if (!supabase) supabase = await getSupabase();
             const { data, error } = await supabase.auth.getSession();
             if (error || !data?.session) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return null;
             }
             sessionUser = data.session.user;
@@ -407,7 +408,7 @@
             if (!e.persisted) return;
             if (!supabase) supabase = await getSupabase();
             const { data } = await supabase.auth.getSession();
-            if (!data?.session) window.location.replace('login.html');
+            if (!data?.session) { redirectToLogin('login.html'); return; }
         });
 
         async function initAccountPage() {

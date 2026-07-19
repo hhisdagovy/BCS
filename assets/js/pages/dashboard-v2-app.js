@@ -1,6 +1,6 @@
 import { getSupabase } from '/src/lib/supabase-browser.js';
 import { fetchMemberState, isStaffUser } from '/assets/js/supabase-member-access.js';
-import { performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
+import { performSupabaseLogout, redirectToLogin } from '/assets/js/supabase-auth-check.js';
 import * as V2Pure from '/assets/js/v2-pure.js';
 import * as Workspace from '/assets/js/v2-workspace.mjs';
 
@@ -119,7 +119,7 @@ async function boot() {
         const { data: sessionData } = await supabase.auth.getSession();
         const session = sessionData?.session;
         if (!session) {
-            window.location.href = 'login.html';
+            redirectToLogin('login.html');
             return;
         }
 
@@ -147,7 +147,7 @@ async function boot() {
         renderAll();
     } catch (err) {
         console.error('[Dashboard V2]', err);
-        window.location.href = 'login.html';
+        redirectToLogin('login.html');
     }
 }
 
