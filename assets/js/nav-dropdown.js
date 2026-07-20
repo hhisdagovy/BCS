@@ -1,24 +1,19 @@
 /**
  * BCS global magnetic navigation dropdown behavior.
  * Works with nav-component.js markup (.magnetic-dropdown, .magnetic-dropdown__link).
+ * Desktop and mobile: click/tap to open and close (no hover-open).
  */
 (function (global) {
     'use strict';
 
-    var MOBILE_BREAKPOINT = 768;
     var MAX_TRANSLATE_X = 8;
     var MAX_TRANSLATE_Y = 5;
     var MAGNETIC_SCALE = 1.04;
-    var HOVER_CLOSE_DELAY = 380;
     var DECK_REVEAL_DURATION_MS = 220;
     var DECK_REVEAL_STEP_MS = 70;
 
     var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
     var closingTimersFallback = {};
-
-    function isMobile() {
-        return window.innerWidth <= MOBILE_BREAKPOINT;
-    }
 
     function prefersReducedMotion() {
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -278,43 +273,61 @@
             }
         });
 
-        trigger.addEventListener('click', function (event) {
-            if (trigger.getAttribute('href') === '#') {
-                event.preventDefault();
-            }
-            if (isMobile()) {
-                var willOpen = !dropdown.classList.contains('is-open');
-                closeAllDropdowns(dropdown, root, true);
-                if (willOpen) {
-                    openDropdown(dropdown);
-                } else {
-                    closeDropdown(dropdown, true);
+        function toggleDropdown(event) {
+            if (event) {
+                if (trigger.getAttribute('href') === '#') {
+                    event.preventDefault();
                 }
+                event.stopPropagation();
             }
-        });
+            var willOpen = !dropdown.classList.contains('is-open') &&
+                !dropdown.classList.contains('is-closing');
+            closeAllDropdowns(dropdown, root, true);
+            if (willOpen) {
+                openDropdown(dropdown);
+            } else {
+                closeDropdown(dropdown, true);
+            }
+        }
+
+        trigger.addEventListener('click', toggleDropdown);
 
         trigger.addEventListener('keydown', function (event) {
             var links = getLinks(dropdown);
             var focusedIndex = links.indexOf(document.activeElement);
+            var key = event.key;
 
-            if (event.key === 'Escape') {
-                closeDropdown(dropdown);
+            if (key === 'Escape') {
+                closeDropdown(dropdown, true);
                 trigger.focus();
                 return;
             }
 
-            if (event.key === 'ArrowDown') {
+            /* Space activates role=button triggers. Enter falls through to the native click. */
+            if (key === ' ' || key === 'Spacebar') {
                 event.preventDefault();
-                openDropdown(dropdown);
+                toggleDropdown(event);
+                return;
+            }
+
+            if (key === 'ArrowDown') {
+                event.preventDefault();
+                if (!dropdown.classList.contains('is-open')) {
+                    closeAllDropdowns(dropdown, root, true);
+                    openDropdown(dropdown);
+                }
                 if (links.length) {
                     links[0].focus();
                 }
                 return;
             }
 
-            if (event.key === 'ArrowUp' && document.activeElement === trigger) {
+            if (key === 'ArrowUp' && document.activeElement === trigger) {
                 event.preventDefault();
-                openDropdown(dropdown);
+                if (!dropdown.classList.contains('is-open')) {
+                    closeAllDropdowns(dropdown, root, true);
+                    openDropdown(dropdown);
+                }
                 if (links.length) {
                     links[links.length - 1].focus();
                 }
@@ -323,15 +336,15 @@
 
             if (!links.length) return;
 
-            if (event.key === 'ArrowDown' && focusedIndex >= 0) {
+            if (key === 'ArrowDown' && focusedIndex >= 0) {
                 event.preventDefault();
                 links[Math.min(focusedIndex + 1, links.length - 1)].focus();
             }
 
-            if (event.key === 'ArrowUp' && focusedIndex >= 0) {
+            if (key === 'ArrowUp' && focusedIndex >= 0) {
                 event.preventDefault();
                 if (focusedIndex === 0) {
-                    closeDropdown(dropdown);
+                    closeDropdown(dropdown, true);
                     trigger.focus();
                 } else {
                     links[focusedIndex - 1].focus();
@@ -341,53 +354,10 @@
 
         menu.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
-                closeDropdown(dropdown);
+                closeDropdown(dropdown, true);
                 trigger.focus();
             }
         });
-
-        if (isFinePointer()) {
-            var closeTimer = null;
-
-            function cancelClose() {
-                if (closeTimer) {
-                    clearTimeout(closeTimer);
-                    closeTimer = null;
-                }
-                openDropdown(dropdown);
-            }
-
-            function isMovingWithinDropdown(event) {
-                var related = event.relatedTarget;
-                if (!related) return false;
-                if (dropdown === related || dropdown.contains(related)) return true;
-                var parentUl = dropdown.parentElement;
-                return !!(parentUl && parentUl === related);
-            }
-
-            function scheduleClose(event) {
-                if (event && isMovingWithinDropdown(event)) {
-                    return;
-                }
-                closeTimer = setTimeout(function () {
-                    closeDropdown(dropdown);
-                }, HOVER_CLOSE_DELAY);
-            }
-
-            dropdown.addEventListener('mouseenter', cancelClose);
-            dropdown.addEventListener('mouseleave', scheduleClose);
-            menu.addEventListener('mouseenter', cancelClose);
-            menu.addEventListener('mouseleave', scheduleClose);
-
-            trigger.addEventListener('focus', cancelClose);
-            dropdown.addEventListener('focusin', cancelClose);
-            dropdown.addEventListener('focusout', function (event) {
-                if (event.relatedTarget && dropdown.contains(event.relatedTarget)) {
-                    return;
-                }
-                scheduleClose(event);
-            });
-        }
     }
 
     function initGlobalListeners() {
@@ -395,15 +365,19 @@
         global.__bcsNavDropdownListenersBound = true;
 
         document.addEventListener('click', function (event) {
-            if (isMobile() && !event.target.closest('.magnetic-dropdown')) {
+            if (!event.target.closest('.magnetic-dropdown')) {
+                closeAllDropdowns(null, null, true);
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
                 closeAllDropdowns(null, null, true);
             }
         });
 
         window.addEventListener('resize', function () {
-            if (!isMobile()) {
-                closeAllDropdowns(null, null, true);
-            }
+            closeAllDropdowns(null, null, true);
         });
     }
 

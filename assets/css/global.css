@@ -560,7 +560,7 @@ footer {
         display: flex;
         align-items: center;
         gap: 0.3rem;
-        cursor: default;
+        cursor: pointer;
     }
 
     .stocks-caret {
@@ -569,9 +569,6 @@ footer {
         transition: transform 0.25s ease;
     }
 
-    .nav-stocks-item:hover .stocks-caret,
-    .nav-about-item:hover .stocks-caret,
-    .nav-admin-item:hover .stocks-caret,
     .magnetic-dropdown.is-open .stocks-caret {
         transform: rotate(180deg);
     }

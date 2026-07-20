@@ -672,3 +672,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Root cause was default supabase.auth.signOut() scope global (revokes every refresh token for the user) plus removeItem/clear wiping both localStorage and sessionStorage. Switched user logout to scope:local; storage clear respects remember-me; forced inactive/account-issue still global; unified page logouts through performSupabaseLogout.
 - What cost the points: Same-origin tabs with Remember me still share one browser login by design — document that for the operator.
 - Banked: logout-scope-local-not-global
+
+### 2026-07-20 · Nav dropdowns click instead of hover
+- Task: Change navigation bar dropdown menus from hover-open to clickable open/close.
+- Self-grade: **9/10**
+- Applied prior lessons: nav-footer-injection, hover-bridge-pseudo-doesnt-catch-hits, client-service-need-first, verify-in-a-real-browser, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: Removed desktop mouseenter/mouseleave open-close path in nav-dropdown.js. Unified click toggle for all viewports; outside click + Escape close; mutual exclusivity; Space keyboard toggle; pointer cursor; caret rotates only when is-open. Cache-bust ?v=14. Headless self-test PASS (hover closed, click open, outside close, exclusive, toggle).
+- What cost the points: No full live index.html CDP mouse-path proof (used unit self-test page). Fix that earns 10: click SUPPORTED EQUITIES / COMPANY once on the PR preview or localhost after hard refresh.
+- Banked: nav-dropdown-click-not-hover

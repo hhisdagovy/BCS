@@ -507,3 +507,8 @@
 {"from": "auth-nav-flags-vs-supabase-session", "to": "pkce-double-exchange-race", "rel": "related"}
 {"from": "logout-scope-local-not-global", "to": "auth-nav-flags-vs-supabase-session", "rel": "related"}
 {"from": "logout-scope-local-not-global", "to": "supabase-single-client", "rel": "related"}
+{"from":"nav-dropdown-click-not-hover","to":"hover-bridge-pseudo-doesnt-catch-hits","rel":"supersedes"}
+{"from":"nav-dropdown-click-not-hover","to":"nav-dropdown-hover-bridge","rel":"refines"}
+{"from":"nav-dropdown-click-not-hover","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"nav-dropdown-click-not-hover","to":"client-service-need-first","rel":"supports"}
+{"from":"nav-dropdown-click-not-hover","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"example-of"}
