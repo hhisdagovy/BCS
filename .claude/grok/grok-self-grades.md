@@ -696,3 +696,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Shrunk collapsed pill (12.75rem × 52px, 34px crest, tighter type/padding). Animation root-fix: only outer width/height transition (0.28s snappy ease); removed flex-basis/max-width transitions that layout-thrashed. Chrome uses short opacity only. Headless: 204×52 collapsed, 17 intermediate widths over expand, outside re-collapses.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-20 · Hug side padding + snappy width anim (not shrink brand)
+- Task: User meant less black side filler around logo/text, not smaller brand; animation still laggy.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, operator-prefers-simplest-root-fix, verify-in-a-real-browser.
+- What I did: Restored full 88px / 52px crest. Collapsed width = measured brand + 0.55rem side pad (~10px filler). JS px width anim 140ms; pause shimmer during anim. Measured t95≈120ms, sideFiller=10.
+- What cost the points: n/a
+- Banked: n/a
