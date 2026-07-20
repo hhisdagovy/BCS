@@ -328,6 +328,91 @@ function buildNav(navType, base, opts) {
     /* sync inject: nav.nav-premium in DOM when this classic script returns */
     placeholder.parentNode.replaceChild(nav, placeholder);
 
+    /**
+     * Logged-in desktop: crest + wordmark resting pill, expands L→R on brand click.
+     * Public nav and mobile hamburger paths are unchanged.
+     */
+    function initCollapsibleMemberNav(rootNav) {
+        if (!rootNav || !rootNav.querySelector('.nav-member-menu')) return;
+        if (rootNav.getAttribute('data-bcs-collapsible-bound') === '1') return;
+        rootNav.setAttribute('data-bcs-collapsible-bound', '1');
+        rootNav.classList.add('nav-collapsible');
+        rootNav.setAttribute('data-nav-collapsible', 'true');
+
+        var brand = rootNav.querySelector('.nav-brand-lockup');
+        if (!brand) return;
+
+        brand.setAttribute('aria-expanded', 'false');
+        brand.setAttribute('aria-controls', 'bcs-nav-expand-tray');
+        if (!brand.getAttribute('aria-label')) {
+            brand.setAttribute('aria-label', 'Open navigation');
+        }
+
+        var linksEl = rootNav.querySelector('.nav-links');
+        if (linksEl && !linksEl.id) {
+            linksEl.id = 'bcs-nav-expand-tray';
+        }
+
+        function isDesktopCollapsible() {
+            return window.matchMedia('(min-width: 769px)').matches;
+        }
+
+        function setNavExpanded(open) {
+            var next = !!open && isDesktopCollapsible();
+            rootNav.classList.toggle('is-nav-expanded', next);
+            rootNav.setAttribute('data-nav-expanded', next ? 'true' : 'false');
+            brand.setAttribute('aria-expanded', next ? 'true' : 'false');
+            brand.setAttribute('aria-label', next ? 'Blue Chip Signals dashboard' : 'Open navigation');
+            if (!next) {
+                var mm = rootNav.querySelector('.nav-member-menu');
+                if (mm) mm.open = false;
+                rootNav.querySelectorAll('.magnetic-dropdown.is-open, .magnetic-dropdown.is-closing').forEach(function (dd) {
+                    dd.classList.remove('is-open', 'is-closing');
+                    var trigger = dd.querySelector('[aria-haspopup="true"]');
+                    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+                });
+            }
+        }
+
+        setNavExpanded(false);
+
+        /* Capture phase so expand wins over page-transition / default navigation. */
+        brand.addEventListener('click', function (event) {
+            if (!isDesktopCollapsible()) return;
+            if (!rootNav.classList.contains('is-nav-expanded')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                setNavExpanded(true);
+            }
+            /* Expanded: allow brand href → dashboard */
+        }, true);
+
+        document.addEventListener('click', function (event) {
+            if (!rootNav.classList.contains('is-nav-expanded')) return;
+            if (!isDesktopCollapsible()) return;
+            if (rootNav.contains(event.target)) return;
+            setNavExpanded(false);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            if (!rootNav.classList.contains('is-nav-expanded')) return;
+            setNavExpanded(false);
+            brand.focus();
+        });
+
+        window.addEventListener('resize', function () {
+            if (!isDesktopCollapsible()) setNavExpanded(false);
+        });
+
+        window.__bcsSetNavExpanded = setNavExpanded;
+        window.__bcsIsNavExpanded = function () {
+            return rootNav.classList.contains('is-nav-expanded');
+        };
+    }
+
+    initCollapsibleMemberNav(nav);
+
     var memberMenu = nav.querySelector('.nav-member-menu');
     if (memberMenu) {
         window.BCSUpdateMemberMenu = function (details) {

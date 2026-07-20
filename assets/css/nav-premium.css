@@ -456,6 +456,113 @@ body:has(nav.nav-premium) .tape-pane-label {
     top: calc(20px + 88px + 0.7rem);
 }
 
+/*
+ * Logged-in desktop collapsible command bar.
+ * Resting: crest + BLUE CHIP / SIGNALS only, top-centered.
+ * Open: full member links + avatar, expanding from the center pill L↔R.
+ */
+@media screen and (min-width: 769px) {
+    nav.nav-premium.nav-collapsible {
+        --nav-collapsed-width: 17.75rem;
+        width: var(--nav-collapsed-width);
+        max-width: min(1120px, calc(100% - 2rem));
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded {
+        width: min(1120px, calc(100% - 2rem));
+    }
+
+    nav.nav-premium.nav-collapsible .nav-shell-inner {
+        transition: padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shell-inner {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+        justify-content: center;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-container {
+        transition: gap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-container {
+        justify-content: center;
+        gap: 0;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-container {
+        justify-content: flex-start;
+        gap: var(--nav-zone-gap);
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-lockup {
+        cursor: pointer;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-links,
+    nav.nav-premium.nav-collapsible .nav-member-menu {
+        transition:
+            opacity 0.28s ease,
+            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            margin 0.35s ease,
+            visibility 0s linear 0.28s;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-links,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-member-menu {
+        flex: 0 0 0;
+        flex-basis: 0;
+        max-width: 0;
+        min-width: 0;
+        width: 0;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        overflow-x: clip;
+        overflow-y: clip;
+        pointer-events: none;
+        visibility: hidden;
+        border: 0;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .hamburger-menu,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-sub-panel {
+        display: none;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-links {
+        flex: 1 1 auto;
+        max-width: none;
+        width: auto;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        overflow: visible;
+        transition:
+            opacity 0.32s ease 0.08s,
+            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s linear 0s;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-member-menu {
+        flex: 0 0 auto;
+        max-width: none;
+        width: auto;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        overflow: visible;
+        transition:
+            opacity 0.32s ease 0.12s,
+            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s linear 0s;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nav-shimmer-ring {
         animation: none;
@@ -466,6 +573,14 @@ body:has(nav.nav-premium) .tape-pane-label {
         box-shadow:
             0 8px 32px rgba(0, 0, 0, 0.45),
             inset 0 0 0 1px rgba(179, 161, 125, 0.38);
+    }
+
+    nav.nav-premium.nav-collapsible,
+    nav.nav-premium.nav-collapsible .nav-shell-inner,
+    nav.nav-premium.nav-collapsible .nav-container,
+    nav.nav-premium.nav-collapsible .nav-links,
+    nav.nav-premium.nav-collapsible .nav-member-menu {
+        transition: none !important;
     }
 }
 
