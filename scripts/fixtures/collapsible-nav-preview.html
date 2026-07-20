@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collapsible Member Nav Preview - Blue Chip Signals</title>
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/global.css">
+    <style>
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse 70% 50% at 50% 0%, rgba(179, 161, 125, 0.08), transparent 55%),
+                var(--dark-bg);
+        }
+        .preview-main {
+            max-width: 42rem;
+            margin: 0 auto;
+            padding: 8.5rem 1.5rem 3rem;
+            text-align: center;
+        }
+        .preview-main h1 {
+            font-size: 1.15rem;
+            font-weight: 650;
+            letter-spacing: 0.04em;
+            color: var(--light-text);
+            margin-bottom: 0.65rem;
+        }
+        .preview-main p {
+            color: var(--gray-text);
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin-bottom: 0.75rem;
+        }
+        .preview-hint {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.55rem 0.9rem;
+            border: 1px solid rgba(179, 161, 125, 0.28);
+            border-radius: 999px;
+            color: var(--secondary-gold);
+            font-size: 0.74rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="internal" data-base="/"></div>
+    <script src="/assets/js/nav-component.js"></script>
+    <main class="preview-main">
+        <h1>Logged-in desktop nav</h1>
+        <p>
+            Resting state is crest + BLUE CHIP / SIGNALS only, centered in the top nav zone.
+            Click the brand to expand left-to-right. Click outside or press Escape to compress.
+        </p>
+        <p>Links keep real destinations (History, Briefings, Tools, Roadmap, Settings).</p>
+        <span class="preview-hint">Desktop width · hard-refresh if cached</span>
+    </main>
+</body>
+</html>

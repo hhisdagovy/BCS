@@ -456,6 +456,123 @@ body:has(nav.nav-premium) .tape-pane-label {
     top: calc(20px + 88px + 0.7rem);
 }
 
+/*
+ * Logged-in desktop collapsible command bar.
+ * Resting: full-size crest + wordmark, pill hugs brand (tight side padding).
+ * Open: full member links + avatar.
+ * Width is driven in px by nav-component.js for a short, snappy expand/collapse.
+ * Do not transition flex-basis/max-width on chrome (layout thrash).
+ */
+@media screen and (min-width: 769px) {
+    nav.nav-premium.nav-collapsible {
+        /* Fallback until JS measures brand; intentionally tight side filler */
+        --nav-collapsed-width: max-content;
+        --nav-collapsed-pad-x: 0.55rem;
+        height: 88px;
+        width: var(--nav-collapsed-width);
+        max-width: min(1120px, calc(100% - 2rem));
+        /* JS sets a short inline transition; default none avoids sticky lag */
+        transition: none;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded {
+        width: min(1120px, calc(100% - 2rem));
+    }
+
+    /* Pause traveling glow while width is animating — major compositor cost */
+    nav.nav-premium.nav-collapsible.is-nav-animating .nav-shimmer-ring {
+        animation: none;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-shimmer-shell {
+        border-radius: inherit;
+        height: 100%;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shimmer-shell,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shell-inner {
+        overflow-x: clip;
+        overflow-y: clip;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-shell-inner {
+        height: calc(100% - 2px);
+        /* Tight left/right black filler around crest + wordmark */
+        padding: 0.5rem var(--nav-collapsed-pad-x);
+        justify-content: center;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-shell-inner {
+        padding: 0.5rem 1.5rem;
+        justify-content: flex-start;
+        overflow: visible;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-container {
+        height: 100%;
+        width: 100%;
+        gap: 0;
+        justify-content: center;
+        padding: 0;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-container {
+        justify-content: flex-start;
+        gap: var(--nav-zone-gap);
+        padding: 0 0.25rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-lockup {
+        cursor: pointer;
+    }
+
+    nav.nav-premium.nav-collapsible .logo {
+        flex-shrink: 0;
+    }
+
+    /* Chrome: instant layout hide/show — no width transitions on children */
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-links,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-member-menu {
+        flex: 0 0 0;
+        width: 0;
+        min-width: 0;
+        max-width: 0;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        overflow-x: clip;
+        overflow-y: clip;
+        pointer-events: none;
+        visibility: hidden;
+        border: 0;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .hamburger-menu,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-sub-panel {
+        display: none;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-links {
+        flex: 1 1 auto;
+        width: auto;
+        max-width: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        overflow: visible;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-member-menu {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        overflow: visible;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nav-shimmer-ring {
         animation: none;
@@ -466,6 +583,11 @@ body:has(nav.nav-premium) .tape-pane-label {
         box-shadow:
             0 8px 32px rgba(0, 0, 0, 0.45),
             inset 0 0 0 1px rgba(179, 161, 125, 0.38);
+    }
+
+    nav.nav-premium.nav-collapsible,
+    nav.nav-premium.nav-collapsible.is-nav-animating {
+        transition: none !important;
     }
 }
 

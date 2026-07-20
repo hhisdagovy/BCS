@@ -680,3 +680,27 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed desktop mouseenter/mouseleave open-close path in nav-dropdown.js. Unified click toggle for all viewports; outside click + Escape close; mutual exclusivity; Space keyboard toggle; pointer cursor; caret rotates only when is-open. Cache-bust ?v=14. Headless self-test PASS (hover closed, click open, outside close, exclusive, toggle).
 - What cost the points: No full live index.html CDP mouse-path proof (used unit self-test page). Fix that earns 10: click SUPPORTED EQUITIES / COMPANY once on the PR preview or localhost after hard refresh.
 - Banked: nav-dropdown-click-not-hover
+
+### 2026-07-20 · Collapsible logged-in desktop nav
+- Task: Logged-in desktop nav rests as crest+wordmark pill, expands L→R on click; outside/Escape compress; show on localhost.
+- Self-grade: **9/10**
+- Applied prior lessons: nav-footer-injection, client-service-need-first, shared-working-tree-collisions-need-isolation, verify-in-a-real-browser, fix-the-firing-mechanism-not-the-resting-state, hover-bridge-pseudo-doesnt-catch-hits.
+- What I did: Added nav-collapsible on internal member shell; default collapsed centered pill; brand capture-click expands; outside + Escape collapse; CSS width L↔R; public/mobile untouched. Fixture preview + scripts/verify-collapsible-nav.mjs (headless PASS). Served on localhost for operator. Isolated via git worktree after shared-tree clobber.
+- What cost the points: Shared worktree clobber mid-run cost rework; fix was worktree isolation (lesson already banked). Operator must hard-refresh preview once.
+- Banked: collapsible-member-nav-desktop
+
+### 2026-07-20 · Compact pill + snappy collapsible nav animation
+- Task: Make collapsed logo pill more compact; fix laggy expand/collapse animation.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, operator-prefers-simplest-root-fix, verify-in-a-real-browser.
+- What I did: Shrunk collapsed pill (12.75rem × 52px, 34px crest, tighter type/padding). Animation root-fix: only outer width/height transition (0.28s snappy ease); removed flex-basis/max-width transitions that layout-thrashed. Chrome uses short opacity only. Headless: 204×52 collapsed, 17 intermediate widths over expand, outside re-collapses.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-20 · Hug side padding + snappy width anim (not shrink brand)
+- Task: User meant less black side filler around logo/text, not smaller brand; animation still laggy.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, operator-prefers-simplest-root-fix, verify-in-a-real-browser.
+- What I did: Restored full 88px / 52px crest. Collapsed width = measured brand + 0.55rem side pad (~10px filler). JS px width anim 140ms; pause shimmer during anim. Measured t95≈120ms, sideFiller=10.
+- What cost the points: n/a
+- Banked: n/a

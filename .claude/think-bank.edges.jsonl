@@ -512,3 +512,8 @@
 {"from":"nav-dropdown-click-not-hover","to":"nav-footer-injection","rel":"relates-to"}
 {"from":"nav-dropdown-click-not-hover","to":"client-service-need-first","rel":"supports"}
 {"from":"nav-dropdown-click-not-hover","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"example-of"}
+{"from":"collapsible-member-nav-desktop","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"collapsible-member-nav-desktop","to":"nav-dropdown-click-not-hover","rel":"complements"}
+{"from":"collapsible-member-nav-desktop","to":"client-service-need-first","rel":"supports"}
+{"from":"collapsible-member-nav-desktop","to":"shared-working-tree-collisions-need-isolation","rel":"example-of"}
+{"from":"collapsible-member-nav-desktop","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"supports"}
