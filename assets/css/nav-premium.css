@@ -458,38 +458,58 @@ body:has(nav.nav-premium) .tape-pane-label {
 
 /*
  * Logged-in desktop collapsible command bar.
- * Resting: crest + BLUE CHIP / SIGNALS only, top-centered.
- * Open: full member links + avatar, expanding from the center pill L↔R.
+ * Resting: compact crest + wordmark pill, top-centered.
+ * Open: full member links + avatar.
+ * Perf: only outer width/height animate. Chrome is show/hide + short opacity
+ * (no flex-basis / max-width transitions — those layout-thrash and feel laggy).
  */
 @media screen and (min-width: 769px) {
     nav.nav-premium.nav-collapsible {
-        --nav-collapsed-width: 17.75rem;
+        --nav-collapsed-width: 12.75rem;
+        --nav-collapsed-height: 52px;
+        --nav-expand-ease: cubic-bezier(0.32, 0.72, 0, 1);
+        --nav-expand-ms: 0.28s;
         width: var(--nav-collapsed-width);
+        height: var(--nav-collapsed-height);
         max-width: min(1120px, calc(100% - 2rem));
-        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        transition:
+            width var(--nav-expand-ms) var(--nav-expand-ease),
+            height var(--nav-expand-ms) var(--nav-expand-ease);
     }
 
     nav.nav-premium.nav-collapsible.is-nav-expanded {
         width: min(1120px, calc(100% - 2rem));
+        height: 88px;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-shimmer-shell {
+        border-radius: inherit;
+        height: 100%;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shimmer-shell,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shell-inner {
+        overflow-x: clip;
+        overflow-y: clip;
     }
 
     nav.nav-premium.nav-collapsible .nav-shell-inner {
-        transition: padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        height: calc(100% - 2px);
+        padding: 0.28rem 0.72rem;
+        justify-content: center;
+        transition: padding var(--nav-expand-ms) var(--nav-expand-ease);
     }
 
-    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shell-inner {
-        padding-left: 1.1rem;
-        padding-right: 1.1rem;
-        justify-content: center;
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-shell-inner {
+        padding: 0.5rem 1.5rem;
+        justify-content: flex-start;
+        overflow: visible;
     }
 
     nav.nav-premium.nav-collapsible .nav-container {
-        transition: gap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-container {
-        justify-content: center;
+        height: 100%;
         gap: 0;
+        justify-content: center;
     }
 
     nav.nav-premium.nav-collapsible.is-nav-expanded .nav-container {
@@ -499,25 +519,51 @@ body:has(nav.nav-premium) .tape-pane-label {
 
     nav.nav-premium.nav-collapsible .nav-brand-lockup {
         cursor: pointer;
+        gap: 0.42rem;
     }
 
+    /* Compact brand in resting pill */
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-crest img {
+        width: 34px;
+        height: 34px;
+        max-height: 34px;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-divider {
+        height: 1.55rem;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-line-1 {
+        font-size: 0.82rem;
+        letter-spacing: 0.05em;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-line-2 {
+        font-size: 0.5rem;
+        letter-spacing: 0.14em;
+        gap: 0.28rem;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-dash {
+        width: 0.28rem;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-wordmark {
+        gap: 0.06rem;
+    }
+
+    /* Chrome: no layout transitions — only a short opacity fade */
     nav.nav-premium.nav-collapsible .nav-links,
     nav.nav-premium.nav-collapsible .nav-member-menu {
-        transition:
-            opacity 0.28s ease,
-            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-            flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-            margin 0.35s ease,
-            visibility 0s linear 0.28s;
+        transition: opacity 0.16s ease;
     }
 
     nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-links,
     nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-member-menu {
         flex: 0 0 0;
-        flex-basis: 0;
-        max-width: 0;
-        min-width: 0;
         width: 0;
+        min-width: 0;
+        max-width: 0;
         margin: 0;
         padding: 0;
         opacity: 0;
@@ -535,31 +581,24 @@ body:has(nav.nav-premium) .tape-pane-label {
 
     nav.nav-premium.nav-collapsible.is-nav-expanded .nav-links {
         flex: 1 1 auto;
-        max-width: none;
         width: auto;
+        max-width: none;
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
         overflow: visible;
-        transition:
-            opacity 0.32s ease 0.08s,
-            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-            flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-            visibility 0s linear 0s;
+        transition: opacity 0.18s ease 0.06s;
     }
 
     nav.nav-premium.nav-collapsible.is-nav-expanded .nav-member-menu {
         flex: 0 0 auto;
-        max-width: none;
         width: auto;
+        max-width: none;
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
         overflow: visible;
-        transition:
-            opacity 0.32s ease 0.12s,
-            max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-            visibility 0s linear 0s;
+        transition: opacity 0.18s ease 0.08s;
     }
 }
 
@@ -577,7 +616,6 @@ body:has(nav.nav-premium) .tape-pane-label {
 
     nav.nav-premium.nav-collapsible,
     nav.nav-premium.nav-collapsible .nav-shell-inner,
-    nav.nav-premium.nav-collapsible .nav-container,
     nav.nav-premium.nav-collapsible .nav-links,
     nav.nav-premium.nav-collapsible .nav-member-menu {
         transition: none !important;

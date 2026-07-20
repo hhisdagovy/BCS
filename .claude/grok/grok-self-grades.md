@@ -688,3 +688,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Added nav-collapsible on internal member shell; default collapsed centered pill; brand capture-click expands; outside + Escape collapse; CSS width L↔R; public/mobile untouched. Fixture preview + scripts/verify-collapsible-nav.mjs (headless PASS). Served on localhost for operator. Isolated via git worktree after shared-tree clobber.
 - What cost the points: Shared worktree clobber mid-run cost rework; fix was worktree isolation (lesson already banked). Operator must hard-refresh preview once.
 - Banked: collapsible-member-nav-desktop
+
+### 2026-07-20 · Compact pill + snappy collapsible nav animation
+- Task: Make collapsed logo pill more compact; fix laggy expand/collapse animation.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, operator-prefers-simplest-root-fix, verify-in-a-real-browser.
+- What I did: Shrunk collapsed pill (12.75rem × 52px, 34px crest, tighter type/padding). Animation root-fix: only outer width/height transition (0.28s snappy ease); removed flex-basis/max-width transitions that layout-thrashed. Chrome uses short opacity only. Headless: 204×52 collapsed, 17 intermediate widths over expand, outside re-collapses.
+- What cost the points: n/a
+- Banked: n/a
