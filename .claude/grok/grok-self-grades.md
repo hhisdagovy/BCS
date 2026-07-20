@@ -736,3 +736,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Generalized initCollapsibleMemberNav → initCollapsibleNav gated on nav.nav-premium + brand + links (not member-menu). Public + internal shells share pill/expand. Mobile hamburger unchanged. Verify covers public + internal shells PASS.
 - What cost the points: n/a
 - Banked: collapsible-nav-sitewide
+
+### 2026-07-20 · Fix smoke-e2e for collapsible nav + redeploy
+- Task: e2e-smoke failed — Company click timeout (not visible); fix and redeploy.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-nav-sitewide, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: smoke-e2e expands crest pill before Company dropdown click. Local SMOKE OK 8/8. Ship to main for Test→Deploy.
+- What cost the points: n/a
+- Banked: n/a
