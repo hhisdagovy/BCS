@@ -704,3 +704,19 @@ Entry format (match the style of the other logs exactly):
 - What I did: Restored full 88px / 52px crest. Collapsed width = measured brand + 0.55rem side pad (~10px filler). JS px width anim 140ms; pause shimmer during anim. Measured t95≈120ms, sideFiller=10.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-20 · Push collapsible nav to main
+- Task: User asked push collapsible nav work to main.
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override.
+- What I did: Merged PR #539 into main (e0a523b). Local main fast-forwarded. Deploy/test workflows queued on main.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-20 · CI checkout "repository not found" root cause
+- Task: Explain recurring actions/checkout failure (repository not found).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: Diagnosed private-repo GITHUB_TOKEN: job-level permissions on Test/changes (from #533) set only pull-requests:read, which zeros contents. Checkout gets "not found" (masked 403). Fix already on ci/2026-07-19 branch never merged — ship contents:read + pull-requests:read.
+- What cost the points: n/a
+- Banked: ci-job-permissions-replace-defaults

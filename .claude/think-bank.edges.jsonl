@@ -517,3 +517,5 @@
 {"from":"collapsible-member-nav-desktop","to":"client-service-need-first","rel":"supports"}
 {"from":"collapsible-member-nav-desktop","to":"shared-working-tree-collisions-need-isolation","rel":"example-of"}
 {"from":"collapsible-member-nav-desktop","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"supports"}
+{"from":"ci-job-permissions-replace-defaults","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"example-of"}
+{"from":"ci-job-permissions-replace-defaults","to":"human-gated-ops-need-ci-drift-contracts","rel":"relates-to"}
