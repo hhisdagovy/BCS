@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Collapsible logged-in desktop nav — drives real nav-component.js + CSS.
+ * Collapsible site-wide desktop nav — drives real nav-component.js + CSS.
+ * Covers public marketing and internal member shells.
  * Writes evidence under SCRATCH (or scripts/.verify-scratch).
  */
 import fs from 'fs';
@@ -28,10 +29,11 @@ function step1Source() {
     const navJs = read('assets/js/nav-component.js');
     const css = read('assets/css/nav-premium.css');
     const markers = [
-        ['initCollapsibleMemberNav', navJs],
+        ['initCollapsibleNav', navJs],
         ['nav-collapsible', navJs],
         ['is-nav-expanded', navJs],
         ['__bcsSetNavExpanded', navJs],
+        ["classList.contains('nav-premium')", navJs],
         ['nav.nav-premium.nav-collapsible', css],
         ['--nav-collapsed-width', css],
         ['.is-nav-expanded', css]
@@ -40,6 +42,12 @@ function step1Source() {
         assert(src.includes(name), 'missing ' + name);
         lines.push('PASS ' + name);
     }
+    assert(!navJs.includes('initCollapsibleMemberNav'), 'old member-only init name must be gone');
+    assert(
+        !/querySelector\('\.nav-member-menu'\)\) return/.test(navJs),
+        'must not early-return only when member menu is missing'
+    );
+    lines.push('PASS site-wide gate (not member-only)');
     fs.writeFileSync(path.join(SCRATCH, 'collapsible-nav-source.txt'), lines.join('\n') + '\n');
     return lines;
 }
@@ -132,121 +140,124 @@ async function step2Headless(baseUrl) {
             if (msg.type() === 'error') consoleErrors.push(msg.text());
         });
 
-        await page.goto(pageUrl, { waitUntil: 'networkidle', timeout: 30000 });
-        await page.waitForSelector('nav.nav-premium.nav-collapsible', { timeout: 10000 });
+        async function runShell(label, shellUrl) {
+            await page.goto(shellUrl, { waitUntil: 'networkidle', timeout: 30000 });
+            await page.waitForSelector('nav.nav-premium.nav-collapsible', { timeout: 10000 });
 
-        const collapsed = await page.evaluate(() => {
-            const nav = document.querySelector('nav.nav-premium.nav-collapsible');
-            const brand = nav.querySelector('.nav-brand-lockup');
-            const links = nav.querySelector('.nav-links');
-            const menu = nav.querySelector('.nav-member-menu');
-            const csLinks = getComputedStyle(links);
-            const csNav = getComputedStyle(nav);
-            return {
-                hasClass: nav.classList.contains('nav-collapsible'),
-                expanded: nav.classList.contains('is-nav-expanded'),
-                aria: brand.getAttribute('aria-expanded'),
-                brandVisible: getComputedStyle(brand).visibility !== 'hidden' && brand.getBoundingClientRect().width > 40,
-                wordmark: !!nav.querySelector('.nav-brand-wordmark'),
-                crest: !!nav.querySelector('.nav-brand-crest'),
-                linksVisibility: csLinks.visibility,
-                linksOpacity: csLinks.opacity,
-                linksPointer: csLinks.pointerEvents,
-                menuVisibility: getComputedStyle(menu).visibility,
-                navWidth: Math.round(nav.getBoundingClientRect().width),
-                navCenterX: Math.round(nav.getBoundingClientRect().left + nav.getBoundingClientRect().width / 2),
-                viewportCenterX: Math.round(window.innerWidth / 2),
-                historyHref: (nav.querySelector('.nav-links a[href*="signal-history"]') || {}).href || null
-            };
-        });
+            const collapsed = await page.evaluate(() => {
+                const nav = document.querySelector('nav.nav-premium.nav-collapsible');
+                const brand = nav.querySelector('.nav-brand-lockup');
+                const links = nav.querySelector('.nav-links');
+                const csLinks = getComputedStyle(links);
+                return {
+                    hasClass: nav.classList.contains('nav-collapsible'),
+                    expanded: nav.classList.contains('is-nav-expanded'),
+                    aria: brand.getAttribute('aria-expanded'),
+                    brandVisible: getComputedStyle(brand).visibility !== 'hidden' && brand.getBoundingClientRect().width > 40,
+                    wordmark: !!nav.querySelector('.nav-brand-wordmark'),
+                    crest: !!nav.querySelector('.nav-brand-crest'),
+                    linksVisibility: csLinks.visibility,
+                    linksOpacity: csLinks.opacity,
+                    navWidth: Math.round(nav.getBoundingClientRect().width),
+                    navCenterX: Math.round(nav.getBoundingClientRect().left + nav.getBoundingClientRect().width / 2),
+                    viewportCenterX: Math.round(window.innerWidth / 2),
+                    hasStocks: !!nav.querySelector('.nav-stocks-trigger'),
+                    hasHistory: !!nav.querySelector('.nav-links a[href*="signal-history"]'),
+                    hasLogin: !!nav.querySelector('.nav-auth-chip'),
+                    hasMemberMenu: !!nav.querySelector('.nav-member-menu')
+                };
+            });
 
-        assert(collapsed.hasClass, 'missing nav-collapsible');
-        assert(!collapsed.expanded, 'must start collapsed');
-        assert(collapsed.aria === 'false', 'aria-expanded false when collapsed');
-        assert(collapsed.brandVisible, 'brand must be visible');
-        assert(collapsed.wordmark && collapsed.crest, 'crest + wordmark required');
-        assert(collapsed.linksVisibility === 'hidden' || Number(collapsed.linksOpacity) === 0, 'links hidden when collapsed');
-        assert(Math.abs(collapsed.navCenterX - collapsed.viewportCenterX) < 24, 'nav not top-centered');
-        assert(collapsed.navWidth < 400, 'collapsed width should be pill-sized, got ' + collapsed.navWidth);
-        assert(collapsed.historyHref && /signal-history/.test(collapsed.historyHref), 'HISTORY href present');
+            assert(collapsed.hasClass, label + ' missing nav-collapsible');
+            assert(!collapsed.expanded, label + ' must start collapsed');
+            assert(collapsed.aria === 'false', label + ' aria-expanded false when collapsed');
+            assert(collapsed.brandVisible, label + ' brand must be visible');
+            assert(collapsed.wordmark && collapsed.crest, label + ' crest + wordmark required');
+            assert(collapsed.linksVisibility === 'hidden' || Number(collapsed.linksOpacity) === 0, label + ' links hidden when collapsed');
+            assert(Math.abs(collapsed.navCenterX - collapsed.viewportCenterX) < 24, label + ' nav not top-centered');
+            assert(collapsed.navWidth < 400, label + ' collapsed width should be pill-sized, got ' + collapsed.navWidth);
+            if (label === 'public') {
+                assert(collapsed.hasStocks, 'public shell must include SUPPORTED EQUITIES');
+                assert(collapsed.hasLogin, 'public shell must include Login chip');
+                assert(!collapsed.hasMemberMenu, 'public shell must not show member menu');
+            } else {
+                assert(collapsed.hasHistory, 'internal shell must include HISTORY');
+                assert(collapsed.hasMemberMenu, 'internal shell must include member menu');
+            }
 
-        await page.screenshot({ path: path.join(SCRATCH, 'nav-collapsed.png'), fullPage: false });
-        fs.writeFileSync(path.join(SCRATCH, 'nav-collapsed.json'), JSON.stringify(collapsed, null, 2));
-        lines.push('PASS collapsed resting state (w=' + collapsed.navWidth + ')');
+            await page.screenshot({ path: path.join(SCRATCH, 'nav-collapsed-' + label + '.png'), fullPage: false });
+            lines.push('PASS ' + label + ' collapsed (w=' + collapsed.navWidth + ')');
 
-        await page.click('.nav-brand-lockup', { noWaitAfter: true });
-        await page.waitForFunction(() => {
-            const nav = document.querySelector('nav.nav-premium.nav-collapsible');
-            return !!(nav && nav.classList.contains('is-nav-expanded'));
-        }, { timeout: 5000 });
-        await page.waitForTimeout(450);
+            await page.click('.nav-brand-lockup', { noWaitAfter: true });
+            await page.waitForFunction(() => {
+                const nav = document.querySelector('nav.nav-premium.nav-collapsible');
+                return !!(nav && nav.classList.contains('is-nav-expanded'));
+            }, { timeout: 5000 });
+            await page.waitForTimeout(200);
 
-        const expanded = await page.evaluate(() => {
-            const nav = document.querySelector('nav.nav-premium.nav-collapsible');
-            if (!nav) return { missing: true };
-            const brand = nav.querySelector('.nav-brand-lockup');
-            const links = nav.querySelector('.nav-links');
-            const menu = nav.querySelector('.nav-member-menu');
-            const csLinks = getComputedStyle(links);
-            return {
-                expanded: nav.classList.contains('is-nav-expanded'),
-                aria: brand.getAttribute('aria-expanded'),
-                linksVisibility: csLinks.visibility,
-                linksOpacity: csLinks.opacity,
-                linksPointer: csLinks.pointerEvents,
-                menuVisibility: getComputedStyle(menu).visibility,
-                navWidth: Math.round(nav.getBoundingClientRect().width),
-                historyText: (nav.querySelector('.nav-links a[href*="signal-history"]') || {}).textContent || '',
-                toolsPresent: !!nav.querySelector('.nav-about-trigger'),
-                memberMenu: !!menu
-            };
-        });
+            const expanded = await page.evaluate(() => {
+                const nav = document.querySelector('nav.nav-premium.nav-collapsible');
+                const brand = nav.querySelector('.nav-brand-lockup');
+                const links = nav.querySelector('.nav-links');
+                const csLinks = getComputedStyle(links);
+                return {
+                    expanded: nav.classList.contains('is-nav-expanded'),
+                    aria: brand.getAttribute('aria-expanded'),
+                    linksVisibility: csLinks.visibility,
+                    linksOpacity: csLinks.opacity,
+                    navWidth: Math.round(nav.getBoundingClientRect().width),
+                    aboutOpenable: !!nav.querySelector('.nav-about-trigger'),
+                    stocksOpenable: !!nav.querySelector('.nav-stocks-trigger'),
+                    loginVisible: !!(nav.querySelector('.nav-auth-chip') && getComputedStyle(nav.querySelector('.nav-auth-chip')).visibility !== 'hidden')
+                };
+            });
 
-        assert(expanded.expanded, 'must expand on brand click');
-        assert(expanded.aria === 'true', 'aria-expanded true when open');
-        assert(expanded.linksVisibility === 'visible', 'links visible when open');
-        assert(Number(expanded.linksOpacity) > 0.5, 'links opacity when open');
-        assert(expanded.navWidth > collapsed.navWidth + 80, 'bar must grow L↔R from pill');
-        assert(/HISTORY/i.test(expanded.historyText), 'HISTORY reachable');
-        assert(expanded.toolsPresent && expanded.memberMenu, 'tools + avatar present when open');
+            assert(expanded.expanded, label + ' must expand on brand click');
+            assert(expanded.aria === 'true', label + ' aria-expanded true when open');
+            assert(expanded.linksVisibility === 'visible', label + ' links visible when open');
+            assert(Number(expanded.linksOpacity) > 0.5, label + ' links opacity when open');
+            assert(expanded.navWidth > collapsed.navWidth + 80, label + ' bar must grow L↔R from pill');
+            assert(expanded.aboutOpenable, label + ' company/tools trigger present when open');
 
-        await page.screenshot({ path: path.join(SCRATCH, 'nav-expanded.png'), fullPage: false });
-        fs.writeFileSync(path.join(SCRATCH, 'nav-expanded.json'), JSON.stringify(expanded, null, 2));
-        lines.push('PASS expanded after brand click (w=' + expanded.navWidth + ')');
+            await page.screenshot({ path: path.join(SCRATCH, 'nav-expanded-' + label + '.png'), fullPage: false });
+            lines.push('PASS ' + label + ' expanded (w=' + expanded.navWidth + ')');
 
-        // Outside click collapses
-        await page.mouse.click(20, 400);
-        await page.waitForTimeout(400);
-        const afterOutside = await page.evaluate(() => {
-            const nav = document.querySelector('nav.nav-premium.nav-collapsible');
-            return {
-                expanded: nav.classList.contains('is-nav-expanded'),
-                aria: nav.querySelector('.nav-brand-lockup').getAttribute('aria-expanded')
-            };
-        });
-        assert(!afterOutside.expanded && afterOutside.aria === 'false', 'outside click must collapse');
-        lines.push('PASS outside click collapses');
+            await page.mouse.click(20, 400);
+            await page.waitForTimeout(250);
+            const afterOutside = await page.evaluate(() => {
+                const nav = document.querySelector('nav.nav-premium.nav-collapsible');
+                return {
+                    expanded: nav.classList.contains('is-nav-expanded'),
+                    aria: nav.querySelector('.nav-brand-lockup').getAttribute('aria-expanded')
+                };
+            });
+            assert(!afterOutside.expanded && afterOutside.aria === 'false', label + ' outside click must collapse');
+            lines.push('PASS ' + label + ' outside click collapses');
 
-        // Escape collapses
-        await page.click('.nav-brand-lockup');
-        await page.waitForTimeout(300);
-        await page.keyboard.press('Escape');
-        await page.waitForTimeout(300);
-        const afterEsc = await page.evaluate(() => document.querySelector('nav.nav-premium.nav-collapsible').classList.contains('is-nav-expanded'));
-        assert(!afterEsc, 'Escape must collapse');
-        lines.push('PASS Escape collapses');
+            await page.click('.nav-brand-lockup', { noWaitAfter: true });
+            await page.waitForTimeout(200);
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(200);
+            const afterEsc = await page.evaluate(() => document.querySelector('nav.nav-premium.nav-collapsible').classList.contains('is-nav-expanded'));
+            assert(!afterEsc, label + ' Escape must collapse');
+            lines.push('PASS ' + label + ' Escape collapses');
 
-        // Tools dropdown still works when expanded
-        await page.click('.nav-brand-lockup');
-        await page.waitForTimeout(350);
-        await page.click('.nav-about-trigger');
-        await page.waitForTimeout(250);
-        const toolsOpen = await page.evaluate(() => {
-            const dd = document.querySelector('.nav-about-item.magnetic-dropdown');
-            return dd && dd.classList.contains('is-open');
-        });
-        assert(toolsOpen, 'TOOLS dropdown should open when bar expanded');
-        lines.push('PASS TOOLS dropdown when expanded');
+            await page.click('.nav-brand-lockup', { noWaitAfter: true });
+            await page.waitForTimeout(250);
+            await page.click('.nav-about-trigger');
+            await page.waitForTimeout(200);
+            const aboutOpen = await page.evaluate(() => {
+                const dd = document.querySelector('.nav-about-item.magnetic-dropdown');
+                return dd && dd.classList.contains('is-open');
+            });
+            assert(aboutOpen, label + ' about/tools dropdown should open when bar expanded');
+            lines.push('PASS ' + label + ' dropdown when expanded');
+
+            return { collapsed, expanded };
+        }
+
+        const publicResult = await runShell('public', pageUrl + '?nav=public');
+        const internalResult = await runShell('internal', pageUrl + '?nav=internal');
 
         const hardErrors = consoleErrors.filter((e) => !/favicon|FontAwesome|fonts\.googleapis|Failed to load resource|404/i.test(e));
         assert(hardErrors.length === 0, 'console errors: ' + hardErrors.join(' | '));
@@ -255,7 +266,7 @@ async function step2Headless(baseUrl) {
 
         fs.writeFileSync(path.join(SCRATCH, 'collapsible-nav-headless.txt'), lines.join('\n') + '\n');
         await browser.close();
-        return { lines, skipped: false, pageUrl, collapsed, expanded };
+        return { lines, skipped: false, pageUrl, collapsed: publicResult.collapsed, expanded: publicResult.expanded, internal: internalResult };
     } catch (err) {
         if (browser) await browser.close().catch(() => {});
         throw err;

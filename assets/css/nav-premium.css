@@ -457,11 +457,12 @@ body:has(nav.nav-premium) .tape-pane-label {
 }
 
 /*
- * Logged-in desktop collapsible command bar.
+ * Site-wide desktop collapsible command bar (public + member).
  * Resting: full-size crest + wordmark, pill hugs brand (tight side padding).
- * Open: full member links + avatar.
+ * Open: full nav links (marketing or member) + auth chip / avatar.
  * Width is driven in px by nav-component.js for a short, snappy expand/collapse.
  * Do not transition flex-basis/max-width on chrome (layout thrash).
+ * Mobile ≤768px keeps the hamburger path.
  */
 @media screen and (min-width: 769px) {
     nav.nav-premium.nav-collapsible {

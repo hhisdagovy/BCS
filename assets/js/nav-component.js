@@ -329,12 +329,14 @@ function buildNav(navType, base, opts) {
     placeholder.parentNode.replaceChild(nav, placeholder);
 
     /**
-     * Logged-in desktop: crest + wordmark resting pill, expands L→R on brand click.
-     * Width animates in px (measured) so the pill hugs brand padding and motion stays snappy.
-     * Public nav and mobile hamburger paths are unchanged.
+     * Site-wide desktop nav: crest + wordmark resting pill, expands L→R on brand click.
+     * Applies to public marketing and internal member shells (nav.nav-premium).
+     * Mobile hamburger (≤768px) and member-v2 / minimal shells are unchanged.
+     * Width animates in measured px so the pill hugs brand padding.
      */
-    function initCollapsibleMemberNav(rootNav) {
-        if (!rootNav || !rootNav.querySelector('.nav-member-menu')) return;
+    function initCollapsibleNav(rootNav) {
+        if (!rootNav || !rootNav.classList.contains('nav-premium')) return;
+        if (!rootNav.querySelector('.nav-brand-lockup') || !rootNav.querySelector('.nav-links')) return;
         if (rootNav.getAttribute('data-bcs-collapsible-bound') === '1') return;
         rootNav.setAttribute('data-bcs-collapsible-bound', '1');
         rootNav.classList.add('nav-collapsible');
@@ -343,11 +345,15 @@ function buildNav(navType, base, opts) {
         var brand = rootNav.querySelector('.nav-brand-lockup');
         if (!brand) return;
 
+        var brandHomeLabel = 'Blue Chip Signals home';
+        try {
+            var href = brand.getAttribute('href') || '';
+            if (/dashboard/i.test(href)) brandHomeLabel = 'Blue Chip Signals dashboard';
+        } catch (_) {}
+
         brand.setAttribute('aria-expanded', 'false');
         brand.setAttribute('aria-controls', 'bcs-nav-expand-tray');
-        if (!brand.getAttribute('aria-label')) {
-            brand.setAttribute('aria-label', 'Open navigation');
-        }
+        brand.setAttribute('aria-label', 'Open navigation');
 
         var linksEl = rootNav.querySelector('.nav-links');
         if (linksEl && !linksEl.id) {
@@ -444,7 +450,7 @@ function buildNav(navType, base, opts) {
 
             rootNav.setAttribute('data-nav-expanded', next ? 'true' : 'false');
             brand.setAttribute('aria-expanded', next ? 'true' : 'false');
-            brand.setAttribute('aria-label', next ? 'Blue Chip Signals dashboard' : 'Open navigation');
+            brand.setAttribute('aria-label', next ? brandHomeLabel : 'Open navigation');
 
             if (next) {
                 var fromOpen = rootNav.getBoundingClientRect().width;
@@ -488,7 +494,7 @@ function buildNav(navType, base, opts) {
                 event.stopImmediatePropagation();
                 setNavExpanded(true);
             }
-            /* Expanded: allow brand href → dashboard */
+            /* Expanded: allow brand href (home / dashboard) */
         }, true);
 
         document.addEventListener('click', function (event) {
@@ -525,7 +531,7 @@ function buildNav(navType, base, opts) {
         };
     }
 
-    initCollapsibleMemberNav(nav);
+    initCollapsibleNav(nav);
 
     var memberMenu = nav.querySelector('.nav-member-menu');
     if (memberMenu) {

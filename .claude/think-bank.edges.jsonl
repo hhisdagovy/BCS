@@ -519,3 +519,8 @@
 {"from":"collapsible-member-nav-desktop","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"supports"}
 {"from":"ci-job-permissions-replace-defaults","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"example-of"}
 {"from":"ci-job-permissions-replace-defaults","to":"human-gated-ops-need-ci-drift-contracts","rel":"relates-to"}
+{"from":"think-bank-iris-pointer-trap","to":"hidden-attr-loses-to-display-rule","rel":"sibling"}
+{"from":"think-bank-iris-pointer-trap","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"collapsible-nav-sitewide","to":"collapsible-member-nav-desktop","rel":"refines"}
+{"from":"collapsible-nav-sitewide","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"collapsible-nav-sitewide","to":"client-service-need-first","rel":"supports"}

@@ -720,3 +720,19 @@ Entry format (match the style of the other logs exactly):
 - What I did: Diagnosed private-repo GITHUB_TOKEN: job-level permissions on Test/changes (from #533) set only pull-requests:read, which zeros contents. Checkout gets "not found" (masked 403). Fix already on ci/2026-07-19 branch never merged — ship contents:read + pull-requests:read.
 - What cost the points: n/a
 - Banked: ci-job-permissions-replace-defaults
+
+### 2026-07-20 · Unfreeze Think Bank page
+- Task: Page frozen — no click, no right-click inspect.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-mechanism-not-the-symptom, verify-in-a-real-browser
+- What I did: Root cause was page-transition iris left at pointer-events:all (blocks all input including context menu). Cleared iris + sticky mobile nav classes on Think Bank boot; page-transitions.js never sets iris pointer-events:all; map RAF only runs on map view; canvas pointer-events gated; inactive brain-views pointer-events none. Rebuilt + fresh server.
+- What cost the points: Category grouping code had been lost from app.js earlier; freeze fix prioritized over re-restoring it this turn.
+- Banked: think-bank-iris-pointer-trap
+
+### 2026-07-20 · Collapsible nav site-wide (public + member)
+- Task: Crest-pill collapsible nav on all non-member pages too, not just members.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, nav-footer-injection, client-service-need-first.
+- What I did: Generalized initCollapsibleMemberNav → initCollapsibleNav gated on nav.nav-premium + brand + links (not member-menu). Public + internal shells share pill/expand. Mobile hamburger unchanged. Verify covers public + internal shells PASS.
+- What cost the points: n/a
+- Banked: collapsible-nav-sitewide
