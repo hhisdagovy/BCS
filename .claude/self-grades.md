@@ -939,3 +939,10 @@ Read-receipt: applied "check for an open in-flight PR before measuring" lesson (
 - AI-premium tells: n/a — no UI change.
 - Efficiency: 9 — used cached Playwright Chromium directly instead of re-discovering it from scratch (find + CHROME_PATH env var), which matches the fallback pattern already banked; only used 2 runs instead of 3 for contact/book-demo since roadmap's 3-run spread showed low variance (TBT 0 across all, CLS near-identical) — reasonable shortcut but should note it explicitly as a deviation in the report next time rather than only in the PR body.
 Self-grade: **9/10 (A)**. No new think-bank node needed — this run confirms the existing `perf-open-pr-blocks-state-advance` lesson holds; bumping its `updated` date instead of adding a duplicate.
+
+### 2026-07-20 · Mobile Recent Signal Activity — one-row arrow carousel, reordered above preview
+- Task: on mobile only, compact the dashboard Recent Signal Activity from 5 stacked rows to a single row with prev/next arrows, and move it below the P&L / Win Rate tiles and above the featured signal preview. Desktop untouched.
+- Self-grade: **9/10**
+- Applied prior lessons: minimal-diff CSS-order over DOM moves for viewport-specific reordering; reuse the existing `.active` index sync (`_updateCarousel`) instead of building a second carousel state.
+- What I did: wrapped the list in a `display: contents` carousel shell (desktop layout byte-identical), mobile `order: -1` on the panel, arrows hidden on desktop and wired to the existing carousel index with modulo over rendered rows. `node --check` clean.
+- What cost the point: no live mobile render to confirm the arrow tap targets and that the filter/search header sitting between the tiles and the activity row reads acceptably; flagged the header position to the user instead of resolving it.
