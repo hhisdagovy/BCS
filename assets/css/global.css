@@ -40,7 +40,8 @@ nav {
     width: calc(100% - 2rem);
     max-width: 1060px;
     z-index: 1000;
-    height: 74px;
+    /* Matches premium bar compact height (Think Bank-approved 64px). */
+    height: 64px;
     display: flex;
     align-items: center;
     border-radius: 60px;
@@ -70,9 +71,9 @@ nav {
 .logo-nav img,
 .nav-brand img,
 .nav-logo {
-    width: 62px;
-    height: 62px;
-    max-height: 62px;
+    width: 40px;
+    height: 40px;
+    max-height: 40px;
     object-fit: contain;
     display: block;
     transition: transform 0.3s ease, filter 0.3s ease;
@@ -327,8 +328,8 @@ nav {
     .logo-nav img,
     .nav-brand img,
     .nav-logo {
-        width: 62px;
-        height: 62px;
+        width: 40px;
+        height: 40px;
     }
 }
 

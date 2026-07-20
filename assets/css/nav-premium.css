@@ -11,12 +11,13 @@
 nav.nav-premium {
     --nav-zone-gap: 2.25rem;
     --nav-dropdown-drop: 2.45rem;
+    /* Site-wide bar size: matched to the Think Bank-approved compact pill (64px). */
     background: transparent;
     border: none;
     box-shadow: none;
     padding: 0;
     overflow: visible;
-    height: 88px;
+    height: 64px;
     max-width: 1120px;
     border-radius: 66px;
 }
@@ -107,7 +108,7 @@ nav.nav-premium .nav-auth-gap {
         inset 0 0 0 1px rgba(179, 161, 125, 0.26);
     display: flex;
     align-items: center;
-    padding: 0.5rem 1.5rem;
+    padding: 0.3rem 1.5rem;
     box-sizing: border-box;
     overflow: visible;
 }
@@ -127,9 +128,9 @@ nav.nav-premium .nav-auth-gap {
 
 nav.nav-premium .logo img,
 .nav-brand-crest img {
-    width: 52px;
-    height: 52px;
-    max-height: 52px;
+    width: 40px;
+    height: 40px;
+    max-height: 40px;
     object-fit: contain;
     display: block;
     filter: drop-shadow(0 2px 6px rgba(201, 176, 55, 0.22));
@@ -139,7 +140,7 @@ nav.nav-premium .logo img,
 .nav-brand-divider {
     display: block;
     width: 1px;
-    height: 2.5rem;
+    height: 1.75rem;
     flex-shrink: 0;
     background: rgba(179, 161, 125, 0.14);
     box-shadow: none;
@@ -156,7 +157,7 @@ nav.nav-premium .logo img,
 
 .nav-brand-line-1 {
     color: var(--light-text);
-    font-size: 1.05rem;
+    font-size: 0.92rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -191,8 +192,8 @@ nav.nav-premium .logo img,
 .logout-btn {
     background: rgba(5, 8, 16, 0.82);
     color: var(--primary-gold) !important;
-    min-height: 38px;
-    padding: 0 1.15rem;
+    min-height: 32px;
+    padding: 0 1rem;
     border-radius: 50px;
     font-weight: 600;
     font-size: 0.74rem;
@@ -250,15 +251,15 @@ nav.nav-premium .logo img,
 .nav-member-avatar {
     position: relative;
     box-sizing: border-box;
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     display: grid;
     place-items: center;
     border: 1px solid rgba(179,161,125,0.58);
     border-radius: 50%;
     background: rgba(179,161,125,0.12);
     color: var(--secondary-gold);
-    font-size: 0.92rem;
+    font-size: 0.8rem;
     font-weight: 800;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
@@ -453,7 +454,7 @@ nav.nav-premium .logo img,
 
 /* Index tape-hero: gap from fixed nav bottom to With/Without pill (desktop labels). */
 body:has(nav.nav-premium) .tape-pane-label {
-    top: calc(20px + 88px + 0.7rem);
+    top: calc(20px + 64px + 0.7rem);
 }
 
 /*
@@ -469,7 +470,7 @@ body:has(nav.nav-premium) .tape-pane-label {
         /* Fallback until JS measures brand; intentionally tight side filler */
         --nav-collapsed-width: max-content;
         --nav-collapsed-pad-x: 0.55rem;
-        height: 88px;
+        height: 64px;
         width: var(--nav-collapsed-width);
         max-width: min(1120px, calc(100% - 2rem));
         /* JS sets a short inline transition; default none avoids sticky lag */
@@ -499,12 +500,12 @@ body:has(nav.nav-premium) .tape-pane-label {
     nav.nav-premium.nav-collapsible .nav-shell-inner {
         height: calc(100% - 2px);
         /* Tight left/right black filler around crest + wordmark */
-        padding: 0.5rem var(--nav-collapsed-pad-x);
+        padding: 0.3rem var(--nav-collapsed-pad-x);
         justify-content: center;
     }
 
     nav.nav-premium.nav-collapsible.is-nav-expanded .nav-shell-inner {
-        padding: 0.5rem 1.5rem;
+        padding: 0.3rem 1.5rem;
         justify-content: flex-start;
         overflow: visible;
     }

@@ -744,3 +744,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: smoke-e2e expands crest pill before Company dropdown click. Local SMOKE OK 8/8. Ship to main for Test→Deploy.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-20 · Site-wide nav height 64px
+- Task: Replicate Think Bank nav sizing (64px compact) on all site nav bars.
+- Self-grade: **10/10**
+- Applied prior lessons: client-service-need-first, density-is-a-feature
+- What I did: Set nav.nav-premium and base nav height to 64px; crest 40px; avatar 34px; auth chip min-height 32px; shell padding 0.3rem; collapsible path same; tape-pane-label clearance uses 64px; img width/height attrs in nav-component updated. Branch grok/2026-07-20/nav-size-64.
+- What cost the points: n/a
+- Banked: nav-compact-height-64

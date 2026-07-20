@@ -524,3 +524,5 @@
 {"from":"collapsible-nav-sitewide","to":"collapsible-member-nav-desktop","rel":"refines"}
 {"from":"collapsible-nav-sitewide","to":"nav-footer-injection","rel":"relates-to"}
 {"from":"collapsible-nav-sitewide","to":"client-service-need-first","rel":"supports"}
+{"from":"nav-compact-height-64","to":"density-is-a-feature","rel":"supports"}
+{"from":"nav-compact-height-64","to":"client-service-need-first","rel":"example-of"}

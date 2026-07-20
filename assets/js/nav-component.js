@@ -9,7 +9,7 @@ function buildBrandLockup(href, base) {
     return '<a class="nav-brand-lockup" href="' + href + '">' +
         '<picture class="nav-brand-crest">' +
             '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
-            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="52" height="52">' +
+            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="40" height="40">' +
         '</picture>' +
         '<span class="nav-brand-divider" aria-hidden="true"></span>' +
         '<span class="nav-brand-wordmark">' +
@@ -240,7 +240,7 @@ function memberV2Nav(base) {
 function minimalNav(base) {
     return '<div class="nav-container" style="justify-content:center;">' +
         '<div class="logo">' +
-            '<a href="' + base + 'index"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="62" height="62"></picture></a>' +
+            '<a href="' + base + 'index"><picture><source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp"><img src="' + base + 'assets/images/Crest logo.png" alt="Blue Chip Signals Logo" width="40" height="40"></picture></a>' +
         '</div>' +
     '</div>';
 }
