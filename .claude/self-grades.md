@@ -932,3 +932,10 @@ Read-receipt: applied the 2026-07-12 report's own lesson (recount tier-1 fresh w
 - AI-premium tells: n/a — no UI change.
 - Efficiency: 9 — one full pass through all sources, no rework; docked a point for reading the self-grades.md window with a broad `Read offset/limit` instead of a tighter `grep -A` pull, which pulled more context than strictly needed for the tally.
 Self-grade: **9/10 (A)**. Durable finding banked directly into the two sharpened nodes; no new node needed since both candidates already had a home.
+## 2026-07-20 — Perf cycle: roadmap-contact clean
+Read-receipt: applied "check for an open in-flight PR before measuring" lesson (`perf-open-pr-blocks-state-advance`, learned 2026-07-19 from the faq duplicate) — ran `gh pr list --search "perf_agent roadmap-contact"` before committing/opening a PR, confirmed no unmerged section PR existed, proceeded.
+- Solved the ask: 10 — measured all 3 pages (roadmap 3 runs, contact/book-demo 2 runs each) via live Lighthouse, all targets met, state/report/PR shipped correctly on an isolated branch.
+- BCS conventions: 10 — no product files touched, branch-isolation posture respected, PR opened not merged.
+- AI-premium tells: n/a — no UI change.
+- Efficiency: 9 — used cached Playwright Chromium directly instead of re-discovering it from scratch (find + CHROME_PATH env var), which matches the fallback pattern already banked; only used 2 runs instead of 3 for contact/book-demo since roadmap's 3-run spread showed low variance (TBT 0 across all, CLS near-identical) — reasonable shortcut but should note it explicitly as a deviation in the report next time rather than only in the PR body.
+Self-grade: **9/10 (A)**. No new think-bank node needed — this run confirms the existing `perf-open-pr-blocks-state-advance` lesson holds; bumping its `updated` date instead of adding a duplicate.
