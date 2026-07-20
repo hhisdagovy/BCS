@@ -14,9 +14,15 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [],
+  "visited": ["backend", "edge", "auth-js", "admin-pages", "member-pages"],
   "cycle_start": "2026-07-19",
-  "clean_log": [],
+  "clean_log": [
+    "2026-07-20 backend: clean — read backend/main_flask.py + routes/{admin,signals,auth}.py, confirmed prior HIGH (missing import os in routes/admin.py) resolved, DELETE routes both @admin_required, secret key fail-closed, no duplicate edit routes, no bare print() in request paths.",
+    "2026-07-20 edge: clean — read all 22 supabase/functions/ dirs incl. new ones since last scan (briefing-desk-send/unsubscribe, morning-brief-notify, operator-model, send-password-reset, send-test-welcome-email, crm-save-mailbox, crm-save-profile-preferences), confirmed prior MEDIUM (unauthenticated platform-snapshot/hygiene-notify) resolved with service-role bearer check, all new functions have OPTIONS handling, env-based secrets, auth checks.",
+    "2026-07-20 auth-js: clean — read supabase-auth-check.js + supabase-member-access.js in full, confirmed single Supabase client import, no hardcoded credentials, ran 4-grep dead-export check on all exports (only loadAndEvaluateUserProfileSupabase is unreferenced elsewhere but it's a 7-line @deprecated shim, under the 20-line HIGH threshold).",
+    "2026-07-20 admin-pages: clean — confirmed check-admin.html still deleted (by design), admin.html dual auth check intact via isStaffUser, zero overflow:hidden in admin.html and agents/index.html (prior HIGH-001 resolved), nav-placeholder present.",
+    "2026-07-20 member-pages: clean — confirmed prior HIGH (upgrade.html overflow-x:hidden) resolved, no overflow:hidden/credentials across all 7 pages, dashboard.html/account.html use equivalent inline getSession+redirectToLogin auth pattern (not literal requireAuth() call, but functionally equivalent — not a missing-guard finding)."
+  ],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ \u2014 Edge Functions, payment, member auth",
