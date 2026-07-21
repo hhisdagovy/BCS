@@ -347,6 +347,501 @@ footer {
     font-size: 0.9rem;
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   PUBLIC FOOTER  (footer-component.js, any page without
+   data-footer-scope="member"). Member pages keep the .footer-shell bar.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* CLS guard: the footer is injected at runtime (footer-component.js replaces
+   #footer-placeholder). Reserve the rendered height so the swap never shifts
+   the page bottom. Values are measured heights; keep them in step with the
+   .bcs-footer breakpoints below. */
+#footer-placeholder {
+    display: block;
+    min-height: 1010px;
+}
+
+#footer-placeholder[data-footer-scope="member"] {
+    min-height: 120px;
+}
+
+@media screen and (max-width: 960px) {
+    #footer-placeholder { min-height: 1345px; }
+    #footer-placeholder[data-footer-scope="member"] { min-height: 150px; }
+}
+
+@media screen and (max-width: 620px) {
+    #footer-placeholder { min-height: 1640px; }
+    #footer-placeholder[data-footer-scope="member"] { min-height: 180px; }
+}
+
+.bcs-footer {
+    --ff-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+    --ff-rule: rgba(255, 255, 255, 0.08);
+    --ff-dim: rgba(160, 160, 160, 0.8);
+    padding: 0;
+    /* The band carries its own surface, so it butts against the last section.
+       A margin here exposes the body background as a seam (index.html hit
+       exactly that with the old footer). */
+    margin-top: 0;
+    border-top: 1px solid rgba(179, 161, 125, 0.16);
+    background: var(--darker-bg);
+    color: var(--gray-text);
+    font-size: 0.85rem;
+    overflow-x: clip;
+}
+
+.bcs-footer .ff-inner {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    padding: clamp(3rem, 6vw, 4.75rem) 1.25rem clamp(1.5rem, 3vw, 2rem);
+    text-align: left;
+}
+
+.bcs-footer .ff-eyebrow {
+    display: block;
+    font-family: var(--ff-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: rgba(179, 161, 125, 0.72);
+}
+
+/* ── Lede + newsletter ── */
+
+.bcs-footer .ff-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-bottom: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.bcs-footer .ff-top-solo {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.bcs-footer .ff-headline {
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.85rem, 4.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+    color: var(--light-text);
+}
+
+.bcs-footer .ff-sub {
+    margin: 0;
+    max-width: 34rem;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--ff-dim);
+}
+
+.bcs-footer .ff-lede-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+}
+
+.bcs-footer .ff-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+    color: #0A0D14;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.bcs-footer .ff-btn:hover {
+    transform: translateY(-1px);
+}
+
+.bcs-footer .ff-btn-quiet {
+    background: none;
+    border-color: rgba(179, 161, 125, 0.3);
+    color: rgba(226, 207, 181, 0.9);
+    font-weight: 600;
+}
+
+.bcs-footer .ff-btn-quiet:hover {
+    border-color: rgba(179, 161, 125, 0.6);
+    color: var(--light-text);
+}
+
+.bcs-footer .ff-news {
+    display: block;
+    padding-top: 0.35rem;
+}
+
+.bcs-footer .ff-news-copy {
+    margin: 0.7rem 0 1rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--ff-dim);
+}
+
+.bcs-footer .ff-news-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.bcs-footer .ff-news-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--field-bg);
+    color: var(--light-text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    transition: border-color 0.25s ease;
+}
+
+.bcs-footer .ff-news-row input::placeholder {
+    color: rgba(160, 160, 160, 0.55);
+}
+
+.bcs-footer .ff-news-row input:focus {
+    outline: none;
+    border-color: rgba(179, 161, 125, 0.55);
+}
+
+.bcs-footer .ff-news-row button {
+    flex: 0 0 auto;
+    padding: 0.65rem 1.15rem;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+    color: #0A0D14;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.bcs-footer .ff-news-row button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.bcs-footer .ff-news-row button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.bcs-footer .ff-news-msg {
+    margin: 0.6rem 0 0;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    min-height: 1.1em;
+    color: var(--ff-dim);
+}
+
+.bcs-footer .ff-news-msg.ok { color: #7FBF6A; }
+.bcs-footer .ff-news-msg.err { color: var(--danger-red); }
+
+.bcs-footer .ff-news-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.68rem;
+    line-height: 1.55;
+    color: rgba(160, 160, 160, 0.6);
+}
+
+/* ── Link columns ── */
+
+.bcs-footer .ff-cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+    padding: clamp(2.25rem, 4vw, 3rem) 0;
+    border-top: 1px solid var(--ff-rule);
+}
+
+.bcs-footer .ff-col ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.bcs-footer .ff-col li + li {
+    margin-top: 0.5rem;
+}
+
+.bcs-footer .ff-col a {
+    display: inline-block;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: rgba(214, 216, 222, 0.82);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-col a:hover {
+    color: var(--light-text);
+}
+
+/* ── Follow row ── */
+
+.bcs-footer .ff-follow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--ff-rule);
+}
+
+.bcs-footer .ff-follow .ff-eyebrow {
+    flex: 0 0 auto;
+}
+
+.bcs-footer .ff-social-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+.bcs-footer .ff-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: rgba(214, 216, 222, 0.7);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-social svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    display: block;
+    flex: 0 0 auto;
+}
+
+.bcs-footer .ff-social span {
+    font-family: var(--ff-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.bcs-footer .ff-social:hover {
+    color: var(--secondary-gold);
+}
+
+.bcs-footer .ff-trust {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-left: auto;
+}
+
+.bcs-footer .ff-trust-link {
+    font-family: var(--ff-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(160, 160, 160, 0.72);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-trust-link:hover {
+    color: var(--secondary-gold);
+}
+
+.bcs-footer .ff-badge {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.55;
+    transition: opacity 0.25s ease;
+}
+
+.bcs-footer .ff-badge:hover {
+    opacity: 1;
+}
+
+.bcs-footer .ff-badge img {
+    display: block;
+    max-width: min(156px, 100%);
+    height: auto;
+}
+
+/* ── Wordmark + back to top ── */
+
+.bcs-footer .ff-mark {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(0.75rem, 2vw, 1.25rem);
+    overflow-x: clip;
+}
+
+.bcs-footer .ff-mark-text {
+    flex: 1 1 auto;
+    display: block;
+    /* Sized to span the row minus the back-to-top control. The divisor is the
+       measured cap-height advance ratio of the wordmark, padded so a wider
+       glyph set (Segoe UI on Windows) leaves a gap instead of clipping. */
+    font-size: clamp(1rem, calc((100vw - 120px) / 9.1), 7.4rem);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: rgba(226, 207, 181, 0.12);
+    user-select: none;
+}
+
+.bcs-footer .ff-totop {
+    flex: 0 0 auto;
+    width: 2.85rem;
+    height: 2.85rem;
+    margin-bottom: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(179, 161, 125, 0.28);
+    background: none;
+    color: rgba(226, 207, 181, 0.85);
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.bcs-footer .ff-totop svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.bcs-footer .ff-totop:hover {
+    border-color: rgba(179, 161, 125, 0.65);
+    color: var(--light-text);
+    transform: translateY(-2px);
+}
+
+/* ── Legal ── */
+
+.bcs-footer .ff-legal {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ff-rule);
+}
+
+.bcs-footer .ff-legal p {
+    margin: 0;
+    max-width: 78ch;
+    font-size: 0.7rem;
+    line-height: 1.7;
+    color: rgba(160, 160, 160, 0.62);
+}
+
+.bcs-footer .ff-legal p a {
+    color: rgba(179, 161, 125, 0.85);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.bcs-footer .ff-legal p a:hover {
+    color: var(--secondary-gold);
+}
+
+.bcs-footer .ff-base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-top: 1.35rem;
+    font-family: var(--ff-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: rgba(160, 160, 160, 0.55);
+}
+
+.bcs-footer .ff-base a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-base a:hover {
+    color: var(--secondary-gold);
+}
+
+@media screen and (max-width: 960px) {
+    .bcs-footer .ff-top {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.25rem;
+    }
+
+    .bcs-footer .ff-news {
+        max-width: 26rem;
+    }
+
+    .bcs-footer .ff-cols {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 620px) {
+    .bcs-footer .ff-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.75rem 1.25rem;
+    }
+
+    .bcs-footer .ff-follow {
+        align-items: flex-start;
+        gap: 0.9rem;
+    }
+
+    .bcs-footer .ff-trust {
+        margin-left: 0;
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+    }
+
+    .bcs-footer .ff-mark {
+        align-items: center;
+    }
+
+    .bcs-footer .ff-totop {
+        width: 2.4rem;
+        height: 2.4rem;
+        margin-bottom: 0;
+    }
+
+    .bcs-footer .ff-base {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bcs-footer .ff-btn,
+    .bcs-footer .ff-totop,
+    .bcs-footer .ff-news-row button {
+        transition: none;
+    }
+
+    .bcs-footer .ff-btn:hover,
+    .bcs-footer .ff-totop:hover,
+    .bcs-footer .ff-news-row button:hover:not(:disabled) {
+        transform: none;
+    }
+}
+
 .footer-shell {
     width: min(1180px, 100%);
     margin: 0 auto;

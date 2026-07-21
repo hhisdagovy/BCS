@@ -548,3 +548,5 @@
 {"from":"legal-review-crm-role-scope-vs-dual-check","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
 {"from":"footer-margin-exposes-body-bg","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
 {"from":"native-select-over-custom-dropdown","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"verify-in-a-real-browser","rel":"supports"}

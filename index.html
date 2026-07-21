@@ -3196,14 +3196,10 @@
             .ix-reveal { opacity: 1; transform: none; transition: none; }
         }
 
-        /* CLS guard: footer is injected at runtime by footer-component.js
-           (replaces #footer-placeholder). Reserve the rendered footer height so
-           the swap does not shift the page bottom. Heights track the footer-shell
-           breakpoints in global.css (row layout >900px, stacked below). The nav
-           is position:fixed so its placeholder needs no reserved space. */
-        #footer-placeholder { display: block; min-height: 120px; }
-        @media (max-width: 900px) { #footer-placeholder { min-height: 150px; } }
-        @media (max-width: 560px) { #footer-placeholder { min-height: 180px; } }
+        /* CLS guard for the runtime-injected footer now lives in global.css
+           (#footer-placeholder min-height, keyed to the .bcs-footer
+           breakpoints). The nav is position:fixed so its placeholder needs no
+           reserved space. */
     </style>
 </head>
 <body>
