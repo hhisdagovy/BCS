@@ -74,7 +74,10 @@
 
         <section class="mobile-portfolio-summary" aria-label="Portfolio snapshot">
             <div class="stats-tile">
-                <div class="stats-tile-label">Total P&amp;L</div>
+                <div class="stats-tile-label">
+                    <span class="stats-tile-label-desktop">Total P&amp;L</span>
+                    <span class="stats-tile-label-mobile">P&amp;L</span>
+                </div>
                 <div class="stats-tile-value" data-portfolio-value="pnl">—</div>
             </div>
             <div class="stats-tile">
@@ -160,9 +163,14 @@
                 <div class="dmc-panel pulse-panel">
                     <div class="dmc-panel-header">
                         <span class="section-title-premium">Pulse Dashboard</span>
-                        <span class="pulse-live-badge" style="margin-left:auto;"><span class="pulse-live-dot"></span>SPY</span>
+                        <span class="pulse-live-badge" style="margin-left:auto;">
+                            <span class="pulse-live-dot"></span>
+                            <span class="pulse-header-symbol">SPY</span>
+                            <span class="pulse-header-status" id="qstatSinceMobile">—</span>
+                        </span>
                     </div>
                     <hr class="dmc-panel-divider">
+                    <span class="pulse-mobile-symbol">SPY</span>
                     <div class="pulse-top-row">
                         <div class="dmc-score-num" id="pulse-score">--</div>
                         <div class="dmc-trend-label" id="pulse-label">Loading…</div>

@@ -111,6 +111,9 @@ import { TWELVE_DATA_API } from './config.js';
     }
 
     function buildUrl() {
+        if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+            return '/api/market-pulse';
+        }
         return 'https://api.twelvedata.com/time_series'
              + '?symbol=' + SYMBOL
              + '&interval=1day'
@@ -157,9 +160,18 @@ import { TWELVE_DATA_API } from './config.js';
             var chgColor = up ? '#4ade80' : '#ef4444';
             var chgStr = (up ? '▲ ' : '▼ ') + Math.abs(changePct).toFixed(2) + '%';
             labelEl.innerHTML =
-                '<span style="color:' + chgColor + ';font-weight:800;font-size:1.15em;">' + chgStr + '</span>' +
-                '<span style="color:rgba(255,255,255,0.35);font-weight:500;font-size:0.85em;"> today &middot; </span>' +
-                '<span style="color:' + meta.color + ';font-weight:700;">' + meta.label + '</span>';
+                '<span class="pulse-label-desktop">' +
+                    '<span class="pulse-change-value" style="color:' + chgColor + ';">' + chgStr + '</span>' +
+                    '<span class="pulse-change-period"> today &middot; </span>' +
+                    '<span class="pulse-sentiment" style="color:' + meta.color + ';">' + meta.label + '</span>' +
+                '</span>' +
+                '<span class="pulse-label-mobile">' +
+                    '<span class="pulse-change-stack">' +
+                        '<span class="pulse-change-period">TODAY</span>' +
+                        '<span class="pulse-change-value" style="color:' + chgColor + ';">' + chgStr + '</span>' +
+                    '</span>' +
+                    '<span class="pulse-sentiment" style="color:' + meta.color + ';">' + meta.label + '</span>' +
+                '</span>';
             labelEl.style.color = '';
         }
 

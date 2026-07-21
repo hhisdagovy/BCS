@@ -382,6 +382,33 @@
 
         .pulse-panel .dmc-trend-label { font-weight: 600; }
 
+        .pulse-mobile-symbol,
+        .pulse-header-status,
+        .pulse-label-mobile {
+            display: none;
+        }
+
+        .pulse-change-stack {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.22rem;
+        }
+
+        .pulse-change-period {
+            color: rgba(255,255,255,0.35);
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .pulse-change-value {
+            font-size: 1.15em;
+            font-weight: 800;
+        }
+
+        .pulse-sentiment {
+            font-weight: 700;
+        }
+
         .ma-dot {
             display: inline-block;
             width: 7px;
@@ -760,6 +787,10 @@
             color: rgba(255,255,255,0.35);
             margin-bottom: 0.3rem;
             white-space: nowrap;
+        }
+
+        .stats-tile-label-mobile {
+            display: none;
         }
 
         .stats-tile-value {
@@ -1733,10 +1764,27 @@
                 min-width: 0;
                 padding: 0.65rem 0.75rem;
                 border-color: rgba(255,255,255,0.075);
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.45rem;
             }
 
+            .mobile-portfolio-summary .stats-tile-label {
+                margin-bottom: 0;
+                color: rgba(255,255,255,0.42);
+                font-size: 0.672rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+            }
+            .mobile-portfolio-summary .stats-tile-label-desktop { display: none; }
+            .mobile-portfolio-summary .stats-tile-label-mobile { display: inline; }
+
             .mobile-portfolio-summary .stats-tile-value {
-                font-size: 1.5rem;
+                font-size: clamp(0.88rem, 4.24vw, 1.04rem);
+                font-weight: 900;
+                letter-spacing: -0.025em;
+                white-space: nowrap;
             }
 
             .portfolio-panel {
@@ -1844,10 +1892,10 @@
         @media (max-width: 480px) {
             .stats-tile-grid { grid-template-columns: 1fr 1fr; }
             .bento-card { padding: 1rem; }
-            .econ-stat-grid { grid-template-columns: 1fr; }
+            .econ-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 
             /* Same stacked design as desktop, scaled down */
-            .econ-stat { padding: 0.65rem 0.75rem; }
+            .econ-stat { min-height: 0; padding: 0.65rem 0.55rem; }
             .econ-stat-label { font-size: 0.56rem; }
             .econ-stat-value { font-size: 1.25rem; }
             .econ-stat-trend { font-size: 0.55rem; }
@@ -2110,13 +2158,13 @@
         .sig-story-label::-webkit-details-marker { display: none; }
         .sig-story-label::after { content: '+'; float: right; font-size: 0.9rem; line-height: 0.7; }
         .sig-story-strip[open] .sig-story-label::after { content: '−'; }
-        .sig-story-content { position: relative; padding-top: 0.45rem; }
+        .sig-story-content { position: relative; padding: 0.45rem 0 1.1rem; }
         .sig-story-text {
             font-size: 0.78rem; line-height: 1.6;
             color: rgba(220, 224, 230, 0.92); margin: 0;
         }
         .sig-story-fence {
-            position: absolute; right: 1rem; bottom: 0.5rem;
+            position: absolute; right: 0; bottom: 0;
             font-size: 0.5rem; letter-spacing: 0.02em;
             color: rgba(255,255,255,0.24); font-weight: 500; line-height: 1.2;
             pointer-events: none; user-select: none;
@@ -2562,6 +2610,7 @@
         .sig-contract-type.put  { color: #ef4444; }
 
         .sig-signal-type {
+            display: none;
             font-size: 0.74rem;
             font-weight: 600;
             color: rgba(255,255,255,0.54);
@@ -3398,6 +3447,12 @@
                 padding: 0.14rem 0.3rem;
                 white-space: nowrap;
             }
+            .pulse-chip .ma-dot {
+                flex: 0 0 6px;
+                width: 6px;
+                height: 6px;
+                margin-right: 0.12rem;
+            }
         }
         .pulse-note {
             font-size: 0.62rem;
@@ -3802,8 +3857,8 @@
                 transition: color 0.18s, background 0.18s;
             }
 
-            .sig-activity-prev { border-right: 1px solid rgba(255,255,255,0.045); }
-            .sig-activity-next { border-left: 1px solid rgba(255,255,255,0.045); }
+            .sig-activity-prev,
+            .sig-activity-next { border: 0; }
 
             .sig-activity-arrow:active {
                 color: var(--primary-gold);
@@ -3841,6 +3896,10 @@
         }
 
         @media (max-width: 520px) {
+            .pulse-panel .dmc-score-num {
+                font-size: 1.6rem;
+            }
+
             .section-title-premium,
             .dmc-panel-header .section-title-premium,
             .bento-card-title.section-title-premium,
@@ -3914,18 +3973,23 @@
             }
 
             .sig-activity-row {
-                grid-template-columns: 3rem minmax(0, 1fr) 5.35rem;
+                grid-template-columns: 3rem 2.7rem minmax(0, 1fr);
                 align-items: center;
                 gap: 0.35rem;
                 padding: 0.65rem 0.55rem;
             }
 
             .sig-activity-ticker { width: 3rem; min-width: 0; min-height: 1.5rem; padding: 0.25rem 0.3rem; font-size: 0.68rem; }
-            .sig-activity-top { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); gap: 0.25rem; overflow: hidden; }
-            .sig-activity-dir { font-size: 0.62rem; }
-            .sig-activity-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.62rem; text-align: center; }
-            .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; gap: 0.3rem; white-space: nowrap; }
-            .sig-activity-side .sig-status-badge { font-size: 0.56rem; padding: 0.18rem 0.38rem; }
+            .sig-activity-top { display: block; overflow-x: clip; }
+            .sig-activity-dir {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 0.64rem;
+                letter-spacing: 0.025em;
+                text-transform: uppercase;
+            }
+            .sig-activity-type { display: none; }
+            .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; justify-self: end; gap: 0.3rem; white-space: nowrap; }
+            .sig-activity-side .sig-status-badge { width: 100%; display: inline-flex; justify-content: center; text-align: center; font-size: 0.56rem; padding: 0.18rem 0.38rem; }
             .sig-activity-side .sig-time { font-size: 0.56rem; }
 
             .sig-command-center .sig-featured-card { position: absolute; padding-bottom: 0.9rem; }
@@ -3934,12 +3998,27 @@
             .sig-command-center .sig-card-right { width: auto; flex: 0 0 auto; }
             .sig-command-center .sig-card-top .sig-ticker-badge,
             .sig-command-center .sig-card-top .sig-direction-badge { flex: 0 0 auto; }
-            .sig-command-center .sig-card-top .sig-signal-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.64rem; }
+            .sig-command-center .sig-card-top .sig-signal-type { display: inline; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,0.52); font-size: 0.64rem; font-weight: 700; }
             .sig-command-center .sig-card-top .sig-time { position: absolute; right: 0.85rem; bottom: 0.55rem; font-size: 0.6rem; }
 
             .sig-story-strip { padding: 0.75rem 0.85rem; }
             .sig-story-strip:not([open]) { margin-top: 0.3rem; }
+            .sig-story-content { padding-bottom: 0; }
             .sig-story-fence { position: static; display: block; margin-top: 0.45rem; text-align: right; }
+
+            .pulse-live-badge { min-width: 0; }
+            .pulse-live-dot { display: none; }
+            .pulse-header-symbol { display: none; }
+            .pulse-header-status { display: inline; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+            .pulse-mobile-symbol { display: block; margin-top: 0.52rem; color: rgba(255,255,255,0.42); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; }
+            .pulse-panel .pulse-top-row { align-items: flex-end; gap: 0.45rem; }
+            .pulse-panel .dmc-trend-label { display: flex; flex: 1 1 auto; min-width: 0; align-items: flex-end; justify-content: flex-start; gap: 0.45rem; margin-left: 0; text-align: left; }
+            .pulse-label-desktop { display: none; }
+            .pulse-label-mobile { display: flex; flex: 1 1 auto; align-items: flex-end; justify-content: space-between; gap: 0.45rem; }
+            .pulse-change-stack { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.05; }
+            .pulse-change-period { order: -1; font-size: 0.6rem; letter-spacing: 0.04em; text-transform: none; }
+            .pulse-sentiment { white-space: nowrap; }
+            .pulse-panel #qstatSince { display: none; }
 
             .sig-command-center .sig-carousel-track { min-height: 0; }
 
@@ -3959,6 +4038,25 @@
                 padding: 0.45rem 0.3rem;
                 font-size: 0.68rem;
             }
+        }
+
+        /* Pulse Dashboard parity: keep the desktop hierarchy and labels in the
+           same order as the approved mobile treatment. */
+        @media (min-width: 521px) {
+            .pulse-panel .dmc-score-num { font-size: 1.6rem; }
+            .pulse-live-badge { min-width: 0; }
+            .pulse-live-dot { display: none; }
+            .pulse-header-symbol { display: none; }
+            .pulse-header-status { display: inline; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+            .pulse-mobile-symbol { display: block; margin-top: 0.52rem; color: rgba(255,255,255,0.42); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; }
+            .pulse-panel .pulse-top-row { align-items: flex-end; gap: 0.45rem; }
+            .pulse-panel .dmc-trend-label { display: flex; flex: 1 1 auto; min-width: 0; align-items: flex-end; justify-content: flex-start; gap: 0.45rem; margin-left: 0; text-align: left; }
+            .pulse-label-desktop { display: none; }
+            .pulse-label-mobile { display: flex; flex: 1 1 auto; align-items: flex-end; justify-content: space-between; gap: 0.45rem; }
+            .pulse-change-stack { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.05; }
+            .pulse-change-period { order: -1; font-size: 0.6rem; letter-spacing: 0.04em; text-transform: none; }
+            .pulse-sentiment { white-space: nowrap; }
+            .pulse-panel #qstatSince { display: none; }
         }
 
         /* ── Mobile bento card order (G-3) ── */
@@ -4220,6 +4318,10 @@
         @media (max-width: 520px) {
             .signals-section {
                 padding: 0.85rem;
+            }
+
+            .sig-command-center .sig-entry-price {
+                font-size: 1.44rem;
             }
 
             .signals-section-header {

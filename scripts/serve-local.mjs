@@ -164,6 +164,31 @@ const server = createServer(async (req, res) => {
 
   try {
     const safePath = getSafeRequestPath(req.url || '/');
+    if (safePath === 'api/market-pulse') {
+      const env = await loadEnvMap();
+      const apiKey = env.get('TWELVE_DATA_API');
+      if (!apiKey) {
+        sendText(res, 503, 'Local market data is unavailable. Add TWELVE_DATA_API to .env and restart.');
+        return;
+      }
+
+      const upstream = await fetch(
+        'https://api.twelvedata.com/time_series?symbol=SPY&interval=1day&outputsize=320&apikey='
+        + encodeURIComponent(apiKey)
+      );
+      const body = await upstream.text();
+      res.writeHead(upstream.status, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(body);
+      return;
+    }
+
     if (safePath === '.env') {
       const body = await loadPublicEnvText();
       if (!body.trim()) {

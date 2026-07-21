@@ -223,12 +223,10 @@
                 : null;
 
             const kpiTotal = document.getElementById('hsh-total-signals');
-            const kpiTp1   = document.getElementById('hsh-tp1-rate');
             const kpiWin   = document.getElementById('hsh-win-rate');
             const kpiMove  = document.getElementById('hsh-avg-move');
 
             if (kpiTotal) countUp(kpiTotal, totalSignals, '', '', 800);
-            if (kpiTp1)   countUp(kpiTp1, overallTp1Rate || 0, '', '%', 700);
             if (kpiWin)   countUp(kpiWin, overallWinRate || 0, '', '%', 700);
             if (kpiMove)  kpiMove.textContent = overallAvgMove != null ? '+' + overallAvgMove + '%' : '—';
 
@@ -240,7 +238,6 @@
             const cardsHtml = cards.map(({ ticker, callStats, putStats, combinedStats }) => {
                 const style   = STOCK_STYLES[ticker] || STOCK_STYLES.SPY;
                 const noData  = combinedStats.resolvedCount === 0;
-                const tp1Disp = combinedStats.tp1Rate != null ? combinedStats.tp1Rate + '%' : '—';
                 const winDisp = combinedStats.winRate != null ? combinedStats.winRate + '%' : '—';
 
                 return `<div class="hsp-ticker-card" data-popup-ticker="${ticker}" title="Click for ${ticker} breakdown">
@@ -253,10 +250,6 @@
                         <span class="hsp-card-sigcount" aria-label="${combinedStats.total} total signals">${combinedStats.total}</span>
                     </div>
                     <div class="hsp-card-kpis">
-                        <div class="hsp-kpi">
-                            <span class="hsp-kpi-val${noData ? ' muted' : ''}">${tp1Disp}</span>
-                            <span class="hsp-kpi-label">TP1 Hit</span>
-                        </div>
                         <div class="hsp-kpi">
                             <span class="hsp-kpi-val${noData ? ' muted' : ''}">${winDisp}</span>
                             <span class="hsp-kpi-label">Win Rate</span>
@@ -292,7 +285,6 @@
             badgeEl.style.background = style.bg;
             badgeEl.style.color      = style.color;
             badgeEl.textContent      = ticker;
-            panel.style.borderTopColor = style.color;
 
             if (summaryEl) {
                 const rc = combinedStats.resolvedCount;
@@ -1339,9 +1331,9 @@
 
             renderHeatmapYearToggle();
 
-            /* Update header year label */
+            /* Keep the activity heading stable while the year toggle updates the ring. */
             const labelEl = document.getElementById('pa-year-label');
-            if (labelEl) labelEl.textContent = `Signal Activity · ${_hmYear} ring`;
+            if (labelEl) labelEl.textContent = 'SIGNAL ACTIVITY';
 
             const totalSignals = signals.length;
             const grid = paBuildGrid(signals);

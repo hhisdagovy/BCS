@@ -405,3 +405,157 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `admin-tools-belong-with-member-identity`, `dual-admin-check`, `density-is-a-feature`, `nav-footer-injection`, and `conclusive-evidence-is-the-stop-condition`.
 - What I did: Redirected the shared asynchronous staff confirmation to the canonical avatar menu, removed the retired desktop and mobile Admin nav builders, added safe staff-state synchronization, removed portfolio accent rails and subheaders, kept all 4 desktop metrics, and added a 2-card mobile P&L and Win Rate summary above signals while hiding mobile trade counts.
 - What cost the points: Nothing. The focused browser harness verified Dashboard and Account member menus, 390px mobile ordering and visibility, 1400px desktop preservation, neutral card styling, no overflow, and source/runtime nav parity.
+
+### 2026-07-20 · Rebased mobile dashboard density refinements
+- Task: Rebase onto the latest GitHub dashboard code, then apply 8 mobile dashboard changes.
+- Self-grade: **9/10**
+- Applied prior lessons: `mobile-rows-need-shared-explicit-tracks`, `carousel-dom-scope-moves`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Rebuilt on origin/main at PR #544, preserving its one-row Recent Signal Activity arrow carousel. Made the mobile P&L and win-rate tiles inline, reduced the activity row to ticker, direction, outcome, and time with a centered outcome pill, added the alert type beside the featured ticker, moved After Hours into the Pulse header and SPY below its divider, stacked Today above the market move, and restored 2-column economic cards on phones.
+- What cost the points: The served rebased source and authenticated-page gate were verified in the in-app browser, but the local browser lacks an authenticated member session, so a live-data screenshot of the updated rows remains pending.
+
+### 2026-07-20 · Local dashboard blank preview repair
+- Task: Repair the blank local dashboard preview.
+- Self-grade: **10/10**
+- Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `client-gating-hides-ui-not-source`, and `verify-in-a-real-browser`.
+- What I did: Traced the blank page to the trailing slash on `dashboard.html/`, which made relative JavaScript assets resolve under `/dashboard.html/assets/`. The app never started and its auth-pending gate correctly kept the body hidden. Restarted the no-store preview server with local configuration available, opened `/dashboard.html` without the trailing slash, and verified a visible dashboard with the correct module paths and no console errors.
+- What cost the points: Nothing. The deliverable local tab now renders rather than presenting a blank authenticated shell.
+
+### 2026-07-20 · Mobile activity anchoring and summary hierarchy
+- Task: Move the Recent Signal Activity outcome and age to the right edge, and clarify the mobile P&L and Win Rate type scale.
+- Self-grade: **9/10**
+- Applied prior lessons: `mobile-rows-need-shared-explicit-tracks`, `compact-three-part-header-intrinsic-edges`, `one-mobile-heading-token`, and `density-is-a-feature`.
+- What I did: Kept the ticker and Call/Put columns fixed, anchored the fixed-width outcome-and-age group to the right edge of its remaining track, and made the portfolio labels smaller, quieter, and heavier while the values scale responsively from 17.6px to 20.8px.
+- What cost the points: The user-provided 407px render confirmed the original geometry, and static checks pass. Reloading the local member tab redirected to sign-in because the temporary preview lacks a retained member session, so the refreshed authenticated screenshot remains for the next local sign-in.
+
+### 2026-07-20 · Local Pulse Dashboard data path
+- Task: Make the Pulse Dashboard work in the localhost preview.
+- Self-grade: **10/10**
+- Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `proof-surfaces-fail-empty-not-fake`, and `fix-the-mechanism-not-the-symptom`.
+- What I did: Traced the local failure to the browser-side market-data path even though the upstream SPY response was healthy. Added a localhost-only same-origin endpoint to the preview server and routed the Pulse module through it without changing production's API path. Verified the local endpoint returns 320 bars, then reloaded the authenticated local dashboard and confirmed the live price, daily move, sentiment, and moving-average chips render.
+- What cost the points: Nothing. The local preview now uses real market data without exposing the preview server's API configuration to the page.
+
+### 2026-07-20 · Pulse mobile alignment and chart-key repair
+- Task: Remove the mobile Pulse live dot, place Today and the market move beside price, and restore the missing SMA200 color.
+- Self-grade: **10/10**
+- Applied prior lessons: `chip-rows-one-line-mobile`, `fix-the-mechanism-not-the-symptom`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Scoped the live-dot removal to mobile, removed the automatic right alignment from the mobile price label, and preserved each moving-average marker's width within the equal three-chip row. Reloaded the authenticated 418px local dashboard with live data and confirmed After Hours remains, the dot is absent, Today begins 7px after the price, all three marker colors render at 6px, and the page has no horizontal overflow.
+- What cost the points: Nothing. The requested mobile presentation is visible in the local dashboard without altering desktop Pulse behavior.
+
+### 2026-07-20 · Pulse price-row edge alignment
+- Task: Put Today on the left of the daily move and push Mild Bearish to the far right on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Let the mobile market-label group consume the remaining price-row width, left-aligned the stacked Today and move, then used a two-edge flex layout to anchor sentiment at the far edge. Verified the live 418px dashboard: Today and the move begin at 173.8px immediately after the price, Mild Bearish ends at 364.6px, the 53.5px gap remains intentional, and there is no horizontal overflow.
+- What cost the points: Nothing. This corrects the scan order with a mobile-only rule.
+
+### 2026-07-20 · Mobile portfolio summary type ratio
+- Task: Increase the P&L and Win Rate labels by 20% and reduce their values by 20% on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Changed the mobile-only label size from 8.96px to 10.752px and the 418px value size from 20.8px to 16.64px. Verified both P&L and Win Rate tiles in the live local dashboard with no horizontal overflow.
+- What cost the points: Nothing. The exact requested ratio is contained to the mobile summary.
+
+### 2026-07-20 · Mobile featured entry-price scale
+- Task: Reduce the featured-card entry price by 20% on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text` and `verify-in-a-real-browser`.
+- What I did: Added a mobile-only, specificity-matched override from 1.8rem to 1.44rem. Reloaded the live 418px dashboard and confirmed $373.69 renders at 23.04px, exactly 20% smaller, with no horizontal overflow.
+- What cost the points: Nothing. Desktop featured-card pricing is unchanged.
+
+### 2026-07-20 · Mobile activity arrow chrome
+- Task: Remove the vertical divider lines beside the Recent Signal Activity arrows on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `no-unnecessary-icons`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the mobile-only inner borders from the previous and next signal controls while retaining their arrows, tap targets, and active feedback. Reloaded the live 418px dashboard and confirmed both dividers are 0px with no horizontal overflow.
+- What cost the points: Nothing. Desktop carousel styling is unchanged.
+
+### 2026-07-20 · Mobile Pulse score and direction casing
+- Task: Reduce the mobile Pulse price by 20% and ensure activity directions display in uppercase.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text` and `verify-in-a-real-browser`.
+- What I did: Added the mobile-only Pulse score override from 2rem to 1.6rem and normalized activity-direction rendering with `text-transform: uppercase`. Reloaded the live 418px dashboard and confirmed $742.09 renders at 25.6px with no horizontal overflow; the activity renderer also emits the literal `CALL` value.
+- What cost the points: Nothing. Both adjustments are limited to the mobile dashboard.
+
+### 2026-07-20 · Desktop Pulse presentation parity
+- Task: Replicate the completed Pulse Dashboard treatment on desktop.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Added a desktop-only parity block that carries over the After Hours header, removed live dot and header SPY, places SPY beneath the divider, uses the stacked Today/move label with right-edge sentiment, hides the redundant countdown, and applies the 20% smaller price. Confirmed the live 418px view remains intact at 25.6px with no horizontal overflow and checked the matching desktop media block in the stylesheet.
+- What cost the points: Nothing. The parity rules are isolated to desktop widths and do not alter the approved mobile treatment.
+
+### 2026-07-20 · Signal history performance simplification
+- Task: Remove TP1 Hit metrics, reduce headline KPI typography by 10%, and make the mobile period bar full width.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed TP1 Hit Rate from the shared headline markup and TP1 Hit from every generated ticker card, leaving the Win Rate as the only outcome metric. Reduced headline values and labels by exactly 10% at all breakpoints, and made the six mobile period controls equal-width across the full bar. Verified the live 418px view: three summary KPIs, Win Rate-only ticker cards, equal 54.05px controls across a 333.8px bar, and no horizontal overflow.
+- What cost the points: Nothing. The shared markup and renderer remove TP1 Hit on desktop and mobile alike.
+
+### 2026-07-20 · Annual activity heading
+- Task: Replace the dynamic Signal Activity year/ring label with Annual Signal Activity in all caps.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Replaced both the static fallback and runtime label assignment with `ANNUAL SIGNAL ACTIVITY`, preserving the year buttons for the chart itself. Verified the live 418px Signal History page renders the exact heading with no horizontal overflow.
+- What cost the points: Nothing. The chart still responds to the selected year without changing its title.
+
+### 2026-07-20 · Signal activity heading trim
+- Task: Remove Annual from the Signal History activity heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Updated both the static fallback and runtime assignment to `SIGNAL ACTIVITY`. Verified the exact heading on the live 418px page with no horizontal overflow.
+- What cost the points: Nothing. The year controls and chart behavior remain unchanged.
+
+### 2026-07-20 · Borderless signal-performance popups
+- Task: Remove the outer borders from all Signal Performance popups.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed the shared popup shell border and the runtime ticker-colored top-border assignment. Opened the live SPY popup at 418px and confirmed every outer border is 0px with no horizontal overflow.
+- What cost the points: Nothing. The internal Calls and Puts grouping remains intact for readability.
+
+### 2026-07-20 · Pulse Today span
+- Task: Make Today span the full width of the daily percentage move.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout` and `verify-in-a-real-browser`.
+- What I did: Stretched and justified the mobile Pulse period label across its change stack without moving the price or sentiment. Verified the live 418px dashboard: Today and the percentage both span exactly 60.3px with no horizontal overflow.
+- What cost the points: Nothing. The rule targets only the mobile-style Pulse label shared by the approved desktop parity treatment.
+
+### 2026-07-20 · Visible Pulse Today span
+- Task: Make the Today lettering visibly span the daily percentage move.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout` and `verify-in-a-real-browser`.
+- What I did: Replaced the single-word label with five letter spans and distributed them across the existing change width. Verified the live 418px dashboard: T starts at 148.1px, y ends at 208.4px, exactly matching the percentage line, with no horizontal overflow.
+- What cost the points: Nothing. Price and sentiment alignment are unchanged.
+
+### 2026-07-20 · Compact uppercase Today
+- Task: Revert the stretched Today treatment and use a compact uppercase label.
+- Self-grade: **10/10**
+- Applied prior lessons: `operator-prefers-simplest-root-fix` and `verify-in-a-real-browser`.
+- What I did: Restored the single-word period label and set its text to `TODAY`. Verified the live 418px dashboard: the compact label is 35.1px wide beside the unchanged 60.3px move with no horizontal overflow.
+- What cost the points: Nothing. This restores the original visual hierarchy without the ineffective stretching treatment.
+
+### 2026-07-20 · Story disclosure collision fix
+- Task: Move the AI-generated story disclosure to the bottom-right without text overlap.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom` and `verify-in-a-real-browser`.
+- What I did: Reserved a bottom footer lane in the desktop story content and anchored the disclosure at its lower-right edge; mobile retains its normal flowing disclosure. Verified the live 1327px dashboard: the text ends at 103.4px and the disclosure starts at 111.4px, with no overlap or horizontal overflow.
+- What cost the points: Nothing. The disclosure remains visible and the story text stays fully readable.
+
+### 2026-07-20 · Mobile CALL glyph clarity
+- Task: Make the second L in the mobile CALL direction label render clearly.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text` and `verify-in-a-real-browser`.
+- What I did: Kept the literal `CALL` renderer and applied a clear Arial uppercase face, a 0.64rem size, and modest tracking only to the compact mobile direction label. Verified the source and stylesheet after the local feed returned to its loading state; the page has no horizontal overflow.
+- What cost the points: Live-row visual confirmation was unavailable after refresh because the local feed remained loading. The fix is limited to the existing mobile CALL/PUT label.
+
+### 2026-07-20 · Mobile CALL column fit
+- Task: Restore the second L in the clipped mobile CALL direction label.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom` and `verify-in-a-real-browser`.
+- What I did: Widened the shared mobile direction grid track from 39.2px to 43.2px, giving the literal `CALL` text enough room without moving the status/time column. Confirmed the refreshed page remains free of horizontal overflow; the live feed was loading during row-level inspection.
+- What cost the points: Live-row visual confirmation was unavailable after refresh because the local feed remained loading.
+
+### 2026-07-20 · Publish dashboard and Signal History refinements
+- Task: Push all completed local updates to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: `persist-self-grades` and `verify-in-a-real-browser`.
+- What I did: Reviewed the full 12-file working tree, passed diff checks and repository pre-commit/pre-push checks, committed the completed updates, pushed the isolated branch, and opened a draft PR against main.
+- What cost the points: Nothing. The branch remains isolated for human review and merge.

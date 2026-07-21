@@ -405,8 +405,12 @@
 {"from":"compact-over-stacked","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"lan-member-preview-needs-render-proof","to":"verify-in-a-real-browser","rel":"refines"}
 {"from":"lan-member-preview-needs-render-proof","to":"client-gating-hides-ui-not-source","rel":"example-of"}
+{"from":"lan-member-preview-needs-render-proof","to":"preview-cache-must-not-mask-code","rel":"complements"}
+{"from":"local-preview-market-data-needs-same-origin-proxy","to":"lan-member-preview-needs-render-proof","rel":"refines"}
+{"from":"local-preview-market-data-needs-same-origin-proxy","to":"proof-surfaces-fail-empty-not-fake","rel":"supports"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"mobile-rows-need-shared-explicit-tracks","to":"compact-three-part-header-intrinsic-edges","rel":"refines"}
 {"from": "perf-cli-chrome-path-env", "to": "perf-lighthouse-chrome-fallback", "rel": "supports"}
 {"from":"member-identity-one-surface","to":"nav-footer-injection","rel":"refines"}
 {"from":"member-identity-one-surface","to":"member-portal-features","rel":"organizes"}
@@ -452,6 +456,7 @@
 {"from": "chip-rows-one-line-mobile", "to": "design-consistency-non-negotiable", "rel": "example-of"}
 {"from": "composite-labels-stepped-type", "to": "design-consistency-non-negotiable", "rel": "complements"}
 {"from":"sector-flow-producer-on-vps","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
+{"from":"persist-self-grades","to":"range-gates-not-head-commits","rel":"supports"}
 {"from":"localhost-preview-auth-gated-pages","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"hidden-attr-loses-to-display-rule","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"think-bank-connectivity-soft-ship-gate","to":"jsonl-union-collision-resistant-store","rel":"refines"}
@@ -526,5 +531,11 @@
 {"from":"collapsible-nav-sitewide","to":"client-service-need-first","rel":"supports"}
 {"from":"nav-compact-height-64","to":"density-is-a-feature","rel":"supports"}
 {"from":"nav-compact-height-64","to":"client-service-need-first","rel":"example-of"}
+{"from":"mobile-dashboard-inline-summary-and-two-column-econ","to":"mobile-rows-need-shared-explicit-tracks","rel":"refines"}
+{"from":"mobile-dashboard-inline-summary-and-two-column-econ","to":"carousel-dom-scope-moves","rel":"complements"}
+{"from":"mobile-dashboard-inline-summary-and-two-column-econ","to":"density-is-a-feature","rel":"supports"}
 {"from":"display-contents-viewport-reorder","to":"density-is-a-feature","rel":"supports"}
 {"from":"display-contents-viewport-reorder","to":"client-service-need-first","rel":"example-of"}
+{"from":"chip-rows-one-line-mobile","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"price-row-uses-two-edge-layout","to":"density-is-a-feature","rel":"supports"}
+{"from":"price-row-uses-two-edge-layout","to":"mobile-rows-need-shared-explicit-tracks","rel":"refines"}

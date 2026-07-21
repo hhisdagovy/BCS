@@ -270,6 +270,11 @@
                 qstatSince.textContent = countdown.text;
                 qstatSince.style.color = countdown.color || 'rgba(255,255,255,0.72)';
             }
+            var qstatSinceMobile = document.getElementById('qstatSinceMobile');
+            if (qstatSinceMobile) {
+                qstatSinceMobile.textContent = countdown.text;
+                qstatSinceMobile.style.color = countdown.color || 'rgba(255,255,255,0.72)';
+            }
         }
 
         /* ─── Signal Channels: per-ticker week count, win rate, recent signals ─── */
