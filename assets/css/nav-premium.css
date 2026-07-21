@@ -469,7 +469,7 @@ body:has(nav.nav-premium) .tape-pane-label {
     nav.nav-premium.nav-collapsible {
         /* Fallback until JS measures brand; intentionally tight side filler */
         --nav-collapsed-width: max-content;
-        --nav-collapsed-pad-x: 0.55rem;
+        --nav-collapsed-pad-x: 0.7rem;
         height: 64px;
         width: var(--nav-collapsed-width);
         max-width: min(1120px, calc(100% - 2rem));
@@ -526,10 +526,38 @@ body:has(nav.nav-premium) .tape-pane-label {
 
     nav.nav-premium.nav-collapsible .nav-brand-lockup {
         cursor: pointer;
+        gap: 0.715rem;
     }
 
     nav.nav-premium.nav-collapsible .logo {
         flex-shrink: 0;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-crest img {
+        width: 44px;
+        height: 44px;
+        max-height: 44px;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-divider {
+        height: 1.925rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-wordmark {
+        gap: 0.132rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-line-1 {
+        font-size: 1.012rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-line-2 {
+        gap: 0.396rem;
+        font-size: 0.704rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-dash {
+        width: 0.44rem;
     }
 
     /* Chrome: instant layout hide/show — no width transitions on children */

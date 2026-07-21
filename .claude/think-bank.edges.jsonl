@@ -540,3 +540,4 @@
 {"from":"chip-rows-one-line-mobile","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
 {"from":"price-row-uses-two-edge-layout","to":"density-is-a-feature","rel":"supports"}
 {"from":"price-row-uses-two-edge-layout","to":"mobile-rows-need-shared-explicit-tracks","rel":"refines"}
+{"from":"responsive-tape-overlays-need-scope","to":"verify-in-a-real-browser","rel":"supports"}

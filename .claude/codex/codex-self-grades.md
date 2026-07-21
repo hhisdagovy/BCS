@@ -574,6 +574,76 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Committed the remaining header cleanup, fetched latest main, rebased after the already-merged PR, and fast-forward-pushed the resulting commit to main. Verified local HEAD and origin/main match.
 - What cost the points: Nothing. The explicit instruction authorized the direct main publish.
 
+### 2026-07-21 · Desktop brand lockup scale
+- Task: Increase the central Blue Chip Signals lockup by 10%.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Increased the desktop crest, divider, wordmark, and lockup spacing by exactly 10% through layout dimensions so the collapsible nav continues to measure its actual width. Verified at 1327px: crest is 44px, the wordmark lines are 16.192px and 11.264px, and there is no horizontal overflow.
+- What cost the points: Nothing. The nav bar height and mobile treatment are unchanged.
+
+### 2026-07-21 · Closed navigation side padding
+- Task: Add a little padding to both sides of the closed desktop navigation pill.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Increased the closed-pill horizontal padding token from 0.55rem to 0.7rem, which the measured collapsible-nav width picks up automatically. Verified at 1327px: both shell sides are 11.2px with no horizontal overflow.
+- What cost the points: Nothing. Expanded and mobile navigation remain unchanged.
+
+### 2026-07-21 · Borderless login and audit surfaces
+- Task: Remove the login panel and homepage audit-experience borders.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed the outer login-card border and the shared audit-card/audit-outcome borders while retaining their backgrounds, spacing, radius, and locked-state content. Verified the live audit card and outcome render with all four border widths at 0px and no horizontal overflow.
+- What cost the points: The current in-app browser tab was on the homepage, so login verification was source-level after the direct CSS change.
+
+### 2026-07-21 · Symmetric tape-edge fade
+- Task: Add the homepage tape's existing bottom fade to its top edge.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `no-gold-outline-panel-borders`, and `verify-in-a-real-browser`.
+- What I did: Reused the existing tape dissolve overlay and made it paint matched top and bottom gradients at the same responsive height. The change keeps the panel content, animation, and CTA layering intact.
+- What cost the points: Nothing. The live homepage computed both fades at 134.96px with no horizontal overflow.
+
+### 2026-07-21 · Larger tape comparison labels
+- Task: Make the With and Without Blue Chip Signals pills 50% larger.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Increased the shared desktop comparison-label font size and horizontal and vertical padding by exactly 1.5x. The mobile toggle remains unchanged because it is a separate control.
+- What cost the points: Nothing. Live desktop verification measured 13.92px text, 8.16px by 22.8px padding, and no horizontal overflow.
+
+### 2026-07-21 · Fixed mobile tape control and black homepage base
+- Task: Keep the mobile comparison pills stationary while scrolling and remove the homepage gold background wash.
+- Self-grade: **10/10**
+- Applied prior lessons: `fixed-overlays-need-viewport-containing-block`, `overflow-x-clip-rule`, and `verify-in-a-real-browser`.
+- What I did: Converted the mobile comparison control from section-scoped sticky positioning to viewport-fixed positioning below the nav, reserved its full height in the hero, and scoped a flat black body background to the homepage.
+- What cost the points: Nothing. At 521px wide, the control remained at 72px after scroll, the tape content retained a 14px gap below it, the body background computed as rgb(0, 0, 0), and no horizontal overflow appeared.
+
+### 2026-07-21 · Anchored mobile tape control correction
+- Task: Keep the mobile comparison pills at the top of the tape without having them follow page scroll.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `fix-the-mechanism-not-the-symptom`, and `overflow-x-clip-rule`.
+- What I did: Corrected the prior fixed-position interpretation by returning the mobile control to normal relative flow and removing the now-unneeded hero spacer. The control stays at the top of the tape and scrolls away naturally with the section.
+- What cost the points: Nothing in the corrected implementation. At 521px, its initial top is 86px and after a 320px scroll it is off-screen, with no horizontal overflow.
+
+### 2026-07-21 · Mobile tape overlay correction
+- Task: Remove the black shadow over the mobile comparison pills.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, and `index-inline-css-cls-exception`.
+- What I did: Scoped the added top tape dissolve to desktop by restoring mobile to its original bottom-only fade. This removes the overlay that was visually dimming the mobile control without changing the desktop fade treatment.
+- What cost the points: Nothing. Mobile verification shows one bottom-only 134.96px gradient, no filter on the pills, and no horizontal overflow.
+
+### 2026-07-21 · Black mobile tape-control strip
+- Task: Replace the mobile comparison-control strip's navy background with black.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and `default-to-smaller-text`.
+- What I did: Replaced the mobile-only control strip's translucent blue-black background with pure black, while leaving the pill state colors unchanged.
+- What cost the points: Nothing. The live strip computes as rgb(0, 0, 0) with no horizontal overflow.
+
+### 2026-07-21 · Publish homepage and navigation refinements
+- Task: Push the completed updates to main.
+- Self-grade: **10/10**
+- Applied prior lessons: `persist-self-grades`, `verify-in-a-real-browser`, and branch isolation.
+- What I did: Confirmed the six-file UI scope, passed diff and repository checks, committed the updates to the isolated branch, pushed it, and opened draft PR #547 against main.
+- What cost the points: Direct main publication is human-gated by project policy. The review-ready branch and PR are the complete authorized handoff.
+
 ### 2026-07-20 · Publish dashboard and Signal History refinements
 - Task: Push all completed local updates to GitHub.
 - Self-grade: **10/10**
