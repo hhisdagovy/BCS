@@ -55,6 +55,9 @@
 
         .tape-hero {
             --split: 50%;
+            /* One dissolve distance, shared by the top/bottom overlay and the scrubber mask
+               so the gold divider fades out exactly where the pane content does. */
+            --tape-fade: clamp(80px, 14vh, 160px);
             position: relative;
             width: 100%;
             margin-top: 0;
@@ -72,8 +75,8 @@
             position: absolute;
             inset: 0;
             background:
-                linear-gradient(to bottom, var(--darker-bg), transparent) top / 100% clamp(80px, 14vh, 160px) no-repeat,
-                linear-gradient(to bottom, transparent, var(--darker-bg)) bottom / 100% clamp(80px, 14vh, 160px) no-repeat;
+                linear-gradient(to bottom, var(--darker-bg), transparent) top / 100% var(--tape-fade) no-repeat,
+                linear-gradient(to bottom, transparent, var(--darker-bg)) bottom / 100% var(--tape-fade) no-repeat;
             pointer-events: none;
             z-index: 3;
         }
@@ -1404,6 +1407,18 @@
             z-index: 6;
             pointer-events: none;
             box-shadow: 0 0 18px rgba(201,176,55,0.45);
+            /* The scrubber sits above the ::after dissolve, so it needs its own mask to
+               fade into the nav at the top and the numbers section at the bottom. */
+            -webkit-mask-image: linear-gradient(to bottom,
+                transparent 0,
+                #000 var(--tape-fade),
+                #000 calc(100% - var(--tape-fade)),
+                transparent 100%);
+            mask-image: linear-gradient(to bottom,
+                transparent 0,
+                #000 var(--tape-fade),
+                #000 calc(100% - var(--tape-fade)),
+                transparent 100%);
         }
         .tape-handle {
             position: absolute;
@@ -1532,11 +1547,6 @@
             background: var(--primary-gold);
             box-shadow: 0 0 6px rgba(201,176,55,0.6);
         }
-        .closed-tape-head .cts-market {
-            color: rgba(255,255,255,0.45);
-        }
-        .closed-tape-head .cts-market .dot-open   { color: #4caf50; }
-        .closed-tape-head .cts-market .dot-closed { color: #ef5350; }
 
         .closed-tape-wrap {
             position: relative;
@@ -2589,7 +2599,7 @@
         @media (max-width: 768px) {
             /* Mobile nav is near full-width, so keep the hero fully below it. */
             .tape-hero {
-                margin-top: 86px;
+                margin-top: 68px;
                 min-height: 0;
                 height: auto;
                 cursor: default;
@@ -2725,6 +2735,9 @@
                 transform: none;
                 margin-top: 1rem;
                 padding: 0.5rem 1rem 1rem;
+                /* No divider on mobile, so the CTA is never split — overrides any inline
+                   clip left behind by a desktop-width render before the resize handler. */
+                clip-path: none !important;
             }
             .tape-cta .tape-cta-btns { flex-wrap: wrap; justify-content: center; }
             .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
@@ -3647,12 +3660,12 @@
         <div class="numbers-inner">
             <div class="numbers-eyebrow ix-reveal">
                 <span class="ne-dot"></span>
-                The Numbers · Pulled From Signal History
+                The Numbers
             </div>
 
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
-                <div class="nh-label"><strong>Signals Delivered</strong> · Live database total</div>
+                <div class="nh-label"><strong>Signals Delivered</strong></div>
             </div>
 
             <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
@@ -3686,7 +3699,6 @@
     <section class="closed-tape-section ix-reveal">
         <div class="closed-tape-head">
             <span class="cts-label">Recent Closed · From Signal History</span>
-            <span class="cts-market" id="marketStatus"><span class="dot-closed">●</span> Markets Closed</span>
         </div>
         <div class="closed-tape-wrap">
             <div class="closed-tape-track" id="closedTapeTrack">
@@ -3703,7 +3715,7 @@
             <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
                     <span class="idx-sim-eyebrow-dot"></span>
-                    Risk Simulator · Modeled Replay
+                    Risk Simulator
                 </div>
             </div>
 
@@ -3763,7 +3775,7 @@
                 <div class="chart-panel">
                     <div class="chart-head">
                         <div>
-                            <div class="chart-eyebrow"><span class="dot"></span>Equity Curve · Modeled Replay</div>
+                            <div class="chart-eyebrow"><span class="dot"></span>Equity Curve</div>
                             <div class="chart-title">A <span id="simAcctTitle">$10,000</span> account<span id="simScenario"> · every resolved signal</span></div>
                         </div>
                         <div class="chart-end"><div class="v" id="simEndEq">$&mdash;</div><div class="l" id="simEndLabel">Ending Equity</div></div>
