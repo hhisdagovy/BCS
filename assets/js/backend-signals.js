@@ -562,6 +562,7 @@
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
                     '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
+                    (s.signal_title ? '<span class="sig-signal-type">' + escapeHtml(s.signal_title) + '</span>' : '') +
                 '</div>' +
                 '<div class="sig-card-right">' +
                     '<div class="sig-card-actions">' +
