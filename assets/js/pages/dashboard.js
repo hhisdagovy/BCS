@@ -237,13 +237,6 @@
             }
 
             var countdown = nyseSessionCountdown(now);
-            var sessSub = document.getElementById('sessCountdown');
-            if (sessSub) {
-                if (st.code === 'after') sessSub.textContent = 'Reopens 9:30 AM ET';
-                else if (st.code === 'weekend') sessSub.textContent = 'Reopens Mon 9:30 AM ET';
-                else sessSub.textContent = countdown.text;
-            }
-
             /* Session rail: fill, cursor, and active mark */
             var railWrap = document.getElementById('sessRailWrap');
             if (railWrap) {

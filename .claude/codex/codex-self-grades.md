@@ -553,6 +553,20 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Widened the shared mobile direction grid track from 39.2px to 43.2px, giving the literal `CALL` text enough room without moving the status/time column. Confirmed the refreshed page remains free of horizontal overflow; the live feed was loading during row-level inspection.
 - What cost the points: Live-row visual confirmation was unavailable after refresh because the local feed remained loading.
 
+### 2026-07-21 · Dashboard glance-chip trim
+- Task: Remove the session countdown and closed-journal-trades descriptors from the dashboard header chips.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-chrome-drop-redundant-headers` and `verify-in-a-real-browser`.
+- What I did: Removed the session countdown markup and update path, plus both redundant portfolio descriptor labels. Verified the live dashboard contains only Session, Total P&L, and Win Rate chip content, with no horizontal overflow.
+- What cost the points: Nothing. The primary session state and portfolio values remain intact.
+
+### 2026-07-21 · Remove redundant Session chip
+- Task: Remove the repetitive Session chip from the dashboard header.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-chrome-drop-redundant-headers` and `verify-in-a-real-browser`.
+- What I did: Removed the shared Session chip markup, leaving the trading-session rail as the single session-status surface. Verified the live dashboard retains only Total P&L and Win Rate chips, the rail remains visible, and there is no horizontal overflow.
+- What cost the points: Nothing. Session information is still present immediately beneath the header.
+
 ### 2026-07-20 · Publish dashboard and Signal History refinements
 - Task: Push all completed local updates to GitHub.
 - Self-grade: **10/10**
