@@ -794,6 +794,22 @@
     }
 
 
+    function _wireActivityArrows() {
+        var panel = document.querySelector('.sig-activity-panel');
+        if (!panel || panel.dataset.arrowsWired === '1') return;
+        panel.dataset.arrowsWired = '1';
+        panel.querySelectorAll('.sig-activity-arrow').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var rows = document.querySelectorAll('#sig-activity-list .sig-activity-row').length;
+                if (!rows) return;
+                var delta = btn.classList.contains('sig-activity-prev') ? -1 : 1;
+                _closeDetailPanel();
+                _updateCarousel((_carouselIndex + delta + rows) % rows);
+            });
+        });
+    }
+
+
     function _renderCommandCenter() {
         var container = document.getElementById('latest-signals-list');
         var outer = document.querySelector('.sig-carousel-outer');
@@ -814,6 +830,7 @@
         _renderCommandCenter();
         _wireCarouselClick();
         _wireActivityList();
+        _wireActivityArrows();
         _wireDetailPanel();
     }
 

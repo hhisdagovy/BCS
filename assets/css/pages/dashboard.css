@@ -2164,6 +2164,16 @@
             font-size: 1rem !important;
         }
 
+        /* Wrapper is layout-invisible on desktop; becomes the one-row
+           arrow carousel on mobile. */
+        .sig-activity-carousel {
+            display: contents;
+        }
+
+        .sig-activity-arrow {
+            display: none;
+        }
+
         .sig-activity-list {
             display: flex;
             flex-direction: column;
@@ -3766,8 +3776,54 @@
                 padding-top: 0.7rem;
             }
 
+            /* Mobile: activity panel moves above the featured preview (right
+               under the P&L / Win Rate tiles) and compacts to one row with
+               prev/next arrows that drive the featured carousel. */
             .sig-activity-panel {
                 max-height: none;
+                order: -1;
+            }
+
+            .sig-activity-carousel {
+                display: flex;
+                align-items: stretch;
+            }
+
+            .sig-activity-arrow {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 2.2rem;
+                border: 0;
+                background: transparent;
+                color: rgba(236, 228, 209, 0.65);
+                font-size: 0.78rem;
+                cursor: pointer;
+                transition: color 0.18s, background 0.18s;
+            }
+
+            .sig-activity-prev { border-right: 1px solid rgba(255,255,255,0.045); }
+            .sig-activity-next { border-left: 1px solid rgba(255,255,255,0.045); }
+
+            .sig-activity-arrow:active {
+                color: var(--primary-gold);
+                background: rgba(255,255,255,0.04);
+            }
+
+            .sig-activity-carousel .sig-activity-list {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .sig-activity-list .sig-activity-row {
+                display: none;
+            }
+
+            .sig-activity-list .sig-activity-row.active {
+                display: grid;
+                background: transparent;
+                border-left-color: transparent;
+                border-bottom: 0;
             }
 
             .sig-bottom-controls {
