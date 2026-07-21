@@ -946,3 +946,25 @@ Self-grade: **9/10 (A)**. No new think-bank node needed — this run confirms th
 - Applied prior lessons: minimal-diff CSS-order over DOM moves for viewport-specific reordering; reuse the existing `.active` index sync (`_updateCarousel`) instead of building a second carousel state.
 - What I did: wrapped the list in a `display: contents` carousel shell (desktop layout byte-identical), mobile `order: -1` on the panel, arrows hidden on desktop and wired to the existing carousel index with modulo over rendered rows. `node --check` clean.
 - What cost the point: no live mobile render to confirm the arrow tap targets and that the filter/search header sitting between the tiles and the activity row reads acceptably; flagged the header position to the user instead of resolving it.
+
+### 2026-07-21 · index.html footer — black band above navy footer
+- Task: black band between the last section and the footer on the homepage bottom.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection` (footer is JS-injected, never hardcode markup — fix in CSS); index.html is the inline-CSS page (CLAUDE.md permanent CLS exception), so the fix went into its `<style>` block, not global.css.
+- Diagnosis: global.css `footer { margin-top: 2rem }` survives index.html's footer override; the footer paints `--darker-bg` (#050810) but the 32px margin exposed `body { background: #000 }`. Confirmed by computed-style read in the live browser (prev section #050810, body #000), and validated the fix by setting `marginTop:0` on the live DOM before editing source.
+- Fix: `margin-top: 0` in the index.html footer rule (one property, one page). Other pages' footers set no background, so the band never appeared there — no global change needed.
+
+### 2026-07-21 · Risk Simulator controls — segmented pills → native dropdowns
+- Task: convert the Ticker / Timeframe / Exit model segmented button groups in the index.html Risk Simulator into dropdowns.
+- Self-grade: **9/10**
+- Applied prior lessons: index.html is the inline-CSS page (CLAUDE.md permanent CLS exception) — CSS went into its `<style>` block, JS into `assets/js/pages/index-app.js`; no new library (rule 5), so native `<select>` rather than a custom popup; `verify-in-a-real-browser` — checked desktop + mobile on the local static server, not just by reading the diff.
+- What I did: replaced 3 `.sim-seg` button groups with labelled `<select>`s keeping the same ids and values; added `.sim-select` / `.sim-select-wrap` styles (pill, gold hairline, CSS chevron, `color-scheme: dark` so the native popup renders dark, `option` text-transform reset); collapsed `bindSeg` from a click/aria-pressed/class-toggle handler to a `change` handler reading `select.value`, and dropped the now-unused `key` arg. Verified scenario line + receipt update on change, no new console errors.
+- What cost the point: could not verify against real signal data locally (Supabase placeholder keys make the local page render "0 signals"), so the recompute path was confirmed only through the scenario/receipt text, not a redrawn equity curve.
+
+### 2026-07-21 · Risk Simulator — removed 3 selected elements
+- Task: remove the "Account size" sub-label under YOUR ACCOUNT, and the SIGNALS FOLLOWED and WORST DRAWDOWN receipt lines.
+- Self-grade: **9/10**
+- Applied prior lessons: index.html inline-CSS/markup convention; remove the JS that fed a removed node too, not just the markup (`setText` is a querySelectorAll no-op, so a stale writer would have gone unnoticed as dead code).
+- What I did: deleted the `.l2` span, the two `.r-line` rows, the `[data-followed]` and `[data-dd]` setText calls, and the now-dead `ddv` field on the receipt tween state. Verified in-browser: 0 matches for all three selectors, receipt renders 6 clean lines, `node --check` passes, no new console errors (only the expected local Supabase placeholder-key failures).
+- What cost the point: browser screenshots went black twice after `resize_window` in the preview pane and I burned three calls chasing a repaint before falling back to DOM assertions, which were the stronger proof anyway.
+- Flagged to the owner rather than silently accepting: WORST DRAWDOWN was the receipt's only downside stat; the equity curve still renders its own drawdown marker, so risk is still shown, but this is a risk-disclosure surface worth a second look in the weekly legal batch.

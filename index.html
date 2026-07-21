@@ -2483,6 +2483,9 @@
         /* Footer */
         footer {
             background: var(--darker-bg);
+            /* global.css adds margin-top: 2rem, which exposed the black body
+               background as a band between the last section and the footer. */
+            margin-top: 0;
             padding: 2rem;
             text-align: center;
             border-top: 1px solid rgba(201, 176, 55, 0.2);
@@ -3163,12 +3166,13 @@
         .sim-controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; padding-top: 0.8rem; border-top: 1px solid rgba(201,176,55,0.12); }
         .sim-seg-group { flex: 1 1 220px; display: flex; flex-direction: column; gap: 0.32rem; min-width: 0; }
         .sim-seg-label { font-size: 0.5rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(201,176,55,0.6); padding-left: 0.32rem; }
-        .sim-seg { display: flex; gap: 0.2rem; padding: 0.22rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(201,176,55,0.18); border-radius: 999px; }
-        .sim-seg-btn { flex: 1 1 0; font: inherit; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.55); background: transparent; border: none; border-radius: 999px; padding: 0.36rem 0.4rem; cursor: pointer; white-space: nowrap; text-align: center; transition: color .15s, background .15s; }
-        .sim-seg-btn:hover { color: var(--primary-gold); }
-        .sim-seg-btn.is-active { color: #0c0f16; background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)); font-weight: 800; }
-        .sim-seg-btn:focus-visible { outline: 2px solid rgba(201,176,55,0.6); outline-offset: 2px; }
-        .sim-seg-group.sim-ticker-group { flex-basis: 100%; }
+        .sim-select-wrap { position: relative; display: block; }
+        /* Chevron is drawn by the wrapper so the native arrow can stay hidden. */
+        .sim-select-wrap::after { content: ''; position: absolute; right: 0.8rem; top: 50%; width: 0.42rem; height: 0.42rem; margin-top: -0.28rem; border-right: 1.5px solid rgba(201,176,55,0.75); border-bottom: 1.5px solid rgba(201,176,55,0.75); transform: rotate(45deg); pointer-events: none; }
+        .sim-select { width: 100%; font: inherit; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.82); background: rgba(255,255,255,0.03); border: 1px solid rgba(201,176,55,0.18); border-radius: 999px; padding: 0.5rem 1.9rem 0.5rem 0.9rem; cursor: pointer; appearance: none; -webkit-appearance: none; color-scheme: dark; transition: color .15s, border-color .15s, background .15s; }
+        .sim-select:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.38); }
+        .sim-select:focus-visible { outline: 2px solid rgba(201,176,55,0.6); outline-offset: 2px; }
+        .sim-select option { background: #0c0f16; color: rgba(255,255,255,0.86); text-transform: none; letter-spacing: normal; }
 
         .chart-tip { position: absolute; top: 0; left: 0; transform: translate(-50%,-135%); background: rgba(8,11,15,0.96); border: 1px solid rgba(201,176,55,0.32); border-radius: 9px; padding: 0.4rem 0.6rem; font-size: 0.66rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.55); }
         .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
@@ -3725,14 +3729,12 @@
 
                             <div class="r-line"><span class="l">ACCOUNT SIZE</span><span class="d"></span><span class="v" data-acct>$10,000</span></div>
                             <div class="r-line"><span class="l">TICKER SCOPE</span><span class="d"></span><span class="v" data-ticker>ALL 6</span></div>
-                            <div class="r-line"><span class="l">SIGNALS FOLLOWED</span><span class="d"></span><span class="v" data-followed>&mdash;</span></div>
                             <div class="r-line"><span class="l">ALERTS SIZED IN</span><span class="d"></span><span class="v" data-acc>&mdash;</span></div>
                             <div class="r-bar"><span data-bar>░░░░░░░░░░░░░░░░░░</span> <span class="pct" data-pct>&mdash;</span></div>
 
                             <hr class="r-rule">
                             <div class="r-line"><span class="l">TOTAL RETURN</span><span class="d"></span><span class="v" data-ret>&mdash;</span></div>
                             <div class="r-line"><span class="l">MODELED GAIN</span><span class="d"></span><span class="v" data-gain>&mdash;</span></div>
-                            <div class="r-line"><span class="l">WORST DRAWDOWN</span><span class="d"></span><span class="v neg" data-dd>&mdash;</span></div>
                             <hr class="r-rule double">
                             <div class="r-line r-total"><span class="l">ENDING EQUITY</span><span class="d"></span><span class="v" data-hero>&mdash;</span></div>
                             <hr class="r-rule double">
@@ -3812,7 +3814,7 @@
                 <!-- Control deck: account + timeframe + exit model. Desktop: tucks under the chart, bottom-right -->
                 <div class="sim-slider-wrap">
                     <div class="sim-slider-row">
-                        <div class="sim-slider-lead"><span class="l1">Your account</span><span class="l2">Account size</span></div>
+                        <div class="sim-slider-lead"><span class="l1">Your account</span></div>
                         <div class="sim-slider">
                             <div class="val" id="simSliderVal">$10,000</div>
                             <div class="track"><div class="fill" id="simSliderFill"></div><div class="handle" id="simSliderHandle"></div></div>
@@ -3832,35 +3834,41 @@
                     </div>
                     <!-- Date + strategy adjustments live in the same control card -->
                     <div class="sim-controls">
-                        <div class="sim-seg-group sim-ticker-group">
-                            <span class="sim-seg-label">Ticker</span>
-                            <div class="sim-seg" id="simTickerSeg" role="group" aria-label="Ticker scope">
-                                <button type="button" class="sim-seg-btn is-active" data-ticker="ALL">All</button>
-                                <button type="button" class="sim-seg-btn" data-ticker="AAPL">AAPL</button>
-                                <button type="button" class="sim-seg-btn" data-ticker="AMZN">AMZN</button>
-                                <button type="button" class="sim-seg-btn" data-ticker="META">META</button>
-                                <button type="button" class="sim-seg-btn" data-ticker="NVDA">NVDA</button>
-                                <button type="button" class="sim-seg-btn" data-ticker="SPY">SPY</button>
-                                <button type="button" class="sim-seg-btn" data-ticker="TSLA">TSLA</button>
+                        <div class="sim-seg-group">
+                            <label class="sim-seg-label" for="simTickerSeg">Ticker</label>
+                            <div class="sim-select-wrap">
+                                <select class="sim-select" id="simTickerSeg" aria-label="Ticker scope">
+                                    <option value="ALL" selected>All tickers</option>
+                                    <option value="AAPL">AAPL</option>
+                                    <option value="AMZN">AMZN</option>
+                                    <option value="META">META</option>
+                                    <option value="NVDA">NVDA</option>
+                                    <option value="SPY">SPY</option>
+                                    <option value="TSLA">TSLA</option>
+                                </select>
                             </div>
                         </div>
                         <div class="sim-seg-group">
-                            <span class="sim-seg-label">Timeframe</span>
-                            <div class="sim-seg" id="simTfSeg" role="group" aria-label="Chart timeframe">
-                                <button type="button" class="sim-seg-btn" data-tf="1W">1W</button>
-                                <button type="button" class="sim-seg-btn" data-tf="1M">1M</button>
-                                <button type="button" class="sim-seg-btn" data-tf="3M">3M</button>
-                                <button type="button" class="sim-seg-btn" data-tf="6M">6M</button>
-                                <button type="button" class="sim-seg-btn is-active" data-tf="ALL">All</button>
+                            <label class="sim-seg-label" for="simTfSeg">Timeframe</label>
+                            <div class="sim-select-wrap">
+                                <select class="sim-select" id="simTfSeg" aria-label="Chart timeframe">
+                                    <option value="1W">Last week</option>
+                                    <option value="1M">Last month</option>
+                                    <option value="3M">Last 3 months</option>
+                                    <option value="6M">Last 6 months</option>
+                                    <option value="ALL" selected>All time</option>
+                                </select>
                             </div>
                         </div>
                         <div class="sim-seg-group">
-                            <span class="sim-seg-label">Exit model</span>
-                            <div class="sim-seg" id="simExitSeg" role="group" aria-label="Exit strategy model">
-                                <button type="button" class="sim-seg-btn is-active" data-exit="actual" title="The exits the Algo actually took">Actual</button>
-                                <button type="button" class="sim-seg-btn" data-exit="tp1" title="Model: exit the full position at the first target">TP1</button>
-                                <button type="button" class="sim-seg-btn" data-exit="tp2" title="Model: hold the full position for the second target">TP2</button>
-                                <button type="button" class="sim-seg-btn" data-exit="scaled" title="Model: sell 50% at TP1, 25% at TP2, 25% at TP3">Scaled</button>
+                            <label class="sim-seg-label" for="simExitSeg">Exit model</label>
+                            <div class="sim-select-wrap">
+                                <select class="sim-select" id="simExitSeg" aria-label="Exit strategy model">
+                                    <option value="actual" selected title="The exits the Algo actually took">Actual</option>
+                                    <option value="tp1" title="Model: exit the full position at the first target">TP1</option>
+                                    <option value="tp2" title="Model: hold the full position for the second target">TP2</option>
+                                    <option value="scaled" title="Model: sell 50% at TP1, 25% at TP2, 25% at TP3">Scaled</option>
+                                </select>
                             </div>
                         </div>
                     </div>

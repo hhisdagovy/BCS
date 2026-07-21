@@ -623,7 +623,7 @@
                 if (p < 1) { _recRaf = requestAnimationFrame(s); } else { _recRaf = null; }
             })(t0);
         }
-        let _recCur = { end: 0, ret: 0, gain: 0, ddv: 0 };
+        let _recCur = { end: 0, ret: 0, gain: 0 };
 
         function replayReceiptFx() {
             if (reduce) return;
@@ -648,11 +648,9 @@
                 end:  summary.endingEquity,
                 ret:  summary.totalReturn * 100,
                 gain: summary.endingEquity - summary.startingEquity,
-                ddv:  Math.abs(summary.maxDrawdown) * 100,
             };
             const from = { ..._recCur };
             setText('[data-acct]', money(account));
-            setText('[data-followed]', String(total));
             setText('[data-acc]', summary.accepted + ' / ' + total);
             setText('[data-bar]', asciiBar(ratio));
             setText('[data-pct]', Math.round(ratio * 100) + '%');
@@ -676,7 +674,6 @@
                 setText('[data-hero]', money(L(from.end, target.end)));
                 setText('[data-ret]',  (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%');
                 setText('[data-gain]', (gain >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(gain)).toLocaleString());
-                setText('[data-dd]',   '-' + L(from.ddv, target.ddv).toFixed(1) + '%');
             });
             _recCur = target;
         }
@@ -995,21 +992,12 @@
             _simDebounce = setTimeout(() => recomputeSim(true), 140);
         }
 
-        function bindSeg(segId, key, apply) {
+        function bindSeg(segId, apply) {
             const seg = simEl(segId);
             if (!seg) return;
-            seg.querySelectorAll('.sim-seg-btn').forEach(btn => {
-                btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active')));
-            });
-            seg.addEventListener('click', e => {
-                const btn = e.target.closest('.sim-seg-btn');
-                if (!btn || btn.classList.contains('is-active')) return;
-                seg.querySelectorAll('.sim-seg-btn').forEach(b => {
-                    const active = b === btn;
-                    b.classList.toggle('is-active', active);
-                    b.setAttribute('aria-pressed', String(active));
-                });
-                apply(btn.dataset[key]);
+            apply(seg.value);
+            seg.addEventListener('change', () => {
+                apply(seg.value);
                 recomputeSim(true);
             });
         }
@@ -1032,9 +1020,9 @@
             cCancel.addEventListener('click', closeCustom);
             cInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitCustom(); } else if (e.key === 'Escape') { closeCustom(); } });
             cInput.addEventListener('input', () => { const d = cInput.value.replace(/[^0-9]/g, ''); cInput.value = d ? (+d).toLocaleString() : ''; });
-            bindSeg('simTfSeg', 'tf', v => { _timeframe = v; });
-            bindSeg('simExitSeg', 'exit', v => { _exitMode = v; });
-            bindSeg('simTickerSeg', 'ticker', v => { _ticker = v; });
+            bindSeg('simTfSeg', v => { _timeframe = v; });
+            bindSeg('simExitSeg', v => { _exitMode = v; });
+            bindSeg('simTickerSeg', v => { _ticker = v; });
 
             // Desktop: re-measure on window resize. Touch: lock chart dims after first
             // paint and only unlock on orientationchange — visualViewport resize on iOS
