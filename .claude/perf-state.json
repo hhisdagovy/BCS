@@ -79,7 +79,8 @@
     "signal-tsla",
     "about",
     "faq",
-    "roadmap-contact"
+    "roadmap-contact",
+    "guides"
   ],
   "cycle_start": "2026-07-06",
   "clean_log": [
@@ -94,7 +95,8 @@
     "2026-07-16 signal-tsla: clean \u2014 perf 99 (median), FCP 799ms, LCP 799ms, TBT 0ms, TTFB 20.7ms, 144.4KB/21 requests",
     "2026-07-17 about: clean \u2014 perf 100 (median), FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.8ms, 121.7KB/18 requests",
     "2026-07-18 faq: clean \u2014 perf 99 (median of 4, 1 cold-start outlier dropped), FCP 671ms, LCP 804ms, TBT 0ms, TTFB 16ms, 242.4KB/36 requests",
-    "2026-07-20 roadmap-contact: clean \u2014 roadmap perf 99/FCP 578ms/LCP 858ms, contact perf 99/FCP 662ms/LCP 840ms, book-demo perf 100/FCP 504ms/LCP 504ms, all TBT 0ms, all TTFB <=51ms"
+    "2026-07-20 roadmap-contact: clean \u2014 roadmap perf 99/FCP 578ms/LCP 858ms, contact perf 99/FCP 662ms/LCP 840ms, book-demo perf 100/FCP 504ms/LCP 504ms, all TBT 0ms, all TTFB <=51ms",
+    "2026-07-21 guides: clean \u2014 static-analysis (no chrome), tsla-delivery-production 52.3KB + aapl-product-cycles 48.0KB, no CDN fonts/icons, zero images, CSS/JS stack matches signal pages that measured perf 99-100"
   ],
   "baselines": {
     "home": {
@@ -139,7 +141,7 @@
     "signal-aapl": {
       "date": "2026-07-09",
       "perf_score": 99,
-      "fcp_ms": 827.10,
+      "fcp_ms": 827.1,
       "lcp_ms": 850.27,
       "tbt_ms": 0,
       "cls": 0.000634,
@@ -221,7 +223,7 @@
       "total_bytes": 142164,
       "request_count": 20,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL, cached Playwright Chromium). Cycle 2 remeasure — prior baseline 2026-07-01 (99/773ms LCP, 138KB/19 req) grew slightly to 142.2KB/20 req, still well within targets. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL, cached Playwright Chromium). Cycle 2 remeasure \u2014 prior baseline 2026-07-01 (99/773ms LCP, 138KB/19 req) grew slightly to 142.2KB/20 req, still well within targets. No fix needed."
     },
     "signal-tsla": {
       "date": "2026-07-16",
@@ -260,7 +262,7 @@
       "total_bytes": 242353.5,
       "request_count": 36,
       "fix_applied": null,
-      "note": "All targets met (median of 4 Lighthouse runs, live prod URL; run 1 dropped as an 8.2s-TTFB cold-start outlier inconsistent with runs 2-5). Cycle 2 remeasure — prior baseline 2026-07-04 (99/828.5ms LCP, 237.6KB/36 req) essentially unchanged at 242.4KB/36 req. No fix needed.",
+      "note": "All targets met (median of 4 Lighthouse runs, live prod URL; run 1 dropped as an 8.2s-TTFB cold-start outlier inconsistent with runs 2-5). Cycle 2 remeasure \u2014 prior baseline 2026-07-04 (99/828.5ms LCP, 237.6KB/36 req) essentially unchanged at 242.4KB/36 req. No fix needed.",
       "prior_baseline_2026-07-04": {
         "perf_score": 99,
         "fcp_ms": 828.5,
@@ -295,7 +297,7 @@
           "lcp_ms": 839.69,
           "tbt_ms": 0,
           "cls": 0.00043,
-          "ttfb_ms": 20.30,
+          "ttfb_ms": 20.3,
           "total_bytes": 131502.5,
           "request_count": 18,
           "fix_applied": null
@@ -314,11 +316,29 @@
         }
       },
       "fix_applied": null,
-      "note": "All roadmap/contact/book-demo targets met. Cycle 2 remeasure — prior baseline 2026-07-04 (roadmap 99/825.8ms LCP 255.8KB/47req, contact 99/780.4ms LCP 127.4KB/18req, book-demo 99/787.4ms LCP 124.8KB/17req) essentially unchanged; roadmap grew slightly to 260.8KB, still within budget. No fix needed.",
+      "note": "All roadmap/contact/book-demo targets met. Cycle 2 remeasure \u2014 prior baseline 2026-07-04 (roadmap 99/825.8ms LCP 255.8KB/47req, contact 99/780.4ms LCP 127.4KB/18req, book-demo 99/787.4ms LCP 124.8KB/17req) essentially unchanged; roadmap grew slightly to 260.8KB, still within budget. No fix needed.",
       "prior_baseline_2026-07-04": {
-        "roadmap": {"perf_score": 99, "fcp_ms": 825.8, "lcp_ms": 825.8, "total_bytes": 255793, "request_count": 47},
-        "contact": {"perf_score": 99, "fcp_ms": 760.4, "lcp_ms": 780.4, "total_bytes": 127398, "request_count": 18},
-        "book-demo": {"perf_score": 99, "fcp_ms": 787.4, "lcp_ms": 787.4, "total_bytes": 124785, "request_count": 17}
+        "roadmap": {
+          "perf_score": 99,
+          "fcp_ms": 825.8,
+          "lcp_ms": 825.8,
+          "total_bytes": 255793,
+          "request_count": 47
+        },
+        "contact": {
+          "perf_score": 99,
+          "fcp_ms": 760.4,
+          "lcp_ms": 780.4,
+          "total_bytes": 127398,
+          "request_count": 18
+        },
+        "book-demo": {
+          "perf_score": 99,
+          "fcp_ms": 787.4,
+          "lcp_ms": 787.4,
+          "total_bytes": 124785,
+          "request_count": 17
+        }
       }
     },
     "guides": {
