@@ -51,6 +51,8 @@
         /* ================================================================
            TAPE HERO — split-pane scrubber experience
         ================================================================ */
+        body { background: #000; }
+
         .tape-hero {
             --split: 50%;
             position: relative;
@@ -64,15 +66,14 @@
             touch-action: pan-y;
             cursor: ew-resize;
         }
-        /* Dissolve the chaos rain into the next section instead of a hard clip. */
+        /* Dissolve the tape content into the surrounding page instead of hard clips. */
         .tape-hero::after {
             content: '';
             position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: clamp(80px, 14vh, 160px);
-            background: linear-gradient(to bottom, transparent, var(--darker-bg));
+            inset: 0;
+            background:
+                linear-gradient(to bottom, var(--darker-bg), transparent) top / 100% clamp(80px, 14vh, 160px) no-repeat,
+                linear-gradient(to bottom, transparent, var(--darker-bg)) bottom / 100% clamp(80px, 14vh, 160px) no-repeat;
             pointer-events: none;
             z-index: 3;
         }
@@ -99,12 +100,12 @@
             position: absolute;
             top: 112px;
             text-align: center;
-            font-size: clamp(0.58rem, 0.72vw, 0.68rem);
+            font-size: clamp(0.87rem, 1.08vw, 1.02rem);
             line-height: 1;
             font-weight: 900;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            padding: 0.34rem 0.95rem;
+            padding: 0.51rem 1.425rem;
             border-radius: 999px;
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
@@ -2207,8 +2208,7 @@
         .audit-card,
         .audit-outcome {
             position: relative;
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
+            border: 0;
             background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
             border-radius: 16px;
             box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
@@ -2592,6 +2592,9 @@
                 cursor: default;
                 padding-bottom: 1.5rem;
             }
+            .tape-hero::after {
+                background: linear-gradient(to bottom, transparent, var(--darker-bg)) bottom / 100% clamp(80px, 14vh, 160px) no-repeat;
+            }
             .tape-label-layer {
                 display: none;
             }
@@ -2635,11 +2638,9 @@
                 box-sizing: border-box;
                 padding: 0.65rem 0.75rem 0.55rem;
                 margin: 0;
-                background: rgba(5, 8, 16, 0.96);
+                background: #000;
                 border-bottom: 1px solid rgba(201, 176, 55, 0.18);
-                position: sticky;
-                top: 72px;
-                z-index: 30;
+                position: relative;
             }
             .tmt-btn {
                 font-family: inherit;
