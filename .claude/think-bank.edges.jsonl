@@ -550,3 +550,7 @@
 {"from":"native-select-over-custom-dropdown","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
 {"from":"global-nav-selector-collides-with-local-nav","to":"nav-footer-injection","rel":"relates-to"}
 {"from":"global-nav-selector-collides-with-local-nav","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"preview-black-screenshot","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"preview-black-screenshot","to":"nav-runtime-dom-verify","rel":"complements"}
+{"from":"full-bleed-layout-keeps-prose-measure","to":"density-is-a-feature","rel":"complements"}
+{"from":"full-bleed-layout-keeps-prose-measure","to":"nav-footer-injection","rel":"relates-to"}
