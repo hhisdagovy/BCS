@@ -379,6 +379,7 @@ footer {
     --ff-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
     --ff-rule: rgba(255, 255, 255, 0.08);
     --ff-dim: rgba(160, 160, 160, 0.8);
+    --ff-gutter: clamp(1.25rem, 3vw, 2.5rem);
     padding: 0;
     /* The band carries its own surface, so it butts against the last section.
        A margin here exposes the body background as a seam (index.html hit
@@ -391,10 +392,13 @@ footer {
     overflow-x: clip;
 }
 
+/* Full bleed: the footer is the page's closing band, so its rows run the
+   viewport width with only a gutter. Typographic measures (.ff-sub,
+   .ff-legal p) stay capped so the prose does not run to a single long line. */
 .bcs-footer .ff-inner {
-    width: min(1180px, 100%);
-    margin: 0 auto;
-    padding: clamp(3rem, 6vw, 4.75rem) 1.25rem clamp(1.5rem, 3vw, 2rem);
+    width: 100%;
+    margin: 0;
+    padding: clamp(3rem, 6vw, 4.75rem) var(--ff-gutter) clamp(1.5rem, 3vw, 2rem);
     text-align: left;
 }
 
@@ -693,10 +697,11 @@ footer {
 .bcs-footer .ff-mark-text {
     flex: 1 1 auto;
     display: block;
-    /* Sized to span the row minus the back-to-top control. The divisor is the
-       measured cap-height advance ratio of the wordmark, padded so a wider
-       glyph set (Segoe UI on Windows) leaves a gap instead of clipping. */
-    font-size: clamp(1rem, calc((100vw - 120px) / 9.1), 7.4rem);
+    /* Sized to span the row minus both gutters and the back-to-top control
+       (46px + 16px gap + scrollbar slack). The divisor is the measured
+       cap-height advance ratio of the wordmark, padded so a wider glyph set
+       (Segoe UI on Windows) leaves a gap instead of clipping. */
+    font-size: clamp(1rem, calc((100vw - 2 * var(--ff-gutter) - 78px) / 9.1), 22rem);
     font-weight: 800;
     line-height: 0.86;
     letter-spacing: -0.045em;
