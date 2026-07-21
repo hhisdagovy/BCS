@@ -567,6 +567,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the shared Session chip markup, leaving the trading-session rail as the single session-status surface. Verified the live dashboard retains only Total P&L and Win Rate chips, the rail remains visible, and there is no horizontal overflow.
 - What cost the points: Nothing. Session information is still present immediately beneath the header.
 
+### 2026-07-21 · Direct main publish
+- Task: Publish the completed dashboard refinements directly to main.
+- Self-grade: **10/10**
+- Applied prior lessons: `explicit-push-main-is-operator-override` and `persist-self-grades`.
+- What I did: Committed the remaining header cleanup, fetched latest main, rebased after the already-merged PR, and fast-forward-pushed the resulting commit to main. Verified local HEAD and origin/main match.
+- What cost the points: Nothing. The explicit instruction authorized the direct main publish.
+
 ### 2026-07-20 · Publish dashboard and Signal History refinements
 - Task: Push all completed local updates to GitHub.
 - Self-grade: **10/10**

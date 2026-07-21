@@ -457,6 +457,7 @@
 {"from": "composite-labels-stepped-type", "to": "design-consistency-non-negotiable", "rel": "complements"}
 {"from":"sector-flow-producer-on-vps","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"persist-self-grades","to":"range-gates-not-head-commits","rel":"supports"}
+{"from":"explicit-push-main-is-operator-override","to":"branch-isolation-posture","rel":"refines"}
 {"from":"localhost-preview-auth-gated-pages","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"hidden-attr-loses-to-display-rule","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"think-bank-connectivity-soft-ship-gate","to":"jsonl-union-collision-resistant-store","rel":"refines"}
