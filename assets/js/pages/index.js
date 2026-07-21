@@ -35,6 +35,8 @@
 
             const chaosLabel   = hero.querySelector('.tape-pane-label.chaos-label');
             const clarityLabel = hero.querySelector('.tape-pane-label.clarity-label');
+            const cta          = hero.querySelector('.tape-cta');
+            const mqTapeMobile = window.matchMedia('(max-width: 768px)');
 
             /* Clip each centered label at the live divider x, so the pill only shows
                "Without" on the chaos side of the divider and "With" on the clarity
@@ -42,20 +44,39 @@
                pill's own box, not the stage), so we compute pixel insets from the
                divider's position within each label's bounding box. */
             function updateLabels(clamped) {
-                if (!chaosLabel || !clarityLabel) return;
                 const heroRect  = hero.getBoundingClientRect();
                 if (!heroRect.width) return;
                 const dividerX  = heroRect.left + (clamped / 100) * heroRect.width;
 
-                const cRect = chaosLabel.getBoundingClientRect();
-                const cLeft = Math.max(0, Math.min(cRect.width, dividerX - cRect.left));
-                // chaos reveals the portion left of the divider
-                chaosLabel.style.clipPath = 'inset(0 ' + (cRect.width - cLeft) + 'px 0 0)';
+                if (chaosLabel) {
+                    const cRect = chaosLabel.getBoundingClientRect();
+                    const cLeft = Math.max(0, Math.min(cRect.width, dividerX - cRect.left));
+                    // chaos reveals the portion left of the divider
+                    chaosLabel.style.clipPath = 'inset(0 ' + (cRect.width - cLeft) + 'px 0 0)';
+                }
 
-                const gRect = clarityLabel.getBoundingClientRect();
-                const gLeft = Math.max(0, Math.min(gRect.width, dividerX - gRect.left));
-                // clarity reveals the portion right of the divider
-                clarityLabel.style.clipPath = 'inset(0 0 0 ' + gLeft + 'px)';
+                if (clarityLabel) {
+                    const gRect = clarityLabel.getBoundingClientRect();
+                    const gLeft = Math.max(0, Math.min(gRect.width, dividerX - gRect.left));
+                    // clarity reveals the portion right of the divider
+                    clarityLabel.style.clipPath = 'inset(0 0 0 ' + gLeft + 'px)';
+                }
+
+                /* The CTA belongs to the "with BCS" pitch, so it lives on the clarity side
+                   of the divider only — drag the divider past it and it wipes away with the
+                   rest of that pane. Desktop only: on mobile there is no divider and the CTA
+                   sits in normal flow under the panes, so any clip is cleared.
+                   The top/right/bottom insets bleed negative so the gold button's glow and
+                   its 2px hover lift are not sheared off; only the left edge cuts. */
+                if (cta) {
+                    if (mqTapeMobile.matches) {
+                        cta.style.clipPath = '';
+                    } else {
+                        const tRect = cta.getBoundingClientRect();
+                        const tLeft = Math.max(0, Math.min(tRect.width, dividerX - tRect.left));
+                        cta.style.clipPath = 'inset(-30px -30px -30px ' + tLeft + 'px)';
+                    }
+                }
             }
 
             function setSplit(pct) {
@@ -329,33 +350,3 @@
             else if (mqMobile.addListener) mqMobile.addListener(syncTour);
         })();
 
-        /* ============================================================
-           MARKET STATUS (US Eastern, NYSE hours, Mon-Fri 9:30-16:00)
-           ============================================================ */
-        (function () {
-            const el = document.getElementById('marketStatus');
-            if (!el) return;
-
-            function update() {
-                const now = new Date();
-                const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-                const dow = ny.getDay();   /* 0 Sun ... 6 Sat */
-                const minutes = ny.getHours() * 60 + ny.getMinutes();
-                const open  = 9 * 60 + 30;
-                const close = 16 * 60;
-                const isWeekday = dow >= 1 && dow <= 5;
-                const isOpen = isWeekday && minutes >= open && minutes < close;
-
-                if (isOpen) {
-                    const left = close - minutes;
-                    const h = Math.floor(left / 60);
-                    const m = left % 60;
-                    el.innerHTML = '<span class="dot-open">●</span> Markets Open · '
-                        + (h ? h + 'h ' : '') + m + 'm to close';
-                } else {
-                    el.innerHTML = '<span class="dot-closed">●</span> Markets Closed';
-                }
-            }
-            update();
-            setInterval(update, 60000);
-        })();
