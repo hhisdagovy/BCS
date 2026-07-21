@@ -552,3 +552,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `fix-the-mechanism-not-the-symptom` and `verify-in-a-real-browser`.
 - What I did: Widened the shared mobile direction grid track from 39.2px to 43.2px, giving the literal `CALL` text enough room without moving the status/time column. Confirmed the refreshed page remains free of horizontal overflow; the live feed was loading during row-level inspection.
 - What cost the points: Live-row visual confirmation was unavailable after refresh because the local feed remained loading.
+
+### 2026-07-20 · Publish dashboard and Signal History refinements
+- Task: Push all completed local updates to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: `persist-self-grades` and `verify-in-a-real-browser`.
+- What I did: Reviewed the full 12-file working tree, passed diff checks and repository pre-commit/pre-push checks, committed the completed updates, pushed the isolated branch, and opened a draft PR against main.
+- What cost the points: Nothing. The branch remains isolated for human review and merge.
