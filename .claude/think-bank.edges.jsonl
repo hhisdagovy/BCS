@@ -568,3 +568,10 @@
 {"from": "sim-header-lags-behind-replay-animation", "to": "atomic-js-verification-in-flaky-panes", "type": "related", "note": "Both are about reading UI state at the right moment through a remote pane."}
 {"from": "sim-header-lags-behind-replay-animation", "to": "bcs-replay-engine", "type": "related", "note": "The lag is the replay animation the engine's output feeds."}
 {"from": "vh-clamp-must-engage-at-the-reported-viewport", "to": "verify-in-a-real-browser", "rel": "complements"}
+{"from": "flag-risk-once-then-act", "to": "operator-prompt-style", "type": "related", "note": "Both describe how Hamza issues instructions and what he expects back."}
+{"from": "svg-textpath-routing-guide-not-drawn-line", "to": "anchor-decoration-to-measured-glyphs-not-boxes", "rel": "complements", "note": "Same feature: one is how the words ride a curve, the other is how the curve finds the numbers."}
+{"from": "anchor-decoration-to-measured-glyphs-not-boxes", "to": "dont-hardcode-derived-data", "rel": "complements", "note": "Same principle in two dimensions: derive positions from layout, derive labels from data."}
+{"from": "svg-textpath-routing-guide-not-drawn-line", "to": "no-gold-outline-panel-borders", "rel": "related", "note": "Both are the BCS premium line: decoration earns its place by carrying meaning, not by being drawn."}
+{"from": "mask-stroke-reveal-beats-rect-wipe", "to": "svg-textpath-routing-guide-not-drawn-line", "rel": "complements", "note": "The mask reveal is what frees the guide curves from having to be x-monotonic."}
+{"from": "one-sentence-one-size-fit-globally", "to": "svg-textpath-routing-guide-not-drawn-line", "rel": "complements", "note": "Per-fragment curves make a global fit pass mandatory, not optional."}
+{"from": "one-sentence-one-size-fit-globally", "to": "verify-in-a-real-browser", "rel": "complements", "note": "Names two ways a real-browser check can quietly give the wrong answer."}
