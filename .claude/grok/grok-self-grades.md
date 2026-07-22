@@ -752,3 +752,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Set nav.nav-premium and base nav height to 64px; crest 40px; avatar 34px; auth chip min-height 32px; shell padding 0.3rem; collapsible path same; tape-pane-label clearance uses 64px; img width/height attrs in nav-component updated. Branch grok/2026-07-20/nav-size-64.
 - What cost the points: n/a
 - Banked: nav-compact-height-64
+
+### 2026-07-21 · Finish abandoned worktree commit/push (cursive ribbon)
+- Task: Claude ran out of tokens mid-ship on branch `claude/bluechipsignals-online-0ae1e3`; finish commit + push of the uncommitted updates.
+- Self-grade: **9/10**
+- Applied prior lessons: `new-pr-needs-new-head-branch` (same head branch was already squash-merged as #550, so rebased ribbon-only commits onto origin/main before force-with-lease); `edge-functions-never-auto` / migrations-append-only posture (committed `bcs_signals_first_at` SQL, did not apply); `shared-working-tree-collisions-need-isolation` (worked only inside the worktree, left main workspace dirty branch alone).
+- What I did: Inspected worktree status; Risk Simulator already on main via #550. Uncommitted work was the scoreboard cursive ribbon (index.html CSS + index-app.js geometry/reveal), Parisienne woff2, first_at migration, and Claude memory/think-bank. Committed product then memory, rebased `--onto origin/main` from the pre-ribbon tip so the PR only carries the new delta, force-with-lease pushed, opened PR #551.
+- What cost the point: Did not re-verify the ribbon in a browser this turn (Claude's grades already had multi-width DOM checks; still a gap vs verify-in-a-real-browser). Fix for 10: one headless screenshot pass at 1280 after push.
+- Banked: `finish-abandoned-worktree-rebase-onto-main`
