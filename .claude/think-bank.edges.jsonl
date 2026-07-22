@@ -560,3 +560,4 @@
 {"from": "divider-owned-elements-clip-in-js-not-css", "to": "operator-prefers-simplest-root-fix", "rel": "relates-to"}
 {"from": "think-bank-json-is-generated-from-jsonl", "to": "verify-in-a-real-browser", "rel": "complements"}
 {"from": "think-bank-json-is-generated-from-jsonl", "to": "persist-self-grades", "rel": "relates-to"}
+{"from": "vh-clamp-must-engage-at-the-reported-viewport", "to": "verify-in-a-real-browser", "rel": "complements"}
