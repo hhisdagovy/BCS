@@ -567,3 +567,4 @@
 {"from": "aspect-ratio-charts-need-max-height", "to": "full-bleed-layout-keeps-prose-measure", "type": "related", "note": "Both govern what may stretch when a section goes wide: structure yes, prose measure and chart height no."}
 {"from": "sim-header-lags-behind-replay-animation", "to": "atomic-js-verification-in-flaky-panes", "type": "related", "note": "Both are about reading UI state at the right moment through a remote pane."}
 {"from": "sim-header-lags-behind-replay-animation", "to": "bcs-replay-engine", "type": "related", "note": "The lag is the replay animation the engine's output feeds."}
+{"from": "vh-clamp-must-engage-at-the-reported-viewport", "to": "verify-in-a-real-browser", "rel": "complements"}

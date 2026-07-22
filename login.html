@@ -17,11 +17,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 8rem 2rem 4rem;
+            /* Nav is fixed, top:20px + 64px tall, so 84px is the hard floor to clear it.
+               Above that floor the gap grows with viewport height, so a tall desktop keeps
+               the original generous clearance while a short laptop or phone viewport tightens
+               instead of pushing the card into a forced scroll. */
+            padding: clamp(5.75rem, 3vh + 84px, 8rem) 2rem clamp(1rem, 3vh, 4rem);
             background: radial-gradient(circle at 50% 50%, rgba(201, 176, 55, 0.08), transparent 50%);
             position: relative;
             overflow-x: clip;
-            min-height: calc(100vh - 74px);
+            min-height: 100vh;
+            min-height: 100dvh;
         }
 
         .login-wrapper::before {
@@ -56,7 +61,7 @@
             background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
             border: 0;
             border-radius: 20px;
-            padding: 3rem;
+            padding: clamp(1.25rem, 3.2vh, 3rem) clamp(1.5rem, 6vw, 3rem);
             max-width: 450px;
             width: 100%;
             box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
@@ -118,12 +123,14 @@
 
         .login-header {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: clamp(0.75rem, 2.6vh, 2rem);
             animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
         }
 
         .login-header-logo {
-            width: min(180px, 56%);
+            /* Width-capped for narrow phones, height-capped so a short viewport shrinks
+               the crest instead of just clipping it. */
+            width: min(180px, 56%, 16vh);
             height: auto;
             display: block;
             margin: 0 auto 0.75rem;
@@ -141,7 +148,7 @@
         }
 
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: clamp(0.6rem, 2vh, 1.5rem);
         }
 
         .form-group:nth-of-type(1) { animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
@@ -198,7 +205,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: clamp(0.6rem, 2vh, 1.5rem);
             font-size: 0.9rem;
             animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
         }
@@ -233,7 +240,7 @@
 
         .login-button {
             width: 100%;
-            padding: 1rem;
+            padding: clamp(0.75rem, 1.8vh, 1rem);
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             color: var(--darker-bg);
             border: none;
@@ -256,7 +263,7 @@
 
         .divider {
             text-align: center;
-            margin: 1.5rem 0;
+            margin: clamp(0.5rem, 1.8vh, 1.5rem) 0;
             color: var(--gray-text);
             font-size: 0.9rem;
             position: relative;
@@ -278,7 +285,7 @@
 
         .signup-link {
             text-align: center;
-            margin-top: 1.5rem;
+            margin-top: clamp(0.6rem, 2vh, 1.5rem);
             color: var(--gray-text);
             font-size: 0.95rem;
             animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.66s both;
@@ -297,14 +304,15 @@
 
         .social-login {
             display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: 0.75rem;
+            margin-top: clamp(0.4rem, 1.2vh, 1rem);
             animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.58s both;
         }
 
         .social-button {
             flex: 1;
-            padding: 0.9rem;
+            min-width: 0;
+            padding: clamp(0.7rem, 2.2vh, 0.9rem) 0.5rem;
             background: linear-gradient(150deg, rgba(201,176,55,0.06) 0%, rgba(10,14,22,0.6) 100%);
             border: 1px solid rgba(201, 176, 55, 0.25);
             border-radius: 10px;
@@ -507,16 +515,14 @@
         }
         /* Responsive */
         @media (max-width: 768px) {
-            .login-container {
-                padding: 2rem 1.5rem;
-            }
-
+            /* Horizontal-only override: the clamp()s above already handle vertical
+               rhythm fluidly on every viewport, so this just tightens side padding
+               for narrow screens without re-fixing the values the clamps control.
+               Stacking the social buttons here used to double that row's height on
+               exactly the device with the least room to spare, so it's gone. */
             .login-wrapper {
-                padding: 6rem 1rem 2rem;
-            }
-
-            .social-login {
-                flex-direction: column;
+                padding-left: 1rem;
+                padding-right: 1rem;
             }
 
             .login-container {

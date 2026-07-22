@@ -1661,7 +1661,7 @@
         }
         .numbers-hero { margin-bottom: 2.6rem; }
         .nh-value {
-            font-size: clamp(5rem, 14vw, 11rem);
+            font-size: clamp(6.25rem, 17.5vw, 13.75rem);
             font-weight: 900;
             line-height: 0.92;
             letter-spacing: -0.06em;
@@ -1673,7 +1673,7 @@
             margin-bottom: 0.7rem;
         }
         .nh-label {
-            font-size: 0.95rem;
+            font-size: 1.19rem;
             color: rgba(255,255,255,0.5);
             letter-spacing: 0.18em;
             text-transform: uppercase;
@@ -2758,15 +2758,10 @@
             .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
         }
 
-        /* The 4-stat scoreboard can't hold four columns on a phone —
-           drop it to a 2x2 grid so nothing overflows off-screen. */
+        /* Keep the 3-stat row on one line at every width; tighten padding and let
+           the value's own clamp() do the shrinking instead of wrapping to a 2nd row. */
         @media (max-width: 640px) {
-            .numbers-row {
-                grid-template-columns: 1fr 1fr;
-                row-gap: 2.25rem;
-            }
-            .nr-stat { padding: 0 0.75rem; }
-            .nr-stat:nth-child(3)::before { display: none; }
+            .nr-stat { padding: 0 0.5rem; }
         }
 
         @media (max-width: 480px) {
@@ -3684,15 +3679,24 @@
     </section>
 
     <!-- ================================================================
+         LIVE CLOSED-SIGNAL TAPE STRIP
+         ================================================================ -->
+    <section class="closed-tape-section ix-reveal">
+        <div class="closed-tape-head">
+            <span class="cts-label">Recent Closed · From Signal History</span>
+        </div>
+        <div class="closed-tape-wrap">
+            <div class="closed-tape-track" id="closedTapeTrack">
+                <div class="ct-tape-empty">Loading recent closes…</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
          THE NUMBERS — editorial scoreboard
          ================================================================ -->
     <section class="numbers-section">
         <div class="numbers-inner">
-            <div class="numbers-eyebrow ix-reveal">
-                <span class="ne-dot"></span>
-                The Numbers
-            </div>
-
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong></div>
@@ -3719,20 +3723,6 @@
                 Every number above is computed live from
                 <a href="track-record">our public track record</a>.
                 No screenshots, no edits.
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
-         LIVE CLOSED-SIGNAL TAPE STRIP
-         ================================================================ -->
-    <section class="closed-tape-section ix-reveal">
-        <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · From Signal History</span>
-        </div>
-        <div class="closed-tape-wrap">
-            <div class="closed-tape-track" id="closedTapeTrack">
-                <div class="ct-tape-empty">Loading recent closes…</div>
             </div>
         </div>
     </section>
