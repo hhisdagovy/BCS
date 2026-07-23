@@ -67,37 +67,9 @@
       "/legal"
     ]
   },
-  "visited": [
-    "home",
-    "pricing",
-    "track-record",
-    "signal-aapl",
-    "signal-amzn",
-    "signal-meta",
-    "signal-nvda",
-    "signal-spy",
-    "signal-tsla",
-    "about",
-    "faq",
-    "roadmap-contact",
-    "guides"
-  ],
-  "cycle_start": "2026-07-06",
-  "clean_log": [
-    "2026-07-06 home: clean \u2014 perf 98 (median), FCP 858ms, LCP 941ms, TBT 0ms, TTFB 9.4ms, 349KB/52 requests",
-    "2026-07-06 pricing: clean \u2014 perf 99 (median), FCP 777ms, LCP 822ms, TBT 0ms, TTFB 8.6ms, 131KB/18 requests",
-    "2026-07-08 track-record: clean \u2014 perf 99 (median), FCP 823ms, LCP 845ms, TBT 0ms, TTFB 9.4ms, 311.6KB/42 requests",
-    "2026-07-09 signal-aapl: clean \u2014 perf 99 (median), FCP 827ms, LCP 850ms, TBT 0ms, TTFB 48.1ms, 139.3KB/20 requests",
-    "2026-07-10 signal-amzn: clean (static-analysis) \u2014 template matches verified-clean signal pages, no deviation found; last Lighthouse baseline 2026-06-26 perf 100",
-    "2026-07-11 signal-meta: clean \u2014 perf 98 (median), FCP 828ms, LCP 828ms, TBT 0ms, TTFB 35.4ms, 142.3KB/20 requests",
-    "2026-07-13 signal-nvda: clean \u2014 perf 99 (median), FCP 826ms, LCP 826ms, TBT 0ms, TTFB 13.6ms, 141.7KB/20 requests",
-    "2026-07-15 signal-spy: clean \u2014 perf 99 (median), FCP 794ms, LCP 794ms, TBT 0ms, TTFB 11.9ms, 142.2KB/20 requests",
-    "2026-07-16 signal-tsla: clean \u2014 perf 99 (median), FCP 799ms, LCP 799ms, TBT 0ms, TTFB 20.7ms, 144.4KB/21 requests",
-    "2026-07-17 about: clean \u2014 perf 100 (median), FCP 515ms, LCP 816ms, TBT 0ms, TTFB 10.8ms, 121.7KB/18 requests",
-    "2026-07-18 faq: clean \u2014 perf 99 (median of 4, 1 cold-start outlier dropped), FCP 671ms, LCP 804ms, TBT 0ms, TTFB 16ms, 242.4KB/36 requests",
-    "2026-07-20 roadmap-contact: clean \u2014 roadmap perf 99/FCP 578ms/LCP 858ms, contact perf 99/FCP 662ms/LCP 840ms, book-demo perf 100/FCP 504ms/LCP 504ms, all TBT 0ms, all TTFB <=51ms",
-    "2026-07-21 guides: clean \u2014 static-analysis (no chrome), tsla-delivery-production 52.3KB + aapl-product-cycles 48.0KB, no CDN fonts/icons, zero images, CSS/JS stack matches signal pages that measured perf 99-100"
-  ],
+  "visited": [],
+  "cycle_start": "2026-07-23",
+  "clean_log": [],
   "baselines": {
     "home": {
       "date": "2026-07-06",
@@ -451,7 +423,14 @@
         }
       },
       "fix_applied": null,
-      "note": "All legal-policy pages met perf, TTFB, and CLS targets. No fix needed."
+      "note": "All legal-policy pages met perf, TTFB, and CLS targets. No fix needed.",
+      "cycle2_recheck": {
+        "date": "2026-07-23",
+        "method": "static-analysis",
+        "prior_lighthouse_date": "2026-07-04",
+        "fix_applied": null,
+        "note": "Chrome/Lighthouse (Playwright chromium-1228, headless) returned NO_FCP twice this run; static-analysis confirms all 6 legal pages unchanged from 2026-07-04 baseline \u2014 no render-blocking CSS/JS, zero images. Recommend fresh Lighthouse pass next time Chrome cooperates."
+      }
     }
   }
 }

@@ -1110,3 +1110,11 @@ Self-grade: **9/10 (A)**. No new think-bank node needed — this run confirms th
 - What cost the point: I spent several probes convinced the rebuild logic was broken. It was not — requestAnimationFrame had stopped firing because the preview pane stopped compositing, so every rAF-scheduled rebuild silently died while direct calls still worked, and I was reading stale geometry as evidence. The black screenshot was the tell and I did not read it as one. Banked as part of `one-sentence-one-size-fit-globally`.
 - Second thing worth keeping: my bounding-box collision test reported two overlaps at 1500 that did not exist. A curved phrase's bbox spans its whole arc. Re-ran per glyph with getExtentOfChar: zero real overlaps at 960/1280/1500, tightest gap 9px.
 - Open, unchanged: desktop only below 900px; `20260721_bcs_signals_first_at.sql` still unapplied.
+
+## 2026-07-23 — Perf cycle: legal section (scheduled bcs-perf-optimize)
+Read-receipt: applied memory lesson that Lighthouse/Chrome is frequently unavailable in this sandbox and static-analysis is an accepted fallback (seen in signal-amzn 2026-07-10, signal-spy 2026-07-14 baselines).
+- Solved the ask: 9/10 — measured the correct section, recorded findings, opened PR, reset the cycle correctly.
+- Fit BCS conventions: 10/10 — followed perf-optimize.md steps, static-analysis fallback documented, no forbidden files touched.
+- Avoided AI-premium tells: n/a (no UI change this run).
+- Efficiency: 7/10 — initially miscalculated the next section as "guides" (already visited 2026-07-21) instead of the true remaining section "legal"; wrote/committed guides analysis before catching the error via git diff, then had to revert and redo. Cost: ~15 min of wasted work. Fix: always diff `visited` against `checklist` with a set operation before picking the next section, not just "last item + 1".
+Self-grade: 7/10 average — solid execution, avoidable stumble on section selection.
