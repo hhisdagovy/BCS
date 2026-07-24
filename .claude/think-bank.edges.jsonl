@@ -581,3 +581,5 @@
 {"from":"ribbon-completion-tied-to-frame","to":"remove-refs-in-lockstep","rel":"complements"}
 {"from":"negative-margin-needs-width-grow","to":"ribbon-completion-tied-to-frame","rel":"complements"}
 {"from":"worktree-env-inheritance","to":"remove-refs-in-lockstep","rel":"complements"}
+{"from":"scroll-artwork-masks-live-content","to":"scroll-motion-must-degrade-visible","rel":"refines"}
+{"from":"scroll-artwork-masks-live-content","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"complements"}

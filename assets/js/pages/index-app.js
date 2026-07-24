@@ -1,7 +1,9 @@
 // Closed signal data — fetch real Supabase rows
+        import { mountGeometricBloomAnimation } from '/assets/js/pages/geometric-bloom-animation.js';
         import { getSupabase } from '/src/lib/supabase-browser.js';
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        mountGeometricBloomAnimation();
 
         /* ---- Utilities ---- */
         function fmtMoney(v) {

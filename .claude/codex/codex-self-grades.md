@@ -650,3 +650,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `persist-self-grades` and `verify-in-a-real-browser`.
 - What I did: Reviewed the full 12-file working tree, passed diff checks and repository pre-commit/pre-push checks, committed the completed updates, pushed the isolated branch, and opened a draft PR against main.
 - What cost the points: Nothing. The branch remains isolated for human review and merge.
+
+### 2026-07-23 · Homepage geometric bloom
+- Task: Implement a 5-stage scroll-driven geometric bloom behind the homepage performance statistics without changing the section's content or layout.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `scroll-motion-must-degrade-visible`, `ribbon-completion-tied-to-frame`, `index-inline-css-cls-exception`, and `overflow-x-clip-rule`.
+- What I did: Added a reusable inline-SVG controller with one requestAnimationFrame-scrubbed scroll timeline, 7 independently controlled geometry groups, path drawing, staggered petals, reduced-motion completion, mobile simplification, and live text-safe masking. Verified completion before exit, reverse scroll, zero layout growth, zero browser errors, zero horizontal overflow, and responsive geometry at 390, 768, 1024, 1440, and 1920 pixels. Syntax, signal-page, TypeScript/Vite, and Pages artifact checks passed with no new dependency.
+- What cost the points: The first mobile geometry pass let an orbital ring cross 12px of the trust sentence, and one verification command used the wrong worktree path. Both were corrected before handoff. A 10/10 pass would derive decorative safe zones from live content rectangles in the first implementation pass and avoid the wasted command.
