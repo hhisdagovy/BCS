@@ -1637,15 +1637,15 @@
             user-select: none;
         }
         .geometric-seed {
-            top: 1.35rem;
-            left: 1.2rem;
-            width: 150px;
-            height: 150px;
+            top: 0.7rem;
+            left: 0.7rem;
+            width: clamp(190px, 14vw, 230px);
+            aspect-ratio: 1;
         }
         .geometric-bloom {
-            top: -5.5rem;
+            top: -10rem;
             right: clamp(0.6rem, 1.4vw, 1.35rem);
-            width: clamp(160px, 10vw, 185px);
+            width: clamp(260px, 22vw, 330px);
             aspect-ratio: 1;
         }
         .geometric-artwork-svg {
@@ -1751,20 +1751,20 @@
             animation: gb-bloom-breathe 5.5s ease-in-out infinite;
         }
         @keyframes gb-seed-drift {
-            from { transform: rotate(-2deg) scale(0.99); }
-            to { transform: rotate(4deg) scale(1.02); }
+            from { transform: rotate(-4deg) scale(0.97); }
+            to { transform: rotate(5deg) scale(1.04); }
         }
         @keyframes gb-orbit-drift {
-            from { transform: rotate(-3deg); }
-            to { transform: rotate(4deg); }
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
         @keyframes gb-texture-drift {
-            from { transform: rotate(2deg) scale(0.99); }
-            to { transform: rotate(-3deg) scale(1.015); }
+            from { transform: rotate(4deg) scale(0.98); }
+            to { transform: rotate(-5deg) scale(1.025); }
         }
         @keyframes gb-bloom-breathe {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.025); }
+            50% { transform: scale(1.045); }
         }
         .numbers-inner {
             position: relative;
@@ -1920,17 +1920,25 @@
         /* Below this the stat row tightens and the ribbon has nowhere to run. */
         @media (max-width: 900px) { .num-ribbon { display: none; } }
         @media (prefers-reduced-motion: reduce) { .num-ribbon { transition: none; } }
+        @media (max-width: 1024px) {
+            .geometric-seed {
+                width: 170px;
+            }
+            .geometric-bloom {
+                top: -5.25rem;
+                width: 250px;
+            }
+        }
         @media (max-width: 600px) {
             .geometric-seed {
                 top: 0.8rem;
                 left: 0.55rem;
-                width: 104px;
-                height: 104px;
+                width: 140px;
             }
             .geometric-bloom {
-                top: -2.5rem;
+                top: -5.2rem;
                 right: 0.35rem;
-                width: 112px;
+                width: 190px;
             }
             .geometric-bloom .gb-petal {
                 fill-opacity: 0.1;

@@ -685,3 +685,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `annotate-breakpoint-is-the-pane-not-the-word`, `scroll-artwork-masks-live-content`, `one-scroll-story-one-progress-owner`, and `verify-in-a-real-browser`.
 - What I did: Rebuilt the seed as a staggered three-petal technical bud, moved the full bloom completely outside the chart, and anchored it to the Risk Simulator's upper-right boundary so it bridges the two sections above Ending Equity. Browser checks proved zero chart, control, or text overlap and zero horizontal overflow at 390, 768, 1024, 1440, and 1920 pixels. The ribbon and bloom still complete on the same frame.
 - What cost the points: I first misread a screenshot-relative placement instruction as chart-relative and put the decoration over live data. A 10/10 first pass would have treated the screenshot frame plus the named Ending Equity element as the coordinate contract.
+
+### 2026-07-23 · Restored bloom scale and visible motion
+- Task: Restore the flowers' previous visual scale and make their animation visibly present.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `one-scroll-story-one-progress-owner`, `performance-bloom-bridges-to-simulator`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Restored the full bloom to a 260px to 330px desktop scale with 250px tablet and 190px mobile treatments, enlarged the seed to 190px to 230px desktop, and remapped the bloom's local assembly into the visible second half of the ribbon timeline. The completed state now has continuous orbital rotation, texture counter-motion, petal breathing, and seed drift. Browser checks proved on-screen transform changes, smooth reverse scrolling, exact ribbon/bloom completion at 1.000, full chart clearance, text and control clearance, and zero horizontal overflow across the responsive set.
+- What cost the points: Nothing in this correction. The failure mechanism was measured first: the lower bloom entered the viewport after roughly 70% of the original animation had already elapsed.

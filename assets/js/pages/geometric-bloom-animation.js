@@ -218,9 +218,13 @@ export class GeometricBloomAnimation {
     render(progress) {
         const seedIn = easeOutCubic(range(progress, 0, 0.16));
         const seedDraw = range(progress, 0.05, 0.34);
-        const constructionIn = easeOutCubic(range(progress, 0.24, 0.54));
-        const orbitIn = range(progress, 0.5, 0.92);
-        const textureIn = range(progress, 0.7, 1);
+        // The bloom sits at the numbers/simulator boundary and only enters the
+        // viewport during the ribbon's second half. Remap its assembly so the
+        // construction is visible, while preserving exact ribbon completion.
+        const bloomProgress = range(progress, 0.5, 1);
+        const constructionIn = easeOutCubic(range(bloomProgress, 0, 0.36));
+        const orbitIn = range(bloomProgress, 0.42, 0.93);
+        const textureIn = range(bloomProgress, 0.68, 1);
 
         this.originCore.style.opacity = (seedIn * 0.52).toFixed(3);
         this.originHalo.style.opacity = (seedIn * 0.28).toFixed(3);
@@ -242,20 +246,20 @@ export class GeometricBloomAnimation {
             const local = range(constructionIn, index * 0.06, 0.72 + index * 0.04);
             path.style.opacity = (local * (index < 3 ? 0.42 : 0.34)).toFixed(3);
             path.style.strokeDashoffset = (1 - local).toFixed(4);
-            path.style.transform = `rotate(${lerp(-18 + index * 6, 0, local).toFixed(2)}deg) ` +
-                `scale(${lerp(0.78, 1, easeOutCubic(local)).toFixed(3)})`;
+            path.style.transform = `rotate(${lerp(-34 + index * 8, 0, local).toFixed(2)}deg) ` +
+                `scale(${lerp(0.68, 1, easeOutCubic(local)).toFixed(3)})`;
         });
 
         this.petals.forEach((petal, index) => {
-            const start = 0.38 + index * 0.045;
-            const end = 0.69 + index * 0.045;
-            const local = easeOutCubic(range(progress, start, end));
+            const start = 0.16 + index * 0.075;
+            const end = 0.58 + index * 0.075;
+            const local = easeOutCubic(range(bloomProgress, start, end));
             const finalRotation = Number(petal.dataset.finalRotation);
-            const offset = index % 2 === 0 ? -28 : 28;
+            const offset = index % 2 === 0 ? -52 : 52;
             petal.style.opacity = (local * 0.58).toFixed(3);
             petal.style.transform =
                 `rotate(${lerp(finalRotation + offset, finalRotation, local).toFixed(2)}deg) ` +
-                `scale(${lerp(0.52, 1, local).toFixed(3)})`;
+                `scale(${lerp(0.42, 1, local).toFixed(3)})`;
         });
 
         this.orbits.forEach((path, index) => {
@@ -270,21 +274,22 @@ export class GeometricBloomAnimation {
             path.style.strokeDashoffset = (1 - local).toFixed(4);
         });
 
-        const centerIn = easeOutCubic(range(progress, 0.28, 0.5));
+        const centerIn = easeOutCubic(range(bloomProgress, 0.04, 0.34));
         this.centerHalo.style.opacity = (centerIn * 0.34).toFixed(3);
         this.centerRing.style.opacity = (centerIn * 0.56).toFixed(3);
         this.centerCore.style.opacity = (centerIn * 0.72).toFixed(3);
         this.centerRing.style.transform = `scale(${lerp(0.55, 1, centerIn).toFixed(3)})`;
         this.centerCore.style.transform = `scale(${lerp(0.65, 1, centerIn).toFixed(3)})`;
 
-        const orbitRotation = lerp(-22, 0, easeOutCubic(orbitIn));
-        const textureRotation = lerp(15, 0, easeOutCubic(textureIn));
+        const orbitRotation = lerp(-38, 0, easeOutCubic(orbitIn));
+        const textureRotation = lerp(28, 0, easeOutCubic(textureIn));
         this.bloomRoot.style.setProperty('--gb-orbit-rotation', `${orbitRotation.toFixed(2)}deg`);
         this.bloomRoot.style.setProperty('--gb-texture-rotation', `${textureRotation.toFixed(2)}deg`);
         this.bloomRoot.classList.toggle('is-complete', progress >= 0.999);
         this.seedRoot.classList.toggle('is-complete', progress >= 0.999);
         this.seedRoot.dataset.progress = progress.toFixed(3);
         this.bloomRoot.dataset.progress = progress.toFixed(3);
+        this.bloomRoot.dataset.assemblyProgress = bloomProgress.toFixed(3);
     }
 }
 
