@@ -671,3 +671,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `worktree-env-inheritance`, `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, and `conclusive-evidence-is-the-stop-condition`.
 - What I did: Started the bloom worktree preview on `0.0.0.0:4191`, verified HTTP 200 through both `127.0.0.1` and the Mac's `192.168.40.55` LAN address, and intentionally left the server session running.
 - What cost the points: Nothing. The requested preview is reachable locally and across the LAN.
+
+### 2026-07-23 · Bottom-left replay bloom
+- Task: Move the second flower from the middle of the replay chart to its bottom-left corner.
+- Self-grade: **10/10**
+- Applied prior lessons: `annotate-breakpoint-is-the-pane-not-the-word`, `operator-prefers-simplest-root-fix`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Moved the bloom root into the chart's own positioned wrapper and anchored it to the bottom-left with a responsive height cap. Live verification measured a 4px to 12px corner inset, full-circle containment, zero horizontal overflow, and zero browser warnings or errors at 390, 768, 1024, 1440, and 1920 pixels.
+- What cost the points: Nothing. The small seed and every animation timing rule remain unchanged.
+
+### 2026-07-23 · Performance-to-simulator bloom bridge
+- Task: Place the full bloom at the performance image's bottom-right, directly above Ending Equity, and make the upper seed read as a flower rather than a target.
+- Self-grade: **8/10**
+- Applied prior lessons: `client-service-need-first`, `annotate-breakpoint-is-the-pane-not-the-word`, `scroll-artwork-masks-live-content`, `one-scroll-story-one-progress-owner`, and `verify-in-a-real-browser`.
+- What I did: Rebuilt the seed as a staggered three-petal technical bud, moved the full bloom completely outside the chart, and anchored it to the Risk Simulator's upper-right boundary so it bridges the two sections above Ending Equity. Browser checks proved zero chart, control, or text overlap and zero horizontal overflow at 390, 768, 1024, 1440, and 1920 pixels. The ribbon and bloom still complete on the same frame.
+- What cost the points: I first misread a screenshot-relative placement instruction as chart-relative and put the decoration over live data. A 10/10 first pass would have treated the screenshot frame plus the named Ending Equity element as the coordinate contract.

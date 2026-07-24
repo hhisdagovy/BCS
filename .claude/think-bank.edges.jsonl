@@ -587,3 +587,9 @@
 {"from":"one-scroll-story-one-progress-owner","to":"scroll-motion-must-degrade-visible","rel":"complements"}
 {"from":"requested-preview-lifetime-outlives-turn","to":"lan-member-preview-needs-render-proof","rel":"refines"}
 {"from":"requested-preview-lifetime-outlives-turn","to":"preview-cache-must-not-mask-code","rel":"complements"}
+{"from":"chart-decoration-uses-chart-coordinates","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"refines"}
+{"from":"chart-decoration-uses-chart-coordinates","to":"scroll-artwork-masks-live-content","rel":"complements"}
+{"from":"chart-decoration-uses-chart-coordinates","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"refines","active":false,"updated":"2026-07-23","reason":"The source node was superseded after the operator clarified the coordinate frame."}
+{"from":"chart-decoration-uses-chart-coordinates","to":"scroll-artwork-masks-live-content","rel":"complements","active":false,"updated":"2026-07-23","reason":"The source node was superseded after the operator clarified the coordinate frame."}
+{"from":"performance-bloom-bridges-to-simulator","to":"annotate-breakpoint-is-the-pane-not-the-word","rel":"refines"}
+{"from":"performance-bloom-bridges-to-simulator","to":"scroll-artwork-masks-live-content","rel":"complements"}

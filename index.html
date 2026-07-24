@@ -1643,9 +1643,9 @@
             height: 150px;
         }
         .geometric-bloom {
-            top: 19rem;
-            right: clamp(1rem, 2vw, 2rem);
-            width: clamp(240px, 20vw, 330px);
+            top: -5.5rem;
+            right: clamp(0.6rem, 1.4vw, 1.35rem);
+            width: clamp(160px, 10vw, 185px);
             aspect-ratio: 1;
         }
         .geometric-artwork-svg {
@@ -1665,6 +1665,14 @@
         .geometric-artwork .gb-origin-arc-outer,
         .geometric-artwork .gb-construction-rings .gb-stroke {
             stroke: var(--secondary-gold);
+        }
+        .geometric-seed .gb-origin-petal {
+            fill: var(--secondary-gold);
+            fill-opacity: 0.12;
+            stroke: var(--secondary-gold);
+            stroke-width: 1.35;
+            vector-effect: non-scaling-stroke;
+            transform-origin: 0 0;
         }
         .geometric-artwork .gb-origin-tick,
         .geometric-artwork .gb-construction-axis,
@@ -1705,6 +1713,7 @@
         .geometric-artwork [data-gb-origin-core],
         .geometric-artwork [data-gb-origin-halo],
         .geometric-artwork [data-gb-origin-arc],
+        .geometric-artwork [data-gb-origin-petal],
         .geometric-artwork [data-gb-ring],
         .geometric-bloom [data-gb-petal],
         .geometric-bloom [data-gb-orbit],
@@ -1910,11 +1919,6 @@
         }
         /* Below this the stat row tightens and the ribbon has nowhere to run. */
         @media (max-width: 900px) { .num-ribbon { display: none; } }
-        @media (max-width: 900px) {
-            .geometric-bloom {
-                top: 32.25rem;
-            }
-        }
         @media (prefers-reduced-motion: reduce) { .num-ribbon { transition: none; } }
         @media (max-width: 600px) {
             .geometric-seed {
@@ -1924,8 +1928,9 @@
                 height: 104px;
             }
             .geometric-bloom {
-                right: 0.6rem;
-                width: 190px;
+                top: -2.5rem;
+                right: 0.35rem;
+                width: 112px;
             }
             .geometric-bloom .gb-petal {
                 fill-opacity: 0.1;

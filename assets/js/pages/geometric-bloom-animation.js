@@ -9,14 +9,20 @@ const seedMarkup = `
     <svg class="geometric-artwork-svg" xmlns="${SVG_NS}" role="presentation"
          viewBox="-90 -90 180 180" focusable="false">
         <g id="originSeed" class="gb-origin-seed">
+            <g class="gb-origin-petals">
+                <path class="gb-origin-petal" data-gb-origin-petal data-final-rotation="-10"
+                      d="M 0 0 C -11 -14 -12 -31 0 -44 C 12 -31 11 -14 0 0 Z"/>
+                <path class="gb-origin-petal" data-gb-origin-petal data-final-rotation="110"
+                      d="M 0 0 C -11 -14 -12 -31 0 -44 C 12 -31 11 -14 0 0 Z"/>
+                <path class="gb-origin-petal" data-gb-origin-petal data-final-rotation="230"
+                      d="M 0 0 C -11 -14 -12 -31 0 -44 C 12 -31 11 -14 0 0 Z"/>
+            </g>
             <path class="gb-stroke gb-origin-arc" data-gb-origin-arc pathLength="1"
-                  d="M -42 6 A 43 43 0 0 1 26 -34"/>
-            <path class="gb-stroke gb-origin-arc gb-origin-arc-outer" data-gb-origin-arc pathLength="1"
-                  d="M -61 19 A 64 64 0 1 1 42 43"/>
-            <path class="gb-stroke gb-origin-tick" data-gb-origin-arc pathLength="1"
-                  d="M -76 0 H -55 M 0 -76 V -55 M 55 0 H 76 M 0 55 V 76"/>
-            <circle class="gb-origin-halo" data-gb-origin-halo r="12"/>
-            <circle class="gb-origin-core" data-gb-origin-core r="3.4"/>
+                  d="M -52 19 C -59 -19 -28 -58 14 -57 C 41 -56 59 -41 66 -18"/>
+            <path class="gb-stroke gb-origin-vein" data-gb-origin-arc pathLength="1"
+                  d="M 0 -8 C -3 -18 -2 -28 0 -38"/>
+            <circle class="gb-origin-halo" data-gb-origin-halo r="10"/>
+            <circle class="gb-origin-core" data-gb-origin-core r="3.2"/>
         </g>
     </svg>
 `;
@@ -129,6 +135,7 @@ export class GeometricBloomAnimation {
 
         this.originSeed = seedRoot.querySelector('#originSeed');
         this.originArcs = [...seedRoot.querySelectorAll('[data-gb-origin-arc]')];
+        this.originPetals = [...seedRoot.querySelectorAll('[data-gb-origin-petal]')];
         this.originHalo = seedRoot.querySelector('[data-gb-origin-halo]');
         this.originCore = seedRoot.querySelector('[data-gb-origin-core]');
         this.rings = [...bloomRoot.querySelectorAll('[data-gb-ring]')];
@@ -221,6 +228,14 @@ export class GeometricBloomAnimation {
             const local = range(seedDraw, index * 0.1, 0.76 + index * 0.08);
             path.style.opacity = (local * (index === 1 ? 0.46 : 0.55)).toFixed(3);
             path.style.strokeDashoffset = (1 - local).toFixed(4);
+        });
+        this.originPetals.forEach((petal, index) => {
+            const local = easeOutCubic(range(progress, 0.12 + index * 0.035, 0.34 + index * 0.035));
+            const finalRotation = Number(petal.dataset.finalRotation);
+            petal.style.opacity = (local * 0.5).toFixed(3);
+            petal.style.transform =
+                `rotate(${lerp(finalRotation - 22, finalRotation, local).toFixed(2)}deg) ` +
+                `scale(${lerp(0.58, 1, local).toFixed(3)})`;
         });
 
         this.rings.forEach((path, index) => {
