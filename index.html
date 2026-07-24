@@ -1643,7 +1643,7 @@
             aspect-ratio: 1;
         }
         .geometric-bloom {
-            top: -10rem;
+            top: -7.75rem;
             right: clamp(0.6rem, 1.4vw, 1.35rem);
             width: clamp(260px, 22vw, 330px);
             aspect-ratio: 1;
@@ -1654,41 +1654,78 @@
             height: 100%;
             overflow: visible;
         }
-        .geometric-artwork .gb-stroke {
+        .geometric-seed .gb-origin-stem,
+        .geometric-seed .gb-origin-vein,
+        .geometric-bloom .gb-botanical-stem,
+        .geometric-bloom .gb-botanical-vein,
+        .geometric-bloom .gb-petal-contour,
+        .geometric-bloom .gb-botanical-stamen {
             fill: none;
             stroke: var(--primary-gold);
-            stroke-width: 1.35;
+            stroke-width: 1.25;
             vector-effect: non-scaling-stroke;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .geometric-artwork .gb-origin-arc-outer,
-        .geometric-artwork .gb-construction-rings .gb-stroke {
+        .geometric-seed .gb-origin-stem,
+        .geometric-bloom .gb-botanical-stem {
+            stroke-width: 1.4;
+        }
+        .geometric-bloom .gb-stem-fine,
+        .geometric-bloom .gb-botanical-vein,
+        .geometric-bloom .gb-botanical-stamen {
+            stroke-width: 0.95;
+        }
+        .geometric-seed .gb-origin-petal,
+        .geometric-seed .gb-origin-leaf {
+            fill: var(--secondary-gold);
+            fill-opacity: 0.075;
             stroke: var(--secondary-gold);
+            stroke-width: 1.2;
+            vector-effect: non-scaling-stroke;
         }
         .geometric-seed .gb-origin-petal {
-            fill: var(--secondary-gold);
-            fill-opacity: 0.12;
+            transform-box: view-box;
+            transform-origin: 24px -51px;
+        }
+        .geometric-seed .gb-origin-leaf,
+        .geometric-bloom .gb-botanical-leaf {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .geometric-bloom .gb-botanical-leaf {
+            fill: var(--primary-gold);
+            fill-opacity: 0.055;
+            stroke: var(--primary-gold);
+            stroke-width: 1.15;
+            vector-effect: non-scaling-stroke;
+        }
+        .geometric-bloom .gb-botanical-petal {
+            fill: var(--dark-bg);
+            fill-opacity: 0.74;
             stroke: var(--secondary-gold);
-            stroke-width: 1.35;
+            stroke-width: 1.2;
             vector-effect: non-scaling-stroke;
             transform-origin: 0 0;
         }
-        .geometric-artwork .gb-origin-tick,
-        .geometric-artwork .gb-construction-axis,
-        .geometric-artwork .gb-ring-ticks {
-            stroke-width: 1;
+        .geometric-bloom .gb-middle-petal {
+            fill-opacity: 0.78;
+            stroke-width: 1.15;
         }
-        .geometric-bloom .gb-petal {
-            fill: var(--secondary-gold);
-            fill-opacity: 0.14;
+        .geometric-bloom .gb-inner-petal {
+            fill-opacity: 0.82;
+            stroke-width: 1.05;
+        }
+        .geometric-bloom .gb-botanical-vein {
             stroke: var(--secondary-gold);
-            stroke-width: 1.45;
-            vector-effect: non-scaling-stroke;
-            transform-origin: 0 0;
+        }
+        .geometric-bloom .gb-petal-contour {
+            stroke: var(--secondary-gold);
+            stroke-width: 1.15;
         }
         .geometric-artwork .gb-origin-core,
-        .geometric-artwork .gb-center-core {
+        .geometric-artwork .gb-center-core,
+        .geometric-bloom .gb-stamen-tip {
             fill: var(--secondary-gold);
         }
         .geometric-artwork .gb-origin-halo,
@@ -1702,69 +1739,75 @@
             vector-effect: non-scaling-stroke;
             transform-origin: 0 0;
         }
-        .geometric-bloom .gb-orbit-path,
-        .geometric-bloom .gb-connector {
-            stroke-width: 1.25;
+        .geometric-bloom .gb-stamen-tip {
+            transform-box: fill-box;
+            transform-origin: center;
         }
-        .geometric-bloom .gb-texture {
+        .geometric-bloom .gb-bud-petal,
+        .geometric-bloom .gb-bud-sepal {
+            fill: var(--secondary-gold);
+            fill-opacity: 0.075;
             stroke: var(--secondary-gold);
             stroke-width: 1.1;
+            vector-effect: non-scaling-stroke;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+        .geometric-bloom .gb-bud-sepal {
+            fill: var(--primary-gold);
+            fill-opacity: 0.06;
+            stroke: var(--primary-gold);
         }
         .geometric-artwork [data-gb-origin-core],
         .geometric-artwork [data-gb-origin-halo],
         .geometric-artwork [data-gb-origin-arc],
         .geometric-artwork [data-gb-origin-petal],
-        .geometric-artwork [data-gb-ring],
+        .geometric-artwork [data-gb-origin-leaf],
+        .geometric-bloom [data-gb-stem],
+        .geometric-bloom [data-gb-leaf],
+        .geometric-bloom [data-gb-bud-petal],
         .geometric-bloom [data-gb-petal],
-        .geometric-bloom [data-gb-orbit],
-        .geometric-bloom [data-gb-texture],
+        .geometric-bloom [data-gb-vein],
+        .geometric-bloom [data-gb-contour],
+        .geometric-bloom [data-gb-stamen],
+        .geometric-bloom [data-gb-stamen-tip],
         .geometric-bloom [data-gb-center-halo],
         .geometric-bloom [data-gb-center-ring],
         .geometric-bloom [data-gb-center-core] {
             opacity: 0;
         }
-        .geometric-artwork [data-gb-ring],
-        .geometric-bloom .gb-orbit-motion,
-        .geometric-bloom .gb-texture-motion,
-        .geometric-bloom .gb-petal-motion {
+        .geometric-bloom .gb-botanical-petal,
+        .geometric-bloom .gb-botanical-vein {
+            transform-box: view-box;
+            transform-origin: 0 0;
+        }
+        .geometric-bloom .gb-botanical-motion,
+        .geometric-bloom .gb-inner-petals {
             transform-box: view-box;
             transform-origin: center;
-        }
-        .geometric-bloom .gb-orbit-motion {
-            transform: rotate(var(--gb-orbit-rotation, -22deg));
-        }
-        .geometric-bloom .gb-texture-motion {
-            transform: rotate(var(--gb-texture-rotation, 15deg));
         }
         .geometric-seed.is-complete #originSeed {
-            animation: gb-seed-drift 7s ease-in-out infinite alternate;
+            animation: gb-seed-drift 7.5s ease-in-out infinite alternate;
             transform-box: view-box;
             transform-origin: center;
         }
-        .geometric-bloom.is-complete .gb-orbit-motion {
-            animation: gb-orbit-drift 18s ease-in-out infinite alternate;
+        .geometric-bloom.is-complete .gb-botanical-motion {
+            animation: gb-botanical-sway 9s ease-in-out infinite alternate;
         }
-        .geometric-bloom.is-complete .gb-texture-motion {
-            animation: gb-texture-drift 12s ease-in-out infinite alternate;
-        }
-        .geometric-bloom.is-complete .gb-petal-motion {
-            animation: gb-bloom-breathe 5.5s ease-in-out infinite;
+        .geometric-bloom.is-complete .gb-inner-petals {
+            animation: gb-inner-breathe 5.2s ease-in-out infinite;
         }
         @keyframes gb-seed-drift {
-            from { transform: rotate(-4deg) scale(0.97); }
-            to { transform: rotate(5deg) scale(1.04); }
+            from { transform: rotate(-2.5deg) scale(0.985); }
+            to { transform: rotate(3.5deg) scale(1.025); }
         }
-        @keyframes gb-orbit-drift {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        @keyframes gb-botanical-sway {
+            from { transform: rotate(-0.25deg) scale(0.998); }
+            to { transform: rotate(0.35deg) scale(1.002); }
         }
-        @keyframes gb-texture-drift {
-            from { transform: rotate(4deg) scale(0.98); }
-            to { transform: rotate(-5deg) scale(1.025); }
-        }
-        @keyframes gb-bloom-breathe {
+        @keyframes gb-inner-breathe {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.045); }
+            50% { transform: scale(1.035); }
         }
         .numbers-inner {
             position: relative;
@@ -1925,7 +1968,8 @@
                 width: 170px;
             }
             .geometric-bloom {
-                top: -5.25rem;
+                top: -4.15rem;
+                right: -4.5rem;
                 width: 250px;
             }
         }
@@ -1936,19 +1980,29 @@
                 width: 140px;
             }
             .geometric-bloom {
-                top: -5.2rem;
-                right: 0.35rem;
+                top: 5.1rem;
+                right: -1rem;
                 width: 190px;
             }
-            .geometric-bloom .gb-petal {
-                fill-opacity: 0.1;
+            .geometric-bloom .gb-botanical-stems,
+            .geometric-bloom .gb-botanical-leaves,
+            .geometric-bloom .gb-botanical-bud {
+                display: none;
+            }
+            .geometric-bloom .gb-botanical-petal {
+                fill-opacity: 0.68;
+            }
+            .geometric-bloom .gb-middle-petal {
+                fill-opacity: 0.72;
+            }
+            .geometric-bloom .gb-inner-petal {
+                fill-opacity: 0.76;
             }
         }
         @media (prefers-reduced-motion: reduce) {
             .geometric-seed.is-complete #originSeed,
-            .geometric-bloom.is-complete .gb-orbit-motion,
-            .geometric-bloom.is-complete .gb-texture-motion,
-            .geometric-bloom.is-complete .gb-petal-motion {
+            .geometric-bloom.is-complete .gb-botanical-motion,
+            .geometric-bloom.is-complete .gb-inner-petals {
                 animation: none;
             }
         }
