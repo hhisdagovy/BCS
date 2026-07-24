@@ -1118,3 +1118,35 @@ Read-receipt: applied memory lesson that Lighthouse/Chrome is frequently unavail
 - Avoided AI-premium tells: n/a (no UI change this run).
 - Efficiency: 7/10 — initially miscalculated the next section as "guides" (already visited 2026-07-21) instead of the true remaining section "legal"; wrote/committed guides analysis before catching the error via git diff, then had to revert and redo. Cost: ~15 min of wasted work. Fix: always diff `visited` against `checklist` with a set operation before picking the next section, not just "last item + 1".
 Self-grade: 7/10 average — solid execution, avoidable stumble on section selection.
+
+## 2026-07-23 — Homepage ribbon: complete write-on at the framed view
+Task: Fix the numbers-section script ribbon (index-app.js) so the curved sentence is fully written by the time the section rests in view, instead of staying ~40% written.
+- Solved the ask: 9/10 — retied ribbonProgress() completion from the pill hitting the upper third (end=vh*0.72-height) to the section settling fully in view (start=vh*1.02, end=vh*0.98-height); verified in-browser at the framed frame, all five fragments drawn.
+- Fit BCS conventions: 10/10 — single-spot change in the inline-JS-extracted index-app.js, kept the existing comment voice, no forbidden index CSS touched, respected branch isolation.
+- Avoided AI-premium tells: 10/10 — no glow/gradient/flash added; pure scroll-timing math.
+- Efficiency: 9/10 — located the code in two greps, one targeted edit, verified with JS-driven scroll + screenshot. Lost a point: only verified desktop + the just-fully-in-view position; did not check narrow width or mid-scroll-in readability.
+Self-grade: 9/10 average. Fix for the point: add a narrow-viewport screenshot and one mid-scroll progress check when altering scroll-reveal thresholds.
+
+## 2026-07-23 — Risk Simulator chart: strip shading to a clean line
+Task: Remove the gold area fill and red underwater/drawdown shading from the homepage Risk Simulator equity chart, leaving only the line.
+- Solved the ask: 10/10 — removed all three shading layers (gold area, red underwater band, red trough marker), verified in-browser the chart renders as a clean gold line with zero shading nodes.
+- Fit BCS conventions: 10/10 — edited the inline index.html block in place (respected the permanent index CSS exception), removed dead gradient defs/CSS/JS refs together so nothing is orphaned, node --check passed.
+- Avoided AI-premium tells: 10/10 — this change REMOVES gradient-on-data and colored fills, moving toward the cleaner look; kept only the functional gold line.
+- Efficiency: 9/10 — traced all refs with one grep, batched the removals, confirmed CLEAN with a follow-up grep. Lost a point: burned two screenshots on an all-black frame (chart had no local data + a mis-scroll) before painting a synthetic curve to verify visually.
+Self-grade: 9.75/10. Fix for the point: when a data-gated widget can't populate locally, inject a synthetic dataset FIRST, then screenshot once — don't screenshot an empty panel.
+
+## 2026-07-23 — Local/LAN data always-ready + clean chart judged on real data
+Task: User (frustrated, repeated ask) wants localhost AND lan host to ALWAYS have real production data ready, not hand-injected each time; also judge the clean-line chart on real data.
+- Solved the ask: 9/10 — root-caused to worktrees not carrying gitignored .env; fixed inject-config.mjs loadEnvMap() to resolve the shared main-worktree .env via git --git-common-dir (+ walk-up fallback). Verified 12 keys resolve from a worktree with no .env; restarted server; page loads real data natively (272 signals, $23,651, Mar-Jul 2026, receipt populated).
+- Fit BCS conventions: 10/10 — kept the process.env-first CI path intact, gitignored .env never committed, single-source injector unchanged in contract.
+- Avoided AI-premium tells: n/a for the data fix; chart change itself removed shading (anti-tell).
+- Efficiency: 6/10 — BIG miss: I spent a full round injecting data by hand via window.__CRM_SUPABASE_CONFIG__ + manual chart paint BEFORE addressing the durable root cause. User explicitly called this out ("why are you injecting... I'm sick of asking for this over and over"). Should have gone straight to "worktree has no .env" the moment the local Supabase error appeared. Also burned turns on a blocked preview_stop/start before it went through.
+Self-grade: 7.5/10. Fix: when a LOCAL data/env error appears in a worktree, FIRST check `.env` presence + worktree inheritance before any client-side workaround. A hand-injection is never the deliverable for a "make it always work" ask.
+
+## 2026-07-23 — Mobile sim chart: remove Start label, de-cramp, align line to receipt
+Task: On mobile, remove the "Start $100,000 · Mar 2026" axis label and make the chart's start point align with the receipt's left edge (chart felt cramped).
+- Solved the ask: 10/10 — hid #simAxStart + the colliding on-canvas base-tag on mobile; broke .chart-svg-wrap out of the card's 1rem side padding (width: calc(100% + 2rem)) and made padL responsive (42→10 at ≤560 via matchMedia). Line now starts at x=30 vs receipt 27, ends 341 vs 348; svg widened 303→335px; no page overflow.
+- Fit BCS conventions: 10/10 — used overflow-x:clip-safe negative margins, kept desktop path unchanged (verified padL=42, labels visible, wrap 750px), reused the existing ≤560 mobile block, no new frameworks.
+- Avoided AI-premium tells: 10/10 — pure layout/spacing, no glow/gradient/flash.
+- Efficiency: 9/10 — measured the live layout before editing (right call). Lost a point: first breakout attempt used bare negative margins on a fixed width:100% wrap, which only SHIFTED the chart left (end fell short at 309 vs 348); needed a second pass with width:calc(100%+2rem). A moment's thought about fixed-width + negative margin would have gotten it first try.
+Self-grade: 9.75/10.

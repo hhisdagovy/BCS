@@ -653,16 +653,19 @@
             wrap.classList.add('is-ready');
         }
 
-        /* Scroll position → 0..1. The sentence finishes writing exactly as the
-           Risk Simulator pill it runs into reaches the lower third of the view. */
+        /* Scroll position → 0..1. The sentence finishes writing as the section
+           settles fully into view — not when the Risk Simulator pill it runs
+           into climbs to the upper third, which left the sentence half-written
+           at the natural resting frame. Writing begins as the top edge enters
+           from the bottom and completes as the pill clears the fold. */
         function ribbonProgress() {
             if (reduceMotion) return 1;
             const wrap = document.getElementById('numRibbon');
             if (!wrap) return 0;
             const r = wrap.getBoundingClientRect();
             const vh = window.innerHeight || 1;
-            const start = vh * 0.86;
-            const end   = vh * 0.72 - r.height;
+            const start = vh * 1.02;
+            const end   = vh * 0.98 - r.height;
             if (start <= end) return 1;
             return Math.max(0, Math.min(1, (start - r.top) / (start - end)));
         }
@@ -1108,15 +1111,20 @@
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
         let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
-        const padT = 34, padB = 28, padL = 42, padR = 14;
+        const padT = 34, padB = 28, padR = 14;
+        // Left gutter. Y-axis labels sit on the RIGHT, so on desktop the 42px on
+        // the left is breathing room; on a phone it just crowds the curve into a
+        // narrow strip. Shrunk to 10 at the mobile breakpoint (matches the CSS
+        // chart-svg-wrap breakout) so the line starts flush with the receipt edge.
+        let padL = 42;
+        const mobileChart = () => window.matchMedia('(max-width: 560px)').matches;
         const plotW = () => Math.max(1, W - padL - padR);
         const plotH = () => Math.max(1, H - padT - padB);
         const chartWrap = simEl('simChartWrap');
         const svgEl = simEl('simChart');
-        const lineEl = simEl('simLine'), areaEl = simEl('simArea'), gridEl = simEl('simGrid'),
-              baseEl = simEl('simBaseline'), baseTag = simEl('simBaseTag'), uwEl = simEl('simUwBand');
+        const lineEl = simEl('simLine'), gridEl = simEl('simGrid'),
+              baseEl = simEl('simBaseline'), baseTag = simEl('simBaseTag');
         const head = simEl('simHead'), endDot = simEl('simEndDot'), endPulse = simEl('simEndPulse');
-        const trGroup = simEl('simTrGroup'), trDot = simEl('simTrDot'), trPill = simEl('simTrPill'), trText = simEl('simTrText');
         const crossEl = simEl('simCross'), hoverDot = simEl('simHoverDot'), tip = simEl('simTip'),
               tipEq = simEl('simTipEq'), tipI = simEl('simTipI');
 
@@ -1200,6 +1208,7 @@
         function xAt(i) { return padL + (N > 1 ? (i / (N - 1)) * plotW() : 0); }
 
         function geometry(account) {
+            padL = mobileChart() ? 10 : 42;
             N = EQ.length;
             let mn = Math.min(...EQ), mx = Math.max(...EQ);
             const span = mx - mn || account * 0.02 || 1;
@@ -1210,26 +1219,8 @@
             yAt = v => padT + (1 - (v - mn) / (mx - mn)) * ph;
             PTS = EQ.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
             const d = smooth(PTS);
-            const floorY = H - padB;
             const rightX = W - padR;
             lineEl.setAttribute('d', d);
-            areaEl.setAttribute('d', d + ' L ' + rightX + ' ' + floorY + ' L ' + padL + ' ' + floorY + ' Z');
-            // running-peak underwater band + worst drawdown
-            let peak = EQ[0], top = 'M ' + padL + ' ' + yAt(EQ[0]).toFixed(1), worstI = 0, worstDD = 0;
-            for (let i = 0; i < N; i++) {
-                if (EQ[i] > peak) peak = EQ[i];
-                top += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(peak).toFixed(1);
-                const dd = EQ[i] / peak - 1; if (dd < worstDD) { worstDD = dd; worstI = i; }
-            }
-            let bot = ''; for (let i = N - 1; i >= 0; i--) { bot += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(EQ[i]).toFixed(1); }
-            uwEl.setAttribute('d', top + bot + ' Z');
-            // trough marker (dot + pill label)
-            const tx = xAt(worstI), ty = yAt(EQ[worstI]);
-            trDot.setAttribute('cx', tx); trDot.setAttribute('cy', ty);
-            const px = Math.min(Math.max(tx - 25, padL + 2), rightX - 52), py = Math.min(ty + 10, H - padB - 6);
-            trPill.setAttribute('x', px); trPill.setAttribute('y', py);
-            trText.setAttribute('x', px + 25); trText.setAttribute('y', py + 11.5);
-            trText.textContent = (worstDD * 100).toFixed(1) + '%';
             // baseline + grid + y labels
             const by = yAt(account); baseEl.setAttribute('y1', by); baseEl.setAttribute('y2', by);
             baseEl.setAttribute('x1', padL); baseEl.setAttribute('x2', rightX);
@@ -1261,8 +1252,7 @@
         function finalState() {
             if (raf) { cancelAnimationFrame(raf); raf = null; }
             lineEl.style.transition = 'none'; lineEl.style.strokeDasharray = 'none'; lineEl.style.strokeDashoffset = '0';
-            areaEl.style.opacity = 1; head.style.opacity = 0; endDot.style.opacity = 1;
-            uwEl.style.opacity = 1; trGroup.style.opacity = 1;
+            head.style.opacity = 0; endDot.style.opacity = 1;
             simEl('simEndEq').textContent = money(EQ[N - 1]); simEl('simEndLabel').textContent = 'Ending Equity'; simEl('simEndLabel').classList.remove('live');
         }
 
@@ -1273,14 +1263,13 @@
             if (!len) { finalState(); return; }
             lineEl.style.transition = 'none';
             lineEl.style.strokeDasharray = len; lineEl.style.strokeDashoffset = len;
-            areaEl.style.opacity = 0; uwEl.style.opacity = 0; trGroup.style.opacity = 0; endDot.style.opacity = 0; head.style.opacity = 1;
+            endDot.style.opacity = 0; head.style.opacity = 1;
             simEl('simEndLabel').textContent = 'Replaying'; simEl('simEndLabel').classList.add('live');
             const t0 = performance.now();
             (function step(now) {
                 try {
                     let p = Math.min(1, (now - t0) / DUR); const e = 1 - Math.pow(1 - p, 3);
                     lineEl.style.strokeDashoffset = len * (1 - e);
-                    areaEl.style.opacity = Math.min(1, e * 1.4);
                     const tip2 = lineEl.getPointAtLength(len * e);
                     head.setAttribute('transform', 'translate(' + tip2.x.toFixed(1) + ',' + tip2.y.toFixed(1) + ')'); head.style.opacity = 1;
                     const k = e * (N - 1), i0 = Math.floor(k), fr = k - i0, eqP = EQ[i0] + ((EQ[Math.min(i0 + 1, N - 1)] - EQ[i0]) * fr);
