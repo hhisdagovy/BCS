@@ -67,22 +67,26 @@
       "/legal"
     ]
   },
-  "visited": [],
+  "visited": [
+    "home"
+  ],
   "cycle_start": "2026-07-23",
-  "clean_log": [],
+  "clean_log": [
+    "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests"
+  ],
   "baselines": {
     "home": {
-      "date": "2026-07-06",
-      "perf_score": 98,
-      "fcp_ms": 858.45,
-      "lcp_ms": 940.9,
+      "date": "2026-07-24",
+      "perf_score": 97,
+      "fcp_ms": 868.94,
+      "lcp_ms": 1012.4,
       "tbt_ms": 0,
-      "cls": 0.0295,
-      "ttfb_ms": 9.4,
-      "total_bytes": 349495,
-      "request_count": 52,
+      "cls": 0.00104,
+      "ttfb_ms": 8.3,
+      "total_bytes": 389308,
+      "request_count": 55,
       "fix_applied": null,
-      "note": "All targets met. New cycle (cycle 2) after full sweep completed 2026-07-04. LCP-preload fix from cycle 1 still holding."
+      "note": "All targets met. Cycle 3 remeasure \u2014 prior cycle-2 baseline (2026-07-06: perf 98, LCP 940.9ms, 349.5KB/52 req) grew modestly to 389.3KB/55 req, still well within budget. No fix needed."
     },
     "pricing": {
       "date": "2026-07-06",
