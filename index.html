@@ -3040,7 +3040,23 @@
             .sim-slider { width: 100%; padding-top: 1.4rem; }
             .chart-panel { padding: 1.15rem 1rem 0.95rem; }
             .chart-head { gap: 0.6rem; }
-            .chart-end .v { font-size: 1.28rem; }
+            /* Mobile: drop the chart-head account descriptor and the ending-equity
+               readout. Both are already printed on the receipt panel below, so on a
+               phone they only repeat information and crowd the narrow head. */
+            .chart-panel .chart-title,
+            .chart-panel .chart-end { display: none; }
+            /* Give the curve room on a phone: break the plot out of the card's
+               1rem side padding so it spans the full panel width (the JS also
+               shrinks the internal left gutter, so the line now starts flush with
+               the receipt's left edge instead of floating in a wide empty margin).
+               width:100% is fixed on the wrap, so grow it by both paddings (2rem)
+               and shift left by one — a bare negative margin would only slide it. */
+            .chart-panel .chart-svg-wrap { width: calc(100% + 2rem); margin-left: -1rem; margin-right: -1rem; }
+            /* The axis "Start $..." label and the on-canvas "Start" baseline tag are
+               redundant with the receipt and would collide with the now left-flush
+               line — hide both on mobile. */
+            #simAxStart { display: none; }
+            .chart-panel .base-tag { display: none; }
             /* the two control groups stack full-width (flex-basis wrap handles it) */
             .sim-controls { gap: 0.7rem; padding-top: 0.7rem; }
         }
@@ -3198,7 +3214,6 @@
         .chart-panel .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
         .chart-panel .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
         .chart-panel .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-        .chart-panel .uw-band { fill: url(#simUwGrad); stroke: none; opacity: 0; transition: opacity 0.6s ease; }
         .chart-panel .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
         .chart-panel .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; }
         .chart-panel .pulsing { animation: sim-endPulse 2s ease-out infinite; }
@@ -3207,10 +3222,6 @@
         .chart-panel .head-glow { fill: rgba(226,207,181,0.35); }
         .chart-panel .head-core { fill: #fff; }
         .chart-panel .head { opacity: 0; }
-        .chart-panel .tr-dot { fill: #ff7a7a; stroke: #0c0f16; stroke-width: 1.5; }
-        .chart-panel .tr-pill { fill: rgba(8,11,15,0.85); stroke: rgba(255,122,122,0.5); stroke-width: 1; }
-        .chart-panel .tr-text { fill: #ff9a9a; font-family: inherit; font-size: 10px; font-weight: 800; }
-        .chart-panel .tr-group { opacity: 0; transition: opacity 0.5s ease 0.1s; }
         .chart-panel .cross { stroke: rgba(255,255,255,0.2); stroke-width: 1; opacity: 0; }
         .chart-panel .hover-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; }
 
@@ -3914,30 +3925,15 @@
                     <div class="chart-svg-wrap" id="simChartWrap">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none">
                             <defs>
-                                <linearGradient id="simAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#b3a17d" stop-opacity="0.32"/>
-                                    <stop offset="100%" stop-color="#b3a17d" stop-opacity="0"/>
-                                </linearGradient>
                                 <linearGradient id="simLineGrad" x1="0" y1="0" x2="1" y2="0">
                                     <stop offset="0%" stop-color="#b3a17d"/>
                                     <stop offset="100%" stop-color="#E2CFB5"/>
-                                </linearGradient>
-                                <linearGradient id="simUwGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#ff5656" stop-opacity="0.20"/>
-                                    <stop offset="100%" stop-color="#ff5656" stop-opacity="0.04"/>
                                 </linearGradient>
                             </defs>
                             <g id="simGrid"></g>
                             <line class="baseline" id="simBaseline" x1="42" x2="626"/>
                             <text class="base-tag" id="simBaseTag" x="45" y="0">Start</text>
-                            <path id="simArea" fill="url(#simAreaGrad)" stroke="none"></path>
-                            <path id="simUwBand" class="uw-band"></path>
                             <path id="simLine" class="eq-line"></path>
-                            <g class="tr-group" id="simTrGroup">
-                                <circle class="tr-dot" id="simTrDot" r="4"></circle>
-                                <rect class="tr-pill" id="simTrPill" rx="4" width="50" height="16"></rect>
-                                <text class="tr-text" id="simTrText" text-anchor="middle">0.0%</text>
-                            </g>
                             <line class="cross" id="simCross" y1="34" y2="272"></line>
                             <circle class="hover-dot" id="simHoverDot" r="4.5"></circle>
                             <circle class="pulse pulsing" id="simEndPulse" r="5"></circle>
