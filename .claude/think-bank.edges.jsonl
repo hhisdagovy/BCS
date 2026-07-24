@@ -577,3 +577,7 @@
 {"from": "one-sentence-one-size-fit-globally", "to": "verify-in-a-real-browser", "rel": "complements", "note": "Names two ways a real-browser check can quietly give the wrong answer."}
 {"from": "finish-abandoned-worktree-rebase-onto-main", "to": "new-pr-needs-new-head-branch", "type": "related", "note": "Same problem family: PR head identity after a prior ship on that branch."}
 {"from": "finish-abandoned-worktree-rebase-onto-main", "to": "shared-working-tree-collisions-need-isolation", "type": "complements", "note": "Finish work inside the existing worktree; do not borrow the main checkout."}
+{"from":"remove-refs-in-lockstep","to":"negative-margin-needs-width-grow","rel":"complements"}
+{"from":"ribbon-completion-tied-to-frame","to":"remove-refs-in-lockstep","rel":"complements"}
+{"from":"negative-margin-needs-width-grow","to":"ribbon-completion-tied-to-frame","rel":"complements"}
+{"from":"worktree-env-inheritance","to":"remove-refs-in-lockstep","rel":"complements"}
