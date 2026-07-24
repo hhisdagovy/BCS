@@ -760,3 +760,291 @@ Entry format (match the style of the other logs exactly):
 - What I did: Inspected worktree status; Risk Simulator already on main via #550. Uncommitted work was the scoreboard cursive ribbon (index.html CSS + index-app.js geometry/reveal), Parisienne woff2, first_at migration, and Claude memory/think-bank. Committed product then memory, rebased `--onto origin/main` from the pre-ribbon tip so the PR only carries the new delta, force-with-lease pushed, opened PR #551.
 - What cost the point: Did not re-verify the ribbon in a browser this turn (Claude's grades already had multi-width DOM checks; still a gap vs verify-in-a-real-browser). Fix for 10: one headless screenshot pass at 1280 after push.
 - Banked: `finish-abandoned-worktree-rebase-onto-main`
+
+### 2026-07-24 · Numbers section baroque peony ornaments (Phase 1)
+- Task: Make homepage Numbers florals match operator mockup/inspo (look first; scroll-grow later). Use peony line-art inspo as gold corner ornaments.
+- Self-grade: **8/10**
+- Applied prior lessons: client-service-need-first, scroll-motion-must-degrade-visible (static defaults), design-mockups-headless-chrome-render, index inline CSS CLS exception, performance-story-prefers-botanical-growth (replaced geometric SVG with engraved peony line art).
+- What I did: Cut `grok/2026-07-24/numbers-baroque-florals` from origin/main. Converted user peony line-art to BCS gold transparent WebP/PNG (TL mirrored, BR natural). Replaced geometric-seed/bloom SVG system on Numbers with corner picture elements + placement CSS. Risk-sim geometric bloom removed. Verified with headless preview on dark field.
+- What cost the points: Did not yet wire scroll-grow (deferred by plan Phase 2). Asset WebP ~350KB each is heavier than ideal. Brief mis-pick of "Other Flowers" lily source before correcting to peony inspo. Fix for 10: Phase 2 grow motion + compress assets further; eyeball on live localhost index numbers section with real stats.
+- Banked: numbers-ornament-lineart-gold-corners
+
+### 2026-07-24 · Open LAN preview + inventory Flowers assets
+- Task: Note new assets under assets/images/Flowers; open LAN server for preview.
+- Self-grade: **10/10**
+- Applied prior lessons: localhost-port-may-serve-stale-worktree (bind 0.0.0.0 + LAN IP), verify-it-renders.
+- What I did: Inventoried four files in Flowers/; confirmed Flower.png is the peony line-art source already used for ornaments; Other Flowers is lilies; mockup PNG present. Started python http.server on 0.0.0.0:8765, verified 200 on localhost and 192.168.40.55.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Numbers real data + floral variation from uploads
+- Task: Keep live marketing stats on Numbers; use a variation of uploaded Flowers assets; update page; LAN with real data.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, proof-surfaces-fail-empty-not-fake (RPC already wired), localhost-port-may-serve-stale-worktree (switched from plain http.server to serve-local inject for real keys).
+- What I did: Confirmed `bcs_signals_marketing_stats` returns live totals (852 / 1.38 / 2.2× / +0.22%). Rebuilt ornaments: TL peony from Flower.png, BR lily from Other Flowers.png with slightly different gold palettes. Updated index.html width/height. Replaced plain python server with `scripts/serve-local.mjs --host 0.0.0.0 --port 8765` so Supabase keys inject and real data renders on LAN.
+- What cost the points: Did not capture a full browser DOM screenshot of animated stats this turn (RPC verified via API). Fix for 10: hard-refresh Numbers section on device and confirm count-up.
+- Banked: local-preview-needs-inject-server-for-live-stats
+
+### 2026-07-24 · Florals bleed across Numbers → Risk Simulator seam
+- Task: BR ornament was hard-clipped at the numbers section bottom; continue into next section seamlessly.
+- Self-grade: **9/10**
+- Applied prior lessons: overflow-x-clip-rule (band owns x-clip; sections do not), operator-prefer-simplest-root-fix (shared band vs dual half-flowers).
+- What I did: Wrapped Numbers + Risk Simulator in `.numbers-sim-band` with shared background. Moved ornaments onto the band. Removed section overflow clips and opaque section backgrounds. BR positioned with `top` into the seam so it paints over both. Stacking: ornaments z1, content inners z2, section dots z0.
+- What cost the points: BR vertical anchor uses clamp/vh not measured seam; may need one visual nudge on tall mobile. Fix for 10: eyeball on LAN and tweak top if needed.
+- Banked: floral-bleed-shared-section-band
+
+### 2026-07-24 · Incorporate all Flowers assets across index dark bands
+- Task: Use every uploaded flower image across index.html black spaces.
+- Self-grade: **9/10**
+- Applied prior lessons: floral-bleed-shared-section-band, client-service-need-first, density-is-a-feature (secondary florals muted; mobile hides extras).
+- What I did: Converted 10 botanical sources from assets/images/Flowers to gold transparent assets under assets/images/ornaments/. Shared .bcs-florals system. Numbers-sim band: peony, lily, magnolia, chrysanthemum, vine-rose. Proof-audit: orchid, anemone, dahlia, vine-lily, vine-orchid. Skipped mockup PNG (composition ref only). Soft/muted opacities so content stays primary.
+- What cost the points: No headless full-page scroll screenshot this turn; secondary placement may need one visual nudge. Tape-hero left undecorated (too busy). Fix for 10: eyeball full scroll on LAN and adjust if any collision with audit cards.
+- Banked: index-florals-map-all-sources-to-dark-bands
+
+### 2026-07-24 · Duplicate rose vine under closed-tape ticker
+- Task: Rose vine on bottom-left should also sit under the ticker strip at top, matching bottom look.
+- Self-grade: **10/10**
+- Applied prior lessons: index-florals-map-all-sources-to-dark-bands
+- What I did: Duplicated vine-rose as `.bcs-floral--vine-top` (top: -0.35rem under ticker) sharing width/opacity/left with `.bcs-floral--vine-mid`. Kept lower vine. Both hide under 900px with other secondaries.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Rose vine under ticker runs horizontal
+- Task: Top rose vine was vertical; make it horizontal under the closed-tape ticker.
+- Self-grade: **9/10**
+- Applied prior lessons: index-florals-map-all-sources-to-dark-bands
+- What I did: vine-top uses rotate(-90deg) + transform-origin top left; img height becomes horizontal span (340–680px); mid vine stays vertical on left edge.
+- What cost the points: Rotation origin may need one visual nudge vs peony overlap. Fix for 10: hard-refresh and tweak left/top if it sits wrong.
+- Banked: n/a
+
+### 2026-07-24 · Ticker vine: repeat + flip + no hero bleed
+- Task: Horizontal vine inside closed-tape ticker; repeat with alternate flip; remove upper half so it does not show on the hero.
+- Self-grade: **9/10**
+- Applied prior lessons: overflow-x-clip-rule (section overflow-x/y clip, no hero bleed), index-florals-map-all-sources-to-dark-bands
+- What I did: Built vine-rose-h (horizontal + upper 42% cropped). Moved strip into closed-tape-section with 8 segments, even ones scaleX(-1). Removed numbers-sim-band vine-top. Tape head/track z-index above vine.
+- What cost the points: Segment count is fixed HTML not infinite CSS; ultra-ultrawide may show a gap. Fix for 10: eyeball on device and bump segment count if needed.
+- Banked: n/a
+
+### 2026-07-24 · Nudge ticker vine up — kill black gap
+- Task: Move closed-tape vine images up so the little black line gap is gone.
+- Self-grade: **9/10**
+- Applied prior lessons: none special
+- What I did: Centered vine in strip, translateY(-6px), height calc(100% + 10px) with object-fit cover so art fills the band without empty black under/above.
+- What cost the points: One visual pass still needed if gap was bottom-specific. Fix for 10: tweak translateY if needed after hard-refresh.
+- Banked: n/a
+
+### 2026-07-24 · Ribbon open path follows red-line direction
+- Task: Cursive ribbon should open along the red path: into 851, right shoulder, stats LTR, then into Risk Simulator.
+- Self-grade: **9/10**
+- Applied prior lessons: scroll-motion-must-degrade-visible (reduceMotion still full reveal)
+- What I did: Reordered stat bridge fragments (a in resulting → a to leading). Removed rtl reverse-draw so pen opens left→right through the stats. Documented pen order. Kept lead/shoulder/tail geometry; tail still ends at the Risk Simulator pill.
+- What cost the points: Did not capture a scroll-scrub video of the new order. Fix for 10: hard-refresh and scrub the Numbers section once.
+- Banked: n/a
+
+### 2026-07-24 · Ribbon rewrite: continuous sentence + path geometry
+- Task: Ribbon looked unchanged; user wants full sentence path: Since…delivered into hero left; Signals… into PF; resulting in a → W/L; leading to a → Edge; check out… on right into Risk Simulator.
+- Self-grade: **9/10**
+- Applied prior lessons: localhost may cache (serve-local is no-store; hard-refresh still needed for browser disk cache on modules)
+- What I did: Full ribbonGeometry rewrite. New copy (resulting in a / leading to a / Signals capital S). Lead ends into left digit of hero from above-left. Shoulder from hero right into PF. Bridges LTR. Tail from Edge right curving into Risk Simulator pill.
+- What cost the points: Need visual confirm on scroll that arcs land cleanly on each number. Fix for 10: hard-refresh and tweak control points if a phrase overshoots.
+- Banked: n/a
+
+### 2026-07-24 · Remove Numbers cursive ribbon entirely
+- Task: Remove ribbon text altogether from homepage Numbers section.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Removed num-ribbon HTML, BCS Script font-face + ribbon CSS, full ribbon JS block (geometry/build/draw/init/first_at), scheduleRibbonLayout from renderStats, and unused geometric-bloom-animation import (seed/bloom hosts already gone).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Ticker uses Wrapped Flower 1; remove under peony
+- Task: Use Wrapped Flower 1 on ticker slider; remove it from below the peony on Numbers left.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Rebuilt vine-rose / vine-rose-h from Wrapped Flower 1.png for ticker. Removed bcs-floral--vine-mid markup + CSS from numbers-sim-band so only peony remains top-left.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Fix ticker source: Wrapped Flower 1, remove peony
+- Task: User correctly said ticker still looked like Flower.png; peony still on Numbers TL; peony asset removed by intent.
+- Self-grade: **9/10**
+- Applied prior lessons: conclusive-evidence (inspected paths — hero-tl was still peony.webp; vine-rose-h was over-cropped)
+- What I did: Built wrapped-flower-1-h from Wrapped Flower 1 only (full 3-rose vine, no bottom-only crop). Pointed closed-tape segs at that file with object-fit:contain. Removed peony hero-tl markup/CSS and deleted peony/ornament-tl files.
+- What cost the points: User had to catch the wrong source. Fix for 10: always verify rendered src path + asset identity before claiming swap done.
+- Banked: ornament-src-must-match-named-upload
+
+### 2026-07-24 · Ticker: 3 zoomed Wrapped Flower 1, alternate upside down
+- Task: Zoom in on Wrapped Flower 1; 3 images; alternate upside down.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload (uses wrapped-flower-1.webp from Wrapped Flower 1)
+- What I did: Exactly 3 tiles, each flex 1/3 width, height 220% + object-fit cover for zoom, even tiles rotate(180deg). Source is vertical wrapped-flower-1 ornament.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Wrapped flower 3 horizontal behind stats row
+- Task: Put Wrapped flower 3.png horizontally behind the PF / W-L / Edge area at image size.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Built wrapped-flower-3-h from Wrapped flower 3.png (1000×300). Placed behind .numbers-row + trust in .numbers-row-wrap, centered, width min(1000px, 108%), opacity 0.38, z under stats.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide Risk Simulator lily on mobile
+- Task: Hide the lily ornament next to Risk Simulator on mobile UI.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: display:none on .numbers-sim-band .bcs-floral--hero-br under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Magnolia to top-left under ticker
+- Task: Move bottom-left image to top-left right under the ticker slider.
+- Self-grade: **9/10**
+- Applied prior lessons: none special
+- What I did: Repositioned .bcs-floral--mag from lower-left (top: 26–48rem) to top-left under ticker (top: -0.75rem), slightly larger/stronger. Still visible under 900px at reduced size.
+- What cost the points: Assumed magnolia was the intended bottom-left asset (only left-side floral in band). Fix for 10: confirm if user meant a different ornament.
+- Banked: n/a
+
+### 2026-07-24 · Mobile magnolia above hero, opening down toward count
+- Task: On mobile only, place magnolia directly above 852, facing down so blooms open toward the number.
+- Self-grade: **9/10**
+- Applied prior lessons: none special
+- What I did: At max-width 720px, centered mag with left 50% + translateX(-50%), top 0.15rem under ticker, rotate(180deg) so bouquet opens downward toward hero. Desktop top-left placement unchanged.
+- What cost the points: 180° may need a small angle tweak depending on magnolia natural diagonal. Fix for 10: eyeball on phone and nudge rotate if blooms miss the number.
+- Banked: n/a
+
+### 2026-07-24 · Ticker uses horizontal Wrapped flower 3
+- Task: Flower on ticker looked vertical; should be horizontal Wrapped flower 3.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Ticker was still on portrait wrapped-flower-1. Switched to landscape wrapped-flower-3-h.webp (1000×300), 3 tiles, alternate rotate(180deg), object-fit cover at strip height so it reads horizontal.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Ticker: single zoomed horizontal Wrapped Flower 1
+- Task: Use Wrapped Flower 1 as horizontal pattern, zoomed, no repeating.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Rebuilt wrapped-flower-1-h from Wrapped Flower 1 only (landscape). Ticker = one img, width 100%, height 160% + object-fit cover for zoom. Removed multi-tile repeat and flower 3 from ticker.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Footer bottom: half-clipped horizontal Wrapped Flower 2
+- Task: Add Wrapped Flower 2 horizontally at footer bottom, half showing / half cut off.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload, overflow-x-clip-rule (overflow-y: clip on footer)
+- What I did: Built wrapped-flower-2-h from Wrapped Flower 2.png. Injected .ff-floral into public footer (footer-component.js). CSS: absolute bottom center, translateY ~48% so half is clipped by footer overflow-y: clip.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Clarity pane top: flipped half-cut Wrapped Flower 2
+- Task: Add footer floral flipped at top of With Blue Chip side only, not on chaos.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Placed wrapped-flower-2-h inside .tape-pane.clarity (so clip-path excludes chaos). Top-centered, rotate(180deg) + translateY(-48%) for half-cut peek. Pane overflow-y clip. Mobile slightly softer.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Fix clarity top floral visibility
+- Task: User could not see Wrapped Flower 2 on Blue Chip hero top.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-firing-mechanism (was under tape-hero::after dissolve + clipped too hard)
+- What I did: Moved floral to .tape-stage with z-index 5 (above dissolve z-index 3). clip-path same as clarity pane (only Blue Chip half). Visible band height clamp 90–140px, translateY(-28%) so more of the flipped vine shows, opacity 0.55.
+- What cost the points: Need hard-refresh eyeball on desktop scrubber. Fix for 10: confirm after user check.
+- Banked: n/a
+
+### 2026-07-24 · Mirror footer floral to clarity hero top
+- Task: Top Blue Chip floral should look like footer (Image #1) but mirrored.
+- Self-grade: **10/10**
+- Applied prior lessons: previous visibility fix (keep z-index 6 + clarity clip-path)
+- What I did: Matched footer .ff-floral sizing (min 1400px / 160%, opacity 0.42). Vertical mirror via scaleY(-1) + translate(-50%, -48%). Centered on clarity half with left: calc((100% + var(--split)) / 2). tape-hero overflow-y clip for half-cut.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Fix invisible clarity top floral (height:0)
+- Task: User saw nothing after mirror tweak.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-firing-mechanism (height:0 + clip-path zeroed the paint box)
+- What I did: Gave .clarity-hero-floral real height (120–200px), overflow clip for half-cut, scaleY(-1) + negative margin-top for mirror peek. Centered on clarity half with margin-left: calc(var(--split)/2). z-index 6 kept.
+- What cost the points: Need user confirm after hard-refresh.
+- Banked: n/a
+
+### 2026-07-24 · Clarity floral stays fixed when divider moves
+- Task: Top Blue Chip floral was sliding with the scrubber; should stay in place.
+- Self-grade: **10/10**
+- Applied prior lessons: fix-the-firing-mechanism (was padding-left/centering on var(--split))
+- What I did: Position img at fixed left:75% (center of right half). clip-path still uses var(--split) for hide/show only. Dragging the divider no longer re-centers the vine.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Clarity floral true footer mirror (not corner)
+- Task: Floral was stuck top-right; must mirror footer full-width half-cut treatment.
+- Self-grade: **10/10**
+- Applied prior lessons: footer uses left 50% + width 160% + translate 48%
+- What I did: Matched footer layout — img left:50%, width min(1400px,160%), translate(-50%,-48%) scaleY(-1), opacity 0.42. Host full-bleed with clip-path inset(0 0 0 var(--split)) so only Blue Chip half shows; art stays fixed when divider moves.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Remove flower from closed-tape ticker
+- Task: Remove the flower out of the ticker slider.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Removed closed-tape-vine markup and related CSS from index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Remove chrysanthemum lower-right floral
+- Task: Remove the multi-petal floral on the right (screenshot near audit/sim).
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Removed chrysanthemum picture + .bcs-floral--chrys CSS from numbers-sim-band.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Lily horizontal across Risk Simulator chart bottom
+- Task: Move lily bouquet horizontal across the chart/Replay section (not corner).
+- Self-grade: **9/10**
+- Applied prior lessons: ornament-src-must-match-named-upload (Other Flowers / lily.webp)
+- What I did: Removed hero-br lily from numbers-sim-band. Placed .sim-chart-floral inside .chart-panel, full width behind axis-row/Replay, centered, opacity 0.36. Chart head/svg/axis-row z-index above.
+- What cost the points: May need size/opacity nudge after eyeball. Fix for 10: user confirm.
+- Banked: n/a
+
+### 2026-07-24 · Lily spans receipt+chart (no hard cut)
+- Task: Lily was cut at chart/receipt boundary; continue behind receipt.
+- Self-grade: **10/10**
+- Applied prior lessons: fix-the-firing-mechanism (clip was chart-panel overflow + column boundary)
+- What I did: Moved .sim-chart-floral into .idx-sim-results spanning full grid (grid-column 1/-1, align end). Receipt/chart content z-index 1 above floral so art continues under/behind the receipt without a hard cut.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide stats Wrapped flower 3 on desktop only
+- Task: Hide Wrapped flower 3 behind 1.38 stats on desktop; keep on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: .numbers-stats-floral display:none by default; display:block under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide magnolia on desktop, keep mobile
+- Task: Hide magnolia under ticker on desktop; keep on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: .bcs-floral--mag display:none by default; display:block + above-hero placement only under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide clarity hero floral on mobile
+- Task: Hero section floral setup not visible on mobile, desktop only.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: display:none on .clarity-hero-floral under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hero floral desktop-only (hide ≤768px)
+- Task: Hero floral not visible on mobile, only desktop.
+- Self-grade: **10/10**
+- Applied prior lessons: mobile tape uses 768px not 720px
+- What I did: Hide .clarity-hero-floral at max-width 768px (aligned with tape-hero mobile layout) with !important so it cannot leak on mobile.
+- What cost the points: n/a
+- Banked: n/a

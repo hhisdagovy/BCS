@@ -1,0 +1,82 @@
+[
+  {
+    "id": "peony",
+    "w": 900,
+    "h": 828,
+    "png_kb": 879,
+    "webp_kb": 348,
+    "src": "Flower.png"
+  },
+  {
+    "id": "lily",
+    "w": 844,
+    "h": 900,
+    "png_kb": 805,
+    "webp_kb": 326,
+    "src": "Other Flowers .png"
+  },
+  {
+    "id": "orchid",
+    "w": 767,
+    "h": 880,
+    "png_kb": 1125,
+    "webp_kb": 439,
+    "src": "Flower Pack 1 .png"
+  },
+  {
+    "id": "anemone",
+    "w": 880,
+    "h": 831,
+    "png_kb": 845,
+    "webp_kb": 348,
+    "src": "Flower Pack 2 .png"
+  },
+  {
+    "id": "dahlia",
+    "w": 802,
+    "h": 880,
+    "png_kb": 774,
+    "webp_kb": 336,
+    "src": "Flower Pack 3 .png"
+  },
+  {
+    "id": "magnolia",
+    "w": 900,
+    "h": 858,
+    "png_kb": 934,
+    "webp_kb": 374,
+    "src": "Other flower 2.png"
+  },
+  {
+    "id": "chrysanthemum",
+    "w": 900,
+    "h": 851,
+    "png_kb": 1044,
+    "webp_kb": 416,
+    "src": "Other flower 3 .png"
+  },
+  {
+    "id": "vine-rose",
+    "w": 331,
+    "h": 1000,
+    "png_kb": 510,
+    "webp_kb": 207,
+    "src": "Wrapped Flower 1 .png"
+  },
+  {
+    "id": "vine-lily",
+    "w": 309,
+    "h": 1000,
+    "png_kb": 482,
+    "webp_kb": 194,
+    "src": "Wrapped Flower 2 .png"
+  },
+  {
+    "id": "vine-orchid",
+    "w": 304,
+    "h": 1000,
+    "png_kb": 478,
+    "webp_kb": 197,
+    "src": "Wrapped flower 3.png"
+  }
+]

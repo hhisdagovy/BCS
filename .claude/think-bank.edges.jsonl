@@ -597,3 +597,13 @@
 {"from":"relocation-preserves-approved-animation-presence","to":"performance-bloom-bridges-to-simulator","rel":"complements"}
 {"from":"performance-story-prefers-botanical-growth","to":"one-scroll-story-one-progress-owner","rel":"refines"}
 {"from":"performance-story-prefers-botanical-growth","to":"performance-bloom-bridges-to-simulator","rel":"complements"}
+{"from":"numbers-ornament-lineart-gold-corners","to":"performance-story-prefers-botanical-growth","type":"refines","source":"grok-self-grade"}
+{"from":"numbers-ornament-lineart-gold-corners","to":"client-service-need-first","type":"supports","source":"grok-self-grade"}
+{"from":"local-preview-needs-inject-server-for-live-stats","to":"numbers-ornament-lineart-gold-corners","type":"supports","source":"grok-self-grade"}
+{"from":"local-preview-needs-inject-server-for-live-stats","to":"proof-surfaces-fail-empty-not-fake","type":"example-of","source":"grok-self-grade"}
+{"from":"floral-bleed-shared-section-band","to":"overflow-x-clip-rule","type":"example-of","source":"grok-self-grade"}
+{"from":"floral-bleed-shared-section-band","to":"numbers-ornament-lineart-gold-corners","type":"refines","source":"grok-self-grade"}
+{"from":"index-florals-map-all-sources-to-dark-bands","to":"numbers-ornament-lineart-gold-corners","type":"refines","source":"grok-self-grade"}
+{"from":"index-florals-map-all-sources-to-dark-bands","to":"floral-bleed-shared-section-band","type":"supports","source":"grok-self-grade"}
+{"from":"ornament-src-must-match-named-upload","to":"index-florals-map-all-sources-to-dark-bands","type":"refines","source":"grok-self-grade"}
+{"from":"verify-briefing-notify-subject-by-type","to":"ornament-src-must-match-named-upload","type":"related","source":"self-grade"}

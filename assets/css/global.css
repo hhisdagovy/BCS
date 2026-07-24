@@ -380,6 +380,7 @@ footer {
     --ff-rule: rgba(255, 255, 255, 0.08);
     --ff-dim: rgba(160, 160, 160, 0.8);
     --ff-gutter: clamp(1.25rem, 3vw, 2.5rem);
+    position: relative;
     padding: 0;
     /* The band carries its own surface, so it butts against the last section.
        A margin here exposes the body background as a seam (index.html hit
@@ -389,17 +390,50 @@ footer {
     background: var(--darker-bg);
     color: var(--gray-text);
     font-size: 0.85rem;
+    /* Clip so the bottom floral is half-visible only */
     overflow-x: clip;
+    overflow-y: clip;
 }
 
 /* Full bleed: the footer is the page's closing band, so its rows run the
    viewport width with only a gutter. Typographic measures (.ff-sub,
    .ff-legal p) stay capped so the prose does not run to a single long line. */
 .bcs-footer .ff-inner {
+    position: relative;
+    z-index: 1;
     width: 100%;
     margin: 0;
     padding: clamp(3rem, 6vw, 4.75rem) var(--ff-gutter) clamp(1.5rem, 3vw, 2rem);
     text-align: left;
+}
+
+/* Wrapped Flower 2 — horizontal vine along the footer bottom edge.
+   translateY(50%) parks half the art below the footer so it reads cut off. */
+.bcs-footer .ff-floral {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    z-index: 0;
+    width: min(1400px, 160%);
+    transform: translate(-50%, 48%);
+    pointer-events: none;
+    user-select: none;
+}
+.bcs-footer .ff-floral img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    opacity: 0.42;
+}
+@media (max-width: 720px) {
+    .bcs-footer .ff-floral {
+        width: min(1400px, 200%);
+        transform: translate(-50%, 50%);
+    }
+    .bcs-footer .ff-floral img {
+        opacity: 0.32;
+    }
 }
 
 .bcs-footer .ff-eyebrow {

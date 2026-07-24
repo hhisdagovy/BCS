@@ -63,7 +63,9 @@
             margin-top: 0;
             /* Fill the full viewport — nav floats over the section. */
             min-height: 100vh;
+            /* x + y clip: half of the top clarity floral hangs above the hero */
             overflow-x: clip;
+            overflow-y: clip;
             background: var(--darker-bg);
             user-select: none;
             touch-action: pan-y;
@@ -216,6 +218,47 @@
             background-size: 32px 32px;
             opacity: 0.55;
             pointer-events: none;
+        }
+        /*
+         * Exact mirror of .bcs-footer .ff-floral:
+         *   footer → left:50%, bottom:0, translate(-50%, 48%)
+         *   hero   → left:50%, top:0,    translate(-50%, -48%) scaleY(-1)
+         * Host is full-bleed; img is centered like the footer.
+         * clip-path only reveals the Blue Chip half — art does not slide with --split.
+         */
+        .clarity-hero-floral {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 6;
+            /* Tall enough for the half-visible vine after the negative translate */
+            height: clamp(160px, 24vh, 280px);
+            pointer-events: none;
+            user-select: none;
+            overflow-x: clip;
+            overflow-y: clip;
+            /* Same rule as .tape-pane.clarity — show right of divider only */
+            clip-path: inset(0 0 0 var(--split));
+        }
+        .clarity-hero-floral img {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            display: block;
+            /* Same width rule as .bcs-footer .ff-floral */
+            width: min(1400px, 160%);
+            height: auto;
+            max-width: none;
+            /* Footer: translate(-50%, 48%); top mirror: translate(-50%, -48%) + flip */
+            transform: translate(-50%, -48%) scaleY(-1);
+            opacity: 0.42;
+        }
+        /* Hero top floral — desktop only (match tape mobile breakpoint) */
+        @media (max-width: 768px) {
+            .clarity-hero-floral {
+                display: none !important;
+            }
         }
 
         /* ---------- CHAOS CONTENT ---------- */
@@ -1512,7 +1555,9 @@
             padding: 0.8rem 0;
             margin-top: 0;
             position: relative;
+            /* Clip both axes so the vine cannot bleed into the tape hero above. */
             overflow-x: clip;
+            overflow-y: clip;
         }
         .closed-tape-section::before {
             content: '';
@@ -1601,18 +1646,109 @@
         }
 
         /* ================================================================
+           NUMBERS + RISK SIM — shared band so corner florals can bleed
+           across the seam with no hard section clip.
+        ================================================================ */
+        .numbers-sim-band {
+            position: relative;
+            background: var(--darker-bg);
+            overflow-x: clip;
+        }
+        /* Shared gold botanical ornaments — corners/edges of dark bands only.
+           Sources: assets/images/ornaments/* built from assets/images/Flowers. */
+        .bcs-florals {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .bcs-floral {
+            position: absolute;
+            display: block;
+            height: auto;
+            max-width: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            opacity: 0.88;
+        }
+        .bcs-floral img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        .bcs-floral--lg { width: clamp(260px, 36vw, 480px); }
+        .bcs-floral--md { width: clamp(200px, 28vw, 360px); }
+        .bcs-floral--sm { width: clamp(150px, 22vw, 280px); }
+        .bcs-floral--vine {
+            width: clamp(70px, 9vw, 130px);
+            height: auto;
+        }
+        .bcs-floral--soft { opacity: 0.62; }
+        .bcs-floral--muted { opacity: 0.48; }
+        .bcs-floral--tl { top: -1.1rem; left: -2rem; }
+        .bcs-floral--tr { top: -1.1rem; right: -2rem; }
+        .bcs-floral--bl { bottom: -1.25rem; left: -2rem; }
+        .bcs-floral--br { bottom: -1.5rem; right: -2rem; }
+        .bcs-floral--vine-l {
+            top: 12%;
+            left: -0.75rem;
+            bottom: auto;
+        }
+        .bcs-floral--vine-r {
+            top: 18%;
+            right: -0.75rem;
+            bottom: auto;
+        }
+        /* Magnolia — mobile only (above hero count); hidden on desktop */
+        .numbers-sim-band .bcs-floral--mag {
+            display: none;
+        }
+        @media (max-width: 900px) {
+            .bcs-floral--md,
+            .bcs-floral--sm,
+            .bcs-floral--vine {
+                display: none;
+            }
+        }
+        @media (max-width: 720px) {
+            /*
+             * Magnolia: centered directly above the hero count (852),
+             * rotated so the blooms open downward toward the number.
+             */
+            .numbers-sim-band .bcs-floral--mag {
+                display: block;
+                top: 0.15rem;
+                left: 50%;
+                right: auto;
+                bottom: auto;
+                width: clamp(200px, 72vw, 300px);
+                opacity: 0.72;
+                transform: translateX(-50%) rotate(180deg);
+                transform-origin: center center;
+            }
+            .proof-audit-section .bcs-floral--lg {
+                width: clamp(160px, 48vw, 240px);
+                opacity: 0.55;
+            }
+            .proof-audit-section .bcs-floral--md,
+            .proof-audit-section .bcs-floral--vine {
+                display: none;
+            }
+        }
+        /* ================================================================
            NUMBERS SECTION — editorial scoreboard
         ================================================================ */
         .numbers-section {
-            background: var(--darker-bg);
+            background: transparent;
             padding: 5.5rem 2rem 5.5rem;
             position: relative;
-            overflow-x: clip;
+            /* No section stacking context / overflow — band owns x-clip and florals. */
         }
         .numbers-section::before {
             content: '';
             position: absolute;
             inset: 0;
+            z-index: 0;
             background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
             background-size: 38px 38px;
             pointer-events: none;
@@ -1630,191 +1766,45 @@
             pointer-events: none;
             z-index: 0;
         }
-        .geometric-artwork {
-            position: absolute;
-            z-index: 0;
-            pointer-events: none;
-            user-select: none;
-        }
-        .geometric-seed {
-            top: 0.7rem;
-            left: 0.7rem;
-            width: clamp(190px, 14vw, 230px);
-            aspect-ratio: 1;
-        }
-        .geometric-bloom {
-            top: -7.75rem;
-            right: clamp(0.6rem, 1.4vw, 1.35rem);
-            width: clamp(260px, 22vw, 330px);
-            aspect-ratio: 1;
-        }
-        .geometric-artwork-svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-        .geometric-seed .gb-origin-stem,
-        .geometric-seed .gb-origin-vein,
-        .geometric-bloom .gb-botanical-stem,
-        .geometric-bloom .gb-botanical-vein,
-        .geometric-bloom .gb-petal-contour,
-        .geometric-bloom .gb-botanical-stamen {
-            fill: none;
-            stroke: var(--primary-gold);
-            stroke-width: 1.25;
-            vector-effect: non-scaling-stroke;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-        .geometric-seed .gb-origin-stem,
-        .geometric-bloom .gb-botanical-stem {
-            stroke-width: 1.4;
-        }
-        .geometric-bloom .gb-stem-fine,
-        .geometric-bloom .gb-botanical-vein,
-        .geometric-bloom .gb-botanical-stamen {
-            stroke-width: 0.95;
-        }
-        .geometric-seed .gb-origin-petal,
-        .geometric-seed .gb-origin-leaf {
-            fill: var(--secondary-gold);
-            fill-opacity: 0.075;
-            stroke: var(--secondary-gold);
-            stroke-width: 1.2;
-            vector-effect: non-scaling-stroke;
-        }
-        .geometric-seed .gb-origin-petal {
-            transform-box: view-box;
-            transform-origin: 24px -51px;
-        }
-        .geometric-seed .gb-origin-leaf,
-        .geometric-bloom .gb-botanical-leaf {
-            transform-box: fill-box;
-            transform-origin: center;
-        }
-        .geometric-bloom .gb-botanical-leaf {
-            fill: var(--primary-gold);
-            fill-opacity: 0.055;
-            stroke: var(--primary-gold);
-            stroke-width: 1.15;
-            vector-effect: non-scaling-stroke;
-        }
-        .geometric-bloom .gb-botanical-petal {
-            fill: var(--dark-bg);
-            fill-opacity: 0.74;
-            stroke: var(--secondary-gold);
-            stroke-width: 1.2;
-            vector-effect: non-scaling-stroke;
-            transform-origin: 0 0;
-        }
-        .geometric-bloom .gb-middle-petal {
-            fill-opacity: 0.78;
-            stroke-width: 1.15;
-        }
-        .geometric-bloom .gb-inner-petal {
-            fill-opacity: 0.82;
-            stroke-width: 1.05;
-        }
-        .geometric-bloom .gb-botanical-vein {
-            stroke: var(--secondary-gold);
-        }
-        .geometric-bloom .gb-petal-contour {
-            stroke: var(--secondary-gold);
-            stroke-width: 1.15;
-        }
-        .geometric-artwork .gb-origin-core,
-        .geometric-artwork .gb-center-core,
-        .geometric-bloom .gb-stamen-tip {
-            fill: var(--secondary-gold);
-        }
-        .geometric-artwork .gb-origin-halo,
-        .geometric-artwork .gb-center-halo {
-            fill: var(--secondary-gold);
-        }
-        .geometric-artwork .gb-center-ring {
-            fill: none;
-            stroke: var(--secondary-gold);
-            stroke-width: 1.2;
-            vector-effect: non-scaling-stroke;
-            transform-origin: 0 0;
-        }
-        .geometric-bloom .gb-stamen-tip {
-            transform-box: fill-box;
-            transform-origin: center;
-        }
-        .geometric-bloom .gb-bud-petal,
-        .geometric-bloom .gb-bud-sepal {
-            fill: var(--secondary-gold);
-            fill-opacity: 0.075;
-            stroke: var(--secondary-gold);
-            stroke-width: 1.1;
-            vector-effect: non-scaling-stroke;
-            transform-box: fill-box;
-            transform-origin: center bottom;
-        }
-        .geometric-bloom .gb-bud-sepal {
-            fill: var(--primary-gold);
-            fill-opacity: 0.06;
-            stroke: var(--primary-gold);
-        }
-        .geometric-artwork [data-gb-origin-core],
-        .geometric-artwork [data-gb-origin-halo],
-        .geometric-artwork [data-gb-origin-arc],
-        .geometric-artwork [data-gb-origin-petal],
-        .geometric-artwork [data-gb-origin-leaf],
-        .geometric-bloom [data-gb-stem],
-        .geometric-bloom [data-gb-leaf],
-        .geometric-bloom [data-gb-bud-petal],
-        .geometric-bloom [data-gb-petal],
-        .geometric-bloom [data-gb-vein],
-        .geometric-bloom [data-gb-contour],
-        .geometric-bloom [data-gb-stamen],
-        .geometric-bloom [data-gb-stamen-tip],
-        .geometric-bloom [data-gb-center-halo],
-        .geometric-bloom [data-gb-center-ring],
-        .geometric-bloom [data-gb-center-core] {
-            opacity: 0;
-        }
-        .geometric-bloom .gb-botanical-petal,
-        .geometric-bloom .gb-botanical-vein {
-            transform-box: view-box;
-            transform-origin: 0 0;
-        }
-        .geometric-bloom .gb-botanical-motion,
-        .geometric-bloom .gb-inner-petals {
-            transform-box: view-box;
-            transform-origin: center;
-        }
-        .geometric-seed.is-complete #originSeed {
-            animation: gb-seed-drift 7.5s ease-in-out infinite alternate;
-            transform-box: view-box;
-            transform-origin: center;
-        }
-        .geometric-bloom.is-complete .gb-botanical-motion {
-            animation: gb-botanical-sway 9s ease-in-out infinite alternate;
-        }
-        .geometric-bloom.is-complete .gb-inner-petals {
-            animation: gb-inner-breathe 5.2s ease-in-out infinite;
-        }
-        @keyframes gb-seed-drift {
-            from { transform: rotate(-2.5deg) scale(0.985); }
-            to { transform: rotate(3.5deg) scale(1.025); }
-        }
-        @keyframes gb-botanical-sway {
-            from { transform: rotate(-0.25deg) scale(0.998); }
-            to { transform: rotate(0.35deg) scale(1.002); }
-        }
-        @keyframes gb-inner-breathe {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.035); }
-        }
         .numbers-inner {
             position: relative;
             z-index: 2;
             max-width: 1100px;
             margin: 0 auto;
             text-align: center;
+        }
+        /* Wrapped flower 3 — behind PF / W-L / Edge; mobile only */
+        .numbers-row-wrap {
+            position: relative;
+        }
+        .numbers-stats-floral {
+            display: none;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(1000px, 120%);
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+        .numbers-stats-floral img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: none;
+            opacity: 0.28;
+        }
+        .numbers-row-wrap .numbers-row,
+        .numbers-row-wrap .numbers-trust {
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 720px) {
+            .numbers-stats-floral {
+                display: block;
+            }
+        }
         }
         .numbers-eyebrow {
             display: inline-flex;
@@ -1921,92 +1911,6 @@
         }
         .numbers-trust a:hover { border-bottom-style: solid; }
 
-        /* ---- Cursive ribbon --------------------------------------------
-           One handwritten sentence threaded through the scoreboard: it
-           enters top-left, meets the headline count, hops the gaps between
-           the three stats and swoops into the Risk Simulator pill in the
-           next section. Every fragment is drawn by index-app.js against the
-           measured position of the number it introduces, so the sentence
-           re-flows with the layout instead of sitting on fixed coordinates.
-           The SVG overhangs the section bottom, which is why the section
-           uses overflow-x: clip (clip leaves the y axis visible). */
-        @font-face {
-            font-family: 'BCS Script';
-            src: url('assets/fonts/parisienne-latin-400.woff2') format('woff2');
-            font-weight: 400;
-            font-style: normal;
-            font-display: swap;
-        }
-        .num-ribbon {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 0;          /* JS sets the real height — it reaches the pill below */
-            pointer-events: none;
-            z-index: 4;         /* above the next section, which paints later and is opaque */
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-        .num-ribbon.is-ready { opacity: 1; }
-        .num-ribbon svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-        .nrb-text {
-            font-family: 'BCS Script', 'Snell Roundhand', 'Segoe Script', cursive;
-            fill: var(--secondary-gold);
-            fill-opacity: 0.72;
-        }
-        /* Below this the stat row tightens and the ribbon has nowhere to run. */
-        @media (max-width: 900px) { .num-ribbon { display: none; } }
-        @media (prefers-reduced-motion: reduce) { .num-ribbon { transition: none; } }
-        @media (max-width: 1024px) {
-            .geometric-seed {
-                width: 170px;
-            }
-            .geometric-bloom {
-                top: -4.15rem;
-                right: -4.5rem;
-                width: 250px;
-            }
-        }
-        @media (max-width: 600px) {
-            .geometric-seed {
-                top: 0.8rem;
-                left: 0.55rem;
-                width: 140px;
-            }
-            .geometric-bloom {
-                top: 5.1rem;
-                right: -1rem;
-                width: 190px;
-            }
-            .geometric-bloom .gb-botanical-stems,
-            .geometric-bloom .gb-botanical-leaves,
-            .geometric-bloom .gb-botanical-bud {
-                display: none;
-            }
-            .geometric-bloom .gb-botanical-petal {
-                fill-opacity: 0.68;
-            }
-            .geometric-bloom .gb-middle-petal {
-                fill-opacity: 0.72;
-            }
-            .geometric-bloom .gb-inner-petal {
-                fill-opacity: 0.76;
-            }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .geometric-seed.is-complete #originSeed,
-            .geometric-bloom.is-complete .gb-botanical-motion,
-            .geometric-bloom.is-complete .gb-inner-petals {
-                animation: none;
-            }
-        }
-
         /* ================================================================
            ANATOMY OF AN ALERT — interactive exploded diagram
         ================================================================ */
@@ -2028,9 +1932,28 @@
         }
         .anatomy-inner {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             max-width: 1180px;
             margin: 0 auto;
+        }
+        .proof-audit-section .bcs-florals {
+            z-index: 1;
+        }
+        .proof-audit-section .bcs-floral--tl {
+            top: 0.5rem;
+            left: -1.5rem;
+        }
+        .proof-audit-section .bcs-floral--br {
+            bottom: -1rem;
+            right: -1.75rem;
+        }
+        .proof-audit-section .bcs-floral--tr {
+            top: 8%;
+            right: -1.5rem;
+        }
+        .proof-audit-section .bcs-floral--bl {
+            bottom: 6%;
+            left: -1.75rem;
         }
         .anatomy-head {
             text-align: center;
@@ -3094,15 +3017,16 @@
            RISK SIMULATOR — index page version
         ================================================================ */
         .idx-sim-section {
-            background: var(--darker-bg);
+            background: transparent;
             padding: 5rem 2rem 5.5rem;
             position: relative;
-            overflow-x: clip;
+            /* Band owns the background + x-clip so florals continue in. */
         }
         .idx-sim-section::before {
             content: '';
             position: absolute;
             inset: 0;
+            z-index: 0;
             background-image: radial-gradient(circle, rgba(201,176,55,0.06) 1px, transparent 1px);
             background-size: 34px 34px;
             pointer-events: none;
@@ -3110,7 +3034,7 @@
         }
         .idx-sim-inner {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             max-width: 1800px;
             margin: 0 auto;
         }
@@ -3230,6 +3154,7 @@
         /* Desktop: receipt on the left, chart fills the rest. The control deck
            rides inside the chart header row, so it is no longer a grid area. */
         .idx-sim-results {
+            position: relative;
             display: grid;
             grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
             grid-template-areas: "receipt chart";
@@ -3238,7 +3163,7 @@
             overflow-x: clip;
             contain: layout style;
         }
-        .idx-sim-receipt-col { grid-area: receipt; }
+        .idx-sim-receipt-col { grid-area: receipt; position: relative; z-index: 1; }
         .chart-panel { grid-area: chart; }
         @media (max-width: 820px) {
             /* stack: chart (with its control deck on top) -> receipt (printout) */
@@ -3395,10 +3320,49 @@
 
         /* ===== chart column ===== */
         .chart-panel {
+            position: relative;
             background: transparent;
             padding: 1.4rem 1.2rem 1rem;
             min-width: 0;
             overflow-x: clip;
+        }
+        /* Lily bouquet — spans receipt + chart so it is not cut at the panel edge.
+           Sits behind both columns (receipt paper stays readable on top). */
+        .sim-chart-floral {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            z-index: 0;
+            width: min(1400px, 125%);
+            transform: translateX(-50%);
+            pointer-events: none;
+            user-select: none;
+        }
+        .sim-chart-floral img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: none;
+            opacity: 0.36;
+        }
+        .chart-panel .chart-head,
+        .chart-panel .chart-svg-wrap,
+        .chart-panel .axis-row {
+            position: relative;
+            z-index: 1;
+        }
+        .idx-sim-receipt-col .receipt-stage,
+        .idx-sim-receipt-col .printer {
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 720px) {
+            .sim-chart-floral {
+                width: min(1400px, 140%);
+            }
+            .sim-chart-floral img {
+                opacity: 0.28;
+            }
         }
         /* Header row carries the control deck between the title and the ending
            equity. It wraps the deck onto its own line when the space is gone. */
@@ -3534,6 +3498,11 @@
 
         <!-- Pane stage — clip-path split on desktop, sliding track on mobile -->
         <div class="tape-stage" id="tapeStage">
+        <!-- Clarity-only top floral (above dissolve layer via z-index; clipped to Blue Chip half) -->
+        <div class="clarity-hero-floral" aria-hidden="true">
+            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
+                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+        </div>
         <div class="tape-label-layer" aria-hidden="true">
             <span class="tape-pane-label chaos-label">Without Blue Chip Signals</span>
             <span class="tape-pane-label clarity-label">With Blue Chip Signals</span>
@@ -3969,16 +3938,17 @@
     </section>
 
     <!-- ================================================================
-         THE NUMBERS — editorial scoreboard
+         THE NUMBERS + RISK SIMULATOR — shared band (florals bleed across)
          ================================================================ -->
-    <section class="numbers-section">
-        <div class="geometric-artwork geometric-seed" data-geometric-seed
-             aria-hidden="true"></div>
-        <!-- Cursive ribbon. Decorative: every number it names is already in
-             the semantic markup below, so it is hidden from assistive tech. -->
-        <div class="num-ribbon" id="numRibbon" aria-hidden="true">
-            <svg id="numRibbonSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="numbers-sim-band">
+        <div class="bcs-florals" aria-hidden="true">
+            <!-- Magnolia (Other flower 2) — top-left under closed-tape ticker -->
+            <picture class="bcs-floral bcs-floral--mag">
+                <source srcset="assets/images/ornaments/magnolia.webp" type="image/webp">
+                <img src="assets/images/ornaments/magnolia.png" alt="" width="900" height="858" decoding="async" fetchpriority="low">
+            </picture>
         </div>
+    <section class="numbers-section">
         <div class="numbers-inner">
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
@@ -3987,25 +3957,32 @@
 
             <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
 
-            <div class="numbers-row ix-reveal" style="--ix-delay:0.25s">
-                <div class="nr-stat">
-                    <div class="nr-value gold" id="numPF">0</div>
-                    <div class="nr-label">Profit Factor</div>
+            <div class="numbers-row-wrap ix-reveal" style="--ix-delay:0.25s">
+                <!-- Wrapped flower 3 — horizontal, native size, behind the stats -->
+                <div class="numbers-stats-floral" aria-hidden="true">
+                    <img src="assets/images/ornaments/wrapped-flower-3-h.webp"
+                         alt="" width="1000" height="300" decoding="async" loading="lazy">
                 </div>
-                <div class="nr-stat">
-                    <div class="nr-value" id="numWlRatio">0</div>
-                    <div class="nr-label">Win / Loss Ratio</div>
+                <div class="numbers-row">
+                    <div class="nr-stat">
+                        <div class="nr-value gold" id="numPF">0</div>
+                        <div class="nr-label">Profit Factor</div>
+                    </div>
+                    <div class="nr-stat">
+                        <div class="nr-value" id="numWlRatio">0</div>
+                        <div class="nr-label">Win / Loss Ratio</div>
+                    </div>
+                    <div class="nr-stat">
+                        <div class="nr-value" id="numEdge">0</div>
+                        <div class="nr-label">Per-Signal Edge</div>
+                    </div>
                 </div>
-                <div class="nr-stat">
-                    <div class="nr-value" id="numEdge">0</div>
-                    <div class="nr-label">Per-Signal Edge</div>
-                </div>
-            </div>
 
-            <div class="numbers-trust ix-reveal" style="--ix-delay:0.35s">
-                Every number above is computed live from
-                <a href="track-record">our public track record</a>.
-                No screenshots, no edits.
+                <div class="numbers-trust" style="--ix-delay:0.1s">
+                    Every number above is computed live from
+                    <a href="track-record">our public track record</a>.
+                    No screenshots, no edits.
+                </div>
             </div>
         </div>
     </section>
@@ -4014,8 +3991,6 @@
          RISK SIMULATOR — modeled replay, right under The Numbers
          ================================================================ -->
     <section class="idx-sim-section" id="risk-simulator">
-        <div class="geometric-artwork geometric-bloom" data-geometric-bloom
-             aria-hidden="true"></div>
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
@@ -4026,6 +4001,10 @@
 
             <!-- Results: receipt + chart -->
             <div class="idx-sim-results">
+                <!-- Lily spans both columns so it is not cut at the chart edge -->
+                <div class="sim-chart-floral" aria-hidden="true">
+                    <img src="assets/images/ornaments/lily.webp" alt="" width="844" height="900" decoding="async" loading="lazy">
+                </div>
                 <!-- Receipt -->
                 <div class="idx-sim-receipt-col">
                     <div class="printer"></div>
@@ -4178,11 +4157,39 @@
             </p>
         </div>
     </section>
+    </div><!-- /.numbers-sim-band -->
 
     <!-- ================================================================
          PROOF + CASE STUDY -- track record next to the closed-signal audit
          ================================================================ -->
     <section id="features" class="anatomy proof-audit-section">
+        <div class="bcs-florals" aria-hidden="true">
+            <!-- Orchid (Flower Pack 1) — top-left -->
+            <picture class="bcs-floral bcs-floral--tl bcs-floral--lg bcs-floral--soft">
+                <source srcset="assets/images/ornaments/orchid.webp" type="image/webp">
+                <img src="assets/images/ornaments/orchid.png" alt="" width="767" height="880" decoding="async" loading="lazy">
+            </picture>
+            <!-- Anemone (Flower Pack 2) — bottom-right -->
+            <picture class="bcs-floral bcs-floral--br bcs-floral--lg bcs-floral--soft">
+                <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
+                <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
+            </picture>
+            <!-- Dahlia (Flower Pack 3) — top-right secondary -->
+            <picture class="bcs-floral bcs-floral--tr bcs-floral--md bcs-floral--muted">
+                <source srcset="assets/images/ornaments/dahlia.webp" type="image/webp">
+                <img src="assets/images/ornaments/dahlia.png" alt="" width="802" height="880" decoding="async" loading="lazy">
+            </picture>
+            <!-- Lily vine (Wrapped Flower 2) — left edge -->
+            <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
+                <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
+                <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
+            </picture>
+            <!-- Orchid vine (Wrapped flower 3) — right edge -->
+            <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-r bcs-floral--muted">
+                <source srcset="assets/images/ornaments/vine-orchid.webp" type="image/webp">
+                <img src="assets/images/ornaments/vine-orchid.png" alt="" width="304" height="1000" decoding="async" loading="lazy">
+            </picture>
+        </div>
         <div class="anatomy-inner proof-audit-inner">
             <div class="audit-head ix-reveal">
                 <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>

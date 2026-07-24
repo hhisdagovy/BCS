@@ -64,6 +64,11 @@
             buildFollow() +
             buildWordmark() +
             buildLegal(base) +
+        '</div>' +
+        /* Wrapped Flower 2 — horizontal, half clipped under the footer edge */
+        '<div class="ff-floral" aria-hidden="true">' +
+            '<img src="' + base + 'assets/images/ornaments/wrapped-flower-2-h.webp" ' +
+                'alt="" width="1400" height="427" decoding="async" loading="lazy">' +
         '</div>';
     }
 
