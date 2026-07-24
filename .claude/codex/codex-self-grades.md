@@ -664,3 +664,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `ribbon-completion-tied-to-frame`, `scroll-motion-must-degrade-visible`, and `scroll-artwork-masks-live-content`.
 - What I did: Split the artwork into a small performance seed and a complete simulator bloom, removed every perimeter trajectory and random node, increased geometric definition, added scrubbed assembly rotations plus restrained completed-state drift, and made the bloom consume the ribbon's exact progress event. Browser verification proved both timelines reach `1.000` on the same frame, reverse together, keep the full circle inside the simulator, clear text and controls, and produce no overflow or console errors at 390, 768, 1024, 1440, and 1920 pixels.
 - What cost the points: Nothing. The repository has no generic `test`, lint, or typecheck scripts; the available syntax, 60-case replay, signal-page, Pages artifact, and browser checks all passed.
+
+### 2026-07-23 · Persistent LAN bloom preview
+- Task: Reopen the local network preview and leave it running.
+- Self-grade: **10/10**
+- Applied prior lessons: `worktree-env-inheritance`, `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, and `conclusive-evidence-is-the-stop-condition`.
+- What I did: Started the bloom worktree preview on `0.0.0.0:4191`, verified HTTP 200 through both `127.0.0.1` and the Mac's `192.168.40.55` LAN address, and intentionally left the server session running.
+- What cost the points: Nothing. The requested preview is reachable locally and across the LAN.

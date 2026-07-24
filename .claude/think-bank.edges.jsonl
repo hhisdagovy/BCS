@@ -585,3 +585,5 @@
 {"from":"scroll-artwork-masks-live-content","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"complements"}
 {"from":"one-scroll-story-one-progress-owner","to":"ribbon-completion-tied-to-frame","rel":"refines"}
 {"from":"one-scroll-story-one-progress-owner","to":"scroll-motion-must-degrade-visible","rel":"complements"}
+{"from":"requested-preview-lifetime-outlives-turn","to":"lan-member-preview-needs-render-proof","rel":"refines"}
+{"from":"requested-preview-lifetime-outlives-turn","to":"preview-cache-must-not-mask-code","rel":"complements"}
