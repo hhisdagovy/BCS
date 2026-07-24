@@ -1630,86 +1630,132 @@
             pointer-events: none;
             z-index: 0;
         }
-        .geometric-bloom {
+        .geometric-artwork {
             position: absolute;
-            inset: 0;
             z-index: 0;
             pointer-events: none;
             user-select: none;
         }
-        .geometric-bloom-svg {
+        .geometric-seed {
+            top: 1.35rem;
+            left: 1.2rem;
+            width: 150px;
+            height: 150px;
+        }
+        .geometric-bloom {
+            top: 19rem;
+            right: clamp(1rem, 2vw, 2rem);
+            width: clamp(240px, 20vw, 330px);
+            aspect-ratio: 1;
+        }
+        .geometric-artwork-svg {
             display: block;
             width: 100%;
             height: 100%;
             overflow: visible;
         }
-        .geometric-bloom .gb-stroke,
-        .geometric-bloom .gb-draw-mask {
+        .geometric-artwork .gb-stroke {
             fill: none;
             stroke: var(--primary-gold);
-            stroke-width: 1.2;
+            stroke-width: 1.35;
             vector-effect: non-scaling-stroke;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .geometric-bloom .gb-draw-mask {
-            stroke: #fff;
-            stroke-width: 2;
-        }
-        .geometric-bloom .gb-origin-arc-outer,
-        .geometric-bloom .gb-construction-rings .gb-stroke {
+        .geometric-artwork .gb-origin-arc-outer,
+        .geometric-artwork .gb-construction-rings .gb-stroke {
             stroke: var(--secondary-gold);
         }
-        .geometric-bloom .gb-origin-tick,
-        .geometric-bloom .gb-construction-axis {
+        .geometric-artwork .gb-origin-tick,
+        .geometric-artwork .gb-construction-axis,
+        .geometric-artwork .gb-ring-ticks {
             stroke-width: 1;
-        }
-        .geometric-bloom .gb-trajectory-path {
-            fill: none;
-            stroke: var(--primary-gold);
-            stroke-width: 1.25;
-            vector-effect: non-scaling-stroke;
-            stroke-linecap: round;
-            stroke-dasharray: 0.0025 0.012;
         }
         .geometric-bloom .gb-petal {
             fill: var(--secondary-gold);
-            fill-opacity: 0.09;
+            fill-opacity: 0.14;
             stroke: var(--secondary-gold);
-            stroke-width: 1.25;
+            stroke-width: 1.45;
             vector-effect: non-scaling-stroke;
             transform-origin: 0 0;
         }
-        .geometric-bloom .gb-node {
+        .geometric-artwork .gb-origin-core,
+        .geometric-artwork .gb-center-core {
             fill: var(--secondary-gold);
         }
-        .geometric-bloom .gb-node-glow {
+        .geometric-artwork .gb-origin-halo,
+        .geometric-artwork .gb-center-halo {
             fill: var(--secondary-gold);
         }
-        .geometric-bloom .gb-node-center {
+        .geometric-artwork .gb-center-ring {
+            fill: none;
             stroke: var(--secondary-gold);
-            stroke-width: 1;
+            stroke-width: 1.2;
             vector-effect: non-scaling-stroke;
+            transform-origin: 0 0;
         }
         .geometric-bloom .gb-orbit-path,
         .geometric-bloom .gb-connector {
-            stroke-width: 1.1;
+            stroke-width: 1.25;
         }
         .geometric-bloom .gb-texture {
             stroke: var(--secondary-gold);
-            stroke-width: 1;
+            stroke-width: 1.1;
         }
-        .geometric-bloom [data-gb-origin-core],
-        .geometric-bloom [data-gb-origin-arc],
-        .geometric-bloom [data-gb-node],
-        .geometric-bloom [data-gb-center],
-        .geometric-bloom [data-gb-center-glow],
+        .geometric-artwork [data-gb-origin-core],
+        .geometric-artwork [data-gb-origin-halo],
+        .geometric-artwork [data-gb-origin-arc],
+        .geometric-artwork [data-gb-ring],
         .geometric-bloom [data-gb-petal],
         .geometric-bloom [data-gb-orbit],
         .geometric-bloom [data-gb-texture],
-        .geometric-bloom .gb-trajectory-path,
-        .geometric-bloom .gb-construction-rings {
+        .geometric-bloom [data-gb-center-halo],
+        .geometric-bloom [data-gb-center-ring],
+        .geometric-bloom [data-gb-center-core] {
             opacity: 0;
+        }
+        .geometric-artwork [data-gb-ring],
+        .geometric-bloom .gb-orbit-motion,
+        .geometric-bloom .gb-texture-motion,
+        .geometric-bloom .gb-petal-motion {
+            transform-box: view-box;
+            transform-origin: center;
+        }
+        .geometric-bloom .gb-orbit-motion {
+            transform: rotate(var(--gb-orbit-rotation, -22deg));
+        }
+        .geometric-bloom .gb-texture-motion {
+            transform: rotate(var(--gb-texture-rotation, 15deg));
+        }
+        .geometric-seed.is-complete #originSeed {
+            animation: gb-seed-drift 7s ease-in-out infinite alternate;
+            transform-box: view-box;
+            transform-origin: center;
+        }
+        .geometric-bloom.is-complete .gb-orbit-motion {
+            animation: gb-orbit-drift 18s ease-in-out infinite alternate;
+        }
+        .geometric-bloom.is-complete .gb-texture-motion {
+            animation: gb-texture-drift 12s ease-in-out infinite alternate;
+        }
+        .geometric-bloom.is-complete .gb-petal-motion {
+            animation: gb-bloom-breathe 5.5s ease-in-out infinite;
+        }
+        @keyframes gb-seed-drift {
+            from { transform: rotate(-2deg) scale(0.99); }
+            to { transform: rotate(4deg) scale(1.02); }
+        }
+        @keyframes gb-orbit-drift {
+            from { transform: rotate(-3deg); }
+            to { transform: rotate(4deg); }
+        }
+        @keyframes gb-texture-drift {
+            from { transform: rotate(2deg) scale(0.99); }
+            to { transform: rotate(-3deg) scale(1.015); }
+        }
+        @keyframes gb-bloom-breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.025); }
         }
         .numbers-inner {
             position: relative;
@@ -1864,15 +1910,33 @@
         }
         /* Below this the stat row tightens and the ribbon has nowhere to run. */
         @media (max-width: 900px) { .num-ribbon { display: none; } }
+        @media (max-width: 900px) {
+            .geometric-bloom {
+                top: 32.25rem;
+            }
+        }
         @media (prefers-reduced-motion: reduce) { .num-ribbon { transition: none; } }
         @media (max-width: 600px) {
-            .geometric-bloom .gb-trajectory,
-            .geometric-bloom .gb-trajectory-nodes,
-            .geometric-bloom .gb-mobile-detail {
-                display: none;
+            .geometric-seed {
+                top: 0.8rem;
+                left: 0.55rem;
+                width: 104px;
+                height: 104px;
+            }
+            .geometric-bloom {
+                right: 0.6rem;
+                width: 190px;
             }
             .geometric-bloom .gb-petal {
-                fill-opacity: 0.065;
+                fill-opacity: 0.1;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .geometric-seed.is-complete #originSeed,
+            .geometric-bloom.is-complete .gb-orbit-motion,
+            .geometric-bloom.is-complete .gb-texture-motion,
+            .geometric-bloom.is-complete .gb-petal-motion {
+                animation: none;
             }
         }
 
@@ -3841,7 +3905,7 @@
          THE NUMBERS — editorial scoreboard
          ================================================================ -->
     <section class="numbers-section">
-        <div class="geometric-bloom" data-geometric-bloom
+        <div class="geometric-artwork geometric-seed" data-geometric-seed
              aria-hidden="true"></div>
         <!-- Cursive ribbon. Decorative: every number it names is already in
              the semantic markup below, so it is hidden from assistive tech. -->
@@ -3883,6 +3947,8 @@
          RISK SIMULATOR — modeled replay, right under The Numbers
          ================================================================ -->
     <section class="idx-sim-section" id="risk-simulator">
+        <div class="geometric-artwork geometric-bloom" data-geometric-bloom
+             aria-hidden="true"></div>
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
