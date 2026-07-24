@@ -1,7 +1,9 @@
 // Closed signal data — fetch real Supabase rows
+        import { mountGeometricBloomAnimation } from '/assets/js/pages/geometric-bloom-animation.js';
         import { getSupabase } from '/src/lib/supabase-browser.js';
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        mountGeometricBloomAnimation();
 
         /* ---- Utilities ---- */
         function fmtMoney(v) {
@@ -673,6 +675,8 @@
         function drawRibbon() {
             if (!_ribbonFrags.length) return;
             const p = ribbonProgress();
+            const ribbon = document.getElementById('numRibbon');
+            if (ribbon) ribbon.dataset.progress = p.toFixed(3);
             let total = 0;
             _ribbonFrags.forEach(f => { total += f.weight; });
             let acc = 0;
@@ -689,6 +693,9 @@
                     ? '0 ' + (f.len - drawn).toFixed(1) + ' ' + f.len.toFixed(1)
                     : drawn.toFixed(1) + ' ' + f.len.toFixed(1));
             });
+            document.dispatchEvent(new CustomEvent('bcs:ribbon-progress', {
+                detail: { progress: p }
+            }));
         }
 
         function scheduleRibbonLayout() {

@@ -650,3 +650,45 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `persist-self-grades` and `verify-in-a-real-browser`.
 - What I did: Reviewed the full 12-file working tree, passed diff checks and repository pre-commit/pre-push checks, committed the completed updates, pushed the isolated branch, and opened a draft PR against main.
 - What cost the points: Nothing. The branch remains isolated for human review and merge.
+
+### 2026-07-23 · Homepage geometric bloom
+- Task: Implement a 5-stage scroll-driven geometric bloom behind the homepage performance statistics without changing the section's content or layout.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `scroll-motion-must-degrade-visible`, `ribbon-completion-tied-to-frame`, `index-inline-css-cls-exception`, and `overflow-x-clip-rule`.
+- What I did: Added a reusable inline-SVG controller with one requestAnimationFrame-scrubbed scroll timeline, 7 independently controlled geometry groups, path drawing, staggered petals, reduced-motion completion, mobile simplification, and live text-safe masking. Verified completion before exit, reverse scroll, zero layout growth, zero browser errors, zero horizontal overflow, and responsive geometry at 390, 768, 1024, 1440, and 1920 pixels. Syntax, signal-page, TypeScript/Vite, and Pages artifact checks passed with no new dependency.
+- What cost the points: The first mobile geometry pass let an orbital ring cross 12px of the trust sentence, and one verification command used the wrong worktree path. Both were corrected before handoff. A 10/10 pass would derive decorative safe zones from live content rectangles in the first implementation pass and avoid the wasted command.
+
+### 2026-07-23 · Ribbon-synced simulator bloom refinement
+- Task: Move the completed bloom into the Risk Simulator, remove the unexplained dot trail, synchronize completion with the ribbon's last letter, and give the geometry more definition and motion.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `ribbon-completion-tied-to-frame`, `scroll-motion-must-degrade-visible`, and `scroll-artwork-masks-live-content`.
+- What I did: Split the artwork into a small performance seed and a complete simulator bloom, removed every perimeter trajectory and random node, increased geometric definition, added scrubbed assembly rotations plus restrained completed-state drift, and made the bloom consume the ribbon's exact progress event. Browser verification proved both timelines reach `1.000` on the same frame, reverse together, keep the full circle inside the simulator, clear text and controls, and produce no overflow or console errors at 390, 768, 1024, 1440, and 1920 pixels.
+- What cost the points: Nothing. The repository has no generic `test`, lint, or typecheck scripts; the available syntax, 60-case replay, signal-page, Pages artifact, and browser checks all passed.
+
+### 2026-07-23 · Persistent LAN bloom preview
+- Task: Reopen the local network preview and leave it running.
+- Self-grade: **10/10**
+- Applied prior lessons: `worktree-env-inheritance`, `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, and `conclusive-evidence-is-the-stop-condition`.
+- What I did: Started the bloom worktree preview on `0.0.0.0:4191`, verified HTTP 200 through both `127.0.0.1` and the Mac's `192.168.40.55` LAN address, and intentionally left the server session running.
+- What cost the points: Nothing. The requested preview is reachable locally and across the LAN.
+
+### 2026-07-23 · Bottom-left replay bloom
+- Task: Move the second flower from the middle of the replay chart to its bottom-left corner.
+- Self-grade: **10/10**
+- Applied prior lessons: `annotate-breakpoint-is-the-pane-not-the-word`, `operator-prefers-simplest-root-fix`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Moved the bloom root into the chart's own positioned wrapper and anchored it to the bottom-left with a responsive height cap. Live verification measured a 4px to 12px corner inset, full-circle containment, zero horizontal overflow, and zero browser warnings or errors at 390, 768, 1024, 1440, and 1920 pixels.
+- What cost the points: Nothing. The small seed and every animation timing rule remain unchanged.
+
+### 2026-07-23 · Performance-to-simulator bloom bridge
+- Task: Place the full bloom at the performance image's bottom-right, directly above Ending Equity, and make the upper seed read as a flower rather than a target.
+- Self-grade: **8/10**
+- Applied prior lessons: `client-service-need-first`, `annotate-breakpoint-is-the-pane-not-the-word`, `scroll-artwork-masks-live-content`, `one-scroll-story-one-progress-owner`, and `verify-in-a-real-browser`.
+- What I did: Rebuilt the seed as a staggered three-petal technical bud, moved the full bloom completely outside the chart, and anchored it to the Risk Simulator's upper-right boundary so it bridges the two sections above Ending Equity. Browser checks proved zero chart, control, or text overlap and zero horizontal overflow at 390, 768, 1024, 1440, and 1920 pixels. The ribbon and bloom still complete on the same frame.
+- What cost the points: I first misread a screenshot-relative placement instruction as chart-relative and put the decoration over live data. A 10/10 first pass would have treated the screenshot frame plus the named Ending Equity element as the coordinate contract.
+
+### 2026-07-23 · Restored bloom scale and visible motion
+- Task: Restore the flowers' previous visual scale and make their animation visibly present.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `one-scroll-story-one-progress-owner`, `performance-bloom-bridges-to-simulator`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Restored the full bloom to a 260px to 330px desktop scale with 250px tablet and 190px mobile treatments, enlarged the seed to 190px to 230px desktop, and remapped the bloom's local assembly into the visible second half of the ribbon timeline. The completed state now has continuous orbital rotation, texture counter-motion, petal breathing, and seed drift. Browser checks proved on-screen transform changes, smooth reverse scrolling, exact ribbon/bloom completion at 1.000, full chart clearance, text and control clearance, and zero horizontal overflow across the responsive set.
+- What cost the points: Nothing in this correction. The failure mechanism was measured first: the lower bloom entered the viewport after roughly 70% of the original animation had already elapsed.
