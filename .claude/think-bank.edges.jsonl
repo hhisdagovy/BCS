@@ -609,3 +609,5 @@
 {"from":"verify-briefing-notify-subject-by-type","to":"ornament-src-must-match-named-upload","type":"related","source":"self-grade"}
 {"from": "operator-second-ask-is-final-not-a-reprompt", "to": "explicit-push-main-is-operator-override", "rel": "refines", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
 {"from": "operator-second-ask-is-final-not-a-reprompt", "to": "operator-prompt-style", "rel": "relates-to", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "think-bank-build-is-not-the-ship-gate", "to": "persist-self-grades", "rel": "refines", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "think-bank-build-is-not-the-ship-gate", "to": "perf-state-write-verify", "rel": "relates-to", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
