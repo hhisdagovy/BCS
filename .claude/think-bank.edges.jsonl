@@ -607,3 +607,5 @@
 {"from":"index-florals-map-all-sources-to-dark-bands","to":"floral-bleed-shared-section-band","type":"supports","source":"grok-self-grade"}
 {"from":"ornament-src-must-match-named-upload","to":"index-florals-map-all-sources-to-dark-bands","type":"refines","source":"grok-self-grade"}
 {"from":"verify-briefing-notify-subject-by-type","to":"ornament-src-must-match-named-upload","type":"related","source":"self-grade"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-cycle-git-branch-check-first","rel":"refines","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-open-pr-blocks-state-advance","rel":"relates-to","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}

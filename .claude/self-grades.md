@@ -1150,3 +1150,11 @@ Task: On mobile, remove the "Start $100,000 · Mar 2026" axis label and make the
 - Avoided AI-premium tells: 10/10 — pure layout/spacing, no glow/gradient/flash.
 - Efficiency: 9/10 — measured the live layout before editing (right call). Lost a point: first breakout attempt used bare negative margins on a fixed width:100% wrap, which only SHIFTED the chart left (end fell short at 309 vs 348); needed a second pass with width:calc(100%+2rem). A moment's thought about fixed-width + negative margin would have gotten it first try.
 Self-grade: 9.75/10.
+
+## 2026-07-25 — perf-optimize cycle: pricing section (scheduled run)
+- Solved the ask: 10/10 — ran the full daily perf cycle per bcs-perf-optimize/perf-optimize.md: read baseline/prior context, measured `/pricing` with Lighthouse (3 runs, desktop), confirmed clean (perf 99, FCP 781ms, LCP 827ms, TBT 0ms, TTFB 9.5ms), recorded report+state, committed on an isolated branch, opened PR #556. No fix needed so no code change — correctly matched effort to the finding.
+- Fit BCS conventions: 10/10 — never touched main directly; branched `perf_agent/2026-07-25/pricing` off `origin/main` since local `main` was locked by a worktree, avoided disturbing that worktree; stashed unrelated stray Grok/think-bank edits found on the starting branch rather than committing or discarding them; PR opened per front-door posture, no auto-merge.
+- Avoided AI-premium tells: 10/10 — n/a, no UI change made (page was already clean).
+- Efficiency: 9/10 — handled the `main`-locked-by-worktree obstacle cleanly by branching from `origin/main` instead of local `main`. Lost a point for the initial `git checkout main` attempt before checking `git worktree list` — one avoidable failed command.
+Self-grade: 9.5/10.
+Applied from memory: none directly cited (no perf-specific lesson matched pricing this run); state-file branch-drift lesson from hygiene was relevant in spirit but perf-state.json was already current on main.
