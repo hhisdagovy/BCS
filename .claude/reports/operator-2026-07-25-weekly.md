@@ -79,6 +79,25 @@ reporting this done (T2). `push` was attempted and skipped cleanly — no `.env`
 Supabase creds present in this worktree, matching the documented behavior of
 `scripts/operator-sync.mjs` and the push step in the command spec.
 
+**Correction (post-review fix).** `build` was not the gate. `npm run verify:think-bank`
+was never run, and it fails hard: promoting T9 took tier 1 to 16 against its cap of 15,
+which took the `pages-artifact` CI job red on PR #557. A green `build` says nodes
+rendered; it does not say the bank is shippable. Run `npm run verify:think-bank` after
+any tier-1 promotion.
+
+**Tier-1 rebalance.** Made room for T9 by demoting `fix-the-mechanism-not-the-symptom`
+to tier 2 — same criterion as the 2026-07-12 demotion of `grok-memory-git-gates`. It is
+the most fully-spanned tier-1 node: clause 1 (gate what runs on X, don't patch the
+resting default) is a specific case of `first-principles-first` and
+`operator-prefers-simplest-root-fix`, clause 2 (don't claim fixed off an unverified
+by-construction argument) is `verify-in-a-real-browser` restated, and it carried no
+`triggers`, so it contributed nothing to the Rule 14 trigger scan. All three nodes that
+span it stay tier 1. Tier 1 is back at exactly 15, health OK, and the soft-note profile
+matches `main` (2 unlinked, 3 components). T9 also gained a `shortName`
+("Second Ask Is Final") and two edges — refines
+`explicit-push-main-is-operator-override`, relates-to `operator-prompt-style` — so it is
+not an orphan.
+
 ## Self-grade
 - Solved the ask: 9 — `operator-mine.mjs` again under-reported (0 candidates), so
   mined the raw self-grade log directly, same discipline as the last three reviews.
