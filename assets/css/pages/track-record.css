@@ -26,25 +26,66 @@
         }
 
         /* ================================================================
-           HERO
+           SHELL — one measure for the whole page.
+           Every section aligns to the same left and right edge so the page
+           reads as a single column of content, not four stacked widths.
+        ================================================================ */
+        .tr-shell {
+            max-width: 1560px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ================================================================
+           HERO — split masthead.
+           Left: the claim and how it is measured. Right: the numbers.
+           Side by side, the proof lands without a scroll.
         ================================================================ */
         .tr-hero {
-            padding: 7.5rem 2rem 2.5rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
+            padding: 7.5rem 0 2.5rem;
             position: relative;
         }
         .tr-hero::before {
             content: '';
             position: absolute;
-            top: 4rem; left: 50%; transform: translateX(-50%);
+            top: 4rem; left: 26%; transform: translateX(-50%);
             width: 820px; height: 480px;
             background: radial-gradient(ellipse at center, rgba(201,176,55,0.10) 0%, transparent 65%);
             pointer-events: none;
             z-index: 0;
         }
-        .tr-hero-inner { position: relative; z-index: 1; }
+        /* Wrapped Flower 2 — same art and offsets as the footer's bottom edge
+           (.bcs-footer .ff-floral in global.css), flipped on Y so it hangs from
+           the top instead of rising from the bottom. translateY(-48%) parks
+           half the art above the page edge so it reads cut off, mirroring the
+           footer's 48%. Desktop only — below the rail breakpoint it crowds the
+           nav pill and the masthead. */
+        .tr-top-floral {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            z-index: 0;
+            width: min(1400px, 160%);
+            transform: translate(-50%, -48%) scaleY(-1);
+            pointer-events: none;
+            user-select: none;
+        }
+        .tr-top-floral img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: none;
+            opacity: 0.42;
+        }
+
+        .tr-hero-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: clamp(2.5rem, 4.5vw, 5rem);
+            align-items: start;
+        }
 
         .tr-eyebrow {
             display: inline-flex;
@@ -74,7 +115,7 @@
         }
 
         .tr-hero h1 {
-            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            font-size: clamp(2.2rem, 3.6vw, 3.4rem);
             font-weight: 900;
             line-height: 1.08;
             letter-spacing: -0.03em;
@@ -95,8 +136,8 @@
         .tr-hero-desc {
             font-size: 1rem;
             color: var(--gray-text);
-            max-width: 620px;
-            margin: 0 auto 2.5rem;
+            max-width: 52ch;
+            margin: 0 0 1.4rem;
             line-height: 1.6;
         }
         .tr-hero-disclaimer {
@@ -106,7 +147,6 @@
             padding: 0.45rem 0.95rem;
             border: 1px dashed rgba(201,176,55,0.22);
             border-radius: 8px;
-            margin-top: 0.5rem;
             font-style: italic;
         }
         .tr-hero-disclaimer i {
@@ -115,19 +155,23 @@
         }
 
         /* ================================================================
-           SUMMARY STATS — same shape as homepage
+           SCOREBOARD — the right column of the masthead.
+           Headline count on a baseline row with its label, then the edge
+           metrics, then the supporting detail. Hairlines do the zoning.
         ================================================================ */
-        .tr-summary {
-            max-width: 1100px;
-            margin: 3rem auto 0;
-            padding: 0 2rem;
+        .tr-scoreboard {
+            padding-top: 0.6rem;
         }
         .tr-summary-hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
+            gap: 0.65rem;
             margin-bottom: 1.8rem;
         }
         .tr-summary-hero-value {
-            font-size: clamp(3.8rem, 10vw, 7rem);
+            font-size: clamp(3.4rem, 6.5vw, 6rem);
             font-weight: 900;
             line-height: 0.95;
             letter-spacing: -0.05em;
@@ -137,7 +181,6 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 4px 32px rgba(201,176,55,0.18);
-            margin-bottom: 0.5rem;
         }
         .tr-summary-hero-label {
             font-size: 0.78rem;
@@ -145,33 +188,40 @@
             letter-spacing: 0.18em;
             text-transform: uppercase;
             font-weight: 600;
+            line-height: 1.6;
         }
         .tr-summary-hero-label strong {
+            display: block;
             color: var(--light-text);
             font-weight: 800;
         }
-        .tr-summary-row {
+
+        /* Shared figure-row treatment: even columns with hairline dividers. */
+        .tr-figure-row {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
             gap: 0;
-            padding: 1.5rem 0 0;
+            padding-top: 1.35rem;
             border-top: 1px solid rgba(201,176,55,0.15);
         }
+        .tr-summary-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        /* Every column centers on its own share of the row, so the figures
+           line up with the centered headline count above them. Padding stays
+           symmetric or the centering drifts. */
         .tr-stat {
             position: relative;
-            padding: 0 1.5rem;
+            padding: 0 1.4rem;
             text-align: center;
         }
         .tr-stat + .tr-stat::before {
             content: '';
             position: absolute;
             left: 0;
-            top: 14%; bottom: 14%;
+            top: 8%; bottom: 8%;
             width: 1px;
             background: rgba(201,176,55,0.15);
         }
         .tr-stat-value {
-            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-size: clamp(1.6rem, 2.4vw, 2.1rem);
             font-weight: 900;
             line-height: 1;
             letter-spacing: -0.03em;
@@ -188,174 +238,68 @@
             color: rgba(255,255,255,0.42);
         }
 
-        /* Secondary detail strip — keeps Win Rate / TP1 / Avg Loser visible
-           below the headline edge metrics for traders who want the context. */
+        /* Secondary detail strip — Win Rate / TP1 / Avg Winner / Avg Loser
+           sit on the same column rhythm as the edge metrics above. */
         .tr-detail-strip {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 0.4rem 1.4rem;
-            margin: 2rem auto 0;
-            padding: 1rem 1.5rem;
-            font-size: 0.78rem;
-            color: rgba(255,255,255,0.55);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-top: 1.6rem;
+            padding-top: 1.2rem;
             border-top: 1px dashed rgba(201,176,55,0.18);
-            max-width: 920px;
         }
         .tr-detail-strip .ds-item {
-            display: inline-flex;
-            align-items: baseline;
-            gap: 0.35rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.4rem;
+            padding: 0 1.4rem;
+        }
+        .tr-detail-strip .ds-item + .ds-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 4%; bottom: 4%;
+            width: 1px;
+            background: rgba(255,255,255,0.07);
         }
         .tr-detail-strip .ds-label {
-            font-size: 0.62rem;
+            order: 2;
+            font-size: 0.58rem;
             font-weight: 800;
             letter-spacing: 0.16em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.4);
         }
         .tr-detail-strip .ds-value {
-            font-weight: 700;
+            order: 1;
+            font-size: 1.1rem;
+            font-weight: 800;
             font-variant-numeric: tabular-nums;
+            line-height: 1;
             color: rgba(255,255,255,0.92);
         }
         .tr-detail-strip .ds-value.gold { color: var(--primary-gold); }
         .tr-detail-strip .ds-value.win  { color: #7adf85; }
         .tr-detail-strip .ds-value.loss { color: #ff8a8a; }
-        .tr-detail-strip .ds-basis {
-            font-size: 0.5rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-            padding: 0.1rem 0.36rem;
-            border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 999px;
-            margin-left: 0.15rem;
-            white-space: nowrap;
-        }
-        .tr-detail-strip .ds-sep {
-            color: rgba(201,176,55,0.35);
-        }
-        @media (max-width: 720px) {
-            .tr-detail-strip .ds-sep { display: none; }
-            .tr-detail-strip { gap: 0.5rem 1rem; }
-        }
 
         /* ================================================================
-           PERFORMANCE BY TICKER
-           ================================================================ */
-        .tr-byticker-wrap {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 1.25rem;
-        }
-        .tr-byticker {
-            margin-top: 2.5rem;
-        }
-        .tr-byticker-head { text-align: center; margin-bottom: 1.4rem; }
-        .tr-byticker-title {
-            font-size: clamp(1.25rem, 2.4vw, 1.7rem);
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: #fff;
-            margin: 0 0 0.4rem;
-        }
-        .tr-byticker-sub {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.55);
-            max-width: 540px;
-            margin: 0 auto;
-            line-height: 1.5;
-        }
-        .tr-byticker-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.85rem;
-        }
-        .tr-bt-card {
-            background: var(--field-bg, rgba(26,31,46,0.7));
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 1rem 1.05rem 1.1rem;
-            transition: border-color 0.2s ease, transform 0.2s ease;
-        }
-        .tr-bt-card:hover {
-            border-color: rgba(201,176,55,0.45);
-            transform: translateY(-2px);
-        }
-        .tr-bt-top {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            margin-bottom: 0.75rem;
-        }
-        .tr-bt-sym {
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            color: var(--primary-gold);
-        }
-        .tr-bt-count {
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-        }
-        .tr-bt-metrics {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.5rem;
-        }
-        .tr-bt-metric { text-align: center; }
-        .tr-bt-mval {
-            font-size: 1.1rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            color: rgba(255,255,255,0.95);
-            line-height: 1.1;
-        }
-        .tr-bt-mval.gold { color: var(--primary-gold); }
-        .tr-bt-mval.win  { color: #7adf85; }
-        .tr-bt-mval.loss { color: #ff8a8a; }
-        .tr-bt-mlabel {
-            font-size: 0.56rem;
-            font-weight: 700;
-            letter-spacing: 0.07em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-            margin-top: 0.25rem;
-        }
-        .tr-bt-empty {
-            grid-column: 1 / -1;
-            text-align: center;
-            color: rgba(255,255,255,0.4);
-            font-size: 0.85rem;
-            padding: 1.5rem 0;
-        }
-        @media (max-width: 760px) {
-            .tr-byticker-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 460px) {
-            .tr-byticker-grid { grid-template-columns: 1fr; }
-        }
-
-        /* ================================================================
-           FOOTNOTE — methodology + disclaimer, under the win-rate strip
+           FOOTNOTE — methodology + disclaimer, a band under the masthead
+           on the same two-column rhythm as the hero above it.
         ================================================================ */
         .tr-footnote {
-            max-width: 980px;
-            margin: 2.5rem auto 0;
-            padding: 1.5rem 2rem 0;
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: clamp(2.5rem, 4.5vw, 5rem);
+            align-items: start;
+            margin-top: 2.75rem;
+            padding-top: 1.5rem;
             border-top: 1px solid rgba(255,255,255,0.06);
-            text-align: center;
         }
+        .tr-fn-notes { display: flex; flex-direction: column; gap: 0.7rem; }
         .tr-fn-method {
             display: flex;
             align-items: center;
-            justify-content: center;
             flex-wrap: wrap;
             gap: 0.5rem 0.75rem;
             margin-bottom: 0.85rem;
@@ -402,22 +346,16 @@
             color: rgba(255,255,255,0.28);
             font-style: italic;
             line-height: 1.6;
-            max-width: 680px;
-            margin: 0 auto;
+            max-width: 88ch;
+            margin: 0;
         }
         .tr-fn-disclaimer i { margin-right: 0.3rem; color: rgba(255,255,255,0.22); }
         .tr-fn-disclaimer a { color: rgba(201,176,55,0.5); text-decoration: none; border-bottom: 1px solid rgba(201,176,55,0.2); }
-        @media (max-width: 640px) {
-            .tr-footnote { padding: 1.25rem 1rem 0; }
-            .tr-fn-method { gap: 0.4rem; }
-        }
 
         /* Methodology disclosure: collapses the stock→contract map + ratchet
            note behind a tap target so the proof reaches the visitor sooner. */
         .tr-method {
-            max-width: 560px;
-            margin: 0 auto 1rem;
-            text-align: left;
+            margin: 0;
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 10px;
             background: rgba(255,255,255,0.015);
@@ -449,69 +387,206 @@
         }
         .tr-method[open] .tr-method-summary::after { transform: rotate(180deg); }
         .tr-method-body { padding: 0 0.9rem 0.85rem; }
-        .tr-method .tr-fn-method { justify-content: flex-start; margin-bottom: 0.6rem; }
-        .tr-method .tr-fn-ratchet { margin: 0; text-align: left; }
+        .tr-method .tr-fn-ratchet { margin: 0 0 0.5rem; }
+        .tr-method .tr-fn-ratchet:last-child { margin-bottom: 0; }
 
         /* ================================================================
-           CONTROL DECK — unified filters + Potential Return panel
-           Flat panel matching the table. Underline tabs (sliding gold
-           indicator) for filters; a gold slider for account size. Motion
-           uses the site page-transition curve: cubic-bezier(0.12,1,0.28,1).
-        ================================================================ */
-        .tr-deck-wrap {
-            max-width: 1200px;
-            margin: 3rem auto 1.25rem;
-            padding: 0 2rem;
+           PERFORMANCE BY TICKER — one card per name, one row across.
+           Six names side by side is the comparison; stacking them into two
+           rows of three hid the point and burned vertical space.
+           ================================================================ */
+        .tr-byticker-wrap { margin-top: 2.5rem; }
+        .tr-byticker-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1.5rem 2.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.1rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
-        .tr-deck {
-            background: rgba(10,14,22,0.6);
-            border: 1px solid rgba(201,176,55,0.18);
+        .tr-byticker-title {
+            font-size: clamp(1.25rem, 2vw, 1.6rem);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #fff;
+            margin: 0;
+        }
+        .tr-byticker-sub {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.5);
+            max-width: 58ch;
+            margin: 0;
+            line-height: 1.5;
+            text-align: right;
+        }
+        .tr-byticker-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.7rem;
+        }
+        .tr-bt-card {
+            background: var(--field-bg, rgba(26,31,46,0.7));
+            border: 1px solid rgba(255,255,255,0.08);
             border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03);
+            padding: 0.95rem 0.9rem 1rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
-        .tr-deck-band { padding: 1.35rem 1.5rem; }
-        .tr-deck-band + .tr-deck-band { border-top: 1px solid rgba(255,255,255,0.055); }
-        .tr-deck-filters { display: flex; align-items: flex-start; gap: 2.8rem; }
+        .tr-bt-card:hover {
+            border-color: rgba(201,176,55,0.45);
+            transform: translateY(-2px);
+        }
+        .tr-bt-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .tr-bt-sym {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: var(--primary-gold);
+        }
+        .tr-bt-count {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            white-space: nowrap;
+        }
+        /* Win Rate is the card's only figure, so it carries the weight and
+           sits centered in the card under the ticker row. */
+        .tr-bt-metric { text-align: center; }
+        .tr-bt-mval {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255,255,255,0.95);
+            line-height: 1;
+        }
+        .tr-bt-mval.gold { color: var(--primary-gold); }
+        .tr-bt-mval.win  { color: #7adf85; }
+        .tr-bt-mval.loss { color: #ff8a8a; }
+        .tr-bt-mlabel {
+            font-size: 0.56rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin-top: 0.4rem;
+        }
+        .tr-bt-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            padding: 1.5rem 0;
+        }
+
+        /* ================================================================
+           WORK AREA — filter rail beside the ledger.
+           The controls stay pinned in the left margin while a 700-row
+           ledger scrolls past, so filtering to one name is a click, not a
+           scroll back to the top.
+        ================================================================ */
+        .tr-work-wrap { margin: 2.5rem auto 3rem; }
+        .tr-work {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .tr-rail {
+            position: sticky;
+            top: 6.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            max-height: calc(100vh - 8rem);
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        .tr-rail-panel {
+            background: rgba(10,14,22,0.55);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 1.15rem 1.15rem 1.25rem;
+        }
+        .tr-rail-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 0.9rem;
+            margin-bottom: 1.15rem;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .tr-rail-groups { display: flex; flex-direction: column; gap: 1.5rem; }
+
         .tr-fgroup { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
         .tr-flabel {
             font-size: 0.5rem; font-weight: 800; letter-spacing: 0.2em;
             text-transform: uppercase; color: rgba(255,255,255,0.3);
         }
 
-        /* underline tabs — text options + one sliding gold underline */
-        .tr-tabs { position: relative; display: flex; gap: 1.35rem; align-items: baseline; }
-        .tr-tabs.scroll {
-            overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        /* Filter selects — native control, branded closed state. The option
+           list stays OS-rendered (free keyboard + mobile picker); color-scheme
+           and the option background keep that popup dark on every platform. */
+        .tr-select-wrap { position: relative; }
+        .tr-select-wrap::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.58rem;
+            color: rgba(201,176,55,0.75);
+            pointer-events: none;
         }
-        .tr-tabs.scroll::-webkit-scrollbar { display: none; }
-        .tr-tab-ind {
-            position: absolute; bottom: -0.5rem; left: 0; width: 0; height: 2px;
-            border-radius: 2px; background: var(--primary-gold);
-            transition: left 0.36s cubic-bezier(0.12,1,0.28,1), width 0.36s cubic-bezier(0.12,1,0.28,1);
+        .tr-select {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            padding: 0.55rem 2.1rem 0.55rem 0.8rem;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 9px;
+            background: rgba(8,11,15,0.75);
+            color: var(--light-text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.35;
+            color-scheme: dark;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
         }
-        .tr-tab {
-            position: relative; font-family: inherit; font-size: 0.84rem; font-weight: 600;
-            color: rgba(255,255,255,0.42); background: none; border: none; padding: 0;
-            cursor: pointer; white-space: nowrap;
-            transition: color 0.25s cubic-bezier(0.12,1,0.28,1);
+        .tr-select:hover { border-color: rgba(201,176,55,0.35); }
+        .tr-select:focus-visible {
+            border-color: rgba(201,176,55,0.55);
+            box-shadow: 0 0 0 2px rgba(201,176,55,0.1);
         }
-        .tr-tab:hover { color: rgba(255,255,255,0.8); }
-        .tr-tab.active { color: var(--light-text); font-weight: 700; }
+        .tr-select option { background: #0d111a; color: rgba(255,255,255,0.9); }
         .tr-results {
-            margin-left: auto; align-self: center;
             font-size: 0.74rem; color: rgba(255,255,255,0.4); white-space: nowrap;
         }
         .tr-results b { color: var(--primary-gold); font-weight: 800; font-variant-numeric: tabular-nums; }
         .tr-results .tr-results-of { opacity: 0.6; }
 
-        /* return band — label · slider · modeled figure */
-        .tr-deck-return { display: flex; align-items: center; gap: 2rem; }
-        .tr-ret-lead { display: flex; flex-direction: column; gap: 0.16rem; flex-shrink: 0; }
+        /* return panel — label · slider · modeled figure, stacked in the rail */
+        .tr-ret-lead { display: flex; flex-direction: column; gap: 0.16rem; }
         .tr-ret-lead .tr-flabel { color: rgba(201,176,55,0.62); }
         .tr-ret-sub { font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600; }
 
         /* slider — custom handle/fill/value glide on the site curve */
-        .tr-slider { position: relative; flex: 1; min-width: 180px; padding-top: 1.8rem; }
+        .tr-slider { position: relative; min-width: 0; padding-top: 2.1rem; }
         .tr-slider-track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
         .tr-slider-fill {
             position: absolute; top: 0; left: 0; width: 0; height: 100%;
@@ -535,7 +610,7 @@
             font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums;
         }
         .tr-slider input[type=range] {
-            position: absolute; top: 1.5rem; left: -8px; width: calc(100% + 16px);
+            position: absolute; top: 1.8rem; left: -8px; width: calc(100% + 16px);
             margin: 0; height: 18px; cursor: pointer;
             -webkit-appearance: none; appearance: none; background: transparent;
         }
@@ -547,27 +622,35 @@
         }
 
         /* modeled readout — engine portfolio total, fenced as modeled */
-        .tr-modeled-readout { flex-shrink: 0; text-align: right; }
+        .tr-modeled-readout {
+            margin-top: 1.35rem;
+            padding-top: 1.1rem;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+        .tr-modeled-flag {
+            display: inline-block;
+            font-size: 0.5rem; font-weight: 800; letter-spacing: 0.14em;
+            text-transform: uppercase; color: rgba(201,176,55,0.7);
+            border: 1px solid rgba(201,176,55,0.28);
+            border-radius: 4px;
+            padding: 0.14rem 0.4rem;
+            margin-bottom: 0.55rem;
+        }
         .tr-modeled-amt {
-            font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums;
+            font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums;
             line-height: 1; color: #7adf85;
         }
         .tr-modeled-amt.loss { color: #ff8a8a; }
-        .tr-modeled-cap { font-size: 0.62rem; color: rgba(255,255,255,0.42); margin-top: 0.28rem; letter-spacing: 0.04em; }
+        .tr-modeled-cap { font-size: 0.62rem; color: rgba(255,255,255,0.42); margin-top: 0.35rem; letter-spacing: 0.04em; }
 
         @media (prefers-reduced-motion: reduce) {
-            .tr-tab-ind, .tr-slider-fill, .tr-slider-handle, .tr-slider-val { transition: none; }
+            .tr-slider-fill, .tr-slider-handle, .tr-slider-val { transition: none; }
         }
 
         /* ================================================================
            TABLE
         ================================================================ */
-        .tr-table-wrap {
-            max-width: 1200px;
-            margin: 0 auto 3rem;
-            padding: 0 2rem;
-            position: relative;
-        }
+        .tr-ledger { min-width: 0; position: relative; }
         .tr-table-shell {
             background: rgba(10,14,22,0.65);
             border: 1px solid rgba(201,176,55,0.18);
@@ -710,126 +793,75 @@
         .tr-load-more:disabled { opacity: 0.4; cursor: not-allowed; }
 
         /* ================================================================
-           CLOSING CTA
-        ================================================================ */
-        .tr-cta-section {
-            max-width: 980px;
-            margin: 3.5rem auto 5rem;
-            padding: 3rem 2.5rem;
-            background: linear-gradient(150deg, rgba(201,176,55,0.07) 0%, rgba(10,14,22,0.9) 60%);
-            border: 1px solid rgba(201,176,55,0.22);
-            border-radius: 20px;
-            text-align: center;
-            position: relative;
-            overflow-x: clip;
-        }
-        .tr-cta-section::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.08) 1px, transparent 1px);
-            background-size: 28px 28px;
-            opacity: 0.5;
-            pointer-events: none;
-        }
-        .tr-cta-section > * { position: relative; z-index: 1; }
-        .tr-cta-section h2 {
-            font-size: clamp(1.4rem, 3vw, 2rem);
-            font-weight: 900;
-            color: var(--light-text);
-            margin: 0 0 0.85rem;
-            letter-spacing: -0.02em;
-        }
-        .tr-cta-section h2 em {
-            font-style: italic;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .tr-cta-section p {
-            font-size: 0.95rem;
-            color: rgba(255,255,255,0.55);
-            max-width: 620px;
-            margin: 0 auto 1.8rem;
-            line-height: 1.6;
-        }
-        .tr-cta-btns {
-            display: inline-flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .tr-btn {
-            display: inline-block;
-            padding: 0.85rem 1.85rem;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            letter-spacing: 0.02em;
-            text-decoration: none;
-            transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
-        }
-        .tr-btn.primary {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: var(--darker-bg);
-            box-shadow: 0 10px 26px rgba(201,176,55,0.32);
-        }
-        .tr-btn.primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(201,176,55,0.45);
-        }
-        .tr-btn.ghost {
-            background: transparent;
-            border: 1.5px solid rgba(201,176,55,0.4);
-            color: var(--primary-gold);
-        }
-        .tr-btn.ghost:hover {
-            background: rgba(201,176,55,0.08);
-            border-color: var(--primary-gold);
-        }
-
-        /* ================================================================
            RESPONSIVE
         ================================================================ */
-        @media (max-width: 900px) {
-            .tr-summary-row { grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.5rem; }
-            .tr-stat + .tr-stat::before { display: none; }
-            .tr-deck-wrap { margin: 2.5rem auto 1rem; }
-            .tr-deck-band { padding: 1.1rem 1.15rem; }
-            .tr-deck-filters { flex-direction: column; gap: 1.3rem; }
-            .tr-fgroup {
-                display: grid;
-                grid-template-columns: 4.6rem minmax(0, 1fr);
-                gap: 0.8rem;
-                align-items: center;
+        /* Between 1400 and 1080 the six ticker cards get cramped; go to three. */
+        @media (max-width: 1400px) {
+            .tr-byticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        /* Rail collapses into a horizontal control band above the ledger. */
+        @media (max-width: 1080px) {
+            .tr-top-floral { display: none; }
+            .tr-shell { padding: 0 1.5rem; }
+            .tr-hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .tr-footnote { grid-template-columns: 1fr; gap: 1.25rem; margin-top: 2.25rem; }
+            .tr-hero::before { left: 50%; }
+            .tr-scoreboard { padding-top: 0; }
+            .tr-byticker-sub { text-align: left; }
+            .tr-work { grid-template-columns: 1fr; gap: 1.25rem; }
+            .tr-rail {
+                position: static;
+                max-height: none;
+                overflow: visible;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 1rem;
             }
-            .tr-flabel { line-height: 1.2; }
-            .tr-results { margin-left: 0; align-self: flex-start; }
-            .tr-deck-return { flex-direction: column; align-items: stretch; gap: 1.4rem; }
-            .tr-ret-lead { flex-direction: row; align-items: baseline; gap: 0.55rem; }
-            .tr-modeled-readout { text-align: left; }
+            .tr-rail-panel { flex: 1 1 320px; }
+            .tr-rail-groups {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1rem;
+            }
+            .tr-rail-return { display: flex; flex-direction: column; justify-content: center; }
+            .tr-modeled-readout { margin-top: 1.1rem; }
+        }
+
+        @media (max-width: 900px) {
+            .tr-summary-row { gap: 1.25rem 0.5rem; }
+            .tr-stat { padding: 0 1rem; }
+            .tr-detail-strip .ds-item { padding: 0 1rem; }
             .tr-table thead th,
             .tr-table tbody td { padding: 0.7rem 0.65rem; font-size: 0.78rem; }
         }
+
+        @media (max-width: 760px) {
+            .tr-byticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tr-detail-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.1rem; }
+            .tr-detail-strip .ds-item:nth-child(odd)::before { display: none; }
+        }
+
         @media (max-width: 640px) {
-            .tr-hero { padding: 6.5rem 1.25rem 2rem; }
-            .tr-summary { padding: 0 1.25rem; }
-            .tr-deck-wrap { padding: 0 1rem; }
-            .tr-deck-band { padding: 1rem 1.05rem; }
-            .tr-fgroup {
-                grid-template-columns: 4rem minmax(0, 1fr);
+            .tr-shell { padding: 0 1.25rem; }
+            .tr-hero { padding: 6.5rem 0 2rem; }
+            .tr-summary-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .tr-stat { padding: 0 0.7rem; }
+            .tr-stat + .tr-stat::before { display: none; }
+            .tr-rail-panel { flex-basis: 100%; padding: 1rem; }
+            .tr-rail-groups { flex-direction: column; gap: 0.85rem; }
+            .tr-rail-groups .tr-fgroup {
+                display: grid;
+                grid-template-columns: 4.2rem minmax(0, 1fr);
                 gap: 0.6rem;
+                align-items: center;
             }
-            .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; }
-            .tr-tab { font-size: 0.8rem; }
-            .tr-table-wrap { padding: 0 0.85rem; }
+            .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; line-height: 1.2; }
             .tr-dir-pill {
                 padding: 0.14rem 0.4rem;
                 font-size: 0.6rem;
                 letter-spacing: 0.08em;
             }
-            .tr-cta-section { margin: 2.5rem 1rem 4rem; padding: 2rem 1.4rem; }
 
             /* ----------------------------------------------------------------
                TABLE → STACKED CARDS (mobile)
@@ -936,6 +968,19 @@
             /* Hero count: a touch tighter so a trade is reachable sooner */
             .tr-summary-hero-value { font-size: clamp(3.2rem, 14vw, 5rem); }
         }
+
+        /* Stay two-up all the way down — six names read as three quick pairs
+           instead of a six-card scroll. Tighten the type so the ticker and
+           its closed count still share one line at 360px. */
+        @media (max-width: 460px) {
+            .tr-byticker-grid { gap: 0.55rem; }
+            .tr-bt-card { padding: 0.85rem 0.7rem 0.9rem; }
+            .tr-bt-top { gap: 0.35rem; margin-bottom: 0.6rem; }
+            .tr-bt-sym { font-size: 0.95rem; }
+            .tr-bt-count { font-size: 0.54rem; letter-spacing: 0.03em; }
+            .tr-bt-mval { font-size: 1.6rem; }
+        }
+
         @media (max-width: 360px) {
             .tr-table tbody tr { padding: 0.95rem 1rem; column-gap: 0.9rem; row-gap: 0.85rem; }
             .tr-table td.tr-pnl { font-size: 1.2rem; }
@@ -948,7 +993,7 @@
         }
 
         /* ================================================================
-           POTENTIAL RETURN — table cell (the control lives in the deck above)
+           POTENTIAL RETURN — table cell (the control lives in the rail)
         ================================================================ */
         .tr-pr { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
         .tr-pr.win  { color: #7adf85; }

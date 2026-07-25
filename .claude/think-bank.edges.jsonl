@@ -607,3 +607,8 @@
 {"from":"index-florals-map-all-sources-to-dark-bands","to":"floral-bleed-shared-section-band","type":"supports","source":"grok-self-grade"}
 {"from":"ornament-src-must-match-named-upload","to":"index-florals-map-all-sources-to-dark-bands","type":"refines","source":"grok-self-grade"}
 {"from":"verify-briefing-notify-subject-by-type","to":"ornament-src-must-match-named-upload","type":"related","source":"self-grade"}
+{"from": "one-shell-not-four-max-widths", "to": "client-service-need-first", "type": "supports"}
+{"from": "one-shell-not-four-max-widths", "to": "no-gold-outline-panel-borders", "type": "relates"}
+{"from": "sliding-indicator-needs-an-axis", "to": "one-shell-not-four-max-widths", "type": "relates"}
+{"from": "reuse-the-sibling-pages-control", "to": "floating-menus-need-owned-surfaces", "type": "relates"}
+{"from": "reuse-the-sibling-pages-control", "to": "one-shell-not-four-max-widths", "type": "relates"}
