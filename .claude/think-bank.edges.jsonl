@@ -621,3 +621,4 @@
 {"from": "footer-ornament-mirrors-to-page-top", "to": "client-service-need-first", "type": "constrained-by"}
 {"from": "footer-ornament-mirrors-to-page-top", "to": "numbers-ornament-lineart-gold-corners", "rel": "refines", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
 {"from": "footer-ornament-mirrors-to-page-top", "to": "ornament-src-must-match-named-upload", "rel": "supports", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "about-chaos-hero-owns-the-top", "to": "footer-ornament-mirrors-to-page-top", "rel": "exception-to", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
