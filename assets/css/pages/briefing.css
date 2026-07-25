@@ -17,6 +17,12 @@
         main {
             flex: 1 0 auto;
             background-image: none;
+            position: relative;
+        }
+        main > .bd-wrap,
+        main > .bd-end-cta {
+            position: relative;
+            z-index: 1;
         }
 
         body > footer { flex-shrink: 0; }

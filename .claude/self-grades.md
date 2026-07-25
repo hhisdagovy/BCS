@@ -1191,3 +1191,11 @@ Banked: `think-bank-build-is-not-the-ship-gate` (+2 edges) — `build` reports a
 - Efficiency: 9/10 — handled the `main`-locked-by-worktree obstacle cleanly by branching from `origin/main` instead of local `main`. Lost a point for the initial `git checkout main` attempt before checking `git worktree list` — one avoidable failed command.
 Self-grade: 9.5/10.
 Applied from memory: none directly cited (no perf-specific lesson matched pricing this run); state-file branch-drift lesson from hygiene was relevant in spirit but perf-state.json was already current on main.
+
+## 2026-07-25 — Wrapped Flower 3 top ornament on briefings, roadmap, 6 signal pages, login
+- Solved the ask: 10/10 — read the two reference implementations (`.tr-top-floral`, `.bcs-footer .ff-floral`) before writing anything, so the new rule is the footer's geometry mirrored rather than a fresh invention. All 9 pages done, verified in-browser on 4 of them plus the mobile hide and a 200 on the asset.
+- Fit BCS conventions: 10/10 — one shared `.bcs-top-floral` rule in global.css because it is genuinely reused across 9 pages (the CLAUDE.md bar for a shared file), not per-page duplication; `overflow-x: clip` untouched; correct `../../` base on the signal pages; used the `.webp` the whole site uses, not the `.png` in the prompt.
+- Avoided AI-premium tells: 10/10 — reused the existing 0.42 opacity and 48% hang, added no glow or new animation.
+- Efficiency: 9/10 — scripted the 6 identical signal-page inserts in one pass with an occurrence guard instead of 6 Edits. Lost a point on Rule 14: I did not scan `.claude/think-bank-context.md` before the first tool call.
+Self-grade: 9.7/10.
+Applied from memory: `think-bank-verify-is-the-ci-gate` — banked the node, then ran `npm run verify:think-bank` (not just `build`) and confirmed the new id in the assembled JSON; kept the node at tier 3 so no tier-1 swap was needed. Not applied: Rule 14's trigger scan, which is the gap named above.

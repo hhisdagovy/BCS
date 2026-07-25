@@ -436,6 +436,46 @@ footer {
     }
 }
 
+/* Wrapped Flower 2 — the footer's vine mirrored to the top of a page, so the
+   page opens and closes on the same bloom. Same geometry as .ff-floral above,
+   flipped on Y, with translateY(-48%) parking half the art above the page edge.
+   Width matches the footer vine (native 1400px, min 160% of host).
+   Host element must be position: relative, and the content that sits over it
+   needs position: relative + z-index: 1. Desktop only — below the 1080px
+   breakpoint it crowds the nav pill and the page heading. */
+.bcs-top-floral {
+    position: absolute;
+    left: 50%;
+    /* Hangs from the PAGE's top edge, never the host's. Hosts that clear the
+       fixed nav with their own margin-top (.sp-hero, briefings main) set
+       --bcs-top-floral-offset to the negative of that margin so the vine lands
+       in the same place on every page. Without it, a nav-offset host pushes the
+       art down by its margin and shows more of the bloom than the others. */
+    top: var(--bcs-top-floral-offset, 0px);
+    z-index: 0;
+    /* Same width rule as .bcs-footer .ff-floral / .tr-top-floral so the top
+       and bottom vines read as one continuous brand mark. */
+    width: min(1400px, 160%);
+    transform: translate(-50%, -48%) scaleY(-1);
+    pointer-events: none;
+    user-select: none;
+}
+.bcs-top-floral img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    opacity: 0.42;
+}
+/* Hosts that force every child to position:relative must not re-anchor the vine. */
+:is(.bd-hero, .login-wrapper, .faq-page-wrap, .contact-page-wrap, .legal-layout) > .bcs-top-floral {
+    position: absolute;
+    z-index: 0;
+}
+@media (max-width: 1080px) {
+    .bcs-top-floral { display: none; }
+}
+
 .bcs-footer .ff-eyebrow {
     display: block;
     font-family: var(--ff-mono);

@@ -1611,6 +1611,10 @@ stripe-buy-button {
     margin-left: auto;
     margin-right: auto;
     margin-top: 110px;
+    /* Cancels the 110px nav clearance above so .bcs-top-floral hangs from the
+       page edge, matching pages whose hero starts at y=0. Keep in step with
+       margin-top. */
+    --bcs-top-floral-offset: -110px;
 }
 
 @media (min-width: 769px) {
