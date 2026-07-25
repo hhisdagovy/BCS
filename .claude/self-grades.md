@@ -1169,3 +1169,10 @@ Applied from memory: `scan-triggers-before-first-tool` (scanned the trigger inde
 - Anticipation: 10/10 — went past the red check: linked all three new nodes so they were not orphans, gave the over-long T9 title a `shortName`, and corrected the #557 report's false "build ran clean" claim, which was the actual root cause of the miss and would otherwise stay in the record as a verified step.
 Self-grade: 9.8/10.
 Banked: `think-bank-build-is-not-the-ship-gate` (+2 edges) — `build` reports a node count, `npm run verify:think-bank` is the gate; tier-1 promotion is a swap, never an add.
+## 2026-07-25 — perf-optimize cycle: pricing section (scheduled run)
+- Solved the ask: 10/10 — ran the full daily perf cycle per bcs-perf-optimize/perf-optimize.md: read baseline/prior context, measured `/pricing` with Lighthouse (3 runs, desktop), confirmed clean (perf 99, FCP 781ms, LCP 827ms, TBT 0ms, TTFB 9.5ms), recorded report+state, committed on an isolated branch, opened PR #556. No fix needed so no code change — correctly matched effort to the finding.
+- Fit BCS conventions: 10/10 — never touched main directly; branched `perf_agent/2026-07-25/pricing` off `origin/main` since local `main` was locked by a worktree, avoided disturbing that worktree; stashed unrelated stray Grok/think-bank edits found on the starting branch rather than committing or discarding them; PR opened per front-door posture, no auto-merge.
+- Avoided AI-premium tells: 10/10 — n/a, no UI change made (page was already clean).
+- Efficiency: 9/10 — handled the `main`-locked-by-worktree obstacle cleanly by branching from `origin/main` instead of local `main`. Lost a point for the initial `git checkout main` attempt before checking `git worktree list` — one avoidable failed command.
+Self-grade: 9.5/10.
+Applied from memory: none directly cited (no perf-specific lesson matched pricing this run); state-file branch-drift lesson from hygiene was relevant in spirit but perf-state.json was already current on main.

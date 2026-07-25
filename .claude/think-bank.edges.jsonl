@@ -611,3 +611,5 @@
 {"from": "operator-second-ask-is-final-not-a-reprompt", "to": "operator-prompt-style", "rel": "relates-to", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
 {"from": "think-bank-build-is-not-the-ship-gate", "to": "persist-self-grades", "rel": "refines", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
 {"from": "think-bank-build-is-not-the-ship-gate", "to": "perf-state-write-verify", "rel": "relates-to", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-cycle-git-branch-check-first","rel":"refines","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-open-pr-blocks-state-advance","rel":"relates-to","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
