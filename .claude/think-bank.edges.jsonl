@@ -612,3 +612,9 @@
 {"from": "sliding-indicator-needs-an-axis", "to": "one-shell-not-four-max-widths", "type": "relates"}
 {"from": "reuse-the-sibling-pages-control", "to": "floating-menus-need-owned-surfaces", "type": "relates"}
 {"from": "reuse-the-sibling-pages-control", "to": "one-shell-not-four-max-widths", "type": "relates"}
+{"from": "operator-second-ask-is-final-not-a-reprompt", "to": "explicit-push-main-is-operator-override", "rel": "refines", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "operator-second-ask-is-final-not-a-reprompt", "to": "operator-prompt-style", "rel": "relates-to", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "think-bank-build-is-not-the-ship-gate", "to": "persist-self-grades", "rel": "refines", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "think-bank-build-is-not-the-ship-gate", "to": "perf-state-write-verify", "rel": "relates-to", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-cycle-git-branch-check-first","rel":"refines","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-open-pr-blocks-state-advance","rel":"relates-to","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
