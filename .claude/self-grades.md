@@ -1151,6 +1151,21 @@ Task: On mobile, remove the "Start $100,000 · Mar 2026" axis label and make the
 - Efficiency: 9/10 — measured the live layout before editing (right call). Lost a point: first breakout attempt used bare negative margins on a fixed width:100% wrap, which only SHIFTED the chart left (end fell short at 309 vs 348); needed a second pass with width:calc(100%+2rem). A moment's thought about fixed-width + negative margin would have gotten it first try.
 Self-grade: 9.75/10.
 
+## 2026-07-25 — track-record.html structural rework (center column → shell + horizontal layouts)
+Lessons applied: `no-gold-outline-panel-borders` (rail panels use a neutral white-alpha hairline, not gold); `client-service-need-first` (named the prospect and the sub-minute decision before touching layout); `modeled-disclaimer-outside-the-skin` (Modeled fence preserved and strengthened — added a standalone `.tr-modeled-flag` chip as a *sibling* of `#trModeledCap`, since `updateModeledReadout()` overwrites that node's textContent); `dont-hardcode-derived-data` (no date literals added).
+- Fully solved the ask: 10/10 — the complaint was the center column, and all three stacked sections became horizontal against one 1560px shell. Measured before/after: hero 1111→652px, four max-widths (1200/1100/1200/980) → one, table 1036→1182px.
+- BCS conventions: 10/10 — split-page convention respected (CSS/JS in `assets/*/pages/`), `overflow-x: clip` only, nav/footer components untouched, all JS-facing IDs preserved.
+- Avoided AI-premium tells: 10/10 — hairlines and column rhythm do the zoning; no new glow, gradient-on-data, or card-with-gold-stripe.
+- Efficiency: 9/10 — measuring the live section heights before editing was the right first move and paid for itself. Lost a point on a self-inflicted detour: I put the fine print in the hero's left column, screenshotted, saw ~270px of dead space in the right column, then moved it to a two-column band. Sketching both columns' content height before writing the CSS would have gotten the band first try.
+Self-grade: 9.75/10.
+
+## 2026-07-25 — track-record follow-ups (per-ticker trim, centering, 2-up mobile, filter dropdowns)
+Lessons applied: `reuse-the-sibling-pages-control` (grepped for an existing BCS select pattern before building a dropdown — found `.hfc-select` in signal-history.css and followed it); `atomic-js-verification-in-flaky-panes` (the preview pane kept reverting to 1429px between calls, so I trusted the one clean self-consistent read and the user's own screenshot over repeated flaky probes).
+- Fully solved the ask: 10/10 — five sequential requests, each verified against live geometry rather than eyeballed (column midpoints, per-row card counts, select widths/tops, clipped flags).
+- BCS conventions: 10/10 — dropdown reuses the established sibling-page control; no new library; dead tab CSS/JS removed rather than left orphaned; modeled fence untouched.
+- Avoided AI-premium tells: 10/10 — native-select popup instead of a bespoke floating menu, which is also the honest, accessible choice.
+- Efficiency: 9/10 — good: measuring midpoints caught that `:first-child { padding-left: 0 }` would have silently broken the centering by ~11px, which a screenshot would not have revealed. Lost a point: I shipped the 1080px rail with `flex: 1 1 150px` and only discovered the third select stretching full-width when I measured, after the fact. Three equal controls in a fixed-width panel is a grid, not a wrapping flex — I should have reached for grid first.
+Self-grade: 9.75/10.
 ## 2026-07-25 — operator-review (weekly, scheduled)
 Read-receipt: applied T3 (a cited-but-unbuilt rail is itself a band-aid; escalate rather than re-cite), T4 (compounding systems), T6 (self-grade/memory protocol written in-turn).
 - Solved the ask: 9 — `operator-mine.mjs` found zero direct corrections again, so mined the raw self-grade log directly (same discipline as 07-04/07-11/07-18). Found one genuinely new, previously-unpromoted tendency: the 2026-07-21 PR #550 "do it" correction ("i ment merge it into main and if I ask you to do it again then dont question me on it") was saved as a user-memory but never entered the operator model. Added T9 + a new tier-1 think-bank node + Live Model line rather than force-fitting it into an existing one.

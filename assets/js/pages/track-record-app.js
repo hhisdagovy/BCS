@@ -225,30 +225,17 @@
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
                         + '<span class="tr-bt-sym">' + sym + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
-                        + '<div class="tr-bt-metrics">'
                         + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">TP1 Hit</div></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Avg Move</div></div>'
-                        + '</div></div>';
+                        + '</div>';
                 }
                 const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
                 const wins = withTerminalExit.filter(hasTp1Hit).length;
-                const tp1  = resolved.filter(hasTp1Hit).length;
-                const moves = resolved.map(stockPnl).filter(v => v != null);
-                const avgMove = moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : null;
                 const winPct = withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : 0;
-                const tp1Pct = n > 0 ? Math.round((tp1 / n) * 100) : 0;
-                const avgCls = avgMove == null ? '' : (avgMove >= 0 ? 'win' : 'loss');
-                const avgTxt = avgMove == null ? '—'
-                    : (avgMove >= 0 ? '+' : '−') + Math.abs(avgMove).toFixed(1) + '%';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + sym + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
-                    + '<div class="tr-bt-metrics">'
                     + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval">' + tp1Pct + '%</div><div class="tr-bt-mlabel">TP1 Hit</div></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval ' + avgCls + '">' + avgTxt + '</div><div class="tr-bt-mlabel">Avg Move</div></div>'
-                    + '</div></div>';
+                    + '</div>';
             }).join('');
             host.innerHTML = cards;
         }
@@ -310,39 +297,16 @@
         }
 
         /* ---- wiring ---- */
-        const TAB_GROUP_IDS = ['trTickerTabs', 'trDirTabs', 'trOutcomeTabs'];
-
-        /* Slide the gold underline to the active tab in a group. */
-        function placeTabInd(wrap) {
-            if (!wrap) return;
-            const active = wrap.querySelector('.tr-tab.active');
-            const ind = wrap.querySelector('.tr-tab-ind');
-            if (active && ind) {
-                ind.style.left = active.offsetLeft + 'px';
-                ind.style.width = active.offsetWidth + 'px';
-            }
-        }
-        function placeAllTabInds() {
-            TAB_GROUP_IDS.forEach(id => placeTabInd(document.getElementById(id)));
-        }
-
-        function wireTabs(groupId, prop, onChange) {
-            const wrap = document.getElementById(groupId);
-            if (!wrap) return;
-            placeTabInd(wrap);
-            wrap.querySelectorAll('.tr-tab').forEach(btn => {
-                btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
-                btn.addEventListener('click', () => {
-                    wrap.querySelectorAll('.tr-tab').forEach(b => {
-                        const active = b === btn;
-                        b.classList.toggle('active', active);
-                        b.setAttribute('aria-pressed', String(active));
-                    });
-                    placeTabInd(wrap);
-                    onChange(btn.dataset[prop]);
-                    _displayN = PAGE_SIZE;
-                    renderTable();
-                });
+        /* Each filter is a native select, so the rail stays compact and the
+           keyboard, screen-reader and mobile-picker behaviour comes for free.
+           Same pattern as the signal-history filter bar. */
+        function wireSelect(selectId, onChange) {
+            const el = document.getElementById(selectId);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                onChange(el.value);
+                _displayN = PAGE_SIZE;
+                renderTable();
             });
         }
 
@@ -532,14 +496,11 @@
 
         /* ---- boot ---- */
         (async function init() {
-            wireTabs('trTickerTabs',   'ticker',  v => { _filterTicker = v; buildReplayMap(); });
-            wireTabs('trDirTabs',      'dir',     v => _filterDir     = v);
-            wireTabs('trOutcomeTabs',  'outcome', v => _filterOutcome = v);
+            wireSelect('trTickerSelect',  v => { _filterTicker = v; buildReplayMap(); });
+            wireSelect('trDirSelect',     v => _filterDir     = v);
+            wireSelect('trOutcomeSelect', v => _filterOutcome = v);
             wireLoadMore();
             setupSlider();
-            /* Reposition the underline indicators once fonts settle and on resize. */
-            window.addEventListener('load', placeAllTabInds);
-            window.addEventListener('resize', placeAllTabInds);
 
             const [rows, stats] = await Promise.all([
                 loadClosedSignals(),
