@@ -36,6 +36,7 @@
         }
 
         .legal-sidebar {
+            z-index: 1;
             width: 220px;
             flex-shrink: 0;
             position: sticky;
@@ -104,6 +105,8 @@
         .legal-nav-item i { font-size: 0.72rem; width: 14px; text-align: center; flex-shrink: 0; }
 
         .legal-content {
+            position: relative;
+            z-index: 1;
             flex: 1;
             min-width: 0;
             opacity: 0;
@@ -276,6 +279,12 @@
     <script src="assets/js/nav-component.js"></script>
 
     <div class="legal-layout">
+
+        <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
+        <div class="bcs-top-floral" aria-hidden="true">
+            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
+                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+        </div>
 
         <!-- Sidebar -->
         <aside class="legal-sidebar">

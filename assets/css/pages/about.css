@@ -21,6 +21,12 @@ body { overflow-x: clip; }
             background: var(--darker-bg);
         }
 
+        /* Top vine sits above chaos chrome; pointer-events none keeps it decorative. */
+        .chaos-stage > .bcs-top-floral {
+            z-index: 20;
+        }
+
+
         /* Dot-grid background, intensifies with clarity */
         .chaos-stage::before {
             content: '';

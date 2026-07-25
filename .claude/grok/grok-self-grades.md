@@ -1048,3 +1048,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Hide .clarity-hero-floral at max-width 768px (aligned with tape-hero mobile layout) with !important so it cannot leak on mobile.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-25 · Marketing top floral flower-2 finish
+- Task: Finish Claude's abandoned work in local-host-track-record worktree — replace wrong wrapped-flower-3 with flower-2 and roll the index/footer top vine across marketing pages.
+- Self-grade: **9/10**
+- Applied prior lessons: finish-abandoned-worktree-rebase-onto-main (resume in the named worktree), ornament-src-must-match-named-upload (use the named flower-2 asset), footer-ornament-mirrors-to-page-top (mirror footer geometry), client-service-need-first (premium brand continuity for funnel visitors), verify-in-a-real-browser (headless screenshots on :4183).
+- What I did: Swapped flower-3→flower-2 on Claude's 9 pages; retuned `.bcs-top-floral` to footer width `min(1400px, 160%)`; rolled top vine to remaining marketing pages (about, pricing, faq, contact, book-demo, legal hub + legal docs, briefing); host stacking fixes (about chaos-stage z-index, briefing main, legal content/sidebar); restored index numbers band flower-3 after a bulk-replace near-miss; verified screenshots on roadmap/login/pricing/nvda/about/track-record.
+- What cost the points: Bulk script briefly rewrote index numbers flower-3 to flower-2 before restore — should have excluded index non-top slots from any global replace. Fix that earns 10: scope replace to `.bcs-top-floral` img src only, never all `wrapped-flower-3-h` strings.
+- Banked: footer-ornament-mirrors-to-page-top
