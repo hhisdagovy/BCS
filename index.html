@@ -1326,11 +1326,11 @@
             font-size: 0.95rem;
         }
         .hero-anatomy-stage .callout-body h3 {
-            font-size: 0.82rem;
-            margin-bottom: 0.22rem;
+            font-size: 0.98rem;
+            margin-bottom: 0.28rem;
         }
         .hero-anatomy-stage .callout-body p {
-            font-size: 0.72rem;
+            font-size: 0.84rem;
             line-height: 1.48;
         }
         .hero-anatomy-stage .callout-connector {
@@ -2763,10 +2763,14 @@
                 display: flex;
             }
             .hero-anatomy-stage .callout-body h3 {
-                font-size: 0.98rem;
+                font-size: 1.3rem;
+                line-height: 1.25;
+                margin-bottom: 0.4rem;
             }
             .hero-anatomy-stage .callout-body p {
-                font-size: 0.82rem;
+                font-size: 1rem;
+                line-height: 1.4;
+                color: rgba(255,255,255,0.62);
             }
             .hero-anatomy-stage .clarity-watermark {
                 top: 36%;
@@ -2907,11 +2911,8 @@
             .hero-anatomy-stage .anatomy-lead {
                 font-size: 0.72rem;
             }
-            .hero-anatomy-stage .anatomy-delivery {
-                flex-direction: column;
-                gap: 0.45rem;
-                margin-top: 0.85rem;
-            }
+            /* Delivery strip is desktop-only — it crowds the mobile tour. */
+            .anatomy-delivery { display: none; }
             .proof-audit-section .clarity-stage {
                 padding: 0;
             }
@@ -2933,8 +2934,6 @@
             .anatomy { padding: 3.2rem 1rem 3.8rem; }
             .anatomy-title,
             .audit-title { font-size: 1.6rem; }
-            .anatomy-delivery { flex-direction: column; gap: 0.55rem; }
-            .ad-sep { display: none; }
             .audit-head { margin-bottom: 1.8rem; }
             .audit-shell { grid-template-columns: 1fr; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
@@ -3896,9 +3895,9 @@
                 </div>
 
                 <div class="anatomy-delivery">
-                    <span class="ad-item">Delivered to Telegram</span>
+                    <span class="ad-item">Delivered the moment the Algo confirms</span>
                     <span class="ad-sep"></span>
-                    <span class="ad-item">2&ndash;4 setups per day</span>
+                    <span class="ad-item">1&ndash;2 setups per day</span>
                     <span class="ad-sep"></span>
                     <span class="ad-item">Logged to the public track record</span>
                 </div>
