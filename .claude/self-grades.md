@@ -1230,3 +1230,12 @@ Task: rename the Risk Simulator pill to "Equity Curve Simulator", drop the "Your
 - Efficiency: 9/10 — browser check caught two real cascade bugs before push (my `.sim-controls` rule and the pre-existing `.chart-panel` mobile padding, both dead because the base rules are declared later in the same stylesheet). Lost a point for writing the first pass with bare class selectors at all: I should have grepped for a later base declaration before assuming a media-query rule wins.
 Self-grade: 9.7/10. Fix: in this stylesheet, media blocks sit ABOVE many base rules — always check declaration order before writing a single-class override inside one.
 Applied from memory: `verify-in-a-real-browser` (ran Playwright at 390px and asserted computed styles/geometry before pushing, instead of shipping unseen as I did on the previous two commits) and `mobile-dead-space-is-two-stacked-paddings` (checked both neighbours' padding when tightening the pill-to-slider gap).
+
+## 2026-07-26 — /quick: close the tour-dots → CTA gap on mobile
+Task: close the leftover vertical space between the anatomy tour dots and the Book a Demo / See Live Track Record row on mobile.
+- Solved the ask: 10/10 — measured the gap first (32px = .hero-anatomy-stage padding-bottom 16 + .tape-cta margin-top 16), cut both, re-measured at 2px and confirmed visually at 390px.
+- Fit BCS conventions: 10/10 — /quick scope respected (one file, CSS only), edits made in the existing 768px block, comment explains why the bottom padding went near zero (the delivery strip that used to fill it is hidden).
+- Avoided AI-premium tells: 10/10 — spacing only.
+- Efficiency: 10/10 — measured before editing rather than guessing a value, and checked declaration order first so no wasted cascade-debugging round this time.
+Self-grade: 10/10.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (the gap was again the SUM of two neighbours, not one value — cut both), `index-media-blocks-precede-base-rules` (confirmed both rules were already winning before editing, so no ancestor prefix needed), `verify-in-a-real-browser` (measured and screenshotted at 390px before commit).

@@ -2906,7 +2906,9 @@
                 width: 100%;
                 max-width: none;
                 margin: 0;
-                padding: 1rem;
+                /* Almost no bottom padding: the delivery strip is hidden here, so the
+                   tour dots are the last thing in the stage and the CTA follows them. */
+                padding: 1rem 1rem 0.15rem;
             }
             .hero-anatomy-stage .anatomy-eyebrow {
                 font-size: 0.52rem;
@@ -2928,7 +2930,7 @@
                 left: auto;
                 bottom: auto;
                 transform: none;
-                margin-top: 1rem;
+                margin-top: 0;
                 padding: 0.5rem 1rem 1rem;
                 /* No divider on mobile, so the CTA is never split — overrides any inline
                    clip left behind by a desktop-width render before the resize handler. */
