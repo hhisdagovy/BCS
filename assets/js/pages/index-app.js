@@ -981,8 +981,20 @@
         function bindSeg(segId, apply) {
             const seg = simEl(segId);
             if (!seg) return;
+            // Mobile renders each select as a dial: a circle showing the current
+            // value with the native select transparent on top. Keep the face and
+            // the "changed from default" ring in sync with the real control.
+            const dial = document.querySelector('.sim-dial-val[data-for="' + segId + '"]');
+            const wrap = seg.closest('.sim-select-wrap');
+            const dflt = (seg.querySelector('option[selected]') || seg.options[0] || {}).value;
+            const paintDial = () => {
+                if (dial) dial.textContent = seg.value.toUpperCase();
+                if (wrap) wrap.classList.toggle('is-set', seg.value !== dflt);
+            };
+            paintDial();
             apply(seg.value);
             seg.addEventListener('change', () => {
+                paintDial();
                 apply(seg.value);
                 recomputeSim(true);
             });

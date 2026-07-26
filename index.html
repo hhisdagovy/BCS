@@ -3194,8 +3194,11 @@
             .sim-slider-wrap { gap: 0.7rem; padding: 0.85rem 1rem 0.9rem; }
             .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
             .sim-slider { width: 100%; padding-top: 1.4rem; }
-            .chart-panel { padding: 1.15rem 1rem 0.95rem; }
-            .chart-head { gap: 0.6rem; }
+            /* Prefixed on purpose: the base .chart-panel / .chart-head rules are
+               declared later in this stylesheet, so bare class selectors here lose
+               the cascade and silently do nothing. */
+            .idx-sim-results .chart-panel { padding: 0.55rem 1rem 0.95rem; }
+            .chart-panel .chart-head { gap: 0.6rem; }
             /* Mobile: drop the chart-head account descriptor and the ending-equity
                readout. Both are already printed on the receipt panel below, so on a
                phone they only repeat information and crowd the narrow head. */
@@ -3213,8 +3216,88 @@
                line — hide both on mobile. */
             #simAxStart { display: none; }
             .chart-panel .base-tag { display: none; }
-            /* the two control groups stack full-width (flex-basis wrap handles it) */
-            .sim-controls { gap: 0.7rem; padding-top: 0.7rem; }
+            /* Slider sits directly under the section pill on a phone. The pill now
+               reads "Equity Curve Simulator", so the chart eyebrow and the "Your
+               account" lead only repeat it — drop both and close the gap. */
+            .idx-sim-head { margin-bottom: 0.9rem; }
+            .chart-panel .chart-eyebrow { display: none; }
+            .sim-slider-wrap { gap: 0.9rem; padding: 0.2rem 1rem 0.9rem; }
+            .sim-slider-lead { display: none; }
+            .sim-slider { padding-top: 1.5rem; }
+
+            /* Three dials instead of three stacked dropdowns. The native select is
+               still the control — it sits transparent on top of the circle, so a tap
+               opens the platform option list and the value stays in sync for free. */
+            /* .chart-panel prefix on purpose: the base .sim-controls rule is declared
+               later in this stylesheet, so a bare class selector here would lose. */
+            .chart-panel .sim-controls {
+                display: flex;
+                flex-wrap: nowrap;
+                justify-content: space-around;
+                align-items: flex-start;
+                gap: 0.5rem;
+                padding-top: 0.9rem;
+            }
+            .sim-controls .sim-seg-group {
+                flex: 0 1 auto;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .sim-controls .sim-seg-label {
+                order: 2;
+                padding-left: 0;
+                text-align: center;
+                font-size: 0.48rem;
+            }
+            .sim-controls .sim-select-wrap {
+                order: 1;
+                width: 5.1rem;
+                height: 5.1rem;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid rgba(201,176,55,0.32);
+                background: rgba(255,255,255,0.03);
+            }
+            .sim-controls .sim-select-wrap::after {
+                right: auto;
+                left: 50%;
+                top: auto;
+                bottom: 0.85rem;
+                margin: 0 0 0 -0.21rem;
+                width: 0.34rem;
+                height: 0.34rem;
+            }
+            .sim-controls .sim-dial-val {
+                display: block;
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                color: rgba(255,255,255,0.86);
+                text-align: center;
+                padding-bottom: 0.7rem;
+                pointer-events: none;
+            }
+            .sim-controls .sim-select {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                color: transparent;
+                opacity: 0;
+            }
+            /* Selecting a non-default value lights the ring, so the active filters
+               are readable at a glance without opening anything. */
+            .sim-controls .sim-select-wrap.is-set {
+                border-color: rgba(201,176,55,0.75);
+                background: rgba(201,176,55,0.09);
+            }
+            .sim-controls .sim-select-wrap.is-set .sim-dial-val { color: var(--secondary-gold); }
         }
         /* Touch: isolate compositor layers — keep animations, prevent shimmer bleed */
         @media (hover: none) and (pointer: coarse) {
@@ -3460,6 +3543,9 @@
         .sim-select:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.38); }
         .sim-select:focus-visible { outline: 2px solid rgba(201,176,55,0.6); outline-offset: 2px; }
         .sim-select option { background: #0c0f16; color: rgba(255,255,255,0.86); text-transform: none; letter-spacing: normal; }
+        /* The dial face is the mobile-only circular readout. Desktop keeps the pill
+           select, so the span never renders there. */
+        .sim-dial-val { display: none; }
 
         .chart-tip { position: absolute; top: 0; left: 0; transform: translate(-50%,-135%); background: rgba(8,11,15,0.96); border: 1px solid rgba(201,176,55,0.32); border-radius: 9px; padding: 0.4rem 0.6rem; font-size: 0.66rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.55); }
         .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
@@ -4004,7 +4090,7 @@
             <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
                     <span class="idx-sim-eyebrow-dot"></span>
-                    Risk Simulator
+                    Equity Curve Simulator
                 </div>
             </div>
 
@@ -4097,6 +4183,7 @@
                                 <div class="sim-seg-group">
                                     <label class="sim-seg-label" for="simTickerSeg">Ticker</label>
                                     <div class="sim-select-wrap">
+                                        <span class="sim-dial-val" data-for="simTickerSeg" aria-hidden="true">ALL</span>
                                         <select class="sim-select" id="simTickerSeg" aria-label="Ticker scope">
                                             <option value="ALL" selected>All tickers</option>
                                             <option value="AAPL">AAPL</option>
@@ -4111,6 +4198,7 @@
                                 <div class="sim-seg-group">
                                     <label class="sim-seg-label" for="simTfSeg">Timeframe</label>
                                     <div class="sim-select-wrap">
+                                        <span class="sim-dial-val" data-for="simTfSeg" aria-hidden="true">ALL</span>
                                         <select class="sim-select" id="simTfSeg" aria-label="Chart timeframe">
                                             <option value="1W">Last week</option>
                                             <option value="1M">Last month</option>
@@ -4123,6 +4211,7 @@
                                 <div class="sim-seg-group">
                                     <label class="sim-seg-label" for="simExitSeg">Exit model</label>
                                     <div class="sim-select-wrap">
+                                        <span class="sim-dial-val" data-for="simExitSeg" aria-hidden="true">ACTUAL</span>
                                         <select class="sim-select" id="simExitSeg" aria-label="Exit strategy model">
                                             <option value="actual" selected title="The exits the Algo actually took">Actual</option>
                                             <option value="tp1" title="Model: exit the full position at the first target">TP1</option>
