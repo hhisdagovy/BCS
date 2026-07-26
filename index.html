@@ -1910,6 +1910,12 @@
             font-style: normal;
         }
         .numbers-trust a:hover { border-bottom-style: solid; }
+        /* Mobile: close the dead space between The Numbers and the Risk Simulator
+           so the simulator sits right under the trust line. */
+        @media (max-width: 768px) {
+            .numbers-section { padding: 3.5rem 1.25rem 1.25rem; }
+            .numbers-hero { margin-bottom: 1.8rem; }
+        }
 
         /* ================================================================
            ANATOMY OF AN ALERT — interactive exploded diagram
@@ -3174,8 +3180,12 @@
             }
             /* fixed chart box — aspect-ratio + dynamic viewBox oscillated on iOS */
         }
+        @media (max-width: 768px) {
+            /* Pull the simulator up under The Numbers — the stacked padding read as dead space. */
+            .idx-sim-section { padding-top: 1.25rem; }
+        }
         @media (max-width: 560px) {
-            .idx-sim-section { padding: 3.4rem 1.05rem 4rem; }
+            .idx-sim-section { padding: 1.25rem 1.05rem 4rem; }
             .idx-sim-head { margin-bottom: 1.5rem; }
             /* the desktop pill is sized to the wide layout; keep it proportionate here */
             .idx-sim-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
