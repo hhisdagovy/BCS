@@ -1266,3 +1266,12 @@ Task: move the control deck (slider, dials, replay row) into the receipt alongsi
 - Efficiency: 9/10 — APPLIED the ancestor-scoping lesson this time: rescoped the mobile deck rules from .chart-panel to .idx-sim-results BEFORE moving the nodes, so nothing rendered unstyled. That is the third-time trap finally caught in advance. Lost a point for a self-inflicted bug: restoring the three nodes in forward order made insertBefore reference a sibling still detached, so the desktop round-trip silently half-failed. Caught it because I tested the round-trip, not because I reasoned it through.
 Self-grade: 9.5/10. Fix: when restoring several sibling nodes to a parent, iterate back-to-front and guard the reference (next.parentElement === parent), or the first insertBefore throws on a detached sibling.
 Applied from memory: `ancestor-scoped-rules-break-on-move` (rescoped 4 rule groups off .chart-panel pre-emptively), `stub-the-cdn-import-to-boot-locally` (reused the esm.sh stub to boot the real module), `memory-gate-needs-grade-and-node-together` (grade + node in this commit, gates run locally first).
+
+## 2026-07-26 — Receipt dials reduced 23%
+Task: reduce the three dial circles by 23% on mobile.
+- Solved the ask: 10/10 — 3.7rem → 2.85rem is exactly 23.0%, with the face type and chevron scaled to match so the proportions hold rather than leaving a small circle with oversized text.
+- Fit BCS conventions: 10/10 — one scoped rule group in the existing slot block, nothing else touched.
+- Avoided AI-premium tells: 10/10 — pure sizing.
+- Efficiency: 10/10 — checked the constraint that actually matters before calling it done: the longest value in each dial (AAPL, ALL, SCALED) still fits inside the smaller circle with clearance (29px text in a 46px circle). A size cut is only safe if the widest content still fits.
+Self-grade: 10/10.
+Applied from memory: `native-select-under-a-custom-face` — the dial face shows option.value, so the circle has to be sized against the LONGEST option, not the default one.
