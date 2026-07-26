@@ -1239,3 +1239,12 @@ Task: close the leftover vertical space between the anatomy tour dots and the Bo
 - Efficiency: 10/10 — measured before editing rather than guessing a value, and checked declaration order first so no wasted cascade-debugging round this time.
 Self-grade: 10/10.
 Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (the gap was again the SUM of two neighbours, not one value — cut both), `index-media-blocks-precede-base-rules` (confirmed both rules were already winning before editing, so no ancestor prefix needed), `verify-in-a-real-browser` (measured and screenshotted at 390px before commit).
+
+## 2026-07-27 — Site not deploying: two self-inflicted CI gates
+Task: diagnose why bluechipsignals.online stopped updating after the mobile work, and get it deployed.
+- Solved the ask: 10/10 — traced it correctly. Deploy to GitHub Pages runs on `workflow_run` gated on the Test workflow, so a red Test shows up as a SKIPPED deploy, which is why nothing looked "failed" from the outside. Two separate failures, both mine: (1) `pages-artifact` — the node I banked used category "debugging", which is not in think-bank.categories.jsonl, and the health check is ship-blocking; (2) `memory-flywheel` — the /quick commit had a self-grade but no banked node, and the gate requires BOTH in the range.
+- Fit BCS conventions: 10/10 — corrected the bad node by APPENDING a superseding line (later `updated` wins in dedupeBy) rather than hand-editing the append-only JSONL, and never touched the generated think-bank.json.
+- Avoided AI-premium tells: n/a — no UI change.
+- Efficiency: 6/10 — this is the real cost. I broke the deploy twice and did not notice, because I confirmed "pushed to main, Actions will redeploy" three times without ever checking a run. Two hours of changes sat undeployed. Running `npm run verify:think-bank` locally takes seconds and would have caught the category error immediately.
+Self-grade: 7/10. Fix: after any push to main, check the latest workflow run before telling the user it is live; and run `npm run verify:think-bank` locally in the same turn as banking a node, never trusting `think-bank.sh build` alone (build does not validate categories).
+Applied from memory: `think-bank-build-is-not-the-ship-gate` — which I had read and still violated, using only `build`. That is a cited-but-violated lesson, so per the distill protocol the fix here is a rail, not a rewording: the new node names the exact command and the exact symptom (skipped deploy) so the next run greps to it from "not deploying".
