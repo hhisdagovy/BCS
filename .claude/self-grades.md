@@ -1293,3 +1293,12 @@ Task: date left on one line, case counter right on one line 22% smaller, "Call M
 - Efficiency: 10/10 — solved the hard part (a paragraph that is a SIBLING of the head, needing to share a row with a child of that head) with `display: contents` on the head, promoting its children into the ticket's grid. No JS, no DOM move, no markup fork. Stress-tested the widest realistic values (AMZN/PUT, $1,234.56, 1,234,567, a 58-char setup string) at 390px and 430px before shipping, not just the screenshot's values.
 Self-grade: 10/10.
 Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (checked computed values before editing), `verify-in-a-real-browser` (measured line counts and overflow rather than eyeballing), and the session's scoping lesson — scoped .audit-time overrides separately for the header row and the ticket head since both use the same class.
+
+## 2026-07-26 — Audit choices as circles, logged outcome compacted
+Task: make the three choice buttons circles, put the four result cards on one line each, and move the result number and its label into the outcome header where the arrows pointed.
+- Solved the ask: 10/10 — all three. Choices are 72px circles on one row. The result block is placed in a right-hand grid column spanning the header's two rows, so "+1.8%" lands exactly on the LOGGED OUTCOME line (measured: both tops at 3454) and "stock movement" on the copy line, flush right against the card edge.
+- Fit BCS conventions: 10/10 — CSS only in the existing 480px block, no markup change, desktop verified byte-for-byte in behavior (pills 228x43, cells 74px stacked, result still below the label).
+- Avoided AI-premium tells: 10/10 — reused the existing choice border/background so the circles match the simulator dials rather than inventing a new treatment.
+- Efficiency: 10/10 — made a judgment call worth naming: the four outcome cards went to ONE column, not two. "Jul 15 at 12:20 PM EDT" and "Public track record" cannot fit beside a label in a half-width cell at any readable size, so two columns would have kept the wrapping the user asked me to remove. One column per row is the same total height and actually delivers the one-line requirement.
+Self-grade: 10/10.
+Applied from memory: `display-contents-to-share-a-row` (same problem shape — pulling content into a header row on mobile — solved here with a row-spanning grid column instead, since the result is a single element), and the session-wide habit of stress-testing the longest realistic strings before shipping.

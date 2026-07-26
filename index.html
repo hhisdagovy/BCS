@@ -3031,6 +3031,80 @@
                 white-space: nowrap;
             }
             .audit-cell .v { display: inline; font-size: 0.68rem; }
+
+            /* Three choices as circles in one row, matching the simulator dials. */
+            .audit-decision { margin-top: 0.9rem; padding-top: 0.9rem; }
+            .audit-decision-label { font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.8rem; }
+            .audit-actions {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.5rem;
+                justify-items: center;
+            }
+            .audit-choice {
+                width: 4.5rem;
+                height: 4.5rem;
+                padding: 0;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                font-size: 0.72rem;
+            }
+            .audit-note { font-size: 0.62rem; margin-top: 0.85rem; }
+
+            /* Logged outcome: the result rides in the header, right aligned — the
+               number beside "Logged Outcome", its label beside the copy line. */
+            .audit-reveal {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: start;
+                column-gap: 0.7rem;
+            }
+            .audit-outcome-label { grid-column: 1; grid-row: 1; margin-bottom: 0.45rem; }
+            .audit-choice-copy {
+                grid-column: 1;
+                grid-row: 2;
+                min-height: 0;
+                font-size: 0.78rem;
+                line-height: 1.5;
+                margin: 0 0 0.9rem;
+            }
+            .audit-result {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.2rem;
+                text-align: right;
+                font-size: 1.6rem;
+                margin-bottom: 0.9rem;
+            }
+            .audit-result span { font-size: 0.52rem; letter-spacing: 0.08em; }
+            /* One card per row so no value wraps — "Jul 15 at 12:20 PM EDT" and
+               "Public track record" cannot share a half-width cell on one line. */
+            .audit-outcome-grid {
+                grid-column: 1 / -1;
+                grid-template-columns: 1fr;
+                gap: 0.4rem;
+                margin-bottom: 0.9rem;
+            }
+            .audit-outcome-cell {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.5rem;
+                padding: 0.5rem 0.6rem;
+            }
+            .audit-outcome-cell .k {
+                display: inline;
+                font-size: 0.48rem;
+                letter-spacing: 0.07em;
+                margin-bottom: 0;
+                white-space: nowrap;
+            }
+            .audit-outcome-cell .v { font-size: 0.68rem; white-space: nowrap; }
+            .audit-next-row { grid-column: 1 / -1; }
         }
 
         @media (prefers-reduced-motion: reduce) {
