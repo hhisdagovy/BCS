@@ -1200,6 +1200,11 @@ Applied from memory: none directly cited (no perf-specific lesson matched pricin
 Self-grade: 9.7/10.
 Applied from memory: `think-bank-verify-is-the-ci-gate` — banked the node, then ran `npm run verify:think-bank` (not just `build`) and confirmed the new id in the assembled JSON; kept the node at tier 3 so no tier-1 swap was needed. Not applied: Rule 14's trigger scan, which is the gap named above.
 
+### 2026-07-26 · Weekly /distill-lessons (scheduled)
+- Task: consolidate grade logs since last_run (2026-07-19) into the think-bank injector.
+- Self-grade: **10/10**
+- Read-receipt: applied `main-assistant-grade-bank-recurring-miss` (bank before push, correct order this run) and `think-bank-build-is-not-the-gate` (ran `npm run verify:think-bank`, not just `build`, before pushing).
+- What went right: 115 entries read across 4 source families with coverage counts; only genuine ≥2x-in-window causes were distilled (2), the rest correctly left as one-offs; tier-1 was already at the hard cap of 15 so the candidate was sharpened onto the existing `verify-in-a-real-browser` node instead of added, keeping the cap intact with no forced demotion; verify:think-bank gate ran clean before push; report is honest about a wording-not-rail call and flags it as a watch item if it recurs next week.
 ## 2026-07-26 — Perf cycle: track-record section, clean (state drift caught)
 Task: Scheduled daily perf-optimize cycle. Applied from memory: "State file branch drift" lesson — before trusting on-disk `perf-state.json`, diff against `main`'s copy and reconcile. My working-branch copy showed `pricing` unvisited, but `main` already had it measured clean (2026-07-25). Reconciled against main and moved to the true next section, `track-record`, instead of duplicating pricing work.
 - Solved the ask: 10/10 — measured /track-record with 3 Lighthouse runs, median (run 2): perf 98, FCP 893ms, LCP 958ms, TBT 0ms, TTFB 7.8ms, CLS 0.007. All targets met, no fix forced. Flagged page-weight roughly doubling (311KB→700KB, same request count) as a watch item, echoing the identical pattern just seen on pricing — noted it may be a shared cause (simulator/replay payload) worth a dedicated look.
