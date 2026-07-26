@@ -1000,8 +1000,29 @@
             });
         }
 
+        /* On a phone the equity curve is printed inside the receipt rather than
+           stacked above it — one block instead of two. The chart is a live SVG the
+           replay animates, so it is MOVED, not duplicated: same node, same gold
+           gradient, just a different parent. Reversible on rotate/resize. */
+        const receiptChartSlot = simEl('simReceiptChartSlot');
+        const chartHome = chartWrap && chartWrap.parentElement;
+        const chartHomeAnchor = chartWrap && chartWrap.nextElementSibling;
+        const chartInReceiptMQ = window.matchMedia('(max-width: 820px)');
+
+        function placeChart() {
+            if (!chartWrap || !receiptChartSlot || !chartHome) return;
+            const wantReceipt = chartInReceiptMQ.matches;
+            if (wantReceipt === (chartWrap.parentElement === receiptChartSlot)) return;
+            if (wantReceipt) receiptChartSlot.appendChild(chartWrap);
+            else chartHome.insertBefore(chartWrap, chartHomeAnchor);
+            // New parent means a new box: drop the touch measurement lock and repaint.
+            _chartLocked = false;
+            if (measure({ force: true }) && N) { geometry(_lastAccount); finalState(); }
+        }
+
         function setupSimulator() {
             _simReady = true;
+            placeChart();
             paintSlider();
             range.addEventListener('input', () => {
                 if (_customAccount != null) { _customAccount = null; sliderEl.classList.remove('is-custom'); }
@@ -1029,10 +1050,16 @@
             const onResize = () => {
                 clearTimeout(_rsz);
                 _rsz = setTimeout(() => {
+                    placeChart();
                     if (!N) return;
                     if (measure()) { geometry(_lastAccount); finalState(); }
                 }, 200);
             };
+            // Crossing the breakpoint moves the chart between the panel and the
+            // receipt even when no resize event follows (e.g. desktop devtools).
+            const onChartMQ = () => { _chartLocked = false; placeChart(); };
+            if (chartInReceiptMQ.addEventListener) chartInReceiptMQ.addEventListener('change', onChartMQ);
+            else if (chartInReceiptMQ.addListener) chartInReceiptMQ.addListener(onChartMQ);
             if (isTouchSim) {
                 window.addEventListener('orientationchange', () => { _chartLocked = false; onResize(); }, { passive: true });
             } else {

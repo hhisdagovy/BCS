@@ -3178,7 +3178,9 @@
                 grid-template-columns: 1fr;
                 grid-template-rows: auto auto;
                 grid-template-areas: "chart" "receipt";
-                gap: 2.2rem;
+                /* The curve is printed inside the receipt at this width, so the
+                   panel above is just the control deck — it needs less clearance. */
+                gap: 1.1rem;
             }
             /* fixed chart box — aspect-ratio + dynamic viewBox oscillated on iOS */
         }
@@ -3217,7 +3219,7 @@
                redundant with the receipt and would collide with the now left-flush
                line — hide both on mobile. */
             #simAxStart { display: none; }
-            .chart-panel .base-tag { display: none; }
+            .chart-svg-wrap .base-tag { display: none; }
             /* Slider sits directly under the section pill on a phone. The pill now
                reads "Equity Curve Simulator", so the chart eyebrow and the "Your
                account" lead only repeat it — drop both and close the gap. */
@@ -3489,21 +3491,49 @@
         }
         .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: clip; }
 
-        .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
-        .chart-panel .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
-        .chart-panel .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
+        /* ===== equity curve printed inside the receipt (mobile) =====
+           index-app.js moves #simChartWrap in here under 820px. The curve keeps
+           its exact gold gradient, so it needs a dark plot field to stay legible
+           against the cream paper — same ink, readable ground. */
+        .r-chart-slot { display: none; }
+        .r-chart-slot:empty { display: none !important; }
+        @media (max-width: 820px) {
+            .r-chart-slot {
+                display: block;
+                margin: 0.75rem 0 0.85rem;
+                padding: 0.5rem 0.45rem 0.35rem;
+                background: #0c0f16;
+                border: 1px solid var(--ink-line);
+                border-radius: 6px;
+            }
+            .r-chart-slot .chart-svg-wrap {
+                aspect-ratio: unset;
+                height: 168px;
+                min-height: 168px;
+                max-height: 168px;
+                margin: 0;
+                width: 100%;
+            }
+            /* The "Start" tag repeats the receipt's own ACCOUNT SIZE line. */
+            .r-chart-slot .base-tag { display: none; }
+            .r-chart-slot .y-label { fill: rgba(255,255,255,0.34); }
+        }
+
+        .chart-svg-wrap .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
+        .chart-svg-wrap .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
+        .chart-svg-wrap .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
         .chart-panel .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
-        .chart-panel .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-        .chart-panel .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
-        .chart-panel .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; }
-        .chart-panel .pulsing { animation: sim-endPulse 2s ease-out infinite; }
+        .chart-svg-wrap .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-svg-wrap .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
+        .chart-svg-wrap .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; }
+        .chart-svg-wrap .pulsing { animation: sim-endPulse 2s ease-out infinite; }
         /* stroke-width pulse — no transform scale (scale on SVG re-fired iOS layout loops) */
         @keyframes sim-endPulse { 0% { opacity: 0.55; stroke-width: 1.5; } 100% { opacity: 0; stroke-width: 11; } }
-        .chart-panel .head-glow { fill: rgba(226,207,181,0.35); }
-        .chart-panel .head-core { fill: #fff; }
-        .chart-panel .head { opacity: 0; }
-        .chart-panel .cross { stroke: rgba(255,255,255,0.2); stroke-width: 1; opacity: 0; }
-        .chart-panel .hover-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; }
+        .chart-svg-wrap .head-glow { fill: rgba(226,207,181,0.35); }
+        .chart-svg-wrap .head-core { fill: #fff; }
+        .chart-svg-wrap .head { opacity: 0; }
+        .chart-svg-wrap .cross { stroke: rgba(255,255,255,0.2); stroke-width: 1; opacity: 0; }
+        .chart-svg-wrap .hover-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; }
 
         .axis-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.56rem; color: rgba(255,255,255,0.34); font-variant-numeric: tabular-nums; margin-top: 0.45rem; padding: 0 0.1rem; }
         .replay-btn { display: inline-flex; align-items: center; gap: 0.4rem; font: inherit; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.04); border: 1px solid rgba(201,176,55,0.25); border-radius: 999px; padding: 0.34rem 0.74rem; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
@@ -3552,7 +3582,7 @@
         .chart-tip { position: absolute; top: 0; left: 0; transform: translate(-50%,-135%); background: rgba(8,11,15,0.96); border: 1px solid rgba(201,176,55,0.32); border-radius: 9px; padding: 0.4rem 0.6rem; font-size: 0.66rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.55); }
         .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
         .chart-tip .t-i { color: rgba(255,255,255,0.5); font-size: 0.58rem; }
-        @media (prefers-reduced-motion:reduce) { .chart-panel .pulsing { animation: none; } }
+        @media (prefers-reduced-motion:reduce) { .chart-svg-wrap .pulsing { animation: none; } }
         /* ================================================================
            SCROLL REVEAL — lightweight fade-up on enter
         ================================================================ */
@@ -4115,6 +4145,11 @@
                             <hr class="r-rule">
                             <div class="r-meta"><span>REF# BCS-0241</span><span data-range>&mdash;</span></div>
                             <hr class="r-rule">
+
+                            <!-- Mobile only: the equity curve is relocated in here by
+                                 index-app.js so the chart rides inside the printout
+                                 instead of taking a second full-height block above it. -->
+                            <div class="r-chart-slot" id="simReceiptChartSlot"></div>
 
                             <div class="r-line"><span class="l">ACCOUNT SIZE</span><span class="d"></span><span class="v" data-acct>$10,000</span></div>
                             <div class="r-line"><span class="l">TICKER SCOPE</span><span class="d"></span><span class="v" data-ticker>ALL 6</span></div>

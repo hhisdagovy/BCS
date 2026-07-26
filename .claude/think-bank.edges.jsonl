@@ -628,3 +628,5 @@
 {"from":"native-select-under-a-custom-face","to":"client-service-need-first","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
 {"from":"memory-gate-needs-grade-and-node-together","to":"index-media-blocks-precede-base-rules","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"memory-gate-needs-grade-and-node-together","to":"verify-in-a-real-browser","rel":"refines","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"ancestor-scoped-rules-break-on-move","to":"index-media-blocks-precede-base-rules","rel":"refines","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"stub-the-cdn-import-to-boot-locally","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
