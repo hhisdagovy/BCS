@@ -3654,14 +3654,18 @@
                 height: 168px;
                 min-height: 168px;
                 max-height: 168px;
-                margin: 0.15rem 0 0;
+                margin: -0.35rem 0 0;
                 width: 100%;
             }
             /* The "Start" tag repeats the receipt's own ACCOUNT SIZE line. */
             .receipt .r-chart-slot .base-tag { display: none; }
 
             /* ---- ink repaint: chart ---- */
-            .receipt .r-chart-slot .y-label { fill: var(--ink-soft); }
+            /* 9px -> 8.1px, 10% down. */
+            .receipt .r-chart-slot .y-label { fill: var(--ink-soft); font-size: 8.1px; }
+            /* Replay control and the signal count are dropped on the printout —
+               the receipt already states the signal count on its own line. */
+            .receipt .r-chart-slot .axis-row { display: none; }
             .receipt .r-chart-slot .grid-line { stroke: rgba(43,41,38,0.10); }
             .receipt .r-chart-slot .baseline { stroke: rgba(43,41,38,0.30); }
             /* Solid brand gold rather than the gradient: the gradient's light end

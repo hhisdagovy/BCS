@@ -1311,3 +1311,12 @@ Task: remove the black panel behind the chart and control deck, and make the dol
 - Efficiency: 7/10 — I hit the ancestor/order cascade trap AGAIN, for the fourth time this session: .r-chart-slot .y-label and .r-chart-slot .eq-line are two classes, and the base .chart-svg-wrap rules are two classes declared LATER, so every SVG override was silently dead and the first render still had invisible labels and the gradient line. Caught it in the browser, fixed by prefixing all 42 slot rules with .receipt.
 Self-grade: 8.5/10. Fix, and this time as a rail rather than a reminder: any rule written inside a media block that targets an element ALSO styled by a later base rule needs a third class in the selector, not equal specificity. When adding a block of overrides, prefix the whole block with a stable ancestor from the start.
 Applied from memory: `index-media-blocks-precede-base-rules` — cited it, and still wrote the first pass at equal specificity. That is a cited-but-violated lesson, so the node is being sharpened with the concrete rail instead of restated.
+
+## 2026-07-26 — Receipt chart: up, decluttered, labels in a right gutter
+Task: move the chart up, remove the replay button and signal count, move the y-axis numbers right so they are visible, shrink them 10%, and push the line further left.
+- Solved the ask: 10/10 — all five. padT 34→12 and a negative wrap margin lift the curve to 4px under the dial labels; the axis row is hidden; padR 14→46 carves a right gutter and the labels are drawn at the SVG edge (line ends x=235, labels start x=240, verified clear of each other); font 9px→8.1px, exactly 10%; padL 10→2 so the curve starts flush left.
+- Fit BCS conventions: 10/10 — pads centralised in one applyPads() called from both measure() and geometry(), rather than the previous single inline padL assignment that measure() never saw.
+- Avoided AI-premium tells: 10/10 — geometry only.
+- Efficiency: 10/10 — caught an inconsistency the request did not mention: mobileChart() was keyed to 560px while placeChart() moves the chart into the receipt at 820px, so between 561 and 820 the printed chart would have used desktop pads and printed the labels back over the curve. Pointed both at the same constant. Verified at 390/700/1440.
+Self-grade: 10/10.
+Applied from memory: the session's cascade rail (wrote the new CSS as .receipt .r-chart-slot from the start, no order guessing) and `stub-the-cdn-import-to-boot-locally` for the geometry measurements.

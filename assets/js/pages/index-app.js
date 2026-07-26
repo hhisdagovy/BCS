@@ -690,13 +690,25 @@
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
         let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
-        const padT = 34, padB = 28, padR = 14;
+        let padT = 34, padB = 28, padR = 14;
         // Left gutter. Y-axis labels sit on the RIGHT, so on desktop the 42px on
         // the left is breathing room; on a phone it just crowds the curve into a
         // narrow strip. Shrunk to 10 at the mobile breakpoint (matches the CSS
         // chart-svg-wrap breakout) so the line starts flush with the receipt edge.
         let padL = 42;
-        const mobileChart = () => window.matchMedia('(max-width: 560px)').matches;
+        // 820px, matching where placeChart() moves the chart into the receipt —
+        // the printed geometry has to apply wherever the printed chart is.
+        const mobileChart = () => simCompactMQ.matches;
+        /* Phone: the curve runs nearly edge to edge on the left and stops short on
+           the right, leaving a clear gutter for the y-axis labels instead of
+           printing them over the line. Less headroom too, so the curve sits high
+           in its box rather than floating below the dials. */
+        function applyPads() {
+            const m = mobileChart();
+            padL = m ? 2 : 42;
+            padR = m ? 46 : 14;
+            padT = m ? 12 : 34;
+        }
         const plotW = () => Math.max(1, W - padL - padR);
         const plotH = () => Math.max(1, H - padT - padB);
         const chartWrap = simEl('simChartWrap');
@@ -714,6 +726,7 @@
         // iOS Safari from flip-flopping the viewBox on subpixel drift.
         function measure({ force = false } = {}) {
             if (isTouchSim && _chartLocked && !force) return false;
+            applyPads();
             const w = Math.max(220, chartWrap.clientWidth);
             const h = Math.max(150, chartWrap.clientHeight);
             if (!force && Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
@@ -787,7 +800,8 @@
         function xAt(i) { return padL + (N > 1 ? (i / (N - 1)) * plotW() : 0); }
 
         function geometry(account) {
-            padL = mobileChart() ? 10 : 42;
+            applyPads();
+            crossEl.setAttribute('y1', padT); crossEl.setAttribute('y2', H - padB);
             N = EQ.length;
             let mn = Math.min(...EQ), mx = Math.max(...EQ);
             const span = mx - mn || account * 0.02 || 1;
@@ -808,8 +822,12 @@
             for (let g = 1; g <= 3; g++) {
                 const gy = padT + (g / 4) * ph;
                 const val = mn + (1 - (gy - padT) / ph) * (mx - mn);
+                // Labels sit past the end of the plot on a phone (padR carves the
+                // gutter), flush to the SVG edge, so they never sit over the curve.
+                const labelX = mobileChart() ? W - 2 : rightX - 2;
+                const labelY = mobileChart() ? gy + 3 : gy - 3;
                 gridEl.innerHTML += '<line class="grid-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + rightX + '" y2="' + gy.toFixed(1) + '"/>'
-                    + '<text class="y-label" x="' + (rightX - 2) + '" y="' + (gy - 3).toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
+                    + '<text class="y-label" x="' + labelX + '" y="' + labelY.toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
             }
             simEl('simAcctTitle').textContent = money(account);
             simEl('simAxStart').textContent = 'Start ' + money(account) + (_rangeStartLabel ? ' · ' + _rangeStartLabel : '');
