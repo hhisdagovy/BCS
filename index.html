@@ -2940,6 +2940,9 @@
             .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
 
             .anatomy { padding: 3.2rem 1rem 3.8rem; }
+            /* The simulator above already ends in a full-width disclaimer, so the
+               audit section does not need its own deep top pad on a phone. */
+            .proof-audit-section { padding-top: 1.25rem; }
             .anatomy-title,
             .audit-title { font-size: 1.6rem; }
             .audit-head { margin-bottom: 1.8rem; }
@@ -3189,7 +3192,7 @@
             .idx-sim-section { padding-top: 1.25rem; }
         }
         @media (max-width: 560px) {
-            .idx-sim-section { padding: 1.25rem 1.05rem 4rem; }
+            .idx-sim-section { padding: 1.25rem 1.05rem 1.25rem; }
             .idx-sim-head { margin-bottom: 1.5rem; }
             /* the desktop pill is sized to the wide layout; keep it proportionate here */
             .idx-sim-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }

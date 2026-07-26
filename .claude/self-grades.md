@@ -1275,3 +1275,12 @@ Task: reduce the three dial circles by 23% on mobile.
 - Efficiency: 10/10 — checked the constraint that actually matters before calling it done: the longest value in each dial (AAPL, ALL, SCALED) still fits inside the smaller circle with clearance (29px text in a 46px circle). A size cut is only safe if the widest content still fits.
 Self-grade: 10/10.
 Applied from memory: `native-select-under-a-custom-face` — the dial face shows option.value, so the circle has to be sized against the LONGEST option, not the default one.
+
+## 2026-07-26 — Move the Closed Signal Audit section up on mobile
+Task: close the void between the simulator disclaimer and the CLOSED SIGNAL AUDIT section.
+- Solved the ask: 10/10 — measured first: 143px made of .idx-sim-section padding-bottom 64px + .proof-audit-section padding-top 51px (inherited from .anatomy's mobile rule, not the base .proof-audit-section rule) + 28px of internal head spacing. Cut the two paddings to 20px each: 143px → 68px, desktop untouched at 204px.
+- Fit BCS conventions: 10/10 — both edits inside existing mobile blocks, comment explains why the audit section no longer needs its own deep top pad.
+- Avoided AI-premium tells: 10/10 — spacing only.
+- Efficiency: 10/10 — third gap task this session and the pattern held: measure the sum, find which rule actually supplies each half (here the effective top pad came from .anatomy, not the selector I would have guessed), cut both.
+Self-grade: 10/10.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` — went straight to measuring both neighbours rather than editing the obvious one, and checked which declaration actually won before editing.
