@@ -625,8 +625,15 @@
         }
         let _recCur = { end: 0, ret: 0, gain: 0 };
 
+        // Under 820px the controls and the curve are printed inside the receipt.
+        const simCompactMQ = window.matchMedia('(max-width: 820px)');
+
         function replayReceiptFx() {
-            if (reduce) return;
+            // Compact layout: the slider and dials live inside the receipt, so
+            // re-running the print slide on every account change would yank the
+            // control the user is dragging. Numbers still count up; the paper
+            // just stops re-feeding.
+            if (reduce || simCompactMQ.matches) return;
             simReceipt.style.animation = 'none';
             void simReceipt.offsetHeight;
             simReceipt.style.animation = '';
@@ -1000,21 +1007,38 @@
             });
         }
 
-        /* On a phone the equity curve is printed inside the receipt rather than
-           stacked above it — one block instead of two. The chart is a live SVG the
-           replay animates, so it is MOVED, not duplicated: same node, same gold
-           gradient, just a different parent. Reversible on rotate/resize. */
+        /* On a phone the whole simulator — control deck, curve, replay row — is
+           printed inside the receipt rather than stacked above it. These are live
+           nodes (the SVG animates, the inputs hold state), so they are MOVED, not
+           duplicated: same elements, same styling, different parent. Fully
+           reversible when the viewport crosses back over 820px. */
         const receiptChartSlot = simEl('simReceiptChartSlot');
-        const chartHome = chartWrap && chartWrap.parentElement;
-        const chartHomeAnchor = chartWrap && chartWrap.nextElementSibling;
-        const chartInReceiptMQ = window.matchMedia('(max-width: 820px)');
+        const chartPanel = chartWrap && chartWrap.closest('.chart-panel');
+        // Order inside the slot: controls, curve, replay row.
+        const simParts = [
+            chartPanel && chartPanel.querySelector('.chart-head'),
+            chartWrap,
+            chartPanel && chartPanel.querySelector('.axis-row')
+        ].filter(Boolean);
+        // Remember each node's original slot in the panel so the move is undoable.
+        const simPartHomes = simParts.map(el => ({ el, parent: el.parentElement, next: el.nextElementSibling }));
 
         function placeChart() {
-            if (!chartWrap || !receiptChartSlot || !chartHome) return;
-            const wantReceipt = chartInReceiptMQ.matches;
-            if (wantReceipt === (chartWrap.parentElement === receiptChartSlot)) return;
-            if (wantReceipt) receiptChartSlot.appendChild(chartWrap);
-            else chartHome.insertBefore(chartWrap, chartHomeAnchor);
+            if (!receiptChartSlot || !simParts.length) return;
+            const wantReceipt = simCompactMQ.matches;
+            if (wantReceipt === (simParts[0].parentElement === receiptChartSlot)) return;
+            if (wantReceipt) {
+                for (const el of simParts) receiptChartSlot.appendChild(el);
+            } else {
+                // Restore back-to-front: each node's original next sibling is only a
+                // child of the panel again once the node after it has been put back.
+                // Forward order makes insertBefore throw on a detached reference.
+                for (let i = simPartHomes.length - 1; i >= 0; i--) {
+                    const { el, parent, next } = simPartHomes[i];
+                    parent.insertBefore(el, next && next.parentElement === parent ? next : null);
+                }
+            }
+            if (chartPanel) chartPanel.classList.toggle('is-emptied', wantReceipt);
             // New parent means a new box: drop the touch measurement lock and repaint.
             _chartLocked = false;
             if (measure({ force: true }) && N) { geometry(_lastAccount); finalState(); }
@@ -1058,8 +1082,8 @@
             // Crossing the breakpoint moves the chart between the panel and the
             // receipt even when no resize event follows (e.g. desktop devtools).
             const onChartMQ = () => { _chartLocked = false; placeChart(); };
-            if (chartInReceiptMQ.addEventListener) chartInReceiptMQ.addEventListener('change', onChartMQ);
-            else if (chartInReceiptMQ.addListener) chartInReceiptMQ.addListener(onChartMQ);
+            if (simCompactMQ.addEventListener) simCompactMQ.addEventListener('change', onChartMQ);
+            else if (simCompactMQ.addListener) simCompactMQ.addListener(onChartMQ);
             if (isTouchSim) {
                 window.addEventListener('orientationchange', () => { _chartLocked = false; onResize(); }, { passive: true });
             } else {

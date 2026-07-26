@@ -3202,12 +3202,12 @@
                declared later in this stylesheet, so bare class selectors here lose
                the cascade and silently do nothing. */
             .idx-sim-results .chart-panel { padding: 0.55rem 1rem 0.95rem; }
-            .chart-panel .chart-head { gap: 0.6rem; }
+            .idx-sim-results .chart-head { gap: 0.6rem; }
             /* Mobile: drop the chart-head account descriptor and the ending-equity
                readout. Both are already printed on the receipt panel below, so on a
                phone they only repeat information and crowd the narrow head. */
-            .chart-panel .chart-title,
-            .chart-panel .chart-end { display: none; }
+            .idx-sim-results .chart-title,
+            .idx-sim-results .chart-end { display: none; }
             /* Give the curve room on a phone: break the plot out of the card's
                1rem side padding so it spans the full panel width (the JS also
                shrinks the internal left gutter, so the line now starts flush with
@@ -3224,7 +3224,7 @@
                reads "Equity Curve Simulator", so the chart eyebrow and the "Your
                account" lead only repeat it — drop both and close the gap. */
             .idx-sim-head { margin-bottom: 0.9rem; }
-            .chart-panel .chart-eyebrow { display: none; }
+            .idx-sim-results .chart-eyebrow { display: none; }
             .sim-slider-wrap { gap: 0.9rem; padding: 0.2rem 1rem 0.9rem; }
             .sim-slider-lead { display: none; }
             .sim-slider { padding-top: 1.5rem; }
@@ -3232,9 +3232,11 @@
             /* Three dials instead of three stacked dropdowns. The native select is
                still the control — it sits transparent on top of the circle, so a tap
                opens the platform option list and the value stays in sync for free. */
-            /* .chart-panel prefix on purpose: the base .sim-controls rule is declared
-               later in this stylesheet, so a bare class selector here would lose. */
-            .chart-panel .sim-controls {
+            /* Scoped to .idx-sim-results, not .chart-panel: the deck is moved into
+               the receipt below 820px, and an ancestor-scoped rule would silently
+               stop matching. .idx-sim-results contains both placements and still
+               outranks the later base .sim-controls rule. */
+            .idx-sim-results .sim-controls {
                 display: flex;
                 flex-wrap: nowrap;
                 justify-content: space-around;
@@ -3501,7 +3503,7 @@
             .r-chart-slot {
                 display: block;
                 margin: 0.75rem 0 0.85rem;
-                padding: 0.5rem 0.45rem 0.35rem;
+                padding: 0.7rem 0.6rem 0.5rem;
                 background: #0c0f16;
                 border: 1px solid var(--ink-line);
                 border-radius: 6px;
@@ -3511,18 +3513,44 @@
                 height: 168px;
                 min-height: 168px;
                 max-height: 168px;
-                margin: 0;
+                margin: 0.15rem 0 0;
                 width: 100%;
             }
             /* The "Start" tag repeats the receipt's own ACCOUNT SIZE line. */
             .r-chart-slot .base-tag { display: none; }
             .r-chart-slot .y-label { fill: rgba(255,255,255,0.34); }
+
+            /* ---- control deck, sized down for the receipt column (~264px) ---- */
+            .r-chart-slot .sim-slider-wrap { padding: 0 0 0.1rem; gap: 0.6rem; }
+            .r-chart-slot .sim-slider { padding-top: 1.3rem; }
+            .r-chart-slot .sim-slider .val { font-size: 0.72rem; }
+            .r-chart-slot .sim-slider .ends { font-size: 0.5rem; margin-top: 0.45rem; }
+            .r-chart-slot .sim-controls { gap: 0.3rem; padding-top: 0.7rem; }
+            .r-chart-slot .sim-seg-group { gap: 0.4rem; }
+            .r-chart-slot .sim-select-wrap { width: 3.7rem; height: 3.7rem; }
+            .r-chart-slot .sim-select-wrap::after {
+                bottom: 0.55rem;
+                width: 0.28rem;
+                height: 0.28rem;
+                margin-left: -0.18rem;
+            }
+            .r-chart-slot .sim-dial-val { font-size: 0.55rem; padding-bottom: 0.55rem; }
+            .r-chart-slot .sim-seg-label { font-size: 0.4rem; letter-spacing: 0.12em; }
+            .r-chart-slot .axis-row { margin-top: 0.4rem; font-size: 0.5rem; }
+            .r-chart-slot .replay-btn { font-size: 0.55rem; padding: 0.3rem 0.62rem; }
+            /* Drop the reserved strip under the slider — the "Custom?" chip only
+               appears at the $100k ceiling, and holding 1.5rem empty for it wasted
+               more space than the small shift when it does appear. */
+            .r-chart-slot .sim-custom { margin-top: 0.25rem; min-height: 0; }
+            .r-chart-slot .sim-custom-chip { font-size: 0.55rem; padding: 0.3rem 0.6rem; }
+            /* The panel now holds nothing on this breakpoint. */
+            .chart-panel.is-emptied { display: none; }
         }
 
         .chart-svg-wrap .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
         .chart-svg-wrap .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
         .chart-svg-wrap .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
-        .chart-panel .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
+        .chart-svg-wrap .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
         .chart-svg-wrap .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
         .chart-svg-wrap .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
         .chart-svg-wrap .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; }
