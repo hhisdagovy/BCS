@@ -632,3 +632,4 @@
 {"from":"stub-the-cdn-import-to-boot-locally","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
 {"from":"restore-moved-siblings-back-to-front","to":"ancestor-scoped-rules-break-on-move","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
 {"from":"restore-moved-siblings-back-to-front","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"display-contents-to-share-a-row","to":"ancestor-scoped-rules-break-on-move","rel":"alternative-to","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}

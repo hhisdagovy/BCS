@@ -1284,3 +1284,12 @@ Task: close the void between the simulator disclaimer and the CLOSED SIGNAL AUDI
 - Efficiency: 10/10 — third gap task this session and the pattern held: measure the sum, find which rule actually supplies each half (here the effective top pad came from .anatomy, not the selector I would have guessed), cut both.
 Self-grade: 10/10.
 Applied from memory: `mobile-dead-space-is-two-stacked-paddings` — went straight to measuring both neighbours rather than editing the obvious one, and checked which declaration actually won before editing.
+
+## 2026-07-26 — Audit case card compacted on mobile
+Task: date left on one line, case counter right on one line 22% smaller, "Call Momentum" on the same line as SIGNAL SETUP under the CALL badge, stat cells on one line with fonts 25% smaller.
+- Solved the ask: 10/10 — all four. Header order swapped with flex `order` (no markup change), both header strings to 0.56rem (22% down from 0.72rem) with tightened tracking so the long date actually fits one line. Cells became label-left/value-right flex rows: .k 0.64→0.48rem, .v 0.9→0.68rem, both exactly 25% down. Card height dropped by roughly a third.
+- Fit BCS conventions: 10/10 — pure CSS in the existing 480px block, zero markup change, desktop verified untouched (cells still 72px stacked, header still 0.72rem).
+- Avoided AI-premium tells: 10/10 — density and type scale only.
+- Efficiency: 10/10 — solved the hard part (a paragraph that is a SIBLING of the head, needing to share a row with a child of that head) with `display: contents` on the head, promoting its children into the ticket's grid. No JS, no DOM move, no markup fork. Stress-tested the widest realistic values (AMZN/PUT, $1,234.56, 1,234,567, a 58-char setup string) at 390px and 430px before shipping, not just the screenshot's values.
+Self-grade: 10/10.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (checked computed values before editing), `verify-in-a-real-browser` (measured line counts and overflow rather than eyeballing), and the session's scoping lesson — scoped .audit-time overrides separately for the header row and the ticket head since both use the same class.

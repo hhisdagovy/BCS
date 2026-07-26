@@ -2966,9 +2966,71 @@
             .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
             .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
             .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
-            .audit-ticket-head { flex-direction: column; align-items: flex-start; }
-            .audit-symbol { width: 100%; justify-content: space-between; }
             .audit-ticker { font-size: 2rem; }
+
+            /* ---- audit case card, compacted for a phone ----
+               Header: date first and full-width-left on one line, case counter
+               right on one line, both 22% smaller so the pair fits the row. */
+            .audit-card { padding: 1rem; }
+            .audit-case-top { gap: 0.6rem; margin-bottom: 0.7rem; }
+            .audit-case-count,
+            .audit-case-top .audit-time {
+                font-size: 0.56rem;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+            .audit-case-top .audit-time { order: 1; }
+            .audit-case-count { order: 2; }
+
+            /* Ticket head becomes a 2-row grid: ticker + direction across the top,
+               then "Signal Setup" left and the setup text right, under the badge.
+               display:contents lifts the head's children into the ticket grid so
+               the setup paragraph (a sibling, not a child) can share their row. */
+            .audit-ticket { padding: 0.9rem; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+            .audit-ticket-head { display: contents; }
+            .audit-symbol {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                width: 100%;
+                justify-content: space-between;
+                margin-bottom: 0.5rem;
+            }
+            .audit-ticket-head .audit-time {
+                grid-column: 1;
+                grid-row: 2;
+                align-self: baseline;
+                font-size: 0.56rem;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+            .audit-setup {
+                grid-column: 2;
+                grid-row: 2;
+                align-self: baseline;
+                text-align: right;
+                font-size: 0.78rem;
+                line-height: 1.35;
+                margin: 0 0 0 0.5rem;
+            }
+            .audit-grid { grid-column: 1 / -1; margin-top: 0.85rem; }
+
+            /* Each stat cell on one line: label left, value right, fonts 25% down. */
+            .audit-grid { gap: 0.45rem; }
+            .audit-cell {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.4rem;
+                padding: 0.5rem 0.55rem;
+            }
+            .audit-cell .k {
+                display: inline;
+                font-size: 0.48rem;
+                letter-spacing: 0.07em;
+                margin-bottom: 0;
+                white-space: nowrap;
+            }
+            .audit-cell .v { display: inline; font-size: 0.68rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
