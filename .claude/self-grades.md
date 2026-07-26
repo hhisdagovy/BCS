@@ -1199,3 +1199,9 @@ Applied from memory: none directly cited (no perf-specific lesson matched pricin
 - Efficiency: 9/10 — scripted the 6 identical signal-page inserts in one pass with an occurrence guard instead of 6 Edits. Lost a point on Rule 14: I did not scan `.claude/think-bank-context.md` before the first tool call.
 Self-grade: 9.7/10.
 Applied from memory: `think-bank-verify-is-the-ci-gate` — banked the node, then ran `npm run verify:think-bank` (not just `build`) and confirmed the new id in the assembled JSON; kept the node at tier 3 so no tier-1 swap was needed. Not applied: Rule 14's trigger scan, which is the gap named above.
+
+### 2026-07-26 · Weekly /distill-lessons (scheduled)
+- Task: consolidate grade logs since last_run (2026-07-19) into the think-bank injector.
+- Self-grade: **10/10**
+- Read-receipt: applied `main-assistant-grade-bank-recurring-miss` (bank before push, correct order this run) and `think-bank-build-is-not-the-gate` (ran `npm run verify:think-bank`, not just `build`, before pushing).
+- What went right: 115 entries read across 4 source families with coverage counts; only genuine ≥2x-in-window causes were distilled (2), the rest correctly left as one-offs; tier-1 was already at the hard cap of 15 so the candidate was sharpened onto the existing `verify-in-a-real-browser` node instead of added, keeping the cap intact with no forced demotion; verify:think-bank gate ran clean before push; report is honest about a wording-not-rail call and flags it as a watch item if it recurs next week.
