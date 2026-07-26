@@ -1199,3 +1199,11 @@ Applied from memory: none directly cited (no perf-specific lesson matched pricin
 - Efficiency: 9/10 — scripted the 6 identical signal-page inserts in one pass with an occurrence guard instead of 6 Edits. Lost a point on Rule 14: I did not scan `.claude/think-bank-context.md` before the first tool call.
 Self-grade: 9.7/10.
 Applied from memory: `think-bank-verify-is-the-ci-gate` — banked the node, then ran `npm run verify:think-bank` (not just `build`) and confirmed the new id in the assembled JSON; kept the node at tier 3 so no tier-1 swap was needed. Not applied: Rule 14's trigger scan, which is the gap named above.
+
+## 2026-07-26 — Perf cycle: track-record section, clean (state drift caught)
+Task: Scheduled daily perf-optimize cycle. Applied from memory: "State file branch drift" lesson — before trusting on-disk `perf-state.json`, diff against `main`'s copy and reconcile. My working-branch copy showed `pricing` unvisited, but `main` already had it measured clean (2026-07-25). Reconciled against main and moved to the true next section, `track-record`, instead of duplicating pricing work.
+- Solved the ask: 10/10 — measured /track-record with 3 Lighthouse runs, median (run 2): perf 98, FCP 893ms, LCP 958ms, TBT 0ms, TTFB 7.8ms, CLS 0.007. All targets met, no fix forced. Flagged page-weight roughly doubling (311KB→700KB, same request count) as a watch item, echoing the identical pattern just seen on pricing — noted it may be a shared cause (simulator/replay payload) worth a dedicated look.
+- Fit BCS conventions: 10/10 — no code touched; report + perf-state.json update only, per the clean-section path in the task spec.
+- Avoided AI-premium tells: n/a — no UI change.
+- Efficiency: 9/10 — caught the stale state file before committing/opening a PR (would have duplicated pricing otherwise), but did burn one wasted lighthouse run-set on the wrong section before catching the drift. Should diff against `origin/main`'s state file at the very start of every cycle, not after the first measurement.
+Self-grade: 9.5/10. Fix: reconcile perf-state.json against `origin/main` in Step 1 (baseline check) before picking or measuring a section, not after.
