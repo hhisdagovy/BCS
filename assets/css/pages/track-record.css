@@ -849,14 +849,31 @@
             .tr-stat { padding: 0 0.7rem; }
             .tr-stat + .tr-stat::before { display: none; }
             .tr-rail-panel { flex-basis: 100%; padding: 1rem; }
-            /* The 1080px block made this a 3-col grid; flex-direction alone
-               does nothing on a grid container, so collapse the columns. */
-            .tr-rail-groups { grid-template-columns: 1fr; gap: 0.85rem; }
+            /* One row of three circular selects (mirrors the homepage
+               Take It / Wait / Skip circles), label under each circle. */
+            .tr-rail-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
             .tr-rail-groups .tr-fgroup {
-                display: grid;
-                grid-template-columns: 4.2rem minmax(0, 1fr);
-                gap: 0.6rem;
+                display: flex;
+                flex-direction: column-reverse;
                 align-items: center;
+                gap: 0.55rem;
+            }
+            .tr-select-wrap { width: 4.6rem; }
+            .tr-select-wrap::after {
+                top: auto;
+                bottom: 0.7rem;
+                right: 50%;
+                transform: translateX(50%);
+                font-size: 0.5rem;
+            }
+            .tr-select {
+                aspect-ratio: 1;
+                border-radius: 50%;
+                padding: 0 0 0.9rem;
+                text-align: center;
+                text-align-last: center;
+                font-size: 0.78rem;
+                border-color: rgba(201,176,55,0.35);
             }
             .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; line-height: 1.2; }
             .tr-dir-pill {
