@@ -1497,3 +1497,17 @@ Self-grade: 10/10.
 - Avoided AI-premium tells: n/a — no UI/code shipped this run.
 - Efficiency: 9/10 — five sequential subagent calls were necessary (each needs fresh read-only context), but I could have batched the first two (backend, edge) in parallel since neither depends on the other's outcome, only serializing once a section might have findings requiring the "stop advancing" rule to kick in.
 Self-grade: 9.5/10.
+
+## 2026-07-27 — Pricing page redesign to taito.ai editorial style
+- Solved the ask: 10/10 — studied the live taito.ai/pricing reference in the Browser pane first (hero split, hairline sections, minimal price row, icon grid, comparison table, FAQ), then rewrote pricing.html translating that structure into BCS dark-luxury; verified desktop + mobile in the served preview and left the pane open on the page as requested.
+- Fit BCS conventions: 10/10 — kept boilerplate/nav/footer components, Stripe links, legal note and FAQ copy verbatim where required; hairlines instead of gold-boxed cards per no-gold-outline-panel-borders; overflow-x:clip; removed em dashes from rewritten copy per style rules; dropped dead .gate-box CSS after grepping for usage.
+- Avoided AI-premium tells: 10/10 — no glow, no gradient-on-data, restrained gold accents; the taito editorial language (hairlines, whitespace, big type) is inherently anti-decoration.
+- Efficiency: 9/10 — lost a point to two icon glyphs (fa-tower-broadcast, fa-pen-ruler) missing from fontawesome-subset.css, caught only on visual check; grepping the subset before writing the file would have saved a fix round-trip.
+Self-grade: 9.75/10.
+
+## 2026-07-27 — Pricing hero: top floral ornament (follow-up)
+- Solved the ask: 10/10 — added the wrapped-flower-2-h top ornament to the pricing hero, matching the index hero/footer treatment exactly (translate -48%, scaleY(-1), opacity .42, clipped host, hidden ≤768px); verified image load, no overflow, mobile hide.
+- Fit BCS conventions: 10/10 — reused the established .clarity-hero-floral recipe and the .webp variant (index + footer both serve webp; the .png is the source art), overflow clip not hidden.
+- Avoided AI-premium tells: 10/10 — existing brand ornament, no new decoration invented.
+- Efficiency: 10/10 — one grep to find the canonical pattern, two edits, verified in three calls.
+Self-grade: 10/10.
