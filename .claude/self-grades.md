@@ -1422,3 +1422,10 @@ Task: previous stacked-row fix made the panel longer; user wants circles in one 
 - Fit BCS conventions: 10/10 — echoes the existing audit-choice circle language instead of inventing a new control style.
 - Efficiency: 8/10 — the stacked fix was technically correct but wrong product call; the page already had a circle idiom the owner likes, and matching it first would have avoided a round trip.
 Self-grade: 9/10. Lesson: when compacting mobile controls, reach for the page family's existing compact idiom (circle buttons) before the generic stack-everything pattern.
+
+## 2026-07-27 — Modeled return readout right-aligned, badge kept left (mobile)
+Task: move the modeled +$ figure to the right of the Potential Return panel; owner corrected mid-flight that the MODELED badge stays left.
+- Solved the ask: 10/10 — two-column grid in the 640px block: flag in column 1, amount and caption pinned right in column 2; verified at 390px.
+- Efficiency: 9/10 — first pass right-aligned the whole readout including the badge; the annotation circled the number, not the badge. Read WHICH elements the annotation actually encloses before aligning a whole block.
+Self-grade: 9.5/10.
+Applied from memory: `phone-screenshot-means-mobile-scope` — mobile media block only; desktop rail unchanged.
