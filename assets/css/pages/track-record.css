@@ -875,14 +875,22 @@
                 font-size: 0.78rem;
                 border-color: rgba(201,176,55,0.35);
             }
-            /* Badge stays left; amount and caption ride the right edge */
+            /* Badge stays left; amount rides the right edge. The scope caption
+               moves to the card's top-right corner, opposite the panel title. */
             .tr-modeled-readout {
                 display: grid;
                 grid-template-columns: auto minmax(0, 1fr);
-                align-items: start;
+                align-items: center;
             }
-            .tr-modeled-amt,
-            .tr-modeled-cap { grid-column: 2; text-align: right; }
+            .tr-modeled-amt { grid-column: 2; text-align: right; }
+            .tr-rail-return { position: relative; }
+            .tr-modeled-cap {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                margin-top: 0;
+                text-align: right;
+            }
             .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; line-height: 1.2; }
             .tr-dir-pill {
                 padding: 0.14rem 0.4rem;
