@@ -1446,3 +1446,12 @@ Task: figure out why red losing cards appear under Outcome=Wins and fix it.
 Self-grade: 9.5/10.
 Applied from memory: win-rate-two-definitions (kept the TP1-based canonical win definition, only hardened what counts as a TP1 hit); two return models never merge (modeled column untouched).
 Banked: tp-stamps-need-corroboration (edge → win-rate-two-definitions).
+
+## 2026-07-27 — Combined win rate was stale at 46%; moved it onto live rows
+Task: after hardening the win rule, verify the combined all-channel win rate and make it update in real time.
+- Solved the ask: 10/10 — owner's inference was right and the numbers confirm it: headline was 46% (RPC tp1_hit_rate, old rule), honest figure is 39% (270 terminal-exit trades). Moved Win Rate + Resolved Trades off the RPC onto the live rows so one rule (isWinner) drives headline, ledger filter, and per-ticker cards; per-ticker denominators now sum to Resolved exactly (36+38+47+37+62+50=270). Swept every win-rate surface: dashboard per-channel tiles used the old rule too (fixed, plus tp1_price/tp2_price added to the API payload they needed); homepage shows no win rate so it was unaffected; index "100% win rate" strings are the chaos section satirizing other services, not a BCS claim.
+- Fit BCS conventions: 10/10 — measured/modeled split preserved (avg win/loss stay on the stock-movement RPC), footnote now discloses the corroboration rule and that a TP1 win can close red, migration still not auto-run.
+- Efficiency: 9/10 — the CI monitor I armed used curl against the GitHub API with no token and silently emitted nothing; I caught it because no events arrived, but I should have used the MCP tool from the start rather than assuming shell network access to api.github.com.
+Self-grade: 9.5/10.
+Applied from memory: tp-stamps-need-corroboration (the rule this extends); win-rate-two-definitions (kept TP1 as canonical, did not switch to pnl>0); never-fabricate-a-data-number (every figure from a live query).
+Banked: derive-published-stats-from-live-rows.
