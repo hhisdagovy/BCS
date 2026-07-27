@@ -1326,11 +1326,11 @@
             font-size: 0.95rem;
         }
         .hero-anatomy-stage .callout-body h3 {
-            font-size: 0.82rem;
-            margin-bottom: 0.22rem;
+            font-size: 0.98rem;
+            margin-bottom: 0.28rem;
         }
         .hero-anatomy-stage .callout-body p {
-            font-size: 0.72rem;
+            font-size: 0.84rem;
             line-height: 1.48;
         }
         .hero-anatomy-stage .callout-connector {
@@ -1910,6 +1910,12 @@
             font-style: normal;
         }
         .numbers-trust a:hover { border-bottom-style: solid; }
+        /* Mobile: close the dead space between The Numbers and the Risk Simulator
+           so the simulator sits right under the trust line. */
+        @media (max-width: 768px) {
+            .numbers-section { padding: 3.5rem 1.25rem 1.25rem; }
+            .numbers-hero { margin-bottom: 1.8rem; }
+        }
 
         /* ================================================================
            ANATOMY OF AN ALERT — interactive exploded diagram
@@ -2403,6 +2409,8 @@
             gap: 1.25rem;
             align-items: stretch;
         }
+        /* Desktop keeps two cards; the outcome's case/ticker header is mobile-only */
+        .audit-shell .audit-outcome .audit-case-top { display: none; }
         .audit-card,
         .audit-outcome {
             position: relative;
@@ -2587,6 +2595,9 @@
             font-size: 1.45rem;
             margin-bottom: 0.7rem;
         }
+        /* Outcome header ticker — must outrank the .proof-audit-section clamp on .audit-ticker */
+        .audit-shell .audit-outcome .audit-ticker { font-size: 1.35rem; }
+        .audit-shell .audit-outcome .audit-case-top { margin-bottom: 1.1rem; }
         .audit-outcome-label {
             color: rgba(255,255,255,0.54);
             font-size: 0.72rem;
@@ -2763,10 +2774,14 @@
                 display: flex;
             }
             .hero-anatomy-stage .callout-body h3 {
-                font-size: 0.98rem;
+                font-size: 1.3rem;
+                line-height: 1.25;
+                margin-bottom: 0.4rem;
             }
             .hero-anatomy-stage .callout-body p {
-                font-size: 0.82rem;
+                font-size: 1rem;
+                line-height: 1.4;
+                color: rgba(255,255,255,0.62);
             }
             .hero-anatomy-stage .clarity-watermark {
                 top: 36%;
@@ -2896,7 +2911,9 @@
                 width: 100%;
                 max-width: none;
                 margin: 0;
-                padding: 1rem;
+                /* Almost no bottom padding: the delivery strip is hidden here, so the
+                   tour dots are the last thing in the stage and the CTA follows them. */
+                padding: 1rem 1rem 0.15rem;
             }
             .hero-anatomy-stage .anatomy-eyebrow {
                 font-size: 0.52rem;
@@ -2907,11 +2924,8 @@
             .hero-anatomy-stage .anatomy-lead {
                 font-size: 0.72rem;
             }
-            .hero-anatomy-stage .anatomy-delivery {
-                flex-direction: column;
-                gap: 0.45rem;
-                margin-top: 0.85rem;
-            }
+            /* Delivery strip is desktop-only — it crowds the mobile tour. */
+            .anatomy-delivery { display: none; }
             .proof-audit-section .clarity-stage {
                 padding: 0;
             }
@@ -2921,7 +2935,7 @@
                 left: auto;
                 bottom: auto;
                 transform: none;
-                margin-top: 1rem;
+                margin-top: 0;
                 padding: 0.5rem 1rem 1rem;
                 /* No divider on mobile, so the CTA is never split — overrides any inline
                    clip left behind by a desktop-width render before the resize handler. */
@@ -2931,10 +2945,11 @@
             .tape-btn { padding: 0.75rem 1.4rem; font-size: 0.85rem; }
 
             .anatomy { padding: 3.2rem 1rem 3.8rem; }
+            /* The simulator above already ends in a full-width disclaimer, so the
+               audit section does not need its own deep top pad on a phone. */
+            .proof-audit-section { padding-top: 1.25rem; }
             .anatomy-title,
             .audit-title { font-size: 1.6rem; }
-            .anatomy-delivery { flex-direction: column; gap: 0.55rem; }
-            .ad-sep { display: none; }
             .audit-head { margin-bottom: 1.8rem; }
             .audit-shell { grid-template-columns: 1fr; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
@@ -2956,9 +2971,163 @@
             .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
             .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
             .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
-            .audit-ticket-head { flex-direction: column; align-items: flex-start; }
-            .audit-symbol { width: 100%; justify-content: space-between; }
             .audit-ticker { font-size: 2rem; }
+
+            /* ---- audit case card, compacted for a phone ----
+               Header: date first and full-width-left on one line, case counter
+               right on one line, both 22% smaller so the pair fits the row. */
+            .audit-card { padding: 1rem; }
+            .audit-case-top { gap: 0.6rem; margin-bottom: 0.7rem; }
+            .audit-case-count,
+            .audit-case-top .audit-time {
+                font-size: 0.56rem;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+            .audit-case-top .audit-time { order: 1; }
+            .audit-case-count { order: 2; }
+
+            /* Ticket head becomes a 2-row grid: ticker + direction across the top,
+               then "Signal Setup" left and the setup text right, under the badge.
+               display:contents lifts the head's children into the ticket grid so
+               the setup paragraph (a sibling, not a child) can share their row. */
+            .audit-ticket { padding: 0.9rem; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+            .audit-ticket-head { display: contents; }
+            .audit-symbol {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                width: 100%;
+                justify-content: space-between;
+                margin-bottom: 0.5rem;
+            }
+            .audit-ticket-head .audit-time {
+                grid-column: 1;
+                grid-row: 2;
+                align-self: baseline;
+                font-size: 0.56rem;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+            .audit-setup {
+                grid-column: 2;
+                grid-row: 2;
+                align-self: baseline;
+                text-align: right;
+                font-size: 0.78rem;
+                line-height: 1.35;
+                margin: 0 0 0 0.5rem;
+            }
+            .audit-grid { grid-column: 1 / -1; margin-top: 0.85rem; }
+
+            /* Each stat cell on one line: label left, value right, fonts 25% down. */
+            .audit-grid { gap: 0.45rem; }
+            .audit-cell {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.4rem;
+                padding: 0.5rem 0.55rem;
+            }
+            .audit-cell .k {
+                display: inline;
+                font-size: 0.48rem;
+                letter-spacing: 0.07em;
+                margin-bottom: 0;
+                white-space: nowrap;
+            }
+            .audit-cell .v { display: inline; font-size: 0.68rem; }
+
+            /* Three choices as circles in one row, matching the simulator dials. */
+            .audit-decision { margin-top: 0.9rem; padding-top: 0.9rem; }
+            .audit-decision-label { font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.8rem; }
+            .audit-actions {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.5rem;
+                justify-items: center;
+            }
+            .audit-choice {
+                width: 4.5rem;
+                height: 4.5rem;
+                padding: 0;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                font-size: 0.72rem;
+            }
+            .audit-note { font-size: 0.62rem; margin-top: 0.85rem; }
+
+            /* Logged outcome: the result rides in the header, right aligned — the
+               number beside "Logged Outcome", its label beside the copy line. */
+            .audit-reveal {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: start;
+                column-gap: 0.7rem;
+            }
+            .audit-outcome-label { grid-column: 1; grid-row: 1; margin-bottom: 0.45rem; }
+            .audit-choice-copy {
+                grid-column: 1;
+                grid-row: 2;
+                min-height: 0;
+                font-size: 0.78rem;
+                line-height: 1.5;
+                margin: 0 0 0.9rem;
+            }
+            .audit-result {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.2rem;
+                text-align: right;
+                font-size: 1.6rem;
+                margin-bottom: 0.9rem;
+            }
+            .audit-result span { font-size: 0.52rem; letter-spacing: 0.08em; }
+            /* One card per row so no value wraps — "Jul 15 at 12:20 PM EDT" and
+               "Public track record" cannot share a half-width cell on one line. */
+            .audit-outcome-grid {
+                grid-column: 1 / -1;
+                grid-template-columns: 1fr;
+                gap: 0.4rem;
+                margin-bottom: 0.9rem;
+            }
+            .audit-outcome-cell {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.5rem;
+                padding: 0.5rem 0.6rem;
+            }
+            .audit-outcome-cell .k {
+                display: inline;
+                font-size: 0.48rem;
+                letter-spacing: 0.07em;
+                margin-bottom: 0;
+                white-space: nowrap;
+            }
+            .audit-outcome-cell .v { font-size: 0.68rem; white-space: nowrap; }
+            .audit-next-row { grid-column: 1 / -1; }
+            /* Mobile only: one window — question view before the choice, outcome after.
+               The hidden panel is display:none, so the shown one restarts auditSwap. */
+            .audit-shell:not(.is-revealed) .audit-outcome { display: none; }
+            .audit-shell.is-revealed .audit-card { display: none; }
+            .audit-shell .audit-card,
+            .audit-shell.is-revealed .audit-outcome {
+                animation: auditSwap 0.4s ease;
+            }
+            @keyframes auditSwap {
+                from { opacity: 0; transform: translateY(12px); }
+                to   { opacity: 1; transform: none; }
+            }
+            .audit-shell .audit-outcome .audit-lock { display: none; }
+            /* Case/ticker header takes the full first row; label/copy/result shift down */
+            .audit-shell .audit-outcome .audit-case-top { display: flex; grid-column: 1 / -1; grid-row: 1; margin-bottom: 0.75rem; }
+            .audit-shell .audit-outcome .audit-outcome-label { grid-row: 2; }
+            .audit-shell .audit-outcome .audit-choice-copy { grid-row: 3; }
+            .audit-shell .audit-outcome .audit-result { grid-row: 2 / span 2; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -3171,12 +3340,18 @@
                 grid-template-columns: 1fr;
                 grid-template-rows: auto auto;
                 grid-template-areas: "chart" "receipt";
-                gap: 2.2rem;
+                /* The curve is printed inside the receipt at this width, so the
+                   panel above is just the control deck — it needs less clearance. */
+                gap: 1.1rem;
             }
             /* fixed chart box — aspect-ratio + dynamic viewBox oscillated on iOS */
         }
+        @media (max-width: 768px) {
+            /* Pull the simulator up under The Numbers — the stacked padding read as dead space. */
+            .idx-sim-section { padding-top: 1.25rem; }
+        }
         @media (max-width: 560px) {
-            .idx-sim-section { padding: 3.4rem 1.05rem 4rem; }
+            .idx-sim-section { padding: 1.25rem 1.05rem 1.25rem; }
             .idx-sim-head { margin-bottom: 1.5rem; }
             /* the desktop pill is sized to the wide layout; keep it proportionate here */
             .idx-sim-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
@@ -3185,13 +3360,16 @@
             .sim-slider-wrap { gap: 0.7rem; padding: 0.85rem 1rem 0.9rem; }
             .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
             .sim-slider { width: 100%; padding-top: 1.4rem; }
-            .chart-panel { padding: 1.15rem 1rem 0.95rem; }
-            .chart-head { gap: 0.6rem; }
+            /* Prefixed on purpose: the base .chart-panel / .chart-head rules are
+               declared later in this stylesheet, so bare class selectors here lose
+               the cascade and silently do nothing. */
+            .idx-sim-results .chart-panel { padding: 0.55rem 1rem 0.95rem; }
+            .idx-sim-results .chart-head { gap: 0.6rem; }
             /* Mobile: drop the chart-head account descriptor and the ending-equity
                readout. Both are already printed on the receipt panel below, so on a
                phone they only repeat information and crowd the narrow head. */
-            .chart-panel .chart-title,
-            .chart-panel .chart-end { display: none; }
+            .idx-sim-results .chart-title,
+            .idx-sim-results .chart-end { display: none; }
             /* Give the curve room on a phone: break the plot out of the card's
                1rem side padding so it spans the full panel width (the JS also
                shrinks the internal left gutter, so the line now starts flush with
@@ -3203,9 +3381,91 @@
                redundant with the receipt and would collide with the now left-flush
                line — hide both on mobile. */
             #simAxStart { display: none; }
-            .chart-panel .base-tag { display: none; }
-            /* the two control groups stack full-width (flex-basis wrap handles it) */
-            .sim-controls { gap: 0.7rem; padding-top: 0.7rem; }
+            .chart-svg-wrap .base-tag { display: none; }
+            /* Slider sits directly under the section pill on a phone. The pill now
+               reads "Equity Curve Simulator", so the chart eyebrow and the "Your
+               account" lead only repeat it — drop both and close the gap. */
+            .idx-sim-head { margin-bottom: 0.9rem; }
+            .idx-sim-results .chart-eyebrow { display: none; }
+            .sim-slider-wrap { gap: 0.9rem; padding: 0.2rem 1rem 0.9rem; }
+            .sim-slider-lead { display: none; }
+            .sim-slider { padding-top: 1.5rem; }
+
+            /* Three dials instead of three stacked dropdowns. The native select is
+               still the control — it sits transparent on top of the circle, so a tap
+               opens the platform option list and the value stays in sync for free. */
+            /* Scoped to .idx-sim-results, not .chart-panel: the deck is moved into
+               the receipt below 820px, and an ancestor-scoped rule would silently
+               stop matching. .idx-sim-results contains both placements and still
+               outranks the later base .sim-controls rule. */
+            .idx-sim-results .sim-controls {
+                display: flex;
+                flex-wrap: nowrap;
+                justify-content: space-around;
+                align-items: flex-start;
+                gap: 0.5rem;
+                padding-top: 0.9rem;
+            }
+            .sim-controls .sim-seg-group {
+                flex: 0 1 auto;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .sim-controls .sim-seg-label {
+                order: 2;
+                padding-left: 0;
+                text-align: center;
+                font-size: 0.48rem;
+            }
+            .sim-controls .sim-select-wrap {
+                order: 1;
+                width: 5.1rem;
+                height: 5.1rem;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid rgba(201,176,55,0.32);
+                background: rgba(255,255,255,0.03);
+            }
+            .sim-controls .sim-select-wrap::after {
+                right: auto;
+                left: 50%;
+                top: auto;
+                bottom: 0.85rem;
+                margin: 0 0 0 -0.21rem;
+                width: 0.34rem;
+                height: 0.34rem;
+            }
+            .sim-controls .sim-dial-val {
+                display: block;
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                color: rgba(255,255,255,0.86);
+                text-align: center;
+                padding-bottom: 0.7rem;
+                pointer-events: none;
+            }
+            .sim-controls .sim-select {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                color: transparent;
+                opacity: 0;
+            }
+            /* Selecting a non-default value lights the ring, so the active filters
+               are readable at a glance without opening anything. */
+            .sim-controls .sim-select-wrap.is-set {
+                border-color: rgba(201,176,55,0.75);
+                background: rgba(201,176,55,0.09);
+            }
+            .sim-controls .sim-select-wrap.is-set .sim-dial-val { color: var(--secondary-gold); }
         }
         /* Touch: isolate compositor layers — keep animations, prevent shimmer bleed */
         @media (hover: none) and (pointer: coarse) {
@@ -3395,21 +3655,140 @@
         }
         .chart-svg-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: clip; }
 
-        .chart-panel .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
-        .chart-panel .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
-        .chart-panel .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
-        .chart-panel .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
-        .chart-panel .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-        .chart-panel .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
-        .chart-panel .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; }
-        .chart-panel .pulsing { animation: sim-endPulse 2s ease-out infinite; }
+        /* ===== equity curve printed inside the receipt (mobile) =====
+           index-app.js moves #simChartWrap in here under 820px. The curve keeps
+           its exact gold gradient, so it needs a dark plot field to stay legible
+           against the cream paper — same ink, readable ground. */
+        .r-chart-slot { display: none; }
+        .r-chart-slot:empty { display: none !important; }
+        @media (max-width: 820px) {
+            /* Printed straight onto the paper — no panel. Everything inside is
+               repainted from dark-surface colors to receipt ink, or it would be
+               white-on-cream and invisible. */
+            .receipt .r-chart-slot {
+                /* Flex column so the printed order can differ from the DOM order:
+                   curve first, then the account slider, then the dials. */
+                display: flex;
+                flex-direction: column;
+                margin: 0 0 0.5rem;
+                padding: 0;
+                background: none;
+                border: 0;
+            }
+            /* Tighten the header stack so the curve starts just under the REF# row. */
+            .receipt .r-rule { margin: 0.6rem 0; }
+            .receipt .r-chart-slot .chart-svg-wrap { order: 1; }
+            .receipt .r-chart-slot .chart-head { order: 2; }
+            .receipt .r-chart-slot .axis-row { order: 3; }
+            .receipt .r-chart-slot .chart-svg-wrap {
+                aspect-ratio: unset;
+                height: 148px;
+                min-height: 148px;
+                max-height: 148px;
+                margin: 0 0 0.2rem;
+                width: 100%;
+            }
+            /* The "Start" tag repeats the receipt's own ACCOUNT SIZE line. */
+            .receipt .r-chart-slot .base-tag { display: none; }
+
+            /* ---- ink repaint: chart ---- */
+            /* 9px -> 8.1px, 10% down. */
+            .receipt .r-chart-slot .y-label { fill: var(--ink-soft); font-size: 8.1px; }
+            /* Replay control and the signal count are dropped on the printout —
+               the receipt already states the signal count on its own line. */
+            .receipt .r-chart-slot .axis-row { display: none; }
+            .receipt .r-chart-slot .grid-line { stroke: rgba(43,41,38,0.10); }
+            .receipt .r-chart-slot .baseline { stroke: rgba(43,41,38,0.30); }
+            /* Solid brand gold rather than the gradient: the gradient's light end
+               (#E2CFB5) is all but invisible on cream paper. */
+            .receipt .r-chart-slot .eq-line { stroke: var(--primary-gold); stroke-width: 2.8; }
+            .receipt .r-chart-slot .eq-dot { fill: var(--primary-gold); stroke: var(--paper); }
+            .receipt .r-chart-slot .pulse { stroke: var(--primary-gold); }
+            .receipt .r-chart-slot .head-core { fill: var(--primary-gold); }
+            .receipt .r-chart-slot .head-glow { fill: rgba(179,161,125,0.35); }
+            .receipt .r-chart-slot .cross { stroke: rgba(43,41,38,0.22); }
+            .receipt .r-chart-slot .hover-dot { fill: var(--primary-gold); stroke: var(--paper); }
+
+            /* ---- ink repaint: control deck ---- */
+            .receipt .r-chart-slot .sim-slider .val { color: var(--primary-gold); }
+            .receipt .r-chart-slot .sim-slider .track { background: rgba(43,41,38,0.14); }
+            .receipt .r-chart-slot .sim-slider .handle { border-color: var(--paper); }
+            .receipt .r-chart-slot .sim-slider.is-dragging .handle {
+                box-shadow: 0 0 0 6px rgba(179,161,125,0.22), 0 1px 3px rgba(0,0,0,0.25);
+            }
+            .receipt .r-chart-slot .sim-slider .ends { color: var(--ink-soft); }
+            .receipt .r-chart-slot .sim-controls { border-top-color: var(--ink-line); }
+            .receipt .r-chart-slot .sim-select-wrap {
+                border-color: rgba(43,41,38,0.28);
+                background: transparent;
+            }
+            .receipt .r-chart-slot .sim-dial-val { color: var(--ink); }
+            .receipt .r-chart-slot .sim-select-wrap::after {
+                border-right-color: var(--ink-soft);
+                border-bottom-color: var(--ink-soft);
+            }
+            .receipt .r-chart-slot .sim-seg-label { color: var(--ink-soft); }
+            .receipt .r-chart-slot .sim-select-wrap.is-set {
+                border-color: var(--primary-gold);
+                background: rgba(179,161,125,0.16);
+            }
+            .receipt .r-chart-slot .sim-select-wrap.is-set .sim-dial-val { color: #7a6a42; }
+            .receipt .r-chart-slot .axis-row { color: var(--ink-soft); }
+            .receipt .r-chart-slot .replay-btn {
+                color: var(--ink);
+                background: transparent;
+                border-color: rgba(43,41,38,0.28);
+            }
+            .receipt .r-chart-slot .sim-custom-chip {
+                color: #7a6a42;
+                background: rgba(179,161,125,0.16);
+                border-color: var(--primary-gold);
+            }
+
+            /* ---- control deck, sized down for the receipt column (~264px) ---- */
+            .receipt .r-chart-slot .sim-slider-wrap { padding: 0; gap: 0.45rem; }
+            /* Enough headroom that the handle never touches the value glyphs —
+               the value tracks the handle horizontally, so they share a column. */
+            .receipt .r-chart-slot .sim-slider { padding-top: 1.25rem; }
+            .receipt .r-chart-slot .sim-slider .val { font-size: 0.72rem; }
+            .receipt .r-chart-slot .sim-slider .ends { font-size: 0.5rem; margin-top: 0.28rem; }
+            .receipt .r-chart-slot .sim-controls { gap: 0.3rem; padding-top: 0.7rem; }
+            .receipt .r-chart-slot .sim-seg-group { gap: 0.4rem; }
+            .receipt .r-chart-slot .sim-select-wrap { width: 2.85rem; height: 2.85rem; }
+            .receipt .r-chart-slot .sim-select-wrap::after {
+                bottom: 0.4rem;
+                width: 0.22rem;
+                height: 0.22rem;
+                margin-left: -0.14rem;
+            }
+            .receipt .r-chart-slot .sim-dial-val { font-size: 0.46rem; padding-bottom: 0.44rem; }
+            .receipt .r-chart-slot .sim-seg-label { font-size: 0.4rem; letter-spacing: 0.12em; }
+            .receipt .r-chart-slot .axis-row { margin-top: 0.4rem; font-size: 0.5rem; }
+            .receipt .r-chart-slot .replay-btn { font-size: 0.55rem; padding: 0.3rem 0.62rem; }
+            /* Drop the reserved strip under the slider — the "Custom?" chip only
+               appears at the $100k ceiling, and holding 1.5rem empty for it wasted
+               more space than the small shift when it does appear. */
+            .receipt .r-chart-slot .sim-custom { margin-top: 0.25rem; min-height: 0; }
+            .receipt .r-chart-slot .sim-custom-chip { font-size: 0.55rem; padding: 0.3rem 0.6rem; }
+            /* The panel now holds nothing on this breakpoint. */
+            .chart-panel.is-emptied { display: none; }
+        }
+
+        .chart-svg-wrap .grid-line { stroke: rgba(255,255,255,0.045); stroke-width: 1; }
+        .chart-svg-wrap .y-label { fill: rgba(255,255,255,0.28); font-size: 9px; font-family: inherit; font-variant-numeric: tabular-nums; }
+        .chart-svg-wrap .baseline { stroke: rgba(255,255,255,0.26); stroke-width: 1; stroke-dasharray: 3 4; }
+        .chart-svg-wrap .base-tag { fill: rgba(255,255,255,0.4); font-size: 9px; font-weight: 700; font-family: inherit; }
+        .chart-svg-wrap .eq-line { fill: none; stroke: url(#simLineGrad); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-svg-wrap .eq-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; transition: opacity 0.3s ease; }
+        .chart-svg-wrap .pulse { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; opacity: 0; }
+        .chart-svg-wrap .pulsing { animation: sim-endPulse 2s ease-out infinite; }
         /* stroke-width pulse — no transform scale (scale on SVG re-fired iOS layout loops) */
         @keyframes sim-endPulse { 0% { opacity: 0.55; stroke-width: 1.5; } 100% { opacity: 0; stroke-width: 11; } }
-        .chart-panel .head-glow { fill: rgba(226,207,181,0.35); }
-        .chart-panel .head-core { fill: #fff; }
-        .chart-panel .head { opacity: 0; }
-        .chart-panel .cross { stroke: rgba(255,255,255,0.2); stroke-width: 1; opacity: 0; }
-        .chart-panel .hover-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; }
+        .chart-svg-wrap .head-glow { fill: rgba(226,207,181,0.35); }
+        .chart-svg-wrap .head-core { fill: #fff; }
+        .chart-svg-wrap .head { opacity: 0; }
+        .chart-svg-wrap .cross { stroke: rgba(255,255,255,0.2); stroke-width: 1; opacity: 0; }
+        .chart-svg-wrap .hover-dot { fill: var(--secondary-gold); stroke: #0c0f16; stroke-width: 2; opacity: 0; }
 
         .axis-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.56rem; color: rgba(255,255,255,0.34); font-variant-numeric: tabular-nums; margin-top: 0.45rem; padding: 0 0.1rem; }
         .replay-btn { display: inline-flex; align-items: center; gap: 0.4rem; font: inherit; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.04); border: 1px solid rgba(201,176,55,0.25); border-radius: 999px; padding: 0.34rem 0.74rem; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
@@ -3451,11 +3830,14 @@
         .sim-select:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.38); }
         .sim-select:focus-visible { outline: 2px solid rgba(201,176,55,0.6); outline-offset: 2px; }
         .sim-select option { background: #0c0f16; color: rgba(255,255,255,0.86); text-transform: none; letter-spacing: normal; }
+        /* The dial face is the mobile-only circular readout. Desktop keeps the pill
+           select, so the span never renders there. */
+        .sim-dial-val { display: none; }
 
         .chart-tip { position: absolute; top: 0; left: 0; transform: translate(-50%,-135%); background: rgba(8,11,15,0.96); border: 1px solid rgba(201,176,55,0.32); border-radius: 9px; padding: 0.4rem 0.6rem; font-size: 0.66rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.55); }
         .chart-tip .t-eq { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
         .chart-tip .t-i { color: rgba(255,255,255,0.5); font-size: 0.58rem; }
-        @media (prefers-reduced-motion:reduce) { .chart-panel .pulsing { animation: none; } }
+        @media (prefers-reduced-motion:reduce) { .chart-svg-wrap .pulsing { animation: none; } }
         /* ================================================================
            SCROLL REVEAL — lightweight fade-up on enter
         ================================================================ */
@@ -3896,9 +4278,9 @@
                 </div>
 
                 <div class="anatomy-delivery">
-                    <span class="ad-item">Delivered to Telegram</span>
+                    <span class="ad-item">Delivered the moment the Algo confirms</span>
                     <span class="ad-sep"></span>
-                    <span class="ad-item">2&ndash;4 setups per day</span>
+                    <span class="ad-item">1&ndash;2 setups per day</span>
                     <span class="ad-sep"></span>
                     <span class="ad-item">Logged to the public track record</span>
                 </div>
@@ -3995,7 +4377,7 @@
             <div class="idx-sim-head ix-reveal">
                 <div class="idx-sim-eyebrow">
                     <span class="idx-sim-eyebrow-dot"></span>
-                    Risk Simulator
+                    Equity Curve Simulator
                 </div>
             </div>
 
@@ -4018,6 +4400,11 @@
                             <hr class="r-rule">
                             <div class="r-meta"><span>REF# BCS-0241</span><span data-range>&mdash;</span></div>
                             <hr class="r-rule">
+
+                            <!-- Mobile only: the equity curve is relocated in here by
+                                 index-app.js so the chart rides inside the printout
+                                 instead of taking a second full-height block above it. -->
+                            <div class="r-chart-slot" id="simReceiptChartSlot"></div>
 
                             <div class="r-line"><span class="l">ACCOUNT SIZE</span><span class="d"></span><span class="v" data-acct>$10,000</span></div>
                             <div class="r-line"><span class="l">TICKER SCOPE</span><span class="d"></span><span class="v" data-ticker>ALL 6</span></div>
@@ -4088,6 +4475,7 @@
                                 <div class="sim-seg-group">
                                     <label class="sim-seg-label" for="simTickerSeg">Ticker</label>
                                     <div class="sim-select-wrap">
+                                        <span class="sim-dial-val" data-for="simTickerSeg" aria-hidden="true">ALL</span>
                                         <select class="sim-select" id="simTickerSeg" aria-label="Ticker scope">
                                             <option value="ALL" selected>All tickers</option>
                                             <option value="AAPL">AAPL</option>
@@ -4102,6 +4490,7 @@
                                 <div class="sim-seg-group">
                                     <label class="sim-seg-label" for="simTfSeg">Timeframe</label>
                                     <div class="sim-select-wrap">
+                                        <span class="sim-dial-val" data-for="simTfSeg" aria-hidden="true">ALL</span>
                                         <select class="sim-select" id="simTfSeg" aria-label="Chart timeframe">
                                             <option value="1W">Last week</option>
                                             <option value="1M">Last month</option>
@@ -4114,6 +4503,7 @@
                                 <div class="sim-seg-group">
                                     <label class="sim-seg-label" for="simExitSeg">Exit model</label>
                                     <div class="sim-select-wrap">
+                                        <span class="sim-dial-val" data-for="simExitSeg" aria-hidden="true">ACTUAL</span>
                                         <select class="sim-select" id="simExitSeg" aria-label="Exit strategy model">
                                             <option value="actual" selected title="The exits the Algo actually took">Actual</option>
                                             <option value="tp1" title="Model: exit the full position at the first target">TP1</option>
@@ -4276,6 +4666,13 @@
                             </div>
 
                             <div class="audit-reveal">
+                                <div class="audit-case-top">
+                                    <span class="audit-case-count" id="auditOutcomeCase">Case 1 of 5</span>
+                                    <span class="audit-symbol">
+                                        <span class="audit-ticker" id="auditOutcomeTicker">—</span>
+                                        <span class="audit-dir call" id="auditOutcomeDir">CALL</span>
+                                    </span>
+                                </div>
                                 <div class="audit-outcome-label">Logged Outcome</div>
                                 <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
                                 <div class="audit-result" id="auditResult">— <span>stock movement</span></div>

@@ -479,11 +479,14 @@
             const exit = chooseExit(row);
             const pnl = stockPnl(row);
             const closedAt = chooseClosedAt(row);
-            const outcome = auditEl('auditOutcome');
+            const shell = auditEl('auditExperience');
             const resultEl = auditEl('auditResult');
             const nextBtn = auditEl('auditNextCase');
+            const caseLabel = `Case ${auditState.index + 1} of ${auditState.cases.length}`;
 
-            setAuditText('auditCaseCount', `Case ${auditState.index + 1} of ${auditState.cases.length}`);
+            setAuditText('auditCaseCount', caseLabel);
+            setAuditText('auditOutcomeCase', caseLabel);
+            setAuditText('auditOutcomeTicker', row.stock || '—');
             setAuditText('auditSignalTime', `Signal sent ${formatEtTime(row.timestamp)}`);
             setAuditText('auditTicker', row.stock || '—');
             setAuditText('auditSetupText', buildSetupText(row));
@@ -501,12 +504,13 @@
                 ? AUDIT_COPY[auditState.selected]
                 : 'Make your decision first.');
 
-            const dirEl = auditEl('auditDir');
-            if (dirEl) {
+            ['auditDir', 'auditOutcomeDir'].forEach((id) => {
+                const dirEl = auditEl(id);
+                if (!dirEl) return;
                 dirEl.textContent = isCall ? 'CALL' : 'PUT';
                 dirEl.classList.toggle('call', isCall);
                 dirEl.classList.toggle('put', !isCall);
-            }
+            });
 
             if (resultEl) {
                 resultEl.innerHTML = `${escapeHtml(fmtPnl(pnl))} <span>stock movement</span>`;
@@ -517,7 +521,9 @@
                     resultEl.classList.remove('win', 'loss');
                 }
             }
+            const outcome = auditEl('auditOutcome');
             if (outcome) outcome.classList.toggle('is-locked', !auditState.revealed);
+            if (shell) shell.classList.toggle('is-revealed', auditState.revealed);
 
             document.querySelectorAll('[data-audit-choice]').forEach((button) => {
                 const isActive = auditState.revealed && button.dataset.auditChoice === auditState.selected;
@@ -625,8 +631,15 @@
         }
         let _recCur = { end: 0, ret: 0, gain: 0 };
 
+        // Under 820px the controls and the curve are printed inside the receipt.
+        const simCompactMQ = window.matchMedia('(max-width: 820px)');
+
         function replayReceiptFx() {
-            if (reduce) return;
+            // Compact layout: the slider and dials live inside the receipt, so
+            // re-running the print slide on every account change would yank the
+            // control the user is dragging. Numbers still count up; the paper
+            // just stops re-feeding.
+            if (reduce || simCompactMQ.matches) return;
             simReceipt.style.animation = 'none';
             void simReceipt.offsetHeight;
             simReceipt.style.animation = '';
@@ -683,13 +696,28 @@
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
         let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
-        const padT = 34, padB = 28, padR = 14;
+        let padT = 34, padB = 28, padR = 14;
         // Left gutter. Y-axis labels sit on the RIGHT, so on desktop the 42px on
         // the left is breathing room; on a phone it just crowds the curve into a
         // narrow strip. Shrunk to 10 at the mobile breakpoint (matches the CSS
         // chart-svg-wrap breakout) so the line starts flush with the receipt edge.
         let padL = 42;
-        const mobileChart = () => window.matchMedia('(max-width: 560px)').matches;
+        // 820px, matching where placeChart() moves the chart into the receipt —
+        // the printed geometry has to apply wherever the printed chart is.
+        const mobileChart = () => simCompactMQ.matches;
+        /* Phone: the curve runs nearly edge to edge on the left and stops short on
+           the right, leaving a clear gutter for the y-axis labels instead of
+           printing them over the line. Less headroom too, so the curve sits high
+           in its box rather than floating below the dials. */
+        function applyPads() {
+            const m = mobileChart();
+            padL = m ? 2 : 42;
+            padR = m ? 46 : 14;
+            padT = m ? 8 : 34;
+            // The printed chart has no axis row under it, so the bottom reserve
+            // is dead space between the curve and the slider.
+            padB = m ? 4 : 28;
+        }
         const plotW = () => Math.max(1, W - padL - padR);
         const plotH = () => Math.max(1, H - padT - padB);
         const chartWrap = simEl('simChartWrap');
@@ -707,6 +735,7 @@
         // iOS Safari from flip-flopping the viewBox on subpixel drift.
         function measure({ force = false } = {}) {
             if (isTouchSim && _chartLocked && !force) return false;
+            applyPads();
             const w = Math.max(220, chartWrap.clientWidth);
             const h = Math.max(150, chartWrap.clientHeight);
             if (!force && Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
@@ -780,7 +809,8 @@
         function xAt(i) { return padL + (N > 1 ? (i / (N - 1)) * plotW() : 0); }
 
         function geometry(account) {
-            padL = mobileChart() ? 10 : 42;
+            applyPads();
+            crossEl.setAttribute('y1', padT); crossEl.setAttribute('y2', H - padB);
             N = EQ.length;
             let mn = Math.min(...EQ), mx = Math.max(...EQ);
             const span = mx - mn || account * 0.02 || 1;
@@ -801,8 +831,12 @@
             for (let g = 1; g <= 3; g++) {
                 const gy = padT + (g / 4) * ph;
                 const val = mn + (1 - (gy - padT) / ph) * (mx - mn);
+                // Labels sit past the end of the plot on a phone (padR carves the
+                // gutter), flush to the SVG edge, so they never sit over the curve.
+                const labelX = mobileChart() ? W - 2 : rightX - 2;
+                const labelY = mobileChart() ? gy + 3 : gy - 3;
                 gridEl.innerHTML += '<line class="grid-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + rightX + '" y2="' + gy.toFixed(1) + '"/>'
-                    + '<text class="y-label" x="' + (rightX - 2) + '" y="' + (gy - 3).toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
+                    + '<text class="y-label" x="' + labelX + '" y="' + labelY.toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
             }
             simEl('simAcctTitle').textContent = money(account);
             simEl('simAxStart').textContent = 'Start ' + money(account) + (_rangeStartLabel ? ' · ' + _rangeStartLabel : '');
@@ -981,15 +1015,65 @@
         function bindSeg(segId, apply) {
             const seg = simEl(segId);
             if (!seg) return;
+            // Mobile renders each select as a dial: a circle showing the current
+            // value with the native select transparent on top. Keep the face and
+            // the "changed from default" ring in sync with the real control.
+            const dial = document.querySelector('.sim-dial-val[data-for="' + segId + '"]');
+            const wrap = seg.closest('.sim-select-wrap');
+            const dflt = (seg.querySelector('option[selected]') || seg.options[0] || {}).value;
+            const paintDial = () => {
+                if (dial) dial.textContent = seg.value.toUpperCase();
+                if (wrap) wrap.classList.toggle('is-set', seg.value !== dflt);
+            };
+            paintDial();
             apply(seg.value);
             seg.addEventListener('change', () => {
+                paintDial();
                 apply(seg.value);
                 recomputeSim(true);
             });
         }
 
+        /* On a phone the whole simulator — control deck, curve, replay row — is
+           printed inside the receipt rather than stacked above it. These are live
+           nodes (the SVG animates, the inputs hold state), so they are MOVED, not
+           duplicated: same elements, same styling, different parent. Fully
+           reversible when the viewport crosses back over 820px. */
+        const receiptChartSlot = simEl('simReceiptChartSlot');
+        const chartPanel = chartWrap && chartWrap.closest('.chart-panel');
+        // Order inside the slot: controls, curve, replay row.
+        const simParts = [
+            chartPanel && chartPanel.querySelector('.chart-head'),
+            chartWrap,
+            chartPanel && chartPanel.querySelector('.axis-row')
+        ].filter(Boolean);
+        // Remember each node's original slot in the panel so the move is undoable.
+        const simPartHomes = simParts.map(el => ({ el, parent: el.parentElement, next: el.nextElementSibling }));
+
+        function placeChart() {
+            if (!receiptChartSlot || !simParts.length) return;
+            const wantReceipt = simCompactMQ.matches;
+            if (wantReceipt === (simParts[0].parentElement === receiptChartSlot)) return;
+            if (wantReceipt) {
+                for (const el of simParts) receiptChartSlot.appendChild(el);
+            } else {
+                // Restore back-to-front: each node's original next sibling is only a
+                // child of the panel again once the node after it has been put back.
+                // Forward order makes insertBefore throw on a detached reference.
+                for (let i = simPartHomes.length - 1; i >= 0; i--) {
+                    const { el, parent, next } = simPartHomes[i];
+                    parent.insertBefore(el, next && next.parentElement === parent ? next : null);
+                }
+            }
+            if (chartPanel) chartPanel.classList.toggle('is-emptied', wantReceipt);
+            // New parent means a new box: drop the touch measurement lock and repaint.
+            _chartLocked = false;
+            if (measure({ force: true }) && N) { geometry(_lastAccount); finalState(); }
+        }
+
         function setupSimulator() {
             _simReady = true;
+            placeChart();
             paintSlider();
             range.addEventListener('input', () => {
                 if (_customAccount != null) { _customAccount = null; sliderEl.classList.remove('is-custom'); }
@@ -1017,10 +1101,16 @@
             const onResize = () => {
                 clearTimeout(_rsz);
                 _rsz = setTimeout(() => {
+                    placeChart();
                     if (!N) return;
                     if (measure()) { geometry(_lastAccount); finalState(); }
                 }, 200);
             };
+            // Crossing the breakpoint moves the chart between the panel and the
+            // receipt even when no resize event follows (e.g. desktop devtools).
+            const onChartMQ = () => { _chartLocked = false; placeChart(); };
+            if (simCompactMQ.addEventListener) simCompactMQ.addEventListener('change', onChartMQ);
+            else if (simCompactMQ.addListener) simCompactMQ.addListener(onChartMQ);
             if (isTouchSim) {
                 window.addEventListener('orientationchange', () => { _chartLocked = false; onResize(); }, { passive: true });
             } else {

@@ -60,6 +60,7 @@ the strongest are `tier: 1` so the SessionStart card shows them as ALWAYS-ON.
 | T6 | **Notices and enforces the self-grade / memory protocol.** | 2026-06-21 7/10: "skipped self-grading until the user explicitly asked — the exact anti-pattern". | Never skip the protocol. Write the grade to its store in the same turn, not at session end. |
 | T7 | **Wants dense, smaller-than-default text — but not illegibly small.** | default-to-smaller-text node; then corrected: "text at 8–12px is unreadable, medium is the right call". | Target compact-but-legible (~11–16px), not tiny. The bias is *down from my default*, with a legibility floor. |
 | T8 | **Dark-luxury, no glow-on-resting-data, no blue tint, no decorative icons.** | no-unnecessary-icons, no-gold-glow-on-resting-cards, near-black-rgba-blue-tint. | Hold the design doctrine on every pixel; these are non-negotiable house style. |
+| T9 | **A repeated instruction is final — resolving it toward a smaller reading is a second ask, not diligence.** When he confirms an ambiguous instruction with a short "do it", that means execute the larger/literal action already implied, not re-interpret toward the safer option. | 2026-07-21 PR #550: task was "push to main", I opened a PR (correct, stated the rule once); he said "do it" and I resolved that toward the smaller underwater-band fix instead of the already-confirmed merge — verbatim correction: "i ment merge it into main and if I ask you to do it again then dont question me on it." | State the tradeoff/consequence once at the first request. Once confirmed, treat any repeat of the same instruction as final and act — never ask again in different clothing. |
 
 ---
 
@@ -124,6 +125,7 @@ block below). Keep each to one line. `[status]` is `hypothesis` / `confirmed` / 
 - [confirmed] You think in compounding systems; given a one-off, also offer the automated version; once a pattern proves out ~2-3 times, expect it documented as convention and the rest mechanized (T4).
 - [hypothesis] You prefer I pick the bold interpretation and proceed over asking to clarify scope (T5).
 - [hypothesis] Smaller-than-default text, but never below a ~11px legibility floor (T7).
+- [confirmed] A repeated instruction ("do it") is final; resolve toward the larger/literal action already confirmed, never re-ask by picking the smaller option (T9).
 <!-- OPERATOR-MODEL:END -->
 
 ---
@@ -228,3 +230,16 @@ One line per confirmed/refuted prediction or newly captured tendency. Newest at 
   tightened rule in this same run: spawned a background task to build the
   pre-commit-branch-reverify rail instead of writing a third recommendation. All 7 Live
   Model lines held this week (0 refutations).
+- 2026-07-25 · Weekly review: `operator-mine.mjs` again found zero direct corrections in
+  the mining window, but the self-grade log for 2026-07-21 (PR #550 ship) held a genuine
+  new tendency that had never been promoted: Hamza's follow-up "do it" after a
+  push-to-main ask was resolved toward the smaller of two pending fixes instead of the
+  already-confirmed merge, drawing the correction "if I ask you to do it again then dont
+  question me on it." That correction was already saved as a user-memory
+  (`dont-relitigate-merge-instructions`) but had not yet entered the operator model.
+  Added T9 (tier-1 think-bank node `operator-second-ask-is-final-not-a-reprompt`) and a
+  new confirmed Live Model line so future sessions apply it before the ask, not after.
+  Also noted but not built this run: the `pre-commit-branch-reverify` rail (escalated
+  2026-07-18) is still unbuilt a week later — flagged for the next fix pass, out of scope
+  for this operator-only review. All 7 prior Live Model lines held this week (0
+  refutations); this is a genuinely new tendency, not a sharpen.

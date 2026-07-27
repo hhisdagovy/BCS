@@ -1,0 +1,21 @@
+# Railway reads config from the service's Root Directory. This service has it
+# set to /backend, so THIS file is the one that takes effect — the railway.toml
+# at the repo root is not read at all under that setting. Keep the two in sync.
+# The root copy applies only if Root Directory is ever set back to the repo root.
+#
+# Config-as-code takes precedence over the dashboard, so this also overrides the
+# stale "cd backend && ..." start command and the /api/ready healthcheck still
+# configured in the service settings.
+
+[deploy]
+# Root-agnostic on purpose: resolves to backend/ whether the working directory
+# is the repo root or already backend/, so a Root Directory change cannot break
+# it again.
+startCommand = "[ -d backend ] && cd backend; gunicorn main_flask:app --bind 0.0.0.0:$PORT"
+
+# Liveness, not readiness. /api/ready returns 503 whenever Supabase is
+# unreachable, which failed this deploy for the full timeout while the app was
+# serving normally. /api/health returns 200 whenever the process is up and still
+# reports Supabase status in its body. /api/ready stays strict for monitoring.
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120

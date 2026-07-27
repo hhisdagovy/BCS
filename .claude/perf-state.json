@@ -68,11 +68,15 @@
     ]
   },
   "visited": [
-    "home"
+    "home",
+    "pricing",
+    "track-record"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
-    "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests"
+    "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
+    "2026-07-25 pricing: clean \u2014 perf 99 (median of 3), FCP 781.3ms, LCP 826.8ms, TBT 0ms, TTFB 9.5ms, CLS 0.00008, 514.4KB/19 requests",
+    "2026-07-26 track-record: clean \u2014 perf 98 (median of 3), FCP 893.1ms, LCP 958.4ms, TBT 0ms, TTFB 7.8ms, CLS 0.0070, 700.7KB/43 requests"
   ],
   "baselines": {
     "home": {
@@ -89,30 +93,28 @@
       "note": "All targets met. Cycle 3 remeasure \u2014 prior cycle-2 baseline (2026-07-06: perf 98, LCP 940.9ms, 349.5KB/52 req) grew modestly to 389.3KB/55 req, still well within budget. No fix needed."
     },
     "pricing": {
-      "date": "2026-07-06",
-      "perf_score": 99,
-      "fcp_ms": 777.1,
-      "lcp_ms": 822.2,
+      "date": "2026-07-25",
+      "perf": 99,
+      "fcp_ms": 781.29,
+      "lcp_ms": 826.8,
       "tbt_ms": 0,
-      "cls": 0.00063,
-      "ttfb_ms": 8.6,
-      "total_bytes": 131015,
-      "request_count": 18,
-      "fix_applied": null,
-      "note": "All targets met. Prior CLS fix (PR #308, clip-path transition on iris) still holding."
+      "ttfb_ms": 9.46,
+      "cls": 8e-05,
+      "bytes": 514402,
+      "requests": 19
     },
     "track-record": {
-      "date": "2026-07-08",
-      "perf_score": 99,
-      "fcp_ms": 822.98,
-      "lcp_ms": 845.2,
+      "date": "2026-07-26",
+      "perf_score": 98,
+      "fcp_ms": 893.1,
+      "lcp_ms": 958.4,
       "tbt_ms": 0,
-      "cls": 0.0009,
-      "ttfb_ms": 9.39,
-      "total_bytes": 311644,
-      "request_count": 42,
+      "cls": 0.007,
+      "ttfb_ms": 7.8,
+      "total_bytes": 700701,
+      "request_count": 43,
       "fix_applied": null,
-      "note": "All targets met. No fix needed."
+      "note": "All targets met. Cycle 3 remeasure — prior baseline 2026-07-08 (perf 99, LCP 845.2ms, 311.6KB/42 req) roughly doubled in weight to 700.7KB/43 req (request count nearly unchanged), still comfortably within budget. Worth a dedicated look next cycle if the trend continues (same pattern seen on pricing this cycle) — likely a growing simulator/risk-replay data payload or an image regression, not more requests."
     },
     "signal-aapl": {
       "date": "2026-07-09",
