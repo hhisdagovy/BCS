@@ -1374,3 +1374,12 @@ Task: remove the extra space above the "Product Roadmap" badge and fit all 4 her
 - Efficiency: 9/10 — verified with a real 390px Chromium screenshot before committing, but lost a step to `import 'playwright'` failing (package not installed); playwright-core + executablePath /opt/pw-browsers/chromium is the working combo in this remote env.
 Self-grade: 9.5/10. Fix: in the remote env, reach for playwright-core with the pinned executablePath on the first attempt — plain playwright is never installed.
 Applied from memory: `index-media-blocks-precede-base-rules` corollary — checked what white-space: nowrap on .rm-stat-label would do at the new cell width before shrinking, instead of discovering the overflow in the screenshot.
+
+## 2026-07-27 — Roadmap mobile: legend and filter tabs each on one line
+Task: make the status legend badges and the filter tabs each fit on a single line on mobile.
+- Solved the ask: 10/10 — both rows are nowrap single lines; measured with getBoundingClientRect at 360px (legend ends 350px, filter bar 344px, viewport 360, scrollWidth 360 so no horizontal scroll).
+- Fit BCS conventions: 10/10 — mobile media block in assets/css/pages/roadmap.css only; base/desktop untouched.
+- Avoided AI-premium tells: 10/10 — size reduction only.
+- Efficiency: 9/10 — lost one round-trip restarting http.server from the wrong cwd (cd'd into scratchpad, server then served scratchpad and screenshotted a 404). Fix: always launch the static server with an explicit -d/repo-root path, never rely on shell cwd.
+Self-grade: 9.5/10.
+Applied from memory: `remote-env-screenshot-playwright-core` (playwright-core + /opt/pw-browsers/chromium first try), and verified computed geometry at the 360px floor instead of trusting the 390px screenshot.
