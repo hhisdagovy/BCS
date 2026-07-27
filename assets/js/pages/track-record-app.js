@@ -170,7 +170,7 @@
         }
 
         function renderStats(stats) {
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss'];
+            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trWin', 'trResolved', 'trAvgWin', 'trAvgLoss'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -203,9 +203,13 @@
             render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
             render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
 
-            /* Detail strip */
-            render('trWin',     'win_rate',      v => Math.round(v) + '%');
-            render('trTp1',     'tp1_hit_rate',  v => Math.round(v) + '%');
+            /* Detail strip.
+               Win Rate must use tp1_hit_rate: sitewide a win = closed alert that
+               reached TP1 (signal-history + the per-ticker table below). The RPC's
+               win_rate field is stock-movement pnl>0, which drops trades that hit
+               TP1 and then trailed back below entry. */
+            render('trWin',      'tp1_hit_rate', v => Math.round(v) + '%');
+            render('trResolved', 'resolved',     v => Math.round(v).toLocaleString());
             render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
             render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
         }
