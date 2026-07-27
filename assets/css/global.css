@@ -427,12 +427,18 @@ footer {
     opacity: 0.42;
 }
 @media (max-width: 720px) {
+    /* Phone: park only ~25% of the vine below the edge instead of half, so the
+       bloom reads whole rather than sliced, and drop the empty strip under the
+       copyright line so no dark band sits between the art and the page end. */
     .bcs-footer .ff-floral {
         width: min(1400px, 200%);
-        transform: translate(-50%, 50%);
+        transform: translate(-50%, 25%);
     }
     .bcs-footer .ff-floral img {
         opacity: 0.32;
+    }
+    .bcs-footer .ff-inner {
+        padding-bottom: 0.5rem;
     }
 }
 

@@ -1338,3 +1338,12 @@ Task: compress and move up the slider bars, and tighten the top of the receipt t
 - Efficiency: 8/10 — first pass over-compressed: padding-top 1.3→1rem put the slider handle 7.9px into the value glyphs. Caught it in the screenshot, then MEASURED the clearance rather than eyeballing a fix, and found the original had ~3px of harmless box overlap already, so 1.25rem restores the visual state instead of guessing a number.
 Self-grade: 9/10. Fix: when compressing a block containing an absolutely-positioned label that tracks a control, measure label-bottom vs control-top before and after — the safe floor is the pre-change clearance, not zero.
 Applied from memory: `verify-in-a-real-browser` (the overlap was invisible in the numbers I first collected and only showed in the render), and measuring both neighbours before cutting.
+
+## 2026-07-26 — Footer: remove the dark strip, show more of the bloom
+Task: remove the black space at the page bottom because the floral was reading half cut off.
+- Solved the ask: 10/10 — measured first: the vine is deliberately parked 48% below the footer edge with overflow clipped, and .ff-inner reserved 24px of empty footer under the copyright. On mobile the offset drops to 25% and the bottom pad to 8px: visible art 119px -> 178px, dead strip 24px -> 8px. Confirmed at the true page bottom (footer bottom == viewport height, copyright 8px clear) rather than a mid-scroll rect.
+- Fit BCS conventions: 9/10 — this is global.css, so it changes the footer on every page. That is correct for a shared component and the task was explicitly about it, but I verified three pages at two widths rather than only index, and scoped everything to <=720px so desktop keeps the designed half-clip.
+- Avoided AI-premium tells: 10/10 — geometry and opacity untouched otherwise.
+- Efficiency: 9/10 — nearly chased a phantom: an early measurement said the footer sat 23px below the fold, which would have been a real bug. It was a mid-scroll artifact from scrolling to document.body.scrollHeight; scrolling to a large value and settling showed footer bottom exactly at the viewport edge. Lost a point for not scrolling to a settled bottom in the first place.
+Self-grade: 9.5/10. Fix: to measure anything at the page bottom, scroll to a large value, wait, and assert scrollY === scrollHeight - innerHeight BEFORE reading rects.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (the strip was a padding AND a transform offset, not one value — cut both).
