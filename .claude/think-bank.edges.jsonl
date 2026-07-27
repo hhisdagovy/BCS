@@ -636,3 +636,4 @@
 {"from":"tp-stamps-need-corroboration","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"derive-published-stats-from-live-rows","to":"tp-stamps-need-corroboration","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"derive-published-stats-from-live-rows","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"healthcheck-is-liveness-not-readiness","to":"derive-published-stats-from-live-rows","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}

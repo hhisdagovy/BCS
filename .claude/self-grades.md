@@ -1455,3 +1455,12 @@ Task: after hardening the win rule, verify the combined all-channel win rate and
 Self-grade: 9.5/10.
 Applied from memory: tp-stamps-need-corroboration (the rule this extends); win-rate-two-definitions (kept TP1 as canonical, did not switch to pnl>0); never-fabricate-a-data-number (every figure from a live query).
 Banked: derive-published-stats-from-live-rows.
+
+## 2026-07-27 — Railway healthcheck failure (deploy rejected for 4:51)
+Task: fix the Railway deploy failing its healthcheck; owner suspected the signals.py edit.
+- Solved the ask: 10/10 — cleared the suspicion first (booted the app in a clean venv: imports OK, so signals.py was not the cause), then reproduced the real failure locally: /api/ready returns 503 whenever Supabase is unreachable, and railway.toml pointed the deploy healthcheck at it, so the release was hostage to a third party. Repointed the deploy check to /api/health (200 whenever the process serves, Supabase status still in the body) and left /api/ready strict for monitoring, so no endpoint semantics or tests changed. Also made startCommand/nixpacks paths root-agnostic, since the Railway agent's rootDirectory change had broken the bare `cd backend`.
+- Fit BCS conventions: 10/10 — config-only + comments stating the constraint; no auth, Algo, or migration surface touched.
+- Efficiency: 10/10 — checked the import question before touching config, and proved the fix by booting gunicorn with the real start command and curling both paths rather than reasoning about it.
+Self-grade: 10/10.
+Applied from memory: verify-in-a-real-browser (its general form: reproduce the actual failure before fixing); derive-published-stats-from-live-rows (same instinct — do not let an external dependency silently decide a local outcome).
+Banked: healthcheck-is-liveness-not-readiness.
