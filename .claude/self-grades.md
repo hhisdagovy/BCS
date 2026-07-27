@@ -1383,3 +1383,12 @@ Task: make the status legend badges and the filter tabs each fit on a single lin
 - Efficiency: 9/10 — lost one round-trip restarting http.server from the wrong cwd (cd'd into scratchpad, server then served scratchpad and screenshotted a 404). Fix: always launch the static server with an explicit -d/repo-root path, never rely on shell cwd.
 Self-grade: 9.5/10.
 Applied from memory: `remote-env-screenshot-playwright-core` (playwright-core + /opt/pw-browsers/chromium first try), and verified computed geometry at the 360px floor instead of trusting the 390px screenshot.
+
+## 2026-07-27 — Homepage audit: question and outcome merged into one window
+Task: replace the two side-by-side audit cards (question + locked outcome) with a single window that transitions from question to answer.
+- Solved the ask: 10/10 — one panel at a time via an is-revealed class on the shell; display:none swap restarts a 0.4s fade-up so the reveal reads as a transition; Next Case flow unchanged (reset flips back to the question view).
+- Fit BCS conventions: 10/10 — index.html inline CSS edited in place (CLS rule respected, below-fold section), logic in assets/js/pages/index-app.js; lock overlay markup and CSS deleted rather than left dead.
+- Avoided AI-premium tells: 10/10 — removed the blur/lock gimmick; added only a context header (case count + ticker) the answer view actually needs once the question card hides.
+- Efficiency: 9/10 — Supabase is placeholder-keyed locally, so I verified by driving the DOM states directly in Chromium (both views, 390px and 1280px) instead of trying to mock the data layer; lost half a step to the fixed nav occluding element screenshots taken after scrollIntoView.
+Self-grade: 9.5/10. Fix: when element-screenshotting under a fixed nav, scroll the section to viewport centre (block: 'center') so the shot isn't occluded.
+Applied from memory: `index-media-blocks-precede-base-rules` rail — every new override inside the mobile media block is ancestor-prefixed (.audit-shell .audit-outcome ...) so the earlier explicit grid placements lose on specificity, not on source order.
