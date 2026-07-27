@@ -708,6 +708,9 @@
             padL = m ? 2 : 42;
             padR = m ? 46 : 14;
             padT = m ? 12 : 34;
+            // The printed chart has no axis row under it, so the bottom reserve
+            // is dead space between the curve and the slider.
+            padB = m ? 14 : 28;
         }
         const plotW = () => Math.max(1, W - padL - padR);
         const plotH = () => Math.max(1, H - padT - padB);

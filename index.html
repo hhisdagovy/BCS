@@ -3643,18 +3643,24 @@
                repainted from dark-surface colors to receipt ink, or it would be
                white-on-cream and invisible. */
             .receipt .r-chart-slot {
-                display: block;
+                /* Flex column so the printed order can differ from the DOM order:
+                   curve first, then the account slider, then the dials. */
+                display: flex;
+                flex-direction: column;
                 margin: 0.35rem 0 0.5rem;
                 padding: 0;
                 background: none;
                 border: 0;
             }
+            .receipt .r-chart-slot .chart-svg-wrap { order: 1; }
+            .receipt .r-chart-slot .chart-head { order: 2; }
+            .receipt .r-chart-slot .axis-row { order: 3; }
             .receipt .r-chart-slot .chart-svg-wrap {
                 aspect-ratio: unset;
                 height: 168px;
                 min-height: 168px;
                 max-height: 168px;
-                margin: -0.35rem 0 0;
+                margin: 0 0 0.55rem;
                 width: 100%;
             }
             /* The "Start" tag repeats the receipt's own ACCOUNT SIZE line. */

@@ -1320,3 +1320,12 @@ Task: move the chart up, remove the replay button and signal count, move the y-a
 - Efficiency: 10/10 — caught an inconsistency the request did not mention: mobileChart() was keyed to 560px while placeChart() moves the chart into the receipt at 820px, so between 561 and 820 the printed chart would have used desktop pads and printed the labels back over the curve. Pointed both at the same constant. Verified at 390/700/1440.
 Self-grade: 10/10.
 Applied from memory: the session's cascade rail (wrote the new CSS as .receipt .r-chart-slot from the start, no order guessing) and `stub-the-cdn-import-to-boot-locally` for the geometry measurements.
+
+## 2026-07-26 — Chart above the slider on the receipt
+Task: move the chart to sit directly above the account slider.
+- Solved the ask: 10/10 — done with flex `order` on the slot rather than another JS DOM move: the slot became a flex column and the three parts get order 1/2/3, so the printed order (curve, slider, dials) differs from the DOM order with no markup or JS change and no extra state to unwind at the breakpoint. Verified order by geometry, not by eye.
+- Fit BCS conventions: 10/10 — mobile-only, reverts automatically above 820px, desktop re-verified unchanged.
+- Avoided AI-premium tells: 10/10 — layout only.
+- Efficiency: 9/10 — also cut padB 28→14 on the printed chart, since the axis row it reserved space for is hidden, so the curve was floating well above the slider. That was not requested but is the same defect the move was meant to fix. Lost a point for not spotting it in the previous pass when I hid the axis row — the dead reserve was already there.
+Self-grade: 9.5/10. Fix: when hiding a component, check whether anything else reserves space for it.
+Applied from memory: chose CSS order over a fourth JS DOM move because of `restore-moved-siblings-back-to-front` — every additional moved node is another restore path that can half-fail.
