@@ -1150,3 +1150,17 @@ Task: On mobile, remove the "Start $100,000 · Mar 2026" axis label and make the
 - Avoided AI-premium tells: 10/10 — pure layout/spacing, no glow/gradient/flash.
 - Efficiency: 9/10 — measured the live layout before editing (right call). Lost a point: first breakout attempt used bare negative margins on a fixed width:100% wrap, which only SHIFTED the chart left (end fell short at 309 vs 348); needed a second pass with width:calc(100%+2rem). A moment's thought about fixed-width + negative margin would have gotten it first try.
 Self-grade: 9.75/10.
+
+## 2026-07-27 — Perf cycle: pricing section (clean)
+- Solved the ask: 10/10 — ran the exact staged-sweep routine: read state, ran 3 Lighthouse passes on /pricing, confirmed all targets met, recorded median metrics + baseline update, no fix invented since none was needed.
+- Fit BCS conventions: 10/10 — did not touch config.js/deploy.yml, did not manufacture a change on a clean page; correctly followed the "meets all targets → mark clean, exit" rule instead of chasing the byte-weight growth.
+- Avoided AI-premium tells: 10/10 — n/a, no code shipped.
+- Efficiency: 10/10 — single Lighthouse batch (3 runs), no wasted round-trips; flagged the 371KB footer ornament (from the recent dark-luxury florals commit) as a note for a future cycle rather than scope-creeping into an unrequested fix on a passing page.
+Self-grade: 10/10.
+
+## 2026-07-27 — Daily hygiene pipeline: cycle 8, backend/edge/auth-js/admin-pages/member-pages (all clean)
+- Solved the ask: 10/10 — reconciled the on-disk hygiene-state.json (uncommitted, cycle 8 fresh) against a stale committed HEAD and a further-behind main before scanning, per the "state file branch drift" memory lesson, instead of blindly trusting either. Scanned 5 sections via the codehygiene subagent (each re-verified prior clean claims rather than trusting the log), stopped correctly at the 5-section cap since none produced findings, skipped Phase 2 (no findings), sent the platform-snapshot (score 100), skipped the email digest per protocol.
+- Fit BCS conventions: 10/10 — no code touched; kept commit scoped to hygiene-owned files only (hygiene-state.json, codehygiene.md memory) and deliberately left concurrent unrelated dirty files (perf-state.json, codex-self-grades.md) from another running pipeline untouched rather than sweeping them into one commit.
+- Avoided AI-premium tells: n/a — no UI/code shipped this run.
+- Efficiency: 9/10 — five sequential subagent calls were necessary (each needs fresh read-only context), but I could have batched the first two (backend, edge) in parallel since neither depends on the other's outcome, only serializing once a section might have findings requiring the "stop advancing" rule to kick in.
+Self-grade: 9.5/10.
