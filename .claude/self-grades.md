@@ -1347,3 +1347,12 @@ Task: remove the black space at the page bottom because the floral was reading h
 - Efficiency: 9/10 — nearly chased a phantom: an early measurement said the footer sat 23px below the fold, which would have been a real bug. It was a mid-scroll artifact from scrolling to document.body.scrollHeight; scrolling to a large value and settling showed footer bottom exactly at the viewport edge. Lost a point for not scrolling to a settled bottom in the first place.
 Self-grade: 9.5/10. Fix: to measure anything at the page bottom, scroll to a large value, wait, and assert scrollY === scrollHeight - innerHeight BEFORE reading rects.
 Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (the strip was a padding AND a transform offset, not one value — cut both).
+
+## 2026-07-26 — Mobile nav: login pinned to the foot, sub-panels match the top level
+Task: move the LOGIN button to the bottom of the mobile drawer, and make the drill-in menus match the nav rows in font and placement.
+- Solved the ask: 10/10 — login is absolutely pinned to the drawer foot (left gutter and safe-area aware), so the link stack stays optically centred instead of being shoved up. Sub-panel rows now measure identical to the top level: 12.48px, weight 600, 0.624px tracking, uppercase, 7.2px row padding, 0 border, left 40px — verified by computed style on both, not by eye.
+- Fit BCS conventions: 10/10 — this is the shared nav, which CLAUDE.md flags as sensitive, and the task was explicitly about nav so it is in scope. Confirmed the member/internal drawer is untouched (no auth chip in its list, so the pin rule does not match) and desktop is untouched (auth chip still static, sub-panel display none).
+- Avoided AI-premium tells: 10/10 — removed the divider rules rather than adding decoration; the top level has none.
+- Efficiency: 10/10 — caught that the obvious source of truth was wrong: global.css sets the drawer rows to clamp(1.05rem, 4.5vw, 1.3rem), but nav-premium.css overrides to 0.78rem, so copying the clamp gave 17.55px against the real 12.48px. Rather than hardcoding 0.78rem in a second place, I added the sub-panel selector to the SAME nav-premium rule, so the two levels are now literally one declaration and cannot drift.
+Self-grade: 10/10.
+Applied from memory: `index-media-blocks-precede-base-rules` rail — measured the COMPUTED value of the thing I was matching before copying any declaration, which is what exposed the clamp/override mismatch.
