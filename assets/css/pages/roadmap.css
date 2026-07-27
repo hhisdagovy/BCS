@@ -4,7 +4,7 @@
            HERO
         ================================================================ */
         .rm-hero {
-            padding: 9rem 2rem 4.5rem;
+            padding: 7.5rem 2rem 4.5rem;
             max-width: 1100px;
             margin: 0 auto;
             position: relative;
@@ -944,7 +944,7 @@
            RESPONSIVE
         ================================================================ */
         @media (max-width: 768px) {
-            .rm-hero { padding: 7rem 1.25rem 2.5rem; }
+            .rm-hero { padding: 6rem 1.25rem 2.5rem; }
             .rm-filter-bar, .rm-progress-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
             .rm-deck-section { padding: 2rem 1.25rem 4rem; }
             .rm-deck-row { gap: 0.65rem; }
@@ -956,21 +956,20 @@
             .rm-popout-body { padding: 0.5rem 1.1rem 1.5rem; }
             .rm-cta { padding: 0 1.25rem 4rem; }
 
-            /* Stat strip — 2×2 grid on mobile so 2027 doesn't orphan */
+            /* Stat strip — single row of 4 on mobile */
             .rm-hero-stats {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(4, 1fr);
                 width: 100%;
             }
-            .rm-hero-stat { padding: 0.75rem 0.5rem; }
-            /* Reset vertical separators for grid layout */
-            .rm-hero-stat + .rm-hero-stat::before { display: none; }
-            /* Add border between the 4 cells instead */
-            .rm-hero-stat:nth-child(2) { border-left: 1px solid rgba(201,176,55,0.18); }
-            .rm-hero-stat:nth-child(3) { border-top: 1px solid rgba(201,176,55,0.18); }
-            .rm-hero-stat:nth-child(4) { border-top: 1px solid rgba(201,176,55,0.18); border-left: 1px solid rgba(201,176,55,0.18); }
-            .rm-stat-num { font-size: 1.35rem; }
-            .rm-stat-label { font-size: 0.58rem; letter-spacing: 0.07em; }
+            .rm-hero-stat { padding: 0.55rem 0.2rem; }
+            .rm-stat-num { font-size: 1rem; }
+            .rm-stat-label {
+                font-size: 0.5rem;
+                letter-spacing: 0.05em;
+                white-space: normal;
+                line-height: 1.35;
+            }
 
             /* Legend badges — smaller on mobile */
             .rm-legend-item { font-size: 0.68rem; padding: 0.22rem 0.6rem; }
