@@ -1429,3 +1429,10 @@ Task: move the modeled +$ figure to the right of the Potential Return panel; own
 - Efficiency: 9/10 — first pass right-aligned the whole readout including the badge; the annotation circled the number, not the badge. Read WHICH elements the annotation actually encloses before aligning a whole block.
 Self-grade: 9.5/10.
 Applied from memory: `phone-screenshot-means-mobile-scope` — mobile media block only; desktop rail unchanged.
+
+## 2026-07-27 — Scope caption to the card's top-right corner (mobile)
+Task: move "All Tickers · 10% Base Risk" to the top-right corner of the Potential Return card.
+- Solved the ask: 10/10 — caption absolutely positioned at the card's top-right (panel already padded 1rem), balancing the Potential Return title; MODELED badge and amount now share one row, shortening the card. Verified at 390px.
+- Efficiency: 10/10 — one rule block, mobile-scoped.
+Self-grade: 10/10.
+Applied from memory: `phone-screenshot-means-mobile-scope`.
