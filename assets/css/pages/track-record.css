@@ -875,7 +875,14 @@
                 font-size: 0.78rem;
                 border-color: rgba(201,176,55,0.35);
             }
-            .tr-modeled-readout { text-align: right; }
+            /* Badge stays left; amount and caption ride the right edge */
+            .tr-modeled-readout {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                align-items: start;
+            }
+            .tr-modeled-amt,
+            .tr-modeled-cap { grid-column: 2; text-align: right; }
             .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; line-height: 1.2; }
             .tr-dir-pill {
                 padding: 0.14rem 0.4rem;
