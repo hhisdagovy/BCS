@@ -297,6 +297,16 @@ nav {
         bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
         width: auto;
         margin-top: 0;
+        /* The li spans the drawer gutters, so centring its inline-flex chip
+           centres the button in the panel. */
+        text-align: center;
+    }
+
+    /* Wordmark only in the drawer — the key reads as chrome at this size. */
+    .nav-links > li .nav-auth-chip i,
+    .nav-links > li .login-btn i,
+    .nav-links > li .logout-btn i {
+        display: none;
     }
 
     .nav-links > li:last-child .nav-auth-chip,

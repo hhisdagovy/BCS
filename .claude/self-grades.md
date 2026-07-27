@@ -1356,3 +1356,12 @@ Task: move the LOGIN button to the bottom of the mobile drawer, and make the dri
 - Efficiency: 10/10 — caught that the obvious source of truth was wrong: global.css sets the drawer rows to clamp(1.05rem, 4.5vw, 1.3rem), but nav-premium.css overrides to 0.78rem, so copying the clamp gave 17.55px against the real 12.48px. Rather than hardcoding 0.78rem in a second place, I added the sub-panel selector to the SAME nav-premium rule, so the two levels are now literally one declaration and cannot drift.
 Self-grade: 10/10.
 Applied from memory: `index-media-blocks-precede-base-rules` rail — measured the COMPUTED value of the thing I was matching before copying any declaration, which is what exposed the clamp/override mismatch.
+
+## 2026-07-26 — /quick: centre the drawer login, drop the key icon
+Task: centre the mobile drawer login button and remove its key icon.
+- Solved the ask: 10/10 — chip centre lands exactly on the viewport centre (0px off, measured), icon display:none, label still reads "Login".
+- Fit BCS conventions: 10/10 — CSS only, no nav markup touched, so /quick's "do not modify nav-component.js" limit held. Scoped both rules to `.nav-links > li` so the desktop chip keeps its key (verified: still display block at 1440px).
+- Avoided AI-premium tells: 10/10 — removal, not decoration.
+- Efficiency: 10/10 — centred via text-align on the already-pinned li rather than adding a flex wrapper, since the li already spans both gutters. Checked that the chip's `gap: 0.45rem` would not leave a phantom space: a display:none flex child is not a flex item, so no gap is generated.
+Self-grade: 10/10.
+Applied from memory: scope shared-nav changes to the drawer selector so desktop is unaffected, and verify the desktop branch explicitly rather than assuming the media query covers it.
