@@ -1464,3 +1464,10 @@ Task: fix the Railway deploy failing its healthcheck; owner suspected the signal
 Self-grade: 10/10.
 Applied from memory: verify-in-a-real-browser (its general form: reproduce the actual failure before fixing); derive-published-stats-from-live-rows (same instinct — do not let an external dependency silently decide a local outcome).
 Banked: healthcheck-is-liveness-not-readiness.
+
+## 2026-07-27 — Railway deploy confirmed green (outcome)
+Owner confirmed the redeploy succeeded with Root Directory=/backend and backend/railway.toml in place.
+- Outcome: the diagnosis held — healthcheck was failing on the Supabase-gated /api/ready, not on any code change.
+- What cost a round trip: I fixed the repo-root railway.toml first without establishing where Railway actually reads config from. Correct diagnosis, wrong file, and it would have looked like the fix failed. The generalizable rule: before shipping a config fix, confirm the path the platform reads under the current settings — a config file in the wrong location is indistinguishable from a wrong fix.
+Self-grade: 9/10 (would have been 10 had I asked for Root Directory before writing the first config fix).
+Sharpened: healthcheck-is-liveness-not-readiness — added the config-location trap and the production confirmation.
