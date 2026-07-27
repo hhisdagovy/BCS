@@ -1398,3 +1398,12 @@ Task: the merged question/answer window should have been mobile-only; desktop ke
 - Solved the ask: 10/10 — desktop restored byte-for-byte (two columns, lock overlay, no outcome header); swap rules moved into the 768px media block; verified all four states in Chromium.
 - Efficiency: 7/10 — this was rework. The user sent phone screenshots both times; I generalized a mobile complaint into a desktop redesign without being asked. The prior roadmap tasks were mobile-scoped for the same reason.
 Self-grade: 8.5/10. Lesson promoted: when the evidence for a UI request is a phone screenshot, scope the change to the mobile media block by default and leave desktop alone unless the user says otherwise.
+
+## 2026-07-27 — Track-record Win Rate: 39% vs 46% definition mismatch
+Task: win rate showed 39% but should be 46%; find the bug and swap the TP1 Hit tile for another stat.
+- Solved the ask: 10/10 — root cause is a definition split, not a math error: the marketing-stats RPC computes win_rate as final stock-movement pnl>0, while the site methodology (signal-history, per-ticker table) counts a win as reaching TP1. Trades that hit TP1 then trail back below entry fall out of the pnl-based rate. Fix is a frontend mapping (Win Rate tile ← tp1_hit_rate) with the constraint documented in a comment; no migration, RPC untouched.
+- Fit BCS conventions: 10/10 — split-page files only; replacement stat is Resolved Trades (the rate's denominator), which serves the audit posture instead of stacking a second highlight stat; win definition added to the on-page methodology disclosure for substantiation.
+- Avoided AI-premium tells: 10/10.
+- Efficiency: 9/10 — no browser verify possible (RPC-fed), leaned on grep for leftover ids and node --check; acceptable for a text-mapping change.
+Self-grade: 9.5/10.
+Applied from memory: two return models never merge (CLAUDE.md) — kept avg winner/loser and profit factor on the stock-movement model, only the win *rate* moved to the TP1 definition, and the disclosure says which is which.
