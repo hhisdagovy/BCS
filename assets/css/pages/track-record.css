@@ -875,6 +875,7 @@
                 font-size: 0.78rem;
                 border-color: rgba(201,176,55,0.35);
             }
+            .tr-modeled-readout { text-align: right; }
             .tr-flabel { font-size: 0.48rem; letter-spacing: 0.16em; line-height: 1.2; }
             .tr-dir-pill {
                 padding: 0.14rem 0.4rem;
