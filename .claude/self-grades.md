@@ -1415,3 +1415,10 @@ Task: fix the sizing of the Filter the Ledger controls on mobile.
 - Efficiency: 10/10 — diagnosed by reading the media-query cascade before touching sizes; no trial-and-error.
 Self-grade: 10/10.
 Applied from memory: `index-media-blocks-precede-base-rules` — verified which rule actually applies across breakpoints instead of shrinking fonts to chase the symptom; this adds a corollary: a stack override must match the container's display model (flex-direction dies silently on grid).
+
+## 2026-07-27 — Ledger filters: circles, not stacked rows
+Task: previous stacked-row fix made the panel longer; user wants circles in one row.
+- Solved the ask: 10/10 — three circular selects (aspect-ratio 1, 50% radius, value centered via text-align-last, chevron bottom-center, label beneath), one row, verified at 390px with no overflow.
+- Fit BCS conventions: 10/10 — echoes the existing audit-choice circle language instead of inventing a new control style.
+- Efficiency: 8/10 — the stacked fix was technically correct but wrong product call; the page already had a circle idiom the owner likes, and matching it first would have avoided a round trip.
+Self-grade: 9/10. Lesson: when compacting mobile controls, reach for the page family's existing compact idiom (circle buttons) before the generic stack-everything pattern.
