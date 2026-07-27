@@ -1365,3 +1365,12 @@ Task: centre the mobile drawer login button and remove its key icon.
 - Efficiency: 10/10 — centred via text-align on the already-pinned li rather than adding a flex wrapper, since the li already spans both gutters. Checked that the chip's `gap: 0.45rem` would not leave a phantom space: a display:none flex child is not a flex item, so no gap is generated.
 Self-grade: 10/10.
 Applied from memory: scope shared-nav changes to the drawer selector so desktop is unaffected, and verify the desktop branch explicitly rather than assuming the media query covers it.
+
+## 2026-07-27 — Roadmap hero: remove top gap, stat strip one row on mobile
+Task: remove the extra space above the "Product Roadmap" badge and fit all 4 hero stat boxes in one line, ~25% smaller.
+- Solved the ask: 10/10 — hero top padding cut (9rem→7.5rem desktop, 7rem→6rem mobile; nav bottom sits at 84px, so 96px keeps a clean 12px clearance), and the mobile stat strip went from a 2×2 grid to repeat(4, 1fr) with num 1.35rem→1rem, label 0.58rem→0.5rem, padding 0.75/0.5→0.55/0.2 — ~25% across the board. Labels un-nowrapped so "EDUCATIONAL GUIDES" wraps to two lines instead of overflowing a ~90px cell.
+- Fit BCS conventions: 10/10 — roadmap is a split page, so edits went to assets/css/pages/roadmap.css only; the base ::before vertical separators come back for free once the nth-child border hack is deleted, net -1 line.
+- Avoided AI-premium tells: 10/10 — pure removal/resize, no decoration added.
+- Efficiency: 9/10 — verified with a real 390px Chromium screenshot before committing, but lost a step to `import 'playwright'` failing (package not installed); playwright-core + executablePath /opt/pw-browsers/chromium is the working combo in this remote env.
+Self-grade: 9.5/10. Fix: in the remote env, reach for playwright-core with the pinned executablePath on the first attempt — plain playwright is never installed.
+Applied from memory: `index-media-blocks-precede-base-rules` corollary — checked what white-space: nowrap on .rm-stat-label would do at the new cell width before shrinking, instead of discovering the overflow in the screenshot.
