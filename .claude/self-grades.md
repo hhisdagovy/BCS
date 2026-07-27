@@ -1392,3 +1392,9 @@ Task: replace the two side-by-side audit cards (question + locked outcome) with 
 - Efficiency: 9/10 — Supabase is placeholder-keyed locally, so I verified by driving the DOM states directly in Chromium (both views, 390px and 1280px) instead of trying to mock the data layer; lost half a step to the fixed nav occluding element screenshots taken after scrollIntoView.
 Self-grade: 9.5/10. Fix: when element-screenshotting under a fixed nav, scroll the section to viewport centre (block: 'center') so the shot isn't occluded.
 Applied from memory: `index-media-blocks-precede-base-rules` rail — every new override inside the mobile media block is ancestor-prefixed (.audit-shell .audit-outcome ...) so the earlier explicit grid placements lose on specificity, not on source order.
+
+## 2026-07-27 — Scope audit merge to mobile only
+Task: the merged question/answer window should have been mobile-only; desktop keeps two cards.
+- Solved the ask: 10/10 — desktop restored byte-for-byte (two columns, lock overlay, no outcome header); swap rules moved into the 768px media block; verified all four states in Chromium.
+- Efficiency: 7/10 — this was rework. The user sent phone screenshots both times; I generalized a mobile complaint into a desktop redesign without being asked. The prior roadmap tasks were mobile-scoped for the same reason.
+Self-grade: 8.5/10. Lesson promoted: when the evidence for a UI request is a phone screenshot, scope the change to the mobile media block by default and leave desktop alone unless the user says otherwise.
