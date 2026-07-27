@@ -1407,3 +1407,11 @@ Task: win rate showed 39% but should be 46%; find the bug and swap the TP1 Hit t
 - Efficiency: 9/10 — no browser verify possible (RPC-fed), leaned on grep for leftover ids and node --check; acceptable for a text-mapping change.
 Self-grade: 9.5/10.
 Applied from memory: two return models never merge (CLAUDE.md) — kept avg winner/loser and profit factor on the stock-movement model, only the win *rate* moved to the TP1 definition, and the disclosure says which is which.
+
+## 2026-07-27 — Track-record mobile: crushed ledger filter selects
+Task: fix the sizing of the Filter the Ledger controls on mobile.
+- Solved the ask: 10/10 — root cause was a display-model mismatch, not sizing: the 1080px block converts .tr-rail-groups to a 3-col grid, and the 640px "stack" override only set flex-direction: column, a no-op on a grid. One line (grid-template-columns: 1fr) collapses it; verified at 390px (3 rows, 239px selects, no overflow).
+- Fit BCS conventions: 10/10 — split-page CSS file, comment states the constraint.
+- Efficiency: 10/10 — diagnosed by reading the media-query cascade before touching sizes; no trial-and-error.
+Self-grade: 10/10.
+Applied from memory: `index-media-blocks-precede-base-rules` — verified which rule actually applies across breakpoints instead of shrinking fonts to chase the symptom; this adds a corollary: a stack override must match the container's display model (flex-direction dies silently on grid).
