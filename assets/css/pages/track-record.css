@@ -743,6 +743,14 @@
             margin-top: 0.15rem;
             font-variant-numeric: tabular-nums;
         }
+        /* Why a red percent can sit under the Wins filter: TP1 was reached
+           before the exit gave the move back */
+        .tr-pnl-tpnote {
+            color: rgba(179,161,125,0.85);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 0.56rem;
+        }
         /* Fence the modeled column off from the measured ones */
         .tr-table thead th.tr-modeled-col { border-left: 1px solid rgba(201,176,55,0.22); }
         .tr-table tbody td.tr-modeled {

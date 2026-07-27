@@ -1,0 +1,130 @@
+-- Harden the tp1_hit_rate test in bcs_signals_marketing_stats.
+--
+-- Why: the Telegram TP alert fires on a level touch, so a stray tp1_at/tp2_at
+-- stamp can land on a trade whose own close verdict says the setup failed
+-- ('Initial Stop Hit', 'Next-Day Continuation Failed'). 17 closed rows carry a
+-- TP stamp next to a failed-setup exit, and 6 more carry a tp1_at with no
+-- recorded tp1_price. Counting those as TP1 hits inflated the published win
+-- rate. The close verdict wins, and a stamp only counts when its touch price
+-- was recorded alongside it.
+--
+-- This mirrors the client-side rule shipped in assets/js/pages/track-record-app.js
+-- and assets/js/pages/signal-history-app.js (see hasTp1Hit / hasTp2Hit there).
+-- It also starts counting corroborated tp2-only rows (tp2_at + tp2_price with
+-- tp1_at null) as TP1 hits, matching the pages.
+--
+-- Deploy manually with `supabase db push` after review. Never auto-run.
+
+create or replace function public.bcs_signals_marketing_stats()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+stable
+as $$
+declare
+    v_total_alerts   int := 0;
+    v_resolved       int := 0;
+    v_winners        int := 0;
+    v_losers         int := 0;
+    v_tp1_hits       int := 0;
+    v_sum_win        numeric := 0;   -- sum of positive P/L %
+    v_sum_loss       numeric := 0;   -- sum of |negative P/L %|
+    v_total_pnl      numeric := 0;
+    v_best_win       numeric := null;
+    v_best_streak    int := 0;
+    v_current_streak int := 0;
+    r                record;
+    v_pnl            numeric;
+    v_is_call        boolean;
+    v_exit_price     numeric;
+begin
+    -- Total alerts (open + closed). Anon users can't count opens directly
+    -- under the closed-only RLS policy, so we expose the headline here.
+    select count(*) into v_total_alerts from public.bcs_signals;
+
+    -- Walk resolved signals in chronological order so the streak detection works.
+    for r in
+        select id,
+               contract_type,
+               price,
+               exit_price,
+               tp1_price,
+               tp2_price,
+               tp1_at,
+               tp2_at,
+               exit_reason
+        from public.bcs_signals
+        where status = 'Closed'
+          and exit_reason is not null
+        order by coalesce(closed_at, tp2_at, tp1_at, timestamp) asc nulls last
+    loop
+        v_is_call    := lower(coalesce(r.contract_type, 'Call')) = 'call';
+        v_exit_price := coalesce(r.exit_price, r.tp2_price, r.tp1_price);
+
+        -- Skip rows where we can't compute a stock-movement P/L.
+        if r.price is null or r.price <= 0 or v_exit_price is null then
+            continue;
+        end if;
+
+        v_pnl := case
+            when v_is_call then ((v_exit_price - r.price) / r.price) * 100
+            else                 ((r.price - v_exit_price) / r.price) * 100
+        end;
+
+        v_resolved  := v_resolved + 1;
+        v_total_pnl := v_total_pnl + v_pnl;
+
+        -- TP1 hit = a corroborated TP stamp (touch time + touch price) or a
+        -- TP exit reason, and never on a failed-setup close verdict.
+        if r.exit_reason not in ('Initial Stop Hit', 'Next-Day Continuation Failed')
+           and (   (r.tp1_at is not null and r.tp1_price is not null)
+                or (r.tp2_at is not null and r.tp2_price is not null)
+                or r.exit_reason in ('TP1 hit', 'TP2 hit', 'TP3 Final Target')) then
+            v_tp1_hits := v_tp1_hits + 1;
+        end if;
+
+        if v_pnl > 0 then
+            v_winners        := v_winners + 1;
+            v_sum_win        := v_sum_win + v_pnl;
+            v_current_streak := v_current_streak + 1;
+            if v_current_streak > v_best_streak then
+                v_best_streak := v_current_streak;
+            end if;
+            if v_best_win is null or v_pnl > v_best_win then
+                v_best_win := v_pnl;
+            end if;
+        else
+            v_losers         := v_losers + 1;
+            v_sum_loss       := v_sum_loss + abs(v_pnl);
+            v_current_streak := 0;
+        end if;
+    end loop;
+
+    return jsonb_build_object(
+        'total_alerts',    v_total_alerts,
+        'resolved',        v_resolved,
+        'winners',         v_winners,
+        'losers',          v_losers,
+        'tp1_hit_rate',    case when v_resolved > 0 then round((v_tp1_hits::numeric / v_resolved) * 100, 0) else null end,
+        'win_rate',        case when v_resolved > 0 then round((v_winners::numeric  / v_resolved) * 100, 0) else null end,
+        'best_win',        case when v_best_win is not null then round(v_best_win, 0) else null end,
+        'avg_win',         case when v_winners > 0 then round(v_sum_win  / v_winners, 1) else null end,
+        'avg_loss',        case when v_losers  > 0 then round(v_sum_loss / v_losers,  1) else null end,
+        'profit_factor',   case when v_sum_loss > 0 then round(v_sum_win / v_sum_loss, 2) else null end,
+        'win_loss_ratio',  case
+            when v_winners > 0 and v_losers > 0
+                then round((v_sum_win / v_winners) / (v_sum_loss / v_losers), 1)
+            else null
+        end,
+        'per_signal_edge', case when v_resolved > 0 then round(v_total_pnl / v_resolved, 2) else null end,
+        'best_streak',     v_best_streak
+    );
+end;
+$$;
+
+revoke all on function public.bcs_signals_marketing_stats() from public;
+grant execute on function public.bcs_signals_marketing_stats() to anon, authenticated;
+
+comment on function public.bcs_signals_marketing_stats() is
+  'Aggregate marketing stats for the public homepage and track-record page. Returns edge-focused metrics (profit factor, win/loss ratio, per-signal edge, best streak, etc.) plus headline counts. Only signals with status=Closed AND exit_reason set AND computable P/L count toward the rates. TP1 hits require a corroborated stamp (touch time + price) or TP exit reason, and never count on a failed-setup close (Initial Stop Hit, Next-Day Continuation Failed).';

@@ -1436,3 +1436,13 @@ Task: move "All Tickers · 10% Base Risk" to the top-right corner of the Potenti
 - Efficiency: 10/10 — one rule block, mobile-scoped.
 Self-grade: 10/10.
 Applied from memory: `phone-screenshot-means-mobile-scope`.
+
+## 2026-07-27 — Losing grades under the Wins filter (track-record ledger)
+Task: figure out why red losing cards appear under Outcome=Wins and fix it.
+- Solved the ask: 10/10 — root cause found in data, not the filter: tp1_at/tp2_at stamps from the Telegram TP-touch parser contradicting the trade's own close verdict (17 rows with 'Next-Day Continuation Failed' + TP stamps, 6 rows with tp1_at but no tp1_price, all six tickers). Win classification now requires a corroborated stamp (touch price recorded) and never counts one against a failed-setup exit; genuine TP1-then-gave-back trailing wins keep their red measured percent but state "TP1 hit before exit". Fix is code-level, so it covers every ticker, not just one.
+- Fit BCS conventions: 10/10 — page-owned files only, engine untouched (locked workbook path), audit spec mirrored, RPC fix shipped as a new never-auto-run migration, authenticity preserved (rule only removes wins, never adds).
+- Avoided AI-premium tells: 10/10 — one muted-gold uppercase subtext, no glow.
+- Efficiency: 8/10 — the external market-data verification detour (4 blocked fetches) added no signal; the sibling-overlap SQL query and the Algo's own close verdict were already decisive. Should have trusted the internal-contradiction evidence first.
+Self-grade: 9.5/10.
+Applied from memory: win-rate-two-definitions (kept the TP1-based canonical win definition, only hardened what counts as a TP1 hit); two return models never merge (modeled column untouched).
+Banked: tp-stamps-need-corroboration (edge → win-rate-two-definitions).

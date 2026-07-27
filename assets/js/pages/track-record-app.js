@@ -111,16 +111,31 @@
             'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
         ].map(s => s.trim().toLowerCase()));
 
+        /* Exits where the Algo's close verdict is that the setup failed before
+           any target was banked. The Telegram TP alert fires on a level touch,
+           so a stray tp1_at/tp2_at stamp can land on a trade the exit manager
+           never promoted into TP management. The close verdict wins: a TP stamp
+           on one of these rows does not make the trade a win. A stamp also only
+           counts when its touch price was recorded alongside it. */
+        const FAILED_SETUP_EXITS = new Set([
+            'Initial Stop Hit', 'Next-Day Continuation Failed',
+        ].map(s => s.trim().toLowerCase()));
+
+        function hasFailedSetupExit(r) {
+            return FAILED_SETUP_EXITS.has(normalizeExitReason(r.exit_reason));
+        }
         function hasTp2Hit(r) {
+            if (hasFailedSetupExit(r)) return false;
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
-            return r.tp2_at != null || status === 'tp2'
+            return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
                 || reason === 'tp2 hit' || reason === 'tp3 final target';
         }
         function hasTp1Hit(r) {
+            if (hasFailedSetupExit(r)) return false;
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
-            return r.tp1_at != null || hasTp2Hit(r)
+            return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
                 || status === 'tp1' || reason === 'tp1 hit';
         }
         function isResolved(r) {
@@ -284,7 +299,7 @@
                 return '<tr>'
                     + tradeCell(r, dir, strike)
                     + contractOpenCell(r)
-                    + stockMoveCell(entry, exit, pnl, winLoss)
+                    + stockMoveCell(r, entry, exit, pnl, winLoss)
                     + potentialReturnCell(r)
                     + '<td class="tr-exit-reason" data-label="Exit">' + (r.exit_reason || '—') + '</td>'
                     + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
@@ -430,15 +445,20 @@
         }
 
         /* Measured stock-movement outcome: direction-aware P/L percent with the
-           underlying entry → exit prices folded in as subtext. */
-        function stockMoveCell(entry, exit, pnl, winLoss) {
+           underlying entry → exit prices folded in as subtext. A trade can hit
+           TP1 and still close below entry (trailing exits); it stays a win in
+           the outcome filter, so say why or the red percent reads as a bug. */
+        function stockMoveCell(r, entry, exit, pnl, winLoss) {
             if (pnl == null) {
                 return '<td class="col-right tr-pnl" data-label="Outcome"><span class="tr-pr-na">—</span></td>';
             }
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
                 : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + '</td>';
+            const tpNote = (pnl < 0 && isWinner(r))
+                ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
+                : '';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + tpNote + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the

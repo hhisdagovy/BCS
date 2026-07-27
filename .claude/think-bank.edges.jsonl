@@ -633,3 +633,4 @@
 {"from":"restore-moved-siblings-back-to-front","to":"ancestor-scoped-rules-break-on-move","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
 {"from":"restore-moved-siblings-back-to-front","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
 {"from":"display-contents-to-share-a-row","to":"ancestor-scoped-rules-break-on-move","rel":"alternative-to","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"tp-stamps-need-corroboration","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
