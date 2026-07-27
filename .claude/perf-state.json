@@ -74,7 +74,7 @@
   "cycle_start": "2026-07-23",
   "clean_log": [
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
-    "2026-07-25 pricing: clean \u2014 perf 99 (median of 3), FCP 781.3ms, LCP 826.8ms, TBT 0ms, TTFB 9.5ms, CLS 0.00008, 514.4KB/19 requests"
+    "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests"
   ],
   "baselines": {
     "home": {
@@ -91,15 +91,17 @@
       "note": "All targets met. Cycle 3 remeasure \u2014 prior cycle-2 baseline (2026-07-06: perf 98, LCP 940.9ms, 349.5KB/52 req) grew modestly to 389.3KB/55 req, still well within budget. No fix needed."
     },
     "pricing": {
-      "date": "2026-07-25",
-      "perf": 99,
-      "fcp_ms": 781.29,
-      "lcp_ms": 826.8,
+      "date": "2026-07-27",
+      "perf_score": 98,
+      "fcp_ms": 839.88,
+      "lcp_ms": 920.22,
       "tbt_ms": 0,
-      "ttfb_ms": 9.46,
-      "cls": 8e-05,
-      "bytes": 514402,
-      "requests": 19
+      "cls": 0.00008,
+      "ttfb_ms": 8.53,
+      "total_bytes": 516078,
+      "request_count": 19,
+      "fix_applied": null,
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure — prior baseline 2026-07-06 (99/822.2ms LCP, 131KB/18 req) grew to 516.1KB/19 req: the shared footer/index dark-luxury florals addition (commit 8b992d2, wrapped-flower-2-h.webp, 371KB transfer) now loads sitewide via footer-component.js. LCP/FCP/TBT/TTFB all still comfortably within budget (image is below-fold / non-LCP element), so no fix triggered this run — flagged for a future cycle to consider lazy-loading or re-encoding that ornament if it starts affecting LCP on lighter pages."
     },
     "track-record": {
       "date": "2026-07-08",

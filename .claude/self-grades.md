@@ -1199,3 +1199,10 @@ Applied from memory: none directly cited (no perf-specific lesson matched pricin
 - Efficiency: 9/10 — scripted the 6 identical signal-page inserts in one pass with an occurrence guard instead of 6 Edits. Lost a point on Rule 14: I did not scan `.claude/think-bank-context.md` before the first tool call.
 Self-grade: 9.7/10.
 Applied from memory: `think-bank-verify-is-the-ci-gate` — banked the node, then ran `npm run verify:think-bank` (not just `build`) and confirmed the new id in the assembled JSON; kept the node at tier 3 so no tier-1 swap was needed. Not applied: Rule 14's trigger scan, which is the gap named above.
+
+## 2026-07-27 — Perf cycle: pricing section (clean)
+- Solved the ask: 10/10 — ran the exact staged-sweep routine: read state, ran 3 Lighthouse passes on /pricing, confirmed all targets met, recorded median metrics + baseline update, no fix invented since none was needed.
+- Fit BCS conventions: 10/10 — did not touch config.js/deploy.yml, did not manufacture a change on a clean page; correctly followed the "meets all targets → mark clean, exit" rule instead of chasing the byte-weight growth.
+- Avoided AI-premium tells: 10/10 — n/a, no code shipped.
+- Efficiency: 10/10 — single Lighthouse batch (3 runs), no wasted round-trips; flagged the 371KB footer ornament (from the recent dark-luxury florals commit) as a note for a future cycle rather than scope-creeping into an unrequested fix on a passing page.
+Self-grade: 10/10.
