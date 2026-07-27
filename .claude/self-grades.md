@@ -1329,3 +1329,12 @@ Task: move the chart to sit directly above the account slider.
 - Efficiency: 9/10 — also cut padB 28→14 on the printed chart, since the axis row it reserved space for is hidden, so the curve was floating well above the slider. That was not requested but is the same defect the move was meant to fix. Lost a point for not spotting it in the previous pass when I hid the axis row — the dead reserve was already there.
 Self-grade: 9.5/10. Fix: when hiding a component, check whether anything else reserves space for it.
 Applied from memory: chose CSS order over a fourth JS DOM move because of `restore-moved-siblings-back-to-front` — every additional moved node is another restore path that can half-fail.
+
+## 2026-07-26 — Compress the printed simulator block
+Task: compress and move up the slider bars, and tighten the top of the receipt to the drawn green lines.
+- Solved the ask: 9/10 — recovered 58px: chart box 168→148px, padB 14→4, padT 12→8, chart bottom margin 0.55→0.2rem, slider-wrap padding to 0, ends margin 0.45→0.28rem, slot top margin to 0, and the receipt's dashed rules 0.95→0.6rem so the curve starts just under the REF# row. The whole receipt now fits one phone screen. Not 10 because "move down the top of the receipt" is ambiguous against the drawing; I acted on the reading that matches "compress" and flagged it rather than guessing silently.
+- Fit BCS conventions: 10/10 — mobile-only, desktop re-verified unchanged.
+- Avoided AI-premium tells: 10/10 — spacing only.
+- Efficiency: 8/10 — first pass over-compressed: padding-top 1.3→1rem put the slider handle 7.9px into the value glyphs. Caught it in the screenshot, then MEASURED the clearance rather than eyeballing a fix, and found the original had ~3px of harmless box overlap already, so 1.25rem restores the visual state instead of guessing a number.
+Self-grade: 9/10. Fix: when compressing a block containing an absolutely-positioned label that tracks a control, measure label-bottom vs control-top before and after — the safe floor is the pre-change clearance, not zero.
+Applied from memory: `verify-in-a-real-browser` (the overlap was invisible in the numbers I first collected and only showed in the render), and measuring both neighbours before cutting.

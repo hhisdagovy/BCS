@@ -3647,20 +3647,22 @@
                    curve first, then the account slider, then the dials. */
                 display: flex;
                 flex-direction: column;
-                margin: 0.35rem 0 0.5rem;
+                margin: 0 0 0.5rem;
                 padding: 0;
                 background: none;
                 border: 0;
             }
+            /* Tighten the header stack so the curve starts just under the REF# row. */
+            .receipt .r-rule { margin: 0.6rem 0; }
             .receipt .r-chart-slot .chart-svg-wrap { order: 1; }
             .receipt .r-chart-slot .chart-head { order: 2; }
             .receipt .r-chart-slot .axis-row { order: 3; }
             .receipt .r-chart-slot .chart-svg-wrap {
                 aspect-ratio: unset;
-                height: 168px;
-                min-height: 168px;
-                max-height: 168px;
-                margin: 0 0 0.55rem;
+                height: 148px;
+                min-height: 148px;
+                max-height: 148px;
+                margin: 0 0 0.2rem;
                 width: 100%;
             }
             /* The "Start" tag repeats the receipt's own ACCOUNT SIZE line. */
@@ -3721,10 +3723,12 @@
             }
 
             /* ---- control deck, sized down for the receipt column (~264px) ---- */
-            .receipt .r-chart-slot .sim-slider-wrap { padding: 0 0 0.1rem; gap: 0.6rem; }
-            .receipt .r-chart-slot .sim-slider { padding-top: 1.3rem; }
+            .receipt .r-chart-slot .sim-slider-wrap { padding: 0; gap: 0.45rem; }
+            /* Enough headroom that the handle never touches the value glyphs —
+               the value tracks the handle horizontally, so they share a column. */
+            .receipt .r-chart-slot .sim-slider { padding-top: 1.25rem; }
             .receipt .r-chart-slot .sim-slider .val { font-size: 0.72rem; }
-            .receipt .r-chart-slot .sim-slider .ends { font-size: 0.5rem; margin-top: 0.45rem; }
+            .receipt .r-chart-slot .sim-slider .ends { font-size: 0.5rem; margin-top: 0.28rem; }
             .receipt .r-chart-slot .sim-controls { gap: 0.3rem; padding-top: 0.7rem; }
             .receipt .r-chart-slot .sim-seg-group { gap: 0.4rem; }
             .receipt .r-chart-slot .sim-select-wrap { width: 2.85rem; height: 2.85rem; }
