@@ -1415,7 +1415,7 @@
             margin-right: auto;
         }
         .proof-audit-section .audit-shell {
-            grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 1.25rem;
         }
         .proof-audit-section .audit-grid {
@@ -2405,9 +2405,22 @@
         }
         .audit-shell {
             display: grid;
-            grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 1.25rem;
-            align-items: stretch;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        /* One window: question view before the choice, outcome view after.
+           The hidden panel is display:none, so the shown one restarts auditSwap. */
+        .audit-shell:not(.is-revealed) .audit-outcome { display: none; }
+        .audit-shell.is-revealed .audit-card { display: none; }
+        .audit-shell .audit-card,
+        .audit-shell.is-revealed .audit-outcome {
+            animation: auditSwap 0.4s ease;
+        }
+        @keyframes auditSwap {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
         }
         .audit-card,
         .audit-outcome {
@@ -2568,31 +2581,9 @@
             min-height: 100%;
             padding: 1.4rem;
         }
-        .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
-        .audit-outcome.is-locked .audit-lock { display: flex; }
-        .audit-lock {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 2rem;
-            color: rgba(255,255,255,0.72);
-            background: linear-gradient(180deg, rgba(5,8,16,0.3), rgba(5,8,16,0.82));
-        }
-        .audit-lock-inner {
-            max-width: 250px;
-            font-size: 0.92rem;
-            line-height: 1.65;
-        }
-        .audit-lock-inner i {
-            display: block;
-            color: var(--primary-gold);
-            font-size: 1.45rem;
-            margin-bottom: 0.7rem;
-        }
+        /* Outcome header ticker — must outrank the .proof-audit-section clamp on .audit-ticker */
+        .audit-shell .audit-outcome .audit-ticker { font-size: 1.35rem; }
+        .audit-shell .audit-outcome .audit-case-top { margin-bottom: 1.1rem; }
         .audit-outcome-label {
             color: rgba(255,255,255,0.54);
             font-size: 0.72rem;
@@ -3105,6 +3096,11 @@
             }
             .audit-outcome-cell .v { font-size: 0.68rem; white-space: nowrap; }
             .audit-next-row { grid-column: 1 / -1; }
+            /* Case/ticker header takes the full first row; label/copy/result shift down */
+            .audit-shell .audit-outcome .audit-case-top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0.75rem; }
+            .audit-shell .audit-outcome .audit-outcome-label { grid-row: 2; }
+            .audit-shell .audit-outcome .audit-choice-copy { grid-row: 3; }
+            .audit-shell .audit-outcome .audit-result { grid-row: 2 / span 2; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -4634,15 +4630,15 @@
                             </div>
                         </article>
 
-                        <aside class="audit-outcome is-locked" id="auditOutcome">
-                            <div class="audit-lock">
-                                <div class="audit-lock-inner">
-                                    <i class="fas fa-lock"></i>
-                                    Choose Take It, Wait, or Skip to reveal the logged outcome.
-                                </div>
-                            </div>
-
+                        <aside class="audit-outcome" id="auditOutcome">
                             <div class="audit-reveal">
+                                <div class="audit-case-top">
+                                    <span class="audit-case-count" id="auditOutcomeCase">Case 1 of 5</span>
+                                    <span class="audit-symbol">
+                                        <span class="audit-ticker" id="auditOutcomeTicker">—</span>
+                                        <span class="audit-dir call" id="auditOutcomeDir">CALL</span>
+                                    </span>
+                                </div>
                                 <div class="audit-outcome-label">Logged Outcome</div>
                                 <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
                                 <div class="audit-result" id="auditResult">— <span>stock movement</span></div>

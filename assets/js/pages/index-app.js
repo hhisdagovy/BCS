@@ -479,11 +479,14 @@
             const exit = chooseExit(row);
             const pnl = stockPnl(row);
             const closedAt = chooseClosedAt(row);
-            const outcome = auditEl('auditOutcome');
+            const shell = auditEl('auditExperience');
             const resultEl = auditEl('auditResult');
             const nextBtn = auditEl('auditNextCase');
+            const caseLabel = `Case ${auditState.index + 1} of ${auditState.cases.length}`;
 
-            setAuditText('auditCaseCount', `Case ${auditState.index + 1} of ${auditState.cases.length}`);
+            setAuditText('auditCaseCount', caseLabel);
+            setAuditText('auditOutcomeCase', caseLabel);
+            setAuditText('auditOutcomeTicker', row.stock || '—');
             setAuditText('auditSignalTime', `Signal sent ${formatEtTime(row.timestamp)}`);
             setAuditText('auditTicker', row.stock || '—');
             setAuditText('auditSetupText', buildSetupText(row));
@@ -501,12 +504,13 @@
                 ? AUDIT_COPY[auditState.selected]
                 : 'Make your decision first.');
 
-            const dirEl = auditEl('auditDir');
-            if (dirEl) {
+            ['auditDir', 'auditOutcomeDir'].forEach((id) => {
+                const dirEl = auditEl(id);
+                if (!dirEl) return;
                 dirEl.textContent = isCall ? 'CALL' : 'PUT';
                 dirEl.classList.toggle('call', isCall);
                 dirEl.classList.toggle('put', !isCall);
-            }
+            });
 
             if (resultEl) {
                 resultEl.innerHTML = `${escapeHtml(fmtPnl(pnl))} <span>stock movement</span>`;
@@ -517,7 +521,7 @@
                     resultEl.classList.remove('win', 'loss');
                 }
             }
-            if (outcome) outcome.classList.toggle('is-locked', !auditState.revealed);
+            if (shell) shell.classList.toggle('is-revealed', auditState.revealed);
 
             document.querySelectorAll('[data-audit-choice]').forEach((button) => {
                 const isActive = auditState.revealed && button.dataset.auditChoice === auditState.selected;
