@@ -521,6 +521,8 @@
                     resultEl.classList.remove('win', 'loss');
                 }
             }
+            const outcome = auditEl('auditOutcome');
+            if (outcome) outcome.classList.toggle('is-locked', !auditState.revealed);
             if (shell) shell.classList.toggle('is-revealed', auditState.revealed);
 
             document.querySelectorAll('[data-audit-choice]').forEach((button) => {
