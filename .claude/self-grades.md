@@ -1580,3 +1580,43 @@ Branch `claude/options-contract-return-tracking-7n3nia`, 2 commits, pushed. No P
 **Concrete fixes for next run:** (1) grep new user-facing strings for `—` before
 committing, same reflex as checking `%%PLACEHOLDER%%` in config.js; (2) before
 writing any event-propagation guard, read the handler being guarded against.
+
+## 2026-07-28 — Mobile pass on the live contract value block
+
+**Read-receipt:** Should have applied `verify-in-a-real-browser` (tier 1) on the
+prior commit and did not. Applied `compact-over-stacked` this run, and found its
+boundary.
+
+**Request:** "How does it look on mobile?" — a question I should not have needed
+to be asked, since the shipping commit added a `max-width: 768px` block.
+
+**What shipped:** Footer stacks on phones with 44x44 stepper controls; total moved
+to its own row and gained a persistent "Open P&L" label (applies on desktop too,
+where it was a bare signed figure next to a contract count). Commit `2dae935`.
+
+**Self-grade: 6/10**
+
+- Solved the ask: 9. Measured both phone widths, found the real defect, restructured
+  rather than shrinking, re-verified desktop for regression, and caught the
+  ambiguous unlabeled total as a bonus.
+- BCS conventions: 9. Split-page CSS convention held, no new libraries, hit the
+  44px guideline. Deliberately went against `compact-over-stacked` and banked the
+  boundary rather than quietly ignoring the lesson.
+- Avoided AI-premium tells: 10.
+- Efficiency: 4. **This is where it went wrong.** I wrote a mobile media query in
+  the feature commit, never rendered it once, and reported the work as "verified in
+  Chromium" on the strength of a 1280px screenshot. That is the tier-1 lesson
+  violated in a new surface. Then the first mobile run was itself invalid — a
+  hand-written harness head with no `viewport` meta laid out at 981px and returned
+  a clean pass, which I would have believed if the 23px targets had not looked
+  suspicious next to a 981px "viewport".
+
+**Concrete fixes:** (1) if a diff touches a media query, the browser pass must
+include a 375px viewport before I claim done, same reflex as running the test
+suite; (2) build harness pages by copying the real page's `<head>`, never by hand,
+and assert `window.innerWidth` matches the requested viewport before trusting any
+responsive measurement.
+
+**Banked:** `responsive-css-written-is-not-verified`, `touch-target-floor-beats-compact-layout`,
+and a sharpening of tier-1 `verify-in-a-real-browser` with the silent-wrong-measurement
+sub-case.

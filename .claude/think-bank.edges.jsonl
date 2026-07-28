@@ -645,3 +645,7 @@
 {"from": "live-contract-value-reuses-reprice-engine", "to": "capture-stoppropagation-kills-own-bubble-handlers", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "live-contract-value-reuses-reprice-engine", "to": "assertion-tolerance-must-match-value-units", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "live-contract-value-reuses-reprice-engine", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "responsive-css-written-is-not-verified", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "touch-target-floor-beats-compact-layout", "to": "compact-over-stacked", "rel": "refines", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "touch-target-floor-beats-compact-layout", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "responsive-css-written-is-not-verified", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
