@@ -671,8 +671,8 @@
                 }
 
                 var notes = [];
-                if (res.tNow <= 0) notes.push('Contract has expired — value shown is what it settles at.');
-                else if (!marketOpen) notes.push('Market closed — priced off the last quote.');
+                if (res.tNow <= 0) notes.push('This contract has expired. The value shown is what it settles at.');
+                else if (!marketOpen) notes.push('Market closed. Priced off the last quote.');
                 if (noteEl) {
                     noteEl.textContent = notes.join(' ');
                     noteEl.hidden = !notes.length;
