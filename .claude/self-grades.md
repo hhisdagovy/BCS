@@ -1511,3 +1511,18 @@ Self-grade: 9.75/10.
 - Avoided AI-premium tells: 10/10 — existing brand ornament, no new decoration invented.
 - Efficiency: 10/10 — one grep to find the canonical pattern, two edits, verified in three calls.
 Self-grade: 10/10.
+
+## 2026-07-27 — Pricing page: add PayPal as a second payment option
+- Solved the ask: 10/10 — added a "Pay with PayPal" button alongside the existing Stripe CTA on both Single Channel and Full Bundle cards, wired to the correct per-plan PayPal link, updated the trust line to mention both processors; verified both link targets map to the right plan via JS href check, checked mobile stacking and no overflow.
+- Fit BCS conventions: 10/10 — kept Stripe as the visually primary (gold) button on the featured Full Bundle card, PayPal as an equal-weight outline option; no new icon/library added (grepped the fontawesome subset first this time and used fa-lock instead of guessing a paypal glyph that isn't in the subset — applied the lesson from the earlier icon miss).
+- Avoided AI-premium tells: 10/10 — plain two-button row, no glow/gradient added beyond the existing solid/outline system.
+- Efficiency: 10/10 — one CSS edit + two paired HTML edits, verified in three browser calls, no rework needed.
+- Gap not yet closed: flagged to Hamza (not yet actioned) that PayPal purchases bypass stripe-checkout-fulfillment, so member provisioning for a PayPal payment is currently manual — this is a real process gap, not a UI concern, and stays open until he decides whether to automate it.
+Self-grade: 10/10.
+
+## 2026-07-27 — Pricing page: rename "Pay with Card" to "Pay with Stripe"
+- Solved the ask: 10/10 — renamed both plan CTAs from "Pay with Card" to "Pay with Stripe" to match the "Pay with PayPal" naming convention (processor name, not payment type); verified in the browser preview on both cards.
+- Fit BCS conventions: 10/10 — trivial copy change, no structural risk, no new dependencies.
+- Avoided AI-premium tells: n/a — copy only.
+- Efficiency: 10/10 — single sed pass across both occurrences, one screenshot to confirm.
+Self-grade: 10/10.

@@ -186,18 +186,28 @@
             text-decoration-thickness: 1px;
         }
 
-        .pr-plan-cta {
-            display: inline-block;
+        .pr-plan-pay {
+            display: flex;
+            gap: 0.75rem;
             margin-top: 1.5rem;
-            padding: 0.72rem 1.5rem;
+        }
+
+        .pr-plan-cta {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.72rem 1rem;
             border-radius: 10px;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             font-weight: 700;
             font-family: inherit;
             text-decoration: none;
             cursor: pointer;
             transition: opacity 0.2s, transform 0.2s;
             border: none;
+            white-space: nowrap;
         }
 
         .pr-plan-cta:hover { opacity: 0.85; transform: translateY(-1px); }
@@ -220,6 +230,10 @@
         }
 
         .pr-plan-stripe i { margin-right: 0.3rem; }
+
+        @media (max-width: 420px) {
+            .pr-plan-pay { flex-direction: column; }
+        }
 
         .pr-plan-features {
             list-style: none;
@@ -533,10 +547,15 @@
                         <div class="pr-plan-price">$1,995 <span>one-time</span></div>
                         <div class="pr-plan-billed">Founding lifetime access, paid once</div>
                         <div class="pr-plan-after">After the 100 slots fill: <s>$2,995 / yr</s> for new members</div>
-                        <a href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
-                            Get Started <i class="fas fa-arrow-right"></i>
-                        </a>
-                        <div class="pr-plan-stripe"><i class="fab fa-stripe"></i> Secured by Stripe</div>
+                        <div class="pr-plan-pay">
+                            <a href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with Stripe
+                            </a>
+                            <a href="https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with PayPal
+                            </a>
+                        </div>
+                        <div class="pr-plan-stripe"><i class="fas fa-lock"></i> Secure checkout via Stripe or PayPal</div>
                         <ul class="pr-plan-features">
                             <li><i class="fas fa-check"></i><span><span class="pr-strong">1 signal channel</span> of your choice: SPY, AAPL, TSLA, META, NVDA or AMZN</span></li>
                             <li><i class="fas fa-check"></i><span>Real-time <span class="pr-strong">entry signal alerts</span></span></li>
@@ -557,10 +576,15 @@
                         <div class="pr-plan-price">$4,995 <span>one-time</span></div>
                         <div class="pr-plan-billed">Founding lifetime access, paid once</div>
                         <div class="pr-plan-after">After the 100 slots fill: <s>$9,995 / yr</s> for new members</div>
-                        <a href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--solid">
-                            Get Full Bundle <i class="fas fa-arrow-right"></i>
-                        </a>
-                        <div class="pr-plan-stripe"><i class="fab fa-stripe"></i> Secured by Stripe</div>
+                        <div class="pr-plan-pay">
+                            <a href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--solid">
+                                Pay with Stripe
+                            </a>
+                            <a href="https://www.paypal.com/ncp/payment/WQBC88N644RCU" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with PayPal
+                            </a>
+                        </div>
+                        <div class="pr-plan-stripe"><i class="fas fa-lock"></i> Secure checkout via Stripe or PayPal</div>
                         <ul class="pr-plan-features">
                             <li><i class="fas fa-check"></i><span><span class="pr-strong">All 6 signal channels</span>: SPY, AAPL, TSLA, META, NVDA &amp; AMZN</span></li>
                             <li><i class="fas fa-check"></i><span>Full <span class="pr-strong">member dashboard</span> with Journal, Trade Planner &amp; Portfolio Overview</span></li>

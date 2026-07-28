@@ -637,3 +637,5 @@
 {"from":"derive-published-stats-from-live-rows","to":"tp-stamps-need-corroboration","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"derive-published-stats-from-live-rows","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"healthcheck-is-liveness-not-readiness","to":"derive-published-stats-from-live-rows","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"paypal-added-as-secondary-checkout","to":"stripe-payment-stack","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"paypal-added-as-secondary-checkout","to":"fontawesome-subset-check-before-icons","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
