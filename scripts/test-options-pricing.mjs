@@ -10,7 +10,7 @@
 // contract did" is visible per trade.
 
 import {
-  blackScholesPrice, impliedVol, yearsToExpiry, repriceSignal,
+  blackScholesPrice, impliedVol, yearsToExpiry, repriceSignal, repriceLive,
 } from '../assets/js/bcs-options-pricing.mjs';
 
 let passed = 0;
@@ -51,6 +51,59 @@ approx('BS put  (100/100/1y/5%/20%)', blackScholesPrice({ type: 'Put', S: 100, K
 
 // Expiry anchored to 16:00 ET (20:00 UTC); same-day 0DTE entry is a small T.
 approx('yearsToExpiry 0DTE morning', yearsToExpiry('2026-06-15 14:05:00+00', '2026-06-15'), (6 / 24) / 365, 1e-4);
+
+// --- repriceLive: open-position valuation against a live quote ----------------
+// A real open row (TSLA put, pulled 2026-07-28).
+const liveRow = {
+  contract_type: 'Put', strike: 307.5, premium: 6.72,
+  price: 306.07, expiration: '2026-07-31', timestamp: '2026-07-28 18:10:47+00',
+};
+
+// Valued at the entry instant with the entry price, the contract is worth what
+// was paid: zero decay, zero move, zero return. This is the identity that keeps
+// the live number anchored to the same math repriceSignal uses.
+{
+  const at = repriceLive(liveRow, liveRow.price, '2026-07-28 18:10:47+00');
+  if (!at.ok) { failed += 1; console.log(`  FAIL repriceLive identity: flag ${at.flag}`); }
+  approx('repriceLive identity value', at.value, liveRow.premium, 1e-6);
+  approx('repriceLive identity return', at.contractReturn, 0, 1e-6);
+  // decay/move are dollars (per-share x100), so the solver's 1e-6 price tolerance
+  // lands at ~1e-4 here. A tenth of a cent is the meaningful bar.
+  approx('repriceLive identity decay', at.decay, 0, 1e-3);
+  approx('repriceLive identity move', at.move, 0, 1e-3);
+}
+
+// decay + move must reconstruct the total exactly — the split is a decomposition,
+// not two independent estimates.
+{
+  const r = repriceLive(liveRow, 303.0, '2026-07-29 15:00:00+00');
+  approx('repriceLive split reconstructs total', r.decay + r.move, r.perContract, 1e-9);
+  // A put with the underlying 1% lower is worth more than at entry.
+  if (!(r.perContract > 0)) { failed += 1; console.log(`  FAIL repriceLive put gains on a drop: got ${r.perContract}`); }
+  else { passed += 1; }
+  // Holding the underlying flat, time can only cost a long option money.
+  if (r.decay < 0) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL repriceLive decay is negative: got ${r.decay}`); }
+}
+
+// Leverage is the whole point: a small underlying move is a large contract move.
+{
+  const r = repriceLive(liveRow, liveRow.price * 0.99, '2026-07-28 18:10:47+00');
+  if (Math.abs(r.contractReturn) > 0.15) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL repriceLive leverage: 1% move gave only ${(r.contractReturn * 100).toFixed(1)}%`); }
+}
+
+// Bad rows must refuse to produce a number rather than invent one.
+{
+  // expiration BEFORE entry (a real data defect seen in bcs_signals)
+  const bad = repriceLive({ ...liveRow, expiration: '2026-07-23' }, 306);
+  if (!bad.ok && bad.value === null) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL repriceLive rejects stale expiration: got ${bad.value}`); }
+
+  const noQuote = repriceLive(liveRow, null);
+  if (!noQuote.ok && noQuote.flag === 'missing-inputs') { passed += 1; }
+  else { failed += 1; console.log(`  FAIL repriceLive rejects a null quote: got ${noQuote.flag}`); }
+}
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 

@@ -74,6 +74,16 @@
             if (track) track.innerHTML = buildHTML(quotes);
             updateChannelQuotes(quotes);
             if (typeof window.sc2OnQuotesUpdate === 'function') window.sc2OnQuotesUpdate(quotes);
+
+            /* Additive broadcast. sc2OnQuotesUpdate is a single-owner hook (claimed by
+             * signal-channels.js), so anything else that wants these quotes listens for
+             * the event instead of taking the hook. Latest values also parked on
+             * window.bcsLiveQuotes for listeners that mount after a tick has fired. */
+            window.bcsLiveQuotes = quotes.reduce(function (map, q) {
+                if (q.price != null) map[q.sym] = q.price;
+                return map;
+            }, {});
+            document.dispatchEvent(new CustomEvent('bcs:quotes', { detail: window.bcsLiveQuotes }));
         }
 
         document.addEventListener('DOMContentLoaded', function () {
