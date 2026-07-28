@@ -1620,3 +1620,32 @@ responsive measurement.
 **Banked:** `responsive-css-written-is-not-verified`, `touch-target-floor-beats-compact-layout`,
 and a sharpening of tier-1 `verify-in-a-real-browser` with the silent-wrong-measurement
 sub-case.
+
+## 2026-07-28 — Mobile footer reorder on the live value block
+
+**Read-receipt:** Applied `responsive-css-written-is-not-verified` (banked one turn
+earlier): measured at 375px before claiming done rather than after being asked.
+Applied `touch-target-floor-beats-compact-layout` by re-asserting 44x44 after the
+layout change.
+
+**Request:** Annotated screenshot — move "contracts" under the count, move the
+Open P&L label and figure above the buttons.
+
+**What shipped:** `.sig-live-qty-box` wrapper so count and unit stack on phones and
+stay inline on desktop; `order: -1` on the total so the reorder is CSS-only and the
+desktop DOM sequence is untouched; mobile stepper row top-aligned. Commit `8556821`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Both moves exactly as annotated, verified against the markup.
+- BCS conventions: 10. CSS-only reorder rather than a second DOM branch, wrapper
+  reused across both breakpoints, no new libraries.
+- Avoided AI-premium tells: 10.
+- Efficiency: 8. **Lost 2:** the stacking left the minus and plus centering against
+  the count plus its caption, sitting ~23px below the count box. I only caught it
+  by reading the screenshot after the fact. Stacking a flex child changes how its
+  siblings align, so `align-items` should have been settled in the same edit as the
+  `flex-direction: column`, not as a follow-up.
+
+**Concrete fix:** when switching a flex child to `column`, decide the parent's
+`align-items` in the same edit — the sibling alignment always shifts.
