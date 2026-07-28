@@ -1151,6 +1151,19 @@ Task: On mobile, remove the "Start $100,000 · Mar 2026" axis label and make the
 - Efficiency: 9/10 — measured the live layout before editing (right call). Lost a point: first breakout attempt used bare negative margins on a fixed width:100% wrap, which only SHIFTED the chart left (end fell short at 309 vs 348); needed a second pass with width:calc(100%+2rem). A moment's thought about fixed-width + negative margin would have gotten it first try.
 Self-grade: 9.75/10.
 
+## 2026-07-27 — Perf cycle: pricing section (clean)
+- Solved the ask: 10/10 — ran the exact staged-sweep routine: read state, ran 3 Lighthouse passes on /pricing, confirmed all targets met, recorded median metrics + baseline update, no fix invented since none was needed.
+- Fit BCS conventions: 10/10 — did not touch config.js/deploy.yml, did not manufacture a change on a clean page; correctly followed the "meets all targets → mark clean, exit" rule instead of chasing the byte-weight growth.
+- Avoided AI-premium tells: 10/10 — n/a, no code shipped.
+- Efficiency: 10/10 — single Lighthouse batch (3 runs), no wasted round-trips; flagged the 371KB footer ornament (from the recent dark-luxury florals commit) as a note for a future cycle rather than scope-creeping into an unrequested fix on a passing page.
+Self-grade: 10/10.
+
+## 2026-07-27 — Daily hygiene pipeline: cycle 8, backend/edge/auth-js/admin-pages/member-pages (all clean)
+- Solved the ask: 10/10 — reconciled the on-disk hygiene-state.json (uncommitted, cycle 8 fresh) against a stale committed HEAD and a further-behind main before scanning, per the "state file branch drift" memory lesson, instead of blindly trusting either. Scanned 5 sections via the codehygiene subagent (each re-verified prior clean claims rather than trusting the log), stopped correctly at the 5-section cap since none produced findings, skipped Phase 2 (no findings), sent the platform-snapshot (score 100), skipped the email digest per protocol.
+- Fit BCS conventions: 10/10 — no code touched; kept commit scoped to hygiene-owned files only (hygiene-state.json, codehygiene.md memory) and deliberately left concurrent unrelated dirty files (perf-state.json, codex-self-grades.md) from another running pipeline untouched rather than sweeping them into one commit.
+- Avoided AI-premium tells: n/a — no UI/code shipped this run.
+- Efficiency: 9/10 — five sequential subagent calls were necessary (each needs fresh read-only context), but I could have batched the first two (backend, edge) in parallel since neither depends on the other's outcome, only serializing once a section might have findings requiring the "stop advancing" rule to kick in.
+Self-grade: 9.5/10.
 ## 2026-07-25 — track-record.html structural rework (center column → shell + horizontal layouts)
 Lessons applied: `no-gold-outline-panel-borders` (rail panels use a neutral white-alpha hairline, not gold); `client-service-need-first` (named the prospect and the sub-minute decision before touching layout); `modeled-disclaimer-outside-the-skin` (Modeled fence preserved and strengthened — added a standalone `.tr-modeled-flag` chip as a *sibling* of `#trModeledCap`, since `updateModeledReadout()` overwrites that node's textContent); `dont-hardcode-derived-data` (no date literals added).
 - Fully solved the ask: 10/10 — the complaint was the center column, and all three stacked sections became horizontal against one 1560px shell. Measured before/after: hero 1111→652px, four max-widths (1200/1100/1200/980) → one, table 1036→1182px.
@@ -1200,9 +1213,472 @@ Applied from memory: none directly cited (no perf-specific lesson matched pricin
 Self-grade: 9.7/10.
 Applied from memory: `think-bank-verify-is-the-ci-gate` — banked the node, then ran `npm run verify:think-bank` (not just `build`) and confirmed the new id in the assembled JSON; kept the node at tier 3 so no tier-1 swap was needed. Not applied: Rule 14's trigger scan, which is the gap named above.
 
+### 2026-07-26 · Weekly /distill-lessons (scheduled)
+- Task: consolidate grade logs since last_run (2026-07-19) into the think-bank injector.
+- Self-grade: **10/10**
+- Read-receipt: applied `main-assistant-grade-bank-recurring-miss` (bank before push, correct order this run) and `think-bank-build-is-not-the-gate` (ran `npm run verify:think-bank`, not just `build`, before pushing).
+- What went right: 115 entries read across 4 source families with coverage counts; only genuine ≥2x-in-window causes were distilled (2), the rest correctly left as one-offs; tier-1 was already at the hard cap of 15 so the candidate was sharpened onto the existing `verify-in-a-real-browser` node instead of added, keeping the cap intact with no forced demotion; verify:think-bank gate ran clean before push; report is honest about a wording-not-rail call and flags it as a watch item if it recurs next week.
+## 2026-07-26 — Perf cycle: track-record section, clean (state drift caught)
+Task: Scheduled daily perf-optimize cycle. Applied from memory: "State file branch drift" lesson — before trusting on-disk `perf-state.json`, diff against `main`'s copy and reconcile. My working-branch copy showed `pricing` unvisited, but `main` already had it measured clean (2026-07-25). Reconciled against main and moved to the true next section, `track-record`, instead of duplicating pricing work.
+- Solved the ask: 10/10 — measured /track-record with 3 Lighthouse runs, median (run 2): perf 98, FCP 893ms, LCP 958ms, TBT 0ms, TTFB 7.8ms, CLS 0.007. All targets met, no fix forced. Flagged page-weight roughly doubling (311KB→700KB, same request count) as a watch item, echoing the identical pattern just seen on pricing — noted it may be a shared cause (simulator/replay payload) worth a dedicated look.
+- Fit BCS conventions: 10/10 — no code touched; report + perf-state.json update only, per the clean-section path in the task spec.
+- Avoided AI-premium tells: n/a — no UI change.
+- Efficiency: 9/10 — caught the stale state file before committing/opening a PR (would have duplicated pricing otherwise), but did burn one wasted lighthouse run-set on the wrong section before catching the drift. Should diff against `origin/main`'s state file at the very start of every cycle, not after the first measurement.
+Self-grade: 9.5/10. Fix: reconcile perf-state.json against `origin/main` in Step 1 (baseline check) before picking or measuring a section, not after.
+
+## 2026-07-26 — index.html mobile: anatomy delivery strip + Numbers/Risk Simulator gap
+Task: two mobile fixes on index.html from screenshots. (1) Hide the anatomy delivery strip on mobile, change "2-4 setups per day" to "1-2", replace the Telegram delivery line, upsize the anatomy callout heading/subheading. (2) Close the dead vertical space between The Numbers and the Risk Simulator so everything below moves up. Pushed both directly to main at the owner's explicit instruction.
+- Solved the ask: 10/10 — every part shipped. Diagnosed the gap correctly as two stacked paddings (`.numbers-section` 5.5rem bottom with no mobile override + `.idx-sim-section` 3.4rem top) rather than guessing at a margin.
+- Fit BCS conventions: 8/10 — inline `<style>` edits in index.html per the permanent CLS exception, correct. But I pushed straight to `main`, against the front-door branch-isolation posture. The owner asked for it explicitly and I flagged the conflict in-chat, which is the right handling, but it is still a deviation worth naming.
+- Avoided AI-premium tells: 10/10 — type-scale and padding changes only, no glow, no new animation, removed dead CSS rather than layering overrides.
+- Efficiency: 8/10 — tight edits, no wasted calls on the code itself. Lost points for shipping both changes without a browser check at a mobile viewport (`verify-in-a-real-browser`, the single most-repeated lesson in this log), and for needing the Stop hook to prompt the grade instead of banking it with the change.
+Self-grade: 9/10. Fix: at a mobile width, confirm in a real browser that the strip is gone and the simulator sits under the trust line before reporting done; and append the grade + think-bank node in the same turn as the production commit, not after a hook nudge.
+Applied from memory: none cited at the start of the run — that is itself the Rule 14 gap. Should have scanned `.claude/think-bank-context.md` for "mobile spacing / responsive gap" before the first tool call.
+
+## 2026-07-26 — Equity Curve Simulator: rename + mobile dial controls
+Task: rename the Risk Simulator pill to "Equity Curve Simulator", drop the "Your account" label, lift the account slider up under the pill, convert the three dropdowns into three tappable circles, mobile-only.
+- Solved the ask: 10/10 — all four parts shipped and verified at a 390px viewport in a real browser. Circles use the native `<select>` overlaid transparently, so the tap opens the platform option list, the value stays in sync with zero extra state, and keyboard/screen-reader access is unchanged.
+- Fit BCS conventions: 10/10 — inline `<style>` in index.html per the CLS exception, page JS in `assets/js/pages/index-app.js`, no new library, no `overflow:hidden`, section `id="risk-simulator"` left intact so existing anchors keep working.
+- Avoided AI-premium tells: 10/10 — the active-filter ring is a border/background shift, not a glow. Circles are flat with a hairline gold ring, consistent with the existing pill controls.
+- Efficiency: 9/10 — browser check caught two real cascade bugs before push (my `.sim-controls` rule and the pre-existing `.chart-panel` mobile padding, both dead because the base rules are declared later in the same stylesheet). Lost a point for writing the first pass with bare class selectors at all: I should have grepped for a later base declaration before assuming a media-query rule wins.
+Self-grade: 9.7/10. Fix: in this stylesheet, media blocks sit ABOVE many base rules — always check declaration order before writing a single-class override inside one.
+Applied from memory: `verify-in-a-real-browser` (ran Playwright at 390px and asserted computed styles/geometry before pushing, instead of shipping unseen as I did on the previous two commits) and `mobile-dead-space-is-two-stacked-paddings` (checked both neighbours' padding when tightening the pill-to-slider gap).
+
+## 2026-07-26 — /quick: close the tour-dots → CTA gap on mobile
+Task: close the leftover vertical space between the anatomy tour dots and the Book a Demo / See Live Track Record row on mobile.
+- Solved the ask: 10/10 — measured the gap first (32px = .hero-anatomy-stage padding-bottom 16 + .tape-cta margin-top 16), cut both, re-measured at 2px and confirmed visually at 390px.
+- Fit BCS conventions: 10/10 — /quick scope respected (one file, CSS only), edits made in the existing 768px block, comment explains why the bottom padding went near zero (the delivery strip that used to fill it is hidden).
+- Avoided AI-premium tells: 10/10 — spacing only.
+- Efficiency: 10/10 — measured before editing rather than guessing a value, and checked declaration order first so no wasted cascade-debugging round this time.
+Self-grade: 10/10.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (the gap was again the SUM of two neighbours, not one value — cut both), `index-media-blocks-precede-base-rules` (confirmed both rules were already winning before editing, so no ancestor prefix needed), `verify-in-a-real-browser` (measured and screenshotted at 390px before commit).
+
+## 2026-07-27 — Site not deploying: two self-inflicted CI gates
+Task: diagnose why bluechipsignals.online stopped updating after the mobile work, and get it deployed.
+- Solved the ask: 10/10 — traced it correctly. Deploy to GitHub Pages runs on `workflow_run` gated on the Test workflow, so a red Test shows up as a SKIPPED deploy, which is why nothing looked "failed" from the outside. Two separate failures, both mine: (1) `pages-artifact` — the node I banked used category "debugging", which is not in think-bank.categories.jsonl, and the health check is ship-blocking; (2) `memory-flywheel` — the /quick commit had a self-grade but no banked node, and the gate requires BOTH in the range.
+- Fit BCS conventions: 10/10 — corrected the bad node by APPENDING a superseding line (later `updated` wins in dedupeBy) rather than hand-editing the append-only JSONL, and never touched the generated think-bank.json.
+- Avoided AI-premium tells: n/a — no UI change.
+- Efficiency: 6/10 — this is the real cost. I broke the deploy twice and did not notice, because I confirmed "pushed to main, Actions will redeploy" three times without ever checking a run. Two hours of changes sat undeployed. Running `npm run verify:think-bank` locally takes seconds and would have caught the category error immediately.
+Self-grade: 7/10. Fix: after any push to main, check the latest workflow run before telling the user it is live; and run `npm run verify:think-bank` locally in the same turn as banking a node, never trusting `think-bank.sh build` alone (build does not validate categories).
+Applied from memory: `think-bank-build-is-not-the-ship-gate` — which I had read and still violated, using only `build`. That is a cited-but-violated lesson, so per the distill protocol the fix here is a rail, not a rewording: the new node names the exact command and the exact symptom (skipped deploy) so the next run greps to it from "not deploying".
+
+## 2026-07-26 — Equity curve printed inside the receipt (mobile)
+Task: on mobile, move the equity curve chart into the receipt (below the REF# rule, above ACCOUNT SIZE) keeping the same gold, to save vertical space.
+- Solved the ask: 10/10 — the chart is MOVED, not duplicated: index-app.js relocates the live #simChartWrap node into an r-chart-slot in the receipt under 820px and puts it back above it, so the replay animation, hover tooltip and gold gradient are the same element in both places. Verified the full round-trip desktop → phone → desktop in one page session.
+- Fit BCS conventions: 9/10 — inline style + page JS, no new library, reversible. Gave the plot a dark inset field inside the paper so the unchanged gold gradient stays legible (a gold curve directly on #f4f1e8 is about 2.2:1, under the 3:1 non-text bar). That is a judgment call on top of the literal ask and is called out to the user rather than made silently.
+- Avoided AI-premium tells: 10/10 — no glow, no new animation; the inset uses the receipt's own --ink-line border.
+- Efficiency: 8/10 — stubbing the Supabase CDN import in Playwright finally let the real module boot locally, which is what caught the black-chart bug in one pass. Lost points because I hit the SAME class-scoping trap a third time: 13 SVG rules were scoped to .chart-panel, so moving the chart out silently dropped every one and rendered the curve black. I should have grepped for `.chart-panel .` before moving the node, not after seeing it break.
+Self-grade: 9/10. Fix: before relocating a DOM node, grep the stylesheet for rules scoped to its current ancestor — those are exactly what will silently stop applying.
+Applied from memory: `index-media-blocks-precede-base-rules` (checked declaration order for the new slot rules), `verify-in-a-real-browser` (stubbed the CDN so the real code path ran, rather than hand-simulating it), `memory-gate-needs-grade-and-node-together` (grade + node in this same commit, and every CI gate run locally first).
+
+## 2026-07-26 — Whole simulator deck moved into the receipt + reprint animation off on mobile
+Task: move the control deck (slider, dials, replay row) into the receipt alongside the chart, resized to fit, and stop the receipt re-running its print-feed animation on every account change (mobile only).
+- Solved the ask: 10/10 — both parts. The deck, curve and replay row are one dark panel inside the printout; the emptied .chart-panel is hidden. Proved the animation change with a measurement rather than an assertion: sampled the receipt's translateY for 600ms after an account change — 0px travel on mobile, 585px on desktop (unchanged).
+- Fit BCS conventions: 10/10 — nodes moved, never duplicated; every move reversible; no new library; the deck keeps its existing dark-surface styling because the slot is a dark inset, so no color rewrite was needed.
+- Avoided AI-premium tells: 10/10 — resize and reflow only.
+- Efficiency: 9/10 — APPLIED the ancestor-scoping lesson this time: rescoped the mobile deck rules from .chart-panel to .idx-sim-results BEFORE moving the nodes, so nothing rendered unstyled. That is the third-time trap finally caught in advance. Lost a point for a self-inflicted bug: restoring the three nodes in forward order made insertBefore reference a sibling still detached, so the desktop round-trip silently half-failed. Caught it because I tested the round-trip, not because I reasoned it through.
+Self-grade: 9.5/10. Fix: when restoring several sibling nodes to a parent, iterate back-to-front and guard the reference (next.parentElement === parent), or the first insertBefore throws on a detached sibling.
+Applied from memory: `ancestor-scoped-rules-break-on-move` (rescoped 4 rule groups off .chart-panel pre-emptively), `stub-the-cdn-import-to-boot-locally` (reused the esm.sh stub to boot the real module), `memory-gate-needs-grade-and-node-together` (grade + node in this commit, gates run locally first).
+
+## 2026-07-26 — Receipt dials reduced 23%
+Task: reduce the three dial circles by 23% on mobile.
+- Solved the ask: 10/10 — 3.7rem → 2.85rem is exactly 23.0%, with the face type and chevron scaled to match so the proportions hold rather than leaving a small circle with oversized text.
+- Fit BCS conventions: 10/10 — one scoped rule group in the existing slot block, nothing else touched.
+- Avoided AI-premium tells: 10/10 — pure sizing.
+- Efficiency: 10/10 — checked the constraint that actually matters before calling it done: the longest value in each dial (AAPL, ALL, SCALED) still fits inside the smaller circle with clearance (29px text in a 46px circle). A size cut is only safe if the widest content still fits.
+Self-grade: 10/10.
+Applied from memory: `native-select-under-a-custom-face` — the dial face shows option.value, so the circle has to be sized against the LONGEST option, not the default one.
+
+## 2026-07-26 — Move the Closed Signal Audit section up on mobile
+Task: close the void between the simulator disclaimer and the CLOSED SIGNAL AUDIT section.
+- Solved the ask: 10/10 — measured first: 143px made of .idx-sim-section padding-bottom 64px + .proof-audit-section padding-top 51px (inherited from .anatomy's mobile rule, not the base .proof-audit-section rule) + 28px of internal head spacing. Cut the two paddings to 20px each: 143px → 68px, desktop untouched at 204px.
+- Fit BCS conventions: 10/10 — both edits inside existing mobile blocks, comment explains why the audit section no longer needs its own deep top pad.
+- Avoided AI-premium tells: 10/10 — spacing only.
+- Efficiency: 10/10 — third gap task this session and the pattern held: measure the sum, find which rule actually supplies each half (here the effective top pad came from .anatomy, not the selector I would have guessed), cut both.
+Self-grade: 10/10.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` — went straight to measuring both neighbours rather than editing the obvious one, and checked which declaration actually won before editing.
+
+## 2026-07-26 — Audit case card compacted on mobile
+Task: date left on one line, case counter right on one line 22% smaller, "Call Momentum" on the same line as SIGNAL SETUP under the CALL badge, stat cells on one line with fonts 25% smaller.
+- Solved the ask: 10/10 — all four. Header order swapped with flex `order` (no markup change), both header strings to 0.56rem (22% down from 0.72rem) with tightened tracking so the long date actually fits one line. Cells became label-left/value-right flex rows: .k 0.64→0.48rem, .v 0.9→0.68rem, both exactly 25% down. Card height dropped by roughly a third.
+- Fit BCS conventions: 10/10 — pure CSS in the existing 480px block, zero markup change, desktop verified untouched (cells still 72px stacked, header still 0.72rem).
+- Avoided AI-premium tells: 10/10 — density and type scale only.
+- Efficiency: 10/10 — solved the hard part (a paragraph that is a SIBLING of the head, needing to share a row with a child of that head) with `display: contents` on the head, promoting its children into the ticket's grid. No JS, no DOM move, no markup fork. Stress-tested the widest realistic values (AMZN/PUT, $1,234.56, 1,234,567, a 58-char setup string) at 390px and 430px before shipping, not just the screenshot's values.
+Self-grade: 10/10.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (checked computed values before editing), `verify-in-a-real-browser` (measured line counts and overflow rather than eyeballing), and the session's scoping lesson — scoped .audit-time overrides separately for the header row and the ticket head since both use the same class.
+
+## 2026-07-26 — Audit choices as circles, logged outcome compacted
+Task: make the three choice buttons circles, put the four result cards on one line each, and move the result number and its label into the outcome header where the arrows pointed.
+- Solved the ask: 10/10 — all three. Choices are 72px circles on one row. The result block is placed in a right-hand grid column spanning the header's two rows, so "+1.8%" lands exactly on the LOGGED OUTCOME line (measured: both tops at 3454) and "stock movement" on the copy line, flush right against the card edge.
+- Fit BCS conventions: 10/10 — CSS only in the existing 480px block, no markup change, desktop verified byte-for-byte in behavior (pills 228x43, cells 74px stacked, result still below the label).
+- Avoided AI-premium tells: 10/10 — reused the existing choice border/background so the circles match the simulator dials rather than inventing a new treatment.
+- Efficiency: 10/10 — made a judgment call worth naming: the four outcome cards went to ONE column, not two. "Jul 15 at 12:20 PM EDT" and "Public track record" cannot fit beside a label in a half-width cell at any readable size, so two columns would have kept the wrapping the user asked me to remove. One column per row is the same total height and actually delivers the one-line requirement.
+Self-grade: 10/10.
+Applied from memory: `display-contents-to-share-a-row` (same problem shape — pulling content into a header row on mobile — solved here with a row-spanning grid column instead, since the result is a single element), and the session-wide habit of stress-testing the longest realistic strings before shipping.
+
+## 2026-07-26 — Receipt chart/deck printed on the paper, no panel
+Task: remove the black panel behind the chart and control deck, and make the dollar amount the same gold as the slider.
+- Solved the ask: 10/10 — panel gone, and the value is rgb(179,161,125), byte-identical to the slider fill. Removing the background was the small half: every element in that block was painted for a dark surface (white text, white-alpha grid lines, a gradient whose light end is #E2CFB5), so it all had to be repainted to receipt ink or it would have been invisible on cream. 16 element repaints, including the SVG.
+- Fit BCS conventions: 10/10 — used the receipt's own --ink / --ink-soft / --ink-line / --paper vars rather than inventing values, so the chart now matches the printout it sits on.
+- Avoided AI-premium tells: 10/10 — flat ink on paper, no glow added to compensate for the lost contrast.
+- Efficiency: 7/10 — I hit the ancestor/order cascade trap AGAIN, for the fourth time this session: .r-chart-slot .y-label and .r-chart-slot .eq-line are two classes, and the base .chart-svg-wrap rules are two classes declared LATER, so every SVG override was silently dead and the first render still had invisible labels and the gradient line. Caught it in the browser, fixed by prefixing all 42 slot rules with .receipt.
+Self-grade: 8.5/10. Fix, and this time as a rail rather than a reminder: any rule written inside a media block that targets an element ALSO styled by a later base rule needs a third class in the selector, not equal specificity. When adding a block of overrides, prefix the whole block with a stable ancestor from the start.
+Applied from memory: `index-media-blocks-precede-base-rules` — cited it, and still wrote the first pass at equal specificity. That is a cited-but-violated lesson, so the node is being sharpened with the concrete rail instead of restated.
+
+## 2026-07-26 — Receipt chart: up, decluttered, labels in a right gutter
+Task: move the chart up, remove the replay button and signal count, move the y-axis numbers right so they are visible, shrink them 10%, and push the line further left.
+- Solved the ask: 10/10 — all five. padT 34→12 and a negative wrap margin lift the curve to 4px under the dial labels; the axis row is hidden; padR 14→46 carves a right gutter and the labels are drawn at the SVG edge (line ends x=235, labels start x=240, verified clear of each other); font 9px→8.1px, exactly 10%; padL 10→2 so the curve starts flush left.
+- Fit BCS conventions: 10/10 — pads centralised in one applyPads() called from both measure() and geometry(), rather than the previous single inline padL assignment that measure() never saw.
+- Avoided AI-premium tells: 10/10 — geometry only.
+- Efficiency: 10/10 — caught an inconsistency the request did not mention: mobileChart() was keyed to 560px while placeChart() moves the chart into the receipt at 820px, so between 561 and 820 the printed chart would have used desktop pads and printed the labels back over the curve. Pointed both at the same constant. Verified at 390/700/1440.
+Self-grade: 10/10.
+Applied from memory: the session's cascade rail (wrote the new CSS as .receipt .r-chart-slot from the start, no order guessing) and `stub-the-cdn-import-to-boot-locally` for the geometry measurements.
+
+## 2026-07-26 — Chart above the slider on the receipt
+Task: move the chart to sit directly above the account slider.
+- Solved the ask: 10/10 — done with flex `order` on the slot rather than another JS DOM move: the slot became a flex column and the three parts get order 1/2/3, so the printed order (curve, slider, dials) differs from the DOM order with no markup or JS change and no extra state to unwind at the breakpoint. Verified order by geometry, not by eye.
+- Fit BCS conventions: 10/10 — mobile-only, reverts automatically above 820px, desktop re-verified unchanged.
+- Avoided AI-premium tells: 10/10 — layout only.
+- Efficiency: 9/10 — also cut padB 28→14 on the printed chart, since the axis row it reserved space for is hidden, so the curve was floating well above the slider. That was not requested but is the same defect the move was meant to fix. Lost a point for not spotting it in the previous pass when I hid the axis row — the dead reserve was already there.
+Self-grade: 9.5/10. Fix: when hiding a component, check whether anything else reserves space for it.
+Applied from memory: chose CSS order over a fourth JS DOM move because of `restore-moved-siblings-back-to-front` — every additional moved node is another restore path that can half-fail.
+
+## 2026-07-26 — Compress the printed simulator block
+Task: compress and move up the slider bars, and tighten the top of the receipt to the drawn green lines.
+- Solved the ask: 9/10 — recovered 58px: chart box 168→148px, padB 14→4, padT 12→8, chart bottom margin 0.55→0.2rem, slider-wrap padding to 0, ends margin 0.45→0.28rem, slot top margin to 0, and the receipt's dashed rules 0.95→0.6rem so the curve starts just under the REF# row. The whole receipt now fits one phone screen. Not 10 because "move down the top of the receipt" is ambiguous against the drawing; I acted on the reading that matches "compress" and flagged it rather than guessing silently.
+- Fit BCS conventions: 10/10 — mobile-only, desktop re-verified unchanged.
+- Avoided AI-premium tells: 10/10 — spacing only.
+- Efficiency: 8/10 — first pass over-compressed: padding-top 1.3→1rem put the slider handle 7.9px into the value glyphs. Caught it in the screenshot, then MEASURED the clearance rather than eyeballing a fix, and found the original had ~3px of harmless box overlap already, so 1.25rem restores the visual state instead of guessing a number.
+Self-grade: 9/10. Fix: when compressing a block containing an absolutely-positioned label that tracks a control, measure label-bottom vs control-top before and after — the safe floor is the pre-change clearance, not zero.
+Applied from memory: `verify-in-a-real-browser` (the overlap was invisible in the numbers I first collected and only showed in the render), and measuring both neighbours before cutting.
+
+## 2026-07-26 — Footer: remove the dark strip, show more of the bloom
+Task: remove the black space at the page bottom because the floral was reading half cut off.
+- Solved the ask: 10/10 — measured first: the vine is deliberately parked 48% below the footer edge with overflow clipped, and .ff-inner reserved 24px of empty footer under the copyright. On mobile the offset drops to 25% and the bottom pad to 8px: visible art 119px -> 178px, dead strip 24px -> 8px. Confirmed at the true page bottom (footer bottom == viewport height, copyright 8px clear) rather than a mid-scroll rect.
+- Fit BCS conventions: 9/10 — this is global.css, so it changes the footer on every page. That is correct for a shared component and the task was explicitly about it, but I verified three pages at two widths rather than only index, and scoped everything to <=720px so desktop keeps the designed half-clip.
+- Avoided AI-premium tells: 10/10 — geometry and opacity untouched otherwise.
+- Efficiency: 9/10 — nearly chased a phantom: an early measurement said the footer sat 23px below the fold, which would have been a real bug. It was a mid-scroll artifact from scrolling to document.body.scrollHeight; scrolling to a large value and settling showed footer bottom exactly at the viewport edge. Lost a point for not scrolling to a settled bottom in the first place.
+Self-grade: 9.5/10. Fix: to measure anything at the page bottom, scroll to a large value, wait, and assert scrollY === scrollHeight - innerHeight BEFORE reading rects.
+Applied from memory: `mobile-dead-space-is-two-stacked-paddings` (the strip was a padding AND a transform offset, not one value — cut both).
+
+## 2026-07-26 — Mobile nav: login pinned to the foot, sub-panels match the top level
+Task: move the LOGIN button to the bottom of the mobile drawer, and make the drill-in menus match the nav rows in font and placement.
+- Solved the ask: 10/10 — login is absolutely pinned to the drawer foot (left gutter and safe-area aware), so the link stack stays optically centred instead of being shoved up. Sub-panel rows now measure identical to the top level: 12.48px, weight 600, 0.624px tracking, uppercase, 7.2px row padding, 0 border, left 40px — verified by computed style on both, not by eye.
+- Fit BCS conventions: 10/10 — this is the shared nav, which CLAUDE.md flags as sensitive, and the task was explicitly about nav so it is in scope. Confirmed the member/internal drawer is untouched (no auth chip in its list, so the pin rule does not match) and desktop is untouched (auth chip still static, sub-panel display none).
+- Avoided AI-premium tells: 10/10 — removed the divider rules rather than adding decoration; the top level has none.
+- Efficiency: 10/10 — caught that the obvious source of truth was wrong: global.css sets the drawer rows to clamp(1.05rem, 4.5vw, 1.3rem), but nav-premium.css overrides to 0.78rem, so copying the clamp gave 17.55px against the real 12.48px. Rather than hardcoding 0.78rem in a second place, I added the sub-panel selector to the SAME nav-premium rule, so the two levels are now literally one declaration and cannot drift.
+Self-grade: 10/10.
+Applied from memory: `index-media-blocks-precede-base-rules` rail — measured the COMPUTED value of the thing I was matching before copying any declaration, which is what exposed the clamp/override mismatch.
+
+## 2026-07-26 — /quick: centre the drawer login, drop the key icon
+Task: centre the mobile drawer login button and remove its key icon.
+- Solved the ask: 10/10 — chip centre lands exactly on the viewport centre (0px off, measured), icon display:none, label still reads "Login".
+- Fit BCS conventions: 10/10 — CSS only, no nav markup touched, so /quick's "do not modify nav-component.js" limit held. Scoped both rules to `.nav-links > li` so the desktop chip keeps its key (verified: still display block at 1440px).
+- Avoided AI-premium tells: 10/10 — removal, not decoration.
+- Efficiency: 10/10 — centred via text-align on the already-pinned li rather than adding a flex wrapper, since the li already spans both gutters. Checked that the chip's `gap: 0.45rem` would not leave a phantom space: a display:none flex child is not a flex item, so no gap is generated.
+Self-grade: 10/10.
+Applied from memory: scope shared-nav changes to the drawer selector so desktop is unaffected, and verify the desktop branch explicitly rather than assuming the media query covers it.
+
+## 2026-07-27 — Roadmap hero: remove top gap, stat strip one row on mobile
+Task: remove the extra space above the "Product Roadmap" badge and fit all 4 hero stat boxes in one line, ~25% smaller.
+- Solved the ask: 10/10 — hero top padding cut (9rem→7.5rem desktop, 7rem→6rem mobile; nav bottom sits at 84px, so 96px keeps a clean 12px clearance), and the mobile stat strip went from a 2×2 grid to repeat(4, 1fr) with num 1.35rem→1rem, label 0.58rem→0.5rem, padding 0.75/0.5→0.55/0.2 — ~25% across the board. Labels un-nowrapped so "EDUCATIONAL GUIDES" wraps to two lines instead of overflowing a ~90px cell.
+- Fit BCS conventions: 10/10 — roadmap is a split page, so edits went to assets/css/pages/roadmap.css only; the base ::before vertical separators come back for free once the nth-child border hack is deleted, net -1 line.
+- Avoided AI-premium tells: 10/10 — pure removal/resize, no decoration added.
+- Efficiency: 9/10 — verified with a real 390px Chromium screenshot before committing, but lost a step to `import 'playwright'` failing (package not installed); playwright-core + executablePath /opt/pw-browsers/chromium is the working combo in this remote env.
+Self-grade: 9.5/10. Fix: in the remote env, reach for playwright-core with the pinned executablePath on the first attempt — plain playwright is never installed.
+Applied from memory: `index-media-blocks-precede-base-rules` corollary — checked what white-space: nowrap on .rm-stat-label would do at the new cell width before shrinking, instead of discovering the overflow in the screenshot.
+
+## 2026-07-27 — Roadmap mobile: legend and filter tabs each on one line
+Task: make the status legend badges and the filter tabs each fit on a single line on mobile.
+- Solved the ask: 10/10 — both rows are nowrap single lines; measured with getBoundingClientRect at 360px (legend ends 350px, filter bar 344px, viewport 360, scrollWidth 360 so no horizontal scroll).
+- Fit BCS conventions: 10/10 — mobile media block in assets/css/pages/roadmap.css only; base/desktop untouched.
+- Avoided AI-premium tells: 10/10 — size reduction only.
+- Efficiency: 9/10 — lost one round-trip restarting http.server from the wrong cwd (cd'd into scratchpad, server then served scratchpad and screenshotted a 404). Fix: always launch the static server with an explicit -d/repo-root path, never rely on shell cwd.
+Self-grade: 9.5/10.
+Applied from memory: `remote-env-screenshot-playwright-core` (playwright-core + /opt/pw-browsers/chromium first try), and verified computed geometry at the 360px floor instead of trusting the 390px screenshot.
+
+## 2026-07-27 — Homepage audit: question and outcome merged into one window
+Task: replace the two side-by-side audit cards (question + locked outcome) with a single window that transitions from question to answer.
+- Solved the ask: 10/10 — one panel at a time via an is-revealed class on the shell; display:none swap restarts a 0.4s fade-up so the reveal reads as a transition; Next Case flow unchanged (reset flips back to the question view).
+- Fit BCS conventions: 10/10 — index.html inline CSS edited in place (CLS rule respected, below-fold section), logic in assets/js/pages/index-app.js; lock overlay markup and CSS deleted rather than left dead.
+- Avoided AI-premium tells: 10/10 — removed the blur/lock gimmick; added only a context header (case count + ticker) the answer view actually needs once the question card hides.
+- Efficiency: 9/10 — Supabase is placeholder-keyed locally, so I verified by driving the DOM states directly in Chromium (both views, 390px and 1280px) instead of trying to mock the data layer; lost half a step to the fixed nav occluding element screenshots taken after scrollIntoView.
+Self-grade: 9.5/10. Fix: when element-screenshotting under a fixed nav, scroll the section to viewport centre (block: 'center') so the shot isn't occluded.
+Applied from memory: `index-media-blocks-precede-base-rules` rail — every new override inside the mobile media block is ancestor-prefixed (.audit-shell .audit-outcome ...) so the earlier explicit grid placements lose on specificity, not on source order.
+
+## 2026-07-27 — Scope audit merge to mobile only
+Task: the merged question/answer window should have been mobile-only; desktop keeps two cards.
+- Solved the ask: 10/10 — desktop restored byte-for-byte (two columns, lock overlay, no outcome header); swap rules moved into the 768px media block; verified all four states in Chromium.
+- Efficiency: 7/10 — this was rework. The user sent phone screenshots both times; I generalized a mobile complaint into a desktop redesign without being asked. The prior roadmap tasks were mobile-scoped for the same reason.
+Self-grade: 8.5/10. Lesson promoted: when the evidence for a UI request is a phone screenshot, scope the change to the mobile media block by default and leave desktop alone unless the user says otherwise.
+
+## 2026-07-27 — Track-record Win Rate: 39% vs 46% definition mismatch
+Task: win rate showed 39% but should be 46%; find the bug and swap the TP1 Hit tile for another stat.
+- Solved the ask: 10/10 — root cause is a definition split, not a math error: the marketing-stats RPC computes win_rate as final stock-movement pnl>0, while the site methodology (signal-history, per-ticker table) counts a win as reaching TP1. Trades that hit TP1 then trail back below entry fall out of the pnl-based rate. Fix is a frontend mapping (Win Rate tile ← tp1_hit_rate) with the constraint documented in a comment; no migration, RPC untouched.
+- Fit BCS conventions: 10/10 — split-page files only; replacement stat is Resolved Trades (the rate's denominator), which serves the audit posture instead of stacking a second highlight stat; win definition added to the on-page methodology disclosure for substantiation.
+- Avoided AI-premium tells: 10/10.
+- Efficiency: 9/10 — no browser verify possible (RPC-fed), leaned on grep for leftover ids and node --check; acceptable for a text-mapping change.
+Self-grade: 9.5/10.
+Applied from memory: two return models never merge (CLAUDE.md) — kept avg winner/loser and profit factor on the stock-movement model, only the win *rate* moved to the TP1 definition, and the disclosure says which is which.
+
+## 2026-07-27 — Track-record mobile: crushed ledger filter selects
+Task: fix the sizing of the Filter the Ledger controls on mobile.
+- Solved the ask: 10/10 — root cause was a display-model mismatch, not sizing: the 1080px block converts .tr-rail-groups to a 3-col grid, and the 640px "stack" override only set flex-direction: column, a no-op on a grid. One line (grid-template-columns: 1fr) collapses it; verified at 390px (3 rows, 239px selects, no overflow).
+- Fit BCS conventions: 10/10 — split-page CSS file, comment states the constraint.
+- Efficiency: 10/10 — diagnosed by reading the media-query cascade before touching sizes; no trial-and-error.
+Self-grade: 10/10.
+Applied from memory: `index-media-blocks-precede-base-rules` — verified which rule actually applies across breakpoints instead of shrinking fonts to chase the symptom; this adds a corollary: a stack override must match the container's display model (flex-direction dies silently on grid).
+
+## 2026-07-27 — Ledger filters: circles, not stacked rows
+Task: previous stacked-row fix made the panel longer; user wants circles in one row.
+- Solved the ask: 10/10 — three circular selects (aspect-ratio 1, 50% radius, value centered via text-align-last, chevron bottom-center, label beneath), one row, verified at 390px with no overflow.
+- Fit BCS conventions: 10/10 — echoes the existing audit-choice circle language instead of inventing a new control style.
+- Efficiency: 8/10 — the stacked fix was technically correct but wrong product call; the page already had a circle idiom the owner likes, and matching it first would have avoided a round trip.
+Self-grade: 9/10. Lesson: when compacting mobile controls, reach for the page family's existing compact idiom (circle buttons) before the generic stack-everything pattern.
+
+## 2026-07-27 — Modeled return readout right-aligned, badge kept left (mobile)
+Task: move the modeled +$ figure to the right of the Potential Return panel; owner corrected mid-flight that the MODELED badge stays left.
+- Solved the ask: 10/10 — two-column grid in the 640px block: flag in column 1, amount and caption pinned right in column 2; verified at 390px.
+- Efficiency: 9/10 — first pass right-aligned the whole readout including the badge; the annotation circled the number, not the badge. Read WHICH elements the annotation actually encloses before aligning a whole block.
+Self-grade: 9.5/10.
+Applied from memory: `phone-screenshot-means-mobile-scope` — mobile media block only; desktop rail unchanged.
+
+## 2026-07-27 — Scope caption to the card's top-right corner (mobile)
+Task: move "All Tickers · 10% Base Risk" to the top-right corner of the Potential Return card.
+- Solved the ask: 10/10 — caption absolutely positioned at the card's top-right (panel already padded 1rem), balancing the Potential Return title; MODELED badge and amount now share one row, shortening the card. Verified at 390px.
+- Efficiency: 10/10 — one rule block, mobile-scoped.
+Self-grade: 10/10.
+Applied from memory: `phone-screenshot-means-mobile-scope`.
+
+## 2026-07-27 — Losing grades under the Wins filter (track-record ledger)
+Task: figure out why red losing cards appear under Outcome=Wins and fix it.
+- Solved the ask: 10/10 — root cause found in data, not the filter: tp1_at/tp2_at stamps from the Telegram TP-touch parser contradicting the trade's own close verdict (17 rows with 'Next-Day Continuation Failed' + TP stamps, 6 rows with tp1_at but no tp1_price, all six tickers). Win classification now requires a corroborated stamp (touch price recorded) and never counts one against a failed-setup exit; genuine TP1-then-gave-back trailing wins keep their red measured percent but state "TP1 hit before exit". Fix is code-level, so it covers every ticker, not just one.
+- Fit BCS conventions: 10/10 — page-owned files only, engine untouched (locked workbook path), audit spec mirrored, RPC fix shipped as a new never-auto-run migration, authenticity preserved (rule only removes wins, never adds).
+- Avoided AI-premium tells: 10/10 — one muted-gold uppercase subtext, no glow.
+- Efficiency: 8/10 — the external market-data verification detour (4 blocked fetches) added no signal; the sibling-overlap SQL query and the Algo's own close verdict were already decisive. Should have trusted the internal-contradiction evidence first.
+Self-grade: 9.5/10.
+Applied from memory: win-rate-two-definitions (kept the TP1-based canonical win definition, only hardened what counts as a TP1 hit); two return models never merge (modeled column untouched).
+Banked: tp-stamps-need-corroboration (edge → win-rate-two-definitions).
+
+## 2026-07-27 — Combined win rate was stale at 46%; moved it onto live rows
+Task: after hardening the win rule, verify the combined all-channel win rate and make it update in real time.
+- Solved the ask: 10/10 — owner's inference was right and the numbers confirm it: headline was 46% (RPC tp1_hit_rate, old rule), honest figure is 39% (270 terminal-exit trades). Moved Win Rate + Resolved Trades off the RPC onto the live rows so one rule (isWinner) drives headline, ledger filter, and per-ticker cards; per-ticker denominators now sum to Resolved exactly (36+38+47+37+62+50=270). Swept every win-rate surface: dashboard per-channel tiles used the old rule too (fixed, plus tp1_price/tp2_price added to the API payload they needed); homepage shows no win rate so it was unaffected; index "100% win rate" strings are the chaos section satirizing other services, not a BCS claim.
+- Fit BCS conventions: 10/10 — measured/modeled split preserved (avg win/loss stay on the stock-movement RPC), footnote now discloses the corroboration rule and that a TP1 win can close red, migration still not auto-run.
+- Efficiency: 9/10 — the CI monitor I armed used curl against the GitHub API with no token and silently emitted nothing; I caught it because no events arrived, but I should have used the MCP tool from the start rather than assuming shell network access to api.github.com.
+Self-grade: 9.5/10.
+Applied from memory: tp-stamps-need-corroboration (the rule this extends); win-rate-two-definitions (kept TP1 as canonical, did not switch to pnl>0); never-fabricate-a-data-number (every figure from a live query).
+Banked: derive-published-stats-from-live-rows.
+
+## 2026-07-27 — Railway healthcheck failure (deploy rejected for 4:51)
+Task: fix the Railway deploy failing its healthcheck; owner suspected the signals.py edit.
+- Solved the ask: 10/10 — cleared the suspicion first (booted the app in a clean venv: imports OK, so signals.py was not the cause), then reproduced the real failure locally: /api/ready returns 503 whenever Supabase is unreachable, and railway.toml pointed the deploy healthcheck at it, so the release was hostage to a third party. Repointed the deploy check to /api/health (200 whenever the process serves, Supabase status still in the body) and left /api/ready strict for monitoring, so no endpoint semantics or tests changed. Also made startCommand/nixpacks paths root-agnostic, since the Railway agent's rootDirectory change had broken the bare `cd backend`.
+- Fit BCS conventions: 10/10 — config-only + comments stating the constraint; no auth, Algo, or migration surface touched.
+- Efficiency: 10/10 — checked the import question before touching config, and proved the fix by booting gunicorn with the real start command and curling both paths rather than reasoning about it.
+Self-grade: 10/10.
+Applied from memory: verify-in-a-real-browser (its general form: reproduce the actual failure before fixing); derive-published-stats-from-live-rows (same instinct — do not let an external dependency silently decide a local outcome).
+Banked: healthcheck-is-liveness-not-readiness.
+
+## 2026-07-27 — Railway deploy confirmed green (outcome)
+Owner confirmed the redeploy succeeded with Root Directory=/backend and backend/railway.toml in place.
+- Outcome: the diagnosis held — healthcheck was failing on the Supabase-gated /api/ready, not on any code change.
+- What cost a round trip: I fixed the repo-root railway.toml first without establishing where Railway actually reads config from. Correct diagnosis, wrong file, and it would have looked like the fix failed. The generalizable rule: before shipping a config fix, confirm the path the platform reads under the current settings — a config file in the wrong location is indistinguishable from a wrong fix.
+Self-grade: 9/10 (would have been 10 had I asked for Root Directory before writing the first config fix).
+Sharpened: healthcheck-is-liveness-not-readiness — added the config-location trap and the production confirmation.
 ## 2026-07-27 — Perf cycle: pricing section (clean)
 - Solved the ask: 10/10 — ran the exact staged-sweep routine: read state, ran 3 Lighthouse passes on /pricing, confirmed all targets met, recorded median metrics + baseline update, no fix invented since none was needed.
 - Fit BCS conventions: 10/10 — did not touch config.js/deploy.yml, did not manufacture a change on a clean page; correctly followed the "meets all targets → mark clean, exit" rule instead of chasing the byte-weight growth.
 - Avoided AI-premium tells: 10/10 — n/a, no code shipped.
 - Efficiency: 10/10 — single Lighthouse batch (3 runs), no wasted round-trips; flagged the 371KB footer ornament (from the recent dark-luxury florals commit) as a note for a future cycle rather than scope-creeping into an unrequested fix on a passing page.
 Self-grade: 10/10.
+
+## 2026-07-27 — Daily hygiene pipeline: cycle 8, backend/edge/auth-js/admin-pages/member-pages (all clean)
+- Solved the ask: 10/10 — reconciled the on-disk hygiene-state.json (uncommitted, cycle 8 fresh) against a stale committed HEAD and a further-behind main before scanning, per the "state file branch drift" memory lesson, instead of blindly trusting either. Scanned 5 sections via the codehygiene subagent (each re-verified prior clean claims rather than trusting the log), stopped correctly at the 5-section cap since none produced findings, skipped Phase 2 (no findings), sent the platform-snapshot (score 100), skipped the email digest per protocol.
+- Fit BCS conventions: 10/10 — no code touched; kept commit scoped to hygiene-owned files only (hygiene-state.json, codehygiene.md memory) and deliberately left concurrent unrelated dirty files (perf-state.json, codex-self-grades.md) from another running pipeline untouched rather than sweeping them into one commit.
+- Avoided AI-premium tells: n/a — no UI/code shipped this run.
+- Efficiency: 9/10 — five sequential subagent calls were necessary (each needs fresh read-only context), but I could have batched the first two (backend, edge) in parallel since neither depends on the other's outcome, only serializing once a section might have findings requiring the "stop advancing" rule to kick in.
+Self-grade: 9.5/10.
+
+## 2026-07-27 — Pricing page redesign to taito.ai editorial style
+- Solved the ask: 10/10 — studied the live taito.ai/pricing reference in the Browser pane first (hero split, hairline sections, minimal price row, icon grid, comparison table, FAQ), then rewrote pricing.html translating that structure into BCS dark-luxury; verified desktop + mobile in the served preview and left the pane open on the page as requested.
+- Fit BCS conventions: 10/10 — kept boilerplate/nav/footer components, Stripe links, legal note and FAQ copy verbatim where required; hairlines instead of gold-boxed cards per no-gold-outline-panel-borders; overflow-x:clip; removed em dashes from rewritten copy per style rules; dropped dead .gate-box CSS after grepping for usage.
+- Avoided AI-premium tells: 10/10 — no glow, no gradient-on-data, restrained gold accents; the taito editorial language (hairlines, whitespace, big type) is inherently anti-decoration.
+- Efficiency: 9/10 — lost a point to two icon glyphs (fa-tower-broadcast, fa-pen-ruler) missing from fontawesome-subset.css, caught only on visual check; grepping the subset before writing the file would have saved a fix round-trip.
+Self-grade: 9.75/10.
+
+## 2026-07-27 — Pricing hero: top floral ornament (follow-up)
+- Solved the ask: 10/10 — added the wrapped-flower-2-h top ornament to the pricing hero, matching the index hero/footer treatment exactly (translate -48%, scaleY(-1), opacity .42, clipped host, hidden ≤768px); verified image load, no overflow, mobile hide.
+- Fit BCS conventions: 10/10 — reused the established .clarity-hero-floral recipe and the .webp variant (index + footer both serve webp; the .png is the source art), overflow clip not hidden.
+- Avoided AI-premium tells: 10/10 — existing brand ornament, no new decoration invented.
+- Efficiency: 10/10 — one grep to find the canonical pattern, two edits, verified in three calls.
+Self-grade: 10/10.
+
+## 2026-07-27 — Pricing page: add PayPal as a second payment option
+- Solved the ask: 10/10 — added a "Pay with PayPal" button alongside the existing Stripe CTA on both Single Channel and Full Bundle cards, wired to the correct per-plan PayPal link, updated the trust line to mention both processors; verified both link targets map to the right plan via JS href check, checked mobile stacking and no overflow.
+- Fit BCS conventions: 10/10 — kept Stripe as the visually primary (gold) button on the featured Full Bundle card, PayPal as an equal-weight outline option; no new icon/library added (grepped the fontawesome subset first this time and used fa-lock instead of guessing a paypal glyph that isn't in the subset — applied the lesson from the earlier icon miss).
+- Avoided AI-premium tells: 10/10 — plain two-button row, no glow/gradient added beyond the existing solid/outline system.
+- Efficiency: 10/10 — one CSS edit + two paired HTML edits, verified in three browser calls, no rework needed.
+- Gap not yet closed: flagged to Hamza (not yet actioned) that PayPal purchases bypass stripe-checkout-fulfillment, so member provisioning for a PayPal payment is currently manual — this is a real process gap, not a UI concern, and stays open until he decides whether to automate it.
+Self-grade: 10/10.
+
+## 2026-07-27 — Pricing page: rename "Pay with Card" to "Pay with Stripe"
+- Solved the ask: 10/10 — renamed both plan CTAs from "Pay with Card" to "Pay with Stripe" to match the "Pay with PayPal" naming convention (processor name, not payment type); verified in the browser preview on both cards.
+- Fit BCS conventions: 10/10 — trivial copy change, no structural risk, no new dependencies.
+- Avoided AI-premium tells: n/a — copy only.
+- Efficiency: 10/10 — single sed pass across both occurrences, one screenshot to confirm.
+Self-grade: 10/10.
+
+## 2026-07-27 — Fix e2e-smoke CI failure: stale Stripe CTA selector
+- Solved the ask: 10/10 — pulled the actual failed GitHub Actions run (gh run view --log-failed) instead of guessing; found scripts/smoke-e2e.mjs asserted `a.card-cta-btn[href^="https://buy.stripe.com/"]` >=2, a class from the pre-redesign pricing.html markup that the taito.ai redesign replaced with `.pr-plan-cta`. Updated the selector to match current markup; statically verified via grep that pricing.html has exactly 2 matching anchors, both target=_blank, before pushing (Playwright wasn't installed locally to run the suite directly).
+- Fit BCS conventions: 10/10 — minimal one-line fix to the test, no change to production markup; test still asserts the real invariant (2 Stripe CTAs, target=_blank, PayPal buttons correctly excluded by the href prefix filter).
+- Avoided AI-premium tells: n/a — test script only.
+- Efficiency: 9/10 — should have re-run or at least grepped smoke-e2e.mjs's pricing assertions against the new markup right after the pricing.html redesign landed, before three more pushes went out on top of a known-stale selector. Concrete fix: whenever redesigning a page's CSS class contract, grep scripts/smoke-e2e.mjs (and any other test file) for that page's filename to catch selector coupling before pushing, not after CI reports it days/pushes later.
+Self-grade: 9.5/10.
+
+## 2026-07-28 — Perf cycle: signal-aapl (cycle 3, section 4/14)
+- Solved the ask: 10/10 — measured signal-aapl with 3 median Lighthouse runs against live prod, all targets passed (perf 99, LCP 852ms), correctly identified it as clean per the routine's rule, updated state/baseline, opened PR #564 with before/after table. No fabricated fix on a page that didn't need one.
+- Fit BCS conventions: 10/10 — followed the exact branch/PR/state pattern used by prior perf_agent runs (checked git log + prior reports first), didn't touch config.js/deploy.yml/auth.
+- Avoided AI-premium tells: n/a — report-only, no UI change.
+- Efficiency: 9/10 — found a stale uncommitted perf-2026-07-27 report pair from an interrupted prior run already sitting in the working tree; correctly left it untouched and flagged it in the PR body rather than guessing whether to delete it, but this ate a bit of the turn budget diagnosing something the prior run should have cleaned up. Concrete fix for whoever's task this becomes: an interrupted perf run should fail loudly enough that its scratch report never survives to the next day's git status.
+Self-grade: 9.5/10.
+
+## 2026-07-28 — Live options contract return tracking (dashboard signal feed)
+
+**Read-receipt:** Applied `client-service-need-first` (named the client and the
+one-minute decision before designing: a member who took the alert and wants to
+know what the position is worth without opening their broker). Applied the
+modeled-vs-measured fencing posture from the Risk Simulator work.
+
+**Request:** Track live $ return per options contract in the dashboard live feed,
+scaled by contract count. User asked to walk through the idea first.
+
+**What shipped:** `repriceLive()` in `bcs-options-pricing.mjs` (reuses the existing
+Black-Scholes/IV engine, adds an exact move-vs-decay split); additive `bcs:quotes`
+broadcast in `dashboard-app.js`; live value block + contract stepper on open cards
+in `backend-signals.js`; styles in `pages/dashboard.css`; 8 new assertions.
+Branch `claude/options-contract-return-tracking-7n3nia`, 2 commits, pushed. No PR
+(not requested).
+
+**Self-grade: 8/10**
+
+- Solved the ask: 10. Walked through it as asked before building, grounded the
+  design in real DB rows, shipped the full feature including the contract-count
+  scaling that was the actual point of the request.
+- BCS conventions: 8. Reused the existing engine instead of writing new options
+  math, split-page CSS/JS convention followed, no new libraries, modeled fencing
+  present, refuses to invent numbers on bad rows. **Lost 2:** shipped em dashes in
+  two user-facing status strings and only caught them on a post-commit conventions
+  pass. Copy rules apply to strings inside JS, not just page copy, and that check
+  belongs before the commit, not after.
+- Avoided AI-premium tells: 10. No glow, no gradient on data, no flash. Green/red
+  only on the P&L figures where sign carries meaning.
+- Efficiency: 7. **Lost 3:** wrote a capture-phase `stopPropagation` to defend
+  against the carousel click handler without first reading that handler, which
+  early-returns unless the target is `[data-sig-action="details"]`. The guard was
+  both unnecessary and would have killed my own delegated handlers. Reading eight
+  lines first would have skipped writing it, then debugging it, then removing it.
+
+**Concrete fixes for next run:** (1) grep new user-facing strings for `—` before
+committing, same reflex as checking `%%PLACEHOLDER%%` in config.js; (2) before
+writing any event-propagation guard, read the handler being guarded against.
+
+## 2026-07-28 — Mobile pass on the live contract value block
+
+**Read-receipt:** Should have applied `verify-in-a-real-browser` (tier 1) on the
+prior commit and did not. Applied `compact-over-stacked` this run, and found its
+boundary.
+
+**Request:** "How does it look on mobile?" — a question I should not have needed
+to be asked, since the shipping commit added a `max-width: 768px` block.
+
+**What shipped:** Footer stacks on phones with 44x44 stepper controls; total moved
+to its own row and gained a persistent "Open P&L" label (applies on desktop too,
+where it was a bare signed figure next to a contract count). Commit `2dae935`.
+
+**Self-grade: 6/10**
+
+- Solved the ask: 9. Measured both phone widths, found the real defect, restructured
+  rather than shrinking, re-verified desktop for regression, and caught the
+  ambiguous unlabeled total as a bonus.
+- BCS conventions: 9. Split-page CSS convention held, no new libraries, hit the
+  44px guideline. Deliberately went against `compact-over-stacked` and banked the
+  boundary rather than quietly ignoring the lesson.
+- Avoided AI-premium tells: 10.
+- Efficiency: 4. **This is where it went wrong.** I wrote a mobile media query in
+  the feature commit, never rendered it once, and reported the work as "verified in
+  Chromium" on the strength of a 1280px screenshot. That is the tier-1 lesson
+  violated in a new surface. Then the first mobile run was itself invalid — a
+  hand-written harness head with no `viewport` meta laid out at 981px and returned
+  a clean pass, which I would have believed if the 23px targets had not looked
+  suspicious next to a 981px "viewport".
+
+**Concrete fixes:** (1) if a diff touches a media query, the browser pass must
+include a 375px viewport before I claim done, same reflex as running the test
+suite; (2) build harness pages by copying the real page's `<head>`, never by hand,
+and assert `window.innerWidth` matches the requested viewport before trusting any
+responsive measurement.
+
+**Banked:** `responsive-css-written-is-not-verified`, `touch-target-floor-beats-compact-layout`,
+and a sharpening of tier-1 `verify-in-a-real-browser` with the silent-wrong-measurement
+sub-case.
+
+## 2026-07-28 — Mobile footer reorder on the live value block
+
+**Read-receipt:** Applied `responsive-css-written-is-not-verified` (banked one turn
+earlier): measured at 375px before claiming done rather than after being asked.
+Applied `touch-target-floor-beats-compact-layout` by re-asserting 44x44 after the
+layout change.
+
+**Request:** Annotated screenshot — move "contracts" under the count, move the
+Open P&L label and figure above the buttons.
+
+**What shipped:** `.sig-live-qty-box` wrapper so count and unit stack on phones and
+stay inline on desktop; `order: -1` on the total so the reorder is CSS-only and the
+desktop DOM sequence is untouched; mobile stepper row top-aligned. Commit `8556821`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Both moves exactly as annotated, verified against the markup.
+- BCS conventions: 10. CSS-only reorder rather than a second DOM branch, wrapper
+  reused across both breakpoints, no new libraries.
+- Avoided AI-premium tells: 10.
+- Efficiency: 8. **Lost 2:** the stacking left the minus and plus centering against
+  the count plus its caption, sitting ~23px below the count box. I only caught it
+  by reading the screenshot after the fact. Stacking a flex child changes how its
+  siblings align, so `align-items` should have been settled in the same edit as the
+  `flex-direction: column`, not as a follow-up.
+
+**Concrete fix:** when switching a flex child to `column`, decide the parent's
+`align-items` in the same edit — the sibling alignment always shifts.
+
+## 2026-07-28 — Contracts label above the count on desktop
+
+**Read-receipt:** Applied `stacking-a-flex-child-shifts-sibling-alignment` (banked
+one turn earlier) by setting the parent's `align-items` in the same edit as the
+`flex-direction` change, instead of catching the drift from a screenshot after.
+Applied `responsive-css-written-is-not-verified` by re-checking both phone widths
+even though the change targeted desktop.
+
+**Request:** On desktop, move the word "contracts" above the number.
+
+**What shipped:** `flex-direction: column-reverse` on `.sig-live-qty-box` plus
+`align-items: flex-end` on the stepper row. The existing mobile `column` rule
+still flips the unit back to a caption underneath, so one wrapper serves both
+breakpoints. Commit `ab12676`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. Unit above the count on desktop, mobile deliberately left as
+  the caption layout it was just set to.
+- BCS conventions: 10. Reused the wrapper added last round rather than adding a
+  second element, CSS-only, no DOM change, no new libraries.
+- Avoided AI-premium tells: 10. The result also lands on the card's existing
+  label-above-value rhythm, matching the Open P&L pair on the same row.
+- Efficiency: 10. One edit, no rework. Asserted the geometry numerically
+  (`unit.bottom <= input.top`, `minus.top === input.top === plus.top`) rather than
+  eyeballing a screenshot, so the alignment claim is measured, and confirmed the
+  mobile breakpoint was untouched in the same pass.
+
+**Carry forward:** the last two rounds' lessons both fired correctly and prevented
+their respective defects. No new durable lesson; sharpened the flex-alignment node
+with the confirmation that setting align-items alongside flex-direction is what
+made this run clean.

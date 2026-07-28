@@ -622,3 +622,32 @@
 {"from": "footer-ornament-mirrors-to-page-top", "to": "numbers-ornament-lineart-gold-corners", "rel": "refines", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
 {"from": "footer-ornament-mirrors-to-page-top", "to": "ornament-src-must-match-named-upload", "rel": "supports", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
 {"from": "about-chaos-hero-owns-the-top", "to": "footer-ornament-mirrors-to-page-top", "rel": "exception-to", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from":"mobile-dead-space-is-two-stacked-paddings","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"index-media-blocks-precede-base-rules","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"index-media-blocks-precede-base-rules","to":"mobile-dead-space-is-two-stacked-paddings","rel":"refines","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"native-select-under-a-custom-face","to":"client-service-need-first","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"memory-gate-needs-grade-and-node-together","to":"index-media-blocks-precede-base-rules","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"memory-gate-needs-grade-and-node-together","to":"verify-in-a-real-browser","rel":"refines","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"ancestor-scoped-rules-break-on-move","to":"index-media-blocks-precede-base-rules","rel":"refines","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"stub-the-cdn-import-to-boot-locally","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"restore-moved-siblings-back-to-front","to":"ancestor-scoped-rules-break-on-move","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"restore-moved-siblings-back-to-front","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"display-contents-to-share-a-row","to":"ancestor-scoped-rules-break-on-move","rel":"alternative-to","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"tp-stamps-need-corroboration","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"derive-published-stats-from-live-rows","to":"tp-stamps-need-corroboration","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"derive-published-stats-from-live-rows","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"healthcheck-is-liveness-not-readiness","to":"derive-published-stats-from-live-rows","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"paypal-added-as-secondary-checkout","to":"stripe-payment-stack","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"paypal-added-as-secondary-checkout","to":"fontawesome-subset-check-before-icons","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"smoke-test-css-class-coupling","to":"paypal-added-as-secondary-checkout","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"smoke-test-css-class-coupling","to":"fontawesome-subset-check-before-icons","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "single-owner-global-hooks-need-events", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "capture-stoppropagation-kills-own-bubble-handlers", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "assertion-tolerance-must-match-value-units", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "responsive-css-written-is-not-verified", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "touch-target-floor-beats-compact-layout", "to": "compact-over-stacked", "rel": "refines", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "touch-target-floor-beats-compact-layout", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "responsive-css-written-is-not-verified", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "stacking-a-flex-child-shifts-sibling-alignment", "to": "touch-target-floor-beats-compact-layout", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "stacking-a-flex-child-shifts-sibling-alignment", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}

@@ -195,6 +195,11 @@ def _signals_json_from_supabase_rows(rows):
             'status':       row.get('status') or 'Open',
             'tp1_at':       str(row['tp1_at']) if row.get('tp1_at') else None,
             'tp2_at':       str(row['tp2_at']) if row.get('tp2_at') else None,
+            # The touch prices corroborate the touch timestamps. A tp1_at with
+            # no tp1_price is an unconfirmed stamp, and the dashboard needs
+            # both to classify a win the same way the site does.
+            'tp1_price':    row.get('tp1_price'),
+            'tp2_price':    row.get('tp2_price'),
             'exit_reason':  row.get('exit_reason'),
             'exit_price':   row.get('exit_price'),
             'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,

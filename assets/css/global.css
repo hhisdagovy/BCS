@@ -285,11 +285,28 @@ nav {
     }
 
 
-    /* Space before auth CTA only — not before a normal last link (e.g. Roadmap). */
-    .nav-links > li:last-child:has(.nav-auth-chip),
-    .nav-links > li:last-child:has(.login-btn),
-    .nav-links > li:last-child:has(.logout-btn) {
-        margin-top: 1.8rem;
+    /* Auth CTA is pinned to the foot of the drawer rather than sitting in the
+       link stack, so the nav items stay optically centred and the action lives
+       where the thumb is. Absolute, so it takes no part in the centring. */
+    .nav-links > li:has(.nav-auth-chip),
+    .nav-links > li:has(.login-btn),
+    .nav-links > li:has(.logout-btn) {
+        position: absolute;
+        left: calc(2.5rem + env(safe-area-inset-left, 0px));
+        right: calc(2.5rem + env(safe-area-inset-right, 0px));
+        bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        margin-top: 0;
+        /* The li spans the drawer gutters, so centring its inline-flex chip
+           centres the button in the panel. */
+        text-align: center;
+    }
+
+    /* Wordmark only in the drawer — the key reads as chrome at this size. */
+    .nav-links > li .nav-auth-chip i,
+    .nav-links > li .login-btn i,
+    .nav-links > li .logout-btn i {
+        display: none;
     }
 
     .nav-links > li:last-child .nav-auth-chip,
@@ -427,12 +444,18 @@ footer {
     opacity: 0.42;
 }
 @media (max-width: 720px) {
+    /* Phone: park only ~25% of the vine below the edge instead of half, so the
+       bloom reads whole rather than sliced, and drop the empty strip under the
+       copyright line so no dark band sits between the art and the page end. */
     .bcs-footer .ff-floral {
         width: min(1400px, 200%);
-        transform: translate(-50%, 50%);
+        transform: translate(-50%, 25%);
     }
     .bcs-footer .ff-floral img {
         opacity: 0.32;
+    }
+    .bcs-footer .ff-inner {
+        padding-bottom: 0.5rem;
     }
 }
 
@@ -1436,15 +1459,24 @@ footer {
     }
 
 
+    /* The sub-panel is the same drawer one level down, so it uses the drawer's
+       own geometry: identical gutters, list optically centred, back control
+       pinned above it. */
     .nav-sub-panel {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
         position: fixed;
         inset: 0;
         z-index: 1070;
         background: rgba(5, 8, 16, 0.97);
         backdrop-filter: blur(24px);
         -webkit-backdrop-filter: blur(24px);
-        padding: 5rem 2.5rem 3rem;
+        padding:
+            calc(6rem + env(safe-area-inset-top, 0px))
+            calc(2.5rem + env(safe-area-inset-right, 0px))
+            calc(3rem + env(safe-area-inset-bottom, 0px))
+            calc(2.5rem + env(safe-area-inset-left, 0px));
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -1459,13 +1491,16 @@ footer {
     }
 
     .sub-panel-back {
+        position: absolute;
+        top: calc(5rem + env(safe-area-inset-top, 0px));
+        left: calc(2.5rem + env(safe-area-inset-left, 0px));
         background: none;
         border: none;
         color: var(--primary-gold);
         font-size: 1rem;
         font-family: inherit;
         cursor: pointer;
-        margin-bottom: 2rem;
+        margin-bottom: 0;
         padding: 0;
         display: flex;
         align-items: center;
@@ -1477,14 +1512,21 @@ footer {
         list-style: none;
         padding: 0;
         margin: 0;
+        width: 100%;
     }
 
+    /* Type matches the top-level rows: weight, case and row padding here, with
+       size and tracking owned by the shared rule in nav-premium.css so the two
+       levels cannot drift. No rules between rows; the top level has none. */
     .sub-panel-list li a {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding: 0.85rem 0;
-        border-bottom: 1px solid rgba(201, 176, 55, 0.1);
+        font-weight: 600;
+        text-transform: uppercase;
+        line-height: 1.2;
+        padding: 0.45rem 0;
+        border-bottom: none;
         color: var(--light-text);
         text-decoration: none;
         transition: color 0.2s;

@@ -176,6 +176,80 @@ export function yearsToExpiry(from, expiration, closeHourUTC = 20) {
  *   tEntry: number, tExit: number
  * }}
  */
+/** Shares per US equity option contract. */
+export const CONTRACT_MULTIPLIER = 100;
+
+/**
+ * Reprice an OPEN position against a live underlying quote.
+ *
+ * Same engine as repriceSignal, pointed at "now" instead of a recorded exit:
+ * back the entry implied vol out of the stored premium, then reprice at the
+ * live underlying and the remaining time to expiry. The result is a MODELED
+ * contract value, not a fill — the constant-IV caveat in the module header
+ * applies in full, and callers must fence it as modeled.
+ *
+ * The dollar move is split into the two forces a holder actually feels:
+ *   decay — what the contract lost to time alone, holding the underlying flat
+ *   move  — what the underlying's move added or removed on top of that
+ * The two always sum to perContract, so the split is exact, not an estimate.
+ *
+ * @param {object} row    bcs_signals columns: contract_type, strike, premium,
+ *                        price (underlying at entry), expiration, timestamp
+ * @param {number} spot   live underlying price
+ * @param {string|number|Date} [now]  valuation instant, defaults to Date.now()
+ * @returns {{
+ *   ok: boolean, flag: string|null, entryIV: number|null,
+ *   value: number|null, contractReturn: number|null, perContract: number|null,
+ *   decay: number|null, move: number|null, tEntry: number, tNow: number
+ * }}
+ */
+export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, closeHourUTC = 20 } = {}) {
+  const type = row.contract_type || 'Call';
+  const K = Number(row.strike);
+  const entryPremium = Number(row.premium);
+  const S0 = Number(row.price);
+  const S1 = Number(spot);
+  const tEntry = yearsToExpiry(row.timestamp, row.expiration, closeHourUTC);
+  const tNow = yearsToExpiry(now, row.expiration, closeHourUTC);
+
+  const out = {
+    ok: false, flag: null, entryIV: null, value: null,
+    contractReturn: null, perContract: null, decay: null, move: null, tEntry, tNow,
+  };
+
+  if (!(K > 0) || !(entryPremium > 0) || !(S0 > 0) || !(S1 > 0)) {
+    out.flag = 'missing-inputs';
+    return out;
+  }
+  if (Number.isNaN(tEntry) || Number.isNaN(tNow)) {
+    out.flag = 'bad-expiration';
+    return out;
+  }
+
+  const entryIV = impliedVol({ type, price: entryPremium, S: S0, K, T: tEntry, r, q });
+  if (entryIV == null) {
+    // Same refusal as repriceSignal: no implied vol explains the stored premium,
+    // so there is no honest number to show. Never invent one.
+    out.flag = entryPremium <= intrinsicValue({ type, S: S0, K }) + 1e-8
+      ? 'premium-below-intrinsic'
+      : 'iv-unsolvable';
+    return out;
+  }
+
+  const value = blackScholesPrice({ type, S: S1, K, T: tNow, sigma: entryIV, r, q });
+  // Counterfactual: same clock, underlying never moved. Isolates pure theta.
+  const flat = blackScholesPrice({ type, S: S0, K, T: tNow, sigma: entryIV, r, q });
+
+  out.ok = true;
+  out.entryIV = entryIV;
+  out.value = value;
+  out.contractReturn = (value - entryPremium) / entryPremium;
+  out.perContract = (value - entryPremium) * CONTRACT_MULTIPLIER;
+  out.decay = (flat - entryPremium) * CONTRACT_MULTIPLIER;
+  out.move = (value - flat) * CONTRACT_MULTIPLIER;
+  return out;
+}
+
 export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {}) {
   const type = row.contract_type || 'Call';
   const call = /call/i.test(String(type));

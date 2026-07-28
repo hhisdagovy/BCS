@@ -42,7 +42,10 @@ nav.nav-premium .nav-links > li > button.nav-about-trigger,
 nav.nav-premium .nav-links > li > button.nav-admin-trigger,
 nav.nav-premium .nav-links > li > button.nav-stocks-mobile-btn,
 nav.nav-premium .nav-links > li > button.nav-about-mobile-btn,
-nav.nav-premium .nav-links > li > button.nav-admin-mobile-btn {
+nav.nav-premium .nav-links > li > button.nav-admin-mobile-btn,
+/* Drill-in panels share this rule on purpose: a sub-menu row is the same
+   control one level down, so its type can never drift from the top level. */
+nav.nav-premium .sub-panel-list li a {
     font-size: 0.78rem;
     letter-spacing: 0.05em;
 }

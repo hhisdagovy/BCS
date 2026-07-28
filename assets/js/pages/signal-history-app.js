@@ -66,22 +66,38 @@
         function getTp1At(row) { return row.tp1_at ?? row.tp1At ?? null; }
         function getTp2At(row) { return row.tp2_at ?? row.tp2At ?? null; }
         function getTp1Price(row) { return row.tp1_price ?? row.tp1Price ?? null; }
+        function getTp2Price(row) { return row.tp2_price ?? row.tp2Price ?? null; }
         function getExitReason(row) { return normalizeExitReason(row.exit_reason || row.exitReason); }
         function getStatus(row) { return String(row.status || '').trim().toLowerCase(); }
 
+        /* Exits where the Algo's close verdict is that the setup failed before
+           any target was banked. A stray TP stamp on one of these rows
+           contradicts the close and does not count; a stamp also only counts
+           when its touch price was recorded alongside it. Keep in sync with
+           track-record-app.js. */
+        const FAILED_SETUP_EXITS = new Set([
+            'Initial Stop Hit', 'Next-Day Continuation Failed',
+        ].map(normalizeExitReason));
+
+        function hasFailedSetupExit(row) {
+            return FAILED_SETUP_EXITS.has(getExitReason(row));
+        }
+
         function hasTp2Hit(row) {
+            if (hasFailedSetupExit(row)) return false;
             const reason = getExitReason(row);
             const status = getStatus(row);
-            return getTp2At(row) != null
+            return (getTp2At(row) != null && getTp2Price(row) != null)
                 || status === 'tp2'
                 || reason === 'tp2 hit'
                 || reason === 'tp3 final target';
         }
 
         function hasTp1Hit(row) {
+            if (hasFailedSetupExit(row)) return false;
             const reason = getExitReason(row);
             const status = getStatus(row);
-            return getTp1At(row) != null
+            return (getTp1At(row) != null && getTp1Price(row) != null)
                 || hasTp2Hit(row)
                 || status === 'tp1'
                 || reason === 'tp1 hit';

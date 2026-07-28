@@ -92,7 +92,7 @@
 
                 <div class="tr-figure-row tr-detail-strip">
                     <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">0</span></div>
-                    <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">0</span></div>
+                    <div class="ds-item"><span class="ds-label">Resolved Trades</span><span class="ds-value" id="trResolved">0</span></div>
                     <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
                     <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
                 </div>
@@ -116,6 +116,8 @@
                         <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+45–85%</span></span>
                         <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−20 to −40%</span></span>
                     </div>
+                    <p class="tr-fn-ratchet">A win is a closed alert that reached its first target (TP1), counted only when the touch price was recorded with it. An alert closed as Initial Stop Hit or Next-Day Continuation Failed is never counted as a win. Win Rate is wins divided by resolved trades, and Resolved Trades is that exact denominator.</p>
+                    <p class="tr-fn-ratchet">A trade can reach TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
                     <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
                     <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to bucket midpoints with a small theta drag. Modeled, not measured fills.</p>
                 </div>

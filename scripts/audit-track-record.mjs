@@ -192,17 +192,32 @@ const TERMINAL_EXIT_REASONS = new Set([
   'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
 ].map((s) => s.trim().toLowerCase()));
 
+/* Exits where the Algo's close verdict is that the setup failed before any
+   target was banked. A stray TP stamp on one of these rows contradicts the
+   close and does not count; a stamp also only counts when its touch price was
+   recorded alongside it. Keep in sync with track-record-app.js and
+   signal-history-app.js. */
+const FAILED_SETUP_EXITS = new Set([
+  'Initial Stop Hit', 'Next-Day Continuation Failed',
+].map((s) => s.trim().toLowerCase()));
+
+function hasFailedSetupExit(r) {
+  return FAILED_SETUP_EXITS.has(normalizeExitReason(r.exit_reason));
+}
+
 function hasTp2Hit(r) {
+  if (hasFailedSetupExit(r)) return false;
   const reason = normalizeExitReason(r.exit_reason);
   const status = String(r.status || '').trim().toLowerCase();
-  return r.tp2_at != null || status === 'tp2'
+  return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
     || reason === 'tp2 hit' || reason === 'tp3 final target';
 }
 
 function hasTp1Hit(r) {
+  if (hasFailedSetupExit(r)) return false;
   const reason = normalizeExitReason(r.exit_reason);
   const status = String(r.status || '').trim().toLowerCase();
-  return r.tp1_at != null || hasTp2Hit(r)
+  return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
     || status === 'tp1' || reason === 'tp1 hit';
 }
 

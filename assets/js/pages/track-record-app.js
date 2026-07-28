@@ -111,16 +111,31 @@
             'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
         ].map(s => s.trim().toLowerCase()));
 
+        /* Exits where the Algo's close verdict is that the setup failed before
+           any target was banked. The Telegram TP alert fires on a level touch,
+           so a stray tp1_at/tp2_at stamp can land on a trade the exit manager
+           never promoted into TP management. The close verdict wins: a TP stamp
+           on one of these rows does not make the trade a win. A stamp also only
+           counts when its touch price was recorded alongside it. */
+        const FAILED_SETUP_EXITS = new Set([
+            'Initial Stop Hit', 'Next-Day Continuation Failed',
+        ].map(s => s.trim().toLowerCase()));
+
+        function hasFailedSetupExit(r) {
+            return FAILED_SETUP_EXITS.has(normalizeExitReason(r.exit_reason));
+        }
         function hasTp2Hit(r) {
+            if (hasFailedSetupExit(r)) return false;
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
-            return r.tp2_at != null || status === 'tp2'
+            return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
                 || reason === 'tp2 hit' || reason === 'tp3 final target';
         }
         function hasTp1Hit(r) {
+            if (hasFailedSetupExit(r)) return false;
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
-            return r.tp1_at != null || hasTp2Hit(r)
+            return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
                 || status === 'tp1' || reason === 'tp1 hit';
         }
         function isResolved(r) {
@@ -135,18 +150,44 @@
             return hasTp1Hit(r);
         }
 
-        /* ---- data ---- */
+        /* ---- data ----
+           Paged to completion, not capped. The Win Rate and Resolved Trades
+           tiles are computed from these rows, so a partial fetch would publish
+           a wrong rate with no visible symptom. Asking for an exact count and
+           paging until we hold every row makes the result independent of
+           whatever server-side row ceiling is in effect. */
+        const ROWS_PER_PAGE = 1000;
+        const MAX_PAGES = 25;   // hard stop so a bad count can't spin forever
+        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
+
         async function loadClosedSignals() {
             try {
                 const sb = await getSupabase();
-                const { data, error } = await sb
-                    .from('bcs_signals')
-                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
-                    .eq('status', 'Closed')
-                    .order('closed_at', { ascending: false, nullsFirst: false })
-                    .limit(1000);
-                if (error) throw error;
-                return data || [];
+                const rows = [];
+                let total = null;
+                for (let page = 0; page < MAX_PAGES; page += 1) {
+                    const from = page * ROWS_PER_PAGE;
+                    const { data, error, count } = await sb
+                        .from('bcs_signals')
+                        .select(CLOSED_COLUMNS, { count: 'exact' })
+                        .eq('status', 'Closed')
+                        /* id breaks ties so a row can't shift between pages */
+                        .order('closed_at', { ascending: false, nullsFirst: false })
+                        .order('id', { ascending: true })
+                        .range(from, from + ROWS_PER_PAGE - 1);
+                    if (error) throw error;
+                    const batch = data || [];
+                    rows.push(...batch);
+                    if (total == null && typeof count === 'number') total = count;
+                    /* Stop only on proof of completeness: either we hold the
+                       counted total, or the server returned nothing more. */
+                    if (!batch.length) break;
+                    if (total != null && rows.length >= total) break;
+                }
+                if (total != null && rows.length < total) {
+                    console.warn('[BCS Track Record] fetched ' + rows.length + ' of ' + total + ' closed signals');
+                }
+                return rows;
             } catch (err) {
                 console.error('[BCS Track Record]', err);
                 return null;
@@ -170,7 +211,9 @@
         }
 
         function renderStats(stats) {
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss'];
+            /* trWin and trResolved are deliberately absent: they are derived
+               from the live rows by renderOutcomeTiles(), not from the RPC. */
+            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trAvgWin', 'trAvgLoss'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -203,11 +246,40 @@
             render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
             render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
 
-            /* Detail strip */
-            render('trWin',     'win_rate',      v => Math.round(v) + '%');
-            render('trTp1',     'tp1_hit_rate',  v => Math.round(v) + '%');
+            /* Detail strip. Avg Winner / Avg Loser stay on the RPC: they are the
+               stock-movement return model, which is measured, not TP-based. */
             render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
             render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
+        }
+
+        /* ---- Win Rate + Resolved Trades: derived from the live rows ----
+           These two are computed here rather than read from the marketing-stats
+           RPC on purpose. The RPC's tp1_hit_rate counts any tp1_at/tp2_at stamp,
+           including stamps that contradict the trade's own close verdict, so it
+           reported a materially higher win rate than the ledger and the
+           per-ticker cards on this same page were showing.
+
+           Computing from _allRows means one rule (isWinner) produces the
+           headline, the Wins/Losses filter, and every per-ticker card, so they
+           cannot drift apart, and the number moves with the 90s refresh instead
+           of waiting on a database deploy. Denominator is the terminal-exit set,
+           identical to renderPerTicker(), so the per-ticker counts sum to the
+           Resolved Trades figure exactly. */
+        function outcomeTotals() {
+            const withTerminalExit = _allRows.filter(
+                r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
+            const wins = withTerminalExit.filter(hasTp1Hit).length;
+            return { resolved: withTerminalExit.length, wins };
+        }
+        function renderOutcomeTiles() {
+            const { resolved, wins } = outcomeTotals();
+            if (!resolved) {
+                setStatText('trWin', '—');
+                setStatText('trResolved', '—');
+                return;
+            }
+            animateStatText('trWin', (wins / resolved) * 100, v => Math.round(v) + '%');
+            animateStatText('trResolved', resolved, v => Math.round(v).toLocaleString());
         }
 
         /* ---- per-ticker breakdown ----
@@ -280,7 +352,7 @@
                 return '<tr>'
                     + tradeCell(r, dir, strike)
                     + contractOpenCell(r)
-                    + stockMoveCell(entry, exit, pnl, winLoss)
+                    + stockMoveCell(r, entry, exit, pnl, winLoss)
                     + potentialReturnCell(r)
                     + '<td class="tr-exit-reason" data-label="Exit">' + (r.exit_reason || '—') + '</td>'
                     + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
@@ -426,15 +498,20 @@
         }
 
         /* Measured stock-movement outcome: direction-aware P/L percent with the
-           underlying entry → exit prices folded in as subtext. */
-        function stockMoveCell(entry, exit, pnl, winLoss) {
+           underlying entry → exit prices folded in as subtext. A trade can hit
+           TP1 and still close below entry (trailing exits); it stays a win in
+           the outcome filter, so say why or the red percent reads as a bug. */
+        function stockMoveCell(r, entry, exit, pnl, winLoss) {
             if (pnl == null) {
                 return '<td class="col-right tr-pnl" data-label="Outcome"><span class="tr-pr-na">—</span></td>';
             }
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
                 : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + '</td>';
+            const tpNote = (pnl < 0 && isWinner(r))
+                ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
+                : '';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + tpNote + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
@@ -524,6 +601,7 @@
             buildReplayMap();
             renderTable();
             renderPerTicker();
+            renderOutcomeTiles();
 
             /* Keep the dataset live: re-fetch closed signals on an interval so a
                newly closed trade joins the table and the model without a reload.
@@ -535,5 +613,6 @@
                 buildReplayMap();
                 renderTable();
                 renderPerTicker();
+                renderOutcomeTiles();
             }, 90 * 1000);
         })();

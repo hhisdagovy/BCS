@@ -14,566 +14,405 @@
     <style>
         body { overflow-x: clip; }
 
-        .gate-box {
-            background: rgba(10,14,22,0.9);
-            border: 1px solid rgba(201,176,55,0.22);
-            border-radius: 20px;
-            padding: 2.75rem 2.5rem;
-            max-width: 420px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-        }
-
         /* ================================================================
-           PRICING PAGE CONTENT
+           PRICING PAGE — editorial layout, hairline sections
         ================================================================ */
-        .pricing-hero {
-            padding: 9rem 2rem 3.5rem;
-            max-width: 880px;
+        .pr-section {
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-inner {
+            max-width: 1080px;
             margin: 0 auto;
-            position: relative;
-            text-align: center;
+            padding: 4.5rem 2rem;
         }
 
-        .pricing-hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 50%; transform: translateX(-50%);
-            width: 700px; height: 500px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.08) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .pricing-hero-inner { position: relative; z-index: 1; }
-
-        .pricing-hero-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
+        .pr-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
-            color: var(--primary-gold);
-            background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.22);
-            border-radius: 50px;
-            padding: 0.32rem 0.95rem;
-            margin-bottom: 1.35rem;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 1.6rem;
         }
 
-        .pricing-hero-eyebrow-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            flex-shrink: 0;
-        }
-
-        .pricing-hero h1 {
-            font-size: clamp(2.35rem, 5.2vw, 3.65rem);
-            font-weight: 900;
+        .pr-headline {
+            font-size: clamp(2.1rem, 4.6vw, 3.15rem);
+            font-weight: 650;
             color: var(--light-text);
-            line-height: 1.08;
+            line-height: 1.12;
             letter-spacing: -0.03em;
-            margin: 0 0 0.85rem;
+            margin: 0;
         }
 
-        .pricing-hero h1 em {
-            font-style: italic;
+        .pr-headline em {
+            font-style: normal;
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .pricing-hero-lead {
+        .pr-lead {
             color: var(--gray-text);
             font-size: 0.98rem;
-            line-height: 1.65;
-            max-width: 480px;
-            margin: 0 auto 2rem;
+            line-height: 1.7;
         }
 
-        .pricing-hero-offer {
+        /* ---- Hero: headline left, lead right ---- */
+        .pr-hero {
             position: relative;
-            text-align: left;
-            background: linear-gradient(165deg, rgba(12,16,24,0.94) 0%, rgba(8,11,15,0.88) 100%);
-            border: none;
-            border-radius: 14px;
-            padding: 1.35rem 1.5rem 1.25rem 1.65rem;
-            box-shadow:
-                0 20px 44px rgba(0,0,0,0.42),
-                inset 0 1px 0 rgba(255,255,255,0.04);
-            overflow-x: clip;
         }
 
-        .pricing-hero-offer::before {
-            content: '';
+        .pr-hero .pr-inner {
+            padding-top: 8.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Top floral — same art + treatment as the index hero / footer ornament */
+        .pr-hero-floral {
             position: absolute;
+            top: 0;
             left: 0;
-            top: 14px;
-            bottom: 14px;
-            width: 2px;
-            border-radius: 0 2px 2px 0;
-            background: rgba(255,255,255,0.1);
+            right: 0;
+            z-index: 0;
+            height: clamp(160px, 24vh, 280px);
             pointer-events: none;
+            user-select: none;
+            overflow-x: clip;
+            overflow-y: clip;
         }
 
-        .pricing-hero-offer::after {
-            content: '';
+        .pr-hero-floral img {
             position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+            left: 50%;
+            top: 0;
+            display: block;
+            width: min(1400px, 160%);
+            height: auto;
+            max-width: none;
+            transform: translate(-50%, -48%) scaleY(-1);
+            opacity: 0.42;
         }
 
-        .pricing-hero-offer-head {
+        @media (max-width: 768px) {
+            .pr-hero-floral { display: none !important; }
+        }
+
+        .pr-hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+            gap: 2rem 4rem;
+            align-items: end;
+        }
+
+        .pr-hero-grid .pr-lead {
+            max-width: 420px;
+            padding-bottom: 0.4rem;
+        }
+
+        /* ---- Price row: two columns, vertical hairline ---- */
+        .pr-plans .pr-inner {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+            gap: 0 3.5rem;
+            padding-top: 3.75rem;
+            padding-bottom: 3.75rem;
+        }
+
+        .pr-plans-vrule {
+            width: 1px;
+            background: rgba(255,255,255,0.08);
+            align-self: stretch;
+        }
+
+        .pr-plan-head {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1.15rem;
-            padding-bottom: 0.95rem;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
+            gap: 0.7rem;
+            margin-bottom: 1.1rem;
         }
 
-        .pricing-hero-offer-kicker {
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
-        }
-
-        .pricing-hero-offer-status {
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: #7adf85;
-            background: rgba(34,197,94,0.1);
-            border: 1px solid rgba(34,197,94,0.22);
-            border-radius: 999px;
-            padding: 0.22rem 0.65rem;
-        }
-
-        .pricing-hero-offer-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 0.85fr) 1px minmax(0, 1.15fr) 1px minmax(0, 1.15fr);
-            gap: 0 1.25rem;
-            align-items: start;
-        }
-
-        .pricing-hero-offer-vrule {
-            width: 1px;
-            background: rgba(255,255,255,0.07);
-            align-self: stretch;
-            min-height: 4.5rem;
-        }
-
-        .pricing-hero-slot-val {
-            font-size: clamp(2.4rem, 6vw, 3.1rem);
-            font-weight: 900;
-            line-height: 1;
-            letter-spacing: -0.04em;
-            font-variant-numeric: tabular-nums;
-            color: var(--light-text);
-            margin-bottom: 0.35rem;
-        }
-
-        .pricing-hero-slot-lbl {
-            font-size: 0.72rem;
+        .pr-plan-name {
+            font-size: 0.78rem;
             font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .pr-plan-pill {
+            font-size: 0.66rem;
+            font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-            line-height: 1.45;
-        }
-
-        .pricing-hero-tier {
-            border-radius: 10px;
-            padding: 0.85rem 0.95rem;
-        }
-
-        .pricing-hero-tier--active {
-            background: rgba(201,176,55,0.07);
-        }
-
-        .pricing-hero-tier--muted {
-            background: rgba(255,255,255,0.025);
-        }
-
-        .pricing-hero-tier-kicker {
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--secondary-gold);
-            margin-bottom: 0.7rem;
-        }
-
-        .pricing-hero-tier-kicker--muted {
-            color: rgba(255,255,255,0.42);
-        }
-
-        .pricing-hero-price-row {
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-
-        .pricing-hero-price-block {
-            padding: 0.55rem 0;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-        }
-
-        .pricing-hero-price-block:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .pricing-hero-price-block:first-child {
-            padding-top: 0;
-        }
-
-        .pricing-hero-price-label {
-            display: block;
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.46);
-            margin-bottom: 0.2rem;
-        }
-
-        .pricing-hero-price-val {
-            display: block;
-            font-size: 1.45rem;
-            font-weight: 900;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.03em;
-            color: var(--light-text);
-            line-height: 1.1;
-        }
-
-        .pricing-hero-tier--active .pricing-hero-price-val {
-            font-size: clamp(1.35rem, 3.2vw, 1.55rem);
-        }
-
-        .pricing-hero-price-val--muted {
-            font-size: 1.12rem;
-            font-weight: 800;
-            color: rgba(255,255,255,0.68);
-        }
-
-        .pricing-hero-offer-foot {
-            margin-top: 1rem;
-            padding-top: 0.9rem;
-            border-top: 1px solid rgba(255,255,255,0.06);
-            font-size: 0.76rem;
-            line-height: 1.55;
-            color: rgba(255,255,255,0.42);
-            text-align: center;
-        }
-
-        /* ---- Divider ---- */
-        .pricing-divider {
-            border: none;
-            border-top: 1px solid rgba(201,176,55,0.1);
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        /* ---- Cards grid ---- */
-        .pricing-cards {
-            max-width: 920px;
-            margin: 0 auto;
-            padding: 5rem 2rem;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            align-items: start;
-        }
-
-        .pricing-card {
-            background: rgba(10,14,22,0.75);
-            border: 1px solid rgba(201,176,55,0.15);
-            border-radius: 20px;
-            padding: 2.25rem 2rem;
-            position: relative;
-            transition: transform 0.25s, border-color 0.25s;
-        }
-
-        .pricing-card:hover { transform: translateY(-4px); }
-
-        .pricing-card.featured {
-            border-color: rgba(201,176,55,0.4);
-            box-shadow: 0 0 0 1px rgba(201,176,55,0.15), 0 20px 50px rgba(0,0,0,0.4);
-        }
-
-        .featured-badge {
-            position: absolute;
-            top: -13px; left: 50%; transform: translateX(-50%);
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: #080B0F;
-            font-size: 0.68rem;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            padding: 0.28rem 1rem;
-            border-radius: 20px;
-            white-space: nowrap;
-        }
-
-        .card-plan-name {
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
             color: var(--primary-gold);
-            margin-bottom: 0.65rem;
-        }
-
-        .card-tagline {
-            font-size: 0.88rem;
-            color: var(--gray-text);
-            margin-bottom: 1.5rem;
-            line-height: 1.5;
-        }
-
-        .card-price-block {
-            margin-bottom: 1.75rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
-        }
-
-        .card-future-price {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 0.65rem;
-            padding: 0.5rem 0.65rem;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.035);
-        }
-
-        .card-future-price-label {
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.44);
-            line-height: 1.35;
-            flex-shrink: 0;
-        }
-
-        .card-future-price-val {
-            font-size: 1rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.02em;
-            color: rgba(255,255,255,0.55);
-            text-decoration: line-through;
-            text-decoration-thickness: 1.5px;
-            text-decoration-color: rgba(255,255,255,0.35);
+            border: 1px solid rgba(201,176,55,0.35);
+            border-radius: 999px;
+            padding: 0.18rem 0.6rem;
             white-space: nowrap;
         }
 
-        .card-current-price {
-            font-size: 2.5rem;
-            font-weight: 900;
+        .pr-plan-price {
+            font-size: clamp(2rem, 4vw, 2.6rem);
+            font-weight: 650;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
             color: var(--light-text);
             line-height: 1;
-            letter-spacing: -0.03em;
         }
 
-        .card-current-price sup {
-            font-size: 1.2rem;
-            font-weight: 700;
-            vertical-align: super;
-            letter-spacing: 0;
+        .pr-plan-price span {
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: rgba(255,255,255,0.55);
         }
 
-        .card-price-note {
-            font-size: 0.78rem;
+        .pr-plan-billed {
+            font-size: 0.86rem;
             color: var(--gray-text);
-            margin-top: 0.4rem;
-        }
-
-        .card-savings-badge {
-            display: inline-block;
-            background: rgba(34,197,94,0.12);
-            border: 1px solid rgba(34,197,94,0.25);
-            color: #4ade80;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.2rem 0.65rem;
-            border-radius: 20px;
             margin-top: 0.6rem;
         }
 
-        .card-founding-badge {
-            display: inline-block;
-            background: rgba(201,176,55,0.12);
-            border: 1px solid rgba(201,176,55,0.28);
-            color: var(--primary-gold);
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.2rem 0.65rem;
-            border-radius: 20px;
-            margin-top: 0.5rem;
-            margin-right: 0.35rem;
+        .pr-plan-after {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.25rem;
         }
 
-        .card-cta-btn {
-            display: block;
-            width: 100%;
-            text-align: center;
-            padding: 0.9rem;
-            border-radius: 12px;
-            font-size: 0.92rem;
+        .pr-plan-after s {
+            text-decoration-thickness: 1px;
+        }
+
+        .pr-plan-pay {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .pr-plan-cta {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.72rem 1rem;
+            border-radius: 10px;
+            font-size: 0.86rem;
             font-weight: 700;
             font-family: inherit;
-            cursor: pointer;
             text-decoration: none;
+            cursor: pointer;
             transition: opacity 0.2s, transform 0.2s;
-            margin-bottom: 1.75rem;
             border: none;
+            white-space: nowrap;
         }
 
-        .pricing-card.featured .card-cta-btn {
+        .pr-plan-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .pr-plan-cta--solid {
             background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
             color: #080B0F;
         }
 
-        .pricing-card:not(.featured) .card-cta-btn {
-            background: rgba(201,176,55,0.1);
-            border: 1px solid rgba(201,176,55,0.3);
-            color: var(--primary-gold);
+        .pr-plan-cta--outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.22);
+            color: var(--light-text);
         }
 
-        .card-cta-btn:hover { opacity: 0.85; transform: translateY(-1px); }
-
-        .card-stripe-note {
-            text-align: center;
-            font-size: 0.73rem;
-            color: rgba(255,255,255,0.3);
-            margin-bottom: 1.5rem;
-        }
-
-        .card-stripe-note i { margin-right: 0.3rem; }
-
-        /* ---- Features list ---- */
-        .card-features-title {
+        .pr-plan-stripe {
             font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 0.85rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 0.85rem;
         }
 
-        .card-features {
+        .pr-plan-stripe i { margin-right: 0.3rem; }
+
+        @media (max-width: 420px) {
+            .pr-plan-pay { flex-direction: column; }
+        }
+
+        .pr-plan-features {
             list-style: none;
-            padding: 0; margin: 0;
+            padding: 1.5rem 0 0;
+            margin: 1.75rem 0 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
             display: flex;
             flex-direction: column;
             gap: 0.65rem;
         }
 
-        .card-features li {
+        .pr-plan-features li {
             display: flex;
             align-items: flex-start;
             gap: 0.65rem;
             font-size: 0.865rem;
-            color: rgba(255,255,255,0.8);
-            line-height: 1.4;
+            color: rgba(255,255,255,0.78);
+            line-height: 1.45;
         }
 
-        .card-features li i {
-            color: #4ade80;
-            font-size: 0.75rem;
-            margin-top: 0.15rem;
+        .pr-plan-features li i {
+            color: var(--primary-gold);
+            font-size: 0.72rem;
+            margin-top: 0.22rem;
             flex-shrink: 0;
         }
 
-        .pricing-card.featured .card-features li i {
-            color: var(--primary-gold);
-        }
-
-        .feature-highlight {
+        .pr-plan-features .pr-strong {
             font-weight: 600;
             color: var(--light-text);
         }
 
-        /* ---- Comparison note ---- */
-        .pricing-compare {
-            max-width: 920px;
-            margin: 0 auto;
-            padding: 0 2rem 2rem;
+        /* ---- Model grid ---- */
+        .pr-model-lead {
+            max-width: 460px;
+            margin-top: 1.1rem;
         }
 
-        .compare-box {
-            background: rgba(201,176,55,0.04);
-            border: 1px solid rgba(201,176,55,0.12);
-            border-radius: 14px;
-            padding: 1.25rem 1.5rem;
+        .pr-model-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-top: 2.75rem;
+        }
+
+        .pr-model-cell {
+            position: relative;
+            padding: 1.75rem 1.6rem 1.9rem;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-model-cell:nth-child(3n) { border-right: none; }
+        .pr-model-cell:nth-child(n+4) { border-bottom: none; }
+
+        .pr-model-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.045);
             display: flex;
             align-items: center;
-            gap: 1rem;
-        }
-
-        .compare-box i {
+            justify-content: center;
             color: var(--primary-gold);
-            font-size: 1rem;
-            flex-shrink: 0;
+            font-size: 0.95rem;
+            margin-bottom: 1.35rem;
         }
 
-        .compare-box p {
-            font-size: 0.85rem;
+        .pr-model-cell h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--light-text);
+            margin: 0 0 0.45rem;
+            padding-right: 5.5rem;
+        }
+
+        .pr-model-tag {
+            position: absolute;
+            top: 1.75rem;
+            right: 1.6rem;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            border: 1px solid rgba(201,176,55,0.3);
+            border-radius: 999px;
+            padding: 0.12rem 0.5rem;
+            white-space: nowrap;
+        }
+
+        .pr-model-cell p {
+            font-size: 0.83rem;
             color: var(--gray-text);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ---- Comparison table ---- */
+        .pr-compare-table {
+            margin-top: 2.75rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-compare-row {
+            display: grid;
+            grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
+            gap: 0 2.5rem;
+            padding: 1.35rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-compare-row--head {
+            padding: 0.9rem 0;
+        }
+
+        .pr-compare-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--light-text);
+        }
+
+        .pr-compare-row--head .pr-compare-col {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .pr-compare-row--head .pr-compare-col--now { color: var(--primary-gold); }
+        .pr-compare-row--head .pr-compare-col--later { color: rgba(255,255,255,0.4); }
+
+        .pr-compare-col {
+            font-size: 0.87rem;
             line-height: 1.55;
         }
 
-        .compare-box p strong { color: var(--light-text); }
+        .pr-compare-col--now {
+            color: rgba(255,255,255,0.85);
+            font-variant-numeric: tabular-nums;
+        }
 
-        /* ---- Divider ---- */
-        .pricing-section-divider {
-            border: none;
-            border-top: 1px solid rgba(201,176,55,0.08);
-            max-width: 920px;
-            margin: 3rem auto;
+        .pr-compare-col--later {
+            color: rgba(255,255,255,0.45);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pr-compare-note {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            line-height: 1.65;
+            margin-top: 1.75rem;
+            max-width: 720px;
+        }
+
+        .pr-compare-note strong { color: var(--light-text); }
+
+        .pr-legal {
+            margin-top: 2rem;
         }
 
         /* ---- FAQ ---- */
-        .pricing-faq {
-            max-width: 700px;
-            margin: 0 auto;
-            padding: 0 2rem 6rem;
+        .pr-faq-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+            gap: 2rem 4rem;
+            align-items: start;
         }
 
-        .faq-title {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--light-text);
-            margin-bottom: 0.5rem;
-            text-align: center;
-        }
-
-        .faq-subtitle {
-            text-align: center;
-            color: var(--gray-text);
-            font-size: 0.9rem;
-            margin-bottom: 2.5rem;
+        .pr-faq-grid .pr-headline {
+            font-size: clamp(1.7rem, 3.4vw, 2.3rem);
         }
 
         .faq-item {
-            border-bottom: 1px solid rgba(255,255,255,0.07);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .faq-item:first-child {
+            border-top: 1px solid rgba(255,255,255,0.08);
         }
 
         .faq-question {
@@ -615,23 +454,57 @@
         .faq-item.open .faq-answer { display: block; }
 
         /* ---- Responsive ---- */
-        @media (max-width: 720px) {
-            .pricing-cards {
+        @media (max-width: 860px) {
+            .pr-inner { padding: 3rem 1.25rem; }
+            .pr-hero .pr-inner { padding-top: 7rem; }
+
+            .pr-hero-grid {
                 grid-template-columns: 1fr;
-                padding: 3rem 1.25rem;
+                align-items: start;
             }
-            .pricing-hero { padding: 7rem 1.25rem 3rem; }
-            .pricing-hero-offer-grid {
+
+            .pr-plans .pr-inner {
                 grid-template-columns: 1fr;
-                gap: 1.1rem 0;
+                gap: 2.75rem 0;
             }
-            .pricing-hero-offer-vrule { display: none; }
-            .pricing-hero-slot-val { font-size: 2.2rem; }
-            .pricing-hero-tier--active .pricing-hero-price-val { font-size: 1.28rem; }
-            .pricing-hero-price-val--muted { font-size: 1rem; }
-            .card-future-price { flex-wrap: wrap; }
-            .pricing-compare, .pricing-faq { padding-left: 1.25rem; padding-right: 1.25rem; }
-            .card-current-price { font-size: 2rem; }
+
+            .pr-plans-vrule {
+                width: auto;
+                height: 1px;
+                align-self: auto;
+            }
+
+            .pr-model-grid { grid-template-columns: 1fr; }
+            .pr-model-cell { border-right: none; }
+            .pr-model-cell:nth-child(n+4) { border-bottom: 1px solid rgba(255,255,255,0.08); }
+            .pr-model-cell:last-child { border-bottom: none; }
+
+            .pr-compare-row {
+                grid-template-columns: 1fr;
+                gap: 0.45rem 0;
+            }
+
+            .pr-compare-row--head { display: none; }
+
+            .pr-compare-col--now::before {
+                content: 'Founding, now: ';
+                color: var(--primary-gold);
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .pr-compare-col--later::before {
+                content: 'Standard, after: ';
+                color: rgba(255,255,255,0.4);
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .pr-faq-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -642,207 +515,232 @@
         <div id="nav-placeholder" data-nav-type="public"></div>
         <script src="assets/js/nav-component.js"></script>
 
-        <!-- Hero -->
-        <section class="pricing-hero">
+        <main>
 
-        <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
-        <div class="bcs-top-floral" aria-hidden="true">
-            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
-                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
-        </div>
-            <div class="pricing-hero-inner">
-                <div class="pricing-hero-eyebrow">
-                    <span class="pricing-hero-eyebrow-dot" aria-hidden="true"></span>
-                    Founding lifetime offer open
+            <!-- Hero -->
+            <section class="pr-hero">
+                <div class="pr-hero-floral" aria-hidden="true">
+                    <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
+                         alt="" width="1400" height="427" decoding="async" fetchpriority="low">
                 </div>
-                <h1>Simple pricing you <em>can trust</em></h1>
-                <p class="pricing-hero-lead">
-                    Institutional-grade signals for the tickers that move markets — SPY, AAPL, NVDA, TSLA, META, and AMZN.
-                </p>
+                <div class="pr-inner">
+                    <div class="pr-eyebrow">Pricing</div>
+                    <div class="pr-hero-grid">
+                        <h1 class="pr-headline">One-time pricing,<br><em>no hidden fees</em></h1>
+                        <p class="pr-lead">
+                            Founding lifetime access to algorithmic signals on SPY, AAPL, NVDA, TSLA, META, and AMZN. 100 memberships. One payment. No renewal at these prices.
+                        </p>
+                    </div>
+                </div>
+            </section>
 
-                <div class="pricing-hero-offer">
-                    <div class="pricing-hero-offer-head">
-                        <span class="pricing-hero-offer-kicker">Membership window</span>
-                        <span class="pricing-hero-offer-status">Slots available</span>
+            <!-- Price row -->
+            <section class="pr-section pr-plans">
+                <div class="pr-inner">
+
+                    <!-- Single Channel -->
+                    <div class="pr-plan">
+                        <div class="pr-plan-head">
+                            <span class="pr-plan-name">Single Channel</span>
+                            <span class="pr-plan-pill">Lifetime</span>
+                        </div>
+                        <div class="pr-plan-price">$1,995 <span>one-time</span></div>
+                        <div class="pr-plan-billed">Founding lifetime access, paid once</div>
+                        <div class="pr-plan-after">After the 100 slots fill: <s>$2,995 / yr</s> for new members</div>
+                        <div class="pr-plan-pay">
+                            <a href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with Stripe
+                            </a>
+                            <a href="https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with PayPal
+                            </a>
+                        </div>
+                        <div class="pr-plan-stripe"><i class="fas fa-lock"></i> Secure checkout via Stripe or PayPal</div>
+                        <ul class="pr-plan-features">
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">1 signal channel</span> of your choice: SPY, AAPL, TSLA, META, NVDA or AMZN</span></li>
+                            <li><i class="fas fa-check"></i><span>Real-time <span class="pr-strong">entry signal alerts</span></span></li>
+                            <li><i class="fas fa-check"></i><span>Supporting <span class="pr-strong">educational guide</span> for your chosen stock</span></li>
+                            <li><i class="fas fa-check"></i><span>Member <span class="pr-strong">dashboard access</span></span></li>
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">Lifetime access</span> at the founding price, with no annual renewal while this offer is open</span></li>
+                        </ul>
                     </div>
-                    <div class="pricing-hero-offer-grid">
-                        <div class="pricing-hero-slot">
-                            <div class="pricing-hero-slot-val">100</div>
-                            <div class="pricing-hero-slot-lbl">Founding lifetime<br>members total</div>
+
+                    <div class="pr-plans-vrule" aria-hidden="true"></div>
+
+                    <!-- Full Bundle -->
+                    <div class="pr-plan">
+                        <div class="pr-plan-head">
+                            <span class="pr-plan-name">Full Bundle</span>
+                            <span class="pr-plan-pill">Most popular</span>
                         </div>
-                        <div class="pricing-hero-offer-vrule" aria-hidden="true"></div>
-                        <div class="pricing-hero-tier pricing-hero-tier--active">
-                            <div class="pricing-hero-tier-kicker">Now — lifetime</div>
-                            <div class="pricing-hero-price-row">
-                                <div class="pricing-hero-price-block">
-                                    <span class="pricing-hero-price-label">Single Channel</span>
-                                    <span class="pricing-hero-price-val">$1,995</span>
-                                </div>
-                                <div class="pricing-hero-price-block">
-                                    <span class="pricing-hero-price-label">Full Bundle</span>
-                                    <span class="pricing-hero-price-val">$4,995</span>
-                                </div>
-                            </div>
+                        <div class="pr-plan-price">$4,995 <span>one-time</span></div>
+                        <div class="pr-plan-billed">Founding lifetime access, paid once</div>
+                        <div class="pr-plan-after">After the 100 slots fill: <s>$9,995 / yr</s> for new members</div>
+                        <div class="pr-plan-pay">
+                            <a href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--solid">
+                                Pay with Stripe
+                            </a>
+                            <a href="https://www.paypal.com/ncp/payment/WQBC88N644RCU" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with PayPal
+                            </a>
                         </div>
-                        <div class="pricing-hero-offer-vrule" aria-hidden="true"></div>
-                        <div class="pricing-hero-tier pricing-hero-tier--muted">
-                            <div class="pricing-hero-tier-kicker pricing-hero-tier-kicker--muted">After cohort fills — annual</div>
-                            <div class="pricing-hero-price-row">
-                                <div class="pricing-hero-price-block">
-                                    <span class="pricing-hero-price-label">Single Channel</span>
-                                    <span class="pricing-hero-price-val pricing-hero-price-val--muted">$2,995/yr</span>
-                                </div>
-                                <div class="pricing-hero-price-block">
-                                    <span class="pricing-hero-price-label">Full Bundle</span>
-                                    <span class="pricing-hero-price-val pricing-hero-price-val--muted">$9,995/yr</span>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="pr-plan-stripe"><i class="fas fa-lock"></i> Secure checkout via Stripe or PayPal</div>
+                        <ul class="pr-plan-features">
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">All 6 signal channels</span>: SPY, AAPL, TSLA, META, NVDA &amp; AMZN</span></li>
+                            <li><i class="fas fa-check"></i><span>Full <span class="pr-strong">member dashboard</span> with Journal, Trade Planner &amp; Portfolio Overview</span></li>
+                            <li><i class="fas fa-check"></i><span>Access to all <span class="pr-strong">13 educational guides</span></span></li>
+                            <li><i class="fas fa-check"></i><span>Member updates included for the <span class="pr-strong">life of the service</span> under founding lifetime access</span></li>
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">Priority early access</span> to iOS &amp; Android apps at launch (Q2 2027)</span></li>
+                            <li><i class="fas fa-check"></i><span>First access to <span class="pr-strong">AI signal confidence scoring</span> (Q4 2026)</span></li>
+                            <li><i class="fas fa-check"></i><span>Member <span class="pr-strong">community hub</span> &amp; Discord access when launched</span></li>
+                        </ul>
                     </div>
-                    <p class="pricing-hero-offer-foot">
-                        One-time payment while founding slots remain. No annual renewal at the current prices. Standard annual subscriptions begin once all 100 memberships are claimed.
+
+                </div>
+            </section>
+
+            <!-- Our model -->
+            <section class="pr-section">
+                <div class="pr-inner">
+                    <div class="pr-eyebrow">Our model</div>
+                    <h2 class="pr-headline">One cohort.<br>Everything inside.</h2>
+                    <p class="pr-lead pr-model-lead">
+                        Dashboard access, guides, and updates ship with membership. No add-ons. No upsells after checkout.
                     </p>
-                </div>
-            </div>
-        </section>
 
-        <hr class="pricing-divider">
-
-        <!-- Pricing Cards -->
-        <div class="pricing-cards">
-
-            <!-- Single Channel -->
-            <div class="pricing-card">
-                <div class="card-plan-name">Single Channel</div>
-                <div class="card-tagline">Perfect for traders focused on one ticker they know well.</div>
-
-                <div class="card-price-block">
-                    <div class="card-future-price">
-                        <span class="card-future-price-label">After cohort fills</span>
-                        <span class="card-future-price-val">$2,995/yr</span>
-                    </div>
-                    <div class="card-current-price"><sup>$</sup>1,995</div>
-                    <div class="card-price-note">Founding lifetime access &middot; One-time payment while slots remain</div>
-                    <div>
-                        <span class="card-founding-badge"><i class="fas fa-infinity"></i> Lifetime · limited to 100 members</span>
-                        <span class="card-savings-badge"><i class="fas fa-tag"></i> Save $1,000 vs future annual</span>
-                    </div>
-                </div>
-
-                <a href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" class="card-cta-btn">
-                    Get Started <i class="fas fa-arrow-right"></i>
-                </a>
-                <div class="card-stripe-note"><i class="fab fa-stripe"></i> Secured by Stripe</div>
-
-                <div class="card-features-title">What's included</div>
-                <ul class="card-features">
-                    <li><i class="fas fa-check"></i><span>Access to <span class="feature-highlight">1 signal channel</span> of your choice (SPY, AAPL, TSLA, META, NVDA or AMZN)</span></li>
-                    <li><i class="fas fa-check"></i><span>Real-time <span class="feature-highlight">entry signal alerts</span></span></li>
-                    <li><i class="fas fa-check"></i><span>Supporting <span class="feature-highlight">educational guide</span> for your chosen stock</span></li>
-                    <li><i class="fas fa-check"></i><span>Member <span class="feature-highlight">dashboard access</span></span></li>
-                    <li><i class="fas fa-check"></i><span><span class="feature-highlight">Lifetime access</span> at the founding price — no annual renewal while this offer is open</span></li>
-                </ul>
-            </div>
-
-            <!-- Full Bundle -->
-            <div class="pricing-card featured">
-                <div class="featured-badge"><i class="fas fa-star"></i> &nbsp;Most Popular</div>
-                <div class="card-plan-name">Full Bundle</div>
-                <div class="card-tagline">Everything we offer, every update included, and first access to mobile apps.</div>
-
-                <div class="card-price-block">
-                    <div class="card-future-price">
-                        <span class="card-future-price-label">After cohort fills</span>
-                        <span class="card-future-price-val">$9,995/yr</span>
-                    </div>
-                    <div class="card-current-price"><sup>$</sup>4,995</div>
-                    <div class="card-price-note">Founding lifetime access &middot; One-time payment while slots remain</div>
-                    <div>
-                        <span class="card-founding-badge"><i class="fas fa-infinity"></i> Lifetime · limited to 100 members</span>
-                        <span class="card-savings-badge"><i class="fas fa-tag"></i> Save $5,000 vs future annual</span>
+                    <div class="pr-model-grid">
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-satellite-dish"></i></div>
+                            <h3>Signal channels</h3>
+                            <p>Real-time entry alerts from the Algo, delivered on Telegram. Pick 1 ticker or take all 6.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-gauge-high"></i></div>
+                            <h3>Member dashboard</h3>
+                            <p>Signal history, portfolio overview, and account tools in one place.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-book-open"></i></div>
+                            <h3>Educational guides</h3>
+                            <p>Ticker-specific playbooks that explain the setups behind each channel. All 13 with the Full Bundle.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-list-check"></i></div>
+                            <h3>Journal &amp; Trade Planner <span class="pr-model-tag">Full Bundle</span></h3>
+                            <p>Log every trade, size positions, and review outcomes without leaving the dashboard.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-mobile-screen"></i></div>
+                            <h3>Mobile apps <span class="pr-model-tag">Full Bundle</span></h3>
+                            <p>Priority early access to the iOS and Android apps at launch, planned for Q2 2027.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-infinity"></i></div>
+                            <h3>Lifetime updates</h3>
+                            <p>Founding members keep access to member updates for the life of the service. No renewal.</p>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-                <a href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" class="card-cta-btn">
-                    Get Full Bundle <i class="fas fa-arrow-right"></i>
-                </a>
-                <div class="card-stripe-note"><i class="fab fa-stripe"></i> Secured by Stripe</div>
+            <!-- Comparison -->
+            <section class="pr-section">
+                <div class="pr-inner">
+                    <div class="pr-eyebrow">Founding vs. standard</div>
+                    <h2 class="pr-headline">Why now beats later</h2>
 
-                <div class="card-features-title">Everything in Single, plus</div>
-                <ul class="card-features">
-                    <li><i class="fas fa-check"></i><span><span class="feature-highlight">All 6 signal channels</span> — SPY, AAPL, TSLA, META, NVDA &amp; AMZN</span></li>
-                    <li><i class="fas fa-check"></i><span>Full <span class="feature-highlight">member dashboard</span> — Journal, Trade Planner &amp; Portfolio Overview</span></li>
-                    <li><i class="fas fa-check"></i><span>Access to all <span class="feature-highlight">13 educational guides</span></span></li>
-                    <li><i class="fas fa-check"></i><span>Member updates included for the <span class="feature-highlight">life of the service</span> under founding lifetime access</span></li>
-                    <li><i class="fas fa-check"></i><span><span class="feature-highlight">Priority early access</span> to iOS &amp; Android apps at launch (Q2 2027)</span></li>
-                    <li><i class="fas fa-check"></i><span>First access to <span class="feature-highlight">AI signal confidence scoring</span> (Q4 2026)</span></li>
-                    <li><i class="fas fa-check"></i><span>Member <span class="feature-highlight">community hub</span> &amp; Discord access when launched</span></li>
-                </ul>
-            </div>
+                    <div class="pr-compare-table">
+                        <div class="pr-compare-row pr-compare-row--head">
+                            <div class="pr-compare-label"></div>
+                            <div class="pr-compare-col pr-compare-col--now">Founding lifetime, now</div>
+                            <div class="pr-compare-col pr-compare-col--later">Standard annual, after</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Single Channel</div>
+                            <div class="pr-compare-col pr-compare-col--now">$1,995 paid once</div>
+                            <div class="pr-compare-col pr-compare-col--later">$2,995 every year</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Full Bundle</div>
+                            <div class="pr-compare-col pr-compare-col--now">$4,995 paid once</div>
+                            <div class="pr-compare-col pr-compare-col--later">$9,995 every year</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Renewal</div>
+                            <div class="pr-compare-col pr-compare-col--now">None. One payment covers the life of the service.</div>
+                            <div class="pr-compare-col pr-compare-col--later">Renews annually unless canceled.</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Availability</div>
+                            <div class="pr-compare-col pr-compare-col--now">Limited to 100 founding members total.</div>
+                            <div class="pr-compare-col pr-compare-col--later">Opens once the founding cohort fills.</div>
+                        </div>
+                    </div>
 
-        </div>
+                    <p class="pr-compare-note">
+                        <strong>Not sure which to choose?</strong> The Full Bundle delivers over 3x more value than the single channel. At $4,995 lifetime vs. buying 6 individual founding slots at $1,995 each ($11,970 total), you save <strong>$6,975</strong> before the cohort closes. Once all 100 founding memberships are taken, new members pay annual rates ($2,995 or $9,995 per year).
+                    </p>
 
-        <!-- Comparison note -->
-        <div class="pricing-compare">
-            <div class="compare-box">
-                <i class="fas fa-circle-info"></i>
-                <p>
-                    <strong>Not sure which to choose?</strong> The Full Bundle delivers over 3x more value than the single channel — and at $4,995 lifetime vs. buying 6 individual founding slots at $1,995 each ($11,970 total), you save <strong>$6,975</strong> before the cohort closes. Once all 100 founding memberships are taken, new members pay annual rates ($2,995 or $9,995 per year).
-                </p>
-            </div>
-            <div class="bcs-legal-note">
-                Founding lifetime access is limited to 100 members at the current $1,995 and $4,995 prices; when those slots are gone, both plans become annual subscriptions at $2,995/year and $9,995/year. Lifetime access terms are defined in our <a href="terms">Terms</a>, <a href="cancellation">Cancellation &amp; Renewal Policy</a>, and <a href="refund">Refund Policy</a>. Trading signals and educational content are not financial advice and involve substantial risk. Review our <a href="disclaimer">Risk Disclaimer</a>.
-            </div>
-        </div>
-
-        <hr class="pricing-section-divider">
-
-        <!-- FAQ -->
-        <div class="pricing-faq">
-            <div class="faq-title">Common questions</div>
-            <div class="faq-subtitle">Everything you need to know before getting started.</div>
-
-            <div class="faq-item">
-                <button class="faq-question">
-                    Is this lifetime or annual?
-                    <i class="fas fa-chevron-down faq-caret"></i>
-                </button>
-                <div class="faq-answer">
-                    Right now, both plans are <strong>founding lifetime access</strong> at $1,995 (Single Channel) and $4,995 (Full Bundle). We are only accepting 100 lifetime members at these prices. After those slots are filled, new members purchase <strong>annual subscriptions</strong> at the standard rates — $2,995/year for Single Channel and $9,995/year for Full Bundle — which renew automatically unless canceled.
+                    <div class="bcs-legal-note pr-legal">
+                        Founding lifetime access is limited to 100 members at the current $1,995 and $4,995 prices; when those slots are gone, both plans become annual subscriptions at $2,995/year and $9,995/year. Lifetime access terms are defined in our <a href="terms">Terms</a>, <a href="cancellation">Cancellation &amp; Renewal Policy</a>, and <a href="refund">Refund Policy</a>. Trading signals and educational content are not financial advice and involve substantial risk. Review our <a href="disclaimer">Risk Disclaimer</a>.
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="faq-item">
-                <button class="faq-question">
-                    Which signal channel should I choose for the Single plan?
-                    <i class="fas fa-chevron-down faq-caret"></i>
-                </button>
-                <div class="faq-answer">
-                    Choose the ticker you trade most actively. SPY is great for broad market traders. TSLA and NVDA suit higher-volatility traders. AAPL, META and AMZN tend to trend more steadily. After purchase, you can contact us to select your channel.
+            <!-- FAQ -->
+            <section class="pr-section">
+                <div class="pr-inner">
+                    <div class="pr-faq-grid">
+                        <div>
+                            <div class="pr-eyebrow">FAQ</div>
+                            <h2 class="pr-headline">Common questions</h2>
+                        </div>
+                        <div>
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    Is this lifetime or annual?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    Right now, both plans are <strong>founding lifetime access</strong> at $1,995 (Single Channel) and $4,995 (Full Bundle). We are only accepting 100 lifetime members at these prices. After those slots are filled, new members purchase <strong>annual subscriptions</strong> at the standard rates, $2,995/year for Single Channel and $9,995/year for Full Bundle, which renew automatically unless canceled.
+                                </div>
+                            </div>
+
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    Which signal channel should I choose for the Single plan?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    Choose the ticker you trade most actively. SPY is great for broad market traders. TSLA and NVDA suit higher-volatility traders. AAPL, META and AMZN tend to trend more steadily. After purchase, you can contact us to select your channel.
+                                </div>
+                            </div>
+
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    When do I get access after purchasing?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    Access is created the moment your payment clears. You'll get a welcome email right away with a link to set your password, then log in and join your Telegram channels from the dashboard.
+                                </div>
+                            </div>
+
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    Is my payment information secure?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    All payments are processed through Stripe, a PCI DSS Level 1 certified payment processor trusted by millions of businesses worldwide. We never store your card details on our servers.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="faq-item">
-                <button class="faq-question">
-                    When do I get access after purchasing?
-                    <i class="fas fa-chevron-down faq-caret"></i>
-                </button>
-                <div class="faq-answer">
-                    Access is created the moment your payment clears. You'll get a welcome email right away with a link to set your password, then log in and join your Telegram channels from the dashboard.
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question">
-                    Is my payment information secure?
-                    <i class="fas fa-chevron-down faq-caret"></i>
-                </button>
-                <div class="faq-answer">
-                    All payments are processed through Stripe — a PCI DSS Level 1 certified payment processor trusted by millions of businesses worldwide. We never store your card details on our servers.
-                </div>
-            </div>
-
-        </div>
+        </main>
 
     </div><!-- end #page-content -->
 

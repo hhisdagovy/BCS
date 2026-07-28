@@ -85,7 +85,7 @@ try {
 
     // ── 2. pricing + checkout redirect wiring ──
     await page.goto(`${BASE}/pricing.html`, { waitUntil: 'domcontentloaded' });
-    const ctas = page.locator('a.card-cta-btn[href^="https://buy.stripe.com/"]');
+    const ctas = page.locator('a.pr-plan-cta[href^="https://buy.stripe.com/"]');
     const ctaCount = await ctas.count();
     if (ctaCount < 2) throw new Error(`expected >=2 Stripe Payment Link CTAs, found ${ctaCount}`);
     for (let i = 0; i < ctaCount; i++) {
