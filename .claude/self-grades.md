@@ -1682,3 +1682,47 @@ breakpoints. Commit `ab12676`.
 their respective defects. No new durable lesson; sharpened the flex-alignment node
 with the confirmation that setting align-items alongside flex-direction is what
 made this run clean.
+
+## 2026-07-28 — Desktop nav expands at top, collapses on scroll
+
+**Read-receipt:** Applied `verify-in-a-real-browser` (the repo's own headless
+verifier skipped for a missing playwright package, so I drove the real browser
+pane instead of shipping on a source-only PASS). Applied
+`scan-triggers-before-first-tool` — the [nav / footer / navigation] cluster said
+the nav is JS-injected, so the whole change landed in nav-component.js and no
+page was touched. Applied `inspect-data-before-querying` — reading the existing
+`nav-collapsible` / `is-nav-expanded` machinery first meant the feature was a
+scroll driver over a mechanism that already existed, not a new one.
+
+**Request:** On desktop, fully expand the nav at the very top of the page,
+collapse it on scroll down, expand again on scroll back to top, and have it open
+on a visitor's first view.
+
+**What shipped:** A rAF-throttled passive scroll listener in
+`initCollapsibleNav` driving the existing `setNavExpanded`, with a 4px expand /
+24px collapse hysteresis band. First paint at the top applies the expanded state
+with no width animation (`applyExpandedNoAnim`) so a cold visit does not flash
+the pill. A brand click away from the top sets `heldOpenByUser` so a manual open
+survives scrolling; outside-click and Escape are no-ops at the top, where scroll
+owns the state. Commit `8a7b58d`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. All four requested states measured in the real browser on
+  both shells and on index.html: 1120px at top, 188px pill when scrolled, 1120px
+  on return, and expanded on a fresh load at top.
+- BCS conventions: 10. One file for behavior, nav-component.js only, no page
+  edits, no new library, mobile hamburger path proven untouched (no expand class,
+  no inline width, hamburger still flex at 375px).
+- Avoided AI-premium tells: 10. Reused the existing 140ms width transition rather
+  than adding a second motion vocabulary; no fade, glow, or shadow added.
+- Efficiency: 10. Found the existing collapsible machinery before writing
+  anything, so the change was a driver over it. When the repo verifier degraded
+  to a source-only PASS I did not accept it as proof — I measured the states
+  directly and then extended the verifier so the next run catches the regression
+  the old assertions would have missed.
+
+**Carry forward:** new durable lesson banked — a verifier that reports SKIP for a
+missing dependency is not a pass; and when a change inverts a component's default
+state, its existing test asserts the old contract and will fail correctly, which
+is the signal to update the test, not the code.
