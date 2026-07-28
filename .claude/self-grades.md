@@ -1649,3 +1649,36 @@ desktop DOM sequence is untouched; mobile stepper row top-aligned. Commit `85568
 
 **Concrete fix:** when switching a flex child to `column`, decide the parent's
 `align-items` in the same edit — the sibling alignment always shifts.
+
+## 2026-07-28 — Contracts label above the count on desktop
+
+**Read-receipt:** Applied `stacking-a-flex-child-shifts-sibling-alignment` (banked
+one turn earlier) by setting the parent's `align-items` in the same edit as the
+`flex-direction` change, instead of catching the drift from a screenshot after.
+Applied `responsive-css-written-is-not-verified` by re-checking both phone widths
+even though the change targeted desktop.
+
+**Request:** On desktop, move the word "contracts" above the number.
+
+**What shipped:** `flex-direction: column-reverse` on `.sig-live-qty-box` plus
+`align-items: flex-end` on the stepper row. The existing mobile `column` rule
+still flips the unit back to a caption underneath, so one wrapper serves both
+breakpoints. Commit `ab12676`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. Unit above the count on desktop, mobile deliberately left as
+  the caption layout it was just set to.
+- BCS conventions: 10. Reused the wrapper added last round rather than adding a
+  second element, CSS-only, no DOM change, no new libraries.
+- Avoided AI-premium tells: 10. The result also lands on the card's existing
+  label-above-value rhythm, matching the Open P&L pair on the same row.
+- Efficiency: 10. One edit, no rework. Asserted the geometry numerically
+  (`unit.bottom <= input.top`, `minus.top === input.top === plus.top`) rather than
+  eyeballing a screenshot, so the alignment claim is measured, and confirmed the
+  mobile breakpoint was untouched in the same pass.
+
+**Carry forward:** the last two rounds' lessons both fired correctly and prevented
+their respective defects. No new durable lesson; sharpened the flex-alignment node
+with the confirmation that setting align-items alongside flex-direction is what
+made this run clean.
