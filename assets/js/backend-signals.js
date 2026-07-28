@@ -597,7 +597,10 @@
                     '<span class="sig-live-qty-unit">contracts</span>' +
                     '<button type="button" class="sig-live-step" data-live-step="1" aria-label="More contracts">+</button>' +
                 '</div>' +
-                '<span class="sig-live-total" data-live-total></span>' +
+                '<div class="sig-live-total-wrap">' +
+                    '<span class="sig-live-total-label">Open P&amp;L</span>' +
+                    '<span class="sig-live-total" data-live-total></span>' +
+                '</div>' +
             '</div>' +
             '<p class="sig-live-note" data-live-note hidden></p>' +
             '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
