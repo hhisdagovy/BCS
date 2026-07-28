@@ -641,3 +641,7 @@
 {"from":"paypal-added-as-secondary-checkout","to":"fontawesome-subset-check-before-icons","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"smoke-test-css-class-coupling","to":"paypal-added-as-secondary-checkout","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
 {"from":"smoke-test-css-class-coupling","to":"fontawesome-subset-check-before-icons","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "single-owner-global-hooks-need-events", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "capture-stoppropagation-kills-own-bubble-handlers", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "assertion-tolerance-must-match-value-units", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}

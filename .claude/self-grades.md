@@ -1540,3 +1540,43 @@ Self-grade: 9.5/10.
 - Avoided AI-premium tells: n/a — report-only, no UI change.
 - Efficiency: 9/10 — found a stale uncommitted perf-2026-07-27 report pair from an interrupted prior run already sitting in the working tree; correctly left it untouched and flagged it in the PR body rather than guessing whether to delete it, but this ate a bit of the turn budget diagnosing something the prior run should have cleaned up. Concrete fix for whoever's task this becomes: an interrupted perf run should fail loudly enough that its scratch report never survives to the next day's git status.
 Self-grade: 9.5/10.
+
+## 2026-07-28 — Live options contract return tracking (dashboard signal feed)
+
+**Read-receipt:** Applied `client-service-need-first` (named the client and the
+one-minute decision before designing: a member who took the alert and wants to
+know what the position is worth without opening their broker). Applied the
+modeled-vs-measured fencing posture from the Risk Simulator work.
+
+**Request:** Track live $ return per options contract in the dashboard live feed,
+scaled by contract count. User asked to walk through the idea first.
+
+**What shipped:** `repriceLive()` in `bcs-options-pricing.mjs` (reuses the existing
+Black-Scholes/IV engine, adds an exact move-vs-decay split); additive `bcs:quotes`
+broadcast in `dashboard-app.js`; live value block + contract stepper on open cards
+in `backend-signals.js`; styles in `pages/dashboard.css`; 8 new assertions.
+Branch `claude/options-contract-return-tracking-7n3nia`, 2 commits, pushed. No PR
+(not requested).
+
+**Self-grade: 8/10**
+
+- Solved the ask: 10. Walked through it as asked before building, grounded the
+  design in real DB rows, shipped the full feature including the contract-count
+  scaling that was the actual point of the request.
+- BCS conventions: 8. Reused the existing engine instead of writing new options
+  math, split-page CSS/JS convention followed, no new libraries, modeled fencing
+  present, refuses to invent numbers on bad rows. **Lost 2:** shipped em dashes in
+  two user-facing status strings and only caught them on a post-commit conventions
+  pass. Copy rules apply to strings inside JS, not just page copy, and that check
+  belongs before the commit, not after.
+- Avoided AI-premium tells: 10. No glow, no gradient on data, no flash. Green/red
+  only on the P&L figures where sign carries meaning.
+- Efficiency: 7. **Lost 3:** wrote a capture-phase `stopPropagation` to defend
+  against the carousel click handler without first reading that handler, which
+  early-returns unless the target is `[data-sig-action="details"]`. The guard was
+  both unnecessary and would have killed my own delegated handlers. Reading eight
+  lines first would have skipped writing it, then debugging it, then removing it.
+
+**Concrete fixes for next run:** (1) grep new user-facing strings for `—` before
+committing, same reflex as checking `%%PLACEHOLDER%%` in config.js; (2) before
+writing any event-propagation guard, read the handler being guarded against.
