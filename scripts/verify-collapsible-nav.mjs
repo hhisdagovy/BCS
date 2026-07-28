@@ -33,6 +33,9 @@ function step1Source() {
         ['nav-collapsible', navJs],
         ['is-nav-expanded', navJs],
         ['__bcsSetNavExpanded', navJs],
+        ['syncNavToScroll', navJs],
+        ['isAtPageTop', navJs],
+        ["addEventListener('scroll'", navJs],
         ["classList.contains('nav-premium')", navJs],
         ['nav.nav-premium.nav-collapsible', css],
         ['--nav-collapsed-width', css],
@@ -140,10 +143,43 @@ async function step2Headless(baseUrl) {
             if (msg.type() === 'error') consoleErrors.push(msg.text());
         });
 
+        async function readNavState() {
+            return page.evaluate(() => {
+                const nav = document.querySelector('nav.nav-premium.nav-collapsible');
+                const links = nav.querySelector('.nav-links');
+                const csLinks = getComputedStyle(links);
+                return {
+                    expanded: nav.classList.contains('is-nav-expanded'),
+                    aria: nav.querySelector('.nav-brand-lockup').getAttribute('aria-expanded'),
+                    linksVisibility: csLinks.visibility,
+                    linksOpacity: csLinks.opacity,
+                    navWidth: Math.round(nav.getBoundingClientRect().width),
+                    scrollY: Math.round(window.scrollY)
+                };
+            });
+        }
+
+        async function scrollTo(y) {
+            await page.evaluate((target) => window.scrollTo(0, target), y);
+            await page.waitForTimeout(320);
+        }
+
         async function runShell(label, shellUrl) {
             await page.goto(shellUrl, { waitUntil: 'networkidle', timeout: 30000 });
             await page.waitForSelector('nav.nav-premium.nav-collapsible', { timeout: 10000 });
+            await page.waitForTimeout(200);
 
+            /* Contract: landing at the very top of the page shows the full bar */
+            const onLoad = await readNavState();
+            assert(onLoad.scrollY === 0, label + ' fixture must load at scroll top');
+            assert(onLoad.expanded, label + ' must load expanded at page top');
+            assert(onLoad.aria === 'true', label + ' aria-expanded true at page top');
+            assert(onLoad.linksVisibility === 'visible', label + ' links visible at page top');
+            await page.screenshot({ path: path.join(SCRATCH, 'nav-top-expanded-' + label + '.png'), fullPage: false });
+            lines.push('PASS ' + label + ' expanded on load at top (w=' + onLoad.navWidth + ')');
+
+            /* Scrolling down collapses it to the brand pill */
+            await scrollTo(600);
             const collapsed = await page.evaluate(() => {
                 const nav = document.querySelector('nav.nav-premium.nav-collapsible');
                 const brand = nav.querySelector('.nav-brand-lockup');
@@ -169,7 +205,7 @@ async function step2Headless(baseUrl) {
             });
 
             assert(collapsed.hasClass, label + ' missing nav-collapsible');
-            assert(!collapsed.expanded, label + ' must start collapsed');
+            assert(!collapsed.expanded, label + ' must collapse once scrolled off the top');
             assert(collapsed.aria === 'false', label + ' aria-expanded false when collapsed');
             assert(collapsed.brandVisible, label + ' brand must be visible');
             assert(collapsed.wordmark && collapsed.crest, label + ' crest + wordmark required');
@@ -252,6 +288,26 @@ async function step2Headless(baseUrl) {
             });
             assert(aboutOpen, label + ' about/tools dropdown should open when bar expanded');
             lines.push('PASS ' + label + ' dropdown when expanded');
+
+            /* A manual open away from the top survives further scrolling */
+            await scrollTo(900);
+            const afterHeldScroll = await readNavState();
+            assert(afterHeldScroll.expanded, label + ' manual open must survive scrolling');
+            lines.push('PASS ' + label + ' manual open survives scroll');
+
+            /* Returning to the very top always restores the full bar */
+            await scrollTo(0);
+            const backAtTop = await readNavState();
+            assert(backAtTop.expanded, label + ' must re-expand at page top');
+            assert(backAtTop.aria === 'true', label + ' aria-expanded true back at top');
+            assert(backAtTop.navWidth > collapsed.navWidth + 80, label + ' full width back at top');
+            lines.push('PASS ' + label + ' re-expands at top (w=' + backAtTop.navWidth + ')');
+
+            /* And leaving the top collapses it again — the scroll state is not one-shot */
+            await scrollTo(600);
+            const afterReturnDown = await readNavState();
+            assert(!afterReturnDown.expanded, label + ' must collapse again after returning to top');
+            lines.push('PASS ' + label + ' collapses again on scroll down');
 
             return { collapsed, expanded };
         }

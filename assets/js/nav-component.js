@@ -476,15 +476,69 @@ function buildNav(navType, base, opts) {
             }
         }
 
-        /* Initial resting width hugs brand (full crest/wordmark size, tight side pad) */
+        /*
+         * Scroll position owns the desktop state: full bar at the very top of the page,
+         * brand pill once the page moves, full bar again on the way back up.
+         * A brand click away from the top is a manual open and survives further scrolling.
+         */
+        var TOP_EXPAND_PX = 4;
+        var TOP_COLLAPSE_PX = 24;
+        var heldOpenByUser = false;
+        var scrollQueued = false;
+
+        function scrollTopPx() {
+            return window.scrollY || window.pageYOffset || 0;
+        }
+
+        function isAtPageTop() {
+            return scrollTopPx() <= TOP_EXPAND_PX;
+        }
+
+        /* First paint at the top is already open — no expand animation on load. */
+        function applyExpandedNoAnim() {
+            clearAnimTimer();
+            rootNav.classList.add('is-nav-expanded');
+            rootNav.classList.remove('is-nav-animating');
+            rootNav.style.transition = '';
+            rootNav.style.width = '';
+            rootNav.setAttribute('data-nav-expanded', 'true');
+            brand.setAttribute('aria-expanded', 'true');
+            brand.setAttribute('aria-label', brandHomeLabel);
+        }
+
+        function syncNavToScroll() {
+            if (!isDesktopCollapsible()) return;
+            var y = scrollTopPx();
+            if (y <= TOP_EXPAND_PX) {
+                heldOpenByUser = false;
+                if (!rootNav.classList.contains('is-nav-expanded')) setNavExpanded(true);
+            } else if (y > TOP_COLLAPSE_PX && !heldOpenByUser) {
+                if (rootNav.classList.contains('is-nav-expanded')) setNavExpanded(false);
+            }
+        }
+
+        /* Initial state: expanded at the top, otherwise resting width hugs the brand */
         if (isDesktopCollapsible()) {
-            rootNav.classList.remove('is-nav-expanded');
-            rootNav.style.width = measureCollapsedWidthPx() + 'px';
-            brand.setAttribute('aria-expanded', 'false');
-            rootNav.setAttribute('data-nav-expanded', 'false');
+            if (isAtPageTop()) {
+                applyExpandedNoAnim();
+            } else {
+                rootNav.classList.remove('is-nav-expanded');
+                rootNav.style.width = measureCollapsedWidthPx() + 'px';
+                brand.setAttribute('aria-expanded', 'false');
+                rootNav.setAttribute('data-nav-expanded', 'false');
+            }
         } else {
             setNavExpanded(false);
         }
+
+        window.addEventListener('scroll', function () {
+            if (scrollQueued) return;
+            scrollQueued = true;
+            window.requestAnimationFrame(function () {
+                scrollQueued = false;
+                syncNavToScroll();
+            });
+        }, { passive: true });
 
         /* Capture phase so expand wins over page-transition / default navigation. */
         brand.addEventListener('click', function (event) {
@@ -492,6 +546,7 @@ function buildNav(navType, base, opts) {
             if (!rootNav.classList.contains('is-nav-expanded')) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
+                heldOpenByUser = !isAtPageTop();
                 setNavExpanded(true);
             }
             /* Expanded: allow brand href (home / dashboard) */
@@ -501,12 +556,17 @@ function buildNav(navType, base, opts) {
             if (!rootNav.classList.contains('is-nav-expanded')) return;
             if (!isDesktopCollapsible()) return;
             if (rootNav.contains(event.target)) return;
+            /* At the top the open state belongs to the scroll position, not the pointer */
+            if (isAtPageTop()) return;
+            heldOpenByUser = false;
             setNavExpanded(false);
         });
 
         document.addEventListener('keydown', function (event) {
             if (event.key !== 'Escape') return;
             if (!rootNav.classList.contains('is-nav-expanded')) return;
+            if (isDesktopCollapsible() && isAtPageTop()) return;
+            heldOpenByUser = false;
             setNavExpanded(false);
             brand.focus();
         });
@@ -516,6 +576,7 @@ function buildNav(navType, base, opts) {
                 setNavExpanded(false);
                 return;
             }
+            syncNavToScroll();
             if (rootNav.classList.contains('is-nav-expanded')) {
                 if (!rootNav.classList.contains('is-nav-animating')) {
                     rootNav.style.width = '';
