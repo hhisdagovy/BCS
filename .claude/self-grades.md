@@ -1682,3 +1682,33 @@ breakpoints. Commit `ab12676`.
 their respective defects. No new durable lesson; sharpened the flex-alignment node
 with the confirmation that setting align-items alongside flex-direction is what
 made this run clean.
+
+## 2026-07-28 — Push to main (owner override of the branch-isolation rule)
+
+**Request:** "Push to main." Flagged the CLAUDE.md rule once, owner chose to override,
+proceeded per the reaffirm-and-continue policy.
+
+**What happened:** Fast-forward `d8f4952..ed00e44`, 9 commits. Pre-flight: tests
+16/16 + 60/60, verify:signals clean, 5 placeholders intact in config.js, diff
+scanned for secret-shaped strings. Test and Deploy to GitHub Pages both green.
+
+**Self-grade: 7/10**
+
+- Solved the ask: 10. Pushed, confirmed fast-forward with no merge commit, verified
+  both workflows green rather than assuming.
+- BCS conventions: 8. Raised the rule conflict once with the PR alternative rather
+  than either silently complying or refusing, then respected the decision. Lost 2
+  for leaving `main` and the branch to drift with a memory commit afterwards instead
+  of deciding that up front.
+- Avoided AI-premium tells: 10.
+- Efficiency: 4. **Lost 6:** armed a Monitor polling api.github.com, which this
+  sandbox's proxy 403s, so it burned its full 10-minute timeout emitting nothing.
+  Silence looked like "CI in progress" when it meant "the probe never worked".
+  A single manual probe before arming would have caught it in seconds. Then found
+  outbound to bluechipsignals.online is blocked too, so live-site confirmation was
+  not possible at all from here.
+
+**Concrete fixes:** (1) probe a remote host once by hand before arming a monitor
+against it, and emit on probe failure so a dead probe differs visibly from a pending
+job; (2) reach for the GitHub MCP tools for anything github.com in this environment,
+never raw curl.

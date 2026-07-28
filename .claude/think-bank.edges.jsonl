@@ -651,3 +651,4 @@
 {"from": "responsive-css-written-is-not-verified", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "stacking-a-flex-child-shifts-sibling-alignment", "to": "touch-target-floor-beats-compact-layout", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "stacking-a-flex-child-shifts-sibling-alignment", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "monitor-on-an-unreachable-endpoint-is-silent", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
