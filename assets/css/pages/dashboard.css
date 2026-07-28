@@ -2939,18 +2939,21 @@
             border-top: 1px solid rgba(255,255,255,0.055);
         }
 
+        /* Bottom-aligned so the stepper buttons sit level with the count itself,
+         * which is the lower row of the stacked count/unit pair. */
         .sig-live-qty {
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             gap: 0.3rem;
         }
 
-        /* Groups the count with its unit so the two can stack on narrow screens
-         * while staying inline on desktop. */
+        /* Groups the count with its unit. column-reverse puts the unit above the
+         * count on desktop; the mobile block flips it to a caption underneath. */
         .sig-live-qty-box {
             display: flex;
+            flex-direction: column-reverse;
             align-items: center;
-            gap: 0.3rem;
+            gap: 0.25rem;
             min-width: 0;
         }
 
