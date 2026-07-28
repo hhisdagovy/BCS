@@ -1526,3 +1526,10 @@ Self-grade: 10/10.
 - Avoided AI-premium tells: n/a — copy only.
 - Efficiency: 10/10 — single sed pass across both occurrences, one screenshot to confirm.
 Self-grade: 10/10.
+
+## 2026-07-27 — Fix e2e-smoke CI failure: stale Stripe CTA selector
+- Solved the ask: 10/10 — pulled the actual failed GitHub Actions run (gh run view --log-failed) instead of guessing; found scripts/smoke-e2e.mjs asserted `a.card-cta-btn[href^="https://buy.stripe.com/"]` >=2, a class from the pre-redesign pricing.html markup that the taito.ai redesign replaced with `.pr-plan-cta`. Updated the selector to match current markup; statically verified via grep that pricing.html has exactly 2 matching anchors, both target=_blank, before pushing (Playwright wasn't installed locally to run the suite directly).
+- Fit BCS conventions: 10/10 — minimal one-line fix to the test, no change to production markup; test still asserts the real invariant (2 Stripe CTAs, target=_blank, PayPal buttons correctly excluded by the href prefix filter).
+- Avoided AI-premium tells: n/a — test script only.
+- Efficiency: 9/10 — should have re-run or at least grepped smoke-e2e.mjs's pricing assertions against the new markup right after the pricing.html redesign landed, before three more pushes went out on top of a known-stale selector. Concrete fix: whenever redesigning a page's CSS class contract, grep scripts/smoke-e2e.mjs (and any other test file) for that page's filename to catch selector coupling before pushing, not after CI reports it days/pushes later.
+Self-grade: 9.5/10.
