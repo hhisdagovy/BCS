@@ -1,0 +1,19 @@
+{
+  "date": "2026-07-28",
+  "section": "signal-aapl",
+  "method": "lighthouse",
+  "runs": 3,
+  "pages": {
+    "/pages/signals/aapl-signal": {
+      "perf_score": 99,
+      "fcp_ms": 785.24,
+      "lcp_ms": 852.37,
+      "tbt_ms": 0,
+      "ttfb_ms": 15.64,
+      "cls": 0.00008,
+      "total_bytes": 524264,
+      "request_count": 21,
+      "note": "Median of 3 Lighthouse desktop runs against live prod URL. All targets met."
+    }
+  }
+}
