@@ -1533,3 +1533,10 @@ Self-grade: 10/10.
 - Avoided AI-premium tells: n/a — test script only.
 - Efficiency: 9/10 — should have re-run or at least grepped smoke-e2e.mjs's pricing assertions against the new markup right after the pricing.html redesign landed, before three more pushes went out on top of a known-stale selector. Concrete fix: whenever redesigning a page's CSS class contract, grep scripts/smoke-e2e.mjs (and any other test file) for that page's filename to catch selector coupling before pushing, not after CI reports it days/pushes later.
 Self-grade: 9.5/10.
+
+## 2026-07-28 — Perf cycle: signal-aapl (cycle 3, section 4/14)
+- Solved the ask: 10/10 — measured signal-aapl with 3 median Lighthouse runs against live prod, all targets passed (perf 99, LCP 852ms), correctly identified it as clean per the routine's rule, updated state/baseline, opened PR #564 with before/after table. No fabricated fix on a page that didn't need one.
+- Fit BCS conventions: 10/10 — followed the exact branch/PR/state pattern used by prior perf_agent runs (checked git log + prior reports first), didn't touch config.js/deploy.yml/auth.
+- Avoided AI-premium tells: n/a — report-only, no UI change.
+- Efficiency: 9/10 — found a stale uncommitted perf-2026-07-27 report pair from an interrupted prior run already sitting in the working tree; correctly left it untouched and flagged it in the PR body rather than guessing whether to delete it, but this ate a bit of the turn budget diagnosing something the prior run should have cleaned up. Concrete fix for whoever's task this becomes: an interrupted perf run should fail loudly enough that its scratch report never survives to the next day's git status.
+Self-grade: 9.5/10.
