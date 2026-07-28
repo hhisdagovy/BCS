@@ -2945,6 +2945,15 @@
             gap: 0.3rem;
         }
 
+        /* Groups the count with its unit so the two can stack on narrow screens
+         * while staying inline on desktop. */
+        .sig-live-qty-box {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            min-width: 0;
+        }
+
         .sig-live-step {
             width: 1.45rem;
             height: 1.45rem;
@@ -4013,7 +4022,23 @@
                 gap: 0.7rem;
             }
 
-            .sig-live-qty { justify-content: space-between; }
+            /* Top-aligned so the buttons sit level with the count box rather than
+             * centering against the count plus its caption. */
+            .sig-live-qty {
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+
+            /* Open P&L reads first, then the stepper it responds to. */
+            .sig-live-total-wrap { order: -1; }
+
+            /* Unit becomes a caption under the count instead of sitting beside it. */
+            .sig-live-qty-box {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+
+            .sig-live-qty-unit { text-align: center; }
 
             .sig-live-step {
                 width: 2.75rem;

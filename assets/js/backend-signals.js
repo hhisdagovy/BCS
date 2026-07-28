@@ -593,8 +593,10 @@
             '<div class="sig-live-foot">' +
                 '<div class="sig-live-qty">' +
                     '<button type="button" class="sig-live-step" data-live-step="-1" aria-label="Fewer contracts">&minus;</button>' +
-                    '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + qty + '" aria-label="Number of contracts">' +
-                    '<span class="sig-live-qty-unit">contracts</span>' +
+                    '<div class="sig-live-qty-box">' +
+                        '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + qty + '" aria-label="Number of contracts">' +
+                        '<span class="sig-live-qty-unit">contracts</span>' +
+                    '</div>' +
                     '<button type="button" class="sig-live-step" data-live-step="1" aria-label="More contracts">+</button>' +
                 '</div>' +
                 '<div class="sig-live-total-wrap">' +
