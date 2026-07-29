@@ -71,15 +71,17 @@
     "home",
     "pricing",
     "track-record",
-    "signal-aapl"
+    "signal-aapl",
+    "signal-amzn"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
-    "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests"
+    "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
     "2026-07-25 pricing: clean \u2014 perf 99 (median of 3), FCP 781.3ms, LCP 826.8ms, TBT 0ms, TTFB 9.5ms, CLS 0.00008, 514.4KB/19 requests",
     "2026-07-26 track-record: clean \u2014 perf 98 (median of 3), FCP 893.1ms, LCP 958.4ms, TBT 0ms, TTFB 7.8ms, CLS 0.0070, 700.7KB/43 requests",
-    "2026-07-28 signal-aapl: clean \u2014 perf 99 (median of 3), FCP 785.2ms, LCP 852.4ms, TBT 0ms, TTFB 15.6ms, CLS 0.00008, 524.3KB/21 requests"
+    "2026-07-28 signal-aapl: clean \u2014 perf 99 (median of 3), FCP 785.2ms, LCP 852.4ms, TBT 0ms, TTFB 15.6ms, CLS 0.00008, 524.3KB/21 requests",
+    "2026-07-29 signal-amzn: clean \u2014 perf 99 (median of 3), FCP 815.7ms, LCP 869.8ms, TBT 0ms, TTFB 11.0ms, CLS 0.00048, 524.9KB/21 requests"
   ],
   "baselines": {
     "home": {
@@ -145,19 +147,29 @@
       }
     },
     "signal-amzn": {
-      "date": "2026-07-10",
-      "method": "static-analysis",
-      "prior_lighthouse_date": "2026-06-26",
-      "perf_score": 100,
-      "fcp_ms": 303,
-      "lcp_ms": 317,
+      "date": "2026-07-29",
+      "method": "lighthouse",
+      "perf_score": 99,
+      "fcp_ms": 815.66,
+      "lcp_ms": 869.82,
       "tbt_ms": 0,
-      "cls": 0.0008,
-      "ttfb_ms": 27,
-      "total_bytes": 88630,
-      "request_count": 14,
+      "cls": 0.00048,
+      "ttfb_ms": 10.97,
+      "total_bytes": 524955,
+      "request_count": 21,
       "fix_applied": null,
-      "note": "Chrome/Lighthouse unavailable this run; static-analysis confirms no deviation from the 2026-06-26 Lighthouse baseline (perf 100, 88KB/14 requests). Template identical to already-verified signal-aapl/nvda/spy. Recommend a fresh Lighthouse pass next time Chrome is available."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure — prior baseline 2026-07-10 (static-analysis, perf 100, 88.6KB/14 req) grew to 524.9KB/21 req, in line with the same footer-asset growth pattern seen on pricing/track-record this cycle. No fix needed.",
+      "prior_baseline_2026-07-10": {
+        "method": "static-analysis",
+        "perf_score": 100,
+        "fcp_ms": 303,
+        "lcp_ms": 317,
+        "tbt_ms": 0,
+        "cls": 0.0008,
+        "ttfb_ms": 27,
+        "total_bytes": 88630,
+        "request_count": 14
+      }
     },
     "signal-meta": {
       "date": "2026-07-11",
