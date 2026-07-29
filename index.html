@@ -2287,15 +2287,90 @@
             border-radius: 8px;
             transition: background 0.2s ease, box-shadow 0.2s ease;
         }
+        /* Targets start unlit and light as the signal reaches them. The colour
+           change carries it; no tick marks, the chip filling in is the signal. */
         .ac-tp {
             font-size: 0.66rem;
             font-weight: 700;
             letter-spacing: 0.03em;
             padding: 0.2rem 0.5rem;
             border-radius: 6px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.34);
+            transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+        }
+        .alert-card[data-stage="2"] .ac-tp[data-tp="1"],
+        .alert-card[data-stage="3"] .ac-tp[data-tp="1"],
+        .alert-card[data-stage="3"] .ac-tp[data-tp="2"],
+        .alert-card[data-stage="4"] .ac-tp[data-tp="1"],
+        .alert-card[data-stage="4"] .ac-tp[data-tp="2"],
+        .alert-card[data-stage="4"] .ac-tp[data-tp="3"] {
             background: rgba(76,175,80,0.1);
-            border: 1px solid rgba(76,175,80,0.28);
+            border-color: rgba(76,175,80,0.28);
             color: #7adf85;
+        }
+
+        /* The badge is a link to the full record, wins and losses both */
+        a.alert-verified {
+            text-decoration: none;
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        a.alert-verified:hover,
+        a.alert-verified:focus-visible {
+            background: rgba(201,176,55,0.1);
+            border-color: rgba(201,176,55,0.6);
+            color: var(--secondary-gold);
+        }
+
+        /* Indicator context from the alert, kept small: it is supporting detail,
+           not one of the four numbers a reader needs. */
+        .ac-context {
+            font-size: 0.64rem;
+            letter-spacing: 0.04em;
+            color: rgba(255,255,255,0.34);
+            font-variant-numeric: tabular-nums;
+            margin: 0 -0.45rem 0.7rem;
+            padding: 0 0.45rem;
+        }
+
+        /* Running log line. Fixed min-height so the card never reflows as the
+           stages advance. A hero card that jumps is a CLS problem. */
+        .ac-live {
+            margin: 0.85rem -0.45rem 0;
+            padding: 0.6rem 0.45rem 0;
+            border-top: 1px solid rgba(201,176,55,0.14);
+            min-height: 2.6rem;
+        }
+        .ac-line {
+            display: none;
+            align-items: baseline;
+            gap: 0.55rem;
+            font-size: 0.74rem;
+            line-height: 1.4;
+        }
+        .alert-card[data-stage="1"] .ac-line[data-stage="1"],
+        .alert-card[data-stage="2"] .ac-line[data-stage="2"],
+        .alert-card[data-stage="3"] .ac-line[data-stage="3"],
+        .alert-card[data-stage="4"] .ac-line[data-stage="4"] {
+            display: flex;
+        }
+        .acl-time {
+            flex: 0 0 auto;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(201,176,55,0.9);
+            font-variant-numeric: tabular-nums;
+        }
+        .acl-text {
+            color: rgba(255,255,255,0.62);
+        }
+        .acl-text b {
+            color: rgba(255,255,255,0.92);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
         }
 
         /* Delivery strip below the diagram */
@@ -4311,84 +4386,95 @@
                     <h1 class="anatomy-title">Options Signals<br><em>with Defined Risk.</em></h1>
                 </div>
 
+                <!-- The life of one real signal: META $670 Call, 15 Jul 2026.
+                     Every value below is what the Algo actually sent to the
+                     channel that day. Deliberately no percentage gain and no
+                     P&L: the alerts did not state one, and the hero does not
+                     make a performance claim. The badge links to the full
+                     record, losses included. -->
                 <div class="anatomy-diagram">
-                    <!-- LEFT callouts -->
+                    <!-- LEFT: stages 1-2 -->
                     <div class="anatomy-col left">
-                        <div class="callout is-current" data-target="part-ticker">
+                        <div class="callout is-current" data-target="stage-1">
                             <div class="callout-body">
-                                <h3>Blue-chip names only</h3>
-                                <p>AAPL, AMZN, META, NVDA, SPY, TSLA</p>
+                                <h3>The signal arrives</h3>
+                                <p>10:30 AM. Ticker, strike, expiry, premium.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
-                        <div class="callout" data-target="part-setup">
+                        <div class="callout" data-target="stage-2">
                             <div class="callout-body">
-                                <h3>Algo-based entry</h3>
-                                <p>Entry zone confirmed by the Algo</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="part-stop">
-                            <div class="callout-body">
-                                <h3>Built-in risk management</h3>
-                                <p>Stop-loss included with every signal</p>
+                                <h3>TP1 reached</h3>
+                                <p>11:10 AM. First target, 40 minutes in.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
                     </div>
 
-                    <!-- CENTER: sample alert card -->
+                    <!-- CENTER: the alert card, morphing through each stage -->
                     <div class="anatomy-card-wrap">
                         <div class="anatomy-frame">
-                            <article class="alert-card">
-                                <span class="alert-verified">Sample Alert Format</span>
-                                <div class="ac-head" data-part="part-ticker">
-                                    <span class="ac-ticker">NVDA</span>
+                            <article class="alert-card" id="anatomyAlertCard" data-stage="1">
+                                <a class="alert-verified" href="track-record">Real signal &middot; 15 Jul 2026</a>
+                                <div class="ac-head">
+                                    <span class="ac-ticker">META</span>
                                     <span class="ac-dir call">CALL</span>
                                 </div>
                                 <div class="ac-grid">
-                                    <div class="ac-cell" data-part="part-setup">
-                                        <span class="k">Entry Zone</span><span class="v">$129.40</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Price at signal</span><span class="v">$672.34</span>
                                     </div>
-                                    <div class="ac-cell" data-part="part-contract">
-                                        <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Contract</span><span class="v">$670 C</span>
                                     </div>
-                                    <div class="ac-cell" data-part="part-stop">
-                                        <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Premium</span><span class="v">$6.26</span>
                                     </div>
-                                    <div class="ac-cell" data-part="part-targets">
-                                        <span class="k">Targets</span><span class="v">3 scaled</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Expiry</span><span class="v">17 Jul 2026</span>
                                     </div>
                                 </div>
-                                <div class="ac-targets" data-part="part-targets">
-                                    <span class="ac-tp">TP1 $131.20</span>
-                                    <span class="ac-tp">TP2 $133.00</span>
-                                    <span class="ac-tp">TP3 $135.50</span>
+                                <div class="ac-context">VWAP $664.32 &middot; MFI 71.78 &middot; Volume 423</div>
+                                <div class="ac-targets">
+                                    <span class="ac-tp" data-tp="1">TP1</span>
+                                    <span class="ac-tp" data-tp="2">TP2</span>
+                                    <span class="ac-tp" data-tp="3">TP3</span>
+                                </div>
+                                <div class="ac-live" aria-live="off">
+                                    <span class="ac-line" data-stage="1">
+                                        <span class="acl-time">10:30 AM</span>
+                                        <span class="acl-text">Signal sent to the channel</span>
+                                    </span>
+                                    <span class="ac-line" data-stage="2">
+                                        <span class="acl-time">11:10 AM</span>
+                                        <span class="acl-text">TP1 reached at <b>$683.88</b></span>
+                                    </span>
+                                    <span class="ac-line" data-stage="3">
+                                        <span class="acl-time">11:10 AM</span>
+                                        <span class="acl-text">TP2 reached at <b>$683.88</b></span>
+                                    </span>
+                                    <span class="ac-line" data-stage="4">
+                                        <span class="acl-time">12:20 PM</span>
+                                        <span class="acl-text">Closed on TP3 Final Target at <b>$684.66</b></span>
+                                    </span>
                                 </div>
                             </article>
                         </div>
                     </div>
 
-                    <!-- RIGHT callouts -->
+                    <!-- RIGHT: stages 3-4 -->
                     <div class="anatomy-col right">
-                        <div class="callout" data-target="part-card">
+                        <div class="callout" data-target="stage-3">
                             <div class="callout-body">
-                                <h3>Simple, clear, transparent</h3>
-                                <p>No ambiguity. Every field defined.</p>
+                                <h3>TP2 reached</h3>
+                                <p>11:10 AM. Second target on the same move.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>
-                        <div class="callout" data-target="part-contract">
+                        <div class="callout" data-target="stage-4">
                             <div class="callout-body">
-                                <h3>The exact contract</h3>
-                                <p>Strike, expiry, and direction.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="part-targets">
-                            <div class="callout-body">
-                                <h3>Scaled take-profit</h3>
-                                <p>Three targets. Lock in gains as it moves.</p>
+                                <h3>Closed at TP3</h3>
+                                <p>12:20 PM. Final target. Position closed.</p>
                             </div>
                             <span class="callout-connector"></span>
                         </div>

@@ -245,10 +245,12 @@
         })();
 
         /* ============================================================
-           ANATOMY OF AN ALERT
-           Desktop: hover a callout (or card part) to spotlight its pair.
-           Mobile:  the hover becomes an auto-advancing tour — one callout
-                    at a time, each spotlighting the matching card part.
+           THE LIFE OF A SIGNAL
+           Four stages: signal sent, TP1, TP2, closed at TP3. Each callout
+           owns a stage; making it current sets data-stage on the alert card
+           and CSS does the rest (which log line shows, which targets are lit).
+           Desktop: hover a stage to jump the card to it.
+           Mobile:  the same four stages auto-advance with the tour dots.
            ============================================================ */
         (function () {
             const diagram = document.querySelector('.anatomy-diagram');
@@ -266,12 +268,20 @@
                 if (targetId === 'part-card' && card) card.classList.toggle('part-glow', on);
             }
 
+            /* Move the card to the stage a callout owns. Only ever advances on
+               a real stage-N target, so a non-stage callout leaves it alone. */
+            function setStage(targetId) {
+                const m = /^stage-(\d+)$/.exec(targetId || '');
+                if (m && card) card.setAttribute('data-stage', m[1]);
+            }
+
             /* ---- Desktop hover (pauses auto-tour while hovering) ---- */
             callouts.forEach(function (co) {
                 const t = co.getAttribute('data-target');
                 co.addEventListener('mouseenter', function () {
                     if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
                     setHi(t, true);
+                    setStage(t);
                 });
                 co.addEventListener('mouseleave', function () {
                     setHi(t, false);
@@ -304,6 +314,7 @@
                     const on = n === tourIdx;
                     co.classList.toggle('is-current', on);
                     setHi(co.getAttribute('data-target'), on);
+                    if (on) setStage(co.getAttribute('data-target'));
                 });
                 if (dotsWrap) {
                     Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
@@ -336,7 +347,10 @@
                     const dot = document.createElement('button');
                     dot.type = 'button';
                     dot.className = 'atd-dot';
-                    dot.setAttribute('aria-label', 'Show alert detail ' + (i + 1));
+                    const heading = co.querySelector('.callout-body h3');
+                    dot.setAttribute('aria-label', heading
+                        ? heading.textContent.trim()
+                        : 'Signal stage ' + (i + 1));
                     dot.addEventListener('click', function () {
                         goToStep(i);
                         if (!mqReduce.matches) restartTimer();
