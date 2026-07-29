@@ -2440,23 +2440,34 @@
             text-align: center;
             margin: 0 0 3.5rem;
         }
+        /* Section eyebrow pill. ONE definition for all three section headers
+           (The Numbers, Equity Curve Simulator, Closed Signal Audit) so they
+           cannot drift to three different sizes again. Only the trailing
+           margin is per-section. */
+        .numbers-eyebrow,
+        .idx-sim-eyebrow,
         .audit-eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 0.55rem;
-            font-size: 0.66rem;
+            gap: 0.7rem;
+            font-size: 1.05rem;
             font-weight: 800;
             letter-spacing: 0.22em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.5);
-            padding: 0.42rem 0.95rem;
+            padding: 0.95rem 2.25rem;
             border: 1px solid rgba(201,176,55,0.28);
             border-radius: 999px;
             background: rgba(201,176,55,0.04);
-            margin-bottom: 1.4rem;
         }
+        .numbers-eyebrow { margin-bottom: 1.6rem; }
+        .audit-eyebrow { margin-bottom: 1.4rem; }
+        .idx-sim-eyebrow { margin-bottom: 0; }
+
+        .numbers-eyebrow .numbers-dot,
+        .idx-sim-eyebrow-dot,
         .audit-eyebrow .audit-dot {
-            width: 6px; height: 6px;
+            width: 8px; height: 8px;
             border-radius: 50%;
             background: var(--primary-gold);
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
@@ -3227,6 +3238,8 @@
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
+            .numbers-eyebrow .numbers-dot,
+            .idx-sim-eyebrow-dot,
             .audit-eyebrow .audit-dot {
                 animation: none !important;
             }
@@ -3420,28 +3433,8 @@
             max-width: 800px;
             margin: 0 auto 2rem;
         }
-        .idx-sim-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.7rem;
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            padding: 0.95rem 2.25rem;
-            border: 1px solid rgba(201,176,55,0.28);
-            border-radius: 999px;
-            background: rgba(201,176,55,0.04);
-            margin-bottom: 0;
-        }
-        .idx-sim-eyebrow-dot {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 8px rgba(201,176,55,0.7);
-            animation: pulse-dot 2.4s ease-in-out infinite;
-        }
+        /* Sizing for this pill lives in the shared .numbers-eyebrow /
+           .idx-sim-eyebrow / .audit-eyebrow rule above. */
         .idx-sim-head h2 {
             font-size: clamp(1.8rem, 4vw, 2.6rem);
             font-weight: 900;
@@ -3562,8 +3555,14 @@
             .idx-sim-section { padding: 1.25rem 1.05rem 1.25rem; }
             .idx-sim-head { margin-bottom: 1.5rem; }
             /* the desktop pill is sized to the wide layout; keep it proportionate here */
-            .idx-sim-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
-            .idx-sim-eyebrow-dot { width: 6px; height: 6px; }
+            /* All three section eyebrows shrink together, same as they size
+               together above. */
+            .numbers-eyebrow,
+            .idx-sim-eyebrow,
+            .audit-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
+            .numbers-eyebrow .numbers-dot,
+            .idx-sim-eyebrow-dot,
+            .audit-eyebrow .audit-dot { width: 6px; height: 6px; }
             /* slider: stack lead above the track so it never crushes on narrow screens */
             .sim-slider-wrap { gap: 0.7rem; padding: 0.85rem 1rem 0.9rem; }
             .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
@@ -4551,6 +4550,11 @@
         </div>
     <section class="numbers-section">
         <div class="numbers-inner">
+            <div class="numbers-eyebrow ix-reveal" style="--ix-delay:0.05s">
+                <span class="numbers-dot"></span>
+                The Numbers
+            </div>
+
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong></div>
