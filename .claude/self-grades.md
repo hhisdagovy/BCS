@@ -1987,6 +1987,28 @@ stand-in characters, left-first settle, unwrap to plain text). Commit `c4c0517`.
 design any in-page observation loop to finish under it, or split it across calls
 before running it.
 
+## 2026-07-29 — perf-optimize cycle: signal-amzn
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Measured signal-amzn (next unvisited section), confirmed
+  clean via 3 live Lighthouse runs, recorded reports, updated state, opened PR.
+- BCS conventions: 10. No fixes needed so none forced; branch/PR posture followed
+  exactly, nothing touched outside the perf-state/report files.
+- Avoided AI-premium tells: n/a (no UI change this run).
+- Efficiency: 8. **What cost the points:** hit a pull conflict from stray
+  untracked files left by a prior uncommitted run, and origin/main's
+  perf-state.json had a pre-existing malformed-JSON bug (missing comma) from an
+  earlier merge race. Had to stash, diagnose, and hand-reconcile instead of a
+  clean pull. Fixed it in place since it blocked writing valid state, but a
+  faster run would have checked `git status`/JSON validity of perf-state.json
+  immediately after the pull step rather than after building on top of it.
+
+**Carry forward:** durable lesson — before editing `.claude/perf-state.json`,
+validate it's parseable JSON right after `git pull`. Concurrent perf-agent runs
+on the same day have twice now produced either duplicate clean_log lines or a
+missing-comma syntax error from merge races; a quick `python3 -m json.tool`
+check catches it before more edits compound the damage.
 ### 2026-07-29 · Flower ornament opacity -35%
 - Task: Quiet Flowers/ornament opacity ~35% on all pages; open localhost.
 - Self-grade: **10/10**
