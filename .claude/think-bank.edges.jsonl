@@ -695,3 +695,5 @@
 {"from": "transient-animation-dom-must-unwrap", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
 {"from": "browser-pane-js-has-a-30s-ceiling", "to": "seek-animations-dont-wait-on-them", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
 {"from": "browser-pane-js-has-a-30s-ceiling", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from":"floral-opacity-multi-surface","to":"client-service-need-first","type":"supports"}
+{"from":"floral-opacity-multi-surface","to":"operator-prefers-simplest-root-fix","type":"example-of"}

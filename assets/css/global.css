@@ -441,7 +441,7 @@ footer {
     width: 100%;
     height: auto;
     max-width: none;
-    opacity: 0.42;
+    opacity: 0.21;
 }
 @media (max-width: 720px) {
     /* Phone: park only ~25% of the vine below the edge instead of half, so the
@@ -452,7 +452,7 @@ footer {
         transform: translate(-50%, 25%);
     }
     .bcs-footer .ff-floral img {
-        opacity: 0.32;
+        opacity: 0.16;
     }
     .bcs-footer .ff-inner {
         padding-bottom: 0.5rem;
@@ -488,7 +488,7 @@ footer {
     width: 100%;
     height: auto;
     max-width: none;
-    opacity: 0.42;
+    opacity: 0.21;
 }
 /* Hosts that force every child to position:relative must not re-anchor the vine. */
 :is(.bd-hero, .login-wrapper, .faq-page-wrap, .contact-page-wrap, .legal-layout) > .bcs-top-floral {

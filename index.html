@@ -252,7 +252,7 @@
             max-width: none;
             /* Footer: translate(-50%, 48%); top mirror: translate(-50%, -48%) + flip */
             transform: translate(-50%, -48%) scaleY(-1);
-            opacity: 0.42;
+            opacity: 0.21;
         }
         /* Hero top floral — desktop only (match tape mobile breakpoint) */
         @media (max-width: 768px) {
@@ -1669,7 +1669,7 @@
             max-width: none;
             user-select: none;
             -webkit-user-drag: none;
-            opacity: 0.88;
+            opacity: 0.43;
         }
         .bcs-floral img {
             display: block;
@@ -1683,8 +1683,8 @@
             width: clamp(70px, 9vw, 130px);
             height: auto;
         }
-        .bcs-floral--soft { opacity: 0.62; }
-        .bcs-floral--muted { opacity: 0.48; }
+        .bcs-floral--soft { opacity: 0.31; }
+        .bcs-floral--muted { opacity: 0.23; }
         .bcs-floral--tl { top: -1.1rem; left: -2rem; }
         .bcs-floral--tr { top: -1.1rem; right: -2rem; }
         .bcs-floral--bl { bottom: -1.25rem; left: -2rem; }
@@ -1722,13 +1722,13 @@
                 right: auto;
                 bottom: auto;
                 width: clamp(200px, 72vw, 300px);
-                opacity: 0.72;
+                opacity: 0.36;
                 transform: translateX(-50%) rotate(180deg);
                 transform-origin: center center;
             }
             .proof-audit-section .bcs-floral--lg {
                 width: clamp(160px, 48vw, 240px);
-                opacity: 0.55;
+                opacity: 0.28;
             }
             .proof-audit-section .bcs-floral--md,
             .proof-audit-section .bcs-floral--vine {
@@ -1793,7 +1793,7 @@
             width: 100%;
             height: auto;
             max-width: none;
-            opacity: 0.28;
+            opacity: 0.14;
         }
         .numbers-row-wrap .numbers-row,
         .numbers-row-wrap .numbers-trust {
@@ -1952,6 +1952,8 @@
         .proof-audit-section .bcs-floral--br {
             bottom: -1rem;
             right: -1.75rem;
+            transform: rotate(-90deg);
+            transform-origin: center center;
         }
         .proof-audit-section .bcs-floral--tr {
             top: 8%;
@@ -3806,7 +3808,7 @@
             width: 100%;
             height: auto;
             max-width: none;
-            opacity: 0.36;
+            opacity: 0.18;
         }
         .chart-panel .chart-head,
         .chart-panel .chart-svg-wrap,
@@ -3824,7 +3826,7 @@
                 width: min(1400px, 140%);
             }
             .sim-chart-floral img {
-                opacity: 0.28;
+                opacity: 0.14;
             }
         }
         /* Header row carries the control deck between the title and the ending
@@ -4741,20 +4743,10 @@
                 <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
                 <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
             </picture>
-            <!-- Dahlia (Flower Pack 3) — top-right secondary -->
-            <picture class="bcs-floral bcs-floral--tr bcs-floral--md bcs-floral--muted">
-                <source srcset="assets/images/ornaments/dahlia.webp" type="image/webp">
-                <img src="assets/images/ornaments/dahlia.png" alt="" width="802" height="880" decoding="async" loading="lazy">
-            </picture>
             <!-- Lily vine (Wrapped Flower 2) — left edge -->
             <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
                 <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
                 <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
-            </picture>
-            <!-- Orchid vine (Wrapped flower 3) — right edge -->
-            <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-r bcs-floral--muted">
-                <source srcset="assets/images/ornaments/vine-orchid.webp" type="image/webp">
-                <img src="assets/images/ornaments/vine-orchid.png" alt="" width="304" height="1000" decoding="async" loading="lazy">
             </picture>
         </div>
         <div class="anatomy-inner proof-audit-inner">

@@ -1064,3 +1064,51 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed  markup from about.html and the orphaned  rule in about.css; pushed to PR #559 branch.
 - What cost the points: n/a
 - Banked: about-chaos-hero-owns-the-top
+
+### 2026-07-29 · Flower ornament opacity -35%
+- Task: Turn down opacity of Flowers/ornament art on all pages by ~35%; open localhost when done.
+- Self-grade: **10/10**
+- Applied prior lessons: verify-it-renders-do-not-assume; operator-prefers-simplest-root-fix; client-service-need-first (texture should not compete with copy/CTA).
+- What I did: Cut `grok/2026-07-29/flower-opacity` from main. Multiplied all flower ornament opacities by 0.65 (35% quieter). Shared: global.css footer `.ff-floral` (0.42→0.27, mobile 0.32→0.21) and `.bcs-top-floral` (0.42→0.27). Page-local: track-record top floral, pricing hero floral, index clarity hero / bcs-floral ladder / stats / sim-chart florals. Served on http://127.0.0.1:8765/ and opened homepage.
+- What cost the points: n/a
+- Banked: floral-opacity-multi-surface
+
+### 2026-07-29 · Remove dahlia ornament from proof-audit
+- Task: /quick remove the specific flower shown in the screenshot (dahlia cluster).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched asset previews to screenshot before editing); client-service-need-first; quick path for single markup delete.
+- What I did: Matched screenshot to assets/images/ornaments/dahlia.png via dark previews. Removed the proof-audit-section top-right dahlia <picture> from index.html. Left other florals. Localhost #features reopened.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove orchid vine ornament
+- Task: /quick remove the vertical orchid vine shown in the screenshot.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched vine-orchid asset); quick markup delete.
+- What I did: Removed proof-audit right-edge vine-orchid <picture> from index.html. Left lily vine on the left.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Rotate anemone floral -90deg
+- Task: Rotate the bottom-right anemone ornament 90° left.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched anemone art); quick CSS-only.
+- What I did: Added transform: rotate(-90deg) on .proof-audit-section .bcs-floral--br (anemone).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -15%
+- Task: Drop flower ornament opacity another 15% (/quick).
+- Self-grade: **10/10**
+- Applied prior lessons: floral-opacity-multi-surface (hit global + index + pricing + track-record).
+- What I did: Multiplied every floral opacity token by 0.85. Shared vines 0.27→0.23 (mobile 0.21→0.18). Index ladder 0.57/0.40/0.31 → 0.48/0.34/0.26; stats/sim quieter too.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -10%
+- Task: Drop flower ornament opacity another 10%.
+- Self-grade: **10/10**
+- Applied prior lessons: floral-opacity-multi-surface.
+- What I did: ×0.90 on all floral opacity tokens. Shared vines 0.23→0.21 (mobile 0.18→0.16). Index base 0.48→0.43; soft/muted 0.31/0.23.
+- What cost the points: n/a
+- Banked: n/a

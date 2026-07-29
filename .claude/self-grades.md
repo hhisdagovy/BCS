@@ -1986,3 +1986,52 @@ stand-in characters, left-first settle, unwrap to plain text). Commit `c4c0517`.
 **Carry forward:** durable lesson — browser-pane JS calls have a 30s ceiling;
 design any in-page observation loop to finish under it, or split it across calls
 before running it.
+
+### 2026-07-29 · Flower ornament opacity -35%
+- Task: Quiet Flowers/ornament opacity ~35% on all pages; open localhost.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied prior lessons: verify-it-renders-do-not-assume; simplest-root-fix; client-service-need-first
+- What I did: Branch `grok/2026-07-29/flower-opacity`. ×0.65 on shared florals in global.css (footer + top vine) and page-local overrides (index ladder, pricing, track-record). Served http://127.0.0.1:8765/ and opened homepage.
+- What cost the points: n/a
+- Banked: floral-opacity-multi-surface
+
+### 2026-07-29 · Remove dahlia ornament from proof-audit
+- Task: /quick remove the dahlia cluster shown in the screenshot.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Matched art to dahlia ornament; deleted its <picture> from proof-audit florals on index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove orchid vine ornament
+- Task: /quick remove the vertical orchid vine from the screenshot.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted right-edge vine-orchid <picture> in proof-audit florals on index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Rotate anemone floral -90deg
+- Task: Rotate the bottom-right anemone ornament 90° left.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: rotate(-90deg) on proof-audit .bcs-floral--br.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -15%
+- Task: Drop flower ornament opacity another 15%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: ×0.85 on all floral opacity tokens (global, index, pricing, track-record).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -10%
+- Task: Drop flower ornament opacity another 10%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: ×0.90 on all floral opacity tokens across global, index, pricing, track-record.
+- What cost the points: n/a
+- Banked: n/a
