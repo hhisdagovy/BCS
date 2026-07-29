@@ -2075,3 +2075,51 @@ before running it.
 - What I did: Radial halo alphas ×1.35; blur 14→19px.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push contact/faq + crest glow to main
+- Task: Push pending UI work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Banked crest-glow-needs-layer-not-opacity to pass pre-commit; efa220f on main; pushed.
+- What cost the points: n/a
+- Banked: crest-glow-needs-layer-not-opacity
+
+### 2026-07-29 · Chaos desktop pings no-overlap no-border
+- Task: Chaos side — no bordered cards; no overlap; random desktop pop-ins.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Borderless desktop snipes + non-overlap random pop layout in index.js; mobile rolodex unchanged.
+- What cost the points: Needs user visual confirm on desktop.
+- Banked: n/a
+
+### 2026-07-29 · Chaos pings new soft borders
+- Task: New borders on chaos desktop pings.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Soft dark chat-pill border (neutral white/14) replacing bare text and avoiding old red stripe cards.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos sideways tickers
+- Task: Remove sideways tickers from chaos hero side.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Removed all three chaos-ticker bands and dead CSS.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos toast, emoji cluster, rocket
+- Task: Remove green profit toast, emoji cluster, spinning rocket.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted the three chaos decorative elements and dead CSS.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos fake chart +$10,432
+- Task: Green +$10,432 still on chaos side.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted .chaos-fake-chart which painted +$10,432 via CSS ::after.
+- What cost the points: n/a
+- Banked: n/a

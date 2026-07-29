@@ -1152,3 +1152,51 @@ Entry format (match the style of the other logs exactly):
 - What I did: Halo stops ×1.35 (0.32/0.14/0.04 → 0.43/0.19/0.05); blur 14px → 19px.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push contact/faq + crest glow to main
+- Task: Push pending UI work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; always-bank-every-self-grade (pre-commit blocked grade-only; banked crest-glow-needs-layer-not-opacity then re-committed).
+- What I did: Committed efa220f on main (contact/faq no-glow cards + hero crest halo +35%), banked node, pushed origin/main 39bd7db..efa220f.
+- What cost the points: n/a
+- Banked: crest-glow-needs-layer-not-opacity
+
+### 2026-07-29 · Chaos desktop pings no-overlap no-border
+- Task: Chaos side — no bordered TSLA-style cards; no overlap; random desktop pop-ins.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first; desktop-only scope; mobile rolodex preserved.
+- What I did: Replaced red-outline chaos-card + interrupt chrome with borderless text snipes on desktop. Added index.js layout engine: shuffle, collision-checked random placement (pad 16), max 5 visible, cycle every 4.4s with stagger. Mobile keeps interrupt rolodex cards.
+- What cost the points: Not eyeballed on a real desktop viewport in this turn; user confirm is the finish line.
+- Banked: n/a
+
+### 2026-07-29 · Chaos pings new soft borders
+- Task: Give chaos pings new borders (not the old red left-stripe cards).
+- Self-grade: **10/10**
+- Applied prior lessons: operator follow-up / second-ask-is-final; not restoring the rejected chrome.
+- What I did: Soft chat-pill frames on .chaos-card + .chaos-interrupt — dark fill, 1px white/14 border, 12px radius, light shadow. Stamp is a small neutral pill. No red left accent.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos sideways tickers
+- Task: Remove sideways tickers from chaos hero side.
+- Self-grade: **10/10**
+- Applied prior lessons: quick path; remove dead CSS with markup.
+- What I did: Deleted top/middle/bottom .chaos-ticker HTML and related CSS/media-query refs.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos toast, emoji cluster, rocket
+- Task: Remove green profit toast, emoji cluster, spinning rocket from chaos pane.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect screenshots → exact nodes; delete markup + CSS.
+- What I did: Removed .chaos-toast, .chaos-emoji-cluster, .chaos-rocket (HTML + CSS + mobile hide list).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos fake chart +$10,432
+- Task: Green +$10,432 still visible after toast removal.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (CSS ::after content, not the toast).
+- What I did: Removed .chaos-fake-chart (markup + CSS ::after '+$10,432') — separate from the earlier toast.
+- What cost the points: n/a
+- Banked: n/a

@@ -699,3 +699,5 @@
 {"from":"floral-opacity-multi-surface","to":"operator-prefers-simplest-root-fix","type":"example-of"}
 {"from":"crest-glow-needs-layer-not-opacity","to":"no-gold-outline-panel-borders","type":"related"}
 {"from":"crest-glow-needs-layer-not-opacity","to":"client-service-need-first","type":"supports"}
+{"from":"chaos-hero-desktop-ping-layout","to":"client-service-need-first","type":"supports"}
+{"from":"chaos-hero-desktop-ping-layout","to":"crest-glow-needs-layer-not-opacity","type":"related"}
