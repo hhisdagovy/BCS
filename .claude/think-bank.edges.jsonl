@@ -674,3 +674,10 @@
 {"from": "new-field-values-need-a-narrowest-width-fit-check", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "state-driven-card-beats-duplicated-variants", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "state-driven-card-beats-duplicated-variants", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-data-must-survive-its-own-edge-cases", "to": "inspect-data-before-querying", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-data-must-survive-its-own-edge-cases", "to": "real-data-claims-constrain-the-card", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-data-must-survive-its-own-edge-cases", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "market-times-render-in-market-time", "to": "dont-hardcode-derived-data", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "market-times-render-in-market-time", "to": "date-only-strings-parse-by-parts", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "date-only-strings-parse-by-parts", "to": "live-data-must-survive-its-own-edge-cases", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "market-times-render-in-market-time", "to": "telegram-signal-delivery", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}

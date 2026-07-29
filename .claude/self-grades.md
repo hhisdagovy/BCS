@@ -1840,3 +1840,42 @@ Commit `eff3fd0`.
 **Carry forward:** durable lesson banked — when a card's field VALUES change (not
 just its styling), re-check single-line fit at the narrowest supported width in
 the same pass, because copy length is what breaks a fixed grid.
+
+## 2026-07-28 — Hero card follows the latest TP3 close
+
+**Read-receipt:** Applied `inspect-data-before-querying` (tier 1) hard, and it
+paid three times: the schema check found vwap/mfi/volume already stored, the
+exit_reason tally gave the exact literal 'TP3 Final Target', and a completeness
+query surfaced that 7 of 57 TP3 rows clear all three targets inside 60 seconds,
+including the current latest. Designing without that would have shipped a card
+that looks broken on real data. Applied `real-data-claims-constrain-the-card`
+(banked one turn earlier) by rendering the degenerate same-minute case truthfully
+instead of filtering it out. Applied `new-field-values-need-a-narrowest-width-fit-check`
+(also banked last turn) and it caught the 2px card growth at 375px.
+
+**Request:** Keep the hero on the most recent TP3 trade at all times.
+
+**What shipped:** A Supabase fetch in `index-app.js` for the latest complete TP3
+close, refreshed every 90s, writing into the existing card and callouts via
+textContent. Eastern-time formatting, date-aware stage stamps, by-parts expiry
+parsing, a Put chip variant, and a two-line reserve on `.ac-live`. Commit
+`786f344`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. Live, self-updating, and correct against the real current
+  row (TSLA Put, 23 Jul) verified field by field against the SQL.
+- BCS conventions: 10. Reused `getSupabase`, matched track-record's column and
+  query idiom, page JS in its pages/ module, static fallback preserved so the
+  cold first view never depends on the fetch.
+- Avoided AI-premium tells: 10. No spinner, no skeleton, no fade-in on hydrate.
+  The card is already correct before JS runs and simply becomes more current.
+- Efficiency: 10. Read track-record's existing query before touching the DB,
+  which gave the column list for free. Four SQL queries total, each answering a
+  question that changed the design. Caught the CLS defect by measuring all four
+  stages rather than eyeballing one, then proved the fix with a stress test
+  (5-char ticker, 7-figure volume, multi-day stamp) instead of assuming.
+
+**Carry forward:** two durable lessons banked — timestamps rendered for a
+market audience belong in market time, not the viewer's; and a date-only string
+must be parsed by parts before being formatted in a non-UTC zone.
