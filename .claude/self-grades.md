@@ -2185,3 +2185,11 @@ check catches it before more edits compound the damage.
 - What I did: isWinner = hasTp1Hit only across track-record, signal-history, audit; copy updated.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Sector rotation: bigger-picture options
+- Task: How can we take the sector rotation flow data in Supabase and see all the moving parts?
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Measured the real data (27,392 snapshots + 12,259 edges, 623 captures, 9 days, 11 ETFs x 4 tf), confirmed the page renders one capture, proved the 11x11 rotation matrix has persistent structure and that bcs_signals joins to captures within ~1 min. Proposed a 4-view Rotation Atlas with a rollup-view scale plan, no engine work.
+- What cost the points: think-bank-context.md was absent in this fresh container, so the Rule 14 pre-scan had to fall back to grepping the nodes JSONL. Fix: have the SessionStart hook build the card when it is missing instead of skipping.
+- Banked: sector-flow-history-is-already-there
