@@ -2193,3 +2193,12 @@ check catches it before more edits compound the damage.
 - What I did: Measured the real data (27,392 snapshots + 12,259 edges, 623 captures, 9 days, 11 ETFs x 4 tf), confirmed the page renders one capture, proved the 11x11 rotation matrix has persistent structure and that bcs_signals joins to captures within ~1 min. Proposed a 4-view Rotation Atlas with a rollup-view scale plan, no engine work.
 - What cost the points: think-bank-context.md was absent in this fresh container, so the Rule 14 pre-scan had to fall back to grepping the nodes JSONL. Fix: have the SessionStart hook build the card when it is missing instead of skipping.
 - Banked: sector-flow-history-is-already-there
+
+### 2026-07-29 · Rotation Atlas built
+- Task: Build all four bigger-picture sector rotation views + rollup migration, then open a local preview.
+- Self-grade: **8/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: localhost-preview-auth-gated-pages (preview-*.html harness driving the real modules with embedded rows), svg-marker-userspace-for-data-strokes (fixed marker sizing on data strokes), sector-flow-producer-on-vps (read-only, no engine work).
+- What I did: heat tape + dispersion strip, 11x11 persistence matrix, timeframe agreement strip, alert overlay; two security_invoker rollup views (flagged manual); paged reads; 3 new legal fences in legal-guards; 223 assertions; screenshot-verified desktop + mobile.
+- What cost the points: shipped a syntax error into sector-flow-render.mjs that a green 219-assertion suite could not see (the suite only read that file as text) — cost a full screenshot cycle to find. Also wrote matrix hint copy that contradicted its own ramp direction ("darker" vs a ramp that brightens), caught only by looking at the render. Fix, now ruled: parse every page module with node --check in the suite, and read every caption against the rendered ramp before calling a chart done.
+- Banked: text-only-module-checks-hide-syntax-errors, paged-reads-for-multiday-supabase-windows, diverging-for-polarity-sequential-for-magnitude
