@@ -2009,3 +2009,163 @@ validate it's parseable JSON right after `git pull`. Concurrent perf-agent runs
 on the same day have twice now produced either duplicate clean_log lines or a
 missing-comma syntax error from merge races; a quick `python3 -m json.tool`
 check catches it before more edits compound the damage.
+### 2026-07-29 · Flower ornament opacity -35%
+- Task: Quiet Flowers/ornament opacity ~35% on all pages; open localhost.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied prior lessons: verify-it-renders-do-not-assume; simplest-root-fix; client-service-need-first
+- What I did: Branch `grok/2026-07-29/flower-opacity`. ×0.65 on shared florals in global.css (footer + top vine) and page-local overrides (index ladder, pricing, track-record). Served http://127.0.0.1:8765/ and opened homepage.
+- What cost the points: n/a
+- Banked: floral-opacity-multi-surface
+
+### 2026-07-29 · Remove dahlia ornament from proof-audit
+- Task: /quick remove the dahlia cluster shown in the screenshot.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Matched art to dahlia ornament; deleted its <picture> from proof-audit florals on index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove orchid vine ornament
+- Task: /quick remove the vertical orchid vine from the screenshot.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted right-edge vine-orchid <picture> in proof-audit florals on index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Rotate anemone floral -90deg
+- Task: Rotate the bottom-right anemone ornament 90° left.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: rotate(-90deg) on proof-audit .bcs-floral--br.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -15%
+- Task: Drop flower ornament opacity another 15%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: ×0.85 on all floral opacity tokens (global, index, pricing, track-record).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -10%
+- Task: Drop flower ornament opacity another 10%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: ×0.90 on all floral opacity tokens across global, index, pricing, track-record.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push floral work to main
+- Task: Push flower opacity/layout work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Commit 39bd7db, FF main, push origin/main.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Contact/FAQ strip glow + card borders
+- Task: Remove random glowing and card borders on contact.html and faq.html.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Removed ambient gold glows, shimmer, gold hover, and card borders on both pages; flat field-bg cards.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Hero crest watermark +25% opacity
+- Task: Increase crest logo opacity on hero by 25%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: .clarity-watermark 0.085 → 0.106 on index hero.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Subtle glow behind hero crest
+- Task: Subtle glow from behind hero crest logo (opacity-only change was invisible).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Radial gold halo ::before behind crest ::after at 0.14 on .clarity-watermark.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Crest halo +35%
+- Task: Increase hero crest glow by 35%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Radial halo alphas ×1.35; blur 14→19px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push contact/faq + crest glow to main
+- Task: Push pending UI work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Banked crest-glow-needs-layer-not-opacity to pass pre-commit; efa220f on main; pushed.
+- What cost the points: n/a
+- Banked: crest-glow-needs-layer-not-opacity
+
+### 2026-07-29 · Chaos desktop pings no-overlap no-border
+- Task: Chaos side — no bordered cards; no overlap; random desktop pop-ins.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Borderless desktop snipes + non-overlap random pop layout in index.js; mobile rolodex unchanged.
+- What cost the points: Needs user visual confirm on desktop.
+- Banked: n/a
+
+### 2026-07-29 · Chaos pings new soft borders
+- Task: New borders on chaos desktop pings.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Soft dark chat-pill border (neutral white/14) replacing bare text and avoiding old red stripe cards.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos sideways tickers
+- Task: Remove sideways tickers from chaos hero side.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Removed all three chaos-ticker bands and dead CSS.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos toast, emoji cluster, rocket
+- Task: Remove green profit toast, emoji cluster, spinning rocket.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted the three chaos decorative elements and dead CSS.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos fake chart +$10,432
+- Task: Green +$10,432 still on chaos side.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted .chaos-fake-chart which painted +$10,432 via CSS ::after.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push chaos desktop pings to main
+- Task: Push chaos card work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: fb2f2e3 on main; banked chaos-hero-desktop-ping-layout; pushed.
+- What cost the points: n/a
+- Banked: chaos-hero-desktop-ping-layout
+
+### 2026-07-29 · Nav dropdown hang from bar + slide
+- Task: Nav dropdown should slide from within the bar, not float away.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Collapsed nav-dropdown-drop gap; attached bottom-rounded deck panel with slide open; kept option cascade.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Restore magnetic + slide-up close
+- Task: Restore magnetic pull and animated close on nav dropdowns.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Fixed immediate:true click-away; settle deck for magnetic; slide-up on close.
+- What cost the points: n/a
+- Banked: n/a

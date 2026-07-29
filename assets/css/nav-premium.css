@@ -10,7 +10,8 @@
 
 nav.nav-premium {
     --nav-zone-gap: 2.25rem;
-    --nav-dropdown-drop: 2.45rem;
+    /* Hang menus from the trigger inside the pill — not a floating panel below it. */
+    --nav-dropdown-drop: 0.28rem;
     /* Site-wide bar size: matched to the Think Bank-approved compact pill (64px). */
     background: transparent;
     border: none;

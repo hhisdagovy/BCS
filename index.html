@@ -252,7 +252,7 @@
             max-width: none;
             /* Footer: translate(-50%, 48%); top mirror: translate(-50%, -48%) + flip */
             transform: translate(-50%, -48%) scaleY(-1);
-            opacity: 0.42;
+            opacity: 0.21;
         }
         /* Hero top floral — desktop only (match tape mobile breakpoint) */
         @media (max-width: 768px) {
@@ -267,101 +267,65 @@
             inset: 0;
             overflow-x: clip;
         }
+        /* Desktop chaos pings: soft chat-pill frames (new border language).
+           Not the old red left-stripe hype cards. Layout JS owns positions.
+           Mobile hides .chaos-card; interrupts get rolodex chrome separately. */
         .chaos-card {
             position: absolute;
-            min-width: 240px;
-            max-width: 300px;
-            padding: 0.85rem 1rem;
-            border-radius: 10px;
-            background: linear-gradient(150deg, rgba(50,15,15,0.92) 0%, rgba(20,8,10,0.95) 100%);
-            border: 1px solid rgba(248,113,113,0.25);
-            border-left: 3px solid rgba(248,113,113,0.55);
-            box-shadow: 0 12px 28px rgba(0,0,0,0.5);
-            color: rgba(255,200,200,0.95);
+            min-width: 0;
+            max-width: 250px;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            background: rgba(12, 10, 14, 0.78);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            color: rgba(255, 220, 220, 0.96);
             font-family: 'Trebuchet MS', sans-serif;
             font-size: 0.85rem;
-            line-height: 1.35;
-            transform: rotate(-2deg);
-            opacity: 0.92;
-            will-change: transform;
+            line-height: 1.3;
+            opacity: 0;
+            pointer-events: none;
+            will-change: opacity, transform;
+            text-shadow: none;
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1);
+            z-index: 3;
+        }
+        .chaos-card.is-popped {
+            opacity: 0.96;
         }
         .chaos-card .cc-headline {
             font-weight: 900;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
             text-transform: uppercase;
-            color: #ff9a9a;
-            margin-bottom: 0.25rem;
-            font-size: 0.92rem;
+            color: #ffb4b4;
+            margin-bottom: 0.2rem;
+            font-size: 0.88rem;
         }
         .chaos-card .cc-sub {
-            color: rgba(255,255,255,0.55);
+            color: rgba(255, 255, 255, 0.55);
             font-size: 0.72rem;
+            font-weight: 600;
         }
         .chaos-card .cc-stamp {
-            position: absolute;
-            top: 0.5rem; right: 0.5rem;
-            font-size: 0.55rem;
+            display: inline-block;
+            position: static;
+            font-size: 0.5rem;
             font-weight: 800;
-            letter-spacing: 0.15em;
-            padding: 0.15rem 0.4rem;
-            border: 1px solid rgba(248,113,113,0.4);
-            color: rgba(248,113,113,0.85);
-            border-radius: 3px;
-            transform: rotate(7deg);
+            letter-spacing: 0.14em;
+            padding: 0.12rem 0.38rem;
+            margin-bottom: 0.28rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 170, 170, 0.92);
+            border-radius: 999px;
+            transform: none;
+            text-transform: uppercase;
         }
-
-        .chaos-card.c1 { top: 14%;  left: 6%;  animation: drift-a 14s ease-in-out infinite; }
-        .chaos-card.c2 { top: 42%;  left: 22%; animation: drift-b 17s ease-in-out infinite; transform: rotate(3deg); }
-        .chaos-card.c3 { top: 68%;  left: 5%;  animation: drift-c 12s ease-in-out infinite; transform: rotate(-5deg); }
-        .chaos-card.c4 { top: 40%;  left: 79%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
-
-        @keyframes drift-a {
-            0%, 100% { transform: translate(0,0)     rotate(-2deg); }
-            50%      { transform: translate(18px,-12px) rotate(-4deg); }
-        }
-        @keyframes drift-b {
-            0%, 100% { transform: translate(0,0)     rotate(3deg); }
-            50%      { transform: translate(-14px,10px) rotate(5deg); }
-        }
-        @keyframes drift-c {
-            0%, 100% { transform: translate(0,0)     rotate(-5deg); }
-            50%      { transform: translate(22px,-8px) rotate(-2deg); }
-        }
-        @keyframes drift-d {
-            0%, 100% { transform: translate(0,0)     rotate(2deg); }
-            50%      { transform: translate(-18px,14px) rotate(-1deg); }
-        }
-
-        /* Chaos ticker — running conflicting calls */
-        .chaos-ticker {
-            position: absolute;
-            left: 0; right: 0;
-            height: 22px;
-            overflow-x: clip;
-            font-family: 'Courier New', monospace;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            opacity: 0.6;
-        }
-        .chaos-ticker.top    { top: 36%; }
-        .chaos-ticker.middle { top: 58%; }
-        .chaos-ticker .ct-track {
-            display: inline-flex;
-            white-space: nowrap;
-            animation: ct-scroll 22s linear infinite;
-        }
-        .chaos-ticker.middle .ct-track { animation-duration: 28s; animation-direction: reverse; }
-        .chaos-ticker .ct-item {
-            padding: 0 1.5rem;
-            color: rgba(255,180,180,0.7);
-        }
-        .chaos-ticker .ct-buy  { color: rgba(120,255,160,0.7); }
-        .chaos-ticker .ct-sell { color: rgba(255,120,120,0.7); }
-        @keyframes ct-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
+        /* Fallback static anchors if JS never runs (no-js / reduced layout) */
+        .chaos-card.c1 { top: 12%; left: 6%; }
+        .chaos-card.c2 { top: 38%; left: 48%; }
+        .chaos-card.c3 { top: 64%; left: 10%; }
+        .chaos-card.c4 { top: 28%; left: 72%; }
 
         /* Red flash alert banner — sits across the top of chaos pane */
         .chaos-alert-banner {
@@ -471,100 +435,6 @@
             margin-top: 0.1rem;
         }
 
-        /* Floating emoji cluster */
-        .chaos-emoji-cluster {
-            position: absolute;
-            top: 8%;
-            right: 26%;
-            font-size: 1.35rem;
-            letter-spacing: -0.08em;
-            opacity: 0.7;
-            filter: drop-shadow(0 2px 8px rgba(255,150,30,0.3));
-            animation: emoji-jitter 4.2s ease-in-out infinite;
-        }
-        @keyframes emoji-jitter {
-            0%, 100% { transform: translate(0,0) rotate(-4deg); }
-            25%      { transform: translate(8px,-4px) rotate(2deg); }
-            50%      { transform: translate(-4px,6px) rotate(-2deg); }
-            75%      { transform: translate(6px,2px) rotate(4deg); }
-        }
-
-        /* Glitchy fake "screenshot" of a green candle chart */
-        .chaos-fake-chart {
-            position: absolute;
-            top: 54%;
-            left: 38%;
-            width: 140px;
-            height: 70px;
-            background:
-                linear-gradient(180deg, rgba(15,20,15,0.85), rgba(8,12,8,0.95)),
-                repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 8px),
-                repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 12px);
-            border: 1px solid rgba(120,200,120,0.3);
-            border-radius: 6px;
-            transform: rotate(4deg);
-            opacity: 0.65;
-            overflow-x: clip;
-            box-shadow: 0 8px 18px rgba(0,0,0,0.5);
-            animation: glitch-flicker 5s steps(2) infinite;
-        }
-        .chaos-fake-chart::before {
-            content: '';
-            position: absolute;
-            bottom: 8px; left: 10%;
-            width: 80%; height: 2px;
-            background: linear-gradient(to right, transparent, #6dff8a, #6dff8a, transparent);
-            transform: rotate(-12deg);
-            box-shadow: 0 0 8px rgba(109,255,138,0.6);
-        }
-        .chaos-fake-chart::after {
-            content: '+$10,432';
-            position: absolute;
-            top: 6px; left: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: rgba(109,255,138,0.85);
-            letter-spacing: 0.04em;
-        }
-        @keyframes glitch-flicker {
-            0%, 100% { opacity: 0.65; filter: none; }
-            45%      { opacity: 0.4; filter: hue-rotate(20deg) saturate(1.4); }
-            55%      { opacity: 0.8; }
-        }
-
-
-        /* Green "PROFIT!!" toast that pops in/out */
-        .chaos-toast {
-            position: absolute;
-            top: 18%;
-            left: 14%;
-            padding: 0.55rem 0.9rem;
-            background: linear-gradient(135deg, rgba(76,175,80,0.92), rgba(46,125,50,0.92));
-            border: 1px solid rgba(120,255,140,0.55);
-            border-radius: 6px;
-            color: #fff;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.45);
-            box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 18px rgba(76,175,80,0.45);
-            transform: rotate(-3deg);
-            white-space: nowrap;
-            animation: toast-pop 7.5s ease-in-out infinite;
-            opacity: 0;
-        }
-        .chaos-toast .ct-icon {
-            display: inline-block;
-            margin-right: 0.25rem;
-            transform: rotate(-12deg);
-        }
-        @keyframes toast-pop {
-            0%, 100% { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(0.88); }
-            8%, 26%  { opacity: 1; transform: translateY(0)    rotate(-3deg) scale(1); }
-            32%      { opacity: 0; transform: translateY(-14px) rotate(-3deg) scale(0.9); }
-        }
-
         /* Strobing "VIP ONLY" button */
         .chaos-vip-btn {
             position: absolute;
@@ -590,8 +460,6 @@
         }
 
         /* Third ticker — bottom edge of chaos pane */
-        .chaos-ticker.bottom { top: auto; bottom: 6%; }
-        .chaos-ticker.bottom .ct-track { animation-duration: 17s; }
 
         /* Brief red strobe overlay — fires every ~9s */
         .chaos-crash-flash {
@@ -657,21 +525,6 @@
             0%, 100% { opacity: 0; transform: translateX(-20px); }
             12%, 38% { opacity: 0.95; transform: translateX(0); }
             48%      { opacity: 0; transform: translateX(8px); }
-        }
-
-        /* Spinning rocket emoji in a corner */
-        .chaos-rocket {
-            position: absolute;
-            top: 50%;
-            left: 8%;
-            font-size: 1.6rem;
-            opacity: 0.55;
-            filter: drop-shadow(0 0 6px rgba(255,150,30,0.4));
-            animation: rocket-spin 4s linear infinite;
-        }
-        @keyframes rocket-spin {
-            from { transform: rotate(0deg)   translateX(4px) rotate(0deg); }
-            to   { transform: rotate(360deg) translateX(4px) rotate(-360deg); }
         }
 
         /* Desktop noise storm: unread messages stacking faster than you can read */
@@ -742,66 +595,64 @@
             to   { transform: translateY(-33.333%); }
         }
 
-        /* Foreground interruption popups: alerts that keep stealing attention */
+        /* Desktop: same soft chat-pill frame as .chaos-card.
+           Mobile rolodex overrides with denser card chrome below. */
         .chaos-interrupt {
             position: absolute;
             z-index: 4;
-            min-width: 178px;
-            max-width: 255px;
-            padding: 0.62rem 0.76rem;
-            border-radius: 9px;
-            background: linear-gradient(150deg, rgba(75,16,18,0.95), rgba(25,8,12,0.96));
-            border: 1px solid rgba(248,113,113,0.45);
-            color: rgba(255,230,230,0.95);
-            box-shadow: 0 14px 34px rgba(0,0,0,0.58), 0 0 24px rgba(248,113,113,0.14);
+            min-width: 0;
+            max-width: 250px;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            background: rgba(12, 10, 14, 0.78);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            color: rgba(255, 230, 230, 0.96);
             opacity: 0;
             pointer-events: none;
-            transform: translateY(18px) scale(0.94) rotate(-1deg);
-            animation: interrupt-pop 9s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
             will-change: opacity, transform;
+            text-shadow: none;
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1);
         }
-        .chaos-interrupt.i1 { top: 16%; left: 28%; animation-delay: 0.4s; }
-        .chaos-interrupt.i2 { top: 47%; left: 8%; animation-delay: 2.1s; transform: translateY(18px) scale(0.94) rotate(2deg); }
-        .chaos-interrupt.i3 { top: 36%; left: 36%; animation-delay: 3.8s; }
-        .chaos-interrupt.i4 { bottom: 18%; left: 30%; animation-delay: 5.4s; transform: translateY(18px) scale(0.94) rotate(-3deg); }
-        .chaos-interrupt.i5 { top: 34%; left: 69%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
-        .chaos-interrupt.i6 { bottom: 32%; left: 72%; animation-delay: 6.6s; }
-        .chaos-interrupt.i7 { top: 55%; left: 78%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
-        .chaos-interrupt.i8 { top: 48%; left: 67%; animation-delay: 7.4s; }
+        .chaos-interrupt.is-popped {
+            opacity: 0.96;
+        }
+        /* Fallback anchors if layout JS does not run */
+        .chaos-interrupt.i1 { top: 14%; left: 22%; }
+        .chaos-interrupt.i2 { top: 52%; left: 8%; }
+        .chaos-interrupt.i3 { top: 30%; left: 40%; }
+        .chaos-interrupt.i4 { bottom: 16%; left: 18%; }
+        .chaos-interrupt.i5 { top: 20%; left: 68%; }
+        .chaos-interrupt.i6 { bottom: 28%; left: 62%; }
+        .chaos-interrupt.i7 { top: 58%; left: 74%; }
+        .chaos-interrupt.i8 { top: 42%; left: 55%; }
         .interrupt-kicker {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.7rem;
-            color: rgba(255,140,140,0.88);
+            color: rgba(255, 140, 140, 0.9);
             font-size: 0.56rem;
             font-weight: 900;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            margin-bottom: 0.28rem;
+            margin-bottom: 0.22rem;
         }
         .interrupt-kicker::after {
             content: 'now';
-            color: rgba(255,255,255,0.34);
+            color: rgba(255, 255, 255, 0.34);
             font-size: 0.5rem;
         }
         .interrupt-text {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 850;
             line-height: 1.3;
         }
         .interrupt-meta {
-            margin-top: 0.22rem;
-            color: rgba(255,255,255,0.44);
+            margin-top: 0.18rem;
+            color: rgba(255, 255, 255, 0.48);
             font-size: 0.62rem;
             line-height: 1.35;
-        }
-        @keyframes interrupt-pop {
-            0%, 15%, 100% { opacity: 0; transform: translateY(18px) scale(0.94) rotate(-1deg); }
-            18%, 34%      { opacity: 0.98; transform: translateY(0) scale(1) rotate(0deg); }
-            37%           { opacity: 0.22; transform: translateY(-3px) scale(1.03) rotate(1deg); }
-            40%, 52%      { opacity: 0.95; transform: translateY(0) scale(1) rotate(0deg); }
-            58%           { opacity: 0; transform: translateY(-18px) scale(0.96) rotate(1deg); }
         }
 
         /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits */
@@ -983,7 +834,7 @@
             padding: 0 1.5rem;
             text-align: left;
         }
-        /* Crest watermark behind the card */
+        /* Crest watermark behind the card — soft gold halo behind the crest */
         .clarity-watermark {
             position: absolute;
             top: 62%; left: 50%;
@@ -993,12 +844,39 @@
             pointer-events: none;
             user-select: none;
             z-index: 0;
-            opacity: 0.085;
+            opacity: 1;
+            background: none;
+        }
+        /* Ambient halo sits under the crest so light reads as coming from behind */
+        .clarity-watermark::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 58%;
+            height: 58%;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(226, 207, 181, 0.43) 0%,
+                rgba(179, 161, 125, 0.19) 38%,
+                rgba(179, 161, 125, 0.05) 62%,
+                transparent 76%
+            );
+            filter: blur(19px);
+            z-index: 0;
+        }
+        .clarity-watermark::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
             background-image: url('assets/images/Crest logo.png');
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
-            filter: none;
+            opacity: 0.14;
         }
         /* Decorative frame: thin gold corner brackets around the card */
         .clarity-frame {
@@ -1281,7 +1159,10 @@
             align-items: center;
         }
         .hero-anatomy-stage .clarity-watermark {
-            opacity: 0.08;
+            opacity: 1;
+        }
+        .hero-anatomy-stage .clarity-watermark::after {
+            opacity: 0.14;
         }
         .hero-anatomy-stage .anatomy-head {
             text-align: center;
@@ -1669,7 +1550,7 @@
             max-width: none;
             user-select: none;
             -webkit-user-drag: none;
-            opacity: 0.88;
+            opacity: 0.43;
         }
         .bcs-floral img {
             display: block;
@@ -1683,8 +1564,8 @@
             width: clamp(70px, 9vw, 130px);
             height: auto;
         }
-        .bcs-floral--soft { opacity: 0.62; }
-        .bcs-floral--muted { opacity: 0.48; }
+        .bcs-floral--soft { opacity: 0.31; }
+        .bcs-floral--muted { opacity: 0.23; }
         .bcs-floral--tl { top: -1.1rem; left: -2rem; }
         .bcs-floral--tr { top: -1.1rem; right: -2rem; }
         .bcs-floral--bl { bottom: -1.25rem; left: -2rem; }
@@ -1722,13 +1603,13 @@
                 right: auto;
                 bottom: auto;
                 width: clamp(200px, 72vw, 300px);
-                opacity: 0.72;
+                opacity: 0.36;
                 transform: translateX(-50%) rotate(180deg);
                 transform-origin: center center;
             }
             .proof-audit-section .bcs-floral--lg {
                 width: clamp(160px, 48vw, 240px);
-                opacity: 0.55;
+                opacity: 0.28;
             }
             .proof-audit-section .bcs-floral--md,
             .proof-audit-section .bcs-floral--vine {
@@ -1793,7 +1674,7 @@
             width: 100%;
             height: auto;
             max-width: none;
-            opacity: 0.28;
+            opacity: 0.14;
         }
         .numbers-row-wrap .numbers-row,
         .numbers-row-wrap .numbers-trust {
@@ -1952,6 +1833,8 @@
         .proof-audit-section .bcs-floral--br {
             bottom: -1rem;
             right: -1.75rem;
+            transform: rotate(-90deg);
+            transform-origin: center center;
         }
         .proof-audit-section .bcs-floral--tr {
             top: 8%;
@@ -3230,7 +3113,6 @@
             .typing-pill::after,
             .stack-bubble,
             .delete-flash,
-            .chaos-ticker .ct-track,
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
@@ -3259,8 +3141,7 @@
             .typing-pill,
             .typing-pill::after,
             .stack-bubble,
-            .delete-flash,
-            .chaos-ticker .ct-track {
+            .delete-flash {
                 animation: none;
             }
             /* The clarity card sits on a 92%-opaque background, so the 14px
@@ -3293,19 +3174,14 @@
             /* Everything except the alert cards leaves the phone layout */
             .tape-pane.chaos .chaos-message-rain,
             .tape-pane.chaos .chaos-card,
-            .tape-pane.chaos .chaos-ticker,
             .tape-pane.chaos .chaos-alert-banner,
-            .tape-pane.chaos .chaos-emoji-cluster,
             .tape-pane.chaos .chaos-countdown,
-            .tape-pane.chaos .chaos-fake-chart,
             .tape-pane.chaos .chaos-dm,
             .tape-pane.chaos .chaos-loss-stamp,
-            .tape-pane.chaos .chaos-toast,
             .tape-pane.chaos .chaos-vip-btn,
             .tape-pane.chaos .chaos-crash-flash,
             .tape-pane.chaos .chaos-glitch,
             .tape-pane.chaos .chaos-join-toast,
-            .tape-pane.chaos .chaos-rocket,
             .tape-pane.chaos .chaos-typing-storm,
             .tape-pane.chaos .chaos-stack,
             .tape-pane.chaos .chaos-delete-flashes,
@@ -3329,6 +3205,7 @@
             /* One column, full pane width, centred on the lane's midpoint.
                translateY is owned by the animation, so horizontal centring
                uses left/right rather than a transform. */
+            /* Phone rolodex restores card chrome so the lane stays readable */
             .tape-pane.chaos .chaos-interrupt {
                 top: 50%;
                 bottom: auto;
@@ -3339,8 +3216,19 @@
                 margin-top: -3rem;
                 border-radius: 11px;
                 padding: 0.7rem 0.85rem;
+                background: linear-gradient(150deg, rgba(75,16,18,0.95), rgba(25,8,12,0.96));
+                border: 1px solid rgba(248,113,113,0.45);
+                box-shadow: 0 14px 34px rgba(0,0,0,0.58);
+                text-shadow: none;
+                opacity: 0;
+                transform: none;
+                transition: none;
                 animation: chaos-rolodex 15.2s linear infinite;
                 animation-delay: calc(var(--rx, 0) * -1.9s);
+            }
+            .tape-pane.chaos .chaos-interrupt.is-popped {
+                opacity: 0;
+                transform: none;
             }
             .tape-pane.chaos .chaos-interrupt.i1 { --rx: 0; }
             .tape-pane.chaos .chaos-interrupt.i2 { --rx: 1; }
@@ -3806,7 +3694,7 @@
             width: 100%;
             height: auto;
             max-width: none;
-            opacity: 0.36;
+            opacity: 0.18;
         }
         .chart-panel .chart-head,
         .chart-panel .chart-svg-wrap,
@@ -3824,7 +3712,7 @@
                 width: min(1400px, 140%);
             }
             .sim-chart-floral img {
-                opacity: 0.28;
+                opacity: 0.14;
             }
         }
         /* Header row carries the control deck between the title and the ending
@@ -4262,8 +4150,6 @@
 
                 <div class="chaos-alert-banner">⚠ Alert · Alert · Alert ⚠</div>
 
-                <div class="chaos-emoji-cluster">🚀🌙💎🙌🔥</div>
-
                 <div class="chaos-card c1">
                     <span class="cc-stamp">Expired</span>
                     <div class="cc-headline">🚀🚀 GME 0DTE LOTTO!!</div>
@@ -4292,8 +4178,6 @@
                     00:14:32
                 </div>
 
-                <div class="chaos-fake-chart"></div>
-
                 <div class="chaos-dm">
                     <div class="cd-from">📩 CryptoLordVIP · just now</div>
                     yo bro come 2 my discord 🚀🚀 only $99/mo · wild return claims 💎🙌
@@ -4304,69 +4188,8 @@
                     <span class="cls-pct">−78%</span>
                 </div>
 
-                <div class="chaos-ticker top">
-                    <div class="ct-track">
-                        <span class="ct-item ct-buy">▲ BUY SPY 0DTE</span>
-                        <span class="ct-item ct-sell">▼ SHORT SPY NOW</span>
-                        <span class="ct-item ct-buy">▲ TSLA TO $500</span>
-                        <span class="ct-item ct-sell">▼ TSLA CRASHING</span>
-                        <span class="ct-item ct-buy">▲ NVDA MOON</span>
-                        <span class="ct-item ct-sell">▼ NVDA DUMP</span>
-                        <span class="ct-item ct-buy">▲ AAPL BREAKOUT</span>
-                        <span class="ct-item ct-sell">▼ AAPL REJECT</span>
-                        <span class="ct-item ct-buy">▲ BUY SPY 0DTE</span>
-                        <span class="ct-item ct-sell">▼ SHORT SPY NOW</span>
-                        <span class="ct-item ct-buy">▲ TSLA TO $500</span>
-                        <span class="ct-item ct-sell">▼ TSLA CRASHING</span>
-                        <span class="ct-item ct-buy">▲ NVDA MOON</span>
-                        <span class="ct-item ct-sell">▼ NVDA DUMP</span>
-                        <span class="ct-item ct-buy">▲ AAPL BREAKOUT</span>
-                        <span class="ct-item ct-sell">▼ AAPL REJECT</span>
-                    </div>
-                </div>
-
-                <div class="chaos-ticker middle">
-                    <div class="ct-track">
-                        <span class="ct-item">META TO 1000 LFG</span>
-                        <span class="ct-item">AMZN PUT LOAD UP</span>
-                        <span class="ct-item">SECRET WHALE PLAY</span>
-                        <span class="ct-item">DM ME FOR ALERTS</span>
-                        <span class="ct-item">HYPE RETURNS</span>
-                        <span class="ct-item">META TO 1000 LFG</span>
-                        <span class="ct-item">AMZN PUT LOAD UP</span>
-                        <span class="ct-item">SECRET WHALE PLAY</span>
-                        <span class="ct-item">DM ME FOR ALERTS</span>
-                        <span class="ct-item">HYPE RETURNS</span>
-                    </div>
-                </div>
-
-                <!-- Green PROFIT!! toast -->
-                <div class="chaos-toast">
-                    <span class="ct-icon">🤑</span> +$5,432 PROFIT TODAY!!
-                </div>
-
                 <!-- Strobing VIP button -->
                 <div class="chaos-vip-btn">★ VIP · LAST 2 SPOTS ★</div>
-
-                <!-- Third (bottom) ticker line, faster -->
-                <div class="chaos-ticker bottom">
-                    <div class="ct-track">
-                        <span class="ct-item">SECRET MOON PLAY</span>
-                        <span class="ct-item">ENDS TONIGHT</span>
-                        <span class="ct-item">100% WIN RATE PROMISE</span>
-                        <span class="ct-item">JOIN BEFORE PRICE GOES UP</span>
-                        <span class="ct-item">DM FOR ACCESS</span>
-                        <span class="ct-item">WHALE INSIDER TIP</span>
-                        <span class="ct-item">DON'T MISS OUT 🚀</span>
-                        <span class="ct-item">SECRET MOON PLAY</span>
-                        <span class="ct-item">ENDS TONIGHT</span>
-                        <span class="ct-item">100% WIN RATE PROMISE</span>
-                        <span class="ct-item">JOIN BEFORE PRICE GOES UP</span>
-                        <span class="ct-item">DM FOR ACCESS</span>
-                        <span class="ct-item">WHALE INSIDER TIP</span>
-                        <span class="ct-item">DON'T MISS OUT 🚀</span>
-                    </div>
-                </div>
 
                 <!-- Brief red strobe overlay -->
                 <div class="chaos-crash-flash"></div>
@@ -4378,9 +4201,6 @@
                 <div class="chaos-join-toast">
                     <span class="cjt-dot">●</span> 47 people just joined the VIP discord
                 </div>
-
-                <!-- Spinning rocket -->
-                <div class="chaos-rocket">🚀</div>
             </div>
         </div>
 
@@ -4741,20 +4561,10 @@
                 <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
                 <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
             </picture>
-            <!-- Dahlia (Flower Pack 3) — top-right secondary -->
-            <picture class="bcs-floral bcs-floral--tr bcs-floral--md bcs-floral--muted">
-                <source srcset="assets/images/ornaments/dahlia.webp" type="image/webp">
-                <img src="assets/images/ornaments/dahlia.png" alt="" width="802" height="880" decoding="async" loading="lazy">
-            </picture>
             <!-- Lily vine (Wrapped Flower 2) — left edge -->
             <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
                 <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
                 <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
-            </picture>
-            <!-- Orchid vine (Wrapped flower 3) — right edge -->
-            <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-r bcs-floral--muted">
-                <source srcset="assets/images/ornaments/vine-orchid.webp" type="image/webp">
-                <img src="assets/images/ornaments/vine-orchid.png" alt="" width="304" height="1000" decoding="async" loading="lazy">
             </picture>
         </div>
         <div class="anatomy-inner proof-audit-inner">

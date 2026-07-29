@@ -245,6 +245,189 @@
         })();
 
         /* ============================================================
+           CHAOS DESKTOP PINGS — random non-overlapping pop-ins
+           Desktop only. Replaces fixed overlapping bordered cards with
+           borderless snipes that appear in free slots across the stage.
+           Mobile keeps the rolodex interrupt lane (CSS owns that path).
+           ============================================================ */
+        (function () {
+            const stage = document.querySelector('.tape-pane.chaos .chaos-stage');
+            if (!stage) return;
+
+            const mqDesktop = window.matchMedia('(min-width: 769px)');
+            const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const items = Array.from(stage.querySelectorAll('.chaos-card, .chaos-interrupt'));
+            if (!items.length) return;
+
+            const PAD = 16;
+            const MARGIN = 14;
+            const MAX_VISIBLE = 5;
+            const CYCLE_MS = 4400;
+            const STAGGER_MS = 110;
+            let cycleTimer = null;
+            let staggerTimers = [];
+            let sizeCache = new WeakMap();
+
+            function clearStagger() {
+                staggerTimers.forEach(function (id) { clearTimeout(id); });
+                staggerTimers = [];
+            }
+
+            function measure(el) {
+                const cached = sizeCache.get(el);
+                if (cached) return cached;
+                const prev = {
+                    vis: el.style.visibility,
+                    op: el.style.opacity,
+                    left: el.style.left,
+                    top: el.style.top,
+                    transform: el.style.transform,
+                    display: el.style.display
+                };
+                el.classList.remove('is-popped');
+                el.style.visibility = 'hidden';
+                el.style.opacity = '1';
+                el.style.display = 'block';
+                el.style.left = '0';
+                el.style.top = '0';
+                el.style.transform = 'none';
+                const size = { w: Math.max(el.offsetWidth, 120), h: Math.max(el.offsetHeight, 40) };
+                el.style.visibility = prev.vis;
+                el.style.opacity = prev.op;
+                el.style.left = prev.left;
+                el.style.top = prev.top;
+                el.style.transform = prev.transform;
+                el.style.display = prev.display;
+                sizeCache.set(el, size);
+                return size;
+            }
+
+            function overlaps(a, b) {
+                return !(
+                    a.right + PAD < b.left ||
+                    a.left - PAD > b.right ||
+                    a.bottom + PAD < b.top ||
+                    a.top - PAD > b.bottom
+                );
+            }
+
+            function place(el, occupied) {
+                const sw = stage.clientWidth;
+                const sh = stage.clientHeight;
+                if (sw < 80 || sh < 80) return null;
+                const dim = measure(el);
+                const maxL = Math.max(MARGIN, sw - dim.w - MARGIN);
+                const maxT = Math.max(MARGIN, sh - dim.h - MARGIN);
+                for (let i = 0; i < 48; i++) {
+                    const left = MARGIN + Math.random() * Math.max(0, maxL - MARGIN);
+                    const top = MARGIN + Math.random() * Math.max(0, maxT - MARGIN);
+                    const rect = {
+                        left: left,
+                        top: top,
+                        right: left + dim.w,
+                        bottom: top + dim.h
+                    };
+                    var clash = false;
+                    for (var j = 0; j < occupied.length; j++) {
+                        if (overlaps(rect, occupied[j])) { clash = true; break; }
+                    }
+                    if (!clash) return rect;
+                }
+                return null;
+            }
+
+            function shuffle(list) {
+                const arr = list.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+                }
+                return arr;
+            }
+
+            function clearInline() {
+                clearStagger();
+                items.forEach(function (el) {
+                    el.classList.remove('is-popped');
+                    el.style.left = '';
+                    el.style.top = '';
+                    el.style.right = '';
+                    el.style.bottom = '';
+                    el.style.transform = '';
+                });
+            }
+
+            function cycle() {
+                if (!mqDesktop.matches) {
+                    clearInline();
+                    return;
+                }
+                clearStagger();
+                items.forEach(function (el) { el.classList.remove('is-popped'); });
+
+                const order = shuffle(items);
+                const occupied = [];
+                let shown = 0;
+
+                for (let i = 0; i < order.length && shown < MAX_VISIBLE; i++) {
+                    const el = order[i];
+                    const rect = place(el, occupied);
+                    if (!rect) continue;
+                    occupied.push(rect);
+                    const rot = ((Math.random() * 5) - 2.5).toFixed(1);
+                    el.style.left = rect.left + 'px';
+                    el.style.top = rect.top + 'px';
+                    el.style.right = 'auto';
+                    el.style.bottom = 'auto';
+                    el.style.transform = 'scale(0.92) rotate(' + rot + 'deg)';
+                    (function (node, delay, r) {
+                        const id = setTimeout(function () {
+                            node.style.transform = 'scale(1) rotate(' + r + 'deg)';
+                            node.classList.add('is-popped');
+                        }, delay);
+                        staggerTimers.push(id);
+                    })(el, shown * STAGGER_MS, rot);
+                    shown += 1;
+                }
+            }
+
+            function start() {
+                if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
+                sizeCache = new WeakMap();
+                if (!mqDesktop.matches) {
+                    clearInline();
+                    return;
+                }
+                cycle();
+                if (!mqReduce.matches) {
+                    cycleTimer = setInterval(cycle, CYCLE_MS);
+                }
+            }
+
+            if (typeof mqDesktop.addEventListener === 'function') {
+                mqDesktop.addEventListener('change', start);
+            } else if (typeof mqDesktop.addListener === 'function') {
+                mqDesktop.addListener(start);
+            }
+
+            let resizeT = null;
+            window.addEventListener('resize', function () {
+                if (!mqDesktop.matches) return;
+                clearTimeout(resizeT);
+                resizeT = setTimeout(function () {
+                    sizeCache = new WeakMap();
+                    cycle();
+                }, 180);
+            });
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', start);
+            } else {
+                start();
+            }
+        })();
+
+        /* ============================================================
            THE LIFE OF A SIGNAL
            Four stages: signal sent, TP1, TP2, closed at TP3. Each callout
            owns a stage; making it current sets data-stage on the alert card
