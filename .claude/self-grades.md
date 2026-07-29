@@ -2169,3 +2169,19 @@ check catches it before more edits compound the damage.
 - What I did: Fixed immediate:true click-away; settle deck for magnetic; slide-up on close.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push nav dropdown fix to main
+- Task: Push nav dropdown hang + magnetic + slide-up close to main.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: 50fa1e3 on main; pushed.
+- What cost the points: n/a
+- Banked: nav-dropdown-animate-close-not-immediate
+
+### 2026-07-29 · Win = strictly crossed TP1
+- Task: Win definition must be strictly TP1 cross only.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: isWinner = hasTp1Hit only across track-record, signal-history, audit; copy updated.
+- What cost the points: n/a
+- Banked: n/a

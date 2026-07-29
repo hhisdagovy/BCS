@@ -703,3 +703,5 @@
 {"from":"chaos-hero-desktop-ping-layout","to":"crest-glow-needs-layer-not-opacity","type":"related"}
 {"from":"nav-dropdown-animate-close-not-immediate","to":"hover-bridge-pseudo-doesnt-catch-hits","type":"related"}
 {"from":"nav-dropdown-animate-close-not-immediate","to":"floating-menus-need-owned-surfaces","type":"supports"}
+{"from":"win-strictly-tp1-cross-only","to":"track-record-two-models","type":"refines"}
+{"from":"win-strictly-tp1-cross-only","to":"performance-numbers-must-be-fenced","type":"supports"}

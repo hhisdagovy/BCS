@@ -1224,3 +1224,19 @@ Entry format (match the style of the other logs exactly):
 - What I did: Outside-click/Escape/self-toggle now animate close (immediate false). After open cascade, settleDeckForMagnetic clears animation fill so link magnetic transforms work. Clear settle before close so CSS slide-up runs. Panel keyframes clip-path only. Cache-bust nav-dropdown.js?v=15.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push nav dropdown fix to main
+- Task: Push nav dropdown hang + magnetic + slide-up close to main.
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; bank with grade for pre-commit.
+- What I did: Committed 50fa1e3, FF main, pushed origin/main fb2f2e3..50fa1e3. Banked nav-dropdown-animate-close-not-immediate.
+- What cost the points: n/a
+- Banked: nav-dropdown-animate-close-not-immediate
+
+### 2026-07-29 · Win = strictly crossed TP1
+- Task: Win definition must be strictly TP1 cross only.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying; one rule for headline + by-ticker + filters.
+- What I did: Removed failed-setup carve-out and terminal-exit gate on isWinner. Win = hasTp1Hit (corroborated TP1 stamp, later target, or TP exit/status). Aligned track-record-app, signal-history-app, audit-track-record, page methodology copy.
+- What cost the points: n/a
+- Banked: n/a

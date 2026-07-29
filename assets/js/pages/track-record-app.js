@@ -111,28 +111,19 @@
             'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
         ].map(s => s.trim().toLowerCase()));
 
-        /* Exits where the Algo's close verdict is that the setup failed before
-           any target was banked. The Telegram TP alert fires on a level touch,
-           so a stray tp1_at/tp2_at stamp can land on a trade the exit manager
-           never promoted into TP management. The close verdict wins: a TP stamp
-           on one of these rows does not make the trade a win. A stamp also only
-           counts when its touch price was recorded alongside it. */
-        const FAILED_SETUP_EXITS = new Set([
-            'Initial Stop Hit', 'Next-Day Continuation Failed',
-        ].map(s => s.trim().toLowerCase()));
-
-        function hasFailedSetupExit(r) {
-            return FAILED_SETUP_EXITS.has(normalizeExitReason(r.exit_reason));
-        }
+        /* Win = the trade crossed TP1. That is the only test.
+           Evidence of a TP1 cross (keep in sync with signal-history-app.js):
+           - corroborated TP1 stamp (touch time + touch price), or
+           - a later target was hit (implies TP1 was passed), or
+           - exit/status explicitly records a TP1+ outcome.
+           Not P&L. Not exit reason alone. Not "setup failed" carve-outs. */
         function hasTp2Hit(r) {
-            if (hasFailedSetupExit(r)) return false;
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
             return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
                 || reason === 'tp2 hit' || reason === 'tp3 final target';
         }
         function hasTp1Hit(r) {
-            if (hasFailedSetupExit(r)) return false;
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
             return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
@@ -143,10 +134,8 @@
             return TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason));
         }
 
-        /* Win = terminal-exit signal that also hit TP1, matching signal-history methodology. */
+        /* Win = crossed TP1. Full stop. */
         function isWinner(r) {
-            if (!r.exit_reason) return false;
-            if (!TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason))) return false;
             return hasTp1Hit(r);
         }
 
@@ -253,22 +242,13 @@
         }
 
         /* ---- Win Rate + Resolved Trades: derived from the live rows ----
-           These two are computed here rather than read from the marketing-stats
-           RPC on purpose. The RPC's tp1_hit_rate counts any tp1_at/tp2_at stamp,
-           including stamps that contradict the trade's own close verdict, so it
-           reported a materially higher win rate than the ledger and the
-           per-ticker cards on this same page were showing.
-
-           Computing from _allRows means one rule (isWinner) produces the
-           headline, the Wins/Losses filter, and every per-ticker card, so they
-           cannot drift apart, and the number moves with the 90s refresh instead
-           of waiting on a database deploy. Denominator is the terminal-exit set,
-           identical to renderPerTicker(), so the per-ticker counts sum to the
-           Resolved Trades figure exactly. */
+           One rule only: win = crossed TP1 (hasTp1Hit). Same rule for the
+           headline, Wins/Losses filter, and every per-ticker card. Denominator
+           is terminal-exit closed trades (resolved set). */
         function outcomeTotals() {
             const withTerminalExit = _allRows.filter(
                 r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
-            const wins = withTerminalExit.filter(hasTp1Hit).length;
+            const wins = withTerminalExit.filter(isWinner).length;
             return { resolved: withTerminalExit.length, wins };
         }
         function renderOutcomeTiles() {
@@ -301,7 +281,7 @@
                         + '</div>';
                 }
                 const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
-                const wins = withTerminalExit.filter(hasTp1Hit).length;
+                const wins = withTerminalExit.filter(isWinner).length;
                 const winPct = withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : 0;
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + sym + '</span>'

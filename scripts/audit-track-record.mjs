@@ -192,21 +192,8 @@ const TERMINAL_EXIT_REASONS = new Set([
   'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
 ].map((s) => s.trim().toLowerCase()));
 
-/* Exits where the Algo's close verdict is that the setup failed before any
-   target was banked. A stray TP stamp on one of these rows contradicts the
-   close and does not count; a stamp also only counts when its touch price was
-   recorded alongside it. Keep in sync with track-record-app.js and
-   signal-history-app.js. */
-const FAILED_SETUP_EXITS = new Set([
-  'Initial Stop Hit', 'Next-Day Continuation Failed',
-].map((s) => s.trim().toLowerCase()));
-
-function hasFailedSetupExit(r) {
-  return FAILED_SETUP_EXITS.has(normalizeExitReason(r.exit_reason));
-}
-
+/* Win = crossed TP1. Keep in sync with track-record-app.js / signal-history-app.js. */
 function hasTp2Hit(r) {
-  if (hasFailedSetupExit(r)) return false;
   const reason = normalizeExitReason(r.exit_reason);
   const status = String(r.status || '').trim().toLowerCase();
   return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
@@ -214,7 +201,6 @@ function hasTp2Hit(r) {
 }
 
 function hasTp1Hit(r) {
-  if (hasFailedSetupExit(r)) return false;
   const reason = normalizeExitReason(r.exit_reason);
   const status = String(r.status || '').trim().toLowerCase();
   return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
@@ -222,8 +208,6 @@ function hasTp1Hit(r) {
 }
 
 function isWinner(r) {
-  if (!r.exit_reason) return false;
-  if (!TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason))) return false;
   return hasTp1Hit(r);
 }
 
@@ -419,9 +403,7 @@ function auditWinLoss(raw, idx) {
   if (!raw.exit_reason) return;
   const id = `synthetic#${idx + 1}`;
   const win = isWinner(raw);
-  const tp1 = hasTp1Hit(raw);
-  const terminal = TERMINAL_EXIT_REASONS.has(normalizeExitReason(raw.exit_reason));
-  const expectedWin = terminal && tp1;
+  const expectedWin = hasTp1Hit(raw); // win = crossed TP1, nothing else
   checked += 1;
   if (win !== expectedWin) record(id, 'isWinner', expectedWin, win);
 }
