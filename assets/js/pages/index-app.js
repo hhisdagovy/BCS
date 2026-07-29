@@ -1225,11 +1225,6 @@
                 const cell = card.querySelectorAll('.ac-cell')[index];
                 if (cell) cell.querySelector('.v').textContent = value;
             }
-            function setCallout(stage, detail) {
-                const co = document.querySelector('.callout[data-target="stage-' + stage + '"] .callout-body p');
-                if (co) co.textContent = detail;
-            }
-
             function render(row) {
                 const entry = row.timestamp;
                 const isPut = String(row.contract_type || '').toLowerCase() === 'put';
@@ -1266,11 +1261,6 @@
                 setLine(2, t1, 'TP1 reached at ', row.tp1_price);
                 setLine(3, t2, 'TP2 reached at ', row.tp2_price);
                 setLine(4, t3, 'Closed on TP3 Final Target at ', row.exit_price);
-
-                setCallout(1, t0 + '. Ticker, strike, expiry, premium.');
-                setCallout(2, t1 + '. First target reached.');
-                setCallout(3, t2 + '. Second target reached.');
-                setCallout(4, t3 + '. Final target. Position closed.');
             }
 
             async function loadLatestTp3() {

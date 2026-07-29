@@ -2014,12 +2014,19 @@
             color: rgba(255,255,255,0.55);
         }
 
-        /* 3-column exploded diagram */
+        /* The card is the diagram. It used to sit in the middle column of a
+           3-column exploded layout; with the flanking callouts removed it
+           centres on its own and takes a little more width, so it reads as
+           the subject rather than as something left behind. */
         .anatomy-diagram {
-            display: grid;
-            grid-template-columns: 1fr minmax(300px, 360px) 1fr;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 2rem;
+            gap: 1.4rem;
+        }
+        .anatomy-diagram .anatomy-card-wrap {
+            width: 100%;
+            max-width: 420px;
         }
         .anatomy-col {
             display: grid;
@@ -2126,8 +2133,10 @@
         }
 
         /* Mobile tour dots — hidden on desktop, revealed by the 980px block */
+        /* Shown at every width: with the callouts gone these are the only
+           control over, and the only indicator of, the stage tour. */
         .anatomy-tour-dots {
-            display: none;
+            display: flex;
             justify-content: center;
             gap: 0.5rem;
         }
@@ -2807,32 +2816,14 @@
             .stats-tile .st-value { font-size: 2rem; }
         }
 
-        /* Anatomy diagram collapses to one column before the side
-           callout columns get too cramped to read. */
+        /* The diagram is a centred column at every width now, so this block
+           only tightens it. The callout-stacking rules it used to carry had
+           nothing left to act on once the side columns were removed. */
         @media (max-width: 980px) {
             .anatomy-diagram {
-                grid-template-columns: 1fr;
                 gap: 1rem;
                 max-width: 440px;
                 margin: 0 auto;
-            }
-            .anatomy-card-wrap { order: -1; }
-            /* Promote the 6 callouts to grid items sharing one slot — the
-               auto-tour reveals one step at a time instead of stacking all 6. */
-            .anatomy-col { display: contents; }
-            .callout-connector { display: none; }
-            .callout {
-                display: none;
-                min-height: 96px;
-                align-items: center;
-            }
-            .callout.is-current {
-                display: flex;
-                animation: anatomyCalloutIn 0.45s ease;
-            }
-            .anatomy-tour-dots {
-                display: flex;
-                order: 1;
             }
             .hero-anatomy-stage {
                 position: relative;
@@ -4404,25 +4395,11 @@
                      make a performance claim. The badge links to the full
                      record, losses included. -->
                 <div class="anatomy-diagram">
-                    <!-- LEFT: stages 1-2 -->
-                    <div class="anatomy-col left">
-                        <div class="callout is-current" data-target="stage-1">
-                            <div class="callout-body">
-                                <h3>The signal arrives</h3>
-                                <p>10:30 AM. Ticker, strike, expiry, premium.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="stage-2">
-                            <div class="callout-body">
-                                <h3>TP1 reached</h3>
-                                <p>11:10 AM. First target, 40 minutes in.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                    </div>
+                    <!-- The card is the whole diagram now. The stage callouts
+                         that used to flank it restated what the card already
+                         shows at each stage, so the tour drives the card and
+                         the dots below it and nothing else. -->
 
-                    <!-- CENTER: the alert card, morphing through each stage -->
                     <div class="anatomy-card-wrap">
                         <div class="anatomy-frame">
                             <article class="alert-card" id="anatomyAlertCard" data-stage="1">
@@ -4473,34 +4450,9 @@
                         </div>
                     </div>
 
-                    <!-- RIGHT: stages 3-4 -->
-                    <div class="anatomy-col right">
-                        <div class="callout" data-target="stage-3">
-                            <div class="callout-body">
-                                <h3>TP2 reached</h3>
-                                <p>11:10 AM. Second target on the same move.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="stage-4">
-                            <div class="callout-body">
-                                <h3>Closed at TP3</h3>
-                                <p>12:20 PM. Final target. Position closed.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                    </div>
-
-                    <!-- Mobile tour progress dots (hidden on desktop) -->
-                    <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
-                </div>
-
-                <div class="anatomy-delivery">
-                    <span class="ad-item">Delivered the moment the Algo confirms</span>
-                    <span class="ad-sep"></span>
-                    <span class="ad-item">1&ndash;2 setups per day</span>
-                    <span class="ad-sep"></span>
-                    <span class="ad-item">Logged to the public track record</span>
+                    <!-- Stage dots: the only tour control now, so they show at
+                         every width rather than mobile only. -->
+                    <div class="anatomy-tour-dots" id="anatomyTourDots"></div>
                 </div>
             </div>
         </div>

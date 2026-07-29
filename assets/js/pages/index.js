@@ -256,111 +256,64 @@
             const diagram = document.querySelector('.anatomy-diagram');
             if (!diagram) return;
             const card = diagram.querySelector('.alert-card');
-            const callouts = Array.prototype.slice.call(
-                diagram.querySelectorAll('.callout[data-target]'));
+            if (!card) return;
 
-            function setHi(targetId, on) {
-                diagram.querySelectorAll('[data-part="' + targetId + '"]').forEach(function (p) {
-                    p.classList.toggle('highlighted', on);
-                });
-                const co = diagram.querySelector('.callout[data-target="' + targetId + '"]');
-                if (co) co.classList.toggle('highlighted', on);
-                if (targetId === 'part-card' && card) card.classList.toggle('part-glow', on);
-            }
+            /* Stages come from the card's own log lines. The flanking callouts
+               that used to define them are gone, so the card is the single
+               source of truth for how many stages exist. */
+            const stages = Array.prototype.slice.call(
+                card.querySelectorAll('.ac-line[data-stage]'))
+                .map(function (l) { return l.getAttribute('data-stage'); });
+            if (!stages.length) return;
 
-            /* Move the card to the stage a callout owns. Only ever advances on
-               a real stage-N target, so a non-stage callout leaves it alone. */
-            function setStage(targetId) {
-                const m = /^stage-(\d+)$/.exec(targetId || '');
-                if (m && card) card.setAttribute('data-stage', m[1]);
-            }
-
-            /* ---- Desktop hover (pauses auto-tour while hovering) ---- */
-            callouts.forEach(function (co) {
-                const t = co.getAttribute('data-target');
-                co.addEventListener('mouseenter', function () {
-                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                    setHi(t, true);
-                    setStage(t);
-                });
-                co.addEventListener('mouseleave', function () {
-                    setHi(t, false);
-                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
-                });
-            });
-            diagram.querySelectorAll('[data-part]').forEach(function (part) {
-                const t = part.getAttribute('data-part');
-                part.addEventListener('mouseenter', function () {
-                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                    setHi(t, true);
-                });
-                part.addEventListener('mouseleave', function () {
-                    setHi(t, false);
-                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
-                });
-            });
-
-            /* ---- Mobile auto-tour ---- */
             const dotsWrap = document.getElementById('anatomyTourDots');
-            const mqMobile = window.matchMedia('(max-width: 980px)');
             const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const isHeroDiagram = !!diagram.closest('.hero-anatomy-stage');
             let tourIdx = 0;
             let tourTimer = null;
 
             function goToStep(i) {
-                tourIdx = (i + callouts.length) % callouts.length;
-                callouts.forEach(function (co, n) {
-                    const on = n === tourIdx;
-                    co.classList.toggle('is-current', on);
-                    setHi(co.getAttribute('data-target'), on);
-                    if (on) setStage(co.getAttribute('data-target'));
-                });
+                tourIdx = (i + stages.length) % stages.length;
+                card.setAttribute('data-stage', stages[tourIdx]);
                 if (dotsWrap) {
                     Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
                         dot.classList.toggle('active', n === tourIdx);
+                        dot.setAttribute('aria-current', n === tourIdx ? 'true' : 'false');
                     });
                 }
             }
             function restartTimer() {
                 if (tourTimer) clearInterval(tourTimer);
+                if (mqReduce.matches) return;
                 tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
             }
-            function stopTour() {
-                if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                callouts.forEach(function (co) {
-                    co.classList.remove('is-current');
-                    setHi(co.getAttribute('data-target'), false);
-                });
-            }
-            function syncTour() {
-                if (mqMobile.matches || isHeroDiagram) {
-                    goToStep(tourIdx);
-                    if (!mqReduce.matches) restartTimer();
-                } else {
-                    stopTour();
-                }
-            }
+
+            /* Stage names, not the log text. These dots are built from the
+               shipped markup before the live TP3 row hydrates the card, so
+               copying prices out of the card would bake in the fallback
+               signal's numbers and then never update. */
+            const STAGE_NAMES = ['Signal sent', 'TP1 reached', 'TP2 reached', 'Closed at TP3'];
 
             if (dotsWrap && !dotsWrap.children.length) {
-                callouts.forEach(function (co, i) {
+                stages.forEach(function (stage, i) {
                     const dot = document.createElement('button');
                     dot.type = 'button';
                     dot.className = 'atd-dot';
-                    const heading = co.querySelector('.callout-body h3');
-                    dot.setAttribute('aria-label', heading
-                        ? heading.textContent.trim()
-                        : 'Signal stage ' + (i + 1));
+                    dot.setAttribute('aria-label', STAGE_NAMES[i] || 'Signal stage ' + (i + 1));
                     dot.addEventListener('click', function () {
                         goToStep(i);
-                        if (!mqReduce.matches) restartTimer();
+                        restartTimer();
                     });
                     dotsWrap.appendChild(dot);
                 });
             }
 
-            syncTour();
-            if (mqMobile.addEventListener) mqMobile.addEventListener('change', syncTour);
-            else if (mqMobile.addListener) mqMobile.addListener(syncTour);
+            /* Pausing on the card lets someone read a stage without it moving */
+            card.addEventListener('mouseenter', function () {
+                if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+            });
+            card.addEventListener('mouseleave', restartTimer);
+
+            goToStep(0);
+            restartTimer();
         })();
 
