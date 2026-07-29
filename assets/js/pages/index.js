@@ -266,7 +266,6 @@
                 .map(function (l) { return l.getAttribute('data-stage'); });
             if (!stages.length) return;
 
-            const dotsWrap = document.getElementById('anatomyTourDots');
             const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
             let tourIdx = 0;
             let tourTimer = null;
@@ -274,37 +273,11 @@
             function goToStep(i) {
                 tourIdx = (i + stages.length) % stages.length;
                 card.setAttribute('data-stage', stages[tourIdx]);
-                if (dotsWrap) {
-                    Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
-                        dot.classList.toggle('active', n === tourIdx);
-                        dot.setAttribute('aria-current', n === tourIdx ? 'true' : 'false');
-                    });
-                }
             }
             function restartTimer() {
                 if (tourTimer) clearInterval(tourTimer);
                 if (mqReduce.matches) return;
                 tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
-            }
-
-            /* Stage names, not the log text. These dots are built from the
-               shipped markup before the live TP3 row hydrates the card, so
-               copying prices out of the card would bake in the fallback
-               signal's numbers and then never update. */
-            const STAGE_NAMES = ['Signal sent', 'TP1 reached', 'TP2 reached', 'Closed at TP3'];
-
-            if (dotsWrap && !dotsWrap.children.length) {
-                stages.forEach(function (stage, i) {
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = 'atd-dot';
-                    dot.setAttribute('aria-label', STAGE_NAMES[i] || 'Signal stage ' + (i + 1));
-                    dot.addEventListener('click', function () {
-                        goToStep(i);
-                        restartTimer();
-                    });
-                    dotsWrap.appendChild(dot);
-                });
             }
 
             /* Pausing on the card lets someone read a stage without it moving */

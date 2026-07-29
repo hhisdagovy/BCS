@@ -2132,33 +2132,10 @@
             box-shadow: inset 0 0 0 1px rgba(201,176,55,0.32);
         }
 
-        /* Mobile tour dots — hidden on desktop, revealed by the 980px block */
-        /* Shown at every width: with the callouts gone these are the only
-           control over, and the only indicator of, the stage tour. */
-        .anatomy-tour-dots {
-            display: flex;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-        .atd-dot {
-            width: 7px;
-            height: 7px;
-            padding: 0;
-            border-radius: 50%;
-            border: 1px solid rgba(201,176,55,0.45);
-            background: rgba(201,176,55,0.1);
-            cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-        .atd-dot.active {
-            background: var(--primary-gold);
-            border-color: var(--primary-gold);
-            transform: scale(1.25);
-        }
-        @keyframes anatomyCalloutIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+        /* The stage tour has no chrome: the card advances on its own and
+           shows which stage it is on through its own log line and lit
+           targets. The dot row and the callout entrance keyframe that used
+           to sit here went with the callouts. */
 
         /* Center sample alert card */
         .anatomy-card-wrap {
@@ -4450,9 +4427,6 @@
                         </div>
                     </div>
 
-                    <!-- Stage dots: the only tour control now, so they show at
-                         every width rather than mobile only. -->
-                    <div class="anatomy-tour-dots" id="anatomyTourDots"></div>
                 </div>
             </div>
         </div>
