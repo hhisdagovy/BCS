@@ -1947,3 +1947,42 @@ in the previous commit. Net 57 deletions, 4 insertions. Commit `328a57f`.
 **Carry forward:** no new lesson. Two nodes banked earlier this session fired
 correctly and prevented both the freeze-the-tour bug and a repeat of the
 scroll-jacking time sink.
+
+## 2026-07-29 — Split-flap rotation through the five latest TP3 closes
+
+**Read-receipt:** Applied `live-data-must-survive-its-own-edge-cases` — the
+roster query is the proven completeness query with limit 5, and the two
+consecutive META rows in the real data are why the badge date flips too.
+Applied `labels-built-before-hydration-must-not-copy-data` in reverse: the
+classic tour script never touches roster data, it only dispatches an event and
+the module that owns the data answers. Applied `seek-animations-dont-wait-on-them`
+partially — drove the wrap event directly instead of waiting 14.4s per cycle.
+Applied `measure-the-container-before-sizing-motion` by asserting card height at
+380px before, during and after a flip.
+
+**Request:** After TP3, flip every card field like a departures board, hold the
+five most recent TP3 trades, keep them updated in real time, rotate through them.
+
+**What shipped:** Roster of 5 in index-app.js, `bcs:signal-wrap` event from the
+tour on each stage-4→1 wrap, and a split-flap pass (per-character tiles,
+stand-in characters, left-first settle, unwrap to plain text). Commit `c4c0517`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Flip cascade in the exact order named (ticker → pill →
+  price → onward), five real signals rotating, 90s refresh, refresh never yanks
+  the row being read.
+- BCS conventions: 10. CSS inline in index.html, data logic in the page module,
+  event bridge between the two scripts rather than shared globals, textContent
+  everywhere.
+- Avoided AI-premium tells: 10. No glow, no easing flourish; tiles exist only
+  mid-flip and the resting DOM is byte-identical to a static render.
+- Efficiency: 8. **What cost the points:** one verification loop was written as
+  34 one-second samples in a single javascript_exec and hit the tool's 30s
+  timeout, costing a dead call and a re-split into two passes. The tool budget
+  was knowable up front; long observations belong in chunks under the limit from
+  the start.
+
+**Carry forward:** durable lesson — browser-pane JS calls have a 30s ceiling;
+design any in-page observation loop to finish under it, or split it across calls
+before running it.

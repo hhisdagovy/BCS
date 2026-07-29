@@ -689,3 +689,9 @@
 {"from": "apply-lessons-banked-this-session", "to": "persist-self-grades", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "sweep-orphans-when-removing-a-feature", "to": "removing-a-ui-element-can-remove-a-data-source", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "sweep-orphans-when-removing-a-feature", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "two-scripts-one-component-bridge-with-events", "to": "labels-built-before-hydration-must-not-copy-data", "rel": "supports", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "two-scripts-one-component-bridge-with-events", "to": "state-driven-card-beats-duplicated-variants", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "transient-animation-dom-must-unwrap", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "transient-animation-dom-must-unwrap", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "browser-pane-js-has-a-30s-ceiling", "to": "seek-animations-dont-wait-on-them", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "browser-pane-js-has-a-30s-ceiling", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
