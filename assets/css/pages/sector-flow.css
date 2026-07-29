@@ -10,6 +10,29 @@
     --sf-amber: #f0b429;
     --sf-radius: 14px;
     --sf-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+
+    /* Atlas heat ramp: diverging, two hues around a neutral gray midpoint.
+       Stepped for luminance separation on the dark card surface (#0A0E16) and
+       validated for adjacent-pair separation under normal and CVD vision. The
+       brightest step on each arm is the page's own pos/neg text color, so the
+       tape and the map speak the same language. Every cell also carries its
+       number in a tooltip, a focus label, and the table view, so the ramp is
+       never the only way to read a value. */
+    --sf-tape-neg-3: #FF6B6B;
+    --sf-tape-neg-2: #C23A3C;
+    --sf-tape-neg-1: #7E2126;
+    --sf-tape-zero:  #232833;
+    --sf-tape-pos-1: #1E6B41;
+    --sf-tape-pos-2: #2FA85E;
+    --sf-tape-pos-3: #4ADE80;
+
+    /* Matrix persistence ramp: sequential, one hue (brand gold), light to dark
+       reading as low to high because the surface is dark. */
+    --sf-matrix-0: rgba(255, 255, 255, 0.035);
+    --sf-matrix-1: #443A26;
+    --sf-matrix-2: #6E6040;
+    --sf-matrix-3: #8F7D57;
+    --sf-matrix-4: #B3A17D;
 }
 
 body { overflow-x: clip; background: var(--dark-bg); }
@@ -470,10 +493,313 @@ body::before {
 
 .sf-method-links a { color: var(--secondary-gold); text-decoration: underline; }
 
+/* ── Rotation Atlas ───────────────────────────────────────────────── */
+
+.sf-atlas[hidden] { display: none; }
+
+.sf-atlas {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.sf-atlas-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.sf-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    color: var(--sf-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.sf-check input { accent-color: var(--primary-gold); width: 15px; height: 15px; }
+.sf-check:hover { color: var(--secondary-gold); }
+
+.sf-atlas-summary {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.sf-atlas-chip {
+    background: var(--sf-card-bg);
+    border: 1px solid var(--sf-border-soft);
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.sf-atlas-chip-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sf-muted);
+}
+
+.sf-atlas-chip-value {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--light-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.sf-atlas-card {
+    background: var(--sf-card-bg);
+    border: 1px solid var(--sf-border-soft);
+    border-radius: var(--sf-radius);
+    box-shadow: var(--sf-shadow);
+    padding: 1rem 1.2rem 1.1rem;
+    min-width: 0;
+}
+
+.sf-atlas-head { margin-bottom: 0.8rem; }
+
+.sf-atlas-hint {
+    font-size: 0.7rem;
+    line-height: 1.55;
+    color: var(--sf-muted);
+    margin: 0.3rem 0 0;
+    max-width: 76ch;
+}
+
+.sf-atlas-note {
+    font-size: 0.72rem;
+    line-height: 1.55;
+    color: var(--gray-text);
+    margin: 0.7rem 0 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.sf-atlas-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 1.1rem;
+    align-items: start;
+}
+
+/* Wide grids scroll inside their own container, never the page. */
+.sf-tape-wrap, .sf-matrix-wrap {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: clip;
+}
+
+.sf-tape-wrap svg, .sf-matrix-wrap svg { display: block; width: 100%; height: auto; min-width: 640px; }
+
+/* The matrix is a small fixed grid. Letting it stretch to a wide column scales
+   its 9.5px labels past the label gutter, so cap it near its natural size. */
+.sf-matrix-wrap svg { min-width: 420px; max-width: 560px; }
+
+/* ── Tape marks ───────────────────────────────────────────────────── */
+
+.sf-tape-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: var(--gray-text);
+    cursor: pointer;
+    transition: fill 0.18s ease;
+}
+
+.sf-tape-label:hover { fill: var(--secondary-gold); }
+.sf-tape-row-selected .sf-tape-label { fill: var(--secondary-gold); }
+.sf-tape-label:focus-visible { outline: 1px solid var(--primary-gold); outline-offset: 2px; }
+
+.sf-tape-cell { shape-rendering: crispEdges; }
+.sf-tape-cell:hover { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; }
+
+.sf-tape-neutral { fill: var(--sf-tape-zero); }
+.sf-tape-pos-1 { fill: var(--sf-tape-pos-1); }
+.sf-tape-pos-2 { fill: var(--sf-tape-pos-2); }
+.sf-tape-pos-3 { fill: var(--sf-tape-pos-3); }
+.sf-tape-neg-1 { fill: var(--sf-tape-neg-1); }
+.sf-tape-neg-2 { fill: var(--sf-tape-neg-2); }
+.sf-tape-neg-3 { fill: var(--sf-tape-neg-3); }
+.sf-tape-gap { fill: rgba(255, 255, 255, 0.04); }
+
+/* A degraded capture is hatched, so a data-quality problem is visible in the
+   tape itself rather than only in a tooltip. */
+.sf-tape-degraded { opacity: 0.55; }
+
+.sf-tape-row-frame { stroke: var(--secondary-gold); stroke-width: 1.4; }
+
+.sf-tape-axis-tick { stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
+.sf-tape-axis-label { font-size: 9.5px; fill: var(--sf-muted); text-anchor: middle; font-variant-numeric: tabular-nums; }
+
+.sf-regime-bar { fill: rgba(179, 161, 125, 0.62); }
+.sf-regime-bar:hover { fill: var(--secondary-gold); }
+.sf-regime-baseline { stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; }
+.sf-regime-caption, .sf-tf-lane-label {
+    font-size: 9.5px;
+    fill: var(--sf-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Alert marks are annotation, so they wear the brand accent, never a heat
+   color. A surface-colored ring keeps adjacent marks separable. */
+.sf-tape-mark-pin {
+    fill: var(--secondary-gold);
+    stroke: var(--dark-bg);
+    stroke-width: 2;
+    paint-order: stroke;
+}
+
+.sf-tape-mark-stem { stroke: rgba(226, 207, 181, 0.28); stroke-width: 1; stroke-dasharray: 2 3; }
+.sf-tape-mark-broad .sf-tape-mark-pin { fill: none; stroke: var(--secondary-gold); stroke-width: 1.6; }
+.sf-tape-mark:focus-visible { outline: 1px solid var(--primary-gold); outline-offset: 2px; }
+.sf-tape-mark:hover .sf-tape-mark-stem { stroke: rgba(226, 207, 181, 0.6); }
+
+/* ── Legends ──────────────────────────────────────────────────────── */
+
+.sf-legend { margin-top: 0.7rem; }
+
+.sf-legend-scale {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
+.sf-legend-swatch {
+    width: 26px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.sf-legend-end {
+    font-size: 0.62rem;
+    color: var(--sf-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0 0.4rem;
+}
+
+.sf-legend-swatch.sf-tape-neutral { background: var(--sf-tape-zero); }
+.sf-legend-swatch.sf-tape-pos-1 { background: var(--sf-tape-pos-1); }
+.sf-legend-swatch.sf-tape-pos-2 { background: var(--sf-tape-pos-2); }
+.sf-legend-swatch.sf-tape-pos-3 { background: var(--sf-tape-pos-3); }
+.sf-legend-swatch.sf-tape-neg-1 { background: var(--sf-tape-neg-1); }
+.sf-legend-swatch.sf-tape-neg-2 { background: var(--sf-tape-neg-2); }
+.sf-legend-swatch.sf-tape-neg-3 { background: var(--sf-tape-neg-3); }
+.sf-legend-swatch.sf-matrix-step-1 { background: var(--sf-matrix-1); }
+.sf-legend-swatch.sf-matrix-step-2 { background: var(--sf-matrix-2); }
+.sf-legend-swatch.sf-matrix-step-3 { background: var(--sf-matrix-3); }
+.sf-legend-swatch.sf-matrix-step-4 { background: var(--sf-matrix-4); }
+
+/* ── Matrix ───────────────────────────────────────────────────────── */
+
+.sf-matrix-cell { transition: none; }
+.sf-matrix-step-0 { fill: var(--sf-matrix-0); }
+.sf-matrix-step-1 { fill: var(--sf-matrix-1); }
+.sf-matrix-step-2 { fill: var(--sf-matrix-2); }
+.sf-matrix-step-3 { fill: var(--sf-matrix-3); }
+.sf-matrix-step-4 { fill: var(--sf-matrix-4); }
+.sf-matrix-cell:hover { stroke: var(--secondary-gold); stroke-width: 1.2; }
+.sf-matrix-cell:focus-visible { outline: 1px solid var(--primary-gold); outline-offset: 1px; }
+.sf-matrix-diagonal { fill: rgba(255, 255, 255, 0.02); }
+
+.sf-matrix-head {
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: var(--sf-muted);
+    text-anchor: middle;
+    letter-spacing: 0.03em;
+}
+
+.sf-matrix-head-active { fill: var(--secondary-gold); }
+/* Only the two lightest steps get a direct label, so the ink is always dark. */
+.sf-matrix-value { font-size: 9px; fill: rgba(8, 11, 15, 0.85); text-anchor: middle; font-weight: 700; }
+.sf-matrix-axis-note { font-size: 9px; fill: var(--sf-muted); letter-spacing: 0.04em; }
+
+/* ── Pair list ────────────────────────────────────────────────────── */
+
+.sf-pair-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sf-pair-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.55rem 0.7rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--sf-border-soft);
+    border-radius: 10px;
+}
+
+.sf-pair-route { font-size: 0.78rem; font-weight: 600; color: var(--light-text); }
+.sf-pair-meta { font-size: 0.66rem; color: var(--sf-muted); font-variant-numeric: tabular-nums; }
+
+/* ── Agreement strip ──────────────────────────────────────────────── */
+
+.sf-tf-agree { fill: rgba(255, 255, 255, 0.10); }
+.sf-tf-agree-full { fill: rgba(179, 161, 125, 0.65); }
+.sf-tf-agree:hover { fill: var(--secondary-gold); }
+
+/* ── Table view ───────────────────────────────────────────────────── */
+
+.sf-table-details { margin-top: 0.9rem; }
+
+.sf-table-details summary {
+    font-size: 0.7rem;
+    color: var(--sf-muted);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sf-table-details summary:hover { color: var(--secondary-gold); }
+.sf-table-details > div { overflow-x: auto; margin-top: 0.7rem; }
+
+.sf-atlas-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sf-atlas-table caption {
+    text-align: left;
+    color: var(--sf-muted);
+    font-size: 0.66rem;
+    padding-bottom: 0.5rem;
+}
+
+.sf-atlas-table th, .sf-atlas-table td {
+    padding: 0.4rem 0.6rem;
+    text-align: right;
+    border-bottom: 1px solid var(--sf-border-soft);
+    white-space: nowrap;
+}
+
+.sf-atlas-table thead th { color: var(--sf-muted); font-weight: 600; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.sf-atlas-table tbody th { text-align: left; color: var(--light-text); font-weight: 600; }
+.sf-atlas-table td { color: var(--gray-text); }
+
 /* ── Responsive ───────────────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
     .sf-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+    .sf-atlas-grid { grid-template-columns: minmax(0, 1fr); }
+    .sf-atlas-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 860px) {
@@ -486,6 +812,12 @@ body::before {
     .sf-tf-btn { flex: 1; min-height: 44px; }
     .sf-state-note { text-align: left; }
     .sf-status-block { padding-bottom: 0; flex-wrap: wrap; }
+    .sf-atlas-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sf-atlas-card { padding: 0.9rem 0.9rem 1rem; }
+    .sf-atlas-bar { flex-direction: column; align-items: stretch; }
+    /* The tape stays scrollable rather than shrinking rows below a legible
+       height; the label column narrows to give the grid more room. */
+    .sf-tape-wrap svg { min-width: 720px; }
 }
 
 /* ── Motion ───────────────────────────────────────────────────────── */
@@ -509,6 +841,13 @@ html:not(.bcs-auth-pending) .sf-side-card:nth-child(2) { animation: sf-fade-up 0
 html:not(.bcs-auth-pending) .sf-side-card:nth-child(3) { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards; }
 html:not(.bcs-auth-pending) .sf-mobile > * { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
 html:not(.bcs-auth-pending) .sf-method { animation: sf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards; }
+
+/* Atlas cards fade in when the view is switched on, not on every repaint. */
+.sf-atlas-enter > * { animation: sf-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sf-atlas-enter > *:nth-child(2) { animation-delay: 0.05s; }
+.sf-atlas-enter > *:nth-child(3) { animation-delay: 0.1s; }
+.sf-atlas-enter > *:nth-child(4) { animation-delay: 0.15s; }
+.sf-atlas-enter > *:nth-child(5) { animation-delay: 0.2s; }
 
 /* Data-arrival motion: applied by render only on first load and timeframe
    switch (never on background polls). Per-item delay is set inline. */
@@ -547,5 +886,7 @@ html:not(.bcs-auth-pending) .sf-method { animation: sf-fade-up 0.5s cubic-bezier
     html:not(.bcs-auth-pending) .sf-method,
     .sf-enter, .sf-node-enter, .sf-edge-layer-enter,
     .sf-detail-anim, .sf-tooltip:not([hidden]), .sf-overlay:not([hidden]),
+    .sf-atlas-enter > *,
     .sf-updated-blip { animation: none; }
+    .sf-tape-label, .sf-check, .sf-matrix-cell { transition: none; }
 }

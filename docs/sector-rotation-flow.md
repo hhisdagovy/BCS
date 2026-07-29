@@ -18,7 +18,8 @@ side: page, schema, RLS, data flow, deployment, and rollback.
 | `assets/css/pages/sector-flow.css` | All page styles. Desktop map + side panels; mobile ranked list; reduced-motion rules. |
 | `assets/js/pages/sector-flow-core.mjs` | Pure logic: snapshot validation, stale-state, heat tiers, rankings, regime label, map geometry. No DOM, no fetch — node-tested. |
 | `assets/js/pages/sector-flow-render.mjs` | DOM/SVG builders. No fetch, no auth — drivable with fixtures. |
-| `assets/js/pages/sector-flow-app.js` | Wiring: auth gate, Supabase reads, 60s visibility-aware polling, timeframe switching with a request-sequence guard + AbortController. |
+| `assets/js/pages/sector-flow-app.js` | Wiring: auth gate, Supabase reads, 60s visibility-aware polling (atlas on a 3-minute cadence, today's window only), timeframe/view/range switching with a request-sequence guard + AbortController. |
+| `preview-sector-atlas.local.html` | Local-only harness (gitignored via `preview-*.html`). Drives the real core/render modules with an embedded snapshot of live rows so the atlas can be inspected without a logged-in session: `node scripts/serve-local.mjs` then open `/preview-sector-atlas.local.html`. |
 
 These files belong to `sector-flow.html` only. Do not import them from other
 pages (the dashboard preview card deliberately re-implements its tiny logic
@@ -85,6 +86,89 @@ Edge animation runs only in the `live` state and is disabled under
 with descriptive labels; status updates go through one `role="status"`
 live region.
 
+## Rotation Atlas (windowed views)
+
+The live map answers "what is rotating right now" from a single capture. The
+**Rotation Atlas** answers "what has been rotating, for how long, and do the
+timeframes agree" by reading a window of captures. Both live on
+`sector-flow.html` behind one `Live Map / Rotation Atlas` toggle; the timeframe
+bar applies to both (it selects the measurement window), and the atlas adds its
+own range bar (`Today`, `5 Days`, `2 Weeks`).
+
+Four views, all fed from the same tables:
+
+| View | Encoding | Reads |
+|---|---|---|
+| **Sector heat tape** | Diverging ramp (11 rows x one column per capture), neutral gray midpoint | capture rows, or `sector_flow_daily` for 2 Weeks |
+| **Rotation persistence matrix** | Sequential gold ramp, 11x11, share of captures the pair was drawn in | edge rows, or `sector_flow_edge_daily` |
+| **Timeframe agreement strip** | Same diverging ramp, one lane per timeframe for the selected sector | capture rows for one ETF, capped at 5 days |
+| **Alert overlay** | Brand-accent pins on the tape's top lane | `bcs_signals`, mapped ticker to sector ETF |
+
+Under the tape is a dispersion strip: the standard deviation of the eleven heat
+scores at each capture, on a **fixed 0 to 50 domain** so a quiet day and a
+violent day are comparable. Scaling it to each window's own maximum would make
+every day look equally dramatic.
+
+Encoding rules (in `sector-flow-render.mjs`, enforced by the palette choice):
+
+- Heat is polarity, so it uses **one diverging ramp with a neutral gray
+  midpoint**. The brightest step on each arm is the page's own `--sf-pos-text` /
+  `--sf-neg-text`, so the tape and the map speak the same language.
+- Persistence is magnitude, so it uses **one sequential gold ramp**, and
+  brighter means more persistent. Do not reword the hint to say "darker".
+- Alert pins are **annotation**, so they wear the brand accent and never a heat
+  color.
+- Nothing is encoded by color alone: every cell carries its numbers in a hover
+  tooltip and a focus label, and a `Table view` disclosure mirrors the tape.
+
+### Windowing and row limits
+
+`fetchAllRows()` in the app pages every atlas query with `.range()`. This is not
+optional: a five-day window is roughly 4,200 snapshot rows, and a single
+PostgREST response would truncate it and silently draw a tape missing its oldest
+columns. Page size is 1,000 and the page cap is 12.
+
+Windows are trimmed by trading day, not by calendar day.
+`queryFloorDate()` deliberately over-reaches (it cannot know holidays) and
+`filterRecentTradingDays()` then keeps only the newest N days actually present.
+
+Growth is roughly 4,400 rows per trading day across both tables, so anything
+past about two weeks must read a rollup rather than capture rows. That is what
+migration `20260729000001_sector_flow_rollups.sql` provides.
+
+### Rollup views
+
+`supabase/migrations/20260729000001_sector_flow_rollups.sql` adds two read-only
+views, both `security_invoker = true` so they inherit the base tables' RLS
+(authenticated select only, no writes, nothing for anon):
+
+- `sector_flow_daily` — per sector, per day, per timeframe: open/close/min/max/
+  average heat, average confidence, capture count, degraded-capture count.
+- `sector_flow_edge_daily` — per pair, per day, per timeframe: captures the pair
+  appeared in, average and max strength, average confidence.
+
+**The migration is not applied automatically.** Until `supabase db push` runs,
+the `2 Weeks` range degrades to an explicit message naming the migration; the
+`Today` and `5 Days` ranges work from the base tables and are unaffected.
+
+### Legal fences on the atlas
+
+Aggregation is exactly where a model estimate starts to look like a
+measurement, so the atlas repeats the disclosure verbatim and adds two fences,
+all three enforced by `scripts/legal-guards.mjs`:
+
+> Aggregating captures across a window does not turn these estimates into
+> measurements.
+
+> Alert markers show what the sector estimate was at the nearest capture before
+> an alert fired. They are context only, not a claim that rotation caused the
+> alert or that any heat level predicts an outcome. The number of alerts in any
+> window is far too small to support a performance conclusion.
+
+The alert overlay is context, never attribution and never evidence. The guard
+also fails the build on any `win rate` / `hit rate` / `success rate` phrasing
+appearing on this page.
+
 ## Dashboard preview
 
 `dashboard.html` carries one `card-sector-flow` bento card (top inflow, top
@@ -106,7 +190,7 @@ never invent dollar amounts.
 ## Validation
 
 ```bash
-node scripts/test-sector-flow.mjs   # 89 assertions: core logic + gate checks
+node scripts/test-sector-flow.mjs   # 223 assertions: core logic, atlas math, gate checks
 node scripts/legal-guards.mjs       # member-page gates + disclosure fences
 node scripts/build-pages-artifact.mjs && node scripts/build-pages-artifact.mjs --verify-only
 node scripts/test-replay.mjs        # unrelated suite, confirms no regression

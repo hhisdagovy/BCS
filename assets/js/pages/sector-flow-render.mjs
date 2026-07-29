@@ -11,6 +11,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 function svgEl(name, attrs = {}) {
     const el = document.createElementNS(SVG_NS, name);
     for (const [key, value] of Object.entries(attrs)) {
+        // null/undefined means "omit" so callers can build conditional
+        // attributes inline without writing the string "null" into the DOM.
+        if (value == null) continue;
         el.setAttribute(key, value);
     }
     return el;
@@ -389,6 +392,532 @@ export function renderRankList(el, rows, selectedEtf, onSelect, enter) {
         li.appendChild(button);
         el.appendChild(li);
     });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Rotation Atlas renderers.
+
+   Encoding rules held here on purpose:
+   - Heat is polarity, so the tape and the timeframe strip use one diverging
+     ramp with a neutral gray midpoint (colors in CSS, keyed by heat tier).
+   - Matrix persistence is magnitude, so it uses one sequential gold ramp.
+   - Signal marks are annotation, not data, so they wear the brand accent and
+     never a heat color.
+   Every cell carries its numbers in a hover tooltip and a focus label, and a
+   table view mirrors the tape, so nothing is encoded by color alone.
+   ═══════════════════════════════════════════════════════════════════ */
+
+const ET_DAY_SHORT_FMT = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', month: 'short', day: 'numeric',
+});
+const ET_CLOCK_FMT = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true,
+});
+
+export function formatEtDay(ms) {
+    return ET_DAY_SHORT_FMT.format(new Date(ms));
+}
+
+export function formatEtClock(ms) {
+    return ET_CLOCK_FMT.format(new Date(ms)).replace(' ', '');
+}
+
+function tickLabel(tick) {
+    return tick.kind === 'day' ? formatEtDay(tick.ms) : formatEtClock(tick.ms);
+}
+
+/* ── Heat tape ───────────────────────────────────────────────────── */
+
+function buildTapeRow(sector, index, geometry, { tape, selectedEtf, onSelect, tooltip }) {
+    const y = core.rowY(index, geometry);
+    const group = svgEl('g', {
+        class: `sf-tape-row${sector.etf === selectedEtf ? ' sf-tape-row-selected' : ''}`,
+        'data-etf': sector.etf,
+    });
+
+    const label = svgEl('text', {
+        class: 'sf-tape-label', x: geometry.gridLeft - 10, y: y + geometry.rowHeight / 2 + 4,
+        'text-anchor': 'end', tabindex: '0', role: 'button',
+        'aria-label': core.tapeRowSummary(sector, tape.granularity),
+        'aria-pressed': sector.etf === selectedEtf ? 'true' : 'false',
+        'data-etf-label': sector.etf,
+    });
+    label.textContent = core.tapeLabel(sector);
+    const select = () => onSelect && onSelect(sector.etf);
+    label.addEventListener('click', select);
+    label.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            select();
+        }
+    });
+    label.addEventListener('focus', () => tooltip.showPinned(core.tapeRowSummary(sector, tape.granularity)));
+    label.addEventListener('blur', tooltip.hide);
+    group.appendChild(label);
+
+    // One rect per column. Gapless on purpose: this is a continuous tape, so a
+    // spacer between cells would read as missing captures.
+    sector.cells.forEach((cell, columnIndex) => {
+        const x = core.columnX(columnIndex, geometry);
+        const rect = svgEl('rect', {
+            class: cell
+                ? `sf-tape-cell sf-tape-${cell.tier}${cell.degraded ? ' sf-tape-degraded' : ''}`
+                : 'sf-tape-cell sf-tape-gap',
+            x: x.toFixed(2), y, width: Math.max(0.8, geometry.cellWidth).toFixed(2), height: geometry.rowHeight,
+        });
+        if (cell) {
+            const text = core.describeTapeCell(sector, cell, tape.granularity);
+            rect.addEventListener('mousemove', (event) => tooltip.show(
+                `${formatTapeStamp(cell.ms, tape.granularity)} · ${text}`, event
+            ));
+            rect.addEventListener('mouseleave', tooltip.hide);
+        }
+        group.appendChild(rect);
+    });
+
+    // Selection is a frame around the row, not a stroke on every cell: at a few
+    // pixels per cell, per-cell strokes turn the row into stripes and read as
+    // missing data.
+    if (sector.etf === selectedEtf) {
+        group.appendChild(svgEl('rect', {
+            class: 'sf-tape-row-frame', fill: 'none', rx: 2,
+            x: (geometry.gridLeft - 1).toFixed(2), y: y - 1,
+            width: (geometry.gridWidth + 2).toFixed(2), height: geometry.rowHeight + 2,
+        }));
+    }
+
+    return group;
+}
+
+function formatTapeStamp(ms, granularity) {
+    return granularity === 'daily' ? formatEtDay(ms) : `${formatEtDay(ms)} ${formatEtClock(ms)} ET`;
+}
+
+function buildSignalMarks(marks, geometry, tooltip) {
+    const layer = svgEl('g', { class: 'sf-tape-marks' });
+    if (!marks.length) return layer;
+    const baseline = geometry.markLane - 4;
+    for (const mark of marks) {
+        const x = core.columnX(mark.captureIndex, geometry) + geometry.cellWidth / 2;
+        const group = svgEl('g', {
+            class: `sf-tape-mark${mark.broad ? ' sf-tape-mark-broad' : ''}`,
+            tabindex: '0', role: 'img',
+            'aria-label': core.describeSignalMark(mark),
+        });
+        // Fixed 10px pin so overlapping alerts stay legible; a 2px surface ring
+        // separates marks that land on adjacent columns.
+        group.appendChild(svgEl('path', {
+            class: 'sf-tape-mark-pin',
+            d: `M ${(x - 5).toFixed(2)} ${baseline - 9} L ${(x + 5).toFixed(2)} ${baseline - 9} L ${x.toFixed(2)} ${baseline} Z`,
+        }));
+        group.appendChild(svgEl('line', {
+            class: 'sf-tape-mark-stem',
+            x1: x.toFixed(2), y1: baseline, x2: x.toFixed(2), y2: geometry.axisTop,
+        }));
+        const label = core.describeSignalMark(mark);
+        group.addEventListener('mousemove', (event) => tooltip.show(
+            `${formatEtDay(mark.ms)} ${formatEtClock(mark.ms)} ET · ${label}`, event
+        ));
+        group.addEventListener('mouseleave', tooltip.hide);
+        group.addEventListener('focus', () => tooltip.showPinned(label));
+        group.addEventListener('blur', tooltip.hide);
+        layer.appendChild(group);
+    }
+    return layer;
+}
+
+/**
+ * Dispersion domain is fixed at 0 to 50 rather than scaled to the window, so
+ * the strip means the same thing on a quiet day as on a violent one. Scaling to
+ * the window's own max would make every day look equally dramatic.
+ */
+export const DISPERSION_CEILING = 50;
+
+function buildRegimeStrip(regime, geometry, tooltip) {
+    const layer = svgEl('g', { class: 'sf-regime-strip' });
+    const values = regime.map((r) => r.dispersion).filter((d) => d != null);
+    if (!values.length) return layer;
+    const top = geometry.regimeTop + 14;
+    const usable = geometry.regimeHeight - 18;
+
+    const caption = svgEl('text', {
+        class: 'sf-regime-caption', x: geometry.gridLeft - 10, y: top + usable / 2 + 4, 'text-anchor': 'end',
+    });
+    caption.textContent = `Dispersion 0-${DISPERSION_CEILING}`;
+    layer.appendChild(caption);
+
+    layer.appendChild(svgEl('line', {
+        class: 'sf-regime-baseline',
+        x1: geometry.gridLeft, y1: top + usable, x2: geometry.gridLeft + geometry.gridWidth, y2: top + usable,
+    }));
+
+    regime.forEach((point, index) => {
+        if (point.dispersion == null) return;
+        const height = Math.max(1, Math.min(1, point.dispersion / DISPERSION_CEILING) * usable);
+        const rect = svgEl('rect', {
+            class: 'sf-regime-bar',
+            x: core.columnX(index, geometry).toFixed(2),
+            y: (top + usable - height).toFixed(2),
+            width: Math.max(0.8, geometry.cellWidth).toFixed(2),
+            height: height.toFixed(2),
+        });
+        const text = `Dispersion ${point.dispersion.toFixed(1)}, spread ${Math.round(point.spread)} points`
+            + (point.leader ? `, led by ${point.leader.sector_name}` : '');
+        rect.addEventListener('mousemove', (event) => tooltip.show(text, event));
+        rect.addEventListener('mouseleave', tooltip.hide);
+        layer.appendChild(rect);
+    });
+    return layer;
+}
+
+export function renderHeatTape(svg, tooltip, { tape, regime, marks = [], selectedEtf, onSelect }) {
+    clear(svg);
+    if (!tape || !tape.captureCount) {
+        svg.setAttribute('viewBox', '0 0 980 120');
+        return null;
+    }
+    const geometry = core.tapeGeometry({
+        captureCount: tape.captureCount,
+        sectorCount: tape.sectorCount,
+        withMarks: marks.length > 0,
+        withRegime: Boolean(regime && regime.length),
+    });
+    svg.setAttribute('viewBox', `0 0 ${core.TAPE_LAYOUT.width} ${Math.ceil(geometry.height)}`);
+
+    const rowLayer = svgEl('g', { class: 'sf-tape-rows' });
+    tape.sectors.forEach((sector, index) => {
+        rowLayer.appendChild(buildTapeRow(sector, index, geometry, { tape, selectedEtf, onSelect, tooltip }));
+    });
+    svg.appendChild(rowLayer);
+
+    if (marks.length) svg.appendChild(buildSignalMarks(marks, geometry, tooltip));
+
+    const axis = svgEl('g', { class: 'sf-tape-axis' });
+    for (const tick of core.tapeAxisTicks(tape.captures)) {
+        const x = core.columnX(tick.index, geometry);
+        axis.appendChild(svgEl('line', {
+            class: 'sf-tape-axis-tick', x1: x.toFixed(2), y1: geometry.axisTop,
+            x2: x.toFixed(2), y2: geometry.axisTop + 4,
+        }));
+        const text = svgEl('text', {
+            class: 'sf-tape-axis-label', x: x.toFixed(2), y: geometry.axisTop + 16,
+        });
+        text.textContent = tickLabel(tick);
+        axis.appendChild(text);
+    }
+    svg.appendChild(axis);
+
+    if (regime && regime.length) svg.appendChild(buildRegimeStrip(regime, geometry, tooltip));
+    return geometry;
+}
+
+/* ── Heat legend (identity is never color alone) ─────────────────── */
+
+const LEGEND_STEPS = [
+    { tier: 'neg-3', label: '-60 and below' },
+    { tier: 'neg-2', label: '-30' },
+    { tier: 'neg-1', label: '-16' },
+    { tier: 'neutral', label: 'neutral' },
+    { tier: 'pos-1', label: '+16' },
+    { tier: 'pos-2', label: '+30' },
+    { tier: 'pos-3', label: '+60 and above' },
+];
+
+function legendEnd(text) {
+    const span = document.createElement('span');
+    span.className = 'sf-legend-end';
+    span.textContent = text;
+    return span;
+}
+
+export function renderHeatLegend(el) {
+    clear(el);
+    const scale = document.createElement('div');
+    scale.className = 'sf-legend-scale';
+    scale.append(legendEnd('Outflow -100'));
+    for (const step of LEGEND_STEPS) {
+        const swatch = document.createElement('span');
+        swatch.className = `sf-legend-swatch sf-tape-${step.tier}`;
+        swatch.setAttribute('role', 'img');
+        swatch.setAttribute('aria-label', `Heat ${step.label}`);
+        swatch.title = `Heat ${step.label}`;
+        scale.appendChild(swatch);
+    }
+    scale.append(legendEnd('+100 Inflow'));
+    el.appendChild(scale);
+}
+
+export function renderMatrixLegend(el, { granularity = 'capture' } = {}) {
+    clear(el);
+    const scale = document.createElement('div');
+    scale.className = 'sf-legend-scale';
+    const unit = granularity === 'daily' ? 'sessions' : 'captures';
+    scale.append(legendEnd(`Never drawn`));
+    for (let step = 1; step <= 4; step += 1) {
+        const swatch = document.createElement('span');
+        swatch.className = `sf-legend-swatch sf-matrix-step-${step}`;
+        const label = ['under 8%', '8 to 20%', '20 to 40%', 'over 40%'][step - 1];
+        swatch.setAttribute('role', 'img');
+        swatch.setAttribute('aria-label', `Drawn in ${label} of ${unit}`);
+        swatch.title = `Drawn in ${label} of ${unit}`;
+        scale.appendChild(swatch);
+    }
+    scale.append(legendEnd(`Most persistent`));
+    el.appendChild(scale);
+}
+
+/* ── Rotation matrix (sequential gold ramp: persistence) ─────────── */
+
+export const MATRIX_LAYOUT = { labelWidth: 62, headerHeight: 54, pad: 8, cell: 34 };
+
+export function renderEdgeMatrix(svg, tooltip, { matrix, granularity = 'capture', onSelect, selectedEtf }) {
+    clear(svg);
+    const etfs = matrix ? matrix.etfs : [];
+    if (!etfs.length) {
+        svg.setAttribute('viewBox', '0 0 560 120');
+        return;
+    }
+    const { labelWidth, headerHeight, pad, cell } = MATRIX_LAYOUT;
+    const gridSize = cell * etfs.length;
+    const width = labelWidth + gridSize + pad;
+    const height = headerHeight + gridSize + pad;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+    // Column headers (destination) and row labels (source).
+    etfs.forEach((etf, i) => {
+        const x = labelWidth + i * cell + cell / 2;
+        const header = svgEl('text', {
+            class: `sf-matrix-head${etf === selectedEtf ? ' sf-matrix-head-active' : ''}`,
+            x, y: headerHeight - 12, transform: `rotate(-45 ${x} ${headerHeight - 12})`,
+        });
+        header.textContent = etf;
+        svg.appendChild(header);
+
+        const y = headerHeight + i * cell + cell / 2 + 4;
+        const rowLabel = svgEl('text', {
+            class: `sf-matrix-head${etf === selectedEtf ? ' sf-matrix-head-active' : ''}`,
+            x: labelWidth - 8, y, 'text-anchor': 'end',
+        });
+        rowLabel.textContent = etf;
+        svg.appendChild(rowLabel);
+    });
+
+    for (let r = 0; r < etfs.length; r += 1) {
+        for (let c = 0; c < etfs.length; c += 1) {
+            const source = etfs[r];
+            const destination = etfs[c];
+            const x = labelWidth + c * cell;
+            const y = headerHeight + r * cell;
+            if (source === destination) {
+                svg.appendChild(svgEl('rect', {
+                    class: 'sf-matrix-diagonal', x: x + 1, y: y + 1, width: cell - 2, height: cell - 2, rx: 4,
+                }));
+                continue;
+            }
+            const data = matrix.byKey.get(`${source}>${destination}`);
+            const step = core.matrixStep(data ? data.persistence : 0);
+            const label = data
+                ? core.describeMatrixCell(data, granularity)
+                : `${source} toward ${destination}: no rotation drawn in this window`;
+            // 2px surface gap between cells so adjacent fills stay separable.
+            const rect = svgEl('rect', {
+                class: `sf-matrix-cell sf-matrix-step-${step}`,
+                x: x + 1, y: y + 1, width: cell - 2, height: cell - 2, rx: 4,
+                tabindex: step > 0 ? '0' : null,
+                role: step > 0 ? 'img' : null,
+                'aria-label': step > 0 ? label : null,
+                'data-pair': `${source}>${destination}`,
+            });
+            if (step > 0) {
+                rect.addEventListener('mousemove', (event) => tooltip.show(label, event));
+                rect.addEventListener('mouseleave', tooltip.hide);
+                rect.addEventListener('focus', () => tooltip.showPinned(label));
+                rect.addEventListener('blur', tooltip.hide);
+                if (onSelect) rect.addEventListener('click', () => onSelect(source));
+            }
+            svg.appendChild(rect);
+
+            // Direct label on the strongest cells only, never on every cell.
+            if (data && data.persistence >= 0.2) {
+                const text = svgEl('text', {
+                    class: 'sf-matrix-value', x: x + cell / 2, y: y + cell / 2 + 4,
+                });
+                text.textContent = String(Math.round(data.persistence * 100));
+                svg.appendChild(text);
+            }
+        }
+    }
+
+    const axisNote = svgEl('text', { class: 'sf-matrix-axis-note', x: 2, y: 14 });
+    axisNote.textContent = 'From ↓ / To →';
+    svg.appendChild(axisNote);
+}
+
+export function renderMatrixTop(el, matrix, granularity) {
+    clear(el);
+    const top = (matrix ? matrix.cells : []).slice(0, 5);
+    if (!top.length) {
+        el.appendChild(emptyItem('No rotation pair was drawn in this window.'));
+        return;
+    }
+    const unit = granularity === 'daily' ? 'sessions' : 'captures';
+    top.forEach((cell) => {
+        const li = document.createElement('li');
+        li.className = 'sf-pair-item';
+        li.setAttribute('aria-label', core.describeMatrixCell(cell, granularity));
+        const route = document.createElement('span');
+        route.className = 'sf-pair-route';
+        route.textContent = `${cell.source_etf} → ${cell.destination_etf}`;
+        const meta = document.createElement('span');
+        meta.className = 'sf-pair-meta';
+        meta.textContent = `${cell.captures} ${unit} · ${Math.round(cell.persistence * 100)}% of window · avg strength ${Math.round(cell.avgStrength)}`;
+        li.append(route, meta);
+        el.appendChild(li);
+    });
+}
+
+/* ── Timeframe agreement strip ───────────────────────────────────── */
+
+export const TF_STRIP_LAYOUT = { width: 980, labelWidth: 78, laneHeight: 22, laneGap: 4, pad: 16, footer: 22 };
+
+export function renderTimeframeStrip(svg, tooltip, { agreement, sectorName }) {
+    clear(svg);
+    if (!agreement || !agreement.captures.length) {
+        svg.setAttribute('viewBox', '0 0 980 80');
+        return;
+    }
+    const { width, labelWidth, laneHeight, laneGap, pad, footer } = TF_STRIP_LAYOUT;
+    const count = agreement.captures.length;
+    const available = width - labelWidth - pad;
+    const cellWidth = Math.max(1, Math.min(44, available / count));
+    const height = agreement.lanes.length * (laneHeight + laneGap) - laneGap + footer;
+    svg.setAttribute('viewBox', `0 0 ${width} ${Math.ceil(height)}`);
+
+    agreement.lanes.forEach((lane, laneIndex) => {
+        const y = laneIndex * (laneHeight + laneGap);
+        const label = svgEl('text', {
+            class: 'sf-tf-lane-label', x: labelWidth - 10, y: y + laneHeight / 2 + 4, 'text-anchor': 'end',
+        });
+        label.textContent = lane.label;
+        svg.appendChild(label);
+
+        lane.cells.forEach((cell, i) => {
+            const x = labelWidth + i * cellWidth;
+            const rect = svgEl('rect', {
+                class: cell ? `sf-tape-cell sf-tape-${cell.tier}` : 'sf-tape-cell sf-tape-gap',
+                x: x.toFixed(2), y, width: Math.max(0.8, cellWidth).toFixed(2), height: laneHeight,
+            });
+            if (cell) {
+                const text = `${sectorName || agreement.etf} on ${lane.description}: heat ${core.formatHeat(cell.heat)} `
+                    + `at ${formatEtDay(cell.ms)} ${formatEtClock(cell.ms)} ET`;
+                rect.addEventListener('mousemove', (event) => tooltip.show(text, event));
+                rect.addEventListener('mouseleave', tooltip.hide);
+            }
+            svg.appendChild(rect);
+        });
+    });
+
+    // Footer: columns where all four lanes point the same way.
+    const footerY = agreement.lanes.length * (laneHeight + laneGap) + 2;
+    const caption = svgEl('text', {
+        class: 'sf-tf-lane-label', x: labelWidth - 10, y: footerY + 12, 'text-anchor': 'end',
+    });
+    caption.textContent = 'Aligned';
+    svg.appendChild(caption);
+    agreement.agreement.forEach((point, i) => {
+        if (point.score == null) return;
+        const rect = svgEl('rect', {
+            class: `sf-tf-agree${point.score >= 0.999 ? ' sf-tf-agree-full' : ''}`,
+            x: (labelWidth + i * cellWidth).toFixed(2),
+            y: footerY + (point.score >= 0.999 ? 2 : 6),
+            width: Math.max(0.8, cellWidth).toFixed(2),
+            height: point.score >= 0.999 ? 14 : 6,
+        });
+        const text = `${formatEtDay(point.ms)} ${formatEtClock(point.ms)} ET: ${core.agreementLabel(point.score)}`;
+        rect.addEventListener('mousemove', (event) => tooltip.show(text, event));
+        rect.addEventListener('mouseleave', tooltip.hide);
+        svg.appendChild(rect);
+    });
+}
+
+/* ── Window summary + table view ─────────────────────────────────── */
+
+function summaryChip(label, value) {
+    const div = document.createElement('div');
+    div.className = 'sf-atlas-chip';
+    const dt = document.createElement('span');
+    dt.className = 'sf-atlas-chip-label';
+    dt.textContent = label;
+    const dd = document.createElement('span');
+    dd.className = 'sf-atlas-chip-value';
+    dd.textContent = value;
+    div.append(dt, dd);
+    return div;
+}
+
+export function renderAtlasSummary(el, summary, rangeLabel) {
+    clear(el);
+    if (!summary) {
+        el.appendChild(summaryChip('Window', 'No data'));
+        return;
+    }
+    const unit = summary.granularity === 'daily' ? 'sessions' : 'captures';
+    el.append(
+        summaryChip('Window', `${rangeLabel} · ${summary.captureCount} ${unit}`),
+        summaryChip('Leadership changes', String(summary.leadershipChanges)),
+        summaryChip('Sectors that led', String(summary.distinctLeaders)),
+        summaryChip('Avg dispersion', summary.avgDispersion == null ? '—' : summary.avgDispersion.toFixed(1)),
+        summaryChip('Hottest now', summary.hottest ? `${summary.hottest.etf} ${core.formatHeat(summary.hottest.heat)}` : '—'),
+        summaryChip('Coldest now', summary.coldest ? `${summary.coldest.etf} ${core.formatHeat(summary.coldest.heat)}` : '—'),
+    );
+}
+
+/** Table mirror of the tape, so the grid is never the only way to read it. */
+export function renderAtlasTable(el, tape) {
+    clear(el);
+    if (!tape || !tape.sectorCount) return;
+    const table = document.createElement('table');
+    table.className = 'sf-atlas-table';
+    const caption = document.createElement('caption');
+    const unit = tape.granularity === 'daily' ? 'sessions' : 'captures';
+    caption.textContent = `Sector heat across the window (${tape.captureCount} ${unit})`;
+    table.appendChild(caption);
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    for (const heading of ['Sector', 'ETF', 'Open', 'Latest', 'Low', 'High', 'Average']) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = heading;
+        headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    for (const sector of tape.sectors) {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = sector.sector_name;
+        tr.appendChild(th);
+        const values = [
+            sector.etf,
+            core.formatHeat(sector.openHeat),
+            core.formatHeat(sector.closeHeat),
+            core.formatHeat(sector.minHeat),
+            core.formatHeat(sector.maxHeat),
+            sector.avgHeat == null ? '—' : core.formatHeat(sector.avgHeat),
+        ];
+        for (const value of values) {
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    el.appendChild(table);
 }
 
 export function renderMobileEdges(el, edges, enter) {

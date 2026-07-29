@@ -33,6 +33,27 @@ const state = {
     lastBlippedCapture: null,
 };
 
+const atlas = {
+    view: core.DEFAULT_ATLAS_VIEW,
+    range: core.DEFAULT_ATLAS_RANGE,
+    seq: 0,
+    abort: null,
+    tape: null,
+    regime: [],
+    matrix: null,
+    marks: [],
+    summary: null,
+    signals: [],
+    showSignals: true,
+    selectedEtf: null,
+    agreement: null,
+    agreementFor: null,
+    agreementSeq: 0,
+    overlay: null,
+    loadedKey: null,
+    enterNext: true,
+};
+
 const els = {};
 
 function grabElements() {
@@ -49,7 +70,29 @@ function grabElements() {
     els.mobileDetail = document.getElementById('sf-mobile-detail');
     els.rankList = document.getElementById('sf-rank-list');
     els.mobileEdges = document.getElementById('sf-mobile-edges');
-    els.tfButtons = Array.from(document.querySelectorAll('.sf-tf-btn'));
+    els.tfButtons = Array.from(document.querySelectorAll('.sf-tf-btn[data-tf]'));
+
+    els.liveView = document.getElementById('sf-live-view');
+    els.atlas = document.getElementById('sf-atlas');
+    els.viewButtons = Array.from(document.querySelectorAll('.sf-tf-btn[data-view]'));
+    els.rangeButtons = Array.from(document.querySelectorAll('.sf-tf-btn[data-range]'));
+    els.showSignals = document.getElementById('sf-show-signals');
+    els.atlasSummary = document.getElementById('sf-atlas-summary');
+    els.tape = document.getElementById('sf-tape');
+    els.tapeWrap = document.getElementById('sf-tape-wrap');
+    els.atlasTooltip = document.getElementById('sf-atlas-tooltip');
+    els.atlasOverlay = document.getElementById('sf-atlas-overlay');
+    els.tapeLegend = document.getElementById('sf-tape-legend');
+    els.atlasTable = document.getElementById('sf-atlas-table');
+    els.matrix = document.getElementById('sf-matrix');
+    els.matrixWrap = document.getElementById('sf-matrix-wrap');
+    els.matrixTooltip = document.getElementById('sf-matrix-tooltip');
+    els.matrixLegend = document.getElementById('sf-matrix-legend');
+    els.pairList = document.getElementById('sf-pair-list');
+    els.tfStrip = document.getElementById('sf-tf-strip');
+    els.tfWrap = document.getElementById('sf-tf-wrap');
+    els.tfTooltip = document.getElementById('sf-tf-tooltip');
+    els.tfNote = document.getElementById('sf-tf-note');
 }
 
 /* ── Painting ────────────────────────────────────────────────────── */
@@ -232,6 +275,322 @@ async function loadTimeframe({ showLoading = false } = {}) {
     }
 }
 
+/* ── Rotation Atlas ──────────────────────────────────────────────── */
+
+const ATLAS_PAGE_SIZE = 1000;
+const ATLAS_MAX_PAGES = 12;
+const ATLAS_POLL_INTERVAL_MS = 3 * 60 * 1000;
+
+/**
+ * Reads every row for a filtered query, page by page.
+ *
+ * PostgREST caps a single response, so a five-day window (about 4,200 rows)
+ * would silently truncate on one request and draw a tape that is missing its
+ * oldest columns. Paging keeps the window honest; the page cap stops a
+ * runaway if a range is ever widened past what the browser should pull.
+ */
+async function fetchAllRows(build, signal) {
+    const rows = [];
+    for (let page = 0; page < ATLAS_MAX_PAGES; page += 1) {
+        const from = page * ATLAS_PAGE_SIZE;
+        const result = await build()
+            .range(from, from + ATLAS_PAGE_SIZE - 1)
+            .abortSignal(signal);
+        if (result.error) throw result.error;
+        const batch = result.data || [];
+        rows.push(...batch);
+        if (batch.length < ATLAS_PAGE_SIZE) return { rows, truncated: false };
+    }
+    return { rows, truncated: true };
+}
+
+const SNAPSHOT_COLUMNS = 'captured_at,market_date,timeframe,etf,sector_name,heat_score,confidence,relative_return_pct,data_status';
+const DAILY_COLUMNS = 'market_date,timeframe,etf,sector_name,close_heat,avg_heat,min_heat,max_heat,open_heat,avg_confidence,close_relative_return_pct,captures';
+
+function atlasKey() {
+    return `${atlas.view}:${atlas.range}:${state.timeframe}`;
+}
+
+function setAtlasOverlay(patch) {
+    atlas.overlay = patch;
+    render.renderOverlay(els.atlasOverlay, patch);
+}
+
+function paintAtlas() {
+    if (atlas.view !== 'atlas') return;
+    render.renderOverlay(els.atlasOverlay, atlas.overlay);
+    if (!atlas.tape || !atlas.tape.captureCount) {
+        render.renderAtlasSummary(els.atlasSummary, null, core.atlasRange(atlas.range).label);
+        return;
+    }
+
+    const granularity = atlas.tape.granularity;
+    render.renderAtlasSummary(els.atlasSummary, atlas.summary, core.atlasRange(atlas.range).label);
+    render.renderHeatTape(els.tape, render.createTooltip(els.atlasTooltip, els.tapeWrap), {
+        tape: atlas.tape,
+        regime: atlas.regime,
+        marks: atlas.showSignals ? atlas.marks : [],
+        selectedEtf: atlas.selectedEtf,
+        onSelect: selectAtlasSector,
+    });
+    render.renderHeatLegend(els.tapeLegend);
+    render.renderAtlasTable(els.atlasTable, atlas.tape);
+    render.renderEdgeMatrix(els.matrix, render.createTooltip(els.matrixTooltip, els.matrixWrap), {
+        matrix: atlas.matrix,
+        granularity,
+        selectedEtf: atlas.selectedEtf,
+        onSelect: selectAtlasSector,
+    });
+    render.renderMatrixLegend(els.matrixLegend, { granularity });
+    render.renderMatrixTop(els.pairList, atlas.matrix, granularity);
+    paintAgreement();
+}
+
+function paintAgreement() {
+    const agreement = atlas.agreement;
+    if (!agreement || !agreement.captures.length) {
+        render.renderTimeframeStrip(els.tfStrip, render.createTooltip(els.tfTooltip, els.tfWrap), { agreement: null });
+        els.tfNote.textContent = atlas.selectedEtf
+            ? 'Loading timeframe detail…'
+            : 'No sector selected yet.';
+        return;
+    }
+    const sector = (atlas.tape ? atlas.tape.sectors : []).find((s) => s.etf === agreement.etf);
+    render.renderTimeframeStrip(els.tfStrip, render.createTooltip(els.tfTooltip, els.tfWrap), {
+        agreement,
+        sectorName: sector ? sector.sector_name : agreement.etf,
+    });
+    const pct = agreement.agreementPct == null ? null : Math.round(agreement.agreementPct * 100);
+    els.tfNote.textContent = `${sector ? sector.sector_name : agreement.etf} (${agreement.etf}): `
+        + `${agreement.captures.length} captures, `
+        + (pct == null ? 'not enough overlap to score agreement' : `${pct}% average timeframe agreement`)
+        + `, ${agreement.alignedColumns} captures with all four timeframes pointing the same way.`;
+}
+
+function selectAtlasSector(etf) {
+    atlas.selectedEtf = atlas.selectedEtf === etf ? null : etf;
+    if (!atlas.selectedEtf) {
+        atlas.agreement = null;
+        atlas.agreementFor = null;
+        paintAtlas();
+        return;
+    }
+    paintAtlas();
+    loadAgreement(atlas.selectedEtf);
+}
+
+async function loadAtlas({ showLoading = false } = {}) {
+    if (atlas.view !== 'atlas') return;
+    const key = atlasKey();
+    const range = core.atlasRange(atlas.range);
+    const tf = state.timeframe;
+    const seq = ++atlas.seq;
+    if (atlas.abort) atlas.abort.abort();
+    const controller = new AbortController();
+    atlas.abort = controller;
+
+    if (showLoading) setAtlasOverlay({ title: 'Building the atlas…' });
+
+    const floor = core.queryFloorDate(Date.now(), range.days);
+    let usedRange = range;
+
+    try {
+        let snapshotRows = [];
+        let edgeRows = [];
+
+        if (range.source === 'daily') {
+            const daily = await fetchAllRows(() => supabase
+                .from('sector_flow_daily')
+                .select(DAILY_COLUMNS)
+                .eq('timeframe', tf)
+                .gte('market_date', floor)
+                .order('market_date', { ascending: true }), controller.signal);
+            snapshotRows = daily.rows;
+            const edges = await fetchAllRows(() => supabase
+                .from('sector_flow_edge_daily')
+                .select('market_date,timeframe,source_sector,source_etf,destination_sector,destination_etf,captures,avg_strength,max_strength,avg_confidence')
+                .eq('timeframe', tf)
+                .gte('market_date', floor), controller.signal);
+            edgeRows = edges.rows;
+        } else {
+            const snaps = await fetchAllRows(() => supabase
+                .from('sector_flow_snapshots')
+                .select(SNAPSHOT_COLUMNS)
+                .eq('timeframe', tf)
+                .gte('market_date', floor)
+                .order('captured_at', { ascending: true }), controller.signal);
+            snapshotRows = snaps.rows;
+            const edges = await fetchAllRows(() => supabase
+                .from('sector_flow_edges')
+                .select('captured_at,market_date,timeframe,source_sector,source_etf,destination_sector,destination_etf,rotation_strength,confidence')
+                .eq('timeframe', tf)
+                .gte('market_date', floor), controller.signal);
+            edgeRows = edges.rows;
+        }
+
+        if (seq !== atlas.seq) return;
+
+        if (!snapshotRows.length) {
+            atlas.tape = null;
+            setAtlasOverlay({
+                title: 'No history in this window',
+                message: 'The rotation engine has not published captures for this timeframe and window yet.',
+            });
+            paintAtlas();
+            return;
+        }
+
+        const windowRows = core.filterRecentTradingDays(snapshotRows, usedRange.days);
+        const windowEdges = core.filterRecentTradingDays(edgeRows, usedRange.days);
+        const tape = core.buildHeatTape(windowRows);
+        const regime = core.regimeSeries(tape);
+        const matrix = core.aggregateEdgeMatrix(windowEdges, { captureCount: tape.captureCount });
+
+        // Signals are optional context. A failure here never blocks the atlas.
+        let signals = atlas.signals;
+        if (atlas.showSignals) {
+            try {
+                const first = tape.captures[0];
+                const result = await supabase
+                    .from('bcs_signals')
+                    .select('stock,contract_type,timestamp')
+                    .gte('timestamp', new Date(first.ms).toISOString())
+                    .order('timestamp', { ascending: true })
+                    .limit(400)
+                    .abortSignal(controller.signal);
+                if (!result.error) signals = result.data || [];
+            } catch (_) { /* context only */ }
+        }
+        if (seq !== atlas.seq) return;
+
+        atlas.signals = signals;
+        atlas.tape = tape;
+        atlas.regime = regime;
+        atlas.matrix = matrix;
+        atlas.marks = core.alignSignalsToTape(signals, tape);
+        atlas.summary = core.summarizeAtlas({ tape, matrix, regime });
+        atlas.loadedKey = key;
+        setAtlasOverlay(null);
+
+        if (!atlas.selectedEtf && tape.sectors.length) {
+            atlas.selectedEtf = tape.sectors[0].etf;
+        }
+        paintAtlas();
+        if (atlas.selectedEtf) loadAgreement(atlas.selectedEtf);
+    } catch (error) {
+        if (seq !== atlas.seq || controller.signal.aborted) return;
+        console.error('[sector-flow] atlas load error', error);
+        atlas.tape = null;
+        if (range.source === 'daily' && isMissingTableError(error)) {
+            setAtlasOverlay({
+                title: 'Two-week view needs the rollup views',
+                message: 'sector_flow_daily is not provisioned yet (migration 20260729000001). Use Today or 5 Days until it is applied.',
+            });
+        } else {
+            setAtlasOverlay({
+                title: 'Unable to build the atlas',
+                message: 'The history request failed. Switch windows or reload to retry.',
+            });
+        }
+        paintAtlas();
+    }
+}
+
+async function loadAgreement(etf) {
+    const range = core.atlasRange(atlas.range);
+    const seq = ++atlas.agreementSeq;
+    if (atlas.agreementFor === etf && atlas.agreement) return;
+
+    // The strip compares timeframes, so it always reads captures even when the
+    // tape is drawn from the daily rollup. Its window is capped at five days so
+    // a two-week tape does not pull 60,000 rows to fill one panel.
+    const days = Math.min(range.days, 5);
+    const floor = core.queryFloorDate(Date.now(), days);
+    try {
+        const { rows } = await fetchAllRows(() => supabase
+            .from('sector_flow_snapshots')
+            .select(SNAPSHOT_COLUMNS)
+            .eq('etf', etf)
+            .gte('market_date', floor)
+            .order('captured_at', { ascending: true }));
+        if (seq !== atlas.agreementSeq) return;
+        const windowRows = core.filterRecentTradingDays(rows, days);
+        const byTimeframe = {};
+        for (const row of windowRows) {
+            if (!byTimeframe[row.timeframe]) byTimeframe[row.timeframe] = [];
+            byTimeframe[row.timeframe].push(row);
+        }
+        atlas.agreement = core.buildTimeframeAgreement(byTimeframe, etf);
+        atlas.agreementFor = etf;
+        if (atlas.view === 'atlas') paintAgreement();
+    } catch (error) {
+        if (seq !== atlas.agreementSeq) return;
+        console.error('[sector-flow] agreement load error', error);
+        atlas.agreement = null;
+        atlas.agreementFor = null;
+        if (atlas.view === 'atlas') {
+            els.tfNote.textContent = 'Timeframe detail could not be loaded for this sector.';
+        }
+    }
+}
+
+function setView(view) {
+    if (!core.ATLAS_VIEWS.includes(view) || view === atlas.view) return;
+    atlas.view = view;
+    els.viewButtons.forEach((button) => {
+        const active = button.dataset.view === view;
+        button.classList.toggle('sf-tf-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const showAtlas = view === 'atlas';
+    els.liveView.hidden = showAtlas;
+    els.atlas.hidden = !showAtlas;
+
+    if (!showAtlas) return;
+    if (atlas.enterNext && !state.reducedMotion) {
+        els.atlas.classList.remove('sf-atlas-enter');
+        void els.atlas.offsetWidth;
+        els.atlas.classList.add('sf-atlas-enter');
+        atlas.enterNext = false;
+    }
+    if (atlas.loadedKey !== atlasKey()) {
+        loadAtlas({ showLoading: true });
+    } else {
+        paintAtlas();
+    }
+}
+
+function wireAtlasControls() {
+    els.viewButtons.forEach((button) => {
+        button.addEventListener('click', () => setView(button.dataset.view));
+    });
+
+    els.rangeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const range = button.dataset.range;
+            if (!range || range === atlas.range) return;
+            atlas.range = range;
+            els.rangeButtons.forEach((b) => {
+                const active = b === button;
+                b.classList.toggle('sf-tf-active', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            atlas.agreement = null;
+            atlas.agreementFor = null;
+            loadAtlas({ showLoading: true });
+        });
+    });
+
+    els.showSignals.addEventListener('change', () => {
+        atlas.showSignals = els.showSignals.checked;
+        if (atlas.showSignals && !atlas.signals.length) {
+            loadAtlas();
+            return;
+        }
+        paintAtlas();
+    });
+}
+
 /* ── Polling (visibility-aware) ──────────────────────────────────── */
 
 function startPolling() {
@@ -242,13 +601,21 @@ function startPolling() {
     state.statusTimer = setInterval(() => {
         if (!document.hidden && state.rows.length) paintStatus();
     }, 30 * 1000);
+    // The atlas refreshes on its own slower cadence, and only for today's
+    // window: a five-day or two-week tape does not change between polls.
+    state.atlasTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (atlas.view === 'atlas' && atlas.range === '1d') loadAtlas();
+    }, ATLAS_POLL_INTERVAL_MS);
 }
 
 function stopPolling() {
     if (state.pollTimer) clearInterval(state.pollTimer);
     if (state.statusTimer) clearInterval(state.statusTimer);
+    if (state.atlasTimer) clearInterval(state.atlasTimer);
     state.pollTimer = null;
     state.statusTimer = null;
+    state.atlasTimer = null;
 }
 
 function wireVisibility() {
@@ -258,6 +625,7 @@ function wireVisibility() {
             if (els.map) els.map.classList.remove('sf-edges-animated');
         } else {
             loadTimeframe();
+            if (atlas.view === 'atlas' && atlas.range === '1d') loadAtlas();
             startPolling();
         }
     });
@@ -276,6 +644,12 @@ function wireTimeframeButtons() {
                 b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
             });
             loadTimeframe({ showLoading: true });
+            // The atlas measures the same window, so a timeframe change
+            // invalidates it too.
+            atlas.agreement = null;
+            atlas.agreementFor = null;
+            if (atlas.view === 'atlas') loadAtlas({ showLoading: true });
+            else atlas.loadedKey = null;
         });
     });
 }
@@ -286,6 +660,7 @@ function wireReducedMotion() {
     const onChange = () => {
         state.reducedMotion = media.matches;
         paint();
+        paintAtlas();
     };
     if (media.addEventListener) media.addEventListener('change', onChange);
 }
@@ -344,6 +719,7 @@ async function initSectorFlow() {
         document.documentElement.classList.remove('bcs-auth-pending');
 
         wireTimeframeButtons();
+        wireAtlasControls();
         wireReducedMotion();
         wireVisibility();
         paint();

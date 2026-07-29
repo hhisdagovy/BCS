@@ -41,9 +41,14 @@
                 <button type="button" class="sf-tf-btn" data-tf="1h" aria-pressed="false">1H</button>
                 <button type="button" class="sf-tf-btn sf-tf-active" data-tf="session" aria-pressed="true">Today</button>
             </div>
+            <div class="sf-tf-bar sf-view-bar" role="group" aria-label="View">
+                <button type="button" class="sf-tf-btn sf-tf-active" data-view="map" aria-pressed="true">Live Map</button>
+                <button type="button" class="sf-tf-btn" data-view="atlas" aria-pressed="false">Rotation Atlas</button>
+            </div>
             <p class="sf-state-note" id="sf-state-note" role="status" aria-live="polite"></p>
         </div>
 
+      <div id="sf-live-view">
         <!-- Desktop: rotation map + side panels -->
         <div class="sf-layout">
             <section class="sf-map-panel" aria-label="Sector rotation map">
@@ -86,6 +91,78 @@
                 <h2 class="sf-side-title">Top Rotation Relationships</h2>
                 <ol class="sf-mobile-edge-list" id="sf-mobile-edges"></ol>
             </section>
+        </div>
+      </div>
+
+        <!-- Rotation Atlas: the same feed read across a window instead of one capture -->
+        <div class="sf-atlas" id="sf-atlas" hidden>
+            <div class="sf-atlas-bar">
+                <div class="sf-tf-bar" role="group" aria-label="Atlas window">
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-range="1d" aria-pressed="true">Today</button>
+                    <button type="button" class="sf-tf-btn" data-range="5d" aria-pressed="false">5 Days</button>
+                    <button type="button" class="sf-tf-btn" data-range="2w" aria-pressed="false">2 Weeks</button>
+                </div>
+                <label class="sf-check">
+                    <input type="checkbox" id="sf-show-signals" checked>
+                    <span>Mark Algo alerts</span>
+                </label>
+            </div>
+
+            <div class="sf-atlas-summary" id="sf-atlas-summary"></div>
+
+            <section class="sf-atlas-card" aria-label="Sector heat tape">
+                <div class="sf-atlas-head">
+                    <h2 class="sf-side-title">Sector Heat Tape</h2>
+                    <p class="sf-atlas-hint">Every sector, every capture in the window. Rows are ranked by the newest column. The strip underneath is dispersion: tall means sharp leadership, flat means a quiet tape.</p>
+                </div>
+                <div class="sf-tape-wrap" id="sf-tape-wrap">
+                    <svg id="sf-tape" role="group" aria-label="Sector heat tape: one row per sector, one column per capture, colored by heat score"></svg>
+                    <div class="sf-tooltip" id="sf-atlas-tooltip" role="tooltip" hidden></div>
+                    <div class="sf-overlay" id="sf-atlas-overlay" hidden></div>
+                </div>
+                <div class="sf-legend" id="sf-tape-legend" aria-label="Heat scale"></div>
+                <details class="sf-table-details">
+                    <summary>Table view</summary>
+                    <div id="sf-atlas-table"></div>
+                </details>
+            </section>
+
+            <div class="sf-atlas-grid">
+                <section class="sf-atlas-card" aria-label="Rotation persistence matrix">
+                    <div class="sf-atlas-head">
+                        <h2 class="sf-side-title">Rotation Persistence</h2>
+                        <p class="sf-atlas-hint">How often the model drew each pair in this window, as a share of captures. Brighter means the relationship kept reappearing rather than showing up once.</p>
+                    </div>
+                    <div class="sf-matrix-wrap" id="sf-matrix-wrap">
+                        <svg id="sf-matrix" role="group" aria-label="Rotation persistence matrix: source sector by destination sector"></svg>
+                        <div class="sf-tooltip" id="sf-matrix-tooltip" role="tooltip" hidden></div>
+                    </div>
+                    <div class="sf-legend" id="sf-matrix-legend" aria-label="Persistence scale"></div>
+                </section>
+
+                <section class="sf-atlas-card" aria-label="Most persistent rotation pairs">
+                    <div class="sf-atlas-head">
+                        <h2 class="sf-side-title">Most Persistent Pairs</h2>
+                        <p class="sf-atlas-hint">Ranked by how many captures drew the pair, not by peak strength.</p>
+                    </div>
+                    <ol class="sf-pair-list" id="sf-pair-list"></ol>
+                </section>
+            </div>
+
+            <section class="sf-atlas-card" aria-label="Timeframe agreement">
+                <div class="sf-atlas-head">
+                    <h2 class="sf-side-title">Timeframe Agreement</h2>
+                    <p class="sf-atlas-hint" id="sf-tf-hint">Select a sector in the tape to compare its four timeframes. When all four point the same way the estimate has held; when only 5M is hot it is a blip.</p>
+                </div>
+                <div class="sf-tape-wrap" id="sf-tf-wrap">
+                    <svg id="sf-tf-strip" role="group" aria-label="Timeframe agreement strip: one lane per timeframe for the selected sector"></svg>
+                    <div class="sf-tooltip" id="sf-tf-tooltip" role="tooltip" hidden></div>
+                </div>
+                <p class="sf-atlas-note" id="sf-tf-note"></p>
+            </section>
+
+            <p class="sf-disclosure">Rotation relationships are model generated estimates based on relative performance, volume, liquidity, and directional market pressure. They do not represent directly observed transfers of capital between sectors. Aggregating captures across a window does not turn these estimates into measurements.</p>
+            <p class="sf-disclosure">Alert markers show what the sector estimate was at the nearest capture before an alert fired. They are context only, not a claim that rotation caused the alert or that any heat level predicts an outcome. The number of alerts in any window is far too small to support a performance conclusion.</p>
         </div>
 
         <!-- Methodology + disclosure -->
