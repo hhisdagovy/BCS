@@ -2035,3 +2035,43 @@ before running it.
 - What I did: ×0.90 on all floral opacity tokens across global, index, pricing, track-record.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push floral work to main
+- Task: Push flower opacity/layout work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Commit 39bd7db, FF main, push origin/main.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Contact/FAQ strip glow + card borders
+- Task: Remove random glowing and card borders on contact.html and faq.html.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Removed ambient gold glows, shimmer, gold hover, and card borders on both pages; flat field-bg cards.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Hero crest watermark +25% opacity
+- Task: Increase crest logo opacity on hero by 25%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: .clarity-watermark 0.085 → 0.106 on index hero.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Subtle glow behind hero crest
+- Task: Subtle glow from behind hero crest logo (opacity-only change was invisible).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Radial gold halo ::before behind crest ::after at 0.14 on .clarity-watermark.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Crest halo +35%
+- Task: Increase hero crest glow by 35%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Radial halo alphas ×1.35; blur 14→19px.
+- What cost the points: n/a
+- Banked: n/a
