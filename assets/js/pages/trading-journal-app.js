@@ -1947,7 +1947,7 @@
             if (authChip && authChip.parentElement) {
                 const logoutBtn = document.createElement('button');
                 logoutBtn.className = 'nav-auth-chip';
-                logoutBtn.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+                logoutBtn.innerHTML = '<span>Logout</span>';
                 logoutBtn.onclick = window.logout;
                 authChip.parentElement.replaceChild(logoutBtn, authChip);
             }

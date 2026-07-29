@@ -295,7 +295,7 @@ export function updateAuthButton(loginPath) {
         const authChip = document.querySelector('.nav-auth-chip');
         if (data?.session && authChip) {
             authChip.removeAttribute('href');
-            authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+            authChip.innerHTML = '<span>Logout</span>';
             authChip.onclick = function (e) {
                 e.preventDefault();
                 performSupabaseLogout(loginPath);

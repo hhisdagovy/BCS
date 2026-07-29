@@ -26,7 +26,7 @@ function buildBrandLockup(href, base) {
 
 function buildAuthChipLogin(base) {
     return '<a href="' + base + 'login" class="nav-auth-chip">' +
-        '<i class="fas fa-key" aria-hidden="true"></i><span>Login</span>' +
+        '<span>Login</span>' +
     '</a>';
 }
 
