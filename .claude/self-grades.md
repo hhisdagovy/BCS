@@ -1804,3 +1804,39 @@ Every other chaos layer is `display:none` under 768px. Desktop untouched. Commit
 choosing animation distances, and a backgrounded tab pauses CSS animations so
 wall-clock sampling reads as a frozen bug; seek the timeline via `getAnimations()`
 instead.
+
+## 2026-07-28 — Clarity hero becomes the life of a real signal
+
+**Read-receipt:** Applied `client-service-need-first` — the prospect's need is to
+see what they actually receive, which is why field labels lost to a lifecycle.
+Applied `authenticity-refactor` and the modeled-vs-measured fencing habit: real
+alert values only, no invented stop-loss, no % gain the alerts never stated.
+Applied `dont-hardcode-derived-data` in spirit by using the real timestamps
+rather than inventing a tidy sequence (TP1 and TP2 genuinely both landed at
+11:10 AM, so both say 11:10 AM). Applied `measure-the-container-before-sizing-motion`
+by fixing `.ac-live` min-height up front so the card cannot reflow between stages.
+
+**Request:** Make "With Blue Chip Signals" show a signal's life from arrival to
+TP3 close, adding 3 slides, based on real META signals supplied as screenshots.
+
+**What shipped:** Four stages replacing six field callouts. The card carries
+`data-stage` and CSS drives the log line and progressive TP-chip lighting;
+`setStage()` is one small regex-guarded function wired into the existing tour.
+Commit `eff3fd0`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Full lifecycle, real data, existing mechanism preserved.
+- BCS conventions: 10. Inline CSS in index.html per the standing exception, page
+  JS in its own pages/ file, no new libraries, no icons added.
+- Avoided AI-premium tells: 10. Progression is carried by a colour change on the
+  chips, not a tick, glow, or badge animation.
+- Efficiency: 8. **What cost the points:** I asked before building, which was
+  right on the tour-shape question, but I shipped a Contract cell reading
+  "$670 Call · 17 Jul exp" that wrapped to two lines at 375px and had to
+  restructure the grid a second time. The card content was new, so a one-line-fit
+  check at the narrowest width belonged in the first pass, not after a screenshot.
+
+**Carry forward:** durable lesson banked — when a card's field VALUES change (not
+just its styling), re-check single-line fit at the narrowest supported width in
+the same pass, because copy length is what breaks a fixed grid.

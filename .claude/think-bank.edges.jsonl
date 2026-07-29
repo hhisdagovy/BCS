@@ -667,3 +667,10 @@
 {"from": "mobile-is-a-different-composition-not-a-shrink", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "mobile-is-a-different-composition-not-a-shrink", "to": "responsive-css-written-is-not-verified", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "mobile-is-a-different-composition-not-a-shrink", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "real-data-claims-constrain-the-card", "to": "authenticity-refactor", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "real-data-claims-constrain-the-card", "to": "performance-numbers-must-be-fenced", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "real-data-claims-constrain-the-card", "to": "client-service-need-first", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "new-field-values-need-a-narrowest-width-fit-check", "to": "responsive-css-written-is-not-verified", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "new-field-values-need-a-narrowest-width-fit-check", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "state-driven-card-beats-duplicated-variants", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "state-driven-card-beats-duplicated-variants", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
