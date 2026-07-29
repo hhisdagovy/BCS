@@ -1762,3 +1762,45 @@ with one child. Commit `790fb83`.
 **Carry forward:** two scope notes worth banking — search by the component
 selector, not the decoration; and a component whose markup is rebuilt by several
 call sites has as many sources of truth as call sites.
+
+## 2026-07-28 — Mobile chaos hero becomes a rolodex lane
+
+**Read-receipt:** Applied `client-service-need-first` (tier 1) — named the client
+before designing: a prospect on a phone who has been burned by Discord/Telegram
+noise, whose need is to *feel* the noise-vs-one-clean-signal contrast in under a
+minute. That framing is what rejected "shrink the desktop clutter" and chose a
+legible lane. Applied `density-is-a-feature` — caught 200px of dead pane on the
+first build and re-sized the travel band to fill it rather than shipping it.
+Applied `verify-in-a-real-browser` and `responsive-css-written-is-not-verified`
+(375/414/760/768/769). Applied `overflow-x-clip-rule` — used `overflow-y: clip`,
+never the banned shorthand.
+
+**Request:** On mobile, replace the hero chaos section with something simple that
+rolodexes through the cards we already have, animated, on brand.
+
+**What shipped:** A mobile-only lane in `index.html`. The 8 existing
+`.chaos-interrupt` cards re-lay out as one centred column and rise through a
+mask-faded clipped window, 5 in frame, looping seamlessly every 15.2s at ~55px/s.
+Every other chaos layer is `display:none` under 768px. Desktop untouched. Commit
+`7819dca`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Rolodex of existing content, animated, on brand, and the
+  pane went from unreadable to legible.
+- BCS conventions: 10. Inline `<style>` in index.html per the standing CLS
+  exception, no extraction, no new library, no DOM added — the cards were already
+  in the markup.
+- Avoided AI-premium tells: 10. Reused the existing red alert-card treatment and
+  added no glow or gradient; the only new motion is linear translate/opacity,
+  deliberately linear because an eased feed looks staged.
+- Efficiency: 8. **What cost the points:** I sized the travel band to ±150px by
+  eyeballing "three cards" before ever measuring the stage, shipped a version with
+  ~200px of dead pane, and had to re-derive the whole keyframe against the real
+  512px height. Measuring the container first would have produced the correct
+  ±260px band in one pass instead of two.
+
+**Carry forward:** two durable lessons banked — measure the container before
+choosing animation distances, and a backgrounded tab pauses CSS animations so
+wall-clock sampling reads as a frozen bug; seek the timeline via `getAnimations()`
+instead.
