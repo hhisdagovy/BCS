@@ -2889,16 +2889,10 @@
                 border-color: rgba(248, 113, 113, 0.55);
             }
 
-            .chaos-card { transform: rotate(-2deg) scale(0.85); transform-origin: top left; }
-            .chaos-card.c4 { display: none; }
-            .chaos-message-col.col5,
-            .chaos-interrupt.i5,
-            .chaos-interrupt.i6,
-            .chaos-interrupt.i7,
-            .chaos-interrupt.i8,
-            .chaos-stack,
-            .chaos-delete-flashes,
-            .chaos-unread-counter { display: none; }
+            /* The old per-element mobile trims (shrunk drift cards, hiding
+               half the interrupts and the extra overwhelm layers) are gone:
+               the rolodex block below hides those layers outright, and all
+               eight interrupts are needed to keep the lane full. */
             .clarity-stage { padding: 0 1rem; }
             .clarity-card { min-height: 240px; padding: 1rem 1.1rem 1.1rem; }
             .cc-pnl { font-size: 1.55rem; }
@@ -3179,6 +3173,133 @@
             .clarity-card {
                 backdrop-filter: blur(6px);
                 -webkit-backdrop-filter: blur(6px);
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           Mobile chaos pane — rolodex feed.
+
+           The desktop pane layers ~280 elements (message rain, tickers, drift
+           cards, toasts, strobes) across a wide canvas. At 375px they land on
+           top of each other and the whole point, "you cannot read any of this",
+           becomes literally true: the copy is unreadable mush.
+
+           On a phone the same idea is carried by ONE lane instead: the alert
+           cards we already have, rising through a clipped window, about five
+           in frame at a time, never stopping. Legible, and the relentlessness
+           still reads. It also drops the pane from ~280 animated elements to 8.
+
+           Placed after the mobile perf-freeze block on purpose — that block
+           sets `animation: none` on .chaos-interrupt, and these rules are
+           scoped `.tape-pane.chaos ...` so they win on specificity, not order.
+           ------------------------------------------------------------------ */
+        @media (max-width: 768px) {
+            /* Everything except the alert cards leaves the phone layout */
+            .tape-pane.chaos .chaos-message-rain,
+            .tape-pane.chaos .chaos-card,
+            .tape-pane.chaos .chaos-ticker,
+            .tape-pane.chaos .chaos-alert-banner,
+            .tape-pane.chaos .chaos-emoji-cluster,
+            .tape-pane.chaos .chaos-countdown,
+            .tape-pane.chaos .chaos-fake-chart,
+            .tape-pane.chaos .chaos-dm,
+            .tape-pane.chaos .chaos-loss-stamp,
+            .tape-pane.chaos .chaos-toast,
+            .tape-pane.chaos .chaos-vip-btn,
+            .tape-pane.chaos .chaos-crash-flash,
+            .tape-pane.chaos .chaos-glitch,
+            .tape-pane.chaos .chaos-join-toast,
+            .tape-pane.chaos .chaos-rocket,
+            .tape-pane.chaos .chaos-typing-storm,
+            .tape-pane.chaos .chaos-stack,
+            .tape-pane.chaos .chaos-delete-flashes,
+            .tape-pane.chaos .chaos-unread-counter {
+                display: none;
+            }
+
+            /* The lane. overflow-y: clip, never hidden — CLAUDE.md rule 8.
+               Height is not set here: the flex track already stretches this
+               pane to match the clarity pane (a steady 512px from 375px up to
+               the 768px breakpoint), and the travel band below is sized to
+               fill that so the lane never shows dead space. */
+            .tape-pane.chaos .chaos-stage {
+                overflow-y: clip;
+                /* Fade the cards in and out at the lane edges instead of
+                   cutting them on a hard line. */
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+            }
+
+            /* One column, full pane width, centred on the lane's midpoint.
+               translateY is owned by the animation, so horizontal centring
+               uses left/right rather than a transform. */
+            .tape-pane.chaos .chaos-interrupt {
+                top: 50%;
+                bottom: auto;
+                left: 1.1rem;
+                right: 1.1rem;
+                min-width: 0;
+                max-width: none;
+                margin-top: -3rem;
+                border-radius: 11px;
+                padding: 0.7rem 0.85rem;
+                animation: chaos-rolodex 15.2s linear infinite;
+                animation-delay: calc(var(--rx, 0) * -1.9s);
+            }
+            .tape-pane.chaos .chaos-interrupt.i1 { --rx: 0; }
+            .tape-pane.chaos .chaos-interrupt.i2 { --rx: 1; }
+            .tape-pane.chaos .chaos-interrupt.i3 { --rx: 2; }
+            .tape-pane.chaos .chaos-interrupt.i4 { --rx: 3; }
+            .tape-pane.chaos .chaos-interrupt.i5 { --rx: 4; }
+            .tape-pane.chaos .chaos-interrupt.i6 { --rx: 5; }
+            .tape-pane.chaos .chaos-interrupt.i7 { --rx: 6; }
+            .tape-pane.chaos .chaos-interrupt.i8 { --rx: 7; }
+            .tape-pane.chaos .interrupt-text { font-size: 0.82rem; }
+            .tape-pane.chaos .interrupt-meta { font-size: 0.64rem; }
+        }
+
+        /* 8 cards, 1.9s apart, each crossing a 520px band over 5 slots (9.5s of
+           the 15.2s cycle = 62.5%). Five are therefore in frame at once and the
+           lane is full from the very first frame, with no gap when the set
+           wraps. ~55px/s — slow enough to read a card before it leaves.
+           Linear, because a feed that eases is a feed that looks staged. */
+        @keyframes chaos-rolodex {
+            0%              { transform: translateY(260px); opacity: 0; }
+            2.5%            { opacity: 1; }
+            60%             { opacity: 1; }
+            62.5%           { transform: translateY(-260px); opacity: 0; }
+            62.6%, 100%     { transform: translateY(-260px); opacity: 0; }
+        }
+
+        /* Reduced motion: the lane stops and simply shows the first four cards,
+           which is what fills the pane at rest. The base .chaos-interrupt is
+           opacity:0, so "freeze" alone would leave an empty pane — these have
+           to be made visible explicitly. */
+        @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+            .tape-pane.chaos .chaos-stage {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 0.55rem;
+                padding: 1.1rem;
+                -webkit-mask-image: none;
+                mask-image: none;
+            }
+            .tape-pane.chaos .chaos-interrupt {
+                animation: none;
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                margin-top: 0;
+                opacity: 1;
+                transform: none;
+            }
+            .tape-pane.chaos .chaos-interrupt.i5,
+            .tape-pane.chaos .chaos-interrupt.i6,
+            .tape-pane.chaos .chaos-interrupt.i7,
+            .tape-pane.chaos .chaos-interrupt.i8 {
+                display: none;
             }
         }
 
