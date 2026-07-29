@@ -1726,3 +1726,39 @@ owns the state. Commit `8a7b58d`.
 missing dependency is not a pass; and when a change inverts a component's default
 state, its existing test asserts the old contract and will fail correctly, which
 is the signal to update the test, not the code.
+
+## 2026-07-28 — Key icon off the nav auth chip
+
+**Read-receipt:** Applied `no-unnecessary-icons` (tier 1) — this ask is that
+lesson stated out loud by Hamza, so the bar was to remove the icon everywhere the
+chip renders, not just where he was looking. Applied
+`verify-in-a-real-browser` — measured the chip's computed box after the change
+rather than trusting the edit. Applied `verifier-skip-is-not-a-pass` (banked one
+turn earlier, fired immediately): the nav verifier again exited 0 on a source-only
+gate, so it counted for nothing here and I checked the served files over HTTP.
+
+**Request:** Remove the key icon from the login button (via /quick).
+
+**What shipped:** `<i class="fas fa-key">` dropped from all four markup sources
+for `.nav-auth-chip` — `nav-component.js`, its `nav-markup.mjs` mirror, and the
+three logged-in swap sites (`supabase-auth-check.js`, `book-demo.html`,
+`trading-journal-app.js`) that rewrite the same chip to "Logout". No CSS change:
+the chip is inline-flex with justify-content:center, so its 0.45rem gap is inert
+with one child. Commit `790fb83`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Icon gone, and gone in the logged-in state too, which the
+  literal ask did not cover but the same element does.
+- BCS conventions: 10. Markup-only, no new CSS, `.nav-auth-chip i` rule left
+  alone because `.login-btn`/`.logout-btn` still share it.
+- Avoided AI-premium tells: 10. This removed a tell rather than adding one.
+- Efficiency: 7. **What cost the points:** I grepped `fa-key` once, got 12 hits,
+  and only then worked out which were the same component. The cheaper first move
+  was to grep the class (`nav-auth-chip`) instead of the icon — the component is
+  the unit of change, the icon name is not, and searching by icon dragged in
+  five unrelated password-UI hits I had to manually rule out.
+
+**Carry forward:** two scope notes worth banking — search by the component
+selector, not the decoration; and a component whose markup is rebuilt by several
+call sites has as many sources of truth as call sites.

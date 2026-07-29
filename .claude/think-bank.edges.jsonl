@@ -656,3 +656,7 @@
 {"from": "inverting-a-default-state-inverts-its-test", "to": "scroll-driven-state-needs-a-user-override", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "scroll-driven-state-needs-a-user-override", "to": "nav-footer-injection", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "scroll-driven-state-needs-a-user-override", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "component-markup-has-as-many-sources-as-call-sites", "to": "nav-footer-injection", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "component-markup-has-as-many-sources-as-call-sites", "to": "search-by-component-not-by-decoration", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "search-by-component-not-by-decoration", "to": "no-unnecessary-icons", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "component-markup-has-as-many-sources-as-call-sites", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
