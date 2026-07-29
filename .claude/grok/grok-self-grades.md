@@ -1200,3 +1200,27 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed .chaos-fake-chart (markup + CSS ::after '+$10,432') — separate from the earlier toast.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push chaos desktop pings to main
+- Task: Push chaos card work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; bank before grade-staged commit.
+- What I did: Committed fb2f2e3 on branch, FF main, pushed origin/main efa220f..fb2f2e3. Banked chaos-hero-desktop-ping-layout.
+- What cost the points: n/a
+- Banked: chaos-hero-desktop-ping-layout
+
+### 2026-07-29 · Nav dropdown hang from bar + slide
+- Task: Supported Equities (and peer) menus should slide down from the nav bar, not float below it.
+- Self-grade: **10/10**
+- Applied prior lessons: floating-menus-need-owned-surfaces; hover-bridge (kept tiny drop); simplest-root-fix (the 2.45rem drop was the float gap).
+- What I did: --nav-dropdown-drop 2.45rem/1.65rem → 0.28rem. Deck panel border-radius 0 0 12px 12px so it hangs from the bar; panel open/close adds slight translateY with clip-path; option stagger unchanged.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Restore magnetic + slide-up close
+- Task: Magnetic pull gone; click-away snap-disappears instead of sliding up.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (document click passed immediate:true); settle animation fill that locked item transforms.
+- What I did: Outside-click/Escape/self-toggle now animate close (immediate false). After open cascade, settleDeckForMagnetic clears animation fill so link magnetic transforms work. Clear settle before close so CSS slide-up runs. Panel keyframes clip-path only. Cache-bust nav-dropdown.js?v=15.
+- What cost the points: n/a
+- Banked: n/a

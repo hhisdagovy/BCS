@@ -2123,3 +2123,27 @@ before running it.
 - What I did: Deleted .chaos-fake-chart which painted +$10,432 via CSS ::after.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-07-29 · Push chaos desktop pings to main
+- Task: Push chaos card work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: fb2f2e3 on main; banked chaos-hero-desktop-ping-layout; pushed.
+- What cost the points: n/a
+- Banked: chaos-hero-desktop-ping-layout
+
+### 2026-07-29 · Nav dropdown hang from bar + slide
+- Task: Nav dropdown should slide from within the bar, not float away.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Collapsed nav-dropdown-drop gap; attached bottom-rounded deck panel with slide open; kept option cascade.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Restore magnetic + slide-up close
+- Task: Restore magnetic pull and animated close on nav dropdowns.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Fixed immediate:true click-away; settle deck for magnetic; slide-up on close.
+- What cost the points: n/a
+- Banked: n/a

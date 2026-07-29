@@ -719,7 +719,7 @@ function buildNav(navType, base, opts) {
         }
         var dropdownScript = document.createElement('script');
         dropdownScript.id = scriptId;
-        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=14';
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=15';
         dropdownScript.onload = boot;
         document.head.appendChild(dropdownScript);
     })();
