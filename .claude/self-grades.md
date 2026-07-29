@@ -1879,3 +1879,39 @@ parsing, a Put chip variant, and a two-line reserve on `.ac-live`. Commit
 **Carry forward:** two durable lessons banked — timestamps rendered for a
 market audience belong in market time, not the viewer's; and a date-only string
 must be parsed by parts before being formatted in a non-UTC zone.
+
+## 2026-07-28 — Shared eyebrow size; card becomes the whole diagram
+
+**Read-receipt:** Applied `component-markup-has-as-many-sources-as-call-sites` —
+three eyebrow pills at three sizes was that lesson's exact failure mode, so the
+fix was one shared rule rather than editing two numbers to match. Applied
+`live-data-must-survive-its-own-edge-cases` in a new form: the dot labels were
+copying prices from the card, which is fallback data at the moment the classic
+script runs, so they would have shipped stale forever.
+
+**Request:** (1) Add a "The Numbers" header above the 860 matching the simulator
+pill, all three section headers same size. (2) Remove the side callout boxes and
+the 3-item strip under the card.
+
+**What shipped:** One shared rule for `.numbers-eyebrow` / `.idx-sim-eyebrow` /
+`.audit-eyebrow` covering size, narrow-screen shrink and reduced-motion dots.
+Then the callouts and delivery strip removed, with the tour rewired to read its
+stages from the card's own `.ac-line` elements. Commits `706481a`, `9087e3f`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Verified identical computed size at both breakpoints, and
+  the removals are complete with zero orphaned nodes.
+- BCS conventions: 10. One source of truth for the pill, dead CSS and dead
+  `setCallout()` removed rather than left behind, card height still stable.
+- Avoided AI-premium tells: 10. Removing decoration; the card got 420px so it
+  reads as the subject instead of marooned.
+- Efficiency: 8. **What cost the points:** I spent four tool calls trying to
+  screenshot the audit eyebrow while the homepage's scroll-jacking kept resetting
+  me, when I already held conclusive numeric proof AND had banked
+  `the homepage fights synthetic scroll` earlier in this same session. I had the
+  lesson and did not apply it. Should have taken the measurement as the evidence
+  and moved on after the first reset.
+
+**Carry forward:** apply a lesson banked earlier in the SAME session, not just
+ones from previous sessions — the cost of re-learning it live is the same.

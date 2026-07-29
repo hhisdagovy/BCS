@@ -681,3 +681,9 @@
 {"from": "market-times-render-in-market-time", "to": "date-only-strings-parse-by-parts", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "date-only-strings-parse-by-parts", "to": "live-data-must-survive-its-own-edge-cases", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "market-times-render-in-market-time", "to": "telegram-signal-delivery", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "labels-built-before-hydration-must-not-copy-data", "to": "live-data-must-survive-its-own-edge-cases", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "labels-built-before-hydration-must-not-copy-data", "to": "lazy-script-missed-domcontentloaded", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "removing-a-ui-element-can-remove-a-data-source", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "removing-a-ui-element-can-remove-a-data-source", "to": "state-driven-card-beats-duplicated-variants", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "apply-lessons-banked-this-session", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "apply-lessons-banked-this-session", "to": "persist-self-grades", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
