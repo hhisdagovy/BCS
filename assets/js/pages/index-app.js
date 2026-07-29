@@ -1150,3 +1150,154 @@
         setupSimulator();
         loadSimData(true);
         setInterval(() => loadSimData(false), 90 * 1000);
+
+        /* ============================================================
+           HERO: THE LATEST TP3 CLOSE
+           The clarity hero tells the life of one real signal. Keep it on
+           the most recent complete TP3 close instead of a trade frozen at
+           build time, so a new TP3 takes the slot on its own.
+
+           Requires tp1_at, tp2_at and closed_at: the card structurally has
+           four stages, and a row missing a target time cannot fill them.
+           2 of 59 TP3 rows lack those timestamps. That is a completeness
+           requirement, not curation — every TP3 row is a winner, so
+           skipping an incomplete one hides nothing about outcomes.
+
+           The static markup ships a real signal as the fallback, so the
+           card is never empty, never shifts, and never lies if this fetch
+           fails: it is labelled with its own date either way.
+           ============================================================ */
+        (function () {
+            const card = document.getElementById('anatomyAlertCard');
+            if (!card) return;
+
+            /* Signal times are Eastern. Formatting in the viewer's zone would
+               show a London reader 3:30 PM for a 10:30 AM alert. */
+            const ET = 'America/New_York';
+            const fmtClock = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' });
+            const fmtDay = new Intl.DateTimeFormat('en-GB', { timeZone: ET, day: 'numeric', month: 'short' });
+            const fmtFull = new Intl.DateTimeFormat('en-GB', { timeZone: ET, day: 'numeric', month: 'short', year: 'numeric' });
+
+            function money(n) {
+                const v = Number(n);
+                if (!isFinite(v)) return '';
+                return '$' + v.toLocaleString('en-US', {
+                    minimumFractionDigits: v % 1 === 0 ? 0 : 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            /* expiration is a date-only string. new Date('2026-07-24') parses
+               as UTC midnight, which renders as 23 Jul in Eastern — so read
+               the parts directly rather than round-tripping through a Date. */
+            const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            function fmtExpiry(s) {
+                const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+                if (!m) return String(s || '');
+                return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+            }
+
+            /* A stage on a later day than the entry needs its date, or a
+               multi-day trade reads as though it closed within the hour. */
+            function stamp(iso, entryIso) {
+                const d = new Date(iso);
+                if (isNaN(d)) return '';
+                const e = new Date(entryIso);
+                const sameDay = !isNaN(e) && fmtDay.format(d) === fmtDay.format(e);
+                return sameDay ? fmtClock.format(d) : fmtDay.format(d) + ', ' + fmtClock.format(d);
+            }
+
+            /* textContent throughout: these values come from the database and
+               are never interpolated as markup. */
+            function setLine(stage, when, prefix, price) {
+                const line = card.querySelector('.ac-line[data-stage="' + stage + '"]');
+                if (!line) return;
+                line.querySelector('.acl-time').textContent = when;
+                const text = line.querySelector('.acl-text');
+                text.textContent = prefix;
+                if (price != null && price !== '') {
+                    const b = document.createElement('b');
+                    b.textContent = money(price);
+                    text.appendChild(b);
+                }
+            }
+            function setCell(index, value) {
+                const cell = card.querySelectorAll('.ac-cell')[index];
+                if (cell) cell.querySelector('.v').textContent = value;
+            }
+            function setCallout(stage, detail) {
+                const co = document.querySelector('.callout[data-target="stage-' + stage + '"] .callout-body p');
+                if (co) co.textContent = detail;
+            }
+
+            function render(row) {
+                const entry = row.timestamp;
+                const isPut = String(row.contract_type || '').toLowerCase() === 'put';
+
+                card.querySelector('.ac-ticker').textContent = row.stock;
+                const dir = card.querySelector('.ac-dir');
+                dir.textContent = isPut ? 'PUT' : 'CALL';
+                dir.classList.toggle('put', isPut);
+                dir.classList.toggle('call', !isPut);
+
+                const badge = card.querySelector('.alert-verified');
+                if (badge) badge.textContent = 'Real signal · ' + fmtFull.format(new Date(entry));
+
+                setCell(0, money(row.price));
+                setCell(1, money(row.strike) + (isPut ? ' P' : ' C'));
+                setCell(2, money(row.premium));
+                setCell(3, fmtExpiry(row.expiration));
+
+                const ctx = card.querySelector('.ac-context');
+                if (ctx) {
+                    const bits = [];
+                    if (row.vwap != null) bits.push('VWAP ' + money(row.vwap));
+                    if (row.mfi != null) bits.push('MFI ' + Number(row.mfi));
+                    if (row.volume != null) bits.push('Volume ' + Number(row.volume).toLocaleString('en-US'));
+                    ctx.textContent = bits.join(' · ');
+                }
+
+                const t1 = stamp(row.tp1_at, entry);
+                const t2 = stamp(row.tp2_at, entry);
+                const t3 = stamp(row.closed_at, entry);
+                const t0 = stamp(entry, entry);
+
+                setLine(1, t0, 'Signal sent to the channel');
+                setLine(2, t1, 'TP1 reached at ', row.tp1_price);
+                setLine(3, t2, 'TP2 reached at ', row.tp2_price);
+                setLine(4, t3, 'Closed on TP3 Final Target at ', row.exit_price);
+
+                setCallout(1, t0 + '. Ticker, strike, expiry, premium.');
+                setCallout(2, t1 + '. First target reached.');
+                setCallout(3, t2 + '. Second target reached.');
+                setCallout(4, t3 + '. Final target. Position closed.');
+            }
+
+            async function loadLatestTp3() {
+                try {
+                    const sb = await getSupabase();
+                    const { data, error } = await sb
+                        .from('bcs_signals')
+                        .select('stock, contract_type, price, premium, strike, expiration, timestamp, vwap, mfi, volume, tp1_at, tp1_price, tp2_at, tp2_price, closed_at, exit_price')
+                        .eq('status', 'Closed')
+                        .eq('exit_reason', 'TP3 Final Target')
+                        .not('tp1_at', 'is', null)
+                        .not('tp2_at', 'is', null)
+                        .not('closed_at', 'is', null)
+                        .order('closed_at', { ascending: false })
+                        .limit(1);
+                    if (error) throw error;
+                    if (data && data.length) render(data[0]);
+                } catch (err) {
+                    /* Leave the shipped fallback in place. It is a real signal
+                       carrying its own date, so a failed fetch shows an older
+                       trade, never a wrong or empty one. */
+                    console.error('[BCS Hero] latest TP3 fetch failed', err);
+                }
+            }
+
+            loadLatestTp3();
+            /* Same cadence as the simulator: a TP3 that closes while the page
+               is open takes the slot without a reload. */
+            setInterval(loadLatestTp3, 90 * 1000);
+        })();

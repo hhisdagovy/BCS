@@ -2240,6 +2240,14 @@
             border: 1px solid rgba(76,175,80,0.35);
             color: #7adf85;
         }
+        /* The hero card follows the latest TP3 close, which is a Put as often
+           as a Call. Direction colours the chip; the target chips stay green
+           either way, because green there means "target reached", not "up". */
+        .ac-dir.put {
+            background: rgba(248,113,113,0.12);
+            border: 1px solid rgba(248,113,113,0.35);
+            color: #ff9a9a;
+        }
         .ac-setup {
             font-size: 0.78rem;
             line-height: 1.55;
@@ -2335,12 +2343,16 @@
         }
 
         /* Running log line. Fixed min-height so the card never reflows as the
-           stages advance. A hero card that jumps is a CLS problem. */
+           stages advance. A hero card that jumps is a CLS problem, and the
+           card now follows whatever the latest TP3 is, so line length is not
+           under our control: a multi-day close reads "23 Jul, 10:10 AM"
+           rather than "12:20 PM" and wraps to two lines on a phone. Reserve
+           two lines' worth so the longest stage cannot resize the card. */
         .ac-live {
             margin: 0.85rem -0.45rem 0;
             padding: 0.6rem 0.45rem 0;
             border-top: 1px solid rgba(201,176,55,0.14);
-            min-height: 2.6rem;
+            min-height: 2.9rem;
         }
         .ac-line {
             display: none;
