@@ -687,3 +687,5 @@
 {"from": "removing-a-ui-element-can-remove-a-data-source", "to": "state-driven-card-beats-duplicated-variants", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "apply-lessons-banked-this-session", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "apply-lessons-banked-this-session", "to": "persist-self-grades", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "sweep-orphans-when-removing-a-feature", "to": "removing-a-ui-element-can-remove-a-data-source", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "sweep-orphans-when-removing-a-feature", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}

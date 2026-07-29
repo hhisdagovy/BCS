@@ -1915,3 +1915,35 @@ stages from the card's own `.ac-line` elements. Commits `706481a`, `9087e3f`.
 
 **Carry forward:** apply a lesson banked earlier in the SAME session, not just
 ones from previous sessions — the cost of re-learning it live is the same.
+
+## 2026-07-28 — Remove the stage tour dots
+
+**Read-receipt:** Applied `removing-a-ui-element-can-remove-a-data-source`
+(banked one turn earlier, and this time applied *before* deleting rather than
+after): checked what read `#anatomyTourDots` first, confirmed the tour's step
+list comes from the card's `.ac-line` elements and not the dots, so removal
+could not freeze the tour. Applied `apply-lessons-banked-this-session` by
+accepting the programmatic `dotsGone: true` plus one mobile screenshot instead
+of fighting the homepage's scroll to frame a desktop shot.
+
+**Request:** Remove the dots under the hero card (/quick).
+
+**What shipped:** Dot markup, CSS, and the dot-building JS removed, plus the
+orphaned `anatomyCalloutIn` keyframe whose only user was the callouts deleted
+in the previous commit. Net 57 deletions, 4 insertions. Commit `328a57f`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. Dots gone; verified the tour still cycles 4 -> 1 -> 2 -> 3
+  -> 4 on its own and the card is unchanged at 380px.
+- BCS conventions: 10. Removed the dead CSS and JS rather than leaving inert
+  code behind, and swept the orphaned keyframe in the same pass.
+- Avoided AI-premium tells: 10. This deletes chrome; the card carries its own
+  state indication.
+- Efficiency: 10. Grepped every reference across both files before the first
+  edit, so all four sites (markup, CSS, JS, keyframe) went in one pass with no
+  rework, and verification was a single call.
+
+**Carry forward:** no new lesson. Two nodes banked earlier this session fired
+correctly and prevented both the freeze-the-tour bug and a repeat of the
+scroll-jacking time sink.
