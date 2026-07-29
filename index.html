@@ -2305,8 +2305,11 @@
             color: #7adf85;
         }
 
-        /* The badge is a link to the full record, wins and losses both */
+        /* The badge is a link to the full record, wins and losses both.
+           gap 0: the base rule's icon gap is vestigial, and during a split-
+           flap pass every character becomes a flex item the gap would spread. */
         a.alert-verified {
+            gap: 0;
             text-decoration: none;
             transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
         }
@@ -2369,6 +2372,31 @@
             color: rgba(255,255,255,0.92);
             font-weight: 800;
             font-variant-numeric: tabular-nums;
+        }
+
+        /* Split-flap pass between signals. Each character rides its own tile
+           that somersaults on its horizontal midline while stand-in characters
+           tick past; the JS unwraps the field to plain text when it lands, so
+           the tiles only exist mid-flip. Timing matches FLIP_TICK_MS in
+           index-app.js: one somersault per character change. */
+        .sf-char {
+            display: inline-block;
+            min-width: 0.55em;
+            text-align: center;
+            transform-origin: 50% 55%;
+            backface-visibility: hidden;
+        }
+        .sf-char.sf-spin {
+            animation: sf-flap 90ms linear infinite;
+        }
+        @keyframes sf-flap {
+            0%   { transform: rotateX(0deg); }
+            45%  { transform: rotateX(-84deg); }
+            55%  { transform: rotateX(78deg); }
+            100% { transform: rotateX(0deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sf-char.sf-spin { animation: none; }
         }
 
         /* Delivery strip below the diagram */

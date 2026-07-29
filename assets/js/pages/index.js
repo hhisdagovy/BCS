@@ -271,8 +271,13 @@
             let tourTimer = null;
 
             function goToStep(i) {
-                tourIdx = (i + stages.length) % stages.length;
+                const next = (i + stages.length) % stages.length;
+                const wrapped = next === 0 && tourIdx === stages.length - 1;
+                tourIdx = next;
                 card.setAttribute('data-stage', stages[tourIdx]);
+                /* The close stage has just finished showing: tell the live-data
+                   module to flip the board to the next signal in its roster. */
+                if (wrapped) card.dispatchEvent(new CustomEvent('bcs:signal-wrap'));
             }
             function restartTimer() {
                 if (tourTimer) clearInterval(tourTimer);
