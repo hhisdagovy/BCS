@@ -2202,3 +2202,12 @@ check catches it before more edits compound the damage.
 - What I did: heat tape + dispersion strip, 11x11 persistence matrix, timeframe agreement strip, alert overlay; two security_invoker rollup views (flagged manual); paged reads; 3 new legal fences in legal-guards; 223 assertions; screenshot-verified desktop + mobile.
 - What cost the points: shipped a syntax error into sector-flow-render.mjs that a green 219-assertion suite could not see (the suite only read that file as text) — cost a full screenshot cycle to find. Also wrote matrix hint copy that contradicted its own ramp direction ("darker" vs a ramp that brightens), caught only by looking at the render. Fix, now ruled: parse every page module with node --check in the suite, and read every caption against the rendered ramp before calling a chart done.
 - Banked: text-only-module-checks-hide-syntax-errors, paged-reads-for-multiday-supabase-windows, diverging-for-polarity-sequential-for-magnitude
+
+### 2026-07-30 · Atlas toggle inert in production
+- Task: Atlas button visible but not working on the live site (migration already applied).
+- Self-grade: **7/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: run-verify-think-bank-before-pushing-a-node (ran verify:think-bank BEFORE pushing this time), hidden-attr-loses-to-display-rule (checked computed display on both panels, not just the hidden attr).
+- What I did: proved the toggle works against the real page with route-stubbed auth/Supabase, so the fault was delivery not wiring: new HTML + cached old app module = button wired to nothing. Added ?v= to the CSS, the app module, AND the module's own core/render imports. Also found and fixed 4 paged queries ordered only by timestamp (ties across 11 ETFs make .range() paging drop/duplicate rows silently). 229 assertions, guards added for both fixes.
+- What cost the points: I verified the atlas by rendering it directly in a preview harness that never clicked the real toggle, so setView shipped unexercised, and I shipped a cacheable change to a page members already had in history without a cache-bust token the repo already uses elsewhere. Fix: when adding a control to an existing page, drive the real page with stubbed auth (route interception) rather than a render-only harness, and treat any changed asset on a previously-visited page as needing ?v=.
+- Banked: module-imports-need-their-own-cache-bust, paged-reads-need-a-total-order

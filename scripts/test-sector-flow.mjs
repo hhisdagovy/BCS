@@ -153,7 +153,8 @@ check('sector-flow is noindex', head.includes('noindex, nofollow'));
 check('sector-flow uses internal nav', pageHtml.includes('data-nav-type="internal"'));
 check('sector-flow loads nav component', pageHtml.includes('assets/js/nav-component.js'));
 check('sector-flow loads footer component', pageHtml.includes('assets/js/footer-component.js'));
-check('sector-flow app is a module', pageHtml.includes('<script type="module" src="assets/js/pages/sector-flow-app.js">'));
+check('sector-flow app is a module',
+    /<script type="module" src="assets\/js\/pages\/sector-flow-app\.js(\?v=[\w-]+)?">/.test(pageHtml));
 check('sector-flow carries the model-estimate disclosure',
     pageHtml.includes('Rotation relationships are model generated estimates')
     && pageHtml.includes('do not represent directly observed transfers of capital between sectors'));
@@ -440,6 +441,31 @@ check('atlas refuses a performance claim from the overlay',
     pageHtml.includes('far too small to support a performance conclusion'));
 
 check('app pages atlas reads instead of trusting one response', appJs.includes('fetchAllRows') && appJs.includes('.range('));
+
+// Paging an unordered query lets Postgres repeat rows on one page and drop
+// them from another, which draws a tape with duplicated or missing columns and
+// reports no error. Every paged query needs a total order, so a second
+// tiebreaker .order() must follow the timestamp/date one.
+const pagedQueries = appJs.split('fetchAllRows(() => supabase').slice(1);
+check('every paged query is built', pagedQueries.length === 5);
+check('every paged query has a tiebreaker order', pagedQueries.every((chunk) => {
+    const head = chunk.slice(0, chunk.indexOf('controller.signal') + 1 || 900);
+    return (head.match(/\.order\(/g) || []).length >= 2;
+}));
+
+// Cache-busting: sector-flow.html was already in members' browser history, so a
+// stale cached app module leaves the new atlas button wired to nothing. The
+// module's own imports are separate requests, so they need the token too.
+const ASSET_VERSION_RE = /\?v=\d{8}-[a-z]+/;
+check('page versions the sector-flow stylesheet',
+    /pages\/sector-flow\.css\?v=\d{8}-[a-z]+/.test(pageHtml));
+check('page versions the app module',
+    /pages\/sector-flow-app\.js\?v=\d{8}-[a-z]+/.test(pageHtml));
+check('app versions its core and render imports',
+    (appJs.match(/sector-flow-(core|render)\.mjs\?v=\d{8}-[a-z]+/g) || []).length === 2);
+check('render versions its core import', ASSET_VERSION_RE.test(
+    (readFileSync(join(repoRoot, 'assets/js/pages/sector-flow-render.mjs'), 'utf8')
+        .match(/import \* as core from '[^']+'/) || [''])[0]));
 check('app reads the rollup views for the long window',
     appJs.includes("from('sector_flow_daily')") && appJs.includes("from('sector_flow_edge_daily')"));
 check('app degrades when the rollup is missing', appJs.includes('Two-week view needs the rollup views'));

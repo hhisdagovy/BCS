@@ -716,3 +716,6 @@
 {"from":"text-only-module-checks-hide-syntax-errors","to":"localhost-preview-auth-gated-pages","type":"supports"}
 {"from":"run-verify-think-bank-before-pushing-a-node","to":"text-only-module-checks-hide-syntax-errors","type":"supports"}
 {"from":"run-verify-think-bank-before-pushing-a-node","to":"hygiene-state-branch-drift-reconcile","type":"supports"}
+{"from":"paged-reads-need-a-total-order","to":"paged-reads-for-multiday-supabase-windows","type":"refines"}
+{"from":"module-imports-need-their-own-cache-bust","to":"css-page-split-overflow-drift","type":"supports"}
+{"from":"module-imports-need-their-own-cache-bust","to":"run-verify-think-bank-before-pushing-a-node","type":"supports"}

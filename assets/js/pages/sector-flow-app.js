@@ -10,8 +10,8 @@ import {
     fetchMemberState,
     evaluateMemberStateAccess,
     isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
-import * as core from '/assets/js/pages/sector-flow-core.mjs';
-import * as render from '/assets/js/pages/sector-flow-render.mjs';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260730-atlas';
+import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260730-atlas';
 
 let supabase = null;
 
@@ -288,6 +288,11 @@ const ATLAS_POLL_INTERVAL_MS = 3 * 60 * 1000;
  * would silently truncate on one request and draw a tape that is missing its
  * oldest columns. Paging keeps the window honest; the page cap stops a
  * runaway if a range is ever widened past what the browser should pull.
+ *
+ * Every caller must supply a total ordering. Postgres does not promise a
+ * stable row order without ORDER BY, so paging an unordered query can repeat
+ * rows on one page and drop them from another — which shows up as a tape with
+ * duplicated or missing columns rather than as an error.
  */
 async function fetchAllRows(build, signal) {
     const rows = [];
@@ -404,13 +409,17 @@ async function loadAtlas({ showLoading = false } = {}) {
                 .select(DAILY_COLUMNS)
                 .eq('timeframe', tf)
                 .gte('market_date', floor)
-                .order('market_date', { ascending: true }), controller.signal);
+                .order('market_date', { ascending: true })
+                .order('etf', { ascending: true }), controller.signal);
             snapshotRows = daily.rows;
             const edges = await fetchAllRows(() => supabase
                 .from('sector_flow_edge_daily')
                 .select('market_date,timeframe,source_sector,source_etf,destination_sector,destination_etf,captures,avg_strength,max_strength,avg_confidence')
                 .eq('timeframe', tf)
-                .gte('market_date', floor), controller.signal);
+                .gte('market_date', floor)
+                .order('market_date', { ascending: true })
+                .order('source_etf', { ascending: true })
+                .order('destination_etf', { ascending: true }), controller.signal);
             edgeRows = edges.rows;
         } else {
             const snaps = await fetchAllRows(() => supabase
@@ -418,13 +427,17 @@ async function loadAtlas({ showLoading = false } = {}) {
                 .select(SNAPSHOT_COLUMNS)
                 .eq('timeframe', tf)
                 .gte('market_date', floor)
-                .order('captured_at', { ascending: true }), controller.signal);
+                .order('captured_at', { ascending: true })
+                .order('etf', { ascending: true }), controller.signal);
             snapshotRows = snaps.rows;
             const edges = await fetchAllRows(() => supabase
                 .from('sector_flow_edges')
                 .select('captured_at,market_date,timeframe,source_sector,source_etf,destination_sector,destination_etf,rotation_strength,confidence')
                 .eq('timeframe', tf)
-                .gte('market_date', floor), controller.signal);
+                .gte('market_date', floor)
+                .order('captured_at', { ascending: true })
+                .order('source_etf', { ascending: true })
+                .order('destination_etf', { ascending: true }), controller.signal);
             edgeRows = edges.rows;
         }
 
@@ -512,7 +525,8 @@ async function loadAgreement(etf) {
             .select(SNAPSHOT_COLUMNS)
             .eq('etf', etf)
             .gte('market_date', floor)
-            .order('captured_at', { ascending: true }));
+            .order('captured_at', { ascending: true })
+            .order('timeframe', { ascending: true }));
         if (seq !== atlas.agreementSeq) return;
         const windowRows = core.filterRecentTradingDays(rows, days);
         const byTimeframe = {};
