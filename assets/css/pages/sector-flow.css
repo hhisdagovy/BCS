@@ -890,3 +890,126 @@ html:not(.bcs-auth-pending) .sf-method { animation: sf-fade-up 0.5s cubic-bezier
     .sf-updated-blip { animation: none; }
     .sf-tape-label, .sf-check, .sf-matrix-cell { transition: none; }
 }
+
+/* ── Constituents: which company moved the sector ──────────────────
+   Sits under the sector detail panel. Five columns on one grid so the
+   symbol, weight, move, bar, and contribution line up across rows. The
+   bar restates the contribution number beside it; it is never the only
+   way to read a row. */
+
+.sf-constituents:empty { display: none; }
+
+.sf-constituents {
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sf-con-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.55rem;
+}
+
+.sf-con-title {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--secondary-gold);
+}
+
+.sf-con-basis {
+    font-size: 0.62rem;
+    color: var(--sf-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* rem, not em: the legend sits at a smaller font-size than the rows, so em
+   columns would resolve to different widths and the header would not line up
+   with the data underneath it. */
+.sf-con-legend,
+.sf-con-row {
+    display: grid;
+    grid-template-columns: 3.1rem 2.3rem 3.2rem minmax(0, 1fr) 3.4rem;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.sf-con-legend {
+    font-size: 0.55rem;
+    text-align: left;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.28);
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sf-con-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sf-con-row {
+    padding: 0.32rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.sf-con-row:last-child { border-bottom: none; }
+
+.sf-con-symbol {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--light-text);
+}
+
+.sf-con-weight,
+.sf-con-change,
+.sf-con-contribution {
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sf-con-weight { color: var(--sf-muted); }
+.sf-con-change { color: rgba(255, 255, 255, 0.62); }
+
+.sf-con-legend .sf-con-contribution { text-align: right; font-weight: 400; }
+
+.sf-con-contribution {
+    font-weight: 700;
+    text-align: right;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.sf-con-pos .sf-con-contribution { color: var(--sf-pos-text); }
+.sf-con-neg .sf-con-contribution { color: var(--sf-neg-text); }
+
+.sf-con-track {
+    height: 6px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.05);
+    overflow-x: clip;
+}
+
+.sf-con-bar {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sf-con-pos .sf-con-bar { background: var(--sf-tape-pos-2); }
+.sf-con-neg .sf-con-bar { background: var(--sf-tape-neg-2); }
+
+.sf-con-note {
+    margin: 0.6rem 0 0;
+    font-size: 0.62rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.32);
+}

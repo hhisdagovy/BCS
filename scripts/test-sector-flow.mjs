@@ -500,6 +500,114 @@ check('rollup views grant select to authenticated only',
 check('rollup migration creates no tables', !/create table/i.test(rollupMigration));
 check('rollup migration is flagged manual', /never run automatically/i.test(rollupMigration));
 
+/* ══════════════════════════════════════════════════════════════════
+   Sector constituents — which company moved the sector
+   ══════════════════════════════════════════════════════════════════ */
+
+const CONSTITUENT_PAYLOAD = {
+    holdings_as_of: '2026-07-31',
+    session: '2026-07-30',
+    prior_session: '2026-07-29',
+    priced: true,
+    sectors: {
+        XLK: {
+            sector_name: 'Technology',
+            etf_change_pct: -1.2,
+            top_weight_pct: 43.84,
+            holdings: [
+                { symbol: 'NVDA', name: 'NVIDIA', weight: 13.53, change_pct: -2.8, contribution_pp: -0.379 },
+                { symbol: 'AAPL', name: 'Apple', weight: 12.79, change_pct: -1.1, contribution_pp: -0.141 },
+                { symbol: 'MSFT', name: 'Microsoft', weight: 7.97, change_pct: -0.9, contribution_pp: -0.072 },
+                { symbol: 'AVGO', name: 'Broadcom', weight: 4.99, change_pct: -3.4, contribution_pp: -0.17 },
+                { symbol: 'AMD', name: 'Advanced Micro Devices', weight: 4.56, change_pct: 0.8, contribution_pp: 0.036 },
+            ],
+        },
+    },
+};
+
+const conView = core.sectorConstituents(CONSTITUENT_PAYLOAD, 'XLK');
+check('constituents view resolves a sector', conView !== null && conView.etf === 'XLK');
+check('constituents keep the fund and session context',
+    conView.sectorName === 'Technology' && conView.session === '2026-07-30' && conView.priced === true);
+// Ranked by absolute contribution, so a mid-weight name with a big move
+// outranks a heavier name that barely moved. AVGO must beat AAPL here.
+check('constituents rank by absolute contribution, not weight',
+    conView.holdings.map((h) => h.symbol).join(',') === 'NVDA,AVGO,AAPL,MSFT,AMD');
+check('constituents expose the widest contribution for bar scaling',
+    approx(conView.maxAbsContribution, 0.379, 1e-9));
+check('contribution share is relative to the widest bar',
+    approx(core.contributionShare(conView.holdings[0], conView.maxAbsContribution), 1, 1e-9)
+    && core.contributionShare(conView.holdings[4], conView.maxAbsContribution) < 0.11);
+check('contribution share is zero without a contribution',
+    core.contributionShare({ contributionPp: null }, 0.379) === 0);
+check('contribution formats with a sign and a pp unit',
+    core.formatContribution(-0.379) === '-0.38pp' && core.formatContribution(0.036) === '+0.04pp');
+check('contribution formats missing data honestly', core.formatContribution(null) === '—');
+
+const conSummary = core.describeConstituents(conView);
+check('constituent summary names the biggest mover and its direction',
+    conSummary.startsWith('NVDA dragged XLK the hardest at -0.38pp'));
+check('constituent summary never claims measured money flow',
+    !/money (flow|moved)|capital (flow|moved)/i.test(conSummary));
+
+// Unpriced payloads must degrade to weights, never to invented numbers.
+const unpriced = core.sectorConstituents({
+    holdings_as_of: '2026-07-31', priced: false,
+    sectors: { XLK: { sector_name: 'Technology', top_weight_pct: 43.84, holdings: [
+        { symbol: 'AAPL', name: 'Apple', weight: 12.79, change_pct: null, contribution_pp: null },
+        { symbol: 'NVDA', name: 'NVIDIA', weight: 13.53, change_pct: null, contribution_pp: null },
+    ] } },
+}, 'XLK');
+check('unpriced constituents fall back to weight order',
+    unpriced.priced === false && unpriced.holdings[0].symbol === 'NVDA');
+check('unpriced constituents produce no summary', core.describeConstituents(unpriced) === null);
+check('constituents return null for an unknown sector',
+    core.sectorConstituents(CONSTITUENT_PAYLOAD, 'XLE') === null
+    && core.sectorConstituents(null, 'XLK') === null);
+
+const holdingsRaw = readFileSync(join(repoRoot, 'backend/data/sector_holdings.json'), 'utf8');
+const holdings = JSON.parse(holdingsRaw);
+check('holdings dataset covers all eleven sectors', Object.keys(holdings.sectors).length === 11);
+check('holdings dataset matches the atlas ETF list',
+    core.SECTOR_ETFS.every((s) => Array.isArray(holdings.sectors[s.etf]?.holdings)));
+check('holdings dataset carries five names per sector',
+    Object.values(holdings.sectors).every((s) => s.holdings.length === 5));
+check('holdings weights are plausible percentages',
+    Object.values(holdings.sectors).every((s) => s.holdings.every(
+        (h) => typeof h.weight === 'number' && h.weight > 0 && h.weight < 50)));
+check('holdings weights never exceed the whole fund',
+    Object.values(holdings.sectors).every(
+        (s) => s.holdings.reduce((t, h) => t + h.weight, 0) < 100));
+check('holdings symbols are unique within a sector',
+    Object.values(holdings.sectors).every(
+        (s) => new Set(s.holdings.map((h) => h.symbol)).size === 5));
+// The weights are a dated snapshot. Anything that ships them must be able to
+// say when they were captured and where they came from.
+check('holdings dataset is dated and sourced',
+    /^\d{4}-\d{2}-\d{2}$/.test(holdings.as_of) && typeof holdings.source === 'string'
+    && holdings.source.length > 20);
+
+const sectorRoute = readFileSync(join(repoRoot, 'backend/routes/sector.py'), 'utf8');
+check('constituents route is registered on the app',
+    sectorRoute.includes("@app.route('/api/sector/constituents')"));
+check('constituents route reads its key from the environment',
+    sectorRoute.includes("os.environ.get('POLYGON_API_KEY'"));
+check('constituents route never hardcodes a key', !/apiKey=[A-Za-z0-9_]{8,}/.test(sectorRoute));
+check('constituents route degrades to weights without prices',
+    sectorRoute.includes("'priced'") && sectorRoute.includes('_load_holdings()'));
+check('main_flask imports the sector route',
+    readFileSync(join(repoRoot, 'backend/main_flask.py'), 'utf8').includes('from routes.sector import'));
+
+const conPageHtml = readFileSync(join(repoRoot, 'sector-flow.html'), 'utf8');
+check('page has constituent containers for both layouts',
+    conPageHtml.includes('id="sf-constituents"') && conPageHtml.includes('id="sf-mobile-constituents"'));
+check('constituent assets are cache-busted together',
+    (conPageHtml.match(/v=20260731-constituents/g) || []).length >= 2
+    && appJs.includes('sector-flow-core.mjs?v=20260731-constituents')
+    && appJs.includes('sector-flow-render.mjs?v=20260731-constituents'));
+check('app fetches constituents from the Flask backend',
+    appJs.includes('/api/sector/constituents'));
+
 const renderSrc = readFileSync(join(repoRoot, 'assets/js/pages/sector-flow-render.mjs'), 'utf8');
 check('render module has no fetch', !renderSrc.includes('fetch('));
 check('render module has no auth', !renderSrc.includes('supabase'));

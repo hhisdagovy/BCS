@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-07-31",
+  "note": "Top 5 published holdings per SPDR sector ETF, by index weight. Weights are a dated snapshot, not a live feed: funds republish holdings daily and these drift. Any surface that shows them must show as_of alongside. Refresh procedure: docs/sector-rotation-flow.md, section 'Refreshing sector holdings'.",
+  "source": "Published fund-holdings aggregators (stockanalysis.com, etfchannel.com, tipranks.com, etfdb.com), collected 2026-07-31. Weights across providers differ by a few basis points depending on their capture date.",
+  "weight_unit": "percent_of_fund",
+  "sectors": {
+    "XLK": {
+      "sector_name": "Technology",
+      "holdings": [
+        { "symbol": "NVDA", "name": "NVIDIA", "weight": 13.53 },
+        { "symbol": "AAPL", "name": "Apple", "weight": 12.79 },
+        { "symbol": "MSFT", "name": "Microsoft", "weight": 7.97 },
+        { "symbol": "AVGO", "name": "Broadcom", "weight": 4.99 },
+        { "symbol": "AMD", "name": "Advanced Micro Devices", "weight": 4.56 }
+      ]
+    },
+    "XLF": {
+      "sector_name": "Financials",
+      "holdings": [
+        { "symbol": "JPM", "name": "JPMorgan Chase", "weight": 11.77 },
+        { "symbol": "BRK.B", "name": "Berkshire Hathaway", "weight": 11.55 },
+        { "symbol": "V", "name": "Visa", "weight": 7.48 },
+        { "symbol": "MA", "name": "Mastercard", "weight": 5.58 },
+        { "symbol": "BAC", "name": "Bank of America", "weight": 5.03 }
+      ]
+    },
+    "XLV": {
+      "sector_name": "Health Care",
+      "holdings": [
+        { "symbol": "LLY", "name": "Eli Lilly", "weight": 15.98 },
+        { "symbol": "JNJ", "name": "Johnson & Johnson", "weight": 10.63 },
+        { "symbol": "ABBV", "name": "AbbVie", "weight": 7.70 },
+        { "symbol": "UNH", "name": "UnitedHealth Group", "weight": 6.45 },
+        { "symbol": "MRK", "name": "Merck", "weight": 5.39 }
+      ]
+    },
+    "XLY": {
+      "sector_name": "Consumer Discretionary",
+      "holdings": [
+        { "symbol": "AMZN", "name": "Amazon", "weight": 28.52 },
+        { "symbol": "TSLA", "name": "Tesla", "weight": 18.34 },
+        { "symbol": "HD", "name": "Home Depot", "weight": 5.26 },
+        { "symbol": "TJX", "name": "TJX Companies", "weight": 3.95 },
+        { "symbol": "MCD", "name": "McDonald's", "weight": 3.80 }
+      ]
+    },
+    "XLC": {
+      "sector_name": "Communication Services",
+      "holdings": [
+        { "symbol": "META", "name": "Meta Platforms", "weight": 19.88 },
+        { "symbol": "GOOGL", "name": "Alphabet Class A", "weight": 13.07 },
+        { "symbol": "GOOG", "name": "Alphabet Class C", "weight": 10.41 },
+        { "symbol": "TTWO", "name": "Take-Two Interactive", "weight": 5.24 },
+        { "symbol": "NFLX", "name": "Netflix", "weight": 4.83 }
+      ]
+    },
+    "XLE": {
+      "sector_name": "Energy",
+      "holdings": [
+        { "symbol": "XOM", "name": "ExxonMobil", "weight": 20.76 },
+        { "symbol": "CVX", "name": "Chevron", "weight": 15.08 },
+        { "symbol": "COP", "name": "ConocoPhillips", "weight": 6.06 },
+        { "symbol": "MPC", "name": "Marathon Petroleum", "weight": 4.81 },
+        { "symbol": "PSX", "name": "Phillips 66", "weight": 4.79 }
+      ]
+    },
+    "XLI": {
+      "sector_name": "Industrials",
+      "holdings": [
+        { "symbol": "CAT", "name": "Caterpillar", "weight": 7.68 },
+        { "symbol": "GE", "name": "GE Aerospace", "weight": 6.66 },
+        { "symbol": "GEV", "name": "GE Vernova", "weight": 5.13 },
+        { "symbol": "RTX", "name": "RTX Corporation", "weight": 4.67 },
+        { "symbol": "BA", "name": "Boeing", "weight": 3.13 }
+      ]
+    },
+    "XLP": {
+      "sector_name": "Consumer Staples",
+      "holdings": [
+        { "symbol": "WMT", "name": "Walmart", "weight": 10.76 },
+        { "symbol": "COST", "name": "Costco Wholesale", "weight": 8.96 },
+        { "symbol": "PG", "name": "Procter & Gamble", "weight": 7.36 },
+        { "symbol": "KO", "name": "Coca-Cola", "weight": 6.79 },
+        { "symbol": "PM", "name": "Philip Morris International", "weight": 5.98 }
+      ]
+    },
+    "XLB": {
+      "sector_name": "Materials",
+      "holdings": [
+        { "symbol": "LIN", "name": "Linde", "weight": 14.04 },
+        { "symbol": "NEM", "name": "Newmont", "weight": 5.84 },
+        { "symbol": "FCX", "name": "Freeport-McMoRan", "weight": 5.29 },
+        { "symbol": "CTVA", "name": "Corteva", "weight": 4.95 },
+        { "symbol": "SHW", "name": "Sherwin-Williams", "weight": 4.93 }
+      ]
+    },
+    "XLRE": {
+      "sector_name": "Real Estate",
+      "holdings": [
+        { "symbol": "WELL", "name": "Welltower", "weight": 10.01 },
+        { "symbol": "PLD", "name": "Prologis", "weight": 9.13 },
+        { "symbol": "EQIX", "name": "Equinix", "weight": 7.23 },
+        { "symbol": "AMT", "name": "American Tower", "weight": 5.80 },
+        { "symbol": "SPG", "name": "Simon Property Group", "weight": 4.80 }
+      ]
+    },
+    "XLU": {
+      "sector_name": "Utilities",
+      "holdings": [
+        { "symbol": "NEE", "name": "NextEra Energy", "weight": 13.59 },
+        { "symbol": "CEG", "name": "Constellation Energy", "weight": 8.09 },
+        { "symbol": "SO", "name": "Southern Company", "weight": 7.47 },
+        { "symbol": "DUK", "name": "Duke Energy", "weight": 7.15 },
+        { "symbol": "VST", "name": "Vistra", "weight": 4.74 }
+      ]
+    }
+  }
+}
