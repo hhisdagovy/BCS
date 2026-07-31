@@ -133,6 +133,7 @@ from routes.admin import (  # noqa: E402,F401
     post_signal,
 )
 from routes.briefing import morning_brief_ingest  # noqa: E402,F401
+from routes.sector import sector_constituents  # noqa: E402,F401
 from routes.agents import home, run_production_ready  # noqa: E402,F401
 
 

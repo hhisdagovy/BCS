@@ -61,6 +61,68 @@ market-date history.
 - Paid-membership enforcement is at the page gate (member-onboarding
   `fetch_state`), matching every other member surface.
 
+## Sector constituents ("Inside the fund")
+
+The atlas explains rotation *between* sectors. The constituents block under the
+Sector Detail panel explains it *inside* one: the fund's five largest holdings,
+each name's move for the last completed session, and its contribution to the
+sector's move in percentage points of the fund.
+
+`contribution_pp = weight% / 100 x price change%`
+
+Contributions are additive, so a mid-weight name with a large move outranks a
+heavy name that sat still. Rows are ranked by absolute contribution, because the
+question is who moved the sector, not who is biggest.
+
+| Piece | Where |
+|---|---|
+| Weights dataset | `backend/data/sector_holdings.json` — 11 ETFs x top 5, dated |
+| API | `backend/routes/sector.py` — `GET /api/sector/constituents` |
+| Pure logic | `sectorConstituents`, `contributionShare`, `formatContribution`, `describeConstituents` in `sector-flow-core.mjs` |
+| Rendering | `renderConstituents` in `sector-flow-render.mjs` |
+| Containers | `#sf-constituents` (desktop), `#sf-mobile-constituents` (mobile) |
+
+### Why the API is server-side
+
+Attribution needs a daily bar for all 55 top holdings. Polygon's per-ticker
+endpoints are rate limited to a handful of calls per minute on our tier, and the
+grouped-daily endpoint that returns every US ticker at once is a multi-megabyte
+response. One call on the backend, cached for the trading day, serves every
+member a few hundred bytes. The route needs `POLYGON_API_KEY` in the Railway
+environment.
+
+### What it is not
+
+- **Not live.** The Polygon keys are end-of-day tier, so this describes the last
+  completed session. The panel labels the session it measured.
+- **Not fund flows.** Contribution is weight times price move. It does not
+  measure money entering or leaving the fund, and the copy must never say it
+  does.
+- **Not a live weights feed.** See below.
+
+### Refreshing sector holdings
+
+`backend/data/sector_holdings.json` is a dated snapshot of published fund
+holdings, carrying `as_of` and `source`. Weights drift as funds rebalance and
+prices move, so refresh it quarterly, or after any large index change.
+
+1. Pull the current top 5 by weight for each of the eleven SPDR sector ETFs
+   (issuer holdings files are authoritative; aggregators are close enough for a
+   top-5 ordering).
+2. Update `weight`, `symbol`, and `name` per sector, then set `as_of` to the
+   capture date and `source` to where the numbers came from.
+3. Run `node scripts/test-sector-flow.mjs`. The suite checks all eleven sectors
+   are present, five names each, unique symbols, plausible weights, and that the
+   dataset stays dated and sourced.
+
+The `as_of` date is rendered next to the numbers on the page. If it is stale, a
+member can see that it is stale, which is the point of shipping the date.
+
+Degradation, in order: no `POLYGON_API_KEY` or an upstream failure returns
+holdings and weights with `priced: false`, and the panel shows the names without
+contributions. A missing sector renders nothing at all, leaving the detail panel
+exactly as it was. Nothing is ever synthesized.
+
 ## Frontend data flow
 
 1. On load and every 60 seconds while the tab is visible (polling stops on

@@ -4,7 +4,7 @@
  * exact production rendering path can be exercised with fixture data in
  * tests and local previews.
  */
-import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260730-atlas';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260731-constituents';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -318,6 +318,113 @@ function detailRow(label, value) {
     dd.textContent = value;
     div.append(dt, dd);
     return div;
+}
+
+/* ── Constituents: which company moved the sector ────────────────── */
+
+const CONSTITUENT_DATE = typeof Intl !== 'undefined'
+    ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
+    : null;
+
+function constituentDate(iso) {
+    if (!iso || !CONSTITUENT_DATE) return iso || '';
+    const ms = new Date(`${iso}T12:00:00Z`).getTime();
+    return Number.isFinite(ms) ? CONSTITUENT_DATE.format(new Date(ms)) : iso;
+}
+
+function constituentRow(holding, view) {
+    const row = document.createElement('li');
+    const positive = (holding.contributionPp ?? 0) > 0;
+    row.className = `sf-con-row${holding.contributionPp == null ? '' : positive ? ' sf-con-pos' : ' sf-con-neg'}`;
+
+    const symbol = document.createElement('span');
+    symbol.className = 'sf-con-symbol';
+    symbol.textContent = holding.symbol;
+
+    const weight = document.createElement('span');
+    weight.className = 'sf-con-weight';
+    weight.textContent = `${holding.weight.toFixed(1)}%`;
+
+    const change = document.createElement('span');
+    change.className = 'sf-con-change';
+    change.textContent = holding.changePct == null ? '—' : core.formatSignedPct(holding.changePct);
+
+    // The bar is a redundant encoding of the number beside it, never the only
+    // way to read the row.
+    const track = document.createElement('span');
+    track.className = 'sf-con-track';
+    const bar = document.createElement('span');
+    bar.className = 'sf-con-bar';
+    bar.style.width = `${(core.contributionShare(holding, view.maxAbsContribution) * 100).toFixed(1)}%`;
+    track.appendChild(bar);
+
+    const contribution = document.createElement('span');
+    contribution.className = 'sf-con-contribution';
+    contribution.textContent = core.formatContribution(holding.contributionPp);
+
+    row.append(symbol, weight, change, track, contribution);
+    row.title = holding.contributionPp == null
+        ? `${holding.name} (${holding.symbol}): ${holding.weight.toFixed(1)}% of ${view.etf}.`
+        : `${holding.name} (${holding.symbol}): ${holding.weight.toFixed(1)}% of ${view.etf}, `
+            + `moved ${core.formatSignedPct(holding.changePct)}, worth `
+            + `${core.formatContribution(holding.contributionPp)} of the fund's move.`;
+    return row;
+}
+
+/**
+ * Top holdings for one sector, with each name's contribution to the sector's
+ * last completed session. Renders nothing when the payload has no such sector,
+ * so a missing dataset degrades to the detail panel as it was.
+ */
+export function renderConstituents(el, payload, etf) {
+    clear(el);
+    const view = core.sectorConstituents(payload, etf);
+    if (!view) return;
+
+    const head = document.createElement('div');
+    head.className = 'sf-con-head';
+    const title = document.createElement('span');
+    title.className = 'sf-con-title';
+    title.textContent = 'Inside the fund';
+    const basis = document.createElement('span');
+    basis.className = 'sf-con-basis';
+    basis.textContent = view.priced && view.session
+        ? `Session of ${constituentDate(view.session)}`
+        : 'Weights only';
+    head.append(title, basis);
+    el.appendChild(head);
+
+    const legend = document.createElement('div');
+    legend.className = 'sf-con-legend';
+    legend.setAttribute('aria-hidden', 'true');
+    // Short labels on purpose: these headers sit above narrow numeric columns,
+    // and the note underneath carries the full wording.
+    for (const [text, cls] of [['Name', 'sf-con-symbol'], ['Wt', 'sf-con-weight'],
+        ['Move', 'sf-con-change'], ['', 'sf-con-track'], ['Contrib', 'sf-con-contribution']]) {
+        const cell = document.createElement('span');
+        cell.className = cls;
+        cell.textContent = text;
+        legend.appendChild(cell);
+    }
+    el.appendChild(legend);
+
+    const list = document.createElement('ul');
+    list.className = 'sf-con-list';
+    list.setAttribute('aria-label', `Top ${view.holdings.length} holdings of ${view.etf}`);
+    for (const holding of view.holdings) list.appendChild(constituentRow(holding, view));
+    el.appendChild(list);
+
+    const summary = core.describeConstituents(view);
+    const note = document.createElement('p');
+    note.className = 'sf-con-note';
+    note.textContent = summary
+        ? `${summary} Published weights as of ${constituentDate(view.holdingsAsOf)}. `
+            + 'Contribution is weight times price move for the last completed session, '
+            + 'not a measure of money entering or leaving the fund.'
+        : `Top ${view.holdings.length} holdings by published weight, as of `
+            + `${constituentDate(view.holdingsAsOf)}. Price data unavailable, so no `
+            + 'contribution is shown.';
+    el.appendChild(note);
 }
 
 export function renderDetail(el, row, timeframeLabel, animate) {

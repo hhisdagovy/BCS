@@ -10,8 +10,8 @@ import {
     fetchMemberState,
     evaluateMemberStateAccess,
     isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
-import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260730-atlas';
-import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260730-atlas';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260731-constituents';
+import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260731-constituents';
 
 let supabase = null;
 
@@ -31,7 +31,11 @@ const state = {
     enterNext: false,
     detailAnimNext: false,
     lastBlippedCapture: null,
+    constituents: null,
 };
+
+// Flask backend on Railway. Same base the econ widgets use.
+const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
 
 const atlas = {
     view: core.DEFAULT_ATLAS_VIEW,
@@ -68,6 +72,8 @@ function grabElements() {
     els.outflows = document.getElementById('sf-outflows');
     els.detail = document.getElementById('sf-detail');
     els.mobileDetail = document.getElementById('sf-mobile-detail');
+    els.constituents = document.getElementById('sf-constituents');
+    els.mobileConstituents = document.getElementById('sf-mobile-constituents');
     els.rankList = document.getElementById('sf-rank-list');
     els.mobileEdges = document.getElementById('sf-mobile-edges');
     els.tfButtons = Array.from(document.querySelectorAll('.sf-tf-btn[data-tf]'));
@@ -167,6 +173,32 @@ function paintDetail() {
     state.detailAnimNext = false;
     render.renderDetail(els.detail, row, timeframeLabel(), animate);
     render.renderDetail(els.mobileDetail, row, timeframeLabel(), animate);
+    paintConstituents(row);
+}
+
+function paintConstituents(row) {
+    const etf = row ? row.etf : null;
+    render.renderConstituents(els.constituents, state.constituents, etf);
+    render.renderConstituents(els.mobileConstituents, state.constituents, etf);
+}
+
+/**
+ * Top holdings per sector, fetched once per page load from the Flask backend.
+ * End-of-day data behind a shared cache, so there is nothing to poll. Any
+ * failure is silent by design: the atlas is the page, this is context on top
+ * of it, and a dead backend must not degrade the sector detail panel.
+ */
+async function loadConstituents() {
+    try {
+        const response = await fetch(`${FLASK_BASE}/api/sector/constituents`, { cache: 'no-store' });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!payload || !payload.sectors) return;
+        state.constituents = payload;
+        paintConstituents(state.rows.find((r) => r.etf === state.selectedEtf) || null);
+    } catch (error) {
+        console.warn('Sector constituents:', error?.message || error);
+    }
 }
 
 function selectSector(etf) {
@@ -739,6 +771,8 @@ async function initSectorFlow() {
         paint();
         await loadTimeframe({ showLoading: true });
         startPolling();
+        // Not awaited: end-of-day context must never delay the live atlas.
+        loadConstituents();
     } catch (e) {
         document.documentElement.classList.remove('bcs-auth-pending');
         console.error('[sector-flow] init error', e);

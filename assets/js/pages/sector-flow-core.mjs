@@ -882,3 +882,87 @@ export function tapeAxisTicks(captures, { maxTicks = 8 } = {}) {
     }
     return ticks;
 }
+
+/* ── Sector constituents: which company moved the sector ─────────────
+   The atlas explains rotation between sectors. This explains it inside one:
+   each top holding's weighted share of the sector's move for the latest
+   completed session. Contribution is in percentage points of the fund, so the
+   figures are additive and a small name with a big move can outrank a large
+   name that sat still.
+
+   End-of-day by construction (the price tier behind it). Never label these as
+   live, and never merge them with the intraday heat score. */
+
+/** Reads one sector out of the /api/sector/constituents payload. */
+export function sectorConstituents(payload, etf) {
+    if (!payload || !payload.sectors || !etf) return null;
+    const entry = payload.sectors[etf];
+    if (!entry || !Array.isArray(entry.holdings) || !entry.holdings.length) return null;
+
+    const holdings = entry.holdings.map((h) => ({
+        symbol: h.symbol,
+        name: h.name,
+        weight: Number(h.weight),
+        changePct: h.change_pct == null ? null : Number(h.change_pct),
+        contributionPp: h.contribution_pp == null ? null : Number(h.contribution_pp),
+    }));
+
+    const priced = Boolean(payload.priced) && holdings.some((h) => h.contributionPp != null);
+    if (priced) {
+        // Ranked by absolute contribution: the question is who moved the
+        // sector, and a heavy drag outranks a light gain either way.
+        holdings.sort((a, b) => Math.abs(b.contributionPp ?? 0) - Math.abs(a.contributionPp ?? 0));
+    } else {
+        holdings.sort((a, b) => b.weight - a.weight);
+    }
+
+    const contributions = holdings.filter((h) => h.contributionPp != null);
+    const maxAbs = contributions.reduce((m, h) => Math.max(m, Math.abs(h.contributionPp)), 0);
+
+    return {
+        etf,
+        sectorName: entry.sector_name || etf,
+        etfChangePct: entry.etf_change_pct == null ? null : Number(entry.etf_change_pct),
+        topWeightPct: entry.top_weight_pct == null ? null : Number(entry.top_weight_pct),
+        holdings,
+        priced,
+        maxAbsContribution: maxAbs,
+        session: payload.session || null,
+        holdingsAsOf: payload.holdings_as_of || null,
+    };
+}
+
+/** Bar width as a share of the widest contributor in the same sector. */
+export function contributionShare(holding, maxAbs) {
+    if (!holding || holding.contributionPp == null || !maxAbs) return 0;
+    return Math.min(1, Math.abs(holding.contributionPp) / maxAbs);
+}
+
+export function formatContribution(pp) {
+    if (pp == null || !Number.isFinite(Number(pp))) return '—';
+    const value = Number(pp);
+    const rounded = Math.abs(value) < 0.005 ? 0 : value;
+    return `${rounded > 0 ? '+' : rounded < 0 ? '' : ''}${rounded.toFixed(2)}pp`;
+}
+
+/**
+ * One sentence a member can act on: who drove the sector, and whether the top
+ * five explain the move at all. Returns null when there is no price data.
+ */
+export function describeConstituents(view) {
+    if (!view || !view.priced) return null;
+    const ranked = view.holdings.filter((h) => h.contributionPp != null);
+    if (!ranked.length) return null;
+    const lead = ranked[0];
+    const direction = lead.contributionPp > 0 ? 'lifted' : lead.contributionPp < 0 ? 'dragged' : 'left flat';
+    const sum = ranked.reduce((total, h) => total + h.contributionPp, 0);
+    const fund = view.etfChangePct;
+    const coverage = fund == null || Math.abs(fund) < 0.01
+        ? null
+        : Math.round(Math.min(1, Math.abs(sum / fund)) * 100);
+    const share = coverage == null
+        ? `${view.topWeightPct}% of the fund by weight`
+        : `${coverage}% of the fund's ${formatSignedPct(fund)} move`;
+    return `${lead.symbol} ${direction} ${view.etf} the hardest at ${formatContribution(lead.contributionPp)}. `
+        + `These five account for ${share}.`;
+}
