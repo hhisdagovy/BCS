@@ -180,9 +180,30 @@ check('dashboard preview still renders its three rows',
     dashboardHtml.includes('id="sfp-inflow"') && dashboardHtml.includes('id="sfp-outflow"') && dashboardHtml.includes('id="sfp-regime"'));
 check('dashboard preview links to sector-flow', dashboardHtml.includes('href="sector-flow"'));
 
+check('dashboard preview renders the latest heat tape',
+    dashboardHtml.includes('id="sfp-tape-svg"') && dashboardHtml.includes('id="sfp-tape-meta"'));
+check('dashboard tape strip is described in text as well as color',
+    dashboardHtml.includes('id="sfp-tape-desc"') && dashboardHtml.includes('aria-labelledby="sfp-tape-desc"'));
+
 const dashboardApp = readFileSync(join(repoRoot, 'assets/js/pages/dashboard-app.js'), 'utf8');
 check('dashboard preview fails to honest empty state', dashboardApp.includes("fail('Not available yet.')"));
-check('dashboard preview does not import page modules of another page', !dashboardApp.includes('sector-flow-core'));
+// Matches an import specifier, not a prose mention: the preview is allowed to
+// name the module it mirrors thresholds from, it just may not import it.
+check('dashboard preview does not import page modules of another page',
+    !/from\s+'[^']*sector-flow-[^']*'/.test(dashboardApp));
+check('dashboard preview builds its own tape', dashboardApp.includes('function buildPreviewTape('));
+check('dashboard preview caps its snapshot query', /TAPE_ROW_CAP\s*=\s*\d+/.test(dashboardApp));
+// Drift guard: the preview restates heatTier() locally because page modules are
+// not shared. If core's thresholds move, this fails until the preview follows.
+const TIER_THRESHOLDS = 'Math.abs(h) >= 60 ? 3 : Math.abs(h) >= 30 ? 2 : Math.abs(h) > 15 ? 1 : 0';
+check('preview heat tiers match the core ramp',
+    coreSrc.includes(TIER_THRESHOLDS) && dashboardApp.includes(TIER_THRESHOLDS));
+
+const dashboardCss = readFileSync(join(repoRoot, 'assets/css/pages/dashboard.css'), 'utf8');
+check('preview tape ramp has a neutral midpoint', dashboardCss.includes('--sfp-tape-zero'));
+check('preview tape scrolls in its own container', dashboardCss.includes('.sfp-tape-wrap'));
+check('preview tape never uses overflow hidden',
+    !/\.sfp-tape[^{]*\{[^}]*overflow[^:]*:\s*hidden/.test(dashboardCss));
 
 const legalGuards = readFileSync(join(repoRoot, 'scripts/legal-guards.mjs'), 'utf8');
 check('legal-guards enforces sector-flow gate', legalGuards.includes("'sector-flow.html'"));
