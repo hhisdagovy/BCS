@@ -721,3 +721,5 @@
 {"from":"module-imports-need-their-own-cache-bust","to":"run-verify-think-bank-before-pushing-a-node","type":"supports"}
 {"from":"guard-the-syntax-not-the-filename","to":"text-only-module-checks-hide-syntax-errors","type":"supports"}
 {"from":"guard-the-syntax-not-the-filename","to":"module-imports-need-their-own-cache-bust","type":"relates"}
+{"from":"svg-motion-size-for-rendered-scale","to":"localhost-preview-auth-gated-pages","type":"supports"}
+{"from":"svg-motion-size-for-rendered-scale","to":"guard-the-syntax-not-the-filename","type":"relates"}
