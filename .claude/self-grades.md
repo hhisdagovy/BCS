@@ -2229,3 +2229,12 @@ check catches it before more edits compound the damage.
 - What I did: built preview-dashboard-heat-tape.html that SLICES the tape functions out of dashboard-app.js at load rather than copying them, against 847 real session rows pulled via Supabase MCP; rendered at 530/430/360px. Reproduced the member's exact card (Consumer Discretionary +47, Materials -30, Active rotation). Then fixed what the preview exposed: a fixed 500-unit viewBox scaled to fit shrank the labels and pushed the heat-number column outside the scroll viewport on phones. Sized the viewBox to the container so one unit is one pixel; whole strip now fits at 360px, redraws on resize.
 - What cost the points: I shipped the tape claiming it was screenshot-verified at "mobile card width", but my first harness put a 340px card inside a 960px viewport — the card was narrow while the viewport was not, so it never exercised the real mobile path and I reported the clipped values as an accepted tradeoff instead of a bug. A responsive check has to narrow the VIEWPORT, not just the element, or it tests a layout no user will ever have.
 - Banked: sharpened svg-motion-size-for-rendered-scale with the responsive-container corollary.
+
+### 2026-07-31 · Preview delivery: localhost is not the user's machine
+- Task: "the preview wont load" — deliver the heat-tape preview so it actually opens.
+- Self-grade: **6/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: localhost-preview-auth-gated-pages (the harness pattern itself was right and still is).
+- What I did: diagnosed in one call (server up, HTTP 200 from inside the container, so the URL was the problem not the server), rebuilt the harness fully self-contained (global.css + dashboard.css + the sliced tape code + the 847-row fixture all inlined), proved it offline by blocking every non-file:// request in Playwright, and delivered the file directly. Stopped the now-pointless server.
+- What cost the points: I handed the user a 127.0.0.1 URL from a REMOTE cloud container, where it can never resolve for them. The session brief says this plainly and I still wrote "Preview is running:" as if it were their machine — a wasted round trip on a fact I already had. The offline check also caught `const top` colliding with `window.top` in a classic script, which the module-scoped served version had hidden: verify a harness in the same script mode it will actually be opened in.
+- Banked: remote-session-previews-need-a-file-not-a-url

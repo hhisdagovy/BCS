@@ -723,3 +723,5 @@
 {"from":"guard-the-syntax-not-the-filename","to":"module-imports-need-their-own-cache-bust","type":"relates"}
 {"from":"svg-motion-size-for-rendered-scale","to":"localhost-preview-auth-gated-pages","type":"supports"}
 {"from":"svg-motion-size-for-rendered-scale","to":"guard-the-syntax-not-the-filename","type":"relates"}
+{"from":"remote-session-previews-need-a-file-not-a-url","to":"localhost-preview-auth-gated-pages","type":"refines"}
+{"from":"remote-session-previews-need-a-file-not-a-url","to":"svg-motion-size-for-rendered-scale","type":"relates"}
