@@ -719,3 +719,5 @@
 {"from":"paged-reads-need-a-total-order","to":"paged-reads-for-multiday-supabase-windows","type":"refines"}
 {"from":"module-imports-need-their-own-cache-bust","to":"css-page-split-overflow-drift","type":"supports"}
 {"from":"module-imports-need-their-own-cache-bust","to":"run-verify-think-bank-before-pushing-a-node","type":"supports"}
+{"from":"guard-the-syntax-not-the-filename","to":"text-only-module-checks-hide-syntax-errors","type":"supports"}
+{"from":"guard-the-syntax-not-the-filename","to":"module-imports-need-their-own-cache-bust","type":"relates"}
