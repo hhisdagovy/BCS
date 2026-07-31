@@ -583,6 +583,7 @@
                 }
                 stateEl.hidden = true;
                 rowsEl.hidden = false;
+                tapeRows = sessionRows;
                 renderPreviewTape(sessionRows);
             } catch (error) {
                 console.warn('Sector flow preview:', error?.message || error);
@@ -604,7 +605,10 @@
         // ~11 sectors per capture, so this holds a full session (roughly 90
         // captures) while staying under the PostgREST row ceiling.
         const TAPE_ROW_CAP = 990;
-        const TAPE_GEO = { width: 500, labelW: 32, valueW: 34, gutter: 6, rowH: 13, rowGap: 3 };
+        // Geometry is in SVG user units and the strip is drawn at the card's own
+        // width, so one unit is one pixel and the labels and heat numbers hold a
+        // fixed size instead of shrinking with the card.
+        const TAPE_GEO = { minWidth: 260, maxWidth: 520, labelW: 32, valueW: 34, gutter: 6, rowH: 13, rowGap: 3 };
         const TAPE_ET_TIME = new Intl.DateTimeFormat('en-US', {
             timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit',
         });
@@ -695,12 +699,14 @@
             }
 
             const geo = TAPE_GEO;
+            const measured = svg.parentElement ? svg.parentElement.clientWidth : 0;
+            const width = Math.round(Math.min(geo.maxWidth, Math.max(geo.minWidth, measured || geo.maxWidth)));
             const gridLeft = geo.labelW + geo.gutter;
-            const gridWidth = geo.width - gridLeft - geo.valueW - geo.gutter;
+            const gridWidth = width - gridLeft - geo.valueW - geo.gutter;
             const cellWidth = gridWidth / tape.keys.length;
             const height = tape.sectors.length * geo.rowH
                 + Math.max(0, tape.sectors.length - 1) * geo.rowGap;
-            svg.setAttribute('viewBox', `0 0 ${geo.width} ${height}`);
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
             tape.sectors.forEach((sector, index) => {
                 const y = index * (geo.rowH + geo.rowGap);
@@ -728,7 +734,9 @@
                 // read by color alone.
                 const value = svgNode('text', {
                     class: `sfp-tape-value sfp-tape-value-${tapeHeatTier(sector.closeHeat).split('-')[0]}`,
-                    x: geo.width, y: y + geo.rowH / 2 + 3.4, 'text-anchor': 'end',
+                    // Inset by 2 units: flush against the viewBox edge, the last
+                    // glyph gets clipped by the SVG bounds.
+                    x: width - 2, y: y + geo.rowH / 2 + 3.4, 'text-anchor': 'end',
                 });
                 value.textContent = sector.closeHeat == null ? '—' : tapeHeatLabel(sector.closeHeat);
                 row.appendChild(value);
@@ -752,6 +760,21 @@
             }
             wrap.hidden = false;
         }
+
+        // The strip is drawn at the card's measured width, so a resize or an
+        // orientation change has to redraw it. Debounced, and only when the
+        // width actually moved.
+        let tapeRows = null;
+        let tapeWidth = 0;
+        let tapeResizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (!tapeRows) return;
+            const wrap = document.querySelector('#sfp-tape .sfp-tape-wrap');
+            if (!wrap || wrap.clientWidth === tapeWidth) return;
+            tapeWidth = wrap.clientWidth;
+            clearTimeout(tapeResizeTimer);
+            tapeResizeTimer = setTimeout(() => renderPreviewTape(tapeRows), 180);
+        });
 
         window.logout = async function () {
             await performSupabaseLogout('login.html');

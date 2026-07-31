@@ -4815,11 +4815,14 @@
             -webkit-overflow-scrolling: touch;
         }
 
+        /* The renderer sizes the viewBox to the container, so the strip fits
+           without scrolling and its text keeps a fixed pixel size. The floor is
+           a fallback for the case where the card has no measurable width yet. */
         .sfp-tape-wrap svg {
             display: block;
             width: 100%;
             height: auto;
-            min-width: 400px;
+            min-width: 260px;
         }
 
         .sfp-tape-label {
