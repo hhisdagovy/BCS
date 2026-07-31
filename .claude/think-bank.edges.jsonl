@@ -725,3 +725,5 @@
 {"from":"svg-motion-size-for-rendered-scale","to":"guard-the-syntax-not-the-filename","type":"relates"}
 {"from":"remote-session-previews-need-a-file-not-a-url","to":"localhost-preview-auth-gated-pages","type":"refines"}
 {"from":"remote-session-previews-need-a-file-not-a-url","to":"svg-motion-size-for-rendered-scale","type":"relates"}
+{"from":"attribution-is-weight-times-move-not-flow","to":"client-service-need-first","type":"supports"}
+{"from":"rem-columns-when-header-and-rows-differ-in-font-size","to":"svg-motion-size-for-rendered-scale","type":"relates"}
