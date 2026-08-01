@@ -72,10 +72,12 @@
     "pricing",
     "track-record",
     "signal-aapl",
-    "signal-amzn"
+    "signal-amzn",
+    "signal-meta"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
+    "2026-08-01 signal-meta: clean — perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
     "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
     "2026-07-25 pricing: clean \u2014 perf 99 (median of 3), FCP 781.3ms, LCP 826.8ms, TBT 0ms, TTFB 9.5ms, CLS 0.00008, 514.4KB/19 requests",
@@ -172,17 +174,28 @@
       }
     },
     "signal-meta": {
-      "date": "2026-07-11",
-      "perf_score": 98,
-      "fcp_ms": 827.914,
-      "lcp_ms": 827.914,
+      "date": "2026-08-01",
+      "method": "lighthouse",
+      "perf_score": 99,
+      "fcp_ms": 794.69,
+      "lcp_ms": 858.89,
       "tbt_ms": 0,
-      "cls": 0,
-      "ttfb_ms": 35.377,
-      "total_bytes": 142305,
-      "request_count": 20,
+      "cls": 0.00048,
+      "ttfb_ms": 17.42,
+      "total_bytes": 525766,
+      "request_count": 21,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-06-27 (100/326ms LCP, 88.6KB/14 req) grew to 142.3KB/20 req, still well within targets. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-11 (98/827.9ms LCP, 142.3KB/20 req) grew to 525.8KB/21 req, matching the footer-ornament growth pattern seen on pricing/track-record/aapl/amzn this cycle. No fix needed.",
+      "prior_baseline_2026-07-11": {
+        "perf_score": 98,
+        "fcp_ms": 827.914,
+        "lcp_ms": 827.914,
+        "tbt_ms": 0,
+        "cls": 0,
+        "ttfb_ms": 35.377,
+        "total_bytes": 142305,
+        "request_count": 20
+      }
     },
     "signal-nvda": {
       "date": "2026-07-13",

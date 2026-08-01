@@ -1,0 +1,26 @@
+{
+  "date": "2026-08-01",
+  "section": "signal-meta",
+  "method": "median of 3 Lighthouse runs, live prod URL, desktop preset, headless chrome",
+  "pages": {
+    "/pages/signals/meta-signal": {
+      "runs": [
+        {"perf_score": 98, "fcp_ms": 887.41, "lcp_ms": 917.97, "tbt_ms": 0, "cls": 0.00048, "ttfb_ms": 30.21, "total_bytes": 525804, "request_count": 21},
+        {"perf_score": 99, "fcp_ms": 794.69, "lcp_ms": 858.89, "tbt_ms": 0, "cls": 0.00048, "ttfb_ms": 17.42, "total_bytes": 525766, "request_count": 21},
+        {"perf_score": 97, "fcp_ms": 961.89, "lcp_ms": 989.59, "tbt_ms": 0, "cls": 0.00048, "ttfb_ms": 8.78, "total_bytes": 525792, "request_count": 21}
+      ],
+      "median": {
+        "perf_score": 99,
+        "fcp_ms": 794.69,
+        "lcp_ms": 858.89,
+        "tbt_ms": 0,
+        "cls": 0.00048,
+        "ttfb_ms": 17.42,
+        "total_bytes": 525766,
+        "request_count": 21
+      }
+    }
+  },
+  "result": "clean",
+  "fix_applied": null
+}

@@ -53,7 +53,7 @@ the strongest are `tier: 1` so the SessionStart card shows them as ALWAYS-ON.
 | # | Tendency | Evidence | What I do about it |
 |---|----------|----------|--------------------|
 | T1 | **Wants the bold, complete, on-brand concept on the FIRST pass.** Under-reaching forces a second ask ("think bigger"). | 2026-06-16 chart graded 6/10 because the first pass was conventional; "had to ask twice". | On premium/"wow" surfaces, default to the boldest on-brand idea first; keep the safe version as fallback, not the opener. |
-| T2 | **Checks the actual rendered result and will catch "sound by construction".** | Recurring across ~15 grades: "user caught both", the standing point-loss is claiming done without seeing it render. | Verify in a real browser / via getComputedStyle / numeric simulation before claiming done. Never say "done" on an unrendered visual. |
+| T2 | **Checks the actual rendered result and will catch "sound by construction".** | Recurring across ~15 grades: "user caught both", the standing point-loss is claiming done without seeing it render. Recurred self-caught on 2026-08-01 (ticker-slider removal, 9/10): the words "sound by construction" appearing in the self-grade draft is itself the tell the rule is about to be violated. | Verify in a real browser / via getComputedStyle / numeric simulation before claiming done. Never say "done" on an unrendered visual. If a self-grade draft is about to contain the phrase "sound by construction", treat that as a hard stop — render first, finish the sentence after. |
 | T3 | **Prefers the simplest root fix; proposes the cleaner deletion himself when I layer band-aids. A cited-but-still-violated lesson is itself a band-aid — expects escalation to a hard rail, not a fourth re-banking. Threshold tightened: a recommended-but-unbuilt rail cited twice (even for two different underlying misses) is already the trigger — don't wait for a third.** | "user proposed the better solution"; "user had to suggest the cleaner approach"; refine-deletes-before-it-polishes; the perf-state.json branch-check miss logged 2026-07-06 then re-violated 2026-07-09 ("logged 3 times without becoming a hard first step"); the pre-commit-branch-reverify rail recommended 2026-07-11 and again 2026-07-12, still unbuilt a week later. | Lead with the root fix; cut before polishing; prune redundant insurance instead of leaving it. The moment a recommended rail shows up in two separate sessions without being built, spawn/build it in that same session — don't write a third recommendation. |
 | T4 | **Thinks in compounding systems and automation, not one-offs.** Sharper as of 2026-07-04: prove a fix/refactor on 2-3 instances, document it as convention (e.g. CLAUDE.md's app-page split rule, PR #420), then mechanize the rest without re-litigating — 10 pages split to the same pattern, zero re-derivation. | This very request; the think bank, the flywheel, "understand before I do", software-factory goal; the week's 10-page inline-split rollout. | Given a one-off, also offer the systemic/automated version. Once a pattern proves out ~2-3 times, write it down as the convention and mechanically apply it to the rest — don't re-justify each instance. |
 | T5 | **Prompts are terse, ambitious, open-ended; expects initiative and scope-filling, not clarifying ping-pong.** | "Run in a continuous loop until 10/10"; "go through the whole codebase and create a protocol". | Pick the bold, sensible interpretation and proceed. Reserve questions for genuine forks. State the route in one line and act. |
@@ -118,7 +118,7 @@ block below). Keep each to one line. `[status]` is `hypothesis` / `confirmed` / 
 
 <!-- OPERATOR-MODEL:START -->
 ## Live Model — inject
-- [rule] You will check the rendered result; never claim a visual is done unseen (T2).
+- [rule] You will check the rendered result; never claim a visual is done unseen — the phrase "sound by construction" mid-draft is the stop sign to go render it first (T2).
 - [rule] You want the bold, complete concept on the first pass, not after "think bigger" (T1).
 - [rule] You enforce the self-grade/memory protocol; write it in-turn, never skip it (T6).
 - [confirmed] When I layer band-aids you propose the simpler root fix; lead with the root fix, and a lesson cited-but-re-violated gets a hard rail, not a re-citation — a rail recommended twice without being built is already the trigger, no third citation needed (T3).
@@ -243,3 +243,16 @@ One line per confirmed/refuted prediction or newly captured tendency. Newest at 
   2026-07-18) is still unbuilt a week later — flagged for the next fix pass, out of scope
   for this operator-only review. All 7 prior Live Model lines held this week (0
   refutations); this is a genuinely new tendency, not a sharpen.
+- 2026-08-01 · Weekly review: `operator-mine.mjs` found only two weak candidates, both
+  already covered by existing nodes (out of window). The week's real signal was in the
+  self-grade log directly: T2 ("check the render, never claim sound by construction")
+  recurred a sixth-plus time on 2026-08-01 (dashboard ticker-slider removal, 9/10) —
+  six weeks after becoming a tier-1 rule, the miss is now self-caught rather than
+  user-caught, and the self-grade text itself contained the literal trigger phrase
+  "sound by construction" while explaining the point loss. Sharpened `verify-in-a-real-
+  browser` and the T2 Live Model line to name that exact phrase as a hard-stop signal —
+  turning a descriptive lesson into an actionable pre-submission check, since restating
+  the rule six times has not been enough on its own. All 8 prior Live Model lines held
+  this week (0 refutations); T9's `dont-relitigate-merge-instructions` fired cleanly
+  twice more (2026-07-31 sector fast-forward, 2026-08-01 nav push), no re-litigation.
+  No product-code changes made (out of scope for this command).

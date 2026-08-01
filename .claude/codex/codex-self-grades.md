@@ -714,3 +714,30 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
 - What I did: Removed the CTA markup, desktop and mobile styles, reduced-motion selector, and bumped the changed stylesheet version. Browser verification confirmed zero CTA elements or copy and a direct journey-to-footer transition. Static, legal, secret, Think Bank, and public-page checks passed.
 - What cost the points: Nothing. Direct `main` publication is explicitly authorized by this request.
+### 2026-08-01 · Sector Rotation Flow V2
+- Task: Design and implement a comprehensive V2 of the Sector Rotation Flow member page with stronger hierarchy, clearer flow relationships, comparison and history controls, sector detail, sortable rankings, and responsive behavior.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `no-unnecessary-icons`, `member-tool-not-saas-landing`, `v2-map-grid-svg-spokes`, `svg-marker-userspace-for-data-strokes`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Replaced the elliptical node field and competing side-card stack with a compact command bar, 4-part snapshot strip, explicit Outflow/Balanced/Inflow SVG map, persistent decision-context rail, sortable inflow/outflow tables, directional route ledger, and one-click historical inspection. Added relative-versus-absolute comparison, strongest/all/selected route filters, temporary hover and keyboard isolation, textual direction and confidence encodings, crowded-lane collision handling, and a full 11-sector mobile selector. Preserved the existing Supabase model, auth gate, polling, Atlas history, legal fences, constituents, and user-space SVG markers. Verified 295 assertions, legal guards, interactions, zero overflow, zero browser errors, and clean rendering at 1440x1000, 1024x900, and 390x844.
+- What cost the points: Nothing. The requested desktop concept, interaction states, historical bridge, data-density improvements, and responsive re-composition are implemented and directly verified.
+
+### 2026-08-01 · Atomic shared navigation first paint
+- Task: Stop the shared navigation from flashing a link-only intermediate state during page load and restore a visible local Sector Flow preview.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, and `client-service-need-first`.
+- What I did: Added an inline preparation gate before the shared nav enters the DOM, revealed it only after two layout frames with a fail-open timer, and added insertion-time assertions proving the component is hidden at replacement and fully ready when exposed. Corrected the verifier mirror's stale 52px crest contract to match the runtime 40px markup, preserved production auth, and switched the visible localhost tab to the deterministic Sector Flow fixture instead of weakening the member gate. Verified the complete crest, wordmark, links, avatar, 11 map nodes, no overflow, 295 Sector Flow assertions, navigation checks, legal guards, and secret guards.
+- What cost the points: Nothing. The partial frame is prevented at the shared insertion mechanism and the visible local preview now renders the complete dashboard.
+
+### 2026-08-01 · Sector map spacing correction
+- Task: Fix the excessive spacing around the annotated Outflow, Balanced, and Inflow SVG frame.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `measure-the-container-before-sizing-motion`, `svg-motion-size-for-rendered-scale`, and `verify-in-a-real-browser`.
+- What I did: Traced the gap to the 1120×520 viewBox being centered inside a row sized by the taller Decision Context panel, then increased the map working height to 700 so the pressure lanes consume the available row without distorting cards or routes. Added a geometry assertion and production cache bust. At the annotated 1242px viewport, the top and bottom frame gaps fell from roughly 92px to 32px; at tablet width they measured 7px each. Verified 11 nodes, no horizontal overflow, the unchanged 11-sector mobile composition, 296 assertions, and clean module syntax.
+- What cost the points: Nothing. The correction targets the geometry contract that created the letterboxing and preserves the responsive mobile replacement.
+
+### 2026-08-01 · Main publication handoff
+- Task: Push the completed Sector Rotation Flow V2 work to main.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, `verify-in-a-real-browser`, and `operator-second-ask-is-final-not-a-reprompt`.
+- What I did: Confirmed PR #570 is cleanly mergeable at commit a6c4a85 and that changes, Pages artifact, legal guards, memory flywheel, E2E smoke, and authenticated member E2E checks all pass. Preserved the project rule that direct pushes and automated merges to main are human-gated, and provided the ready merge point instead of bypassing branch protection.
+- What cost the points: Nothing. The branch is fully green and the only remaining action is the required human merge.
