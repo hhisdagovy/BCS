@@ -320,6 +320,13 @@ function buildNav(navType, base, opts) {
     }
 
     var nav = document.createElement('nav');
+    /* Keep the injected component out of first paint until its complete shell,
+       collapsible state, and responsive controls are bound. Without this inline
+       gate, a cold CSS/image load can expose one link-only frame before the
+       brand and premium shell settle. Inline visibility makes the gate work
+       even while the stylesheet itself is still loading. */
+    nav.style.visibility = 'hidden';
+    nav.setAttribute('data-nav-preparing', 'true');
     if (type === 'member-v2') {
         nav.className = 'bcs-v2-nav-shell';
     } else if (type !== 'minimal') {
@@ -864,6 +871,28 @@ function buildNav(navType, base, opts) {
         publicNav: function () { return publicNav(base); },
         internalNav: function () { return internalNav(base, readNavContext()); }
     };
+
+    function revealPreparedNav() {
+        nav.style.visibility = '';
+        nav.removeAttribute('data-nav-preparing');
+        nav.setAttribute('data-nav-ready', 'true');
+    }
+
+    /* Two animation frames guarantee that the browser has resolved the
+       injected markup and its imported premium styles before revealing it.
+       The timer is a fail-open path for background tabs where rAF may pause. */
+    var navRevealTimer = setTimeout(revealPreparedNav, 250);
+    if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                if (typeof clearTimeout === 'function') clearTimeout(navRevealTimer);
+                revealPreparedNav();
+            });
+        });
+    } else {
+        if (typeof clearTimeout === 'function') clearTimeout(navRevealTimer);
+        revealPreparedNav();
+    }
 
     if (type === 'internal' || (type === 'public' && readNavContext().isLoggedIn)) {
         setTimeout(function () {

@@ -4,7 +4,7 @@
  * exact production rendering path can be exercised with fixture data in
  * tests and local previews.
  */
-import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260731-constituents';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2-spacing';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -90,11 +90,12 @@ function nodeAriaLabel(row) {
     return core.describeSector(row);
 }
 
-function buildNode(row, pos, { selectedEtf, onSelect, enter, enterIndex }) {
+function buildNode(row, pos, { selectedEtf, onSelect, enter, enterIndex, compareMode }) {
     const { width: w, height: h } = core.NODE_SIZE;
     const tier = core.heatTier(row.heat_score);
+    const lane = core.pressureLane(row.heat_score);
     const g = svgEl('g', {
-        class: `sf-node sf-heat-${tier}${row.etf === selectedEtf ? ' sf-node-selected' : ''}${enter ? ' sf-node-enter' : ''}`,
+        class: `sf-node sf-lane-${lane} sf-heat-${tier}${row.etf === selectedEtf ? ' sf-node-selected' : ''}${enter ? ' sf-node-enter' : ''}`,
         transform: `translate(${pos.x - w / 2}, ${pos.y - h / 2})`,
         tabindex: '0',
         role: 'button',
@@ -103,27 +104,33 @@ function buildNode(row, pos, { selectedEtf, onSelect, enter, enterIndex }) {
         'data-etf': row.etf,
     });
     if (enter) g.style.animationDelay = `${enterIndex * 40}ms`;
-    g.appendChild(svgEl('rect', { class: 'sf-node-box', width: w, height: h, rx: 10 }));
+    g.appendChild(svgEl('rect', { class: 'sf-node-box', width: w, height: h, rx: 8 }));
+    g.appendChild(svgEl('rect', { class: 'sf-node-direction-bar', width: 3, height: h - 16, x: 0, y: 8, rx: 1.5 }));
 
-    const etf = svgEl('text', { class: 'sf-node-etf', x: 12, y: 24 });
+    const etf = svgEl('text', { class: 'sf-node-etf', x: 12, y: 20 });
     etf.textContent = row.etf;
     g.appendChild(etf);
 
-    const heat = svgEl('text', { class: 'sf-node-heat', x: w - 12, y: 24, 'text-anchor': 'end' });
-    heat.textContent = core.formatHeat(row.heat_score);
+    const heat = svgEl('text', { class: 'sf-node-heat', x: w - 12, y: 20, 'text-anchor': 'end' });
+    heat.textContent = `${core.pressureSymbol(row.heat_score)} ${core.formatHeat(row.heat_score)}`;
     g.appendChild(heat);
 
-    const name = svgEl('text', { class: 'sf-node-name', x: 12, y: 41 });
-    name.textContent = row.sector_name;
+    const name = svgEl('text', { class: 'sf-node-name', x: 12, y: 36 });
+    name.textContent = core.SECTOR_SHORT_NAMES[row.etf] || row.sector_name;
     g.appendChild(name);
 
-    const rel = svgEl('text', { class: 'sf-node-rel', x: 12, y: 60 });
-    rel.textContent = `Rel ${core.formatSignedPct(row.relative_return_pct)}`;
-    g.appendChild(rel);
+    const metric = svgEl('text', { class: 'sf-node-rel', x: 12, y: 55 });
+    const metricValue = compareMode === 'absolute' ? row.sector_return_pct : row.relative_return_pct;
+    metric.textContent = `${compareMode === 'absolute' ? 'RETURN' : 'VS SPY'} ${core.formatSignedPct(metricValue)}`;
+    g.appendChild(metric);
 
-    const conf = svgEl('text', { class: 'sf-node-conf', x: w - 12, y: 60, 'text-anchor': 'end' });
-    conf.textContent = `Conf ${core.formatConfidence(row.confidence)}`;
+    const conf = svgEl('text', { class: 'sf-node-conf', x: w - 12, y: 55, 'text-anchor': 'end' });
+    conf.textContent = core.formatConfidence(row.confidence);
     g.appendChild(conf);
+
+    const confidence = Math.max(0, Math.min(1, Number(row.confidence) || 0));
+    g.appendChild(svgEl('rect', { class: 'sf-node-conf-track', x: w - 53, y: 61, width: 41, height: 3, rx: 1.5 }));
+    g.appendChild(svgEl('rect', { class: 'sf-node-conf-fill', x: w - 53, y: 61, width: (41 * confidence).toFixed(1), height: 3, rx: 1.5 }));
 
     const select = () => onSelect && onSelect(row.etf);
     g.addEventListener('click', select);
@@ -136,13 +143,15 @@ function buildNode(row, pos, { selectedEtf, onSelect, enter, enterIndex }) {
     return g;
 }
 
-function buildEdge(edge, positionByEtf, tooltip) {
+function buildEdge(edge, positionByEtf, tooltip, index, total) {
     const src = positionByEtf[edge.source_etf];
     const dst = positionByEtf[edge.destination_etf];
     if (!src || !dst) return null;
+    const laneOffset = (index - (total - 1) / 2) * 24;
+    const d = core.edgePath(src, dst, core.MAP_VIEWBOX, laneOffset);
     const path = svgEl('path', {
         class: 'sf-edge',
-        d: core.edgePath(src, dst),
+        d,
         'stroke-width': core.edgeStrokeWidth(edge.rotation_strength).toFixed(2),
         opacity: core.edgeOpacity(edge.confidence).toFixed(2),
         'marker-end': 'url(#sf-arrow)',
@@ -161,15 +170,81 @@ function buildEdge(edge, positionByEtf, tooltip) {
     // Flow layer: dots drifting along the same path, source toward target.
     const flow = svgEl('path', {
         class: 'sf-edge-flow',
-        d: path.getAttribute('d'),
+        d,
         'stroke-width': Math.max(1.4, core.edgeStrokeWidth(edge.rotation_strength) * 0.8).toFixed(2),
         fill: 'none',
         'aria-hidden': 'true',
     });
 
-    const group = svgEl('g', { class: 'sf-edge-group' });
+    const group = svgEl('g', {
+        class: 'sf-edge-group',
+        'data-source': edge.source_etf,
+        'data-destination': edge.destination_etf,
+    });
     group.append(path, flow);
     return group;
+}
+
+function buildMapFrame(svg) {
+    const laneWidth = core.MAP_VIEWBOX.width / 3;
+    const lanes = [
+        { id: 'outflow', title: 'OUTFLOW PRESSURE', sub: 'Estimated sources', x: 0 },
+        { id: 'neutral', title: 'BALANCED', sub: 'Inside neutral band', x: laneWidth },
+        { id: 'inflow', title: 'INFLOW PRESSURE', sub: 'Estimated destinations', x: laneWidth * 2 },
+    ];
+    const layer = svgEl('g', { class: 'sf-map-frame', 'aria-hidden': 'true' });
+    lanes.forEach((lane) => {
+        layer.appendChild(svgEl('rect', {
+            class: `sf-map-lane sf-map-lane-${lane.id}`,
+            x: lane.x + 7,
+            y: 7,
+            width: laneWidth - 14,
+            height: core.MAP_VIEWBOX.height - 14,
+            rx: 10,
+        }));
+        const title = svgEl('text', {
+            class: `sf-map-lane-title sf-map-lane-title-${lane.id}`,
+            x: lane.x + laneWidth / 2,
+            y: 34,
+            'text-anchor': 'middle',
+        });
+        title.textContent = lane.title;
+        layer.appendChild(title);
+        const sub = svgEl('text', {
+            class: 'sf-map-lane-sub',
+            x: lane.x + laneWidth / 2,
+            y: 52,
+            'text-anchor': 'middle',
+        });
+        sub.textContent = lane.sub;
+        layer.appendChild(sub);
+    });
+    const order = svgEl('text', {
+        class: 'sf-map-order-note',
+        x: core.MAP_VIEWBOX.width / 2,
+        y: 79,
+        'text-anchor': 'middle',
+    });
+    order.textContent = 'HIGHER ROWS LEAD SPY WITHIN EACH PRESSURE GROUP';
+    layer.appendChild(order);
+    svg.appendChild(layer);
+}
+
+function applyMapEmphasis(svg, etf) {
+    const active = Boolean(etf);
+    svg.classList.toggle('sf-map-emphasis', active);
+    const relatedEtfs = new Set(etf ? [etf] : []);
+    svg.querySelectorAll('.sf-edge-group').forEach((group) => {
+        const related = group.dataset.source === etf || group.dataset.destination === etf;
+        group.classList.toggle('sf-edge-related', active && related);
+        if (related) {
+            relatedEtfs.add(group.dataset.source);
+            relatedEtfs.add(group.dataset.destination);
+        }
+    });
+    svg.querySelectorAll('.sf-node').forEach((node) => {
+        node.classList.toggle('sf-node-related', active && relatedEtfs.has(node.dataset.etf));
+    });
 }
 
 export function createTooltip(el, container) {
@@ -193,7 +268,10 @@ export function createTooltip(el, container) {
     };
 }
 
-export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onSelect, enter }) {
+export function renderMap(svg, tooltip, {
+    rows, edges, selectedEtf, animate, onSelect, enter,
+    flowFilter = 'top3', compareMode = 'relative',
+}) {
     const previousFocus = document.activeElement && svg.contains(document.activeElement)
         ? (document.activeElement.dataset.etf || document.activeElement.dataset.edge)
         : null;
@@ -213,24 +291,34 @@ export function renderMap(svg, tooltip, { rows, edges, selectedEtf, animate, onS
     }));
     defs.appendChild(marker);
     svg.appendChild(defs);
+    buildMapFrame(svg);
 
     const ordered = core.sortedByHeat(rows);
-    const positions = core.nodePositions(ordered.length);
-    const positionByEtf = {};
-    ordered.forEach((row, i) => { positionByEtf[row.etf] = positions[i]; });
+    const positionByEtf = core.flowMapPositions(ordered);
+    const visibleEdges = core.filterFlowEdges(edges, { mode: flowFilter, selectedEtf });
 
     const edgeLayer = svgEl('g', { class: `sf-edge-layer${enter ? ' sf-edge-layer-enter' : ''}` });
-    for (const edge of edges) {
-        const path = buildEdge(edge, positionByEtf, tooltip);
+    visibleEdges.forEach((edge, index) => {
+        const path = buildEdge(edge, positionByEtf, tooltip, index, visibleEdges.length);
         if (path) edgeLayer.appendChild(path);
-    }
+    });
     svg.appendChild(edgeLayer);
 
     const nodeLayer = svgEl('g', { class: 'sf-node-layer' });
     ordered.forEach((row, i) => {
-        nodeLayer.appendChild(buildNode(row, positions[i], { selectedEtf, onSelect, enter, enterIndex: i }));
+        nodeLayer.appendChild(buildNode(row, positionByEtf[row.etf], {
+            selectedEtf, onSelect, enter, enterIndex: i, compareMode,
+        }));
     });
     svg.appendChild(nodeLayer);
+
+    svg.querySelectorAll('.sf-node').forEach((node) => {
+        node.addEventListener('mouseenter', () => applyMapEmphasis(svg, node.dataset.etf));
+        node.addEventListener('mouseleave', () => applyMapEmphasis(svg, null));
+        node.addEventListener('focus', () => applyMapEmphasis(svg, node.dataset.etf));
+        node.addEventListener('blur', () => applyMapEmphasis(svg, null));
+    });
+    applyMapEmphasis(svg, null);
 
     if (previousFocus) {
         const again = svg.querySelector(`[data-etf="${previousFocus}"], [data-edge="${previousFocus}"]`);
@@ -256,41 +344,55 @@ function markEnter(el, index) {
     el.style.animationDelay = `${index * 30}ms`;
 }
 
-function flowListItem(row, onSelect) {
+function flowListItem(row, onSelect, selectedEtf) {
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'sf-flow-item';
+    button.className = `sf-flow-item${row.etf === selectedEtf ? ' sf-flow-selected' : ''}`;
     button.setAttribute('aria-label', core.describeSector(row));
+    button.setAttribute('aria-pressed', row.etf === selectedEtf ? 'true' : 'false');
     button.addEventListener('click', () => onSelect && onSelect(row.etf));
 
-    const name = document.createElement('span');
-    name.className = 'sf-flow-name';
-    name.textContent = row.sector_name;
+    const sector = document.createElement('span');
+    sector.className = 'sf-flow-sector';
     const etf = document.createElement('span');
     etf.className = 'sf-flow-etf';
     etf.textContent = row.etf;
+    const name = document.createElement('span');
+    name.className = 'sf-flow-name';
+    name.textContent = core.SECTOR_SHORT_NAMES[row.etf] || row.sector_name;
+    sector.append(etf, name);
+
+    const momentum = document.createElement('span');
+    momentum.className = `sf-flow-momentum sf-flow-${core.pressureLane(row.heat_score)}`;
+    momentum.textContent = `${core.pressureSymbol(row.heat_score)} ${core.formatHeat(row.heat_score)}`;
     const rel = document.createElement('span');
     rel.className = 'sf-flow-rel';
     rel.textContent = core.formatSignedPct(row.relative_return_pct);
+    const confidence = document.createElement('span');
+    confidence.className = 'sf-flow-confidence';
+    confidence.textContent = core.formatConfidence(row.confidence);
+    confidence.style.setProperty('--sf-confidence', `${Math.round((Number(row.confidence) || 0) * 100)}%`);
 
-    button.append(name, etf, rel, heatBadge(row));
+    button.append(sector, momentum, rel, confidence);
     li.appendChild(button);
     return li;
 }
 
-export function renderFlowLists(inflowsEl, outflowsEl, rows, onSelect, enter) {
+export function renderFlowLists(inflowsEl, outflowsEl, rows, onSelect, enter, {
+    sort = 'pressure', selectedEtf = null,
+} = {}) {
     clear(inflowsEl);
     clear(outflowsEl);
-    const inflows = core.topInflows(rows);
-    const outflows = core.topOutflows(rows);
+    const inflows = core.rankedPressureRows(rows, 'inflow', sort, 5);
+    const outflows = core.rankedPressureRows(rows, 'outflow', sort, 5);
     inflows.forEach((row, i) => {
-        const li = flowListItem(row, onSelect);
+        const li = flowListItem(row, onSelect, selectedEtf);
         if (enter) markEnter(li, i);
         inflowsEl.appendChild(li);
     });
     outflows.forEach((row, i) => {
-        const li = flowListItem(row, onSelect);
+        const li = flowListItem(row, onSelect, selectedEtf);
         if (enter) markEnter(li, i);
         outflowsEl.appendChild(li);
     });
@@ -303,6 +405,40 @@ function emptyItem(text) {
     li.className = 'sf-empty-item';
     li.textContent = text;
     return li;
+}
+
+function snapshotItem(label, value, meta, tone = '') {
+    const item = document.createElement('div');
+    item.className = `sf-snapshot-item${tone ? ` sf-snapshot-${tone}` : ''}`;
+    const labelEl = document.createElement('span');
+    labelEl.className = 'sf-snapshot-label';
+    labelEl.textContent = label;
+    const valueEl = document.createElement('strong');
+    valueEl.className = 'sf-snapshot-value';
+    valueEl.textContent = value;
+    const metaEl = document.createElement('span');
+    metaEl.className = 'sf-snapshot-meta';
+    metaEl.textContent = meta;
+    item.append(labelEl, valueEl, metaEl);
+    return item;
+}
+
+export function renderSnapshotSummary(el, rows, edges) {
+    clear(el);
+    const summary = core.liveSnapshotSummary(rows, edges);
+    if (!summary) {
+        el.appendChild(snapshotItem('Rotation state', 'Awaiting data', 'No validated snapshot'));
+        return;
+    }
+    el.append(
+        snapshotItem('Rotation state', summary.regime, `${rows.length} sectors scored`),
+        snapshotItem('Momentum leader', `${core.pressureSymbol(summary.leader.heat_score)} ${summary.leader.etf} ${core.formatHeat(summary.leader.heat_score)}`,
+            `${core.formatSignedPct(summary.leader.relative_return_pct)} vs SPY`, 'positive'),
+        snapshotItem('Momentum laggard', `${core.pressureSymbol(summary.laggard.heat_score)} ${summary.laggard.etf} ${core.formatHeat(summary.laggard.heat_score)}`,
+            `${core.formatSignedPct(summary.laggard.relative_return_pct)} vs SPY`, 'negative'),
+        snapshotItem('Model quality', summary.avgConfidence == null ? 'Unavailable' : core.formatConfidence(summary.avgConfidence),
+            `${summary.routeCount} active directional routes`),
+    );
 }
 
 /* ── Sector detail ───────────────────────────────────────────────── */
@@ -441,7 +577,20 @@ export function renderConstituents(el, payload, etf) {
     el.appendChild(note);
 }
 
-export function renderDetail(el, row, timeframeLabel, animate) {
+function detailMetric(label, value, tone = '') {
+    const metric = document.createElement('div');
+    metric.className = `sf-detail-metric${tone ? ` sf-detail-${tone}` : ''}`;
+    const valueEl = document.createElement('strong');
+    valueEl.textContent = value;
+    const labelEl = document.createElement('span');
+    labelEl.textContent = label;
+    metric.append(valueEl, labelEl);
+    return metric;
+}
+
+export function renderDetail(el, row, timeframeLabel, animate, {
+    edges = [], onInspectHistory = null,
+} = {}) {
     clear(el);
     el.classList.remove('sf-detail-anim');
     if (animate) {
@@ -457,28 +606,100 @@ export function renderDetail(el, row, timeframeLabel, animate) {
     }
     const head = document.createElement('div');
     head.className = 'sf-detail-head';
+    const identity = document.createElement('span');
+    identity.className = 'sf-detail-identity';
+    const ticker = document.createElement('strong');
+    ticker.className = 'sf-detail-ticker';
+    ticker.textContent = row.etf;
     const title = document.createElement('span');
     title.className = 'sf-detail-title';
-    title.textContent = `${row.sector_name} (${row.etf})`;
-    head.append(title, heatBadge(row));
+    title.textContent = row.sector_name;
+    identity.append(ticker, title);
+    const pressure = document.createElement('span');
+    pressure.className = `sf-detail-pressure sf-detail-${core.pressureLane(row.heat_score)}`;
+    pressure.textContent = `${core.pressureSymbol(row.heat_score)} ${core.heatDirectionLabel(row.heat_score)}`;
+    head.append(identity, pressure);
     el.appendChild(head);
+
+    const readout = document.createElement('p');
+    readout.className = 'sf-detail-readout';
+    readout.textContent = core.sectorReadout(row, timeframeLabel);
+    el.appendChild(readout);
+
+    const metrics = document.createElement('div');
+    metrics.className = 'sf-detail-metrics';
+    metrics.append(
+        detailMetric('Rotation momentum', `${core.pressureSymbol(row.heat_score)} ${core.formatHeat(row.heat_score)}`, core.pressureLane(row.heat_score)),
+        detailMetric('Vs SPY', core.formatSignedPct(row.relative_return_pct)),
+        detailMetric('Sector return', core.formatSignedPct(row.sector_return_pct)),
+        detailMetric('Last price', row.price == null ? '—' : `$${Number(row.price).toFixed(2)}`),
+    );
+    el.appendChild(metrics);
+
+    const confidence = document.createElement('div');
+    confidence.className = 'sf-detail-confidence';
+    const confidenceHead = document.createElement('div');
+    confidenceHead.className = 'sf-detail-confidence-head';
+    const confidenceLabel = document.createElement('span');
+    confidenceLabel.textContent = 'Model confidence';
+    const confidenceValue = document.createElement('strong');
+    confidenceValue.textContent = core.formatConfidence(row.confidence);
+    confidenceHead.append(confidenceLabel, confidenceValue);
+    const confidenceTrack = document.createElement('span');
+    confidenceTrack.className = 'sf-detail-confidence-track';
+    const confidenceFill = document.createElement('span');
+    confidenceFill.className = 'sf-detail-confidence-fill';
+    confidenceFill.style.width = `${Math.round(Math.max(0, Math.min(1, Number(row.confidence) || 0)) * 100)}%`;
+    confidenceTrack.appendChild(confidenceFill);
+    confidence.append(confidenceHead, confidenceTrack);
+    el.appendChild(confidence);
 
     const grid = document.createElement('div');
     grid.className = 'sf-detail-grid';
     grid.append(
         detailRow('Window', timeframeLabel),
-        detailRow('Heat score', core.formatHeat(row.heat_score)),
-        detailRow('Pressure', core.heatDirectionLabel(row.heat_score)),
-        detailRow('Sector return', core.formatSignedPct(row.sector_return_pct)),
         detailRow('SPY return', core.formatSignedPct(row.spy_return_pct)),
-        detailRow('Relative return', core.formatSignedPct(row.relative_return_pct)),
         detailRow('Volume ratio', row.volume_ratio == null ? '—' : `${Number(row.volume_ratio).toFixed(2)}×`),
         detailRow('Directional pressure', Number(row.directional_pressure ?? 0).toFixed(2)),
-        detailRow('Model confidence', core.formatConfidence(row.confidence)),
-        detailRow('Last price', row.price == null ? '—' : `$${Number(row.price).toFixed(2)}`),
         detailRow('Data status', String(row.data_status || 'ok')),
     );
     el.appendChild(grid);
+
+    const related = core.topEdges((edges || []).filter((edge) =>
+        edge.source_etf === row.etf || edge.destination_etf === row.etf), 3);
+    const routes = document.createElement('div');
+    routes.className = 'sf-detail-routes';
+    const routesTitle = document.createElement('span');
+    routesTitle.className = 'sf-detail-section-label';
+    routesTitle.textContent = 'Connected routes';
+    routes.appendChild(routesTitle);
+    if (!related.length) {
+        const empty = document.createElement('p');
+        empty.className = 'sf-detail-route-empty';
+        empty.textContent = 'No directional route clears the model threshold for this sector.';
+        routes.appendChild(empty);
+    } else {
+        const list = document.createElement('ul');
+        list.className = 'sf-detail-route-list';
+        related.forEach((edge) => {
+            const item = document.createElement('li');
+            const route = document.createElement('strong');
+            route.textContent = `${edge.source_etf} → ${edge.destination_etf}`;
+            const meta = document.createElement('span');
+            meta.textContent = `Magnitude ${Math.round(Number(edge.rotation_strength) || 0)} · Confidence ${core.formatConfidence(edge.confidence)}`;
+            item.append(route, meta);
+            list.appendChild(item);
+        });
+        routes.appendChild(list);
+    }
+    el.appendChild(routes);
+
+    const history = document.createElement('button');
+    history.type = 'button';
+    history.className = 'sf-detail-history';
+    history.textContent = 'Inspect historical trend';
+    history.addEventListener('click', () => onInspectHistory && onInspectHistory(row.etf));
+    el.appendChild(history);
 }
 
 /* ── Mobile ranked list + top relationships ──────────────────────── */
@@ -492,6 +713,7 @@ export function renderRankList(el, rows, selectedEtf, onSelect, enter) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `sf-rank-item${row.etf === selectedEtf ? ' sf-rank-selected' : ''}`;
+        button.dataset.etf = row.etf;
         button.setAttribute('aria-label', core.describeSector(row));
         button.setAttribute('aria-expanded', row.etf === selectedEtf ? 'true' : 'false');
         button.addEventListener('click', () => onSelect && onSelect(row.etf));
