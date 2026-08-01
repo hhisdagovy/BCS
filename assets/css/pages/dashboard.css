@@ -944,52 +944,6 @@
             color: var(--primary-gold);
         }
 
-        /* ---- Live ticker strip ---- */
-        .ticker-strip {
-            overflow-x: clip;
-            margin-bottom: 1rem;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            border-top: 1px solid rgba(201, 176, 55, 0.1);
-            border-bottom: 1px solid rgba(201, 176, 55, 0.1);
-            padding: 0.4rem 0;
-        }
-
-        .ticker-track {
-            display: flex;
-            gap: 0;
-            width: max-content;
-            animation: ticker-scroll 48s linear infinite;
-        }
-
-        .ticker-track:hover { animation-play-state: paused; }
-
-        @keyframes ticker-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-
-        .ticker-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0 1.5rem;
-            font-size: 0.78rem;
-            font-weight: 600;
-            white-space: nowrap;
-            border-right: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .ticker-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
-        .ticker-sym { color: var(--light-text); letter-spacing: 0.04em; }
-        .ticker-price { color: var(--gray-text); }
-        .ticker-change.up   { color: #4ade80; }
-        .ticker-change.down { color: #ef4444; }
-        .ticker-dot.up   { background: #4ade80; }
-        .ticker-dot.down { background: #ef4444; }
-        a.ticker-item { text-decoration: none; }
-        a.ticker-item:hover { background: rgba(201,176,55,0.06); border-radius: 6px; }
-
         /* ---- Economic Indicators card ---- */
         .card-econ {
             grid-column: 1;
@@ -4329,11 +4283,6 @@
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
             }
-            .ticker-track { animation: none; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .ticker-track { animation: none; }
         }
 
         /* Dashboard signal command center: compact controls and information-dense card. */
