@@ -733,3 +733,4 @@
 {"from":"size-the-fetch-to-what-the-ui-renders","to":"finnhub-quote-quirks-zero-and-dotted-tickers","type":"refines"}
 {"from":"ship-a-reason-field-on-every-degraded-response","to":"remote-session-previews-need-a-file-not-a-url","type":"supports"}
 {"from":"ship-a-reason-field-on-every-degraded-response","to":"size-the-fetch-to-what-the-ui-renders","type":"relates"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"grep-a-sibling-value-before-editing-a-duplicated-list","type":"relates"}
