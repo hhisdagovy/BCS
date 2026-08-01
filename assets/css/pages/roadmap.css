@@ -33,6 +33,7 @@ body.roadmap-page::before {
     overflow-x: clip;
     background: #050505;
     text-align: center;
+    --bcs-top-floral-offset: -80px;
 }
 
 .rm-hero-wash {
