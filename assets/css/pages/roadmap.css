@@ -381,60 +381,6 @@ body.roadmap-page::before {
     }
 }
 
-.rm-cta {
-    padding: 64px 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    background: #0a0a0a;
-    text-align: center;
-}
-
-.rm-cta-inner {
-    width: min(100%, 672px);
-    margin: 0 auto;
-}
-
-.rm-cta h2 {
-    margin: 0 0 16px;
-    color: #fff;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.rm-cta p {
-    margin: 0 0 24px;
-    color: #6b7280;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.rm-cta-button {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 28px;
-    border-radius: 999px;
-    background: #b89d6a;
-    color: #000;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    text-decoration: none;
-    transition: background-color 180ms ease, transform 180ms ease;
-}
-
-.rm-cta-button:hover,
-.rm-cta-button:focus-visible {
-    background: #c7ae7b;
-    transform: translateY(-1px);
-}
-
-.rm-cta-button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 3px;
-}
-
 @media (max-width: 767px) {
     .rm-hero {
         padding-right: 16px;
@@ -478,21 +424,12 @@ body.roadmap-page::before {
         height: 40px;
     }
 
-    .rm-cta {
-        padding-right: 16px;
-        padding-left: 16px;
-    }
-
-    .rm-cta h2 {
-        font-size: 24px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .rm-node,
     .rm-card,
-    .rm-treasure-mark,
-    .rm-cta-button {
+    .rm-treasure-mark {
         transition: none;
     }
 

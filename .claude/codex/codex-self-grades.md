@@ -707,3 +707,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `roadmap-receipts-require-product-proof`, `one-scroll-story-one-progress-owner`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
 - What I did: Replaced the old counters, filters, deck cards, and modal with the measured Base44 scene: a 288px dark hero, 350vh sticky parchment, 500%-wide dotted SVG route, five milestone cards, one path-driven ship, and the matching CTA. Preserved the shared nav, footer, and production maintenance check. Verified the exact start, midpoint, and final transforms, desktop and 391x844 mobile layouts, zero horizontal overflow, zero console warnings or errors, all asset responses, JavaScript syntax, legal and secret guards, and the Pages artifact.
 - What cost the points: I spent avoidable browser calls recovering the active Base44 frame after the editor route changed and then proving a stale cached module was masking the local Supabase fallback. A 10/10 pass would identify the active preview frame and version changed assets before the first comparison run.
+
+### 2026-08-01 · Remove roadmap feature-request CTA and publish to main
+- Task: Remove the selected post-journey CTA from the roadmap and publish the approved work to `main`.
+- Self-grade: **10/10**
+- Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Removed the CTA markup, desktop and mobile styles, reduced-motion selector, and bumped the changed stylesheet version. Browser verification confirmed zero CTA elements or copy and a direct journey-to-footer transition. Static, legal, secret, Think Bank, and public-page checks passed.
+- What cost the points: Nothing. Direct `main` publication is explicitly authorized by this request.
