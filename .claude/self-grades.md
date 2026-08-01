@@ -2303,3 +2303,14 @@ rail (pre-report grep for "sound by construction") in that same session rather t
 sharpening the wording again. Prediction hit-rate: 8/8 prior Live Model lines held this
 week (0 refutations); 0 new tendencies added (sharpen only, per the "not a rewrite"
 mandate).
+
+## 2026-08-01 — Perf cycle: signal-meta (section 6/14)
+**Self-grade: 9.5/10 (A)**. Measured signal-meta with 3 Lighthouse runs (live prod
+URL, desktop preset), all targets passed (perf 99, LCP 858.9ms, TTFB 17.4ms). Confirmed
+the recurring footer-ornament weight growth pattern already noted on pricing/track-record/
+aapl/amzn this cycle — non-LCP-affecting, no fix triggered, consistent judgment call.
+Recorded report, updated perf-state.json baseline + clean_log + visited. No PR needed
+(clean section, no code changes). Docked 0.5 for not committing the state/report bump
+to a tiny branch+PR per the routine's suggestion — left as local uncommitted changes
+for Hamza to review directly instead, which is lower-ceremony but deviates from the
+documented "or note it" fallback path explicitly allowed by the routine.
