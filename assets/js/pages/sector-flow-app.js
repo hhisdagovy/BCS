@@ -10,8 +10,8 @@ import {
     fetchMemberState,
     evaluateMemberStateAccess,
     isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
-import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260731-constituents';
-import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260731-constituents';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2-spacing';
+import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260801-v2-spacing';
 
 let supabase = null;
 
@@ -32,6 +32,9 @@ const state = {
     detailAnimNext: false,
     lastBlippedCapture: null,
     constituents: null,
+    flowFilter: 'top3',
+    compareMode: 'relative',
+    rankSort: 'pressure',
 };
 
 // Flask backend on Railway. Same base the econ widgets use.
@@ -71,11 +74,14 @@ function grabElements() {
     els.inflows = document.getElementById('sf-inflows');
     els.outflows = document.getElementById('sf-outflows');
     els.detail = document.getElementById('sf-detail');
-    els.mobileDetail = document.getElementById('sf-mobile-detail');
     els.constituents = document.getElementById('sf-constituents');
-    els.mobileConstituents = document.getElementById('sf-mobile-constituents');
     els.rankList = document.getElementById('sf-rank-list');
     els.mobileEdges = document.getElementById('sf-mobile-edges');
+    els.snapshotSummary = document.getElementById('sf-snapshot-summary');
+    els.flowFilter = document.getElementById('sf-flow-filter');
+    els.rankSort = document.getElementById('sf-rank-sort');
+    els.compareControl = document.getElementById('sf-compare-control');
+    els.compareButtons = Array.from(document.querySelectorAll('.sf-tf-btn[data-compare]'));
     els.tfButtons = Array.from(document.querySelectorAll('.sf-tf-btn[data-tf]'));
 
     els.liveView = document.getElementById('sf-live-view');
@@ -154,12 +160,19 @@ function paint() {
             animate,
             onSelect: selectSector,
             enter,
+            flowFilter: state.flowFilter,
+            compareMode: state.compareMode,
         });
-        render.renderFlowLists(els.inflows, els.outflows, state.rows, selectSector, enter);
+        render.renderSnapshotSummary(els.snapshotSummary, state.rows, state.edges);
+        render.renderFlowLists(els.inflows, els.outflows, state.rows, selectSector, enter, {
+            sort: state.rankSort,
+            selectedEtf: state.selectedEtf,
+        });
         render.renderRankList(els.rankList, state.rows, state.selectedEtf, selectSector, enter);
         render.renderMobileEdges(els.mobileEdges, state.edges, enter);
         paintDetail();
     } else {
+        render.renderSnapshotSummary(els.snapshotSummary, [], []);
         els.chip.dataset.state = 'closed';
         els.chip.textContent = '—';
         els.updated.textContent = '';
@@ -171,15 +184,16 @@ function paintDetail() {
     const row = state.rows.find((r) => r.etf === state.selectedEtf) || null;
     const animate = state.detailAnimNext && !state.reducedMotion;
     state.detailAnimNext = false;
-    render.renderDetail(els.detail, row, timeframeLabel(), animate);
-    render.renderDetail(els.mobileDetail, row, timeframeLabel(), animate);
+    render.renderDetail(els.detail, row, timeframeLabel(), animate, {
+        edges: state.edges,
+        onInspectHistory: inspectHistory,
+    });
     paintConstituents(row);
 }
 
 function paintConstituents(row) {
     const etf = row ? row.etf : null;
     render.renderConstituents(els.constituents, state.constituents, etf);
-    render.renderConstituents(els.mobileConstituents, state.constituents, etf);
     if (etf) loadConstituents(etf);
 }
 
@@ -223,7 +237,6 @@ async function loadConstituents(etf) {
         const row = state.rows.find((r) => r.etf === state.selectedEtf) || null;
         if (row) {
             render.renderConstituents(els.constituents, state.constituents, row.etf);
-            render.renderConstituents(els.mobileConstituents, state.constituents, row.etf);
         }
     } catch (error) {
         console.warn('Sector constituents:', error?.message || error);
@@ -233,9 +246,16 @@ async function loadConstituents(etf) {
 }
 
 function selectSector(etf) {
-    state.selectedEtf = state.selectedEtf === etf ? null : etf;
+    state.selectedEtf = etf;
     state.detailAnimNext = true;
     paint();
+}
+
+function inspectHistory(etf) {
+    atlas.selectedEtf = etf;
+    atlas.agreement = null;
+    atlas.agreementFor = null;
+    setView('atlas');
 }
 
 /* ── Data loading ────────────────────────────────────────────────── */
@@ -249,6 +269,10 @@ function applyResult(seq, patch) {
     Object.assign(state, patch);
     if (state.selectedEtf && !state.rows.some((r) => r.etf === state.selectedEtf)) {
         state.selectedEtf = null;
+    }
+    if (!state.selectedEtf && state.rows.length) {
+        state.selectedEtf = core.topInflows(state.rows, 1)[0]?.etf
+            || core.sortedByHeat(state.rows)[0].etf;
     }
     paint();
     return true;
@@ -622,6 +646,7 @@ function setView(view) {
     const showAtlas = view === 'atlas';
     els.liveView.hidden = showAtlas;
     els.atlas.hidden = !showAtlas;
+    els.compareControl.hidden = showAtlas;
 
     if (!showAtlas) return;
     if (atlas.enterNext && !state.reducedMotion) {
@@ -665,6 +690,36 @@ function wireAtlasControls() {
             return;
         }
         paintAtlas();
+    });
+}
+
+function wireLiveControls() {
+    els.compareButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const mode = button.dataset.compare;
+            if (!core.COMPARE_MODES.includes(mode) || mode === state.compareMode) return;
+            state.compareMode = mode;
+            els.compareButtons.forEach((candidate) => {
+                const active = candidate === button;
+                candidate.classList.toggle('sf-tf-active', active);
+                candidate.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            paint();
+        });
+    });
+
+    els.flowFilter.addEventListener('change', () => {
+        const mode = els.flowFilter.value;
+        if (!core.FLOW_FILTERS.includes(mode)) return;
+        state.flowFilter = mode;
+        paint();
+    });
+
+    els.rankSort.addEventListener('change', () => {
+        const sort = els.rankSort.value;
+        if (!core.RANK_SORTS.includes(sort)) return;
+        state.rankSort = sort;
+        paint();
     });
 }
 
@@ -797,6 +852,7 @@ async function initSectorFlow() {
 
         wireTimeframeButtons();
         wireAtlasControls();
+        wireLiveControls();
         wireReducedMotion();
         wireVisibility();
         paint();
