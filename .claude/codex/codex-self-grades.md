@@ -28,6 +28,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - For broad BCS work, ask first: what is the efficient path, who owns each slice best, and what can be delegated in parallel without overlapping write sets. Delegate concrete, disjoint work before doing everything serially.
 - Every delegated agent must finish by asking: what one thing would make this more in tune with the BCS ecosystem? If it is within scope and safe, implement it before handing back.
 - For major UI work, check modern spacing systems before designing. Use a 4/8px token scale, compact app typography, and verified desktop/mobile spacing instead of guessing by eye.
+- For scroll-driven reference builds, measure the source scroll span, track width, SVG path, and transforms at 0%, 50%, and 100%. Copy the single progress equation and path-coordinate contract before styling details.
 
 <!-- Codex appends its first graded entry below this line. -->
 
@@ -699,3 +700,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `one-scroll-story-one-progress-owner`, `performance-bloom-bridges-to-simulator`, `relocation-preserves-approved-animation-presence`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
 - What I did: Replaced the geometric rings with original inline-SVG botanical artwork: a stemmed five-petal origin, a layered peony, branches, leaves, a closed bud, engraved veins, hand-drawn contours, and a stamen center. The scrubbed sequence grows stems first, opens outer, middle, and inner petals in order, and withholds the center until the ribbon reaches its final interval. Browser checks proved exact 1.000 completion, smooth reversal, zero content collisions, zero overflow, and no console errors across 390, 768, 1024, 1440, and 1920 pixel viewport settings.
 - What cost the points: The inline engraving is intentionally lighter and more abstract than the dense two-peony raster reference. A 10/10 visual match would require substantially more hand-authored hatching, which risks overpowering the performance data the artwork must remain secondary to.
+
+### 2026-08-01 · Base44 roadmap scrollytelling rebuild
+- Task: Update roadmap.html to match the selected Base44 treasure-map roadmap exactly.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `roadmap-receipts-require-product-proof`, `one-scroll-story-one-progress-owner`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Replaced the old counters, filters, deck cards, and modal with the measured Base44 scene: a 288px dark hero, 350vh sticky parchment, 500%-wide dotted SVG route, five milestone cards, one path-driven ship, and the matching CTA. Preserved the shared nav, footer, and production maintenance check. Verified the exact start, midpoint, and final transforms, desktop and 391x844 mobile layouts, zero horizontal overflow, zero console warnings or errors, all asset responses, JavaScript syntax, legal and secret guards, and the Pages artifact.
+- What cost the points: I spent avoidable browser calls recovering the active Base44 frame after the editor route changed and then proving a stale cached module was masking the local Supabase fallback. A 10/10 pass would identify the active preview frame and version changed assets before the first comparison run.
