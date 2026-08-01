@@ -11,19 +11,20 @@
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
-    <link rel="stylesheet" href="assets/css/pages/sector-flow.css?v=20260731-constituents">
+    <link rel="stylesheet" href="assets/css/pages/sector-flow.css?v=20260801-v2">
 </head>
 <body>
     <!-- Navigation -->
     <div id="nav-placeholder" data-nav-type="internal"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- Slim Page Header -->
+    <!-- Page header -->
     <div class="sf-page-header">
         <div class="sf-page-header-row">
             <div>
-                <h1 class="sf-page-title">Sector Rotation Flow</h1>
-                <p class="sf-page-sub">Estimated rotation pressure across the eleven S&amp;P 500 sectors, measured against SPY.</p>
+                <p class="sf-page-kicker">Market Intelligence</p>
+                <h1 class="sf-page-title">Sector Rotation Flow <span>V2</span></h1>
+                <p class="sf-page-sub">See where estimated sector momentum is leaving, where it is building, and how each sector is performing against SPY.</p>
             </div>
             <div class="sf-status-block">
                 <span class="sf-market-chip" id="sf-market-chip" data-state="closed">—</span>
@@ -33,67 +34,126 @@
     </div>
 
     <main class="sf-main">
-        <!-- Timeframe controls + state note -->
-        <div class="sf-controls">
-            <div class="sf-tf-bar" role="group" aria-label="Timeframe">
-                <button type="button" class="sf-tf-btn" data-tf="5m" aria-pressed="false">5M</button>
-                <button type="button" class="sf-tf-btn" data-tf="30m" aria-pressed="false">30M</button>
-                <button type="button" class="sf-tf-btn" data-tf="1h" aria-pressed="false">1H</button>
-                <button type="button" class="sf-tf-btn sf-tf-active" data-tf="session" aria-pressed="true">Today</button>
+        <!-- One command bar owns the analysis state. -->
+        <section class="sf-controls" aria-label="Sector flow controls">
+            <div class="sf-control-cluster">
+                <span class="sf-control-label">Horizon</span>
+                <div class="sf-tf-bar" role="group" aria-label="Time horizon">
+                    <button type="button" class="sf-tf-btn" data-tf="5m" aria-pressed="false">5M</button>
+                    <button type="button" class="sf-tf-btn" data-tf="30m" aria-pressed="false">30M</button>
+                    <button type="button" class="sf-tf-btn" data-tf="1h" aria-pressed="false">1H</button>
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-tf="session" aria-pressed="true">Today</button>
+                </div>
             </div>
-            <div class="sf-tf-bar sf-view-bar" role="group" aria-label="View">
-                <button type="button" class="sf-tf-btn sf-tf-active" data-view="map" aria-pressed="true">Live Map</button>
-                <button type="button" class="sf-tf-btn" data-view="atlas" aria-pressed="false">Rotation Atlas</button>
+            <div class="sf-control-cluster">
+                <span class="sf-control-label">Analysis</span>
+                <div class="sf-tf-bar sf-view-bar" role="group" aria-label="Analysis view">
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-view="map" aria-pressed="true">Flow Map</button>
+                    <button type="button" class="sf-tf-btn" data-view="atlas" aria-pressed="false">History</button>
+                </div>
+            </div>
+            <div class="sf-control-cluster" id="sf-compare-control">
+                <span class="sf-control-label">Node metric</span>
+                <div class="sf-tf-bar" role="group" aria-label="Node comparison metric">
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-compare="relative" aria-pressed="true">Vs SPY</button>
+                    <button type="button" class="sf-tf-btn" data-compare="absolute" aria-pressed="false">Sector return</button>
+                </div>
             </div>
             <p class="sf-state-note" id="sf-state-note" role="status" aria-live="polite"></p>
-        </div>
+        </section>
 
       <div id="sf-live-view">
-        <!-- Desktop: rotation map + side panels -->
-        <div class="sf-layout">
+        <section class="sf-snapshot-strip" id="sf-snapshot-summary" aria-label="Current rotation summary"></section>
+
+        <section class="sf-mobile-index" aria-label="Mobile sector index">
+            <div class="sf-panel-head">
+                <div>
+                    <p class="sf-panel-kicker">All Sectors</p>
+                    <h2 class="sf-panel-title">Select a Sector</h2>
+                </div>
+            </div>
+            <ol class="sf-rank-list" id="sf-rank-list"></ol>
+        </section>
+
+        <div class="sf-layout sf-workspace">
             <section class="sf-map-panel" aria-label="Sector rotation map">
+                <div class="sf-panel-head">
+                    <div>
+                        <p class="sf-panel-kicker">Current Snapshot</p>
+                        <h2 class="sf-panel-title">Capital Rotation Map</h2>
+                        <p class="sf-panel-sub">Sectors are grouped by pressure. Higher rows lead SPY within each group.</p>
+                    </div>
+                    <label class="sf-select-control" for="sf-flow-filter">
+                        <span>Flow paths</span>
+                        <select id="sf-flow-filter">
+                            <option value="top3">Strongest 3</option>
+                            <option value="all">All routes</option>
+                            <option value="selected">Selected sector</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="sf-map-wrap" id="sf-map-wrap">
-                    <svg id="sf-map" viewBox="0 0 980 640" role="group"
-                         aria-label="Sector rotation map: eleven sector nodes with arrows from outflow-pressure sectors toward inflow-pressure sectors"></svg>
+                    <svg id="sf-map" viewBox="0 0 1120 520" role="group"
+                         aria-label="Sector rotation map with explicit outflow, balanced, and inflow lanes. Arrows point from estimated source sectors toward destination sectors."></svg>
                     <div class="sf-tooltip" id="sf-tooltip" role="tooltip" hidden></div>
                     <div class="sf-overlay" id="sf-overlay" hidden></div>
                 </div>
-                <p class="sf-map-hint">Arrows point from estimated outflow-pressure sectors toward inflow-pressure sectors. Thickness is rotation strength; opacity is model confidence. Select any sector for detail.</p>
+                <div class="sf-map-legend" aria-label="Map encoding">
+                    <span><b>▲ / ▼</b> Estimated direction</span>
+                    <span><i class="sf-legend-line sf-legend-line-thin"></i><i class="sf-legend-line sf-legend-line-thick"></i> Rotation magnitude</span>
+                    <span><i class="sf-legend-confidence"></i> Model confidence</span>
+                    <span>Select or focus a sector to isolate related routes.</span>
+                </div>
             </section>
 
-            <aside class="sf-side">
-                <section class="sf-side-card" aria-label="Strongest inflow pressure">
-                    <h2 class="sf-side-title">Strongest Inflow Pressure</h2>
-                    <ol class="sf-flow-list" id="sf-inflows"></ol>
-                </section>
-                <section class="sf-side-card" aria-label="Strongest outflow pressure">
-                    <h2 class="sf-side-title">Strongest Outflow Pressure</h2>
-                    <ol class="sf-flow-list" id="sf-outflows"></ol>
-                </section>
-                <section class="sf-side-card" aria-label="Selected sector detail">
-                    <h2 class="sf-side-title">Sector Detail</h2>
+            <aside class="sf-side sf-detail-rail">
+                <section class="sf-side-card sf-detail-card" aria-label="Selected sector detail">
+                    <div class="sf-panel-head sf-detail-panel-head">
+                        <div>
+                            <p class="sf-panel-kicker">Sector Focus</p>
+                            <h2 class="sf-panel-title">Decision Context</h2>
+                        </div>
+                    </div>
                     <div id="sf-detail"></div>
                     <div class="sf-constituents" id="sf-constituents"></div>
                 </section>
             </aside>
         </div>
 
-        <!-- Mobile: ranked heat list + top relationships + detail -->
-        <div class="sf-mobile">
-            <section aria-label="Sector heat ranking">
-                <h2 class="sf-side-title">Sector Heat Ranking</h2>
-                <ol class="sf-rank-list" id="sf-rank-list"></ol>
-            </section>
-            <section aria-label="Selected sector detail" class="sf-side-card sf-mobile-detail-card">
-                <h2 class="sf-side-title">Sector Detail</h2>
-                <div id="sf-mobile-detail"></div>
-                <div class="sf-constituents" id="sf-mobile-constituents"></div>
-            </section>
-            <section aria-label="Top rotation relationships">
-                <h2 class="sf-side-title">Top Rotation Relationships</h2>
-                <ol class="sf-mobile-edge-list" id="sf-mobile-edges"></ol>
-            </section>
-        </div>
+        <section class="sf-rankings-card" aria-label="Sortable sector pressure rankings">
+            <div class="sf-panel-head sf-ranking-head">
+                <div>
+                    <p class="sf-panel-kicker">Cross-Section</p>
+                    <h2 class="sf-panel-title">Pressure Rankings</h2>
+                    <p class="sf-panel-sub">Compare leadership, weakness, and the routes connecting them.</p>
+                </div>
+                <label class="sf-select-control" for="sf-rank-sort">
+                    <span>Rank by</span>
+                    <select id="sf-rank-sort">
+                        <option value="pressure">Rotation momentum</option>
+                        <option value="relative">Vs SPY</option>
+                        <option value="confidence">Confidence</option>
+                    </select>
+                </label>
+            </div>
+            <div class="sf-ranking-grid">
+                <section class="sf-ranking-column" aria-label="Strongest inflow pressure">
+                    <h3 class="sf-ranking-title"><span aria-hidden="true">▲</span> Inflow Leaders</h3>
+                    <div class="sf-ranking-columns" aria-hidden="true"><span>Sector</span><span>Momentum</span><span>Vs SPY</span><span>Conf.</span></div>
+                    <ol class="sf-flow-list" id="sf-inflows"></ol>
+                </section>
+                <section class="sf-ranking-column" aria-label="Strongest outflow pressure">
+                    <h3 class="sf-ranking-title"><span aria-hidden="true">▼</span> Outflow Leaders</h3>
+                    <div class="sf-ranking-columns" aria-hidden="true"><span>Sector</span><span>Momentum</span><span>Vs SPY</span><span>Conf.</span></div>
+                    <ol class="sf-flow-list" id="sf-outflows"></ol>
+                </section>
+                <section class="sf-ranking-column sf-route-ledger" aria-label="Strongest directional routes">
+                    <h3 class="sf-ranking-title">Directional Routes</h3>
+                    <p class="sf-route-help">Magnitude and confidence are stated on every route.</p>
+                    <ol class="sf-mobile-edge-list" id="sf-mobile-edges"></ol>
+                </section>
+            </div>
+        </section>
       </div>
 
         <!-- Rotation Atlas: the same feed read across a window instead of one capture -->
@@ -114,8 +174,8 @@
 
             <section class="sf-atlas-card" aria-label="Sector heat tape">
                 <div class="sf-atlas-head">
-                    <h2 class="sf-side-title">Sector Heat Tape</h2>
-                    <p class="sf-atlas-hint">Every sector, every capture in the window. Rows are ranked by the newest column. The strip underneath is dispersion: tall means sharp leadership, flat means a quiet tape.</p>
+                    <h2 class="sf-side-title">Historical Momentum Tape</h2>
+                    <p class="sf-atlas-hint">Every sector and capture in the window. Rows are ranked by the newest reading. The strip underneath shows dispersion. Taller bars mean sharper leadership.</p>
                 </div>
                 <div class="sf-tape-wrap" id="sf-tape-wrap">
                     <svg id="sf-tape" role="group" aria-label="Sector heat tape: one row per sector, one column per capture, colored by heat score"></svg>
@@ -168,16 +228,18 @@
         </div>
 
         <!-- Methodology + disclosure -->
-        <section class="sf-method" aria-label="Methodology and disclosure">
-            <h2 class="sf-side-title">Methodology</h2>
-            <p>Each sector's heat score combines three measurements over the selected window: return relative to SPY (50%), volume versus the typical volume for the same point in the session (30%), and directional pressure from where prices close within their ranges (20%). The blend is scored across all eleven sectors and bounded between -100 and +100. Positive scores indicate inflow pressure, negative scores indicate outflow pressure, and values near zero are neutral. Rotation arrows are drawn only between sectors with meaningful opposite pressure, capped at six, and each carries a Model Confidence value built from data completeness, sample quality, timeframe agreement, signal strength, and freshness. Methodology version: sector_rotation_v1. Data source: delayed consolidated market data.</p>
-            <p class="sf-disclosure">Rotation relationships are model generated estimates based on relative performance, volume, liquidity, and directional market pressure. They do not represent directly observed transfers of capital between sectors.</p>
-            <p class="sf-method-links">This tool is market information, not trading advice. Read the <a href="disclaimer">Risk Disclaimer</a>.</p>
-        </section>
+        <details class="sf-method" aria-label="Methodology and disclosure">
+            <summary>Methodology and data notes</summary>
+            <div class="sf-method-body">
+                <p>Each sector's heat score combines three measurements over the selected window: return relative to SPY (50%), volume versus the typical volume for the same point in the session (30%), and directional pressure from where prices close within their ranges (20%). The blend is scored across all eleven sectors and bounded between -100 and +100. Positive scores indicate inflow pressure, negative scores indicate outflow pressure, and values near zero are neutral. Rotation arrows are drawn only between sectors with meaningful opposite pressure, capped at six, and each carries a Model Confidence value built from data completeness, sample quality, timeframe agreement, signal strength, and freshness. Methodology version: sector_rotation_v1. Data source: delayed consolidated market data.</p>
+                <p class="sf-disclosure">Rotation relationships are model generated estimates based on relative performance, volume, liquidity, and directional market pressure. They do not represent directly observed transfers of capital between sectors.</p>
+                <p class="sf-method-links">This tool is market information, not trading advice. Read the <a href="disclaimer">Risk Disclaimer</a>.</p>
+            </div>
+        </details>
     </main>
 
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
-    <script type="module" src="assets/js/pages/sector-flow-app.js?v=20260731-constituents"></script>
+    <script type="module" src="assets/js/pages/sector-flow-app.js?v=20260801-v2"></script>
 </body>
 </html>

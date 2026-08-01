@@ -123,18 +123,56 @@ check('no animation when stale', core.shouldAnimate({ dataState: 'stale', reduce
 check('no animation when closed', core.shouldAnimate({ dataState: 'closed', reducedMotion: false }) === false);
 
 /* ── Map geometry ── */
-const positions = core.nodePositions(11);
+const flowPositions = core.flowMapPositions(fullRows);
+const positions = Object.values(flowPositions);
 check('11 node positions', positions.length === 11);
 check('positions unique', new Set(positions.map((p) => `${p.x},${p.y}`)).size === 11);
 check('positions inside viewBox', positions.every((p) =>
     p.x >= 0 && p.x <= core.MAP_VIEWBOX.width && p.y >= 0 && p.y <= core.MAP_VIEWBOX.height));
-const pathA = core.edgePath(positions[0], positions[5]);
-const pathB = core.edgePath(positions[1], positions[6]);
+const pathA = core.edgePath(flowPositions.E10, flowPositions.E0);
+const pathB = core.edgePath(flowPositions.E9, flowPositions.E1, core.MAP_VIEWBOX, 24);
 check('edgePath is a cubic path', /^M [\d.]+ [\d.]+ C /.test(pathA));
 check('edgePath distinct per pair', pathA !== pathB);
 check('edge width scales with strength', core.edgeStrokeWidth(100) > core.edgeStrokeWidth(10));
 check('edge width bounded', approx(core.edgeStrokeWidth(0), 1.1) && approx(core.edgeStrokeWidth(100), 3.2));
 check('edge opacity scales with confidence', core.edgeOpacity(0.9) > core.edgeOpacity(0.3));
+
+/* ── V2 decision-map model ── */
+check('pressure lanes classify direction without relying on color',
+    core.pressureLane(40) === 'inflow'
+    && core.pressureLane(-40) === 'outflow'
+    && core.pressureLane(10) === 'neutral');
+check('pressure symbols restate direction',
+    core.pressureSymbol(40) === '▲'
+    && core.pressureSymbol(-40) === '▼'
+    && core.pressureSymbol(0) === '•');
+check('flow map positions every sector', Object.keys(flowPositions).length === fullRows.length);
+check('flow map positions stay unique',
+    new Set(Object.values(flowPositions).map((p) => `${p.x},${p.y}`)).size === fullRows.length);
+check('flow map uses stable outflow, neutral, and inflow columns',
+    flowPositions.E10.x < flowPositions.E5.x && flowPositions.E5.x < flowPositions.E0.x);
+const crowdedLane = core.flowMapPositions(Array.from({ length: 11 }, (_, i) => row(`P${i}`, 20 + i)));
+check('crowded pressure lane splits instead of overlapping',
+    new Set(Object.values(crowdedLane).map((p) => `${p.x},${p.y}`)).size === 11
+    && new Set(Object.values(crowdedLane).map((p) => p.x)).size === 2);
+check('top-three flow filter limits default visual noise',
+    core.filterFlowEdges(edges, { mode: 'top3' }).length === 3);
+check('selected flow filter isolates related routes',
+    core.filterFlowEdges(edges, { mode: 'selected', selectedEtf: 'E1' }).every((edge) =>
+        edge.source_etf === 'E1' || edge.destination_etf === 'E1'));
+check('all flow filter preserves every validated relationship',
+    core.filterFlowEdges(edges, { mode: 'all' }).length === edges.length);
+check('rankings can sort inflows by confidence',
+    core.rankedPressureRows([
+        row('A', 50, { confidence: 0.4 }),
+        row('B', 30, { confidence: 0.9 }),
+    ], 'inflow', 'confidence')[0].etf === 'B');
+const liveSummary = core.liveSnapshotSummary(fullRows, edges);
+check('live summary names leader, laggard, confidence, and route count',
+    liveSummary.leader.etf === 'E0'
+    && liveSummary.laggard.etf === 'E10'
+    && approx(liveSummary.avgConfidence, 0.7)
+    && liveSummary.routeCount === edges.length);
 
 /* ── Formatting helpers ── */
 check('formatSignedPct positive', core.formatSignedPct(0.31) === '+0.31%');
@@ -158,6 +196,15 @@ check('sector-flow app is a module',
 check('sector-flow carries the model-estimate disclosure',
     pageHtml.includes('Rotation relationships are model generated estimates')
     && pageHtml.includes('do not represent directly observed transfers of capital between sectors'));
+check('V2 exposes horizon, comparison, flow filtering, and sortable rankings',
+    pageHtml.includes('data-tf="5m"')
+    && pageHtml.includes('data-compare="relative"')
+    && pageHtml.includes('id="sf-flow-filter"')
+    && pageHtml.includes('id="sf-rank-sort"'));
+check('V2 provides a mobile all-sector selection surface', pageHtml.includes('id="sf-rank-list"'));
+check('V2 history is reachable from the sector detail action',
+    readFileSync(join(repoRoot, 'assets/js/pages/sector-flow-render.mjs'), 'utf8')
+        .includes('Inspect historical trend'));
 
 const appJs = readFileSync(join(repoRoot, 'assets/js/pages/sector-flow-app.js'), 'utf8');
 check('app imports the single Supabase client', appJs.includes("from '/src/lib/supabase-browser.js'"));
@@ -622,12 +669,12 @@ check('main_flask imports the sector route',
     readFileSync(join(repoRoot, 'backend/main_flask.py'), 'utf8').includes('from routes.sector import'));
 
 const conPageHtml = readFileSync(join(repoRoot, 'sector-flow.html'), 'utf8');
-check('page has constituent containers for both layouts',
-    conPageHtml.includes('id="sf-constituents"') && conPageHtml.includes('id="sf-mobile-constituents"'));
-check('constituent assets are cache-busted together',
-    (conPageHtml.match(/v=20260731-constituents/g) || []).length >= 2
-    && appJs.includes('sector-flow-core.mjs?v=20260731-constituents')
-    && appJs.includes('sector-flow-render.mjs?v=20260731-constituents'));
+check('page uses one responsive constituent container',
+    conPageHtml.includes('id="sf-constituents"') && !conPageHtml.includes('id="sf-mobile-constituents"'));
+check('V2 assets are cache-busted together',
+    (conPageHtml.match(/v=20260801-v2/g) || []).length >= 2
+    && appJs.includes('sector-flow-core.mjs?v=20260801-v2')
+    && appJs.includes('sector-flow-render.mjs?v=20260801-v2'));
 check('app fetches constituents from the Flask backend',
     appJs.includes('/api/sector/constituents'));
 check('app requests constituents for the selected sector only',
