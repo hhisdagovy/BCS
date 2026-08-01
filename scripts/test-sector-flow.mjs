@@ -506,9 +506,9 @@ check('rollup migration is flagged manual', /never run automatically/i.test(roll
 
 const CONSTITUENT_PAYLOAD = {
     holdings_as_of: '2026-07-31',
-    session: '2026-07-30',
-    prior_session: '2026-07-29',
+    quote_at: 1785600000,
     priced: true,
+    refreshing: false,
     sectors: {
         XLK: {
             sector_name: 'Technology',
@@ -527,8 +527,8 @@ const CONSTITUENT_PAYLOAD = {
 
 const conView = core.sectorConstituents(CONSTITUENT_PAYLOAD, 'XLK');
 check('constituents view resolves a sector', conView !== null && conView.etf === 'XLK');
-check('constituents keep the fund and session context',
-    conView.sectorName === 'Technology' && conView.session === '2026-07-30' && conView.priced === true);
+check('constituents keep the fund and quote context',
+    conView.sectorName === 'Technology' && conView.quoteAt === 1785600000 && conView.priced === true);
 // Ranked by absolute contribution, so a mid-weight name with a big move
 // outranks a heavier name that barely moved. AVGO must beat AAPL here.
 check('constituents rank by absolute contribution, not weight',
@@ -552,7 +552,7 @@ check('constituent summary never claims measured money flow',
 
 // Unpriced payloads must degrade to weights, never to invented numbers.
 const unpriced = core.sectorConstituents({
-    holdings_as_of: '2026-07-31', priced: false,
+    holdings_as_of: '2026-07-31', priced: false, refreshing: true,
     sectors: { XLK: { sector_name: 'Technology', top_weight_pct: 43.84, holdings: [
         { symbol: 'AAPL', name: 'Apple', weight: 12.79, change_pct: null, contribution_pp: null },
         { symbol: 'NVDA', name: 'NVIDIA', weight: 13.53, change_pct: null, contribution_pp: null },
@@ -560,6 +560,7 @@ const unpriced = core.sectorConstituents({
 }, 'XLK');
 check('unpriced constituents fall back to weight order',
     unpriced.priced === false && unpriced.holdings[0].symbol === 'NVDA');
+check('unpriced constituents surface an in-progress refresh', unpriced.refreshing === true);
 check('unpriced constituents produce no summary', core.describeConstituents(unpriced) === null);
 check('constituents return null for an unknown sector',
     core.sectorConstituents(CONSTITUENT_PAYLOAD, 'XLE') === null
@@ -591,7 +592,18 @@ const sectorRoute = readFileSync(join(repoRoot, 'backend/routes/sector.py'), 'ut
 check('constituents route is registered on the app',
     sectorRoute.includes("@app.route('/api/sector/constituents')"));
 check('constituents route reads its key from the environment',
-    sectorRoute.includes("os.environ.get('POLYGON_API_KEY'"));
+    sectorRoute.includes("os.environ.get('FINNHUB_API'"));
+check('constituents route accepts either Finnhub variable name',
+    sectorRoute.includes("os.environ.get('FINNHUB_API_KEY'"));
+check('constituents route no longer depends on Polygon', !sectorRoute.includes('POLYGON'));
+// 66 symbols against a 60/min tier: the sweep must be paced, and it must not
+// happen inside a request or the endpoint times out.
+check('constituents route paces its quote sweep',
+    /QUOTE_INTERVAL_SECONDS\s*=\s*1\.\d/.test(sectorRoute) && sectorRoute.includes('time.sleep'));
+check('constituents route builds prices off the request path',
+    sectorRoute.includes('threading.Thread') && sectorRoute.includes("'refreshing'"));
+check('constituents route maps dotted tickers for Finnhub',
+    sectorRoute.includes("replace('.', '-')"));
 check('constituents route never hardcodes a key', !/apiKey=[A-Za-z0-9_]{8,}/.test(sectorRoute));
 check('constituents route degrades to weights without prices',
     sectorRoute.includes("'priced'") && sectorRoute.includes('_load_holdings()'));
@@ -607,6 +619,22 @@ check('constituent assets are cache-busted together',
     && appJs.includes('sector-flow-render.mjs?v=20260731-constituents'));
 check('app fetches constituents from the Flask backend',
     appJs.includes('/api/sector/constituents'));
+check('app retries only while the backend reports a refresh',
+    appJs.includes('payload.refreshing') && appJs.includes('CONSTITUENT_RETRIES'));
+
+// Nav: the tool has to be reachable from the nav, not just by URL.
+const navManifest = JSON.parse(readFileSync(join(repoRoot, 'assets/data/nav-manifest.json'), 'utf8'));
+check('sector flow is in the nav Tools menu',
+    navManifest.toolsLinks.some((l) => l.href === 'sector-flow' && /sector/i.test(l.label)));
+const navComponent = readFileSync(join(repoRoot, 'assets/js/nav-component.js'), 'utf8');
+check('nav fallback list matches the manifest', navComponent.includes("href: 'sector-flow'"));
+check('generated nav manifest is in sync with its source',
+    readFileSync(join(repoRoot, 'assets/js/nav-manifest.js'), 'utf8').includes('"sector-flow"'));
+// The tools list is duplicated in four places. Miss one and the link appears
+// on some pages and not others, which is worse than missing everywhere.
+check('every nav tools list carries the same entry',
+    [ 'assets/js/nav-component.js', 'assets/js/nav-markup.mjs', 'assets/js/nav-manifest.js' ]
+        .every((rel) => readFileSync(join(repoRoot, rel), 'utf8').includes('sector-flow')));
 
 const renderSrc = readFileSync(join(repoRoot, 'assets/js/pages/sector-flow-render.mjs'), 'utf8');
 check('render module has no fetch', !renderSrc.includes('fetch('));

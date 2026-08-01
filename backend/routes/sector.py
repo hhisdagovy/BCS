@@ -3,17 +3,22 @@
 Answers the question the Rotation Atlas cannot: when a sector shows outflow
 pressure, which company inside it is doing the work.
 
-Why this is server-side. Attribution needs a daily bar for every top holding
-(55 symbols). Polygon's per-ticker endpoints are rate limited to a handful of
-calls a minute on our tier, and the grouped-daily endpoint that returns every
-US ticker at once is a multi-megabyte response — too heavy to push at every
-member's browser. One call here, cached for the session, serves everyone with
-a few hundred bytes.
+Why this is server-side. Attribution needs a quote for every top holding plus
+its fund: 66 symbols, one Finnhub call each. Finnhub's free tier allows 60
+calls a minute, so a browser doing this would burn the shared key on a single
+page view and 429 every other member. Here it happens once, paced under the
+limit, cached for the trading day, and served to everyone as a few hundred
+bytes.
+
+Because that build takes over a minute, it never happens inside a request. The
+first call after the cache goes cold returns weights immediately with
+`refreshing: true` and kicks the price build off in the background; the next
+call gets the priced payload.
 
 Honesty constraints:
-  - The Polygon keys are end-of-day tier, so this describes the latest
-    COMPLETED session, never live intraday flow. The payload says which
-    session it measured and the frontend must label it.
+  - Finnhub quotes are change against the prior close, so during market hours
+    this is today's move so far and after the close it is the completed
+    session. The payload carries `quote_at` and the frontend labels it.
   - Weights are a dated snapshot of published fund holdings, not a live feed.
     `holdings_as_of` travels with every response.
   - No key, or no market data, still returns the holdings and weights. The
@@ -23,9 +28,10 @@ Honesty constraints:
 
 import json
 import os
+import threading
 import time
 import urllib.request as _urllib_req
-from datetime import date as _date, datetime, timedelta
+from datetime import date as _date
 from pathlib import Path
 
 from flask import jsonify
@@ -34,15 +40,22 @@ from app_state import state
 
 app = state.app
 
-POLYGON_KEY = os.environ.get('POLYGON_API_KEY', '')
-POLYGON_GROUPED = 'https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks'
+# FINNHUB_API is the name this repo already uses for the key (config.js,
+# deploy.yml). FINNHUB_API_KEY is accepted so a differently named Railway
+# variable does not silently disable the panel.
+FINNHUB_KEY = os.environ.get('FINNHUB_API', '') or os.environ.get('FINNHUB_API_KEY', '')
+FINNHUB_QUOTE = 'https://finnhub.io/api/v1/quote'
+
+# Free tier is 60 calls/minute. Pace under it rather than racing to a 429.
+QUOTE_INTERVAL_SECONDS = 1.1
+QUOTE_TIMEOUT_SECONDS = 8
 
 HOLDINGS_PATH = Path(__file__).resolve().parents[1] / 'data' / 'sector_holdings.json'
 
-# Grouped-daily bars are immutable once a session closes, so this only ever
-# refetches when the trading day rolls over or the process restarts.
 _CACHE = {'key': None, 'payload': None, 'built_at': 0.0}
-_CACHE_TTL_SECONDS = 60 * 60 * 12
+_CACHE_TTL_SECONDS = 60 * 30
+_BUILD_LOCK = threading.Lock()
+_BUILDING = False
 
 
 def _load_holdings():
@@ -50,162 +63,146 @@ def _load_holdings():
         return json.load(fh)
 
 
-def _grouped_daily(day):
-    """Every US ticker's OHLC for one date, or None when that date has no session."""
-    url = f'{POLYGON_GROUPED}/{day}?adjusted=true&apiKey={POLYGON_KEY}'
-    with _urllib_req.urlopen(url, timeout=20) as response:
+def _finnhub_quote(symbol):
+    """Finnhub quote for one symbol, or None when it has nothing usable.
+
+    Finnhub wants dots as hyphens in class-share tickers (BRK.B -> BRK-B).
+    """
+    wire_symbol = symbol.replace('.', '-')
+    url = f'{FINNHUB_QUOTE}?symbol={wire_symbol}&token={FINNHUB_KEY}'
+    with _urllib_req.urlopen(url, timeout=QUOTE_TIMEOUT_SECONDS) as response:
         data = json.loads(response.read().decode())
-    if data.get('status') not in ('OK', 'DELAYED'):
+    # An unknown symbol comes back as an all-zero quote rather than an error.
+    if not data or not data.get('c'):
         return None
-    results = data.get('results') or []
-    return results or None
-
-
-def _closes_for(symbols, day):
-    """Close price per requested symbol for `day`, or None if the market was shut."""
-    rows = _grouped_daily(day)
-    if not rows:
-        return None
-    wanted = set(symbols)
-    closes = {}
-    for row in rows:
-        ticker = row.get('T')
-        if ticker in wanted and row.get('c') is not None:
-            closes[ticker] = float(row['c'])
-    return closes or None
-
-
-def _walk_back_for_session(symbols, start, max_back=6):
-    """Newest completed session on or before `start` that actually has bars."""
-    cursor = start
-    for _ in range(max_back):
-        closes = _closes_for(symbols, cursor.isoformat())
-        if closes:
-            return cursor.isoformat(), closes
-        cursor -= timedelta(days=1)
-    return None, None
+    return data
 
 
 def _every_symbol(holdings):
-    symbols = set()
+    symbols = []
     for etf, entry in holdings['sectors'].items():
-        symbols.add(etf)
+        symbols.append(etf)
         for holding in entry['holdings']:
-            symbols.add(holding['symbol'])
-    return symbols
+            symbols.append(holding['symbol'])
+    # Deduplicated, order preserved, so the pacing below is predictable.
+    return list(dict.fromkeys(symbols))
 
 
-def _build_payload():
-    holdings = _load_holdings()
-    base = {
+def _fetch_quotes(symbols):
+    """Paced quote sweep. One bad symbol never aborts the rest."""
+    quotes = {}
+    for index, symbol in enumerate(symbols):
+        if index:
+            time.sleep(QUOTE_INTERVAL_SECONDS)
+        try:
+            quote = _finnhub_quote(symbol)
+            if quote:
+                quotes[symbol] = quote
+        except Exception as exc:
+            app.logger.warning(f'[BCS] quote failed for {symbol}: {exc}')
+    return quotes
+
+
+def _shape(holdings, quotes=None, refreshing=False):
+    """Builds the response. `quotes` empty means weights-only, never invented."""
+    quotes = quotes or {}
+    quote_times = [q.get('t') for q in quotes.values() if q.get('t')]
+    payload = {
         'holdings_as_of': holdings['as_of'],
         'holdings_source': holdings['source'],
-        'basis': 'latest completed session, close over prior close',
-        'session': None,
-        'prior_session': None,
-        'priced': False,
+        'basis': 'price change versus the prior close',
+        'quote_at': max(quote_times) if quote_times else None,
+        'priced': bool(quotes),
+        'refreshing': refreshing,
         'sectors': {},
     }
-
-    symbols = _every_symbol(holdings)
-    closes = prior_closes = None
-    session = prior_session = None
-
-    if POLYGON_KEY:
-        # Yesterday, not today: an in-progress session has no grouped bar, and
-        # the EOD tier does not publish today's until after the close anyway.
-        session, closes = _walk_back_for_session(symbols, _date.today() - timedelta(days=1))
-        if session:
-            prior = datetime.strptime(session, '%Y-%m-%d').date() - timedelta(days=1)
-            prior_session, prior_closes = _walk_back_for_session(symbols, prior)
-
-    priced = bool(closes and prior_closes)
-    base['session'] = session
-    base['prior_session'] = prior_session
-    base['priced'] = priced
 
     for etf, entry in holdings['sectors'].items():
         rows = []
         for holding in entry['holdings']:
-            symbol = holding['symbol']
+            quote = quotes.get(holding['symbol'])
+            change = quote.get('dp') if quote else None
             row = {
-                'symbol': symbol,
+                'symbol': holding['symbol'],
                 'name': holding['name'],
                 'weight': holding['weight'],
                 'change_pct': None,
                 'contribution_pp': None,
             }
-            if priced:
-                now = closes.get(symbol)
-                before = prior_closes.get(symbol)
-                if now is not None and before:
-                    change = (now - before) / before * 100.0
-                    row['change_pct'] = round(change, 2)
-                    # Weight is a percent of the fund, so weight/100 * change
-                    # is that holding's share of the fund's move, in points.
-                    row['contribution_pp'] = round(holding['weight'] / 100.0 * change, 3)
+            if change is not None:
+                row['change_pct'] = round(float(change), 2)
+                # Weight is a percent of the fund, so weight/100 * change is
+                # that holding's share of the fund's move, in points.
+                row['contribution_pp'] = round(holding['weight'] / 100.0 * float(change), 3)
             rows.append(row)
 
+        etf_quote = quotes.get(etf)
         etf_change = None
-        if priced:
-            now = closes.get(etf)
-            before = prior_closes.get(etf)
-            if now is not None and before:
-                etf_change = round((now - before) / before * 100.0, 2)
+        if etf_quote and etf_quote.get('dp') is not None:
+            etf_change = round(float(etf_quote['dp']), 2)
 
-        base['sectors'][etf] = {
+        payload['sectors'][etf] = {
             'sector_name': entry['sector_name'],
             'etf_change_pct': etf_change,
             'top_weight_pct': round(sum(h['weight'] for h in entry['holdings']), 2),
             'holdings': rows,
         }
 
-    return base
+    return payload
+
+
+def _build_priced_cache():
+    """Background price sweep. Only ever replaces the cache on success."""
+    global _BUILDING
+    try:
+        holdings = _load_holdings()
+        quotes = _fetch_quotes(_every_symbol(holdings))
+        if quotes:
+            _CACHE['payload'] = _shape(holdings, quotes)
+            _CACHE['key'] = _date.today().isoformat()
+            _CACHE['built_at'] = time.time()
+    except Exception as exc:
+        app.logger.warning(f'[BCS] sector constituent refresh failed: {exc}')
+    finally:
+        with _BUILD_LOCK:
+            _BUILDING = False
+
+
+def _start_refresh():
+    """Kicks off one background sweep at a time. Returns True if one is running."""
+    global _BUILDING
+    if not FINNHUB_KEY:
+        return False
+    with _BUILD_LOCK:
+        if _BUILDING:
+            return True
+        _BUILDING = True
+    threading.Thread(target=_build_priced_cache, daemon=True).start()
+    return True
 
 
 @app.route('/api/sector/constituents')
 def sector_constituents():
-    """Top holdings per sector ETF with each name's contribution to the sector move."""
+    """Top holdings per sector ETF with each name's contribution to the move."""
     try:
-        cache_key = _date.today().isoformat()
-        fresh = (
-            _CACHE['payload'] is not None
-            and _CACHE['key'] == cache_key
-            and (time.time() - _CACHE['built_at']) < _CACHE_TTL_SECONDS
-        )
-        if not fresh:
-            _CACHE['payload'] = _build_payload()
-            _CACHE['key'] = cache_key
-            _CACHE['built_at'] = time.time()
-        return jsonify(_CACHE['payload'])
+        holdings = _load_holdings()
     except FileNotFoundError:
         return jsonify({'error': 'sector holdings dataset is missing'}), 500
-    except Exception as exc:  # upstream failure must not take the panel down
-        app.logger.warning(f'[BCS] sector constituents failed: {exc}')
-        try:
-            holdings = _load_holdings()
-        except Exception:
-            return jsonify({'error': str(exc)}), 502
-        return jsonify({
-            'holdings_as_of': holdings['as_of'],
-            'holdings_source': holdings['source'],
-            'basis': 'latest completed session, close over prior close',
-            'session': None,
-            'prior_session': None,
-            'priced': False,
-            'sectors': {
-                etf: {
-                    'sector_name': entry['sector_name'],
-                    'etf_change_pct': None,
-                    'top_weight_pct': round(sum(h['weight'] for h in entry['holdings']), 2),
-                    'holdings': [
-                        {
-                            'symbol': h['symbol'], 'name': h['name'], 'weight': h['weight'],
-                            'change_pct': None, 'contribution_pp': None,
-                        }
-                        for h in entry['holdings']
-                    ],
-                }
-                for etf, entry in holdings['sectors'].items()
-            },
-        })
+
+    fresh = (
+        _CACHE['payload'] is not None
+        and _CACHE['key'] == _date.today().isoformat()
+        and (time.time() - _CACHE['built_at']) < _CACHE_TTL_SECONDS
+    )
+    if fresh:
+        return jsonify(_CACHE['payload'])
+
+    # Stale or cold. Serve what is certain now, refresh prices behind it, and
+    # keep serving the last good payload rather than dropping to weights while
+    # the sweep runs.
+    refreshing = _start_refresh()
+    if _CACHE['payload'] is not None:
+        stale = dict(_CACHE['payload'])
+        stale['refreshing'] = refreshing
+        return jsonify(stale)
+    return jsonify(_shape(holdings, None, refreshing=refreshing))

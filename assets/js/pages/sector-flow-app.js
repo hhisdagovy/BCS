@@ -183,12 +183,17 @@ function paintConstituents(row) {
 }
 
 /**
- * Top holdings per sector, fetched once per page load from the Flask backend.
- * End-of-day data behind a shared cache, so there is nothing to poll. Any
- * failure is silent by design: the atlas is the page, this is context on top
- * of it, and a dead backend must not degrade the sector detail panel.
+ * Top holdings per sector, from the Flask backend's shared daily cache.
+ *
+ * The backend paces its quote sweep under Finnhub's rate limit, so a cold
+ * cache answers with weights and `refreshing: true` while it works. That is
+ * the one case worth a retry; everything else is a single fetch. Failures are
+ * silent by design: the atlas is the page, this is context on top of it, and a
+ * dead backend must not degrade the sector detail panel.
  */
-async function loadConstituents() {
+const CONSTITUENT_RETRIES = [20000, 45000];
+
+async function loadConstituents(attempt = 0) {
     try {
         const response = await fetch(`${FLASK_BASE}/api/sector/constituents`, { cache: 'no-store' });
         if (!response.ok) return;
@@ -196,6 +201,9 @@ async function loadConstituents() {
         if (!payload || !payload.sectors) return;
         state.constituents = payload;
         paintConstituents(state.rows.find((r) => r.etf === state.selectedEtf) || null);
+        if (!payload.priced && payload.refreshing && attempt < CONSTITUENT_RETRIES.length) {
+            setTimeout(() => loadConstituents(attempt + 1), CONSTITUENT_RETRIES[attempt]);
+        }
     } catch (error) {
         console.warn('Sector constituents:', error?.message || error);
     }

@@ -890,8 +890,10 @@ export function tapeAxisTicks(captures, { maxTicks = 8 } = {}) {
    figures are additive and a small name with a big move can outrank a large
    name that sat still.
 
-   End-of-day by construction (the price tier behind it). Never label these as
-   live, and never merge them with the intraday heat score. */
+   The price basis is change against the prior close, so during market hours
+   this is today's move so far and after the bell it is the completed session.
+   Label it from the quote timestamp, never as a fixed "session". It is a
+   separate measurement from the intraday heat score: never merge the two. */
 
 /** Reads one sector out of the /api/sector/constituents payload. */
 export function sectorConstituents(payload, etf) {
@@ -927,7 +929,8 @@ export function sectorConstituents(payload, etf) {
         holdings,
         priced,
         maxAbsContribution: maxAbs,
-        session: payload.session || null,
+        quoteAt: payload.quote_at == null ? null : Number(payload.quote_at),
+        refreshing: Boolean(payload.refreshing),
         holdingsAsOf: payload.holdings_as_of || null,
     };
 }

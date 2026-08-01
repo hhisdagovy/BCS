@@ -325,11 +325,24 @@ function detailRow(label, value) {
 const CONSTITUENT_DATE = typeof Intl !== 'undefined'
     ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
     : null;
+const CONSTITUENT_STAMP = typeof Intl !== 'undefined'
+    ? new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', month: 'short', day: 'numeric',
+        hour: 'numeric', minute: '2-digit',
+    })
+    : null;
 
 function constituentDate(iso) {
     if (!iso || !CONSTITUENT_DATE) return iso || '';
     const ms = new Date(`${iso}T12:00:00Z`).getTime();
     return Number.isFinite(ms) ? CONSTITUENT_DATE.format(new Date(ms)) : iso;
+}
+
+/** Quote timestamps arrive as unix seconds. */
+function constituentStamp(seconds) {
+    if (!seconds || !CONSTITUENT_STAMP) return null;
+    const ms = Number(seconds) * 1000;
+    return Number.isFinite(ms) ? `${CONSTITUENT_STAMP.format(new Date(ms))} ET` : null;
 }
 
 function constituentRow(holding, view) {
@@ -388,9 +401,10 @@ export function renderConstituents(el, payload, etf) {
     title.textContent = 'Inside the fund';
     const basis = document.createElement('span');
     basis.className = 'sf-con-basis';
-    basis.textContent = view.priced && view.session
-        ? `Session of ${constituentDate(view.session)}`
-        : 'Weights only';
+    const stamp = constituentStamp(view.quoteAt);
+    basis.textContent = view.priced
+        ? (stamp ? `Quotes ${stamp}` : 'Latest quotes')
+        : view.refreshing ? 'Prices loading' : 'Weights only';
     head.append(title, basis);
     el.appendChild(head);
 
@@ -419,11 +433,13 @@ export function renderConstituents(el, payload, etf) {
     note.className = 'sf-con-note';
     note.textContent = summary
         ? `${summary} Published weights as of ${constituentDate(view.holdingsAsOf)}. `
-            + 'Contribution is weight times price move for the last completed session, '
+            + 'Contribution is weight times price change against the prior close, '
             + 'not a measure of money entering or leaving the fund.'
         : `Top ${view.holdings.length} holdings by published weight, as of `
-            + `${constituentDate(view.holdingsAsOf)}. Price data unavailable, so no `
-            + 'contribution is shown.';
+            + `${constituentDate(view.holdingsAsOf)}. `
+            + (view.refreshing
+                ? 'Quotes are still loading, so no contribution is shown yet.'
+                : 'Price data unavailable, so no contribution is shown.');
     el.appendChild(note);
 }
 

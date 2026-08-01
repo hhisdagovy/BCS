@@ -84,20 +84,31 @@ question is who moved the sector, not who is biggest.
 
 ### Why the API is server-side
 
-Attribution needs a daily bar for all 55 top holdings. Polygon's per-ticker
-endpoints are rate limited to a handful of calls per minute on our tier, and the
-grouped-daily endpoint that returns every US ticker at once is a multi-megabyte
-response. One call on the backend, cached for the trading day, serves every
-member a few hundred bytes. The route needs `POLYGON_API_KEY` in the Railway
-environment.
+Attribution needs a quote for all 55 top holdings plus their eleven funds: 66
+Finnhub calls against a 60-per-minute tier. A browser doing that would burn the
+shared key on one page view and 429 every other member. The backend does it
+once, paced at ~1.1s per call, caches it, and serves a few hundred bytes.
+
+Because a full sweep takes over a minute it never runs inside a request. A cold
+cache answers immediately with weights and `refreshing: true`, starts the sweep
+on a background thread, and the next call gets prices. The page retries twice
+(20s, 45s) while `refreshing` is set, and not otherwise. A warm-but-stale cache
+keeps serving its last good payload rather than dropping back to weights.
+
+The route reads `FINNHUB_API` from the Railway environment, falling back to
+`FINNHUB_API_KEY`. Finnhub wants dotted tickers hyphenated (`BRK.B` -> `BRK-B`),
+which the route handles.
 
 ### What it is not
 
-- **Not live.** The Polygon keys are end-of-day tier, so this describes the last
-  completed session. The panel labels the session it measured.
-- **Not fund flows.** Contribution is weight times price move. It does not
+- **Not fund flows.** Contribution is weight times price change. It does not
   measure money entering or leaving the fund, and the copy must never say it
   does.
+- **Not the same clock as the heat score.** Finnhub quotes are change against
+  the prior close, so during market hours this is today's move so far and after
+  the bell it is the completed session. The panel labels it from the quote
+  timestamp rather than asserting a session; never merge it with the intraday
+  heat score, which is a different measurement on a different cadence.
 - **Not a live weights feed.** See below.
 
 ### Refreshing sector holdings
@@ -118,8 +129,8 @@ prices move, so refresh it quarterly, or after any large index change.
 The `as_of` date is rendered next to the numbers on the page. If it is stale, a
 member can see that it is stale, which is the point of shipping the date.
 
-Degradation, in order: no `POLYGON_API_KEY` or an upstream failure returns
-holdings and weights with `priced: false`, and the panel shows the names without
+Degradation, in order: no Finnhub key or an upstream failure returns holdings
+and weights with `priced: false`, and the panel shows the names without
 contributions. A missing sector renders nothing at all, leaving the detail panel
 exactly as it was. Nothing is ever synthesized.
 
