@@ -727,3 +727,6 @@
 {"from":"remote-session-previews-need-a-file-not-a-url","to":"svg-motion-size-for-rendered-scale","type":"relates"}
 {"from":"attribution-is-weight-times-move-not-flow","to":"client-service-need-first","type":"supports"}
 {"from":"rem-columns-when-header-and-rows-differ-in-font-size","to":"svg-motion-size-for-rendered-scale","type":"relates"}
+{"from":"grep-a-sibling-value-before-editing-a-duplicated-list","to":"guard-the-syntax-not-the-filename","type":"supports"}
+{"from":"finnhub-quote-quirks-zero-and-dotted-tickers","to":"attribution-is-weight-times-move-not-flow","type":"supports"}
+{"from":"finnhub-quote-quirks-zero-and-dotted-tickers","to":"paged-reads-need-a-total-order","type":"relates"}
