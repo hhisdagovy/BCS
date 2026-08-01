@@ -730,3 +730,6 @@
 {"from":"grep-a-sibling-value-before-editing-a-duplicated-list","to":"guard-the-syntax-not-the-filename","type":"supports"}
 {"from":"finnhub-quote-quirks-zero-and-dotted-tickers","to":"attribution-is-weight-times-move-not-flow","type":"supports"}
 {"from":"finnhub-quote-quirks-zero-and-dotted-tickers","to":"paged-reads-need-a-total-order","type":"relates"}
+{"from":"size-the-fetch-to-what-the-ui-renders","to":"finnhub-quote-quirks-zero-and-dotted-tickers","type":"refines"}
+{"from":"ship-a-reason-field-on-every-degraded-response","to":"remote-session-previews-need-a-file-not-a-url","type":"supports"}
+{"from":"ship-a-reason-field-on-every-degraded-response","to":"size-the-fetch-to-what-the-ui-renders","type":"relates"}
