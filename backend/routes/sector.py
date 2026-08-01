@@ -3,17 +3,16 @@
 Answers the question the Rotation Atlas cannot: when a sector shows outflow
 pressure, which company inside it is doing the work.
 
-Why this is server-side. Attribution needs a quote for every top holding plus
-its fund: 66 symbols, one Finnhub call each. Finnhub's free tier allows 60
-calls a minute, so a browser doing this would burn the shared key on a single
-page view and 429 every other member. Here it happens once, paced under the
-limit, cached for the trading day, and served to everyone as a few hundred
-bytes.
+Design note. The panel only ever shows ONE sector, so this fetches one sector's
+quotes on demand: five holdings plus the fund, six Finnhub calls, answered
+inline in about a second. An earlier version swept all 66 symbols up front,
+which took over a minute, could not run inside a request, and needed a
+background thread plus a client retry to paper over the wait. Per-sector is
+strictly simpler and it is instant for the sector the member is actually
+looking at.
 
-Because that build takes over a minute, it never happens inside a request. The
-first call after the cache goes cold returns weights immediately with
-`refreshing: true` and kicks the price build off in the background; the next
-call gets the priced payload.
+Quotes are cached per symbol and shared across sectors and members, so clicking
+through the map costs nothing after the first visit to each sector.
 
 Honesty constraints:
   - Finnhub quotes are change against the prior close, so during market hours
@@ -21,188 +20,192 @@ Honesty constraints:
     session. The payload carries `quote_at` and the frontend labels it.
   - Weights are a dated snapshot of published fund holdings, not a live feed.
     `holdings_as_of` travels with every response.
-  - No key, or no market data, still returns the holdings and weights. The
-    names inside a sector are useful on their own, and a partial answer beats
-    a fabricated one.
+  - No key, or no market data, still returns the holdings and weights, with a
+    `reason` saying why prices are missing. A partial answer beats a fabricated
+    one, and a diagnosable one beats a silent one.
 """
 
 import json
 import os
 import threading
 import time
+import urllib.error
 import urllib.request as _urllib_req
-from datetime import date as _date
 from pathlib import Path
 
-from flask import jsonify
+from flask import jsonify, request
 
 from app_state import state
 
 app = state.app
 
 # FINNHUB_API is the name this repo already uses for the key (config.js,
-# deploy.yml). FINNHUB_API_KEY is accepted so a differently named Railway
-# variable does not silently disable the panel.
-FINNHUB_KEY = os.environ.get('FINNHUB_API', '') or os.environ.get('FINNHUB_API_KEY', '')
+# deploy.yml, Railway). FINNHUB_API_KEY is accepted as a fallback so a
+# differently named variable does not silently disable the panel.
 FINNHUB_QUOTE = 'https://finnhub.io/api/v1/quote'
-
-# Free tier is 60 calls/minute. Pace under it rather than racing to a 429.
-QUOTE_INTERVAL_SECONDS = 1.1
-QUOTE_TIMEOUT_SECONDS = 8
+QUOTE_TIMEOUT_SECONDS = 6
+QUOTE_TTL_SECONDS = 10 * 60
 
 HOLDINGS_PATH = Path(__file__).resolve().parents[1] / 'data' / 'sector_holdings.json'
 
-_CACHE = {'key': None, 'payload': None, 'built_at': 0.0}
-_CACHE_TTL_SECONDS = 60 * 30
-_BUILD_LOCK = threading.Lock()
-_BUILDING = False
+_QUOTES = {}
+_QUOTES_LOCK = threading.Lock()
+_HOLDINGS_CACHE = None
+
+
+def _finnhub_key():
+    """Read at call time, not import time, so a key added later still works."""
+    return os.environ.get('FINNHUB_API', '').strip() or os.environ.get('FINNHUB_API_KEY', '').strip()
 
 
 def _load_holdings():
-    with open(HOLDINGS_PATH, 'r', encoding='utf-8') as fh:
-        return json.load(fh)
+    global _HOLDINGS_CACHE
+    if _HOLDINGS_CACHE is None:
+        with open(HOLDINGS_PATH, 'r', encoding='utf-8') as fh:
+            _HOLDINGS_CACHE = json.load(fh)
+    return _HOLDINGS_CACHE
 
 
-def _finnhub_quote(symbol):
-    """Finnhub quote for one symbol, or None when it has nothing usable.
-
-    Finnhub wants dots as hyphens in class-share tickers (BRK.B -> BRK-B).
-    """
-    wire_symbol = symbol.replace('.', '-')
-    url = f'{FINNHUB_QUOTE}?symbol={wire_symbol}&token={FINNHUB_KEY}'
-    with _urllib_req.urlopen(url, timeout=QUOTE_TIMEOUT_SECONDS) as response:
-        data = json.loads(response.read().decode())
-    # An unknown symbol comes back as an all-zero quote rather than an error.
-    if not data or not data.get('c'):
+def _cached_quote(symbol):
+    with _QUOTES_LOCK:
+        entry = _QUOTES.get(symbol)
+    if not entry:
         return None
-    return data
+    fetched_at, quote = entry
+    if time.time() - fetched_at > QUOTE_TTL_SECONDS:
+        return None
+    return quote
 
 
-def _every_symbol(holdings):
-    symbols = []
-    for etf, entry in holdings['sectors'].items():
-        symbols.append(etf)
-        for holding in entry['holdings']:
-            symbols.append(holding['symbol'])
-    # Deduplicated, order preserved, so the pacing below is predictable.
-    return list(dict.fromkeys(symbols))
+def _fetch_quote(symbol, key):
+    """One Finnhub quote. Returns (quote|None, error|None).
 
-
-def _fetch_quotes(symbols):
-    """Paced quote sweep. One bad symbol never aborts the rest."""
-    quotes = {}
-    for index, symbol in enumerate(symbols):
-        if index:
-            time.sleep(QUOTE_INTERVAL_SECONDS)
-        try:
-            quote = _finnhub_quote(symbol)
-            if quote:
-                quotes[symbol] = quote
-        except Exception as exc:
-            app.logger.warning(f'[BCS] quote failed for {symbol}: {exc}')
-    return quotes
-
-
-def _shape(holdings, quotes=None, refreshing=False):
-    """Builds the response. `quotes` empty means weights-only, never invented."""
-    quotes = quotes or {}
-    quote_times = [q.get('t') for q in quotes.values() if q.get('t')]
-    payload = {
-        'holdings_as_of': holdings['as_of'],
-        'holdings_source': holdings['source'],
-        'basis': 'price change versus the prior close',
-        'quote_at': max(quote_times) if quote_times else None,
-        'priced': bool(quotes),
-        'refreshing': refreshing,
-        'sectors': {},
-    }
-
-    for etf, entry in holdings['sectors'].items():
-        rows = []
-        for holding in entry['holdings']:
-            quote = quotes.get(holding['symbol'])
-            change = quote.get('dp') if quote else None
-            row = {
-                'symbol': holding['symbol'],
-                'name': holding['name'],
-                'weight': holding['weight'],
-                'change_pct': None,
-                'contribution_pp': None,
-            }
-            if change is not None:
-                row['change_pct'] = round(float(change), 2)
-                # Weight is a percent of the fund, so weight/100 * change is
-                # that holding's share of the fund's move, in points.
-                row['contribution_pp'] = round(holding['weight'] / 100.0 * float(change), 3)
-            rows.append(row)
-
-        etf_quote = quotes.get(etf)
-        etf_change = None
-        if etf_quote and etf_quote.get('dp') is not None:
-            etf_change = round(float(etf_quote['dp']), 2)
-
-        payload['sectors'][etf] = {
-            'sector_name': entry['sector_name'],
-            'etf_change_pct': etf_change,
-            'top_weight_pct': round(sum(h['weight'] for h in entry['holdings']), 2),
-            'holdings': rows,
-        }
-
-    return payload
-
-
-def _build_priced_cache():
-    """Background price sweep. Only ever replaces the cache on success."""
-    global _BUILDING
+    Finnhub wants dotted tickers hyphenated (BRK.B -> BRK-B), and answers for
+    an unknown symbol with an all-zero body and a 200 rather than an error.
+    """
+    url = f'{FINNHUB_QUOTE}?symbol={symbol.replace(".", "-")}&token={key}'
     try:
-        holdings = _load_holdings()
-        quotes = _fetch_quotes(_every_symbol(holdings))
-        if quotes:
-            _CACHE['payload'] = _shape(holdings, quotes)
-            _CACHE['key'] = _date.today().isoformat()
-            _CACHE['built_at'] = time.time()
+        with _urllib_req.urlopen(url, timeout=QUOTE_TIMEOUT_SECONDS) as response:
+            data = json.loads(response.read().decode())
+    except urllib.error.HTTPError as exc:
+        return None, ('rate_limited' if exc.code == 429 else f'http_{exc.code}')
     except Exception as exc:
-        app.logger.warning(f'[BCS] sector constituent refresh failed: {exc}')
-    finally:
-        with _BUILD_LOCK:
-            _BUILDING = False
+        app.logger.warning(f'[BCS] quote failed for {symbol}: {exc}')
+        return None, 'upstream_error'
+    if not data or not data.get('c'):
+        return None, None  # unknown symbol: no data, but not a failure
+    with _QUOTES_LOCK:
+        _QUOTES[symbol] = (time.time(), data)
+    return data, None
 
 
-def _start_refresh():
-    """Kicks off one background sweep at a time. Returns True if one is running."""
-    global _BUILDING
-    if not FINNHUB_KEY:
-        return False
-    with _BUILD_LOCK:
-        if _BUILDING:
-            return True
-        _BUILDING = True
-    threading.Thread(target=_build_priced_cache, daemon=True).start()
-    return True
+def _quotes_for(symbols, key):
+    """Cache-first quote lookup. Stops early if the upstream rate limits us."""
+    quotes = {}
+    error = None
+    for symbol in symbols:
+        cached = _cached_quote(symbol)
+        if cached:
+            quotes[symbol] = cached
+            continue
+        if error == 'rate_limited':
+            continue
+        quote, failure = _fetch_quote(symbol, key)
+        if quote:
+            quotes[symbol] = quote
+        elif failure:
+            error = failure
+    return quotes, error
+
+
+def _sector_payload(etf, entry, quotes):
+    rows = []
+    for holding in entry['holdings']:
+        quote = quotes.get(holding['symbol'])
+        change = quote.get('dp') if quote else None
+        row = {
+            'symbol': holding['symbol'],
+            'name': holding['name'],
+            'weight': holding['weight'],
+            'change_pct': None,
+            'contribution_pp': None,
+        }
+        if change is not None:
+            row['change_pct'] = round(float(change), 2)
+            # Weight is a percent of the fund, so weight/100 * change is that
+            # holding's share of the fund's move, in points.
+            row['contribution_pp'] = round(holding['weight'] / 100.0 * float(change), 3)
+        rows.append(row)
+
+    fund = quotes.get(etf)
+    return {
+        'sector_name': entry['sector_name'],
+        'etf_change_pct': round(float(fund['dp']), 2) if fund and fund.get('dp') is not None else None,
+        'top_weight_pct': round(sum(h['weight'] for h in entry['holdings']), 2),
+        'holdings': rows,
+    }
 
 
 @app.route('/api/sector/constituents')
 def sector_constituents():
-    """Top holdings per sector ETF with each name's contribution to the move."""
+    """Top holdings for a sector, with each name's contribution to its move.
+
+    `?etf=XLK` prices that one sector inline. Without it, every sector comes
+    back with whatever quotes are already cached, so the response stays fast.
+    """
     try:
         holdings = _load_holdings()
     except FileNotFoundError:
         return jsonify({'error': 'sector holdings dataset is missing'}), 500
 
-    fresh = (
-        _CACHE['payload'] is not None
-        and _CACHE['key'] == _date.today().isoformat()
-        and (time.time() - _CACHE['built_at']) < _CACHE_TTL_SECONDS
-    )
-    if fresh:
-        return jsonify(_CACHE['payload'])
+    key = _finnhub_key()
+    wanted = (request.args.get('etf') or '').strip().upper()
+    if wanted and wanted not in holdings['sectors']:
+        return jsonify({'error': f'unknown sector etf: {wanted}'}), 404
 
-    # Stale or cold. Serve what is certain now, refresh prices behind it, and
-    # keep serving the last good payload rather than dropping to weights while
-    # the sweep runs.
-    refreshing = _start_refresh()
-    if _CACHE['payload'] is not None:
-        stale = dict(_CACHE['payload'])
-        stale['refreshing'] = refreshing
-        return jsonify(stale)
-    return jsonify(_shape(holdings, None, refreshing=refreshing))
+    targets = {wanted: holdings['sectors'][wanted]} if wanted else holdings['sectors']
+
+    error = None
+    if wanted and key:
+        symbols = [wanted] + [h['symbol'] for h in targets[wanted]['holdings']]
+        quotes, error = _quotes_for(symbols, key)
+    else:
+        # No sector asked for, or no key: serve only what is already cached.
+        quotes = {}
+        for etf, entry in targets.items():
+            for symbol in [etf] + [h['symbol'] for h in entry['holdings']]:
+                cached = _cached_quote(symbol)
+                if cached:
+                    quotes[symbol] = cached
+
+    sectors = {etf: _sector_payload(etf, entry, quotes) for etf, entry in targets.items()}
+    priced = any(
+        row['contribution_pp'] is not None
+        for sector in sectors.values() for row in sector['holdings']
+    )
+
+    # Why prices are missing, so this is diagnosable from the browser instead
+    # of by guesswork. Never reports the key itself, only whether one is set.
+    if priced:
+        reason = 'ok'
+    elif not key:
+        reason = 'no_api_key'
+    elif error:
+        reason = error
+    elif not wanted:
+        reason = 'no_sector_requested'
+    else:
+        reason = 'no_quotes_returned'
+
+    quote_times = [q.get('t') for q in quotes.values() if q.get('t')]
+    return jsonify({
+        'holdings_as_of': holdings['as_of'],
+        'holdings_source': holdings['source'],
+        'basis': 'price change versus the prior close',
+        'quote_at': max(quote_times) if quote_times else None,
+        'priced': priced,
+        'reason': reason,
+        'key_present': bool(key),
+        'etf': wanted or None,
+        'sectors': sectors,
+    })

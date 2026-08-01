@@ -82,22 +82,42 @@ question is who moved the sector, not who is biggest.
 | Rendering | `renderConstituents` in `sector-flow-render.mjs` |
 | Containers | `#sf-constituents` (desktop), `#sf-mobile-constituents` (mobile) |
 
-### Why the API is server-side
+### Why the API is server-side, and why it is per sector
 
-Attribution needs a quote for all 55 top holdings plus their eleven funds: 66
-Finnhub calls against a 60-per-minute tier. A browser doing that would burn the
-shared key on one page view and 429 every other member. The backend does it
-once, paced at ~1.1s per call, caches it, and serves a few hundred bytes.
+The panel only ever shows one sector, so `GET /api/sector/constituents?etf=XLK`
+prices exactly that one: five holdings plus the fund, six Finnhub calls,
+answered inline in about a second. Quotes are cached per symbol for 10 minutes
+and shared across sectors and members, so clicking through the map is free after
+the first visit to each sector.
 
-Because a full sweep takes over a minute it never runs inside a request. A cold
-cache answers immediately with weights and `refreshing: true`, starts the sweep
-on a background thread, and the next call gets prices. The page retries twice
-(20s, 45s) while `refreshing` is set, and not otherwise. A warm-but-stale cache
-keeps serving its last good payload rather than dropping back to weights.
+It is server-side because the Finnhub key is a shared free-tier key at 60
+calls/minute. A browser fetching its own quotes would burn that on one page view
+and 429 every other member.
 
-The route reads `FINNHUB_API` from the Railway environment, falling back to
-`FINNHUB_API_KEY`. Finnhub wants dotted tickers hyphenated (`BRK.B` -> `BRK-B`),
-which the route handles.
+Without `?etf=`, every sector comes back using only quotes already cached, so
+the endpoint never fires a burst of upstream calls.
+
+An earlier version swept all 66 symbols up front. That took over a minute, could
+not run inside a request, and needed a background thread plus a client retry to
+hide the wait. Per-sector removed all of it.
+
+### Diagnosing it
+
+Every response carries `reason` and `key_present`, so open the endpoint in a
+browser and read why it is not priced:
+
+| `reason` | Meaning |
+|---|---|
+| `ok` | Priced. |
+| `no_api_key` | Neither `FINNHUB_API` nor `FINNHUB_API_KEY` is set on the backend. |
+| `rate_limited` | Finnhub returned 429. Cached sectors still price. |
+| `http_4xx` / `http_5xx` / `upstream_error` | Finnhub failed. |
+| `no_quotes_returned` | The key works but no symbol in that sector returned a quote. |
+| `no_sector_requested` | Called without `?etf=` and nothing was cached yet. |
+
+`key_present` reports only whether a key is set. The key itself never appears in
+a response. `/api/health` reports the deployed git sha, which is the fastest way
+to tell whether a backend change actually shipped.
 
 ### What it is not
 
@@ -129,9 +149,15 @@ prices move, so refresh it quarterly, or after any large index change.
 The `as_of` date is rendered next to the numbers on the page. If it is stale, a
 member can see that it is stale, which is the point of shipping the date.
 
+The route reads `FINNHUB_API` from the Railway environment, falling back to
+`FINNHUB_API_KEY`, at call time rather than import time, so a key added after
+boot still works. Finnhub wants dotted tickers hyphenated (`BRK.B` -> `BRK-B`),
+and answers for an unknown symbol with an all-zero body and a 200 rather than an
+error; both are handled.
+
 Degradation, in order: no Finnhub key or an upstream failure returns holdings
-and weights with `priced: false`, and the panel shows the names without
-contributions. A missing sector renders nothing at all, leaving the detail panel
+and weights with `priced: false` and a `reason`, and the panel shows the names
+without contributions. A missing sector renders nothing at all, leaving the detail panel
 exactly as it was. Nothing is ever synthesized.
 
 ## Frontend data flow

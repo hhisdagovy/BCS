@@ -930,7 +930,9 @@ export function sectorConstituents(payload, etf) {
         priced,
         maxAbsContribution: maxAbs,
         quoteAt: payload.quote_at == null ? null : Number(payload.quote_at),
-        refreshing: Boolean(payload.refreshing),
+        // Why prices are missing, straight from the backend, so an empty panel
+        // is diagnosable instead of ambiguous.
+        reason: payload.reason || null,
         holdingsAsOf: payload.holdings_as_of || null,
     };
 }

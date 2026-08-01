@@ -180,32 +180,55 @@ function paintConstituents(row) {
     const etf = row ? row.etf : null;
     render.renderConstituents(els.constituents, state.constituents, etf);
     render.renderConstituents(els.mobileConstituents, state.constituents, etf);
+    if (etf) loadConstituents(etf);
 }
 
 /**
- * Top holdings per sector, from the Flask backend's shared daily cache.
+ * Top holdings for one sector, from the Flask backend.
  *
- * The backend paces its quote sweep under Finnhub's rate limit, so a cold
- * cache answers with weights and `refreshing: true` while it works. That is
- * the one case worth a retry; everything else is a single fetch. Failures are
- * silent by design: the atlas is the page, this is context on top of it, and a
- * dead backend must not degrade the sector detail panel.
+ * Fetched per selected sector: six quotes server-side, about a second, and the
+ * backend caches them so the second visit to a sector is free. Results merge
+ * into one payload so switching back to a sector paints instantly from what we
+ * already have. Failures are silent by design: the atlas is the page, this is
+ * context on top of it, and a dead backend must not degrade the detail panel.
  */
-const CONSTITUENT_RETRIES = [20000, 45000];
+const constituentRequests = new Set();
 
-async function loadConstituents(attempt = 0) {
+async function loadConstituents(etf) {
+    if (!etf || constituentRequests.has(etf)) return;
+    // Already priced this sector; nothing to re-fetch until the page reloads.
+    const known = state.constituents && state.constituents.sectors
+        ? state.constituents.sectors[etf]
+        : null;
+    if (known && known.holdings.some((h) => h.contribution_pp != null)) return;
+
+    constituentRequests.add(etf);
     try {
-        const response = await fetch(`${FLASK_BASE}/api/sector/constituents`, { cache: 'no-store' });
+        const response = await fetch(
+            `${FLASK_BASE}/api/sector/constituents?etf=${encodeURIComponent(etf)}`,
+            { cache: 'no-store' }
+        );
         if (!response.ok) return;
         const payload = await response.json();
         if (!payload || !payload.sectors) return;
-        state.constituents = payload;
-        paintConstituents(state.rows.find((r) => r.etf === state.selectedEtf) || null);
-        if (!payload.priced && payload.refreshing && attempt < CONSTITUENT_RETRIES.length) {
-            setTimeout(() => loadConstituents(attempt + 1), CONSTITUENT_RETRIES[attempt]);
+        if (payload.reason && payload.reason !== 'ok') {
+            // Surfaced once per sector, so a misconfigured backend is findable
+            // from the console instead of looking like an empty panel.
+            console.warn(`Sector constituents (${etf}): ${payload.reason}`);
+        }
+        state.constituents = {
+            ...payload,
+            sectors: { ...(state.constituents?.sectors || {}), ...payload.sectors },
+        };
+        const row = state.rows.find((r) => r.etf === state.selectedEtf) || null;
+        if (row) {
+            render.renderConstituents(els.constituents, state.constituents, row.etf);
+            render.renderConstituents(els.mobileConstituents, state.constituents, row.etf);
         }
     } catch (error) {
         console.warn('Sector constituents:', error?.message || error);
+    } finally {
+        constituentRequests.delete(etf);
     }
 }
 
@@ -779,8 +802,6 @@ async function initSectorFlow() {
         paint();
         await loadTimeframe({ showLoading: true });
         startPolling();
-        // Not awaited: end-of-day context must never delay the live atlas.
-        loadConstituents();
     } catch (e) {
         document.documentElement.classList.remove('bcs-auth-pending');
         console.error('[sector-flow] init error', e);

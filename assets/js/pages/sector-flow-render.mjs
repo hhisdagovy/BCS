@@ -404,7 +404,7 @@ export function renderConstituents(el, payload, etf) {
     const stamp = constituentStamp(view.quoteAt);
     basis.textContent = view.priced
         ? (stamp ? `Quotes ${stamp}` : 'Latest quotes')
-        : view.refreshing ? 'Prices loading' : 'Weights only';
+        : 'Weights only';
     head.append(title, basis);
     el.appendChild(head);
 
@@ -437,9 +437,7 @@ export function renderConstituents(el, payload, etf) {
             + 'not a measure of money entering or leaving the fund.'
         : `Top ${view.holdings.length} holdings by published weight, as of `
             + `${constituentDate(view.holdingsAsOf)}. `
-            + (view.refreshing
-                ? 'Quotes are still loading, so no contribution is shown yet.'
-                : 'Price data unavailable, so no contribution is shown.');
+            + 'Price data unavailable, so no contribution is shown.';
     el.appendChild(note);
 }
 

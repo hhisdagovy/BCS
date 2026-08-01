@@ -508,7 +508,7 @@ const CONSTITUENT_PAYLOAD = {
     holdings_as_of: '2026-07-31',
     quote_at: 1785600000,
     priced: true,
-    refreshing: false,
+    reason: 'ok',
     sectors: {
         XLK: {
             sector_name: 'Technology',
@@ -552,7 +552,7 @@ check('constituent summary never claims measured money flow',
 
 // Unpriced payloads must degrade to weights, never to invented numbers.
 const unpriced = core.sectorConstituents({
-    holdings_as_of: '2026-07-31', priced: false, refreshing: true,
+    holdings_as_of: '2026-07-31', priced: false, reason: 'no_api_key',
     sectors: { XLK: { sector_name: 'Technology', top_weight_pct: 43.84, holdings: [
         { symbol: 'AAPL', name: 'Apple', weight: 12.79, change_pct: null, contribution_pp: null },
         { symbol: 'NVDA', name: 'NVIDIA', weight: 13.53, change_pct: null, contribution_pp: null },
@@ -560,7 +560,7 @@ const unpriced = core.sectorConstituents({
 }, 'XLK');
 check('unpriced constituents fall back to weight order',
     unpriced.priced === false && unpriced.holdings[0].symbol === 'NVDA');
-check('unpriced constituents surface an in-progress refresh', unpriced.refreshing === true);
+check('unpriced constituents surface why prices are missing', unpriced.reason === 'no_api_key');
 check('unpriced constituents produce no summary', core.describeConstituents(unpriced) === null);
 check('constituents return null for an unknown sector',
     core.sectorConstituents(CONSTITUENT_PAYLOAD, 'XLE') === null
@@ -598,12 +598,23 @@ check('constituents route accepts either Finnhub variable name',
 check('constituents route no longer depends on Polygon', !sectorRoute.includes('POLYGON'));
 // 66 symbols against a 60/min tier: the sweep must be paced, and it must not
 // happen inside a request or the endpoint times out.
-check('constituents route paces its quote sweep',
-    /QUOTE_INTERVAL_SECONDS\s*=\s*1\.\d/.test(sectorRoute) && sectorRoute.includes('time.sleep'));
-check('constituents route builds prices off the request path',
-    sectorRoute.includes('threading.Thread') && sectorRoute.includes("'refreshing'"));
+// One sector at a time (6 quotes), not a 66-symbol sweep: that is what keeps
+// the response inline and under the rate limit.
+check('constituents route prices one sector per request',
+    sectorRoute.includes("request.args.get('etf')"));
+check('constituents route caches quotes across sectors and members',
+    sectorRoute.includes('_QUOTES') && /QUOTE_TTL_SECONDS/.test(sectorRoute));
+check('constituents route reports why prices are missing',
+    ["'no_api_key'", "'rate_limited'", "'ok'"].every((r) => sectorRoute.includes(r))
+    && sectorRoute.includes("'key_present'"));
+check('constituents route never returns the key itself',
+    !/jsonify\([^)]*FINNHUB/s.test(sectorRoute) && !sectorRoute.includes("'key':"));
+check('constituents route reads the key at call time',
+    sectorRoute.includes('def _finnhub_key()'));
+check('constituents route handles the rate-limit response',
+    sectorRoute.includes('429'));
 check('constituents route maps dotted tickers for Finnhub',
-    sectorRoute.includes("replace('.', '-')"));
+    /replace\((["'])\.\1,\s*(["'])-\2\)/.test(sectorRoute));
 check('constituents route never hardcodes a key', !/apiKey=[A-Za-z0-9_]{8,}/.test(sectorRoute));
 check('constituents route degrades to weights without prices',
     sectorRoute.includes("'priced'") && sectorRoute.includes('_load_holdings()'));
@@ -619,8 +630,10 @@ check('constituent assets are cache-busted together',
     && appJs.includes('sector-flow-render.mjs?v=20260731-constituents'));
 check('app fetches constituents from the Flask backend',
     appJs.includes('/api/sector/constituents'));
-check('app retries only while the backend reports a refresh',
-    appJs.includes('payload.refreshing') && appJs.includes('CONSTITUENT_RETRIES'));
+check('app requests constituents for the selected sector only',
+    appJs.includes('/api/sector/constituents?etf=') && appJs.includes('encodeURIComponent(etf)'));
+check('app does not refetch a sector it already priced',
+    appJs.includes('contribution_pp != null') && appJs.includes('constituentRequests'));
 
 // Nav: the tool has to be reachable from the nav, not just by URL.
 const navManifest = JSON.parse(readFileSync(join(repoRoot, 'assets/data/nav-manifest.json'), 'utf8'));
