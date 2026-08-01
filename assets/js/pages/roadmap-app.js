@@ -180,14 +180,25 @@
         }
 
         async function initRoadmapRemote() {
-            const supabase = await getSupabase();
-            let staff = false;
+            const isLocalPreview = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+            if (isLocalPreview) return;
+
             try {
-                staff = await isStaffUser(supabase);
-            } catch (_) {}
-            if (await checkPageMaintenance('roadmap', 'maintenance.html', staff)) return;
-            await loadSupabaseMilestones();
-            await loadSiteStats();
+                const supabase = await getSupabase();
+                let staff = false;
+                try {
+                    staff = await isStaffUser(supabase);
+                } catch (_) {}
+                if (await checkPageMaintenance('roadmap', 'maintenance.html', staff)) return;
+
+                /* Legacy deck markup can still opt into managed roadmap data. */
+                if (document.getElementById('rm-supabase-milestones')) {
+                    await loadSupabaseMilestones();
+                    await loadSiteStats();
+                }
+            } catch (error) {
+                console.warn('[BCS Roadmap] Maintenance check unavailable:', error);
+            }
         }
 
         initRoadmapRemote();

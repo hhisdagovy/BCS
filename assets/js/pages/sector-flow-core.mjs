@@ -175,60 +175,79 @@ export function describeSector(row) {
 
 /* ── Map geometry (pure math so it is testable) ──────────────────── */
 
-export const MAP_VIEWBOX = { width: 980, height: 640 };
-export const NODE_SIZE = { width: 138, height: 74 };
+export const MAP_VIEWBOX = { width: 1120, height: 700 };
+export const NODE_SIZE = { width: 158, height: 68 };
 
-/**
- * Positions n nodes on an ellipse centered in the viewBox, starting at the
- * top and moving clockwise. Returns [{x, y}] of node centers.
- */
-export function nodePositions(count, viewBox = MAP_VIEWBOX) {
-    const cx = viewBox.width / 2;
-    const cy = viewBox.height / 2;
-    const rx = viewBox.width / 2 - NODE_SIZE.width / 2 - 12;
-    const ry = viewBox.height / 2 - NODE_SIZE.height / 2 - 12;
-    const positions = [];
-    for (let i = 0; i < count; i++) {
-        const angle = -Math.PI / 2 + (2 * Math.PI * i) / count;
-        positions.push({
-            x: Math.round(cx + rx * Math.cos(angle)),
-            y: Math.round(cy + ry * Math.sin(angle)),
-        });
-    }
-    return positions;
+export const FLOW_FILTERS = ['top3', 'all', 'selected'];
+export const COMPARE_MODES = ['relative', 'absolute'];
+export const RANK_SORTS = ['pressure', 'relative', 'confidence'];
+
+export function pressureLane(heatScore) {
+    const heat = Number(heatScore) || 0;
+    if (heat > 15) return 'inflow';
+    if (heat < -15) return 'outflow';
+    return 'neutral';
+}
+
+export function pressureSymbol(heatScore) {
+    const lane = pressureLane(heatScore);
+    if (lane === 'inflow') return '▲';
+    if (lane === 'outflow') return '▼';
+    return '•';
 }
 
 /**
- * Cubic bezier path between two node centers, bowed toward the map center
- * so simultaneous edges do not overlap node boxes.
+ * The V2 map uses three stable lanes instead of an ellipse. Each lane is
+ * ordered by return versus SPY, so higher cards are outperforming peers in
+ * the same pressure state. A rare lane with more than six sectors splits
+ * into two sub-columns instead of allowing cards to overlap.
  */
-export function edgePath(src, dst, viewBox = MAP_VIEWBOX) {
-    const cx = viewBox.width / 2;
-    const cy = viewBox.height / 2;
-    const pull = 0.42;
-    const c1 = { x: src.x + (cx - src.x) * pull, y: src.y + (cy - src.y) * pull };
-    const c2 = { x: dst.x + (cx - dst.x) * pull, y: dst.y + (cy - dst.y) * pull };
-    // Trim the start/end to the node's rectangular border plus a uniform gap,
-    // so every edge starts and ends exactly at the card edge regardless of the
-    // approach angle. A fixed radial distance lands inside the card for
-    // horizontal approaches and outside it for vertical ones.
-    const trim = (from, toward, gap) => {
-        const dx = toward.x - from.x;
-        const dy = toward.y - from.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len;
-        const uy = dy / len;
-        const toBorder = Math.min(
-            ux === 0 ? Infinity : (NODE_SIZE.width / 2) / Math.abs(ux),
-            uy === 0 ? Infinity : (NODE_SIZE.height / 2) / Math.abs(uy)
-        );
-        const t = toBorder + gap;
-        return { x: from.x + ux * t, y: from.y + uy * t };
+export function flowMapPositions(rows, viewBox = MAP_VIEWBOX) {
+    const laneX = {
+        outflow: Math.round(viewBox.width * 0.14),
+        neutral: Math.round(viewBox.width * 0.50),
+        inflow: Math.round(viewBox.width * 0.86),
     };
-    const start = trim(src, c1, 6);
-    const end = trim(dst, c2, 10);
+    const groups = { outflow: [], neutral: [], inflow: [] };
+    for (const row of rows || []) groups[pressureLane(row.heat_score)].push(row);
+    Object.values(groups).forEach((group) => group.sort((a, b) =>
+        Number(b.relative_return_pct) - Number(a.relative_return_pct)));
+
+    const result = {};
+    const top = 120;
+    const bottom = viewBox.height - 34;
+    for (const [lane, group] of Object.entries(groups)) {
+        const columns = group.length > 6 ? 2 : 1;
+        const perColumn = Math.ceil(group.length / columns);
+        group.forEach((row, index) => {
+            const column = columns === 1 ? 0 : Math.floor(index / perColumn);
+            const indexInColumn = columns === 1 ? index : index % perColumn;
+            const countInColumn = columns === 1
+                ? group.length
+                : Math.min(perColumn, group.length - column * perColumn);
+            const step = countInColumn > 1 ? (bottom - top) / (countInColumn - 1) : 0;
+            result[row.etf] = {
+                x: laneX[lane] + (columns === 2 ? (column === 0 ? -84 : 84) : 0),
+                y: Math.round(countInColumn === 1 ? (top + bottom) / 2 : top + step * indexInColumn),
+                lane,
+                laneRank: index + 1,
+            };
+        });
+    }
+    return result;
+}
+
+/**
+ * Route an edge through a dedicated center lane. Adjacent routes receive
+ * different offsets, which keeps arrowheads and hover targets separable.
+ */
+export function edgePath(src, dst, viewBox = MAP_VIEWBOX, laneOffset = 0) {
+    const direction = dst.x >= src.x ? 1 : -1;
+    const start = { x: src.x + direction * (NODE_SIZE.width / 2 + 6), y: src.y };
+    const end = { x: dst.x - direction * (NODE_SIZE.width / 2 + 10), y: dst.y };
+    const laneX = viewBox.width / 2 + laneOffset;
     return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} `
-        + `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, `
+        + `C ${laneX.toFixed(1)} ${start.y.toFixed(1)}, ${laneX.toFixed(1)} ${end.y.toFixed(1)}, `
         + `${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 }
 
@@ -239,6 +258,61 @@ export function edgeStrokeWidth(rotationStrength) {
 export function edgeOpacity(confidence) {
     const c = Math.max(0, Math.min(1, Number(confidence) || 0));
     return 0.25 + c * 0.55;
+}
+
+export function filterFlowEdges(edges, { mode = 'top3', selectedEtf = null } = {}) {
+    const ordered = topEdges(edges || [], Number.MAX_SAFE_INTEGER);
+    if (mode === 'all') return ordered;
+    if (mode === 'selected') {
+        if (!selectedEtf) return ordered.slice(0, 3);
+        return ordered.filter((edge) => edge.source_etf === selectedEtf
+            || edge.destination_etf === selectedEtf);
+    }
+    return ordered.slice(0, 3);
+}
+
+export function rankedPressureRows(rows, direction, sort = 'pressure', limit = 5) {
+    const expected = direction === 'outflow' ? 'outflow' : 'inflow';
+    const filtered = (rows || []).filter((row) => pressureLane(row.heat_score) === expected);
+    const sign = expected === 'outflow' ? -1 : 1;
+    filtered.sort((a, b) => {
+        if (sort === 'confidence') return Number(b.confidence) - Number(a.confidence);
+        if (sort === 'relative') {
+            return expected === 'outflow'
+                ? Number(a.relative_return_pct) - Number(b.relative_return_pct)
+                : Number(b.relative_return_pct) - Number(a.relative_return_pct);
+        }
+        return sign * (Number(b.heat_score) - Number(a.heat_score));
+    });
+    return filtered.slice(0, limit);
+}
+
+export function liveSnapshotSummary(rows, edges) {
+    if (!rows || !rows.length) return null;
+    const ordered = sortedByHeat(rows);
+    const strongest = ordered[0];
+    const weakest = ordered[ordered.length - 1];
+    const confidences = rows.map((row) => Number(row.confidence)).filter(Number.isFinite);
+    const avgConfidence = confidences.length
+        ? confidences.reduce((total, value) => total + value, 0) / confidences.length
+        : null;
+    return {
+        regime: rotationRegimeLabel(rows),
+        leader: strongest,
+        laggard: weakest,
+        avgConfidence,
+        routeCount: Array.isArray(edges) ? edges.length : 0,
+    };
+}
+
+export function sectorReadout(row, timeframeLabel) {
+    if (!row) return '';
+    const pressure = heatDirectionLabel(row.heat_score);
+    const comparison = Number(row.relative_return_pct) >= 0 ? 'outperforming' : 'lagging';
+    const relativeMagnitude = `${Math.abs(Number(row.relative_return_pct) || 0).toFixed(2)}%`;
+    return `${row.sector_name} shows ${pressure} and is ${comparison} SPY by `
+        + `${relativeMagnitude} over ${timeframeLabel.toLowerCase()}. `
+        + `Model confidence is ${formatConfidence(row.confidence)}.`;
 }
 
 /* ═══════════════════════════════════════════════════════════════════

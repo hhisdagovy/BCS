@@ -15,7 +15,7 @@ side: page, schema, RLS, data flow, deployment, and rollback.
 | File | Role |
 |---|---|
 | `sector-flow.html` | Member page shell. `bcs-auth-pending` head gate, internal nav, noindex. |
-| `assets/css/pages/sector-flow.css` | All page styles. Desktop map + side panels; mobile ranked list; reduced-motion rules. |
+| `assets/css/pages/sector-flow.css` | All page styles. V2 command bar, summary strip, three-lane map, persistent detail rail, rank board, mobile sector index, atlas charts, and reduced-motion rules. |
 | `assets/js/pages/sector-flow-core.mjs` | Pure logic: snapshot validation, stale-state, heat tiers, rankings, regime label, map geometry. No DOM, no fetch — node-tested. |
 | `assets/js/pages/sector-flow-render.mjs` | DOM/SVG builders. No fetch, no auth — drivable with fixtures. |
 | `assets/js/pages/sector-flow-app.js` | Wiring: auth gate, Supabase reads, 60s visibility-aware polling (atlas on a 3-minute cadence, today's window only), timeframe/view/range switching with a request-sequence guard + AbortController. |
@@ -24,6 +24,45 @@ side: page, schema, RLS, data flow, deployment, and rollback.
 These files belong to `sector-flow.html` only. Do not import them from other
 pages (the dashboard preview card deliberately re-implements its tiny logic
 inline for this reason).
+
+## Version 2 decision hierarchy
+
+The live surface is organized around one member question: where is estimated
+sector momentum leaving, where is it building, and is the evidence strong
+enough to inspect further?
+
+1. **Command bar** keeps the time horizon, analysis mode, and node comparison
+   in one place. The node metric switches between return versus SPY and total
+   sector return without changing the underlying pressure model.
+2. **Snapshot strip** states the current regime, momentum leader, momentum
+   laggard, average model confidence, and route count before the user reads a
+   chart.
+3. **Capital Rotation Map** places all 11 sectors into explicit Outflow,
+   Balanced, and Inflow lanes. Higher rows lead SPY within each lane. Arrow
+   width encodes route magnitude. Route opacity carries confidence. The node
+   confidence bar, direct percentages, lane labels, and ▲/▼ symbols ensure
+   color is never the only encoding.
+4. **Sector Focus** stays visible beside the desktop map. It combines the
+   selected sector's momentum, return versus SPY, absolute return, price,
+   confidence, model inputs, connected routes, and top-holding contribution.
+   `Inspect historical trend` carries the selected ETF into History.
+5. **Pressure Rankings** presents separate inflow and outflow tables beside a
+   directional-route ledger. Members can sort both tables by rotation
+   momentum, return versus SPY, or confidence.
+
+The map shows the strongest 3 routes by default. `All routes` reveals every
+validated edge. `Selected sector` isolates the chosen ETF. Hover and keyboard
+focus temporarily mute unrelated paths, while click selection keeps a gold
+outline without permanently suppressing the rest of the market.
+
+Responsive behavior is a deliberate re-composition:
+
+- **Desktop:** map and sticky Sector Focus panel share one row.
+- **Tablet:** the full map remains first. Sector Focus moves below it, followed
+  by 2 ranking columns and a full-width route ledger.
+- **Mobile:** the SVG map is replaced by a complete 11-sector selector. Sector
+  Focus and the sortable rankings remain full fidelity with no horizontal
+  page overflow.
 
 Auth sequence (same as signal-history): session check → staff bypass →
 `fetchMemberState` + `evaluateMemberStateAccess({ requireSetup: true })` →
@@ -80,7 +119,7 @@ question is who moved the sector, not who is biggest.
 | API | `backend/routes/sector.py` — `GET /api/sector/constituents` |
 | Pure logic | `sectorConstituents`, `contributionShare`, `formatContribution`, `describeConstituents` in `sector-flow-core.mjs` |
 | Rendering | `renderConstituents` in `sector-flow-render.mjs` |
-| Containers | `#sf-constituents` (desktop), `#sf-mobile-constituents` (mobile) |
+| Container | `#sf-constituents`, shared by the responsive Sector Focus panel |
 
 ### Why the API is server-side, and why it is per sector
 
@@ -289,7 +328,7 @@ never invent dollar amounts.
 ## Validation
 
 ```bash
-node scripts/test-sector-flow.mjs   # 223 assertions: core logic, atlas math, gate checks
+node scripts/test-sector-flow.mjs   # core logic, V2 map state, atlas math, gate checks
 node scripts/legal-guards.mjs       # member-page gates + disclosure fences
 node scripts/build-pages-artifact.mjs && node scripts/build-pages-artifact.mjs --verify-only
 node scripts/test-replay.mjs        # unrelated suite, confirms no regression
