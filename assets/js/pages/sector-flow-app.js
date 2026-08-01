@@ -10,8 +10,8 @@ import {
     fetchMemberState,
     evaluateMemberStateAccess,
     isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
-import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2';
-import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260801-v2';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2-spacing';
+import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260801-v2-spacing';
 
 let supabase = null;
 

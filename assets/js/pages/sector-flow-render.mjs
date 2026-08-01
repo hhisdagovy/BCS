@@ -4,7 +4,7 @@
  * exact production rendering path can be exercised with fixture data in
  * tests and local previews.
  */
-import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2';
+import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2-spacing';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

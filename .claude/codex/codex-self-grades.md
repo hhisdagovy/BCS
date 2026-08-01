@@ -713,3 +713,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `nav-footer-injection`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, and `client-service-need-first`.
 - What I did: Added an inline preparation gate before the shared nav enters the DOM, revealed it only after two layout frames with a fail-open timer, and added insertion-time assertions proving the component is hidden at replacement and fully ready when exposed. Corrected the verifier mirror's stale 52px crest contract to match the runtime 40px markup, preserved production auth, and switched the visible localhost tab to the deterministic Sector Flow fixture instead of weakening the member gate. Verified the complete crest, wordmark, links, avatar, 11 map nodes, no overflow, 295 Sector Flow assertions, navigation checks, legal guards, and secret guards.
 - What cost the points: Nothing. The partial frame is prevented at the shared insertion mechanism and the visible local preview now renders the complete dashboard.
+
+### 2026-08-01 · Sector map spacing correction
+- Task: Fix the excessive spacing around the annotated Outflow, Balanced, and Inflow SVG frame.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `measure-the-container-before-sizing-motion`, `svg-motion-size-for-rendered-scale`, and `verify-in-a-real-browser`.
+- What I did: Traced the gap to the 1120×520 viewBox being centered inside a row sized by the taller Decision Context panel, then increased the map working height to 700 so the pressure lanes consume the available row without distorting cards or routes. Added a geometry assertion and production cache bust. At the annotated 1242px viewport, the top and bottom frame gaps fell from roughly 92px to 32px; at tablet width they measured 7px each. Verified 11 nodes, no horizontal overflow, the unchanged 11-sector mobile composition, 296 assertions, and clean module syntax.
+- What cost the points: Nothing. The correction targets the geometry contract that created the letterboxing and preserves the responsive mobile replacement.

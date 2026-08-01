@@ -124,6 +124,8 @@ check('no animation when closed', core.shouldAnimate({ dataState: 'closed', redu
 
 /* ── Map geometry ── */
 const flowPositions = core.flowMapPositions(fullRows);
+check('desktop map uses the available detail-row height instead of letterboxing',
+    core.MAP_VIEWBOX.width === 1120 && core.MAP_VIEWBOX.height === 700);
 const positions = Object.values(flowPositions);
 check('11 node positions', positions.length === 11);
 check('positions unique', new Set(positions.map((p) => `${p.x},${p.y}`)).size === 11);

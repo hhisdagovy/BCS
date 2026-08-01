@@ -175,7 +175,7 @@ export function describeSector(row) {
 
 /* ── Map geometry (pure math so it is testable) ──────────────────── */
 
-export const MAP_VIEWBOX = { width: 1120, height: 520 };
+export const MAP_VIEWBOX = { width: 1120, height: 700 };
 export const NODE_SIZE = { width: 158, height: 68 };
 
 export const FLOW_FILTERS = ['top3', 'all', 'selected'];
