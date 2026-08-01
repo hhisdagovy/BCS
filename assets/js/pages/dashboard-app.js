@@ -2,18 +2,6 @@
     import { FINNHUB_API } from '/assets/js/config.js';
     (function () {
         const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
-        const GUIDE_PATHS = {
-            SPY:   'pages/signals/spy-signal.html',
-            TSLA:  'pages/signals/tsla-signal.html',
-            META:  'pages/signals/meta-signal.html',
-            AAPL:  'pages/signals/aapl-signal.html',
-            NVDA:  'pages/signals/nvda-signal.html',
-            AMZN:  'pages/signals/amzn-signal.html',
-            GOOGL: '#',
-            MSFT:  '#',
-            AVGO:  '#',
-            'BRK.B': '#'
-        };
 
         async function fetchQuotes() {
             const results = await Promise.all(
@@ -25,23 +13,6 @@
                 )
             );
             return results;
-        }
-
-        function buildHTML(quotes) {
-            var items = quotes.map(function (q) {
-                var dir   = (q.change == null || q.change >= 0) ? 'up' : 'down';
-                var sign  = (q.change != null && q.change >= 0) ? '+' : '';
-                var price = q.price  != null ? '$' + q.price.toFixed(2)         : '-';
-                var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '-';
-                var href  = GUIDE_PATHS[q.sym] || '#';
-                return '<a class="ticker-item" href="' + href + '">' +
-                    '<span class="ticker-dot ' + dir + '"></span>' +
-                    '<span class="ticker-sym">'                     + q.sym  + '</span>' +
-                    '<span class="ticker-price">'                   + price  + '</span>' +
-                    '<span class="ticker-change ' + dir + '">'      + chg    + '</span>' +
-                '</a>';
-            }).join('');
-            return items + items; /* duplicate for seamless loop */
         }
 
         function updateChannelQuotes(quotes) {
@@ -70,8 +41,6 @@
 
         async function refresh() {
             var quotes = await fetchQuotes();
-            var track  = document.getElementById('tickerTrack');
-            if (track) track.innerHTML = buildHTML(quotes);
             updateChannelQuotes(quotes);
             if (typeof window.sc2OnQuotesUpdate === 'function') window.sc2OnQuotesUpdate(quotes);
 

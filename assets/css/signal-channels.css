@@ -169,10 +169,6 @@
     display: none !important;
 }
 
-.card-stocks.sc2-panel .ticker-strip {
-    margin-bottom: 0.85rem;
-}
-
 /* Carousel shell — 6 cards fill width on desktop */
 .sc2-carousel-shell {
     position: relative;
