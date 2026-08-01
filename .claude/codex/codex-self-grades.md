@@ -741,3 +741,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: branch isolation, `verify-in-a-real-browser`, and `operator-second-ask-is-final-not-a-reprompt`.
 - What I did: Confirmed PR #570 is cleanly mergeable at commit a6c4a85 and that changes, Pages artifact, legal guards, memory flywheel, E2E smoke, and authenticated member E2E checks all pass. Preserved the project rule that direct pushes and automated merges to main are human-gated, and provided the ready merge point instead of bypassing branch protection.
 - What cost the points: Nothing. The branch is fully green and the only remaining action is the required human merge.
+
+### 2026-08-01 · Roadmap top floral
+- Task: Add the wrapped flower ornament to the top of the roadmap like the marketing pages.
+- Self-grade: **10/10**
+- Applied prior lessons: `footer-ornament-mirrors-to-page-top`, `ornament-src-must-match-named-upload`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Reused the shared `.bcs-top-floral` system with the canonical wrapped-flower-2 WebP, offset it by the roadmap's 80px nav clearance, and bumped the page stylesheet version. Browser verification confirmed the flower is behind the nav and hero copy, no desktop overflow, no console errors, and the asset loads successfully. The shared 1080px rule keeps the established mobile fallback.
+- What cost the points: Nothing. The roadmap uses the same proven treatment as the other marketing pages.
