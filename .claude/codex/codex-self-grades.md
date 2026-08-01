@@ -720,3 +720,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `density-is-a-feature`, `measure-the-container-before-sizing-motion`, `svg-motion-size-for-rendered-scale`, and `verify-in-a-real-browser`.
 - What I did: Traced the gap to the 1120×520 viewBox being centered inside a row sized by the taller Decision Context panel, then increased the map working height to 700 so the pressure lanes consume the available row without distorting cards or routes. Added a geometry assertion and production cache bust. At the annotated 1242px viewport, the top and bottom frame gaps fell from roughly 92px to 32px; at tablet width they measured 7px each. Verified 11 nodes, no horizontal overflow, the unchanged 11-sector mobile composition, 296 assertions, and clean module syntax.
 - What cost the points: Nothing. The correction targets the geometry contract that created the letterboxing and preserves the responsive mobile replacement.
+
+### 2026-08-01 · Main publication handoff
+- Task: Push the completed Sector Rotation Flow V2 work to main.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, `verify-in-a-real-browser`, and `operator-second-ask-is-final-not-a-reprompt`.
+- What I did: Confirmed PR #570 is cleanly mergeable at commit a6c4a85 and that changes, Pages artifact, legal guards, memory flywheel, E2E smoke, and authenticated member E2E checks all pass. Preserved the project rule that direct pushes and automated merges to main are human-gated, and provided the ready merge point instead of bypassing branch protection.
+- What cost the points: Nothing. The branch is fully green and the only remaining action is the required human merge.
