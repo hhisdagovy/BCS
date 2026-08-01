@@ -4,487 +4,218 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Roadmap - Blue Chip Signals</title>
-    <meta name="description" content="Review the Blue Chip Signals product roadmap, including planned improvements to alerts, member tools, analytics, education, and platform access.">
+    <meta name="description" content="Follow the Blue Chip Signals product roadmap from shipped foundations to planned platform improvements.">
     <link rel="canonical" href="https://bluechipsignals.online/roadmap">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bluechipsignals.online/roadmap","name":"Blue Chip Signals Product Roadmap","description":"Planned improvements to Blue Chip Signals alerts, member tools, analytics, education, and platform access.","about":{"@id":"https://bluechipsignals.online/#organization"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"isPartOf":{"@id":"https://bluechipsignals.online/#website"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bluechipsignals.online/roadmap","name":"Blue Chip Signals Product Roadmap","description":"Follow the Blue Chip Signals product roadmap from shipped foundations to planned platform improvements.","about":{"@id":"https://bluechipsignals.online/#organization"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"isPartOf":{"@id":"https://bluechipsignals.online/#website"}}</script>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <link rel="stylesheet" href="assets/css/pages/roadmap.css">
+    <link rel="stylesheet" href="assets/css/pages/roadmap.css?v=2">
 </head>
-<body>
+<body class="roadmap-page">
     <div id="nav-placeholder" data-nav-type="public"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- ======================== HERO ======================== -->
-    <section class="rm-hero">
-        <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
-        <div class="bcs-top-floral" aria-hidden="true">
-            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
-                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
-        </div>
+    <main class="rm-page">
+        <svg class="rm-icon-sprite" aria-hidden="true">
+            <symbol id="rm-icon-rocket" viewBox="0 0 24 24">
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+            </symbol>
+            <symbol id="rm-icon-shield" viewBox="0 0 24 24">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+            </symbol>
+            <symbol id="rm-icon-compass" viewBox="0 0 24 24">
+                <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path>
+                <circle cx="12" cy="12" r="10"></circle>
+            </symbol>
+            <symbol id="rm-icon-brain" viewBox="0 0 24 24">
+                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path>
+                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path>
+                <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path>
+                <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path>
+                <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path>
+                <path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path>
+                <path d="M19.938 10.5a4 4 0 0 1 .585.396"></path>
+                <path d="M6 18a4 4 0 0 1-1.967-.516"></path>
+                <path d="M19.967 17.484A4 4 0 0 1 18 18"></path>
+            </symbol>
+            <symbol id="rm-icon-package" viewBox="0 0 24 24">
+                <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path>
+                <path d="M12 22V12"></path>
+                <polyline points="3.29 7 12 12 20.71 7"></polyline>
+                <path d="m7.5 4.27 9 5.15"></path>
+            </symbol>
+            <symbol id="rm-icon-ship" viewBox="0 0 24 24">
+                <path d="M12 10.189V14"></path>
+                <path d="M12 2v3"></path>
+                <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"></path>
+                <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76"></path>
+                <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+            </symbol>
+        </svg>
 
-        <div class="rm-hero-inner">
-            <div class="rm-hero-label"><i class="fas fa-map-signs"></i> &nbsp;Product Roadmap</div>
-            <h1>Here's what we're <em>building next</em></h1>
-            <p class="rm-hero-desc">
-                Our roadmap shows every feature we've shipped and everything we're working on — from automated signal alerts to a full mobile application. Bundle members get priority access to every new release at no extra cost.
-            </p>
-
-            <!-- Animated stat counters -->
-            <div class="rm-hero-stats">
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" id="stat-signal-channels" data-target="6">0</span>
-                    <span class="rm-stat-label">Signal Channels</span>
-                </div>
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" id="stat-educational-guides" data-target="13">0</span>
-                    <span class="rm-stat-label">Educational Guides</span>
-                </div>
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" id="stat-roadmap-phases" data-target="7">0</span>
-                    <span class="rm-stat-label">Roadmap Phases</span>
-                </div>
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" data-target="2027" data-no-format>0</span>
-                    <span class="rm-stat-label">Target Year</span>
-                </div>
+        <section class="rm-hero" aria-labelledby="roadmap-title">
+            <div class="rm-hero-wash" aria-hidden="true"></div>
+            <div class="rm-hero-inner">
+                <p class="rm-eyebrow">Product Roadmap</p>
+                <h1 id="roadmap-title">Charting <span>the course.</span></h1>
+                <p class="rm-hero-copy">Follow the path from launch to treasure. Scroll to sail along the dotted line.</p>
             </div>
+        </section>
 
-            <div class="rm-legend">
-                <span class="rm-legend-item completed"><span class="rm-legend-dot"></span>Completed</span>
-                <span class="rm-legend-item inprogress"><span class="rm-legend-dot"></span>In Progress</span>
-                <span class="rm-legend-item soon"><span class="rm-legend-dot"></span>Coming Soon</span>
-                <span class="rm-legend-item planned"><span class="rm-legend-dot"></span>Planned</span>
-            </div>
-        </div>
-    </section>
+        <section class="rm-journey" aria-label="Product roadmap journey">
+            <div class="rm-sticky-map">
+                <div class="rm-parchment" aria-hidden="true"></div>
+                <div class="rm-vignette" aria-hidden="true"></div>
+                <p class="rm-scroll-cue" aria-hidden="true">↓ Scroll to follow the path ↓</p>
 
-    <hr class="rm-divider">
+                <div class="rm-track" id="rm-track">
+                    <svg class="rm-route" viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                        <path id="rm-route-path" d="M 100 190 Q 200 70, 300 90 T 500 210 T 700 90 T 900 160"></path>
+                    </svg>
 
-    <!-- ======================== FILTER TABS ======================== -->
-    <div class="rm-filter-bar">
-        <button class="rm-filter-btn active-all" data-filter="all">All</button>
-        <button class="rm-filter-btn" data-filter="completed">Completed</button>
-        <button class="rm-filter-btn" data-filter="inprogress">In Progress</button>
-        <button class="rm-filter-btn" data-filter="soon">Coming Soon</button>
-        <button class="rm-filter-btn" data-filter="planned">Planned</button>
-    </div>
-
-    <!-- ======================== PROGRESS BANNER ======================== -->
-    <div class="rm-progress-wrap">
-        <div class="rm-progress-box">
-            <div class="rm-progress-meta">
-                <div class="rm-progress-title">Overall Progress</div>
-                <div class="rm-progress-sub">
-                    <span class="rm-ip-dot"></span><span id="rm-progress-sub-text">Phase 2 of 7 active</span> &nbsp;·&nbsp; Q2 2027 target
-                </div>
-            </div>
-            <div class="rm-progress-bar-wrap">
-                <div class="rm-progress-labels">
-                    <span id="rm-progress-complete-label">1 phase complete</span>
-                    <span id="rm-progress-remaining-label">6 remaining</span>
-                </div>
-                <div class="rm-progress-track">
-                    <div class="rm-progress-fill" id="rm-progress-fill"></div>
-                </div>
-            </div>
-            <div class="rm-progress-pct" id="rm-progress-pct">0%</div>
-        </div>
-    </div>
-
-    <!-- ======================== DECK SECTION ======================== -->
-    <div class="rm-deck-section" id="rm-deck-section">
-        <div class="rm-deck-row" id="rm-deck-row">
-
-            <!-- Hardcoded milestones -->
-            <div id="rm-hardcoded-milestones" style="display:contents">
-
-            <!-- Launched — completed -->
-            <div class="rm-deck-card completed" data-filter="completed">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Launched</span>
-                <span class="rm-status-badge">Completed</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">5 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-chart-line"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
+                    <div class="rm-stage is-reached" data-roadmap-stage data-x="100" style="--rm-x: 10%; --rm-node-y: 63.3333%; --rm-card-y: 12%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-shipped">
+                                <svg aria-hidden="true"><use href="#rm-icon-rocket"></use></svg>
+                            </div>
                         </div>
-                        <div class="rm-feature-name">6 Live Signal Channels</div>
-                        <div class="rm-feature-desc">SPY, AAPL, TSLA, META, NVDA &amp; AMZN with entry &amp; exit signals.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Covers 6 of the most traded US equities. Each channel provides daily analysis, key price levels, and specific entry/exit zones based on our proprietary methodology.</div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q4 2025</span>
+                                    <span class="rm-status rm-status-shipped">Shipped</span>
+                                </div>
+                                <h2>Launch</h2>
+                                <ul>
+                                    <li>Public track record goes live</li>
+                                    <li>Telegram alert delivery</li>
+                                    <li>Blue-chip coverage: AAPL, AMZN, META, NVDA, SPY, TSLA</li>
+                                    <li>Algo-based entry confirmation</li>
+                                </ul>
+                            </article>
                         </div>
                     </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-book"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Trading Journal</div>
-                        <div class="rm-feature-desc">Full P/L tracking with open &amp; closed trade logging.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Log trades with entry price, exit price, quantity, and notes. Automatically calculates P/L, win rate, and running totals across all positions.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-crosshairs"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Trade Idea Planner</div>
-                        <div class="rm-feature-desc">Plan entries, targets &amp; stops before pulling the trigger.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Set up trade plans before the market opens. Define your entry, stop-loss, and target with automatic R:R ratio calculation to validate every setup.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-graduation-cap"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">13 Educational Guides</div>
-                        <div class="rm-feature-desc">Deep-dive strategy guides for every supported ticker.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Covers earnings cycles, trend following, support/resistance, options volume, and macroeconomic catalysts — one guide per stock plus cross-market strategy guides.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-gauge-high"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Member Dashboard</div>
-                        <div class="rm-feature-desc">Portfolio overview, Fear &amp; Greed gauge &amp; live economic indicators.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Real-time Fear &amp; Greed gauge, live CPI/PPI economic data from the BLS API, and a full portfolio overview with win rate and P/L stats — all in one place.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Q1 2026 — In Progress -->
-            <div class="rm-deck-card inprogress" data-filter="inprogress">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q1 2026</span>
-                <span class="rm-status-badge">In Progress</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-calendar-days"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
+                    <div class="rm-stage" data-roadmap-stage data-x="300" style="--rm-x: 30%; --rm-node-y: 30%; --rm-card-y: 48%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-shipped">
+                                <svg aria-hidden="true"><use href="#rm-icon-shield"></use></svg>
+                            </div>
                         </div>
-                        <div class="rm-feature-name">Trading Activity Heatmap</div>
-                        <div class="rm-feature-desc">See your full year of trading activity at a glance on the dashboard.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">A calendar heatmap showing every day you logged a trade this year. Includes streak tracking, most-active day, longest streak, and current streak stats.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-chart-bar"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Live Economic Indicators</div>
-                        <div class="rm-feature-desc">Real-time CPI, PPI &amp; Fed Funds Rate on your dashboard.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Pulls CPI and PPI data directly from the BLS public API. Fed Funds Rate updates automatically after each FOMC meeting — no manual refreshing needed.</div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q1 2026</span>
+                                    <span class="rm-status rm-status-shipped">Shipped</span>
+                                </div>
+                                <h2>Foundation</h2>
+                                <ul>
+                                    <li>Risk simulator with modeled replay</li>
+                                    <li>Closed signal audit tool</li>
+                                    <li>Per-ticker equity pages</li>
+                                    <li>Scaled TP1 / TP2 / TP3 tracking</li>
+                                </ul>
+                            </article>
                         </div>
                     </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-mobile-screen"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
+
+                    <div class="rm-stage" data-roadmap-stage data-x="500" style="--rm-x: 50%; --rm-node-y: 70%; --rm-card-y: 12%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-progress">
+                                <svg aria-hidden="true"><use href="#rm-icon-compass"></use></svg>
+                            </div>
                         </div>
-                        <div class="rm-feature-name">Mobile Responsive Improvements</div>
-                        <div class="rm-feature-desc">Polished layouts across all pages for phones &amp; tablets.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">A full audit and redesign of every page for touch screens — optimized tap targets, readable fonts, and smooth scrolling across iOS and Android browsers.</div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q2 2026</span>
+                                    <span class="rm-status rm-status-progress">In Progress</span>
+                                </div>
+                                <h2>Expansion</h2>
+                                <ul>
+                                    <li>Member dashboard with personalized stats</li>
+                                    <li>Push notifications for real-time alerts</li>
+                                    <li>Additional tickers beyond blue-chip set</li>
+                                    <li>API access for algorithmic integration</li>
+                                </ul>
+                            </article>
                         </div>
+                    </div>
+
+                    <div class="rm-stage" data-roadmap-stage data-x="700" style="--rm-x: 70%; --rm-node-y: 30%; --rm-card-y: 48%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-planned">
+                                <svg aria-hidden="true"><use href="#rm-icon-brain"></use></svg>
+                            </div>
+                        </div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q3 2026</span>
+                                    <span class="rm-status rm-status-planned">Planned</span>
+                                </div>
+                                <h2>Intelligence</h2>
+                                <ul>
+                                    <li>AI-powered signal briefing summaries</li>
+                                    <li>Volatility-adjusted position sizing model</li>
+                                    <li>Backtesting sandbox for members</li>
+                                    <li>Multi-strategy portfolio tracker</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="rm-stage rm-stage-final" data-roadmap-stage data-x="900" style="--rm-x: 90%; --rm-node-y: 53.3333%; --rm-card-y: 15%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-planned">
+                                <svg aria-hidden="true"><use href="#rm-icon-package"></use></svg>
+                            </div>
+                        </div>
+                        <span class="rm-treasure-mark" aria-hidden="true">✗</span>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q4 2026</span>
+                                    <span class="rm-status rm-status-planned">Planned</span>
+                                </div>
+                                <h2>Platform</h2>
+                                <ul>
+                                    <li>iOS &amp; Android app with live alerts</li>
+                                    <li>Community signal discussion (moderated)</li>
+                                    <li>Educational academy: options fundamentals</li>
+                                    <li>Institutional tier with team access</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="rm-vessel" id="rm-vessel" aria-hidden="true">
+                        <div class="rm-vessel-core">
+                            <svg><use href="#rm-icon-ship"></use></svg>
+                        </div>
+                        <span class="rm-vessel-ring"></span>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Q2 2026 — Coming Soon -->
-            <div class="rm-deck-card soon" data-filter="soon">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q2 2026</span>
-                <span class="rm-status-badge">Coming Soon</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-bell"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Automated Sell Signal Alerts</div>
-                        <div class="rm-feature-desc">Get notified the moment a position hits its exit target or stop-loss level.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">When your position approaches its target or stop-loss, you'll get a push notification before the signal triggers — giving you time to act, not react.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-envelope"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Email &amp; SMS Notifications</div>
-                        <div class="rm-feature-desc">Never miss a signal — receive alerts directly to your phone or inbox.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Choose your preferred channel — email, SMS, or both. Set quiet hours and choose which signal channels you want to receive alerts for.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-chart-pie"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Journal Analytics</div>
-                        <div class="rm-feature-desc">Visual P/L charts, win-rate trends &amp; performance breakdowns over time.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Visual charts showing P/L by ticker, by month, and by trade type. See your win rate trend over time and identify which setups perform best for you.</div>
-                        </div>
-                    </div>
-                </div>
+        <section class="rm-cta" aria-labelledby="roadmap-cta-title">
+            <div class="rm-cta-inner">
+                <h2 id="roadmap-cta-title">Want a feature that's not on the map?</h2>
+                <p>We build based on what members actually need. Reach out and shape the roadmap.</p>
+                <a href="book-demo" class="rm-cta-button">Book a Demo</a>
             </div>
-
-            <!-- Q3 2026 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q3 2026</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-water"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Options Flow Integration</div>
-                        <div class="rm-feature-desc">Track unusual options activity across all 6 covered tickers.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Identify when large institutions are making unusual bets through the options market — often a leading indicator of significant price moves before they happen.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-calendar-check"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Earnings Calendar</div>
-                        <div class="rm-feature-desc">Pre-earnings signal recommendations with historical context.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Know exactly when each covered stock reports and get pre-built signal scenarios for earnings plays — both bullish and bearish setups with historical win rates.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-book-open"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Expanded Guide Library</div>
-                        <div class="rm-feature-desc">10+ new strategy guides covering advanced setups and market conditions.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">New guides covering scalping, swing trading on earnings, macro-driven setups, and sector rotation — expanding well beyond the current 13-guide library.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q4 2026 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q4 2026</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-brain"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">AI Signal Confidence Scoring</div>
-                        <div class="rm-feature-desc">Each signal gets an AI-generated confidence score based on market conditions.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Our model evaluates trend strength, volume confirmation, macro backdrop, and historical pattern similarity to produce a 1–10 confidence score for every signal.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-scale-balanced"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Portfolio Benchmarking</div>
-                        <div class="rm-feature-desc">Compare your returns against SPY and see exactly where you're winning.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">See your cumulative P/L plotted against SPY's performance over the same period. Know at a glance whether you're outperforming the market.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-users"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Member Community Hub</div>
-                        <div class="rm-feature-desc">Private Discord integration and early-access forum for bundle members.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">A private Discord server for bundle members only, plus an in-app discussion board for sharing trade ideas, asking questions, and peer feedback.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q1 2027 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q1 2027</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-link"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Brokerage API Integrations</div>
-                        <div class="rm-feature-desc">Connect your broker for paper trading and one-click order execution.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Connect TD Ameritrade, Schwab, or Interactive Brokers. Execute paper trades directly from the planner with one click, and go live when you're confident.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-flask"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Backtesting Tool</div>
-                        <div class="rm-feature-desc">Validate your strategy against years of historical data before going live.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Run any signal strategy against up to 10 years of historical data. See win rate, max drawdown, and Sharpe ratio before risking real capital.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-sliders"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Custom Watchlist &amp; Alerts</div>
-                        <div class="rm-feature-desc">Build personal watchlists with custom price &amp; indicator alert thresholds.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Add any ticker and set price alerts, RSI thresholds, or moving average crossover triggers. Get notified instantly when your conditions are met.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q2 2027 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q2 2027</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fab fa-apple"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">iOS Application</div>
-                        <div class="rm-feature-desc">Full Blue Chip Signals experience on iPhone — signals, journal &amp; dashboard.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Built natively for iPhone. Receive push notifications, view your dashboard, log trades, and check signals — the full platform from your pocket.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fab fa-android"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Android Application</div>
-                        <div class="rm-feature-desc">Complete feature parity on Android devices at launch.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Full feature parity with iOS at launch — available on the Google Play Store with the same native performance and real-time signal delivery.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-crown"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Bundle Member Early Access</div>
-                        <div class="rm-feature-desc">Bundle members get priority beta access to both apps before public release.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Bundle members get private beta access 60 days before the public launch. Help shape the final product and be the first to trade with both apps.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            </div><!-- end #rm-hardcoded-milestones -->
-
-            <!-- Supabase-rendered deck cards (replaces hardcoded when seeded) -->
-            <div id="rm-supabase-milestones" style="display:contents"></div>
-
-        </div><!-- end .rm-deck-row -->
-
-    </div><!-- end .rm-deck-section -->
-
-    <!-- Dim backdrop — click to close -->
-    <div id="rm-overlay-backdrop" class="rm-overlay-backdrop"></div>
-
-    <!-- Floating popout panel -->
-    <div id="rm-popout-panel" class="rm-popout-panel">
-        <div class="rm-popout-topbar">
-            <button class="rm-popout-close" id="rm-popout-close" aria-label="Close">
-                <i class="fas fa-xmark"></i>
-            </button>
-        </div>
-        <div class="rm-popout-body">
-            <div class="rm-fan-quarter-header" id="rm-fan-quarter-header"></div>
-            <div class="rm-fan-grid" id="rm-fan-grid"></div>
-        </div>
-    </div>
-
-    <!-- ======================== CTA ======================== -->
-    <div class="rm-cta">
-        <div class="rm-cta-box">
-            <h2>Get access to <em>every update</em> — included</h2>
-            <p>Bundle members receive all new features at no extra cost, plus first-in-line access to the mobile applications when they launch.</p>
-            <a href="book-demo" class="rm-cta-btn"><i class="fas fa-calendar-check"></i> Book a Demo</a>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <div id="footer-placeholder" data-footer-type="standard-social"></div>
     <script src="assets/js/footer-component.js"></script>
-
-    <!-- Milestones from Supabase (bcs_roadmap_milestones) -->
-    <script type="module" src="assets/js/pages/roadmap-app.js"></script>
-
-    <script src="assets/js/pages/roadmap.js"></script>
+    <script type="module" src="assets/js/pages/roadmap-app.js?v=2"></script>
+    <script src="assets/js/pages/roadmap.js?v=2"></script>
 </body>
 </html>

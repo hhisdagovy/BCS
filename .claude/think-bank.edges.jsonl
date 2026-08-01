@@ -734,6 +734,8 @@
 {"from":"ship-a-reason-field-on-every-degraded-response","to":"remote-session-previews-need-a-file-not-a-url","type":"supports"}
 {"from":"ship-a-reason-field-on-every-degraded-response","to":"size-the-fetch-to-what-the-ui-renders","type":"relates"}
 {"from":"remove-full-vertical-slice-not-just-the-markup","to":"grep-a-sibling-value-before-editing-a-duplicated-list","type":"relates"}
+{"from":"measure-scroll-reference-contract","to":"one-scroll-story-one-progress-owner","rel":"refines"}
+{"from":"measure-scroll-reference-contract","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"relationship-maps-stage-then-isolate","to":"v2-map-grid-svg-spokes","rel":"refines"}
 {"from":"relationship-maps-stage-then-isolate","to":"svg-marker-userspace-for-data-strokes","rel":"complements"}
 {"from":"relationship-maps-stage-then-isolate","to":"mobile-is-a-different-composition-not-a-shrink","rel":"supports"}
