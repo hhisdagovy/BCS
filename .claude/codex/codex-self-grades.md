@@ -748,3 +748,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `footer-ornament-mirrors-to-page-top`, `ornament-src-must-match-named-upload`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
 - What I did: Reused the shared `.bcs-top-floral` system with the canonical wrapped-flower-2 WebP, offset it by the roadmap's 80px nav clearance, and bumped the page stylesheet version. Browser verification confirmed the flower is behind the nav and hero copy, no desktop overflow, no console errors, and the asset loads successfully. The shared 1080px rule keeps the established mobile fallback.
 - What cost the points: Nothing. The roadmap uses the same proven treatment as the other marketing pages.
+
+### 2026-08-01 · Homepage signal headline
+- Task: Update the index hero header to say “Options Signals Without The Noise” and publish the change.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
+- What I did: Replaced only the hero’s secondary line while preserving its existing gold italic treatment and two-line composition. Verified the exact visible text plus zero horizontal overflow at desktop and mobile widths. Ran diff, secret, and legal guards.
+- What cost the points: Nothing. The copy change is precise, keeps the established visual hierarchy, and is ready for human review.
