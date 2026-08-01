@@ -2274,3 +2274,32 @@ check catches it before more edits compound the damage.
 - What I did: found the markup, then traced the full vertical slice before deleting anything: the JS `buildHTML`/`tickerTrack` renderer (careful to keep `fetchQuotes`/`updateChannelQuotes` intact since the carousel cards and the `bcs:quotes` broadcast depend on the same fetch), the now-orphaned `GUIDE_PATHS` constant, the primary CSS block, and two separate `@media` overrides for the same class further down the file. Confirmed with a repo-wide grep that no HTML file still referenced the removed classes/IDs. Restarted the designated branch from `origin/main` (its prior history was already merged) before committing, per the branch-recovery rule.
 - What cost the point: no live-browser confirmation that the carousel still renders correctly with the strip gone — the removal is sound by construction (grep-verified no dangling references, quote-fetch path untouched) but I did not load the page. Fix that earns 10: render dashboard.html in a headless browser (or ask the user to confirm) before calling it done.
 - Banked: remove-full-vertical-slice-not-just-the-markup
+
+## 2026-08-01 — operator-review (weekly, scheduled)
+
+**Read-receipt:** Applied `dont-relitigate-merge-instructions`/T9 as the confirming
+lens on the week's two fast-forward-to-main events (2026-07-31, 2026-08-01) — both
+clean, no re-litigation.
+
+- Solved the ask: 10 — scoped strictly to operator-learning surface, ran
+  `operator-mine.mjs`, studied the week's git log + self-grades, picked exactly one
+  compounding change, applied it, rebuilt + verified + pushed the think bank, wrote the
+  report, in-branch.
+- BCS conventions: 10 — ran on `operator_review/2026-08-01` cut from `main`, no product
+  code touched, `npm run verify:think-bank` run before calling the bank update done
+  (the exact tier-1 lesson from 2026-07-27's 7/10).
+- Avoided AI-premium tells: n/a (no UI/design surface this run).
+- Efficiency: 10 — one pass, no rework, no wasted calls.
+- Anticipation: 9 — correctly weighted that the week had no explicit user correction
+  and looked to the self-grade log's *self-caught* misses instead of forcing a weak
+  mined candidate into a new tendency; held back a point because T2 has now been
+  reinforced 6+ times without changing behavior and this run still chose "sharpen the
+  wording" over "propose the hard rail" (a repo-level grep-for-phrase pre-commit check)
+  — per T3's own escalation rule, a lesson re-violated this many times may already be
+  past the point where a wording fix is enough.
+
+**Self-grade: 9.5/10 (A)**. Fix for next time: if T2 recurs a 7th time, build the hard
+rail (pre-report grep for "sound by construction") in that same session rather than
+sharpening the wording again. Prediction hit-rate: 8/8 prior Live Model lines held this
+week (0 refutations); 0 new tendencies added (sharpen only, per the "not a rewrite"
+mandate).
