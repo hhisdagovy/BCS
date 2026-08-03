@@ -1,0 +1,19 @@
+{
+  "section": "signal-nvda",
+  "date": "2026-08-03",
+  "method": "lighthouse",
+  "pages": {
+    "/pages/signals/nvda-signal": {
+      "perf_score": 98,
+      "fcp_ms": 870.429,
+      "lcp_ms": 892.355,
+      "tbt_ms": 0,
+      "cls": 0.00018,
+      "ttfb_ms": 37.95,
+      "total_bytes": 526051,
+      "request_count": 21
+    }
+  },
+  "result": "clean",
+  "fix_applied": null
+}
