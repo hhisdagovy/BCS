@@ -2314,3 +2314,17 @@ Recorded report, updated perf-state.json baseline + clean_log + visited. No PR n
 to a tiny branch+PR per the routine's suggestion — left as local uncommitted changes
 for Hamza to review directly instead, which is lower-ceremony but deviates from the
 documented "or note it" fallback path explicitly allowed by the routine.
+
+## 2026-08-03 — Perf cycle: signal-nvda (section 7/14)
+**Self-grade: 9.5/10 (A)**. Applied from memory: prior 2026-08-01 run docked 0.5 for
+leaving a clean-section state bump as uncommitted local changes instead of a tiny
+branch+PR — this run closes that gap by pushing the state/report bump on
+`perf_agent/2026-08-03/signal-nvda-state`. Measured signal-nvda with 3 Lighthouse runs
+(live prod URL, desktop preset); all targets passed (perf 98, LCP 892.4ms, TTFB 38.0ms).
+Confirmed the same footer-ornament byte-weight growth (141.7KB->526.1KB) already logged
+on every other page this cycle — non-LCP-affecting, no fix triggered. Updated
+perf-state.json baseline + clean_log + visited, wrote the report pair, committed on an
+isolated branch cut from main per the front-door posture. Docked 0.5 only because the
+repeated footer-ornament flag across 7 straight sections still hasn't been converted
+into a concrete lazy-load/re-encode ticket — noting it again without acting risks
+becoming a stale observation.

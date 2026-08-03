@@ -73,17 +73,19 @@
     "track-record",
     "signal-aapl",
     "signal-amzn",
-    "signal-meta"
+    "signal-meta",
+    "signal-nvda"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
-    "2026-08-01 signal-meta: clean — perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
+    "2026-08-01 signal-meta: clean \u2014 perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
     "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
     "2026-07-25 pricing: clean \u2014 perf 99 (median of 3), FCP 781.3ms, LCP 826.8ms, TBT 0ms, TTFB 9.5ms, CLS 0.00008, 514.4KB/19 requests",
     "2026-07-26 track-record: clean \u2014 perf 98 (median of 3), FCP 893.1ms, LCP 958.4ms, TBT 0ms, TTFB 7.8ms, CLS 0.0070, 700.7KB/43 requests",
     "2026-07-28 signal-aapl: clean \u2014 perf 99 (median of 3), FCP 785.2ms, LCP 852.4ms, TBT 0ms, TTFB 15.6ms, CLS 0.00008, 524.3KB/21 requests",
-    "2026-07-29 signal-amzn: clean \u2014 perf 99 (median of 3), FCP 815.7ms, LCP 869.8ms, TBT 0ms, TTFB 11.0ms, CLS 0.00048, 524.9KB/21 requests"
+    "2026-07-29 signal-amzn: clean \u2014 perf 99 (median of 3), FCP 815.7ms, LCP 869.8ms, TBT 0ms, TTFB 11.0ms, CLS 0.00048, 524.9KB/21 requests",
+    "2026-08-03 signal-nvda: clean \u2014 perf 98 (median of 3), FCP 870.4ms, LCP 892.4ms, TBT 0ms, TTFB 38.0ms, CLS 0.00018, 526.1KB/21 requests"
   ],
   "baselines": {
     "home": {
@@ -105,12 +107,12 @@
       "fcp_ms": 839.88,
       "lcp_ms": 920.22,
       "tbt_ms": 0,
-      "cls": 0.00008,
+      "cls": 8e-05,
       "ttfb_ms": 8.53,
       "total_bytes": 516078,
       "request_count": 19,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure — prior baseline 2026-07-06 (99/822.2ms LCP, 131KB/18 req) grew to 516.1KB/19 req: the shared footer/index dark-luxury florals addition (commit 8b992d2, wrapped-flower-2-h.webp, 371KB transfer) now loads sitewide via footer-component.js. LCP/FCP/TBT/TTFB all still comfortably within budget (image is below-fold / non-LCP element), so no fix triggered this run — flagged for a future cycle to consider lazy-loading or re-encoding that ornament if it starts affecting LCP on lighter pages."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-06 (99/822.2ms LCP, 131KB/18 req) grew to 516.1KB/19 req: the shared footer/index dark-luxury florals addition (commit 8b992d2, wrapped-flower-2-h.webp, 371KB transfer) now loads sitewide via footer-component.js. LCP/FCP/TBT/TTFB all still comfortably within budget (image is below-fold / non-LCP element), so no fix triggered this run \u2014 flagged for a future cycle to consider lazy-loading or re-encoding that ornament if it starts affecting LCP on lighter pages."
     },
     "track-record": {
       "date": "2026-07-26",
@@ -123,7 +125,7 @@
       "total_bytes": 700701,
       "request_count": 43,
       "fix_applied": null,
-      "note": "All targets met. Cycle 3 remeasure — prior baseline 2026-07-08 (perf 99, LCP 845.2ms, 311.6KB/42 req) roughly doubled in weight to 700.7KB/43 req (request count nearly unchanged), still comfortably within budget. Worth a dedicated look next cycle if the trend continues (same pattern seen on pricing this cycle) — likely a growing simulator/risk-replay data payload or an image regression, not more requests."
+      "note": "All targets met. Cycle 3 remeasure \u2014 prior baseline 2026-07-08 (perf 99, LCP 845.2ms, 311.6KB/42 req) roughly doubled in weight to 700.7KB/43 req (request count nearly unchanged), still comfortably within budget. Worth a dedicated look next cycle if the trend continues (same pattern seen on pricing this cycle) \u2014 likely a growing simulator/risk-replay data payload or an image regression, not more requests."
     },
     "signal-aapl": {
       "date": "2026-07-28",
@@ -131,7 +133,7 @@
       "fcp_ms": 785.24,
       "lcp_ms": 852.37,
       "tbt_ms": 0,
-      "cls": 0.00008,
+      "cls": 8e-05,
       "ttfb_ms": 15.64,
       "total_bytes": 524264,
       "request_count": 21,
@@ -160,7 +162,7 @@
       "total_bytes": 524955,
       "request_count": 21,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure — prior baseline 2026-07-10 (static-analysis, perf 100, 88.6KB/14 req) grew to 524.9KB/21 req, in line with the same footer-asset growth pattern seen on pricing/track-record this cycle. No fix needed.",
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-10 (static-analysis, perf 100, 88.6KB/14 req) grew to 524.9KB/21 req, in line with the same footer-asset growth pattern seen on pricing/track-record this cycle. No fix needed.",
       "prior_baseline_2026-07-10": {
         "method": "static-analysis",
         "perf_score": 100,
@@ -198,17 +200,18 @@
       }
     },
     "signal-nvda": {
-      "date": "2026-07-13",
-      "perf_score": 99,
-      "fcp_ms": 825.99,
-      "lcp_ms": 825.99,
+      "date": "2026-08-03",
+      "method": "lighthouse",
+      "perf_score": 98,
+      "fcp_ms": 870.429,
+      "lcp_ms": 892.355,
       "tbt_ms": 0,
-      "cls": 0.000634,
-      "ttfb_ms": 13.59,
-      "total_bytes": 141748,
-      "request_count": 20,
+      "cls": 0.00018,
+      "ttfb_ms": 37.95,
+      "total_bytes": 526051,
+      "request_count": 21,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-06-30 (99/817ms LCP, 135KB/19 req) grew slightly to 141.7KB/20 req, still well within targets. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-13 (99/826ms LCP, 141.7KB/20 req) grew to 526.1KB/21 req, matching footer-ornament growth pattern seen sitewide this cycle. No fix needed."
     },
     "signal-spy": {
       "date": "2026-07-01",
