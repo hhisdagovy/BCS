@@ -1,0 +1,24 @@
+{
+  "date": "2026-07-13",
+  "section": "signal-nvda",
+  "method": "lighthouse",
+  "runs": 3,
+  "url": "https://bluechipsignals.online/pages/signals/nvda-signal",
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 825.99,
+    "lcp_ms": 825.99,
+    "tbt_ms": 0,
+    "cls": 0.000634,
+    "ttfb_ms": 13.59,
+    "total_bytes": 141748,
+    "request_count": 20
+  },
+  "raw_runs": [
+    {"perf_score": 99, "fcp_ms": 833.15, "lcp_ms": 856.22, "tbt_ms": 0, "cls": 0.000634, "ttfb_ms": 38.17, "total_bytes": 141749, "request_count": 20},
+    {"perf_score": 99, "fcp_ms": 825.99, "lcp_ms": 825.99, "tbt_ms": 0, "cls": 0.000634, "ttfb_ms": 13.59, "total_bytes": 141748, "request_count": 20},
+    {"perf_score": 99, "fcp_ms": 769.57, "lcp_ms": 769.57, "tbt_ms": 0, "cls": 0.000634, "ttfb_ms": 7.87, "total_bytes": 141749, "request_count": 20}
+  ],
+  "result": "clean",
+  "fix_applied": null
+}

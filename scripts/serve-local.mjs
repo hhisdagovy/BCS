@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { injectFile } from './inject-config.mjs';
 
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = new Map();
@@ -110,6 +111,51 @@ function sendText(res, statusCode, text) {
   res.end(text);
 }
 
+const BLOCKED_BASENAMES = new Set([
+  '.env',
+  '.env.local',
+  'service-account.json'
+]);
+
+let cachedPublicEnv = null;
+let cachedEnvMap = null;
+
+const INJECTED_JS_PATHS = new Set([
+  'assets/js/config.js',
+  'assets/js/signal-chart.js',
+  'src/lib/supabase-browser.js'
+]);
+
+async function loadEnvMap() {
+  if (cachedEnvMap != null) return cachedEnvMap;
+  const { loadEnvMap: loadInjectEnv } = await import('./inject-config.mjs');
+  cachedEnvMap = await loadInjectEnv();
+  return cachedEnvMap;
+}
+
+function missingConfigKeys(env) {
+  return ['POLYGON_API_KEY', 'BLS_API_KEY', 'ALPHA_VANTAGE_KEY', 'TWELVE_DATA_API', 'FINNHUB_API']
+    .filter((key) => !env.get(key));
+}
+
+async function loadPublicEnvText() {
+  if (cachedPublicEnv != null) return cachedPublicEnv;
+  const envPath = join(repoRoot, '.env');
+  if (!(await fileExists(envPath))) {
+    cachedPublicEnv = '';
+    return cachedPublicEnv;
+  }
+  const raw = await readFile(envPath, 'utf8');
+  cachedPublicEnv = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .filter((line) => /^VITE_SUPABASE_(URL|PUBLISHABLE_KEY)=/.test(line))
+    .join('\n')
+    .concat('\n');
+  return cachedPublicEnv;
+}
+
 const server = createServer(async (req, res) => {
   if (!['GET', 'HEAD'].includes(req.method || '')) {
     sendText(res, 405, 'Method not allowed');
@@ -117,9 +163,75 @@ const server = createServer(async (req, res) => {
   }
 
   try {
+    const safePath = getSafeRequestPath(req.url || '/');
+    if (safePath === 'api/market-pulse') {
+      const env = await loadEnvMap();
+      const apiKey = env.get('TWELVE_DATA_API');
+      if (!apiKey) {
+        sendText(res, 503, 'Local market data is unavailable. Add TWELVE_DATA_API to .env and restart.');
+        return;
+      }
+
+      const upstream = await fetch(
+        'https://api.twelvedata.com/time_series?symbol=SPY&interval=1day&outputsize=320&apikey='
+        + encodeURIComponent(apiKey)
+      );
+      const body = await upstream.text();
+      res.writeHead(upstream.status, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(body);
+      return;
+    }
+
+    if (safePath === '.env') {
+      const body = await loadPublicEnvText();
+      if (!body.trim()) {
+        sendText(res, 404, 'Missing .env with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY');
+        return;
+      }
+      res.writeHead(200, {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(body);
+      return;
+    }
+
+    const baseName = safePath.split('/').pop() || '';
+    if (BLOCKED_BASENAMES.has(baseName) || baseName.startsWith('.env.')) {
+      sendText(res, 404, 'Not found');
+      return;
+    }
+
     const filePath = await resolveRequestPath(req.url || '/');
     if (!filePath) {
       sendText(res, 404, 'Not found');
+      return;
+    }
+
+    const relPath = relative(repoRoot, filePath).split(sep).join('/');
+    if (INJECTED_JS_PATHS.has(relPath)) {
+      const env = await loadEnvMap();
+      const body = await injectFile(relPath, env);
+      res.writeHead(200, {
+        'content-type': 'text/javascript; charset=utf-8',
+        'cache-control': 'no-store'
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(body);
       return;
     }
 
@@ -152,10 +264,24 @@ function listen(port, attemptsLeft = maxPortAttempts) {
     process.exit(1);
   });
 
-  server.listen(port, host, () => {
+  server.listen(port, host, async () => {
     const address = server.address();
-    console.log(`BCS local server running at http://${host}:${address.port}`);
+    const origin = `http://${host}:${address.port}`;
+    console.log(`BCS local server running at ${origin}`);
     console.log('Extensionless routes are enabled, e.g. /track-record -> /track-record.html');
+    console.log('Local Supabase: keep this exact origin in the Supabase dashboard redirect allow-list.');
+    console.log(`  Site URL (optional): ${origin}`);
+    console.log(`  Redirect URL: ${origin}/**`);
+
+    const env = await loadEnvMap();
+    const missing = missingConfigKeys(env);
+    if (missing.length) {
+      console.warn('');
+      console.warn('Market data APIs will 401 until these keys exist in .env:');
+      for (const key of missing) console.warn(`  - ${key}`);
+      console.warn('Copy values from GitHub repo Secrets (Settings → Secrets → Actions), then restart.');
+      console.warn('serve-local injects assets/js/config.js from .env — do not use python -m http.server for dashboard.');
+    }
   });
 }
 

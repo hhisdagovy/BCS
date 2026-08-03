@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Briefing Desk - Blue Chip Signals</title>
+    <meta name="description" content="A daily market briefing from The Briefing Desk by Blue Chip Signals.">
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="assets/css/signal-style.css">
+    <link rel="stylesheet" href="assets/css/pages/briefing.css">
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="public"></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <main>
+
+        <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
+        <div class="bcs-top-floral" aria-hidden="true">
+            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
+                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+        </div>
+        <div class="bd-wrap" id="bd-wrap">
+            <div class="bd-state">Loading briefing...</div>
+        </div>
+
+        <section class="bd-end-cta" id="bd-end-cta" style="display:none">
+            <h2>Get the desk in your inbox.</h2>
+            <p>The Morning and Post-Market briefings, every trading day.</p>
+            <form class="bd-form" id="bd-subscribe-form" novalidate>
+                <input type="email" id="bd-email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">
+                <button type="submit" id="bd-submit">Subscribe</button>
+            </form>
+            <div class="bd-form-msg" id="bd-form-msg" role="status" aria-live="polite"></div>
+            <p class="bd-form-note">Free. Unsubscribe anytime. Educational market context, not personalized investment advice.</p>
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/footer-component.js"></script>
+
+    <script type="module" src="assets/js/pages/briefing-app.js"></script>
+</body>
+</html>

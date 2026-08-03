@@ -9,6 +9,7 @@ import {
   normalizeTicker,
   PRODUCT_KEYS,
 } from "../_shared/stripe.ts";
+import { WELCOME_INVOICE_EMAIL_HTML } from "./welcome-invoice-email.ts";
 
 function jsonResponse(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -360,6 +361,17 @@ async function generateSetPasswordLink({
   return String(data?.properties?.action_link || '').trim();
 }
 
+function applyWelcomeTemplate(
+  template: string,
+  vars: Record<string, string>,
+): string {
+  let html = template;
+  for (const [key, value] of Object.entries(vars)) {
+    html = html.split(`{{${key}}}`).join(value);
+  }
+  return html;
+}
+
 function buildFulfillmentEmailHtml({
   purchasedPlan,
   allowedTickers,
@@ -367,6 +379,8 @@ function buildFulfillmentEmailHtml({
   setPasswordLink,
   loginUrl,
   pricingInfo,
+  customerName,
+  toEmail,
 }: {
   purchasedPlan: string;
   allowedTickers: string[];
@@ -374,231 +388,62 @@ function buildFulfillmentEmailHtml({
   setPasswordLink: string;
   loginUrl: string;
   pricingInfo: PricingInfo;
+  customerName: string;
+  toEmail: string;
 }): string {
+  const esc = (value: unknown) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
   const isBundle = purchasedPlan.toLowerCase().includes("bundle");
   const planDisplayName = isBundle ? "Full Bundle" : "Single Channel";
-  const tickerHtml = allowedTickers.length
-    ? allowedTickers.map((t) =>
-      `<span style="display:inline-block;padding:2px 10px;margin:2px;border:1px solid #b3a17d;color:#E2CFB5;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:1px;">${t}</span>`
-    ).join(" ")
-    : '<span style="color:#b3a17d;font-style:italic;">Pending selection</span>';
 
-  const priceCellHtml = pricingInfo.hasDiscount
-    ? `<s style="color:#A0A0A0;font-size:13px;text-decoration:line-through;">${formatCents(pricingInfo.originalPriceCents)}</s> &nbsp;<strong>${formatCents(pricingInfo.amountPaidCents)}</strong>`
-    : `<strong>${formatCents(pricingInfo.amountPaidCents)}</strong>`;
+  const cleanName = String(customerName || "").trim();
+  const fallbackName = String(toEmail || "").split("@")[0] || "Member";
+  const memberName = esc(cleanName || fallbackName);
+  const firstName = esc(cleanName ? cleanName.split(/\s+/)[0] : "there");
 
-  const discountBlockHtml = pricingInfo.hasDiscount
-    ? `<tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-<tr>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Discount</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#4ade80;padding:8px 0;text-align:right;vertical-align:top;font-weight:600;">${pricingInfo.couponName ? pricingInfo.couponName + ": " : ""}-${formatCents(pricingInfo.discountAmountCents)}</td>
-</tr>`
-    : "";
+  const tickersLine = allowedTickers.length
+    ? allowedTickers.map((t) => esc(t)).join("&nbsp;&nbsp;&middot;&nbsp;&nbsp;")
+    : "Pending selection";
 
-  const passwordCta = setPasswordLink
-    ? `<!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${setPasswordLink}" style="height:36px;v-text-anchor:middle;width:180px;" arcsize="10%" fillcolor="#b3a17d" stroke="f">
-<center style="color:#080B0F;font-family:sans-serif;font-size:13px;font-weight:bold;letter-spacing:0.5px;">Set Your Password</center>
-</v:roundrect>
-<![endif]-->
-<!--[if !mso]><!--><a href="${setPasswordLink}" style="background-color:#b3a17d;color:#080B0F;display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.5px;line-height:36px;text-align:center;text-decoration:none;width:180px;border-radius:4px;mso-hide:all;">Set Your Password</a><!--<![endif]-->`
-    : '<span style="color:#A0A0A0;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;">Use the <strong style="color:#FFFFFF;">Forgot Password</strong> link on the login page to set your password.</span>';
+  const orderDate = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 
-  const loginCta = `<!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${loginUrl}" style="height:36px;v-text-anchor:middle;width:180px;" arcsize="10%" fillcolor="none" strokecolor="#b3a17d" strokeweight="1px">
-<center style="color:#b3a17d;font-family:sans-serif;font-size:13px;font-weight:bold;letter-spacing:0.5px;">Log In to Dashboard</center>
-</v:roundrect>
-<![endif]-->
-<!--[if !mso]><!--><a href="${loginUrl}" style="background-color:transparent;border:1px solid #b3a17d;color:#b3a17d;display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.5px;line-height:34px;text-align:center;text-decoration:none;width:180px;border-radius:4px;mso-hide:all;">Log In to Dashboard</a><!--<![endif]-->`;
+  const totalPaidHtml = pricingInfo.hasDiscount
+    ? `<s style="color:#7E8590;font-size:13px;font-weight:400;">${formatCents(pricingInfo.originalPriceCents)}</s> &nbsp;${formatCents(pricingInfo.amountPaidCents)}`
+    : formatCents(pricingInfo.amountPaidCents);
 
+  const activateHref = esc(setPasswordLink || loginUrl);
+  const activateNote = setPasswordLink
+    ? "Set your password &mdash; takes about 30 seconds."
+    : "Use the Forgot Password link on the login page to set your password.";
+  const step1Note = setPasswordLink
+    ? "Use the button above to set your password."
+    : "Use the Forgot Password link on the login page to set your password.";
   const step3Text = pendingChannelSelection
-    ? "Select your ticker first from the member dashboard, then your Telegram channel access will be activated."
-    : "Access your Telegram signal channels directly from the member dashboard.";
+    ? "Select your ticker from the dashboard, then your Telegram channel access activates."
+    : "Your invites are on the dashboard once you log in. One channel per ticker on your plan.";
 
-  const pendingNotice = pendingChannelSelection
-    ? `<tr><td style="padding:16px 24px 0 24px;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid #b3a17d;padding:12px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#E2CFB5;line-height:1.5;">
-Your ticker selection is pending &mdash; log in to your dashboard to choose your channel and activate access.
-</td></tr></table>
-</td></tr>`
-    : "";
-
-  return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta name="color-scheme" content="light dark" />
-<meta name="supported-color-schemes" content="light dark" />
-<meta name="format-detection" content="telephone=no" />
-<title>Welcome to Blue Chip Signals</title>
-<!--[if gte mso 9]>
-<xml>
-<o:OfficeDocumentSettings>
-<o:AllowPNG/>
-<o:PixelsPerInch>96</o:PixelsPerInch>
-</o:OfficeDocumentSettings>
-</xml>
-<![endif]-->
-<!--[if !mso]><!-->
-<style>
-:root{color-scheme:light dark;}
-@media (prefers-color-scheme:dark){.email-body{background-color:#050810 !important;}}
-</style>
-<!--<![endif]-->
-</head>
-<body class="email-body" style="margin:0;padding:0;background-color:#050810;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#050810;">
-<tr><td align="center" style="padding:0;">
-
-<!--[if (gte mso 9)|(IE)]>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>
-<![endif]-->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto;">
-
-<!-- HEADER -->
-<tr><td style="background-color:#080B0F;padding:28px 0;text-align:center;border-bottom:1px solid #b3a17d;">
-<img src="https://bluechipsignals.online/assets/images/logo.png" alt="Blue Chip Signals" width="140" style="display:block;margin:0 auto;width:140px;height:auto;border:0;" />
-</td></tr>
-
-<!-- HERO -->
-<tr><td style="background-color:#080B0F;padding:32px 24px 24px 24px;text-align:center;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td style="width:40px;height:2px;background-color:#b3a17d;font-size:1px;line-height:1px;">&nbsp;</td></tr></table>
-<h1 style="margin:16px 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;font-weight:600;color:#FFFFFF;letter-spacing:1px;line-height:1.3;mso-line-height-rule:exactly;">Welcome to Blue Chip Signals</h1>
-<p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#A0A0A0;line-height:1.5;">Your membership is confirmed.</p>
-</td></tr>
-
-<!-- ORDER SUMMARY CARD -->
-<tr><td style="background-color:#080B0F;padding:0 24px 24px 24px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0d1117;border:1px solid #1a1f2e;">
-
-<tr><td style="padding:24px 24px 12px 24px;">
-<p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;color:#b3a17d;letter-spacing:2px;text-transform:uppercase;">Order Summary</p>
-</td></tr>
-<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="height:1px;background-color:#b3a17d;font-size:1px;line-height:1px;opacity:0.4;">&nbsp;</td></tr></table></td></tr>
-
-<tr><td style="padding:16px 24px 0 24px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Plan</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;">${planDisplayName}</td>
-</tr>
-<tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-<tr>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Access</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;"><strong>Annual Membership</strong> <span style="color:#A0A0A0;font-size:12px;">&mdash; renews unless canceled</span></td>
-</tr>
-<tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-<tr>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Price</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;">${priceCellHtml}</td>
-</tr>
-${discountBlockHtml}
-<tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-<tr>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Total Paid</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;font-weight:700;">${formatCents(pricingInfo.amountPaidCents)}</td>
-</tr>
-<tr><td colspan="2" style="border-bottom:1px solid #1a1f2e;font-size:1px;line-height:1px;padding-top:12px;">&nbsp;</td></tr>
-<tr>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;padding:8px 0;vertical-align:top;width:90px;">Tickers</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#FFFFFF;padding:8px 0;text-align:right;vertical-align:top;">${tickerHtml}</td>
-</tr>
-</table>
-</td></tr>
-${pendingNotice}
-<tr><td style="padding:12px;">&nbsp;</td></tr>
-
-</table>
-</td></tr>
-
-<!-- GETTING STARTED -->
-<tr><td style="background-color:#080B0F;padding:8px 24px 32px 24px;">
-<p style="margin:0 0 24px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;color:#b3a17d;letter-spacing:2px;text-transform:uppercase;text-align:center;">Getting Started</p>
-
-<!-- Step 1 -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:24px;">
-<tr>
-<td style="width:36px;vertical-align:top;padding-top:2px;">
-<span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#b3a17d;">1.</span>
-</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<p style="margin:0 0 12px 0;font-size:16px;font-weight:600;color:#FFFFFF;line-height:1.4;">Set Your Password</p>
-${passwordCta}
-</td>
-</tr>
-</table>
-
-<!-- Step 2 -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:24px;">
-<tr>
-<td style="width:36px;vertical-align:top;padding-top:2px;">
-<span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#b3a17d;">2.</span>
-</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<p style="margin:0 0 12px 0;font-size:16px;font-weight:600;color:#FFFFFF;line-height:1.4;">Log In to Your Dashboard</p>
-${loginCta}
-</td>
-</tr>
-</table>
-
-<!-- Step 3 -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr>
-<td style="width:36px;vertical-align:top;padding-top:2px;">
-<span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#b3a17d;">3.</span>
-</td>
-<td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<p style="margin:0 0 4px 0;font-size:16px;font-weight:600;color:#FFFFFF;line-height:1.4;">Join Your Telegram Channels</p>
-<p style="margin:0;font-size:14px;color:#A0A0A0;line-height:1.5;">${step3Text}</p>
-</td>
-</tr>
-</table>
-
-</td></tr>
-
-<!-- WHAT TO EXPECT CARD -->
-<tr><td style="background-color:#080B0F;padding:0 24px 24px 24px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0d1117;border:1px solid #1a1f2e;">
-<tr><td style="padding:24px 24px 12px 24px;">
-<p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;color:#b3a17d;letter-spacing:2px;text-transform:uppercase;">Your First Week</p>
-</td></tr>
-<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="height:1px;background-color:#b3a17d;font-size:1px;line-height:1px;opacity:0.4;">&nbsp;</td></tr></table></td></tr>
-<tr><td style="padding:16px 24px 24px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#A0A0A0;line-height:1.8;">
-<span style="color:#b3a17d;">&#x2022;</span>&nbsp; 2&#x2013;4 algorithmic signals delivered daily via Telegram<br />
-<span style="color:#b3a17d;">&#x2022;</span>&nbsp; Each signal includes entry price, stop loss, and take profit levels<br />
-<span style="color:#b3a17d;">&#x2022;</span>&nbsp; Signals are generated during market hours (9:30 AM &#x2013; 4:00 PM ET)<br />
-<span style="color:#b3a17d;">&#x2022;</span>&nbsp; Real-time alerts so you never miss a move
-</td></tr>
-</table>
-</td></tr>
-
-<!-- SUPPORT -->
-<tr><td style="background-color:#080B0F;padding:8px 24px 32px 24px;text-align:center;">
-<p style="margin:0 0 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;color:#FFFFFF;font-weight:600;">Need Help?</p>
-<p style="margin:0 0 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#A0A0A0;">Our team is here for you.</p>
-<a href="mailto:support@bluechipsignals.online" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#b3a17d;text-decoration:none;">support@bluechipsignals.online</a>
-</td></tr>
-
-<!-- FOOTER -->
-<tr><td style="background-color:#050810;border-top:1px solid #b3a17d;padding:20px 24px;text-align:center;">
-<p style="margin:0 0 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#A0A0A0;">Blue Chip Signals</p>
-<a href="https://bluechipsignals.online" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#b3a17d;text-decoration:none;">bluechipsignals.online</a>
-<p style="margin:16px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#666;line-height:1.5;">This email confirms your purchase. Trading involves risk.<br />Past performance does not guarantee future results.</p>
-<p style="margin:12px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#666;line-height:1.5;">Stripe will continue sending its separate payment receipt email.</p>
-<p style="margin:8px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#666;">&copy; 2026 Blue Chip Signals. All rights reserved.</p>
-</td></tr>
-
-</table>
-<!--[if (gte mso 9)|(IE)]>
-</td></tr></table>
-<![endif]-->
-
-</td></tr>
-</table>
-</body>
-</html>`;
+  return applyWelcomeTemplate(WELCOME_INVOICE_EMAIL_HTML, {
+    FIRST_NAME: firstName,
+    MEMBER_NAME: memberName,
+    TICKERS: tickersLine,
+    PLAN_NAME: esc(planDisplayName),
+    ORDER_DATE: esc(orderDate),
+    ACTIVATE_HREF: activateHref,
+    LOGIN_LINK: esc(loginUrl),
+    ACTIVATE_NOTE: activateNote,
+    STEP1_NOTE: step1Note,
+    STEP3_TEXT: step3Text,
+    TOTAL_PAID_HTML: totalPaidHtml,
+  });
 }
 
 function buildFulfillmentEmailText({
@@ -699,6 +544,7 @@ async function sendFulfillmentEmail({
   pendingChannelSelection,
   setPasswordLink,
   pricingInfo,
+  customerName,
 }: {
   toEmail: string;
   purchasedPlan: string;
@@ -706,6 +552,7 @@ async function sendFulfillmentEmail({
   pendingChannelSelection: boolean;
   setPasswordLink: string;
   pricingInfo: PricingInfo;
+  customerName: string;
 }) {
   const normalizedEmail = normalizeEmail(toEmail);
 
@@ -733,6 +580,8 @@ async function sendFulfillmentEmail({
     setPasswordLink,
     loginUrl,
     pricingInfo,
+    customerName,
+    toEmail: normalizedEmail,
   });
 
   const postmarkToken = Deno.env.get("POSTMARK_SERVER_TOKEN");
@@ -800,14 +649,27 @@ Deno.serve(async (request) => {
 
   const rawBody = await request.text();
 
+  // Verify the signature outside the fulfillment try/catch: a bad signature is
+  // a 400 the sender should not retry, not a 500 fulfillment failure Stripe
+  // redelivers for days. Mirrors stripe-lifecycle.
+  let event;
+  let stripe: Stripe;
   try {
     const signature = request.headers.get("stripe-signature") || "";
-    const stripe = getStripeClient();
-    const event = await stripe.webhooks.constructEventAsync(
+    stripe = getStripeClient();
+    event = await stripe.webhooks.constructEventAsync(
       rawBody,
       signature,
       requireEnv("STRIPE_WEBHOOK_SECRET"),
     );
+  } catch (err) {
+    return jsonResponse(
+      { error: `Signature verification failed: ${(err as Error).message}` },
+      400,
+    );
+  }
+
+  try {
 
     if (event.type !== "checkout.session.completed") {
       return jsonResponse({ received: true, ignored: true, type: event.type });
@@ -1066,6 +928,7 @@ Deno.serve(async (request) => {
       pendingChannelSelection: entitlement.pendingChannelSelection,
       setPasswordLink,
       pricingInfo,
+      customerName,
     });
 
     return jsonResponse({

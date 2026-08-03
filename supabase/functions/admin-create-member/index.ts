@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+import { ENTITLEMENT_STATUS } from "../_shared/stripe.ts";
 
 const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
 const DEFAULT_BUNDLE_TICKERS = [...SUPPORTED_TICKERS];
@@ -107,8 +108,8 @@ Deno.serve(async (request) => {
 
     const isActive = statusLabel.toLowerCase().includes("active");
     const entitlementStatus = isActive
-      ? (plan === "single" ? "active" : "active")
-      : "inactive";
+      ? ENTITLEMENT_STATUS.ACTIVE
+      : ENTITLEMENT_STATUS.REVOKED;
     const fulfillmentStatus = entitlementStatus;
 
     const supabaseAdmin = getSupabaseAdmin();

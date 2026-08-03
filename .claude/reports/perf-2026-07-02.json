@@ -1,0 +1,20 @@
+{
+  "date": "2026-07-02",
+  "section": "signal-tsla",
+  "method": "static-analysis",
+  "reason": "chrome/lighthouse unavailable in this environment",
+  "pages": [
+    {
+      "url": "/pages/signals/tsla-signal",
+      "estimated_total_bytes": 170968,
+      "request_count_estimate": 9,
+      "render_blocking_css": ["fontawesome-subset.css (11.6KB)", "signal-style.css (55.9KB, @imports global.css 22.7KB)"],
+      "sync_head_scripts": 0,
+      "lazy_images": ["telegramlogo.png (2nd instance)", "tesla-logo.svg (2nd instance)", "Crest logo.png"],
+      "above_fold_unlazy_images": ["telegramlogo.png (hero)", "tesla-logo.svg (hero)"],
+      "cls_risk_images_missing_wh": ["telegramlogo.png", "tesla-logo.svg", "Crest logo.png"],
+      "verdict": "clean",
+      "note": "Structurally identical to signal-aapl/amzn/meta (verified clean at perf 100) and signal-nvda/spy (verified clean at perf 99) — same fontawesome-subset.css + signal-style.css head wiring, same lazy-loading pattern on below-fold images, no render-blocking head scripts, no CDN Font Awesome. Missing width/height on images is a pre-existing pattern across all already-passing signal pages, not a regression specific to this page."
+    }
+  ]
+}

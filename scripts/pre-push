@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Git pre-push hook — memory flywheel gate before every branch push.
+#
+# If the push introduces production-file commits, they must be covered by
+# the same memory verifier that CI runs.
+#
+# Install: bash scripts/install-hooks.sh
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+
+  if [ -n "$remote_sha" ] && [ "$remote_sha" != "0000000000000000000000000000000000000000" ]; then
+    base_sha="$remote_sha"
+  else
+    base_ref="refs/remotes/origin/main"
+    if ! git rev-parse --verify "$base_ref" >/dev/null 2>&1; then
+      base_ref="main"
+    fi
+    base_sha="$(git merge-base "$local_sha" "$base_ref" 2>/dev/null || true)"
+    if [ -z "$base_sha" ]; then
+      echo -e "${RED}❌ PUSH BLOCKED — cannot determine branch base${NC}" >&2
+      echo "   Fetch origin/main, then retry so the memory range can be verified." >&2
+      exit 1
+    fi
+  fi
+
+  if ! bash scripts/verify-memory-flywheel-ci.sh "$base_sha" "$local_sha"; then
+    echo -e "${RED}❌ PUSH BLOCKED — memory flywheel gate${NC}" >&2
+    echo "   Ref: $local_ref → $remote_ref" >&2
+    exit 1
+  fi
+done
+
+echo -e "${GREEN}✅ Memory flywheel pre-push check passed.${NC}"
+exit 0

@@ -27,6 +27,7 @@ SENSITIVE_FILES=(
   "src/lib/supabase-browser.js"
   "assets/js/trend-strength.js"
   "assets/js/power-hour-momentum.js"
+  "assets/js/signal-chart.js"
 )
 
 for FILE in "${SENSITIVE_FILES[@]}"; do
@@ -59,7 +60,7 @@ done
 
 # ── 2. Check .env is not staged ─────────────────────────────────────────────
 
-if git diff --cached --name-only | grep -qE '^\.env'; then
+if git diff --cached --name-only | grep -qxF '.env'; then
   echo -e "${RED}❌ BLOCKED: .env file is staged for commit.${NC}"
   echo "   Add .env to .gitignore and remove it from staging: git rm --cached .env"
   FAILED=1
@@ -91,6 +92,57 @@ if [ -n "$MODIFIED_MIGRATIONS" ]; then
       FAILED=1
     fi
   done
+fi
+
+# ── 5. Memory flywheel (every staged grade must co-commit nodes) ────────
+
+STAGED_ALL="$(git diff --cached --name-only)"
+
+if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/(grok/grok-self-grades|codex/codex-self-grades|self-grades)\.md$'; then
+  if ! printf '%s\n' "$STAGED_ALL" | grep -qxF '.claude/think-bank.nodes.jsonl'; then
+    echo -e "${RED}❌ BLOCKED: Self-grade staged without think-bank.nodes.jsonl${NC}"
+    echo "   Bank ≥1 node in the same commit as the grade entry."
+    echo "   Then run: bash .claude/hooks/think-bank.sh build"
+    FAILED=1
+  elif printf '%s\n' "$STAGED_ALL" | grep -qxF '.claude/grok/grok-self-grades.md'; then
+    if ! bash scripts/verify-grok-grade-entry.sh --staged; then
+      FAILED=1
+    fi
+  fi
+fi
+
+# ── 6. Validate staged Think Bank sources before they reach CI ───────────────
+
+if printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/think-bank\.(nodes|categories|edges)\.jsonl$'; then
+  if ! node scripts/verify-think-bank-sources.mjs --staged; then
+    echo -e "${RED}❌ BLOCKED: Invalid Think Bank source data${NC}"
+    FAILED=1
+  fi
+fi
+
+# ── 7. Auto-link unlinked Think Bank nodes (multi-PR safety rail) ───────────
+# New nodes without edges become islands. When nodes are staged AND sources are
+# valid, append hub edges so the graph stays one web. Skip when earlier checks
+# already failed so we do not dirty edges.jsonl on a blocked commit.
+# Runs BEFORE assemble/health so local commits heal connectivity first.
+# Soft connectivity is non-blocking in CI; this keeps local memory clean.
+
+if [ "$FAILED" -eq 0 ] && printf '%s\n' "$STAGED_ALL" | grep -qxF '.claude/think-bank.nodes.jsonl'; then
+  if ! node scripts/think-bank-ensure-links.mjs --write --staged; then
+    echo -e "${YELLOW}⚠️  Think Bank ensure-links could not auto-link (non-blocking)${NC}"
+    WARNED=1
+  fi
+fi
+
+# ── 8. Assemble + health (same soft gate as pages-artifact) ─────────────────
+# After ensure-links so the graph is healed before integrity check. Connectivity
+# debt stays soft in verify-think-bank-health.mjs; only hard integrity fails.
+
+if [ "$FAILED" -eq 0 ] && printf '%s\n' "$STAGED_ALL" | grep -qE '^\.claude/think-bank\.(nodes|categories|edges)\.jsonl$'; then
+  if ! (node .claude/hooks/think-bank-assemble.mjs >/dev/null && node scripts/verify-think-bank-health.mjs); then
+    echo -e "${RED}❌ BLOCKED: Think Bank health check failed (hard integrity: empty graph, missing fields, bad categories/tiers, or broken retirements).${NC}"
+    FAILED=1
+  fi
 fi
 
 # ── Result ───────────────────────────────────────────────────────────────────

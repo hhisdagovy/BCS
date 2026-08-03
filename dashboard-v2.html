@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" class="bcs-auth-pending">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Desktop Version 2 - Blue Chip Signals</title>
+<!-- harness-sync: 2026-06-27T04:30:30Z verified-self-capture-pass -->
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="assets/css/pages/dashboard-v2.css">
+    <style id="bcs-auth-gate-style">
+        html.bcs-auth-pending body {
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="member-v2"></div>
+    <script src="assets/js/nav-component.js"></script>
+
+    <main class="v2-app" aria-label="Blue Chip Signals Desktop Version 2">
+        <section class="v2-topbar" aria-label="Workspace status">
+            <div class="v2-kicker">
+                <span class="v2-mark">BCS</span>
+                <div class="v2-title-block">
+                    <h1 class="v2-title">Intelligence Deck</h1>
+                    <p class="v2-subtitle" id="v2-member-subtitle">Loading member access</p>
+                </div>
+            </div>
+            <label class="v2-search" for="v2-search-input">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input id="v2-search-input" type="search" autocomplete="off" placeholder="Search tickers, signals, plans, notes">
+            </label>
+            <div class="v2-status-strip">
+                <span class="v2-status"><span class="v2-dot" id="v2-session-dot"></span><span id="v2-session-status">Session loading</span></span>
+                <span class="v2-status"><span class="v2-dot gold"></span><span id="v2-freshness-status">Data not loaded</span></span>
+                <a class="v2-btn" href="dashboard.html"><i class="fas fa-table-columns" aria-hidden="true"></i> Classic</a>
+            </div>
+        </section>
+
+        <section class="v2-workbench">
+            <aside class="v2-panel v2-rail" aria-label="Command filters">
+                <div class="v2-card v2-access-card">
+                    <span class="v2-shield"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+                    <div class="v2-meta">
+                        <strong id="v2-access-title">Member Access</strong>
+                        <span id="v2-access-detail">Checking status</span>
+                    </div>
+                </div>
+
+                <div class="v2-card">
+                    <div class="v2-card-title">
+                        <span>Watchlist</span>
+                        <small>6 tickers</small>
+                    </div>
+                    <div class="v2-watchlist" id="v2-watchlist"></div>
+                </div>
+
+                <div class="v2-card">
+                    <div class="v2-card-title">
+                        <span>Filters</span>
+                        <small id="v2-filter-scope">All</small>
+                    </div>
+                    <div class="v2-filter-grid">
+                        <div class="v2-filter-control"><span>Signal Type</span><strong id="v2-filter-type">All</strong></div>
+                        <div class="v2-filter-control"><span>Timeframe</span><strong>This week</strong></div>
+                        <div class="v2-filter-control"><span>View</span><strong id="v2-filter-view">Command</strong></div>
+                        <div class="v2-filter-control"><span>Risk Context</span><strong>Member notes</strong></div>
+                    </div>
+                </div>
+
+                <div class="v2-card">
+                    <div class="v2-card-title">
+                        <span>Session Checklist</span>
+                        <small>Local</small>
+                    </div>
+                    <div class="v2-checklist" id="v2-checklist">
+                        <label class="v2-check"><input type="checkbox" data-check="pre-market"> Pre-market scan</label>
+                        <label class="v2-check"><input type="checkbox" data-check="news"> News and catalysts</label>
+                        <label class="v2-check"><input type="checkbox" data-check="levels"> Technical review</label>
+                        <label class="v2-check"><input type="checkbox" data-check="flow"> Options flow</label>
+                        <label class="v2-check"><input type="checkbox" data-check="risk"> Risk review</label>
+                        <label class="v2-check"><input type="checkbox" data-check="plan"> Trade plan</label>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="v2-center" aria-live="polite">
+                <div class="v2-ticker-lens" aria-label="Ticker command lens" id="v2-ticker-lens"></div>
+
+                <div class="v2-terminal-bar" data-terminal="true" style="margin:0 0 var(--space-2); display:flex; gap:8px; align-items:center; background:rgba(5,8,16,0.7); border:1px solid var(--v2-line); border-radius:6px; padding:4px 8px;">
+                    <span style="color:var(--v2-gold);font-size:0.7rem;font-weight:800;letter-spacing:0.1em;">TERM&gt;</span>
+                    <input id="v2-term-input" type="text" placeholder="view signals | scope AAPL | filter status open | filter dir long | refresh | help" style="flex:1; background:transparent; border:0; color:#fff; font-family:monospace; font-size:0.76rem; outline:none;" />
+                    <button id="v2-term-run" class="v2-btn" style="height:28px;padding:0 10px;font-size:0.66rem;">RUN</button>
+                </div>
+
+                <section class="v2-view active" data-view-panel="command">
+                    <div class="v2-announce" id="v2-announcement" hidden></div>
+                    <div class="v2-command-grid">
+                        <div class="v2-card v2-map-card">
+                            <div class="v2-section-head">
+                                <div>
+                                    <p class="v2-label">Command</p>
+                                    <h2 class="v2-h2">Market Intelligence Map</h2>
+                                    <p class="v2-copy">BCS terminal: ops/announcements/channel state ported. Use TERM&gt; or hotkeys (s/p/j) for nav. Workspace tabs anchor the bottom edge.</p>
+                                </div>
+                                <button class="v2-icon-btn" type="button" data-view-jump="signals" aria-label="Open signals">
+                                    <i class="fas fa-satellite-dish" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="v2-map-stage" aria-label="Intelligence map">
+                                <svg class="v2-map-spokes" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <line x1="50" y1="50" x2="18" y2="18" />
+                                    <line x1="50" y1="50" x2="82" y2="18" />
+                                    <line x1="50" y1="50" x2="12" y2="50" />
+                                    <line x1="50" y1="50" x2="88" y2="50" />
+                                    <line x1="50" y1="50" x2="22" y2="82" />
+                                    <line x1="50" y1="50" x2="78" y2="82" />
+                                </svg>
+                                <div class="v2-map-core">BCS</div>
+                                <div class="v2-map-node node-a">Macro Outlook</div>
+                                <div class="v2-map-node node-b">Market Regime</div>
+                                <div class="v2-map-node node-c">Options Flow</div>
+                                <div class="v2-map-node node-d">Volatility</div>
+                                <div class="v2-map-node node-e">Planner Thesis</div>
+                                <div class="v2-map-node node-f">Journal Lessons</div>
+                                <span class="v2-map-caption">Command hub links signals, plans, journal, and briefings in one deck.</span>
+                            </div>
+                        </div>
+
+                        <div class="v2-list">
+                            <div class="v2-card">
+                                <div class="v2-card-title"><span>Market Read</span><small>Live context</small></div>
+                                <div class="v2-list" id="v2-market-read"></div>
+                            </div>
+                            <div class="v2-card">
+                                <div class="v2-card-title"><span>Next Actions</span><small id="v2-next-action-scope">All</small></div>
+                                <div class="v2-list" id="v2-next-actions"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="v2-data-grid">
+                        <div class="v2-metric"><span>Signals Loaded</span><strong id="v2-metric-signals">0</strong><small>From signal history</small></div>
+                        <div class="v2-metric"><span>Open Signals</span><strong id="v2-metric-open">0</strong><small>Status based</small></div>
+                        <div class="v2-metric"><span>Plans</span><strong id="v2-metric-plans">0</strong><small>Member workspace</small></div>
+                        <div class="v2-metric"><span>Journal Entries</span><strong id="v2-metric-journal">0</strong><small>Member workspace</small></div>
+                    </div>
+
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Signal Queue</p>
+                                <h2 class="v2-h2">Active And Recent Alerts</h2>
+                            </div>
+                            <div class="v2-action-row">
+                                <button class="v2-btn" type="button" data-view-jump="signals"><i class="fas fa-history" aria-hidden="true"></i> Signals</button>
+                                <button class="v2-btn primary" type="button" data-view-jump="planner"><i class="fas fa-calendar-check" aria-hidden="true"></i> Planner</button>
+                            </div>
+                        </div>
+                        <div class="v2-table-shell" id="v2-command-table"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="signals">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Signals</p>
+                                <h2 class="v2-h2">Signal History Workspace</h2>
+                                <p class="v2-copy">Full signal history workspace. Filter, export, log to journal, and inspect rows without leaving the deck.</p>
+                            </div>
+                            <div class="v2-action-row">
+                                <button class="v2-btn" type="button" id="v2-sig-export">Export CSV</button>
+                                <button class="v2-btn primary" type="button" id="v2-sig-refresh">Refresh</button>
+                            </div>
+                        </div>
+                        <div class="v2-sig-stats" id="v2-sig-stats"></div>
+                        <div class="v2-chip-row" style="margin-top:8px;" id="v2-sig-filters">
+                            <button class="v2-pill" data-sig-filter="type" data-val="all">Type: All</button>
+                            <button class="v2-pill" data-sig-filter="type" data-val="call">Calls</button>
+                            <button class="v2-pill" data-sig-filter="type" data-val="put">Puts</button>
+                            <button class="v2-pill" data-sig-filter="status" data-val="all">Status: All</button>
+                            <button class="v2-pill" data-sig-filter="status" data-val="open">Open</button>
+                            <button class="v2-pill" data-sig-filter="status" data-val="closed">Closed</button>
+                            <button class="v2-pill" data-sig-filter="dir" data-val="all">Dir: All</button>
+                            <button class="v2-pill" data-sig-filter="dir" data-val="long">Long</button>
+                            <button class="v2-pill" data-sig-filter="dir" data-val="short">Short</button>
+                            <button class="v2-btn" id="v2-sig-clear" style="height:30px;font-size:0.64rem;">Clear</button>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-table-shell" id="v2-signals-table"></div>
+                        <div class="v2-action-row" style="margin-top:8px;">
+                            <button class="v2-btn" type="button" id="v2-sig-load-more">Load more signals</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="planner">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Planner</p>
+                                <h2 class="v2-h2">Trade Plan Desk</h2>
+                                <p class="v2-copy">Full trade plan desk with cloud sync. Build plans, track status, and hand off to journal.</p>
+                            </div>
+                            <button class="v2-btn primary" id="v2-plan-new" type="button"><i class="fas fa-plus" aria-hidden="true"></i> New Plan</button>
+                        </div>
+                        <div class="v2-plan-tabs" id="v2-plan-tabs" style="margin-top:8px;">
+                            <button class="v2-pill active" type="button" data-plan-tab="all">All</button>
+                            <button class="v2-pill" type="button" data-plan-tab="active">Active</button>
+                            <button class="v2-pill" type="button" data-plan-tab="watch">Watching</button>
+                            <button class="v2-pill" type="button" data-plan-tab="closed">Closed</button>
+                        </div>
+                    </div>
+                    <div class="v2-card tight">
+                        <div class="v2-card-title"><span>Quick Calculator (risk % of capital)</span></small></div>
+                        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;">
+                            <label style="font-size:0.64rem;">Size $<input id="v2-calc-size" type="number" value="5000" style="width:100%;background:#111;border:1px solid var(--v2-line);color:#fff;padding:4px;"></label>
+                            <label style="font-size:0.64rem;">Risk %<input id="v2-calc-risk" type="number" value="1" step="0.1" style="width:100%;background:#111;border:1px solid var(--v2-line);color:#fff;padding:4px;"></label>
+                            <label style="font-size:0.64rem;">Premium<input id="v2-calc-prem" type="number" value="2.5" step="0.1" style="width:100%;background:#111;border:1px solid var(--v2-line);color:#fff;padding:4px;"></label>
+                            <button id="v2-calc-run" class="v2-btn" type="button">Calc</button>
+                        </div>
+                        <div id="v2-calc-out" style="margin-top:6px;font-size:0.72rem;color:var(--v2-gold);"></div>
+                    </div>
+                    <div class="v2-data-grid">
+                        <div class="v2-metric"><span>Total Plans</span><strong id="v2-planner-total">0</strong><small>Loaded plans</small></div>
+                        <div class="v2-metric"><span>Active Scope</span><strong id="v2-planner-scope">ALL</strong><small>Ticker lens</small></div>
+                        <div class="v2-metric"><span>Open Status</span><strong id="v2-planner-open">0</strong><small>Active or watching</small></div>
+                        <div class="v2-metric"><span>Handoff</span><strong id="v2-planner-handoff">Ready</strong><small>Planner to journal</small></div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Plan Queue (CRUD)</span><small id="v2-plan-count-label">0 loaded</small></div>
+                        <div id="v2-plan-list" class="v2-list"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="journal">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Journal</p>
+                                <h2 class="v2-h2">Review And Process Log</h2>
+                                <p class="v2-copy">Analytics + mini chart + partial exit + review flows live in shell.</p>
+                            </div>
+                            <button class="v2-btn primary" id="v2-journal-add" type="button"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Add Trade</button>
+                        </div>
+                    </div>
+                    <div class="v2-data-grid">
+                        <div class="v2-metric"><span>Total Entries</span><strong id="v2-journal-total">0</strong><small>Loaded entries</small></div>
+                        <div class="v2-metric"><span>Closed Entries</span><strong id="v2-journal-closed">0</strong><small>Status based</small></div>
+                        <div class="v2-metric"><span>Open Entries</span><strong id="v2-journal-open">0</strong><small>Status based</small></div>
+                        <div class="v2-metric"><span>Scope</span><strong id="v2-journal-scope">ALL</strong><small>Ticker lens</small></div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Journal Analytics</span><small id="v2-ja-win">Win rate —</small></div>
+                        <div id="v2-journal-mini" style="height:42px;background:rgba(5,8,16,0.6);border:1px solid var(--v2-line);border-radius:4px;position:relative;margin-bottom:6px;overflow-x:clip;overflow-y:clip;"></div>
+                        <div style="display:flex;gap:8px;font-size:0.68rem;">
+                            <button class="v2-pill" id="v2-partial-btn" data-ratio="0.5">Sim 50% partial</button>
+                            <button class="v2-pill" id="v2-review-btn">Mark reviewed</button>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Recent Journal Entries</span><small id="v2-journal-count-label">0 loaded</small></div>
+                        <div id="v2-journal-list" class="v2-list"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="briefing">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Briefing</p>
+                                <h2 class="v2-h2">Member Intelligence Brief</h2>
+                                <p class="v2-copy">Morning and post-market briefings plus ticker guides, all inside the deck.</p>
+                            </div>
+                        </div>
+                        <div class="v2-chip-row" id="v2-briefing-filter" style="margin-top:8px;">
+                            <button class="v2-pill active" type="button" data-brief-edition="all">All</button>
+                            <button class="v2-pill" type="button" data-brief-edition="morning">Morning</button>
+                            <button class="v2-pill" type="button" data-brief-edition="post_market">Post-Market</button>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Briefing Desk</span><small id="v2-briefing-count">Loading</small></div>
+                        <div class="v2-list" id="v2-briefing-list"></div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Ticker Guides</span><small id="v2-guide-scope">All</small></div>
+                        <div class="v2-list" id="v2-guide-list"></div>
+                    </div>
+                </section>
+
+                <section class="v2-view" data-view-panel="account">
+                    <div class="v2-card">
+                        <div class="v2-section-head">
+                            <div>
+                                <p class="v2-label">Account</p>
+                                <h2 class="v2-h2">Profile, Security, Subscription</h2>
+                                <p class="v2-copy">Manage membership details and Telegram access without leaving the Intelligence Deck.</p>
+                            </div>
+                            <button class="v2-btn" type="button" id="v2-logout-btn">Sign out</button>
+                        </div>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Profile</span><small id="v2-acc-status">Member</small></div>
+                        <form id="v2-profile-form" class="v2-form-grid two">
+                            <div class="v2-field"><label>First name</label><input id="v2-prof-first" autocomplete="given-name"></div>
+                            <div class="v2-field"><label>Last name</label><input id="v2-prof-last" autocomplete="family-name"></div>
+                            <div class="v2-field"><label>Email</label><input id="v2-prof-email" disabled></div>
+                            <div class="v2-field"><label>Phone</label><input id="v2-prof-phone" autocomplete="tel"></div>
+                        </form>
+                        <div class="v2-action-row" style="margin-top:8px;">
+                            <button class="v2-btn primary" type="button" id="v2-profile-save">Save profile</button>
+                        </div>
+                        <p class="v2-copy" id="v2-profile-msg"></p>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Security</span><small>Password</small></div>
+                        <form id="v2-password-form" class="v2-form-grid">
+                            <div class="v2-field"><label>New password</label><input id="v2-pass-new" type="password" autocomplete="new-password"></div>
+                            <div class="v2-field"><label>Confirm password</label><input id="v2-pass-confirm" type="password" autocomplete="new-password"></div>
+                        </form>
+                        <div class="v2-action-row" style="margin-top:8px;">
+                            <button class="v2-btn" type="button" id="v2-password-save">Update password</button>
+                        </div>
+                        <p class="v2-copy" id="v2-password-msg"></p>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Subscription</span><small id="v2-sub-since">—</small></div>
+                        <p class="v2-copy" id="v2-sub-plan">Loading plan…</p>
+                    </div>
+                    <div class="v2-card">
+                        <div class="v2-card-title"><span>Telegram Channels</span><small id="v2-telegram-scope">Member state</small></div>
+                        <div id="v2-telegram-list" class="v2-list"></div>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="v2-panel v2-inspector" aria-label="Inspector">
+                <div class="v2-inspector-head">
+                    <div>
+                        <p class="v2-label">Inspector</p>
+                        <h2 class="v2-inspector-title" id="v2-inspector-ticker">ALL</h2>
+                        <p class="v2-inspector-sub" id="v2-inspector-name">All supported tickers</p>
+                    </div>
+                    <span class="v2-ticker-orb" id="v2-inspector-orb">ALL</span>
+                </div>
+
+                <div class="v2-card tight">
+                    <div class="v2-card-title"><span>Telegram Access</span><small id="v2-telegram-status">Loading</small></div>
+                    <div class="v2-action-row">
+                        <button class="v2-btn" type="button" id="v2-telegram-link"><i class="fab fa-telegram" aria-hidden="true"></i> Connect</button>
+                    </div>
+                </div>
+
+                <div class="v2-card tight">
+                    <div class="v2-card-title"><span>Next Action</span><small id="v2-inspector-view">Command</small></div>
+                    <p class="v2-copy" id="v2-inspector-action">Select a ticker or view to focus the workspace.</p>
+                    <div class="v2-action-row" style="margin-top: 12px;">
+                        <button class="v2-btn" type="button" data-view-jump="planner"><i class="fas fa-calendar-check" aria-hidden="true"></i> Planner</button>
+                        <button class="v2-btn" type="button" data-view-jump="journal"><i class="fas fa-book-open" aria-hidden="true"></i> Journal</button>
+                    </div>
+                </div>
+
+                <div class="v2-card tight">
+                    <div class="v2-card-title"><span>Evidence And Notes</span><small>Local</small></div>
+                    <textarea class="v2-note-box" id="v2-notes" placeholder="Add a local note for this ticker and view."></textarea>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <div class="v2-overlay" id="v2-overlay" aria-hidden="true">
+        <div class="v2-modal" id="v2-modal" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/dashboard-v2-app.js"></script>
+</body>
+</html>

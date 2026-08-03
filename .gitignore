@@ -8,6 +8,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+/_site/
 .eggs/
 
 # Virtual environments
@@ -41,6 +42,8 @@ Thumbs.db
 
 # Local npm (scripts/ has no package.json now; ignore if recreated)
 scripts/node_modules/
+scripts/.audit-scratch/
+scripts/.verify-scratch/
 
 # Claude Code — personal memory and local settings (do not commit)
 .claude/MEMORY.md
@@ -50,3 +53,19 @@ scripts/node_modules/
 
 # Throwaway design previews (delivered via chat, never deployed)
 preview-*.html
+
+# Think Bank — generated artifacts. The committed source of truth is the append-only
+# JSONL (.claude/think-bank.{nodes,edges,categories}.jsonl); everything below is built
+# from it by think-bank-assemble.mjs / think-bank-render.mjs. think-bank.json itself is
+# now generated (assembled from the JSONL), so it is no longer committed — that monolithic
+# file was what merged badly and broke the deploy. The deployed /think-bank page is built
+# fresh in deploy.yml. Never track these.
+#
+# think-bank-context.md is also generated (think-bank.sh build → card.mjs). Committing
+# it caused a full-file conflict on every multi-PR rebase. SessionStart runs `card`
+# live from JSONL; agents that want the file on disk run build first.
+.claude/think-bank.json
+.claude/think-bank.html
+.claude/think-bank-3d.html
+.claude/think-bank-context.md
+/think-bank.html

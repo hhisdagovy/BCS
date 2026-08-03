@@ -1,0 +1,20 @@
+{
+  "date": "2026-07-24",
+  "section": "home",
+  "method": "median of 3 Lighthouse runs (desktop preset), live prod URL",
+  "pages": {
+    "/": {
+      "perf_score": 97,
+      "fcp_ms": 868.94,
+      "lcp_ms": 1012.4,
+      "tbt_ms": 0,
+      "cls": 0.00104,
+      "ttfb_ms": 8.3,
+      "total_bytes": 389308,
+      "request_count": 55,
+      "fix_applied": null
+    }
+  },
+  "result": "clean",
+  "note": "Cycle 3, first section. Run 1 was a cold-start outlier (perf 94, LCP 1436ms); median (run 3, perf 97) meets all targets. Prior cycle-2 baseline (2026-07-06: perf 98, FCP 858.5ms, LCP 940.9ms, 349.5KB/52 req) grew modestly to 389.3KB/55 req, still well within budget. No fix needed."
+}

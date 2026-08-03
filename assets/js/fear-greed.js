@@ -87,11 +87,11 @@
     const deltaEl = document.getElementById('fg-delta');
     if (!deltaEl) return;
     const diff = today - yesterday;
-    if (diff === 0) { deltaEl.textContent = 'vs Yesterday: no change'; deltaEl.style.color = 'rgba(255,255,255,0.35)'; return; }
+    if (diff === 0) { deltaEl.textContent = 'Yesterday: no change'; deltaEl.style.color = 'rgba(255,255,255,0.35)'; return; }
     const sign  = diff > 0 ? '+' : '';
     const arrow = diff > 0 ? '↑' : '↓';
     const color = diff > 0 ? '#4ade80' : '#ef4444';
-    deltaEl.textContent = 'vs Yesterday: ' + sign + diff + ' ' + arrow;
+    deltaEl.textContent = 'Yesterday: ' + sign + diff + ' ' + arrow;
     deltaEl.style.color = color;
   }
 

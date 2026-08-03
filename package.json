@@ -1,0 +1,19 @@
+{
+  "name": "blue-chip-signals",
+  "private": true,
+  "description": "Blue Chip Signals static site — deploy and local-dev entry points",
+  "scripts": {
+    "serve": "node scripts/serve-local.mjs",
+    "inject-config": "node scripts/inject-config.mjs --write --root _site --strict",
+    "build:pages": "node scripts/build-pages-artifact.mjs",
+    "build:think-bank": "node --enable-source-maps .claude/hooks/think-bank-assemble.mjs && node --enable-source-maps .claude/hooks/think-bank-render.mjs",
+    "verify:think-bank": "node --enable-source-maps .claude/hooks/think-bank-assemble.mjs && node scripts/verify-think-bank-health.mjs",
+    "heal:think-bank": "node scripts/think-bank-ensure-links.mjs --write && npm run verify:think-bank",
+    "build:fa-subset": "node scripts/build-fa-subset.mjs",
+    "build:favicons": "python3 scripts/generate-favicons.py",
+    "build:thought-web": "npm ci --prefix src/modules/thought-web && npm run build --prefix src/modules/thought-web",
+    "verify:signals": "node scripts/build-signal-pages.mjs --check",
+    "test:replay": "node scripts/test-replay.mjs",
+    "predeploy": "npm run build:think-bank && npm run build:thought-web && npm run build:fa-subset && npm run verify:signals && npm run build:pages && npm run inject-config && node scripts/build-pages-artifact.mjs --verify-only --require-injected"
+  }
+}

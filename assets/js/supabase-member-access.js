@@ -40,6 +40,26 @@ export async function isStaffUser(supabase) {
     return ['admin', 'staff', 'owner', 'super_admin'].includes(profileRow?.role);
 }
 
+/** CRM employee roles only — not general members. Matches crm auth gate. */
+const CRM_STAFF_ROLES = new Set(['admin', 'sales', 'senior_rep', 'support']);
+
+export async function isCrmStaffUser(supabase) {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid) return false;
+    const { data, error } = await supabase
+        .from('profiles')
+        .select('role, active')
+        .eq('id', uid)
+        .maybeSingle();
+    if (error || !data || data.active !== true) return false;
+    const role = String(data.role ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/-/g, '_');
+    return CRM_STAFF_ROLES.has(role);
+}
+
 /** Site admin — staff row with is_admin = true. */
 export async function isAdminUser(supabase) {
     const { data: u } = await supabase.auth.getUser();
@@ -52,6 +72,18 @@ export async function isAdminUser(supabase) {
         .maybeSingle();
     if (error || !data?.is_admin) return false;
     return true;
+}
+
+const INACTIVE_ENTITLEMENT_STATUSES = new Set([
+    'inactive',
+    'revoked',
+    'provisioning_failed',
+    'canceled',
+    'cancelled'
+]);
+
+export function isEntitlementBlocked(entitlementStatus) {
+    return INACTIVE_ENTITLEMENT_STATUSES.has(String(entitlementStatus || '').toLowerCase());
 }
 
 function setupDone(state) {
@@ -101,7 +133,7 @@ export function evaluateMemberStateAccess(state, options = {}) {
         };
     }
 
-    if (entitlementStatus === 'inactive' || entitlementStatus === 'canceled' || entitlementStatus === 'cancelled') {
+    if (isEntitlementBlocked(entitlementStatus)) {
         return {
             status: 'inactive',
             code: 'inactive',

@@ -1,3 +1,15 @@
 [deploy]
-startCommand = "gunicorn main_flask:app --bind 0.0.0.0:$PORT"
-healthcheckPath = "/"
+# Root-agnostic: works whether the service's Root Directory is the repo root
+# (cd into backend) or already backend/ (no backend/ subdir, so stay put).
+# A bare "cd backend" breaks the moment Root Directory is changed, which is
+# exactly how this deploy started failing its healthcheck.
+startCommand = "[ -d backend ] && cd backend; gunicorn main_flask:app --bind 0.0.0.0:$PORT"
+
+# Liveness, not readiness. /api/ready returns 503 whenever Supabase is
+# unreachable, so pointing the deploy healthcheck at it makes every release
+# hostage to a third party: the container serves fine, the check 503s for the
+# full timeout, and the deploy is rejected. /api/health returns 200 whenever
+# the process is up, and still reports Supabase status in its body.
+# /api/ready keeps its strict semantics for monitoring and is unchanged.
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120

@@ -1,0 +1,24 @@
+{
+  "date": "2026-07-25",
+  "section": "pricing",
+  "method": "lighthouse",
+  "runs": 3,
+  "pages": {
+    "/pricing": {
+      "perf_median": 99,
+      "fcp_ms_median": 781.29,
+      "lcp_ms_median": 826.80,
+      "tbt_ms_median": 0,
+      "ttfb_ms_median": 9.46,
+      "cls_median": 0.00008,
+      "total_bytes": 514402,
+      "requests": 19,
+      "runs_raw": [
+        {"perf": 99, "fcp": 833.98, "lcp": 857.06, "tbt": 0, "ttfb": 35.99, "cls": 0.00008},
+        {"perf": 99, "fcp": 781.29, "lcp": 781.29, "tbt": 0, "ttfb": 9.40, "cls": 0.00008},
+        {"perf": 99, "fcp": 497.10, "lcp": 826.80, "tbt": 0, "ttfb": 9.46, "cls": 0.00008}
+      ]
+    }
+  },
+  "result": "clean"
+}

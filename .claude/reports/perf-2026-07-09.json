@@ -1,0 +1,19 @@
+{
+  "date": "2026-07-09",
+  "section": "signal-aapl",
+  "method": "lighthouse",
+  "runs": 3,
+  "url": "https://bluechipsignals.online/pages/signals/aapl-signal",
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 827.10,
+    "lcp_ms": 850.27,
+    "tbt_ms": 0,
+    "cls": 0.000634,
+    "ttfb_ms": 48.06,
+    "total_bytes": 139345,
+    "request_count": 20
+  },
+  "result": "clean",
+  "fix_applied": null
+}

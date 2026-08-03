@@ -4,1839 +4,215 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Roadmap - Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Follow the Blue Chip Signals product roadmap from shipped foundations to planned platform improvements.">
+    <link rel="canonical" href="https://bluechipsignals.online/roadmap">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bluechipsignals.online/roadmap","name":"Blue Chip Signals Product Roadmap","description":"Follow the Blue Chip Signals product roadmap from shipped foundations to planned platform improvements.","about":{"@id":"https://bluechipsignals.online/#organization"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"isPartOf":{"@id":"https://bluechipsignals.online/#website"}}</script>
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <style>
-        body { overflow-x: hidden; }
-
-        /* ================================================================
-           HERO
-        ================================================================ */
-        .rm-hero {
-            padding: 9rem 2rem 4.5rem;
-            max-width: 1100px;
-            margin: 0 auto;
-            position: relative;
-            overflow: visible;
-        }
-
-        /* Gold bloom — top centre */
-        .rm-hero::before {
-            content: '';
-            position: absolute;
-            top: -40px; left: 30%; transform: translateX(-50%);
-            width: 900px; height: 600px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.11) 0%, transparent 65%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Blue accent — far right */
-        .rm-hero::after {
-            content: '';
-            position: absolute;
-            top: 60px; right: -100px;
-            width: 500px; height: 400px;
-            background: radial-gradient(ellipse at center, rgba(96,165,250,0.06) 0%, transparent 65%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .rm-hero-inner { position: relative; z-index: 1; }
-
-        .rm-hero-label {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.2);
-            border-radius: 50px;
-            padding: 0.3rem 0.9rem;
-            margin-bottom: 1.5rem;
-            opacity: 0;
-            transform: translateY(12px);
-            animation: heroFadeUp 0.55s ease 0.1s forwards;
-        }
-
-        .rm-hero h1 {
-            font-size: clamp(2.8rem, 6vw, 4.8rem);
-            font-weight: 900;
-            color: var(--light-text);
-            line-height: 1.05;
-            letter-spacing: -0.03em;
-            margin-bottom: 1.4rem;
-            max-width: 800px;
-            opacity: 0;
-            transform: translateY(16px);
-            animation: heroFadeUp 0.6s ease 0.2s forwards;
-        }
-
-        .rm-hero h1 em {
-            font-style: italic;
-            display: inline-block;
-            position: relative;
-            padding-bottom: 0.08em;
-            padding-right: 0.12em;
-            margin-right: -0.12em;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        /* Gold underline accent on the em */
-        .rm-hero h1 em::after {
-            content: '';
-            position: absolute;
-            left: 0; bottom: 0;
-            width: 100%; height: 2px;
-            background: linear-gradient(90deg, var(--primary-gold), transparent);
-            border-radius: 2px;
-        }
-
-        .rm-hero-desc {
-            color: var(--gray-text);
-            font-size: 1.05rem;
-            line-height: 1.75;
-            max-width: 520px;
-            margin-bottom: 2.5rem;
-            opacity: 0;
-            transform: translateY(12px);
-            animation: heroFadeUp 0.6s ease 0.35s forwards;
-        }
-
-        @keyframes heroFadeUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ---- Hero counter strip — unified panel ---- */
-        .rm-hero-stats {
-            display: inline-flex;
-            flex-wrap: wrap;
-            margin-bottom: 2rem;
-            opacity: 0;
-            transform: translateY(10px);
-            animation: heroFadeUp 0.6s ease 0.5s forwards;
-            background: rgba(10,14,22,0.65);
-            border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 18px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            overflow-x: clip;
-        }
-
-        .rm-hero-stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.25rem;
-            padding: 1.25rem 2rem;
-            position: relative;
-            text-align: center;
-        }
-
-        /* Vertical separator between stats */
-        .rm-hero-stat + .rm-hero-stat::before {
-            content: '';
-            position: absolute;
-            left: 0; top: 20%; height: 60%;
-            width: 1px;
-            background: rgba(201,176,55,0.18);
-        }
-
-        .rm-stat-num {
-            font-size: 2.2rem;
-            font-weight: 900;
-            letter-spacing: -0.04em;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1;
-        }
-
-        .rm-stat-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.4);
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            white-space: nowrap;
-        }
-
-        /* ---- Legend badges ---- */
-        .rm-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            opacity: 0;
-            transform: translateY(10px);
-            animation: heroFadeUp 0.6s ease 0.65s forwards;
-        }
-
-        .rm-legend-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            white-space: nowrap;
-        }
-
-        .rm-legend-item.completed  { background: rgba(34,197,94,0.1);   border: 1px solid rgba(34,197,94,0.25);  color: #4ade80; }
-        .rm-legend-item.inprogress { background: rgba(201,176,55,0.12); border: 1px solid rgba(201,176,55,0.3);  color: var(--primary-gold); }
-        .rm-legend-item.soon       { background: rgba(96,165,250,0.1);  border: 1px solid rgba(96,165,250,0.25); color: #93c5fd; }
-        .rm-legend-item.planned    { background: rgba(255,255,255,0.05);border: 1px solid rgba(255,255,255,0.12);color: rgba(255,255,255,0.55); }
-
-        .rm-legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-        .completed  .rm-legend-dot { background: #4ade80; }
-        .inprogress .rm-legend-dot { background: var(--primary-gold); animation: pulseGold 2s ease-in-out infinite; }
-        .soon       .rm-legend-dot { background: #93c5fd; }
-        .planned    .rm-legend-dot { background: rgba(255,255,255,0.35); }
-
-        @keyframes pulseGold {
-            0%,100% { box-shadow: 0 0 0 0 rgba(201,176,55,0.6); }
-            50%      { box-shadow: 0 0 0 4px rgba(201,176,55,0); }
-        }
-
-        /* ================================================================
-           DIVIDER
-        ================================================================ */
-        .rm-divider {
-            border: none;
-            border-top: 1px solid rgba(201,176,55,0.1);
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        /* ================================================================
-           FILTER TABS
-        ================================================================ */
-        .rm-filter-bar {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 2.5rem 2rem 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .rm-filter-btn {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 50px;
-            color: rgba(255,255,255,0.5);
-            font-size: 0.78rem;
-            font-weight: 600;
-            font-family: inherit;
-            padding: 0.4rem 1rem;
-            cursor: pointer;
-            transition: background 0.2s, border-color 0.2s, color 0.2s;
-            white-space: nowrap;
-        }
-
-        .rm-filter-btn:hover { color: var(--light-text); border-color: rgba(255,255,255,0.2); }
-
-        .rm-filter-btn.active-all        { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); color: var(--light-text); }
-        .rm-filter-btn.active-completed  { background: rgba(34,197,94,0.12);   border-color: rgba(34,197,94,0.35);  color: #4ade80; }
-        .rm-filter-btn.active-inprogress { background: rgba(201,176,55,0.12);  border-color: rgba(201,176,55,0.35); color: var(--primary-gold); }
-        .rm-filter-btn.active-soon       { background: rgba(96,165,250,0.12);  border-color: rgba(96,165,250,0.35); color: #93c5fd; }
-        .rm-filter-btn.active-planned    { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
-
-        /* ================================================================
-           PROGRESS BANNER
-        ================================================================ */
-        .rm-progress-wrap {
-            max-width: 1100px;
-            margin: 1.75rem auto 0;
-            padding: 0 2rem;
-        }
-
-        .rm-progress-box {
-            background: rgba(10,14,22,0.7);
-            border: 1px solid rgba(201,176,55,0.15);
-            border-radius: 16px;
-            padding: 1.1rem 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            flex-wrap: wrap;
-        }
-
-        .rm-progress-meta { flex: 1; min-width: 180px; }
-
-        .rm-progress-title {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--light-text);
-            margin-bottom: 0.2rem;
-        }
-
-        .rm-progress-sub { font-size: 0.72rem; color: var(--gray-text); }
-
-        .rm-progress-sub .rm-ip-dot {
-            display: inline-block;
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            margin-right: 0.3rem;
-            vertical-align: middle;
-            animation: pulseGold 2s ease-in-out infinite;
-        }
-
-        .rm-progress-bar-wrap { flex: 2; min-width: 160px; }
-
-        .rm-progress-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.68rem;
-            color: var(--gray-text);
-            margin-bottom: 0.4rem;
-        }
-
-        .rm-progress-track {
-            height: 6px;
-            background: rgba(255,255,255,0.07);
-            border-radius: 10px;
-            overflow-x: clip;
-        }
-
-        .rm-progress-fill {
-            height: 100%;
-            border-radius: 10px;
-            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold));
-            width: 0%;
-            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .rm-progress-pct {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--primary-gold);
-            white-space: nowrap;
-            align-self: center;
-        }
-
-        /* ================================================================
-           DECK SECTION
-        ================================================================ */
-
-        /* ---- Keyframes ---- */
-        @keyframes deckCardIn {
-            from { opacity: 0; transform: translateY(22px) scale(0.95); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes deckPop {
-            0%   { transform: translateY(0) scale(1); }
-            45%  { transform: translateY(-12px) scale(1.07); }
-            100% { transform: translateY(-8px) scale(1); }
-        }
-
-        @keyframes deckClose {
-            from { transform: translateY(-8px) scale(1); }
-            to   { transform: translateY(0) scale(1); }
-        }
-
-        @keyframes shimmerSweep {
-            0%   { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-
-        .rm-deck-section {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 3rem 2rem 6rem;
-        }
-
-        .rm-deck-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
-        }
-
-        /* Hidden by filter */
-        .rm-deck-card.rm-hidden { display: none !important; }
-
-        /* ---- Individual deck card ---- */
-        .rm-deck-card {
-            position: relative;
-            border-radius: 18px;
-            padding: 1.4rem 1.5rem 1.2rem;
-            cursor: pointer;
-            flex: 1 1 150px;
-            max-width: 220px;
-            min-width: 140px;
-            user-select: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            overflow-x: clip;
-            border-top: 3px solid transparent;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            /* entrance animation — delay set per-card via inline style */
-            animation: deckCardIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-            /* base transition for properties not covered by animations */
-            transition: border-color 0.25s, box-shadow 0.25s;
-        }
-
-        /* Shimmer overlay */
-        .rm-deck-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(
-                105deg,
-                transparent 30%,
-                rgba(255,255,255,0.07) 50%,
-                transparent 70%
-            );
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s ease;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .rm-deck-card:hover::before {
-            opacity: 1;
-            animation: shimmerSweep 0.65s ease forwards;
-        }
-
-        /* Hover lift — only when NOT open (open state uses deckPop) */
-        .rm-deck-card:not(.is-open):hover {
-            box-shadow: 0 10px 32px rgba(0,0,0,0.35);
-        }
-
-        /* Pop-out on open */
-        .rm-deck-card.is-open {
-            animation: deckPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        /* ---- Per-status glass backgrounds & accent bars ---- */
-        .rm-deck-card.completed {
-            background: linear-gradient(150deg, rgba(34,197,94,0.1) 0%, rgba(10,14,22,0.88) 55%);
-            border: 1px solid rgba(34,197,94,0.28);
-            border-top: 3px solid #4ade80;
-        }
-        .rm-deck-card.completed:not(.is-open):hover { border-color: rgba(34,197,94,0.45); }
-        .rm-deck-card.completed.is-open {
-            border-color: rgba(34,197,94,0.55);
-            box-shadow: 0 0 0 1px rgba(34,197,94,0.2), 0 22px 60px rgba(34,197,94,0.18);
-        }
-
-        .rm-deck-card.inprogress {
-            background: linear-gradient(150deg, rgba(201,176,55,0.12) 0%, rgba(10,14,22,0.88) 55%);
-            border: 1px solid rgba(201,176,55,0.32);
-            border-top: 3px solid var(--primary-gold);
-            box-shadow: 0 0 24px rgba(201,176,55,0.08);
-        }
-        .rm-deck-card.inprogress:not(.is-open):hover { border-color: rgba(201,176,55,0.5); }
-        .rm-deck-card.inprogress.is-open {
-            border-color: rgba(201,176,55,0.6);
-            box-shadow: 0 0 0 1px rgba(201,176,55,0.22), 0 22px 60px rgba(201,176,55,0.2);
-        }
-
-        .rm-deck-card.soon {
-            background: linear-gradient(150deg, rgba(96,165,250,0.09) 0%, rgba(10,14,22,0.88) 55%);
-            border: 1px solid rgba(96,165,250,0.22);
-            border-top: 3px solid #93c5fd;
-        }
-        .rm-deck-card.soon:not(.is-open):hover { border-color: rgba(96,165,250,0.42); }
-        .rm-deck-card.soon.is-open {
-            border-color: rgba(96,165,250,0.5);
-            box-shadow: 0 0 0 1px rgba(96,165,250,0.18), 0 22px 60px rgba(96,165,250,0.14);
-        }
-
-        .rm-deck-card.planned {
-            background: linear-gradient(150deg, rgba(255,255,255,0.04) 0%, rgba(10,14,22,0.88) 55%);
-            border: 1px solid rgba(255,255,255,0.12);
-            border-top: 3px solid rgba(255,255,255,0.3);
-        }
-        .rm-deck-card.planned:not(.is-open):hover { border-color: rgba(255,255,255,0.22); }
-        .rm-deck-card.planned.is-open {
-            border-color: rgba(255,255,255,0.28);
-            box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 22px 60px rgba(0,0,0,0.3);
-        }
-
-        /* ---- Status dot — ring + fill style ---- */
-        .rm-deck-dot {
-            width: 10px; height: 10px;
-            border-radius: 50%;
-            border: 2px solid;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 2;
-        }
-
-        .rm-deck-card.completed  .rm-deck-dot {
-            border-color: #4ade80;
-            background: rgba(34,197,94,0.35);
-            box-shadow: 0 0 8px rgba(34,197,94,0.5);
-        }
-        .rm-deck-card.inprogress .rm-deck-dot {
-            border-color: var(--primary-gold);
-            background: rgba(201,176,55,0.3);
-            box-shadow: 0 0 10px rgba(201,176,55,0.65);
-            animation: pulseGold 2s ease-in-out infinite;
-        }
-        .rm-deck-card.soon .rm-deck-dot {
-            border-color: #93c5fd;
-            background: rgba(96,165,250,0.25);
-            box-shadow: 0 0 8px rgba(96,165,250,0.45);
-        }
-        .rm-deck-card.planned .rm-deck-dot {
-            border-color: rgba(255,255,255,0.3);
-            background: rgba(255,255,255,0.07);
-        }
-
-        /* ---- Label ---- */
-        .rm-deck-label {
-            font-size: 1.05rem;
-            font-weight: 900;
-            color: var(--light-text);
-            letter-spacing: -0.02em;
-            position: relative;
-            z-index: 2;
-        }
-
-        /* ---- Status badge — shared between deck cards and fan header ---- */
-        .rm-status-badge {
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            align-self: flex-start;
-            position: relative;
-            z-index: 2;
-            white-space: nowrap;
-        }
-
-        .rm-deck-card.completed  .rm-status-badge { background: rgba(34,197,94,0.14);   border: 1px solid rgba(34,197,94,0.3);   color: #4ade80; }
-        .rm-deck-card.inprogress .rm-status-badge { background: rgba(201,176,55,0.14);  border: 1px solid rgba(201,176,55,0.35); color: var(--primary-gold); }
-        .rm-deck-card.soon       .rm-status-badge { background: rgba(96,165,250,0.12);  border: 1px solid rgba(96,165,250,0.3);  color: #93c5fd; }
-        .rm-deck-card.planned    .rm-status-badge { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);color: rgba(255,255,255,0.5); }
-
-        /* Fan header badge colours */
-        /* (status-badge theming for popout is defined in the POPOUT PANEL section below) */
-
-        /* ---- Card footer ---- */
-        .rm-deck-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: auto;
-            padding-top: 0.65rem;
-            border-top: 1px solid rgba(255,255,255,0.07);
-            position: relative;
-            z-index: 2;
-        }
-
-        /* Feature count — colored per status */
-        .rm-deck-count {
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-        }
-        .rm-deck-card.completed  .rm-deck-count { color: rgba(74,222,128,0.75); }
-        .rm-deck-card.inprogress .rm-deck-count { color: rgba(201,176,55,0.75); }
-        .rm-deck-card.soon       .rm-deck-count { color: rgba(147,197,253,0.75); }
-        .rm-deck-card.planned    .rm-deck-count { color: rgba(255,255,255,0.4); }
-
-        .rm-deck-chevron {
-            font-size: 0.65rem;
-            color: rgba(255,255,255,0.25);
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s;
-        }
-
-        .rm-deck-card.is-open .rm-deck-chevron {
-            transform: rotate(180deg);
-            color: rgba(255,255,255,0.6);
-        }
-
-        /* Hidden pool of feature cards inside each deck card */
-        .rm-deck-features-pool { display: none; }
-
-        /* ================================================================
-           OVERLAY BACKDROP
-        ================================================================ */
-        .rm-overlay-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(5, 8, 14, 0.65);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            z-index: 999;
-        }
-        .rm-overlay-backdrop.is-open {
-            display: block;
-            animation: backdropIn 0.25s ease forwards;
-        }
-
-        /* ================================================================
-           POPOUT PANEL
-        ================================================================ */
-        .rm-popout-panel {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.88);
-            width: min(900px, 92vw);
-            max-height: 82vh;
-            overflow-x: clip;
-            border-radius: 22px;
-            background: rgba(10, 14, 22, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 1000;
-            transform-origin: center top;
-            flex-direction: column;
-        }
-
-        /* Top bar — holds close button, never scrolls */
-        .rm-popout-topbar {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            padding: 0.9rem 1rem 0;
-            flex-shrink: 0;
-        }
-
-        /* Scrollable content area */
-        .rm-popout-body {
-            overflow-y: auto;
-            padding: 0.5rem 2rem 2rem;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255,255,255,0.15) transparent;
-        }
-        .rm-popout-panel.is-open {
-            display: flex;
-            animation: popoutIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-        .rm-popout-panel.is-closing {
-            animation: popoutOut 0.22s ease forwards;
-        }
-
-        /* Status-colored top accent */
-        .rm-popout-panel.completed  { border-top: 3px solid #4ade80; }
-        .rm-popout-panel.inprogress { border-top: 3px solid var(--primary-gold); }
-        .rm-popout-panel.soon       { border-top: 3px solid #93c5fd; }
-        .rm-popout-panel.planned    { border-top: 3px solid rgba(255, 255, 255, 0.3); }
-
-        /* Close button */
-        .rm-popout-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.15);
-            background: rgba(255,255,255,0.07);
-            color: rgba(255,255,255,0.6);
-            font-size: 0.85rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.18s, color 0.18s, border-color 0.18s;
-            flex-shrink: 0;
-        }
-        .rm-popout-close:hover {
-            background: rgba(255,255,255,0.15);
-            color: #fff;
-            border-color: rgba(255,255,255,0.3);
-        }
-
-        /* Status-badge theming inside popout */
-        .rm-popout-panel.completed  .rm-status-badge { background: rgba(34,197,94,0.14);   border: 1px solid rgba(34,197,94,0.3);   color: #4ade80; }
-        .rm-popout-panel.inprogress .rm-status-badge { background: rgba(201,176,55,0.14);  border: 1px solid rgba(201,176,55,0.35); color: var(--primary-gold); }
-        .rm-popout-panel.soon       .rm-status-badge { background: rgba(96,165,250,0.12);  border: 1px solid rgba(96,165,250,0.3);  color: #93c5fd; }
-        .rm-popout-panel.planned    .rm-status-badge { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);color: rgba(255,255,255,0.5); }
-
-        /* Quarter header inside popout */
-        .rm-fan-quarter-header {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-            padding: 1.1rem 1.25rem;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 12px;
-        }
-
-        /* Coloured left accent on fan header — driven by popout panel status */
-        .rm-popout-panel.completed  .rm-fan-quarter-header { border-left: 3px solid #4ade80; }
-        .rm-popout-panel.inprogress .rm-fan-quarter-header { border-left: 3px solid var(--primary-gold); }
-        .rm-popout-panel.soon       .rm-fan-quarter-header { border-left: 3px solid #93c5fd; }
-        .rm-popout-panel.planned    .rm-fan-quarter-header { border-left: 3px solid rgba(255,255,255,0.3); }
-
-        .rm-fan-quarter-label {
-            font-size: 1.1rem;
-            font-weight: 900;
-            color: var(--light-text);
-            letter-spacing: -0.02em;
-        }
-
-        .rm-fan-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 0.85rem;
-            padding: 0.25rem 0;
-        }
-
-        /* Coloured glow line above grid — driven by popout panel status */
-        .rm-popout-panel.completed  .rm-fan-grid { border-top: 1px solid rgba(34,197,94,0.15); padding-top: 1rem; }
-        .rm-popout-panel.inprogress .rm-fan-grid { border-top: 1px solid rgba(201,176,55,0.18); padding-top: 1rem; }
-        .rm-popout-panel.soon       .rm-fan-grid { border-top: 1px solid rgba(96,165,250,0.12); padding-top: 1rem; }
-        .rm-popout-panel.planned    .rm-fan-grid { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1rem; }
-
-        /* Popout animations */
-        @keyframes popoutIn {
-            from { opacity: 0; transform: translate(-50%, -48%) scale(0.88); }
-            to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        }
-        @keyframes popoutOut {
-            from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            to   { opacity: 0; transform: translate(-50%, -48%) scale(0.92); }
-        }
-        @keyframes backdropIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
-
-        /* ================================================================
-           FEATURE CARDS
-        ================================================================ */
-        .rm-feature-card {
-            background: rgba(10,14,22,0.75);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 13px;
-            padding: 1.1rem 1.2rem;
-            cursor: pointer;
-            position: relative;
-            user-select: none;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            overflow-x: clip;
-            /* Fan entrance start state */
-            opacity: 0;
-            transform: translateY(28px) scale(0.93);
-        }
-
-        /* Shimmer on feature cards */
-        .rm-feature-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(
-                110deg,
-                transparent 30%,
-                rgba(255,255,255,0.05) 50%,
-                transparent 70%
-            );
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
-        }
-
-        .rm-feature-card.fan-visible {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            transition: opacity 0.4s ease,
-                        transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        border-color 0.2s,
-                        box-shadow 0.22s;
-        }
-
-        .rm-feature-card.fan-visible:hover {
-            transform: translateY(-5px) scale(1.01);
-        }
-
-        .rm-feature-card.fan-visible:hover::before { opacity: 1; }
-
-        /* Status-tinted glass backgrounds per status */
-        .rm-popout-panel.completed  .rm-feature-card {
-            border-color: rgba(34,197,94,0.18);
-            background: linear-gradient(145deg, rgba(34,197,94,0.06) 0%, rgba(10,14,22,0.8) 60%);
-        }
-        .rm-popout-panel.completed  .rm-feature-card.fan-visible:hover {
-            border-color: rgba(34,197,94,0.45);
-            box-shadow: 0 10px 30px rgba(34,197,94,0.1);
-        }
-        .rm-popout-panel.inprogress .rm-feature-card {
-            border-color: rgba(201,176,55,0.22);
-            background: linear-gradient(145deg, rgba(201,176,55,0.07) 0%, rgba(10,14,22,0.8) 60%);
-        }
-        .rm-popout-panel.inprogress .rm-feature-card.fan-visible:hover {
-            border-color: rgba(201,176,55,0.5);
-            box-shadow: 0 10px 30px rgba(201,176,55,0.1);
-        }
-        .rm-popout-panel.soon .rm-feature-card {
-            border-color: rgba(96,165,250,0.18);
-            background: linear-gradient(145deg, rgba(96,165,250,0.06) 0%, rgba(10,14,22,0.8) 60%);
-        }
-        .rm-popout-panel.soon .rm-feature-card.fan-visible:hover {
-            border-color: rgba(96,165,250,0.45);
-            box-shadow: 0 10px 30px rgba(96,165,250,0.1);
-        }
-        .rm-popout-panel.planned .rm-feature-card.fan-visible:hover {
-            border-color: rgba(255,255,255,0.22);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        /* Expanded state */
-        .rm-feature-card.expanded { box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
-        .rm-popout-panel.completed  .rm-feature-card.expanded { border-color: rgba(34,197,94,0.5); }
-        .rm-popout-panel.inprogress .rm-feature-card.expanded { border-color: rgba(201,176,55,0.55); }
-        .rm-popout-panel.soon       .rm-feature-card.expanded { border-color: rgba(96,165,250,0.5); }
-
-        /* Card top row */
-        .rm-card-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .rm-feature-icon { font-size: 1.05rem; }
-
-        .rm-popout-panel.completed  .rm-feature-icon { color: #4ade80; }
-        .rm-popout-panel.inprogress .rm-feature-icon { color: var(--primary-gold); }
-        .rm-popout-panel.soon       .rm-feature-icon { color: #93c5fd; }
-        .rm-popout-panel.planned    .rm-feature-icon { color: rgba(255,255,255,0.3); }
-
-        .rm-card-chevron {
-            font-size: 0.65rem;
-            color: rgba(255,255,255,0.25);
-            transition: transform 0.3s ease, color 0.2s;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .rm-feature-card.expanded .rm-card-chevron { transform: rotate(180deg); color: rgba(255,255,255,0.55); }
-
-        .rm-feature-name {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--light-text);
-            margin-bottom: 0.25rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .rm-feature-desc {
-            font-size: 0.78rem;
-            color: var(--gray-text);
-            line-height: 1.5;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Completed check mark */
-        .rm-feature-card.is-done .rm-feature-name::after {
-            content: ' ✓';
-            color: #4ade80;
-            font-size: 0.8rem;
-        }
-
-        /* Expandable detail panel */
-        .rm-card-detail {
-            max-height: 0;
-            overflow: hidden; /* required: clips collapsed accordion content (max-height:0) */
-            transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-            opacity: 0;
-            position: relative;
-            z-index: 1;
-        }
-
-        .rm-feature-card.expanded .rm-card-detail {
-            max-height: 120px;
-            opacity: 1;
-        }
-
-        .rm-card-detail-inner {
-            margin-top: 0.75rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid rgba(255,255,255,0.07);
-            font-size: 0.76rem;
-            color: rgba(255,255,255,0.5);
-            line-height: 1.6;
-        }
-
-        /* ================================================================
-           CTA
-        ================================================================ */
-        .rm-cta {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 0 2rem 6rem;
-            text-align: center;
-        }
-
-        .rm-cta-box {
-            background: rgba(10,14,22,0.7);
-            border: 1px solid rgba(201,176,55,0.18);
-            border-radius: 20px;
-            padding: 3rem 2rem;
-            position: relative;
-            overflow-x: clip;
-        }
-
-        .rm-cta-box::before {
-            content: '';
-            position: absolute;
-            bottom: -60px; left: 50%; transform: translateX(-50%);
-            width: 400px; height: 300px;
-            background: radial-gradient(ellipse at center, rgba(201,176,55,0.08) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .rm-cta-box h2 {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--light-text);
-            margin-bottom: 0.75rem;
-        }
-
-        .rm-cta-box h2 em {
-            font-style: italic;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .rm-cta-box p {
-            color: var(--gray-text);
-            font-size: 0.95rem;
-            margin-bottom: 1.75rem;
-            max-width: 460px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .rm-cta-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: #080B0F;
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.85rem 2rem;
-            border-radius: 50px;
-            text-decoration: none;
-            transition: opacity 0.2s, transform 0.2s;
-        }
-
-        .rm-cta-btn:hover { opacity: 0.88; transform: translateY(-2px); }
-
-        /* ================================================================
-           RESPONSIVE
-        ================================================================ */
-        @media (max-width: 768px) {
-            .rm-hero { padding: 7rem 1.25rem 2.5rem; }
-            .rm-filter-bar, .rm-progress-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
-            .rm-deck-section { padding: 2rem 1.25rem 4rem; }
-            .rm-deck-row { gap: 0.65rem; }
-            .rm-deck-card { flex: 1 1 125px; max-width: 180px; min-width: 115px; padding: 1.1rem 1.1rem 1rem; }
-            .rm-deck-label { font-size: 0.9rem; }
-            .rm-fan-grid { grid-template-columns: 1fr; padding: 0.75rem 0; }
-            .rm-fan-quarter-header { padding: 1rem 1.1rem; }
-            .rm-popout-panel { border-radius: 16px; max-height: 88vh; }
-            .rm-popout-body { padding: 0.5rem 1.1rem 1.5rem; }
-            .rm-cta { padding: 0 1.25rem 4rem; }
-
-            /* Stat strip — 2×2 grid on mobile so 2027 doesn't orphan */
-            .rm-hero-stats {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                width: 100%;
-            }
-            .rm-hero-stat { padding: 0.75rem 0.5rem; }
-            /* Reset vertical separators for grid layout */
-            .rm-hero-stat + .rm-hero-stat::before { display: none; }
-            /* Add border between the 4 cells instead */
-            .rm-hero-stat:nth-child(2) { border-left: 1px solid rgba(201,176,55,0.18); }
-            .rm-hero-stat:nth-child(3) { border-top: 1px solid rgba(201,176,55,0.18); }
-            .rm-hero-stat:nth-child(4) { border-top: 1px solid rgba(201,176,55,0.18); border-left: 1px solid rgba(201,176,55,0.18); }
-            .rm-stat-num { font-size: 1.35rem; }
-            .rm-stat-label { font-size: 0.58rem; letter-spacing: 0.07em; }
-
-            /* Legend badges — smaller on mobile */
-            .rm-legend-item { font-size: 0.68rem; padding: 0.22rem 0.6rem; }
-            .rm-legend-dot { width: 6px; height: 6px; }
-
-            /* Filter bar tabs — smaller on mobile */
-            .rm-filter-btn { font-size: 0.72rem; padding: 0.4rem 0.85rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/pages/roadmap.css?v=4">
 </head>
-<body>
+<body class="roadmap-page">
     <div id="nav-placeholder" data-nav-type="public"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- ======================== HERO ======================== -->
-    <section class="rm-hero">
-        <div class="rm-hero-inner">
-            <div class="rm-hero-label"><i class="fas fa-map-signs"></i> &nbsp;Product Roadmap</div>
-            <h1>Here's what we're <em>building next</em></h1>
-            <p class="rm-hero-desc">
-                Our roadmap shows every feature we've shipped and everything we're working on — from automated signal alerts to a full mobile application. Bundle members get priority access to every new release at no extra cost.
-            </p>
+    <main class="rm-page">
+        <svg class="rm-icon-sprite" aria-hidden="true">
+            <symbol id="rm-icon-rocket" viewBox="0 0 24 24">
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+            </symbol>
+            <symbol id="rm-icon-shield" viewBox="0 0 24 24">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+            </symbol>
+            <symbol id="rm-icon-compass" viewBox="0 0 24 24">
+                <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path>
+                <circle cx="12" cy="12" r="10"></circle>
+            </symbol>
+            <symbol id="rm-icon-brain" viewBox="0 0 24 24">
+                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path>
+                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path>
+                <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path>
+                <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path>
+                <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path>
+                <path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path>
+                <path d="M19.938 10.5a4 4 0 0 1 .585.396"></path>
+                <path d="M6 18a4 4 0 0 1-1.967-.516"></path>
+                <path d="M19.967 17.484A4 4 0 0 1 18 18"></path>
+            </symbol>
+            <symbol id="rm-icon-package" viewBox="0 0 24 24">
+                <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path>
+                <path d="M12 22V12"></path>
+                <polyline points="3.29 7 12 12 20.71 7"></polyline>
+                <path d="m7.5 4.27 9 5.15"></path>
+            </symbol>
+            <symbol id="rm-icon-ship" viewBox="0 0 24 24">
+                <path d="M12 10.189V14"></path>
+                <path d="M12 2v3"></path>
+                <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"></path>
+                <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76"></path>
+                <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+            </symbol>
+        </svg>
 
-            <!-- Animated stat counters -->
-            <div class="rm-hero-stats">
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" id="stat-signal-channels" data-target="6">0</span>
-                    <span class="rm-stat-label">Signal Channels</span>
-                </div>
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" id="stat-educational-guides" data-target="13">0</span>
-                    <span class="rm-stat-label">Educational Guides</span>
-                </div>
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" id="stat-roadmap-phases" data-target="7">0</span>
-                    <span class="rm-stat-label">Roadmap Phases</span>
-                </div>
-                <div class="rm-hero-stat">
-                    <span class="rm-stat-num" data-target="2027" data-no-format>0</span>
-                    <span class="rm-stat-label">Target Year</span>
-                </div>
+        <section class="rm-hero" aria-labelledby="roadmap-title">
+            <div class="rm-hero-wash" aria-hidden="true"></div>
+            <div class="bcs-top-floral" aria-hidden="true">
+                <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
+                     alt="" width="1400" height="427" decoding="async" fetchpriority="low">
             </div>
-
-            <div class="rm-legend">
-                <span class="rm-legend-item completed"><span class="rm-legend-dot"></span>Completed</span>
-                <span class="rm-legend-item inprogress"><span class="rm-legend-dot"></span>In Progress</span>
-                <span class="rm-legend-item soon"><span class="rm-legend-dot"></span>Coming Soon</span>
-                <span class="rm-legend-item planned"><span class="rm-legend-dot"></span>Planned</span>
+            <div class="rm-hero-inner">
+                <p class="rm-eyebrow">Product Roadmap</p>
+                <h1 id="roadmap-title">Charting <span>the course.</span></h1>
+                <p class="rm-hero-copy">Follow the path from launch to treasure. Scroll to sail along the dotted line.</p>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <hr class="rm-divider">
+        <section class="rm-journey" aria-label="Product roadmap journey">
+            <div class="rm-sticky-map">
+                <div class="rm-parchment" aria-hidden="true"></div>
+                <div class="rm-vignette" aria-hidden="true"></div>
+                <p class="rm-scroll-cue" aria-hidden="true">↓ Scroll to follow the path ↓</p>
 
-    <!-- ======================== FILTER TABS ======================== -->
-    <div class="rm-filter-bar">
-        <button class="rm-filter-btn active-all" data-filter="all">All</button>
-        <button class="rm-filter-btn" data-filter="completed">Completed</button>
-        <button class="rm-filter-btn" data-filter="inprogress">In Progress</button>
-        <button class="rm-filter-btn" data-filter="soon">Coming Soon</button>
-        <button class="rm-filter-btn" data-filter="planned">Planned</button>
-    </div>
+                <div class="rm-track" id="rm-track">
+                    <svg class="rm-route" viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                        <path id="rm-route-path" d="M 100 190 Q 200 70, 300 90 T 500 210 T 700 90 T 900 160"></path>
+                    </svg>
 
-    <!-- ======================== PROGRESS BANNER ======================== -->
-    <div class="rm-progress-wrap">
-        <div class="rm-progress-box">
-            <div class="rm-progress-meta">
-                <div class="rm-progress-title">Overall Progress</div>
-                <div class="rm-progress-sub">
-                    <span class="rm-ip-dot"></span><span id="rm-progress-sub-text">Phase 2 of 7 active</span> &nbsp;·&nbsp; Q2 2027 target
-                </div>
-            </div>
-            <div class="rm-progress-bar-wrap">
-                <div class="rm-progress-labels">
-                    <span id="rm-progress-complete-label">1 phase complete</span>
-                    <span id="rm-progress-remaining-label">6 remaining</span>
-                </div>
-                <div class="rm-progress-track">
-                    <div class="rm-progress-fill" id="rm-progress-fill"></div>
-                </div>
-            </div>
-            <div class="rm-progress-pct" id="rm-progress-pct">0%</div>
-        </div>
-    </div>
-
-    <!-- ======================== DECK SECTION ======================== -->
-    <div class="rm-deck-section" id="rm-deck-section">
-        <div class="rm-deck-row" id="rm-deck-row">
-
-            <!-- Hardcoded milestones -->
-            <div id="rm-hardcoded-milestones" style="display:contents">
-
-            <!-- Launched — completed -->
-            <div class="rm-deck-card completed" data-filter="completed">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Launched</span>
-                <span class="rm-status-badge">Completed</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">5 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-chart-line"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
+                    <div class="rm-stage is-reached" data-roadmap-stage data-x="100" style="--rm-x: 10%; --rm-node-y: 63.3333%; --rm-card-y: 12%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-shipped">
+                                <svg aria-hidden="true"><use href="#rm-icon-rocket"></use></svg>
+                            </div>
                         </div>
-                        <div class="rm-feature-name">6 Live Signal Channels</div>
-                        <div class="rm-feature-desc">SPY, AAPL, TSLA, META, NVDA &amp; AMZN with entry &amp; exit signals.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Covers 6 of the most traded US equities. Each channel provides daily analysis, key price levels, and specific entry/exit zones based on our proprietary methodology.</div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q4 2025</span>
+                                    <span class="rm-status rm-status-shipped">Shipped</span>
+                                </div>
+                                <h2>Launch</h2>
+                                <ul>
+                                    <li>Public track record goes live</li>
+                                    <li>Telegram alert delivery</li>
+                                    <li>Blue-chip coverage: AAPL, AMZN, META, NVDA, SPY, TSLA</li>
+                                    <li>Algo-based entry confirmation</li>
+                                </ul>
+                            </article>
                         </div>
                     </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-book"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Trading Journal</div>
-                        <div class="rm-feature-desc">Full P/L tracking with open &amp; closed trade logging.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Log trades with entry price, exit price, quantity, and notes. Automatically calculates P/L, win rate, and running totals across all positions.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-crosshairs"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Trade Idea Planner</div>
-                        <div class="rm-feature-desc">Plan entries, targets &amp; stops before pulling the trigger.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Set up trade plans before the market opens. Define your entry, stop-loss, and target with automatic R:R ratio calculation to validate every setup.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-graduation-cap"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">13 Educational Guides</div>
-                        <div class="rm-feature-desc">Deep-dive strategy guides for every supported ticker.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Covers earnings cycles, trend following, support/resistance, options volume, and macroeconomic catalysts — one guide per stock plus cross-market strategy guides.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card is-done">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-gauge-high"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Member Dashboard</div>
-                        <div class="rm-feature-desc">Portfolio overview, Fear &amp; Greed gauge &amp; live economic indicators.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Real-time Fear &amp; Greed gauge, live CPI/PPI economic data from the BLS API, and a full portfolio overview with win rate and P/L stats — all in one place.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Q1 2026 — In Progress -->
-            <div class="rm-deck-card inprogress" data-filter="inprogress">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q1 2026</span>
-                <span class="rm-status-badge">In Progress</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-calendar-days"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
+                    <div class="rm-stage" data-roadmap-stage data-x="300" style="--rm-x: 30%; --rm-node-y: 30%; --rm-card-y: 48%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-shipped">
+                                <svg aria-hidden="true"><use href="#rm-icon-shield"></use></svg>
+                            </div>
                         </div>
-                        <div class="rm-feature-name">Trading Activity Heatmap</div>
-                        <div class="rm-feature-desc">See your full year of trading activity at a glance on the dashboard.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">A calendar heatmap showing every day you logged a trade this year. Includes streak tracking, most-active day, longest streak, and current streak stats.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-chart-bar"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Live Economic Indicators</div>
-                        <div class="rm-feature-desc">Real-time CPI, PPI &amp; Fed Funds Rate on your dashboard.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Pulls CPI and PPI data directly from the BLS public API. Fed Funds Rate updates automatically after each FOMC meeting — no manual refreshing needed.</div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q1 2026</span>
+                                    <span class="rm-status rm-status-shipped">Shipped</span>
+                                </div>
+                                <h2>Foundation</h2>
+                                <ul>
+                                    <li>Risk simulator with modeled replay</li>
+                                    <li>Closed signal audit tool</li>
+                                    <li>Per-ticker equity pages</li>
+                                    <li>Scaled TP1 / TP2 / TP3 tracking</li>
+                                </ul>
+                            </article>
                         </div>
                     </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-mobile-screen"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
+
+                    <div class="rm-stage" data-roadmap-stage data-x="500" style="--rm-x: 50%; --rm-node-y: 70%; --rm-card-y: 12%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-progress">
+                                <svg aria-hidden="true"><use href="#rm-icon-compass"></use></svg>
+                            </div>
                         </div>
-                        <div class="rm-feature-name">Mobile Responsive Improvements</div>
-                        <div class="rm-feature-desc">Polished layouts across all pages for phones &amp; tablets.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">A full audit and redesign of every page for touch screens — optimized tap targets, readable fonts, and smooth scrolling across iOS and Android browsers.</div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q2 2026</span>
+                                    <span class="rm-status rm-status-progress">In Progress</span>
+                                </div>
+                                <h2>Expansion</h2>
+                                <ul>
+                                    <li>Member dashboard with personalized stats</li>
+                                    <li>Push notifications for real-time alerts</li>
+                                    <li>Additional tickers beyond blue-chip set</li>
+                                    <li>API access for algorithmic integration</li>
+                                </ul>
+                            </article>
                         </div>
+                    </div>
+
+                    <div class="rm-stage" data-roadmap-stage data-x="700" style="--rm-x: 70%; --rm-node-y: 30%; --rm-card-y: 48%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-planned">
+                                <svg aria-hidden="true"><use href="#rm-icon-brain"></use></svg>
+                            </div>
+                        </div>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q3 2026</span>
+                                    <span class="rm-status rm-status-planned">Planned</span>
+                                </div>
+                                <h2>Intelligence</h2>
+                                <ul>
+                                    <li>AI-powered signal briefing summaries</li>
+                                    <li>Volatility-adjusted position sizing model</li>
+                                    <li>Backtesting sandbox for members</li>
+                                    <li>Multi-strategy portfolio tracker</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="rm-stage rm-stage-final" data-roadmap-stage data-x="900" style="--rm-x: 90%; --rm-node-y: 53.3333%; --rm-card-y: 15%;">
+                        <div class="rm-stage-node">
+                            <div class="rm-node rm-node-planned">
+                                <svg aria-hidden="true"><use href="#rm-icon-package"></use></svg>
+                            </div>
+                        </div>
+                        <span class="rm-treasure-mark" aria-hidden="true">✗</span>
+                        <div class="rm-card-wrap">
+                            <article class="rm-card">
+                                <div class="rm-card-meta">
+                                    <span class="rm-quarter">Q4 2026</span>
+                                    <span class="rm-status rm-status-planned">Planned</span>
+                                </div>
+                                <h2>Platform</h2>
+                                <ul>
+                                    <li>iOS &amp; Android app with live alerts</li>
+                                    <li>Community signal discussion (moderated)</li>
+                                    <li>Educational academy: options fundamentals</li>
+                                    <li>Institutional tier with team access</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="rm-vessel" id="rm-vessel" aria-hidden="true">
+                        <div class="rm-vessel-core">
+                            <svg><use href="#rm-icon-ship"></use></svg>
+                        </div>
+                        <span class="rm-vessel-ring"></span>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Q2 2026 — Coming Soon -->
-            <div class="rm-deck-card soon" data-filter="soon">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q2 2026</span>
-                <span class="rm-status-badge">Coming Soon</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-bell"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Automated Sell Signal Alerts</div>
-                        <div class="rm-feature-desc">Get notified the moment a position hits its exit target or stop-loss level.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">When your position approaches its target or stop-loss, you'll get a push notification before the signal triggers — giving you time to act, not react.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-envelope"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Email &amp; SMS Notifications</div>
-                        <div class="rm-feature-desc">Never miss a signal — receive alerts directly to your phone or inbox.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Choose your preferred channel — email, SMS, or both. Set quiet hours and choose which signal channels you want to receive alerts for.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-chart-pie"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Journal Analytics</div>
-                        <div class="rm-feature-desc">Visual P/L charts, win-rate trends &amp; performance breakdowns over time.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Visual charts showing P/L by ticker, by month, and by trade type. See your win rate trend over time and identify which setups perform best for you.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q3 2026 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q3 2026</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-water"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Options Flow Integration</div>
-                        <div class="rm-feature-desc">Track unusual options activity across all 6 covered tickers.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Identify when large institutions are making unusual bets through the options market — often a leading indicator of significant price moves before they happen.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-calendar-check"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Earnings Calendar</div>
-                        <div class="rm-feature-desc">Pre-earnings signal recommendations with historical context.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Know exactly when each covered stock reports and get pre-built signal scenarios for earnings plays — both bullish and bearish setups with historical win rates.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-book-open"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Expanded Guide Library</div>
-                        <div class="rm-feature-desc">10+ new strategy guides covering advanced setups and market conditions.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">New guides covering scalping, swing trading on earnings, macro-driven setups, and sector rotation — expanding well beyond the current 13-guide library.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q4 2026 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q4 2026</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-brain"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">AI Signal Confidence Scoring</div>
-                        <div class="rm-feature-desc">Each signal gets an AI-generated confidence score based on market conditions.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Our model evaluates trend strength, volume confirmation, macro backdrop, and historical pattern similarity to produce a 1–10 confidence score for every signal.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-scale-balanced"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Portfolio Benchmarking</div>
-                        <div class="rm-feature-desc">Compare your returns against SPY and see exactly where you're winning.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">See your cumulative P/L plotted against SPY's performance over the same period. Know at a glance whether you're outperforming the market.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-users"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Member Community Hub</div>
-                        <div class="rm-feature-desc">Private Discord integration and early-access forum for bundle members.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">A private Discord server for bundle members only, plus an in-app discussion board for sharing trade ideas, asking questions, and peer feedback.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q1 2027 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q1 2027</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-link"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Brokerage API Integrations</div>
-                        <div class="rm-feature-desc">Connect your broker for paper trading and one-click order execution.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Connect TD Ameritrade, Schwab, or Interactive Brokers. Execute paper trades directly from the planner with one click, and go live when you're confident.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-flask"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Backtesting Tool</div>
-                        <div class="rm-feature-desc">Validate your strategy against years of historical data before going live.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Run any signal strategy against up to 10 years of historical data. See win rate, max drawdown, and Sharpe ratio before risking real capital.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-sliders"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Custom Watchlist &amp; Alerts</div>
-                        <div class="rm-feature-desc">Build personal watchlists with custom price &amp; indicator alert thresholds.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Add any ticker and set price alerts, RSI thresholds, or moving average crossover triggers. Get notified instantly when your conditions are met.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Q2 2027 — Planned -->
-            <div class="rm-deck-card planned" data-filter="planned">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">Q2 2027</span>
-                <span class="rm-status-badge">Planned</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">3 features</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fab fa-apple"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">iOS Application</div>
-                        <div class="rm-feature-desc">Full Blue Chip Signals experience on iPhone — signals, journal &amp; dashboard.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Built natively for iPhone. Receive push notifications, view your dashboard, log trades, and check signals — the full platform from your pocket.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fab fa-android"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Android Application</div>
-                        <div class="rm-feature-desc">Complete feature parity on Android devices at launch.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Full feature parity with iOS at launch — available on the Google Play Store with the same native performance and real-time signal delivery.</div>
-                        </div>
-                    </div>
-                    <div class="rm-feature-card">
-                        <div class="rm-card-top">
-                            <div class="rm-feature-icon"><i class="fas fa-crown"></i></div>
-                            <i class="fas fa-chevron-down rm-card-chevron"></i>
-                        </div>
-                        <div class="rm-feature-name">Bundle Member Early Access</div>
-                        <div class="rm-feature-desc">Bundle members get priority beta access to both apps before public release.</div>
-                        <div class="rm-card-detail">
-                            <div class="rm-card-detail-inner">Bundle members get private beta access 60 days before the public launch. Help shape the final product and be the first to trade with both apps.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            </div><!-- end #rm-hardcoded-milestones -->
-
-            <!-- Supabase-rendered deck cards (replaces hardcoded when seeded) -->
-            <div id="rm-supabase-milestones" style="display:contents"></div>
-
-        </div><!-- end .rm-deck-row -->
-
-    </div><!-- end .rm-deck-section -->
-
-    <!-- Dim backdrop — click to close -->
-    <div id="rm-overlay-backdrop" class="rm-overlay-backdrop"></div>
-
-    <!-- Floating popout panel -->
-    <div id="rm-popout-panel" class="rm-popout-panel">
-        <div class="rm-popout-topbar">
-            <button class="rm-popout-close" id="rm-popout-close" aria-label="Close">
-                <i class="fas fa-xmark"></i>
-            </button>
-        </div>
-        <div class="rm-popout-body">
-            <div class="rm-fan-quarter-header" id="rm-fan-quarter-header"></div>
-            <div class="rm-fan-grid" id="rm-fan-grid"></div>
-        </div>
-    </div>
-
-    <!-- ======================== CTA ======================== -->
-    <div class="rm-cta">
-        <div class="rm-cta-box">
-            <h2>Get access to <em>every update</em> — included</h2>
-            <p>Bundle members receive all new features at no extra cost, plus first-in-line access to the mobile applications when they launch.</p>
-            <a href="book-demo" class="rm-cta-btn"><i class="fas fa-calendar-check"></i> Book a Demo</a>
-        </div>
-    </div>
+    </main>
 
     <div id="footer-placeholder" data-footer-type="standard-social"></div>
     <script src="assets/js/footer-component.js"></script>
-
-    <!-- Milestones from Supabase (bcs_roadmap_milestones) -->
-    <script type="module">
-        import { getSupabase } from './src/lib/supabase-browser.js';
-        import { checkPageMaintenance, isStaffUser } from '/assets/js/supabase-auth-check.js';
-
-        const STATUS_BADGE = {
-            completed:  'Completed',
-            inprogress: 'In Progress',
-            soon:       'Coming Soon',
-            planned:    'Planned'
-        };
-
-        function resolveIcon(raw) {
-            if (!raw) return 'fas fa-star';
-            if (/^fa[bsrlt] /.test(raw)) return raw;
-            return 'fas ' + raw.replace(/^fa[bsrlt]?\s*/, '');
-        }
-
-        function isFeatureDone(feature, milestoneStatus = 'planned') {
-            if (typeof feature?.done === 'boolean') return feature.done;
-            return milestoneStatus === 'completed';
-        }
-
-        function getMilestoneFeatureProgress(milestone) {
-            const features = Array.isArray(milestone?.features) ? milestone.features : [];
-            const completed = features.reduce((count, feature) => (
-                count + (isFeatureDone(feature, milestone?.status) ? 1 : 0)
-            ), 0);
-            return { completed, total: features.length };
-        }
-
-        function buildMilestoneHTML(m) {
-            const statusClass = m.status || 'planned';
-            const badge       = STATUS_BADGE[statusClass] || 'Planned';
-            const progress    = getMilestoneFeatureProgress(m);
-            const count       = progress.total;
-
-            const featureCards = (m.features || []).map(f => {
-                const iconClass = resolveIcon(f.icon);
-                const isDone    = isFeatureDone(f, statusClass);
-                const detail    = f.detail
-                    ? `<div class="rm-card-detail"><div class="rm-card-detail-inner">${f.detail}</div></div>`
-                    : '';
-                return `
-                <div class="rm-feature-card${isDone ? ' is-done' : ''}">
-                    <div class="rm-card-top">
-                        <div class="rm-feature-icon"><i class="${iconClass}"></i></div>
-                        <i class="fas fa-chevron-down rm-card-chevron"></i>
-                    </div>
-                    <div class="rm-feature-name">${f.name || ''}</div>
-                    <div class="rm-feature-desc">${f.desc || ''}</div>
-                    ${detail}
-                </div>`;
-            }).join('');
-
-            return `
-            <div class="rm-deck-card ${statusClass}" data-filter="${statusClass}">
-                <div class="rm-deck-dot"></div>
-                <span class="rm-deck-label">${m.label || 'Milestone'}</span>
-                <span class="rm-status-badge">${badge}</span>
-                <div class="rm-deck-footer">
-                    <span class="rm-deck-count">${count > 0 ? `${progress.completed} / ${count} complete` : 'No features yet'}</span>
-                    <i class="fas fa-chevron-down rm-deck-chevron"></i>
-                </div>
-                <div class="rm-deck-features-pool">${featureCards}</div>
-            </div>`;
-        }
-
-        function bindSupabaseCards(container) {
-            /* Re-apply active filter if one is set */
-            const activeBtn = document.querySelector('.rm-filter-btn[class*="active-"]');
-            if (activeBtn) {
-                const f = activeBtn.getAttribute('data-filter');
-                if (f && f !== 'all') {
-                    container.querySelectorAll('.rm-deck-card').forEach(function (card) {
-                        if (card.getAttribute('data-filter') !== f) card.classList.add('rm-hidden');
-                    });
-                }
-            }
-        }
-
-        /* Update a hero stat counter with a new value and re-animate */
-        function updateHeroStat(id, value) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.setAttribute('data-target', value);
-            el.textContent = '0';
-            /* Trigger the counter animation — defined in the inline script below */
-            if (window._bcsAnimateCounter) window._bcsAnimateCounter(el);
-        }
-
-        async function loadSiteStats() {
-            try {
-                const supabase = await getSupabase();
-                const { data: row, error } = await supabase
-                    .from('bcs_site_documents')
-                    .select('data')
-                    .eq('id', 'stats')
-                    .maybeSingle();
-                if (error || !row?.data) return;
-                const data = row.data;
-                if (data.signalChannels)    updateHeroStat('stat-signal-channels',    data.signalChannels);
-                if (data.educationalGuides) updateHeroStat('stat-educational-guides', data.educationalGuides);
-            } catch (e) {
-                console.warn('[BCS Roadmap] Could not load site stats:', e);
-            }
-        }
-
-        async function loadSupabaseMilestones() {
-            try {
-                const supabase = await getSupabase();
-                const { data: rows, error } = await supabase
-                    .from('bcs_roadmap_milestones')
-                    .select('id, label, status, features, sort_order')
-                    .order('sort_order', { ascending: true });
-                if (error || !rows?.length) return;
-                const milestones = rows.map((r) => ({
-                    label: r.label,
-                    status: r.status,
-                    features: r.features || []
-                }));
-
-                const hardcoded = document.getElementById('rm-hardcoded-milestones');
-                const container = document.getElementById('rm-supabase-milestones');
-                if (!container) return;
-
-                if (hardcoded) hardcoded.style.display = 'none';
-                container.innerHTML = milestones.map(buildMilestoneHTML).join('');
-                bindSupabaseCards(container);
-
-                /* Update Roadmap Phases hero stat from real data */
-                updateHeroStat('stat-roadmap-phases', milestones.length);
-
-                /* Update progress bar from individual feature completion when available */
-                const featureTotals = milestones.reduce((totals, milestone) => {
-                    const progress = getMilestoneFeatureProgress(milestone);
-                    totals.completed += progress.completed;
-                    totals.total += progress.total;
-                    return totals;
-                }, { completed: 0, total: 0 });
-                const totalPhases     = milestones.length;
-                const completedPhases = milestones.filter(m => m.status === 'completed').length;
-                const remainingPhases = Math.max(totalPhases - completedPhases, 0);
-                const totalUnits      = featureTotals.total || totalPhases;
-                const completedUnits  = featureTotals.total ? featureTotals.completed : completedPhases;
-                const remainingUnits  = Math.max(totalUnits - completedUnits, 0);
-                const pct             = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
-
-                const fillEl     = document.getElementById('rm-progress-fill');
-                const pctEl      = document.getElementById('rm-progress-pct');
-                const subText    = document.getElementById('rm-progress-sub-text');
-                const complLabel = document.getElementById('rm-progress-complete-label');
-                const remLabel   = document.getElementById('rm-progress-remaining-label');
-
-                if (fillEl)     fillEl.style.width    = pct + '%';
-                if (pctEl)      pctEl.textContent      = pct + '%';
-                if (complLabel) {
-                    complLabel.textContent = featureTotals.total
-                        ? completedUnits + (completedUnits === 1 ? ' feature complete' : ' features complete')
-                        : completedPhases + (completedPhases === 1 ? ' phase complete' : ' phases complete');
-                }
-                if (remLabel) {
-                    remLabel.textContent = featureTotals.total
-                        ? remainingUnits + (remainingUnits === 1 ? ' feature remaining' : ' features remaining')
-                        : remainingPhases + (remainingPhases === 1 ? ' phase remaining' : ' phases remaining');
-                }
-                if (subText) {
-                    subText.textContent = featureTotals.total
-                        ? (remainingUnits > 0
-                            ? `${completedUnits} of ${totalUnits} roadmap features shipped`
-                            : 'All roadmap features shipped')
-                        : (totalPhases === 0
-                            ? 'Roadmap milestones coming soon'
-                            : (remainingPhases > 0
-                                ? `Phase ${Math.min(completedPhases + 1, totalPhases)} of ${totalPhases} active`
-                                : 'All roadmap phases complete'));
-                }
-
-            } catch (e) {
-                console.warn('[BCS Roadmap] Could not load milestones:', e);
-            }
-        }
-
-        async function initRoadmapRemote() {
-            const supabase = await getSupabase();
-            let staff = false;
-            try {
-                staff = await isStaffUser(supabase);
-            } catch (_) {}
-            if (await checkPageMaintenance('roadmap', 'maintenance.html', staff)) return;
-            await loadSupabaseMilestones();
-            await loadSiteStats();
-        }
-
-        initRoadmapRemote();
-        window.addEventListener('pageshow', (e) => {
-            if (e.persisted) initRoadmapRemote();
-        });
-    </script>
-
-    <script>
-    (function () {
-        'use strict';
-
-        /* ================================================================
-           1. ANIMATED HERO COUNTERS
-        ================================================================ */
-        function animateCounter(el) {
-            var target   = parseInt(el.getAttribute('data-target'), 10);
-            var duration = target >= 1000 ? 1600 : 1000;
-            var start    = null;
-
-            function ease(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
-
-            function step(timestamp) {
-                if (!start) start = timestamp;
-                var progress = Math.min((timestamp - start) / duration, 1);
-                var val = Math.round(ease(progress) * target);
-                el.textContent = el.hasAttribute('data-no-format') ? val : val.toLocaleString();
-                if (progress < 1) requestAnimationFrame(step);
-                else el.textContent = el.hasAttribute('data-no-format') ? target : target.toLocaleString();
-            }
-
-            requestAnimationFrame(step);
-        }
-
-        /* Expose for the Supabase roadmap module to re-trigger on dynamic updates */
-        window._bcsAnimateCounter = animateCounter;
-
-        setTimeout(function () {
-            document.querySelectorAll('.rm-stat-num[data-target]').forEach(animateCounter);
-        }, 700);
-
-        /* ================================================================
-           2. DECK CARD ENTRANCE — stagger animation delays
-        ================================================================ */
-        document.querySelectorAll('.rm-deck-card').forEach(function (card, i) {
-            card.style.animationDelay = (i * 0.07) + 's';
-        });
-
-        /* ================================================================
-           3. PROGRESS BAR — driven by Supabase module script above
-        ================================================================ */
-
-        /* ================================================================
-           4. DECK CARDS — click to pop out feature cards in overlay
-        ================================================================ */
-        var popoutPanel  = document.getElementById('rm-popout-panel');
-        var popoutClose  = document.getElementById('rm-popout-close');
-        var backdrop     = document.getElementById('rm-overlay-backdrop');
-        var fanGrid      = document.getElementById('rm-fan-grid');
-        var fanHeader    = document.getElementById('rm-fan-quarter-header');
-        var openCard     = null;
-        var closingTimer = null;
-
-        function closeFan() {
-            if (!openCard) return;
-            openCard.classList.remove('is-open');
-            openCard = null;
-
-            /* Animate out */
-            popoutPanel.classList.add('is-closing');
-            backdrop.classList.remove('is-open');
-
-            clearTimeout(closingTimer);
-            closingTimer = setTimeout(function () {
-                popoutPanel.className = 'rm-popout-panel';
-                fanGrid.innerHTML = '';
-                fanHeader.innerHTML = '';
-            }, 220);
-        }
-
-        function openFan(card) {
-            /* Toggle closed if already open */
-            if (openCard === card) { closeFan(); return; }
-
-            /* If something else is open, close it instantly before re-opening */
-            if (openCard) {
-                openCard.classList.remove('is-open');
-                clearTimeout(closingTimer);
-                popoutPanel.className = 'rm-popout-panel';
-                fanGrid.innerHTML = '';
-                fanHeader.innerHTML = '';
-            }
-
-            openCard = card;
-            card.classList.add('is-open');
-
-            /* Determine status class for colour theming */
-            var status = 'planned';
-            ['completed', 'inprogress', 'soon', 'planned'].forEach(function (s) {
-                if (card.classList.contains(s)) status = s;
-            });
-
-            /* Show overlay */
-            backdrop.classList.add('is-open');
-            popoutPanel.className = 'rm-popout-panel is-open ' + status;
-
-            /* Build header */
-            var labelEl = card.querySelector('.rm-deck-label');
-            var badgeEl = card.querySelector('.rm-status-badge');
-            fanHeader.innerHTML =
-                '<span class="rm-fan-quarter-label">' + (labelEl ? labelEl.textContent : '') + '</span>' +
-                (badgeEl ? badgeEl.outerHTML : '');
-
-            /* Clone feature cards from the hidden pool into the fan grid */
-            var pool   = card.querySelector('.rm-deck-features-pool');
-            var source = pool ? Array.from(pool.querySelectorAll('.rm-feature-card')) : [];
-            fanGrid.innerHTML = '';
-
-            var clones = source.map(function (fc) {
-                var clone = fc.cloneNode(true);
-                clone.classList.remove('fan-visible', 'expanded');
-                fanGrid.appendChild(clone);
-                return clone;
-            });
-
-            /* Staggered "dealing" entrance — each card 80ms after the previous */
-            clones.forEach(function (clone, i) {
-                setTimeout(function () {
-                    clone.classList.add('fan-visible');
-                }, i * 80);
-            });
-
-            /* Click-to-expand detail panel on each fanned card */
-            clones.forEach(function (clone) {
-                clone.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    var wasExpanded = clone.classList.contains('expanded');
-                    clones.forEach(function (c) { c.classList.remove('expanded'); });
-                    if (!wasExpanded) clone.classList.add('expanded');
-                });
-            });
-        }
-
-        /* Close via X button */
-        popoutClose.addEventListener('click', function (e) {
-            e.stopPropagation();
-            closeFan();
-        });
-
-        /* Close via backdrop click */
-        backdrop.addEventListener('click', closeFan);
-
-        /* Close via Escape key */
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeFan();
-        });
-
-        /* Event delegation — works for both hardcoded and Supabase-rendered cards */
-        document.addEventListener('click', function (e) {
-            /* Ignore clicks inside the popout panel itself */
-            if (e.target.closest('#rm-popout-panel')) return;
-            var card = e.target.closest('.rm-deck-card');
-            if (!card || card.classList.contains('rm-hidden')) return;
-            openFan(card);
-        });
-
-        /* ================================================================
-           5. FILTER TABS
-        ================================================================ */
-        var filterBtns = document.querySelectorAll('.rm-filter-btn');
-
-        filterBtns.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var filter = btn.getAttribute('data-filter');
-
-                filterBtns.forEach(function (b) { b.className = 'rm-filter-btn'; });
-                btn.classList.add('active-' + filter);
-
-                document.querySelectorAll('.rm-deck-card').forEach(function (card) {
-                    var match = filter === 'all' || card.getAttribute('data-filter') === filter;
-                    if (match) {
-                        card.classList.remove('rm-hidden');
-                    } else {
-                        card.classList.add('rm-hidden');
-                        if (card === openCard) closeFan();
-                    }
-                });
-            });
-        });
-
-    })();
-    </script>
+    <script type="module" src="assets/js/pages/roadmap-app.js?v=2"></script>
+    <script src="assets/js/pages/roadmap.js?v=2"></script>
 </body>
 </html>

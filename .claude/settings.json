@@ -1,5 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -X POST \"https://loseeckvcgpwdkoasvbu.supabase.co/functions/v1/hygiene-notify\"*)",
+      "Bash(curl -s -X POST \"https://loseeckvcgpwdkoasvbu.supabase.co/functions/v1/platform-snapshot\"*)"
+    ]
+  },
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(curl -s -X POST \"https://loseeckvcgpwdkoasvbu.supabase.co/functions/v1/hygiene-notify\"*)",
+      "Bash(curl -s -X POST \"https://loseeckvcgpwdkoasvbu.supabase.co/functions/v1/platform-snapshot\"*)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +22,18 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start-context.sh\"",
             "timeout": 8,
             "statusMessage": "Loading front-door + memory digest"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/self-grade-check.sh\"",
+            "timeout": 8,
+            "statusMessage": "Checking self-grade"
           }
         ]
       }

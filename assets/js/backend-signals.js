@@ -1,3 +1,4 @@
+// harness-visible:2026-07-01T06:30:00Z
 (function () {
     const BACKEND_URL = 'https://bluechipsignals-production.up.railway.app';
 
@@ -218,6 +219,157 @@
         return { label: raw, dataStatus: 'open', cls: 'open' };
     }
 
+    /* ── Entry/exit story composer (also used by dashboard channel trade rows) ──
+     * Narratives derived ONLY from data the Algo logged on the signal row.
+     * Entry prefers the AI story in context_json (fenced as AI-generated);
+     * everything else is deterministic — nothing is invented.
+     */
+    function _fmtStoryDate(ts) {
+        var d = parseSignalDate(ts);
+        if (!d) return '';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    }
+
+    function signalIsClosed(s) {
+        var lower = String((s && s.status) || '').toLowerCase();
+        return !!(s && (s.closed_at || s.exit_price != null || lower === 'closed' || lower === 'stopped'));
+    }
+
+    function _dirWord(s) {
+        var t = String(((s && s.contract) || {}).type || '').toLowerCase();
+        return t === 'put' ? 'put' : 'call';
+    }
+
+    function composeEntryStory(s) {
+        if (!s) return null;
+        var ctx = s.context_json || null;
+        var aiStory = ctx && (ctx.story_member || ctx.story_draft);
+        if (aiStory) return { text: String(aiStory), ai: true };
+
+        var parts = [];
+        var dir = _dirWord(s);
+        var title = s.signal_title ? String(s.signal_title) : (dir === 'put' ? 'Put' : 'Call') + ' setup';
+        var entry = parseFloat(s.price);
+        var when = _fmtStoryDate(s.timestamp);
+        parts.push((s.stock || '') + ' fired a ' + title + ' signal' + (when ? ' on ' + when : '') +
+            (isNaN(entry) ? '.' : ' with shares at $' + entry.toFixed(2) + '.'));
+
+        var vwap = parseFloat(s.vwap);
+        if (!isNaN(entry) && !isNaN(vwap) && vwap) {
+            var pct = (entry - vwap) / vwap * 100;
+            if (pct > 0.15)       parts.push('Price was trading ' + pct.toFixed(2) + '% above the session average at the trigger — buyers were in control.');
+            else if (pct < -0.15) parts.push('Price was ' + Math.abs(pct).toFixed(2) + '% below the session average at the trigger.');
+            else                  parts.push('Price was hugging the session average — a balanced tape before the trigger fired.');
+        }
+        var mfi = parseFloat(s.mfi);
+        if (!isNaN(mfi)) {
+            if (mfi >= 70)      parts.push('Participation was elevated — flow leaned aggressive into the move.');
+            else if (mfi >= 55) parts.push('Participation was healthy — enough flow to support the entry.');
+            else if (mfi >= 40) parts.push('Participation was moderate — not overheated, but sufficient for the setup.');
+            else                parts.push('Participation was light — structure and timing still aligned.');
+        }
+        var c = s.contract || {};
+        if (c.strike != null) {
+            var line = 'The live alert used the $' + parseFloat(c.strike) + ' ' + dir;
+            if (c.expiration) line += ' expiring ' + formatExp(c.expiration);
+            line += '.';
+            if (c.premium != null) line += ' Entry premium was $' + parseFloat(c.premium).toFixed(2) + '.';
+            parts.push(line);
+        }
+        return parts.length ? { text: parts.join(' '), ai: false } : null;
+    }
+
+    function composeExitStory(s) {
+        if (!s || !signalIsClosed(s)) return null;
+        var dir = _dirWord(s);
+        var reason = String(s.exit_reason || '').trim();
+        var rl = reason.toLowerCase();
+        var parts = [];
+
+        if (/stop/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' at its protective stop — the move went against the position past the level the system tolerates.');
+        } else if (/tp\s*3|final/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' after price ran through the final profit target.');
+        } else if (/tp\s*2/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' at the second profit target.');
+        } else if (/tp\s*1/.test(rl)) {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + ' at the first profit target.');
+        } else if (/fail|continuation/.test(rl)) {
+            parts.push('The next session did not confirm the move, so the Algo cut this ' + s.stock + ' ' + dir + ' rather than hold a fading setup.');
+        } else if (/expir/.test(rl)) {
+            parts.push('This ' + s.stock + ' ' + dir + ' reached contract expiry and the Algo closed it.');
+        } else {
+            parts.push('The Algo closed this ' + s.stock + ' ' + dir + '.');
+        }
+        if (reason) parts.push('Logged exit reason: "' + reason + '".');
+
+        var entry = parseFloat(s.price);
+        var exit = s.exit_price != null ? parseFloat(s.exit_price) : NaN;
+        if (!isNaN(entry) && !isNaN(exit) && entry) {
+            var movePct = (exit - entry) / entry * 100;
+            var favorable = dir === 'put' ? movePct < 0 : movePct > 0;
+            parts.push('Shares exited at $' + exit.toFixed(2) + ', ' + Math.abs(movePct).toFixed(2) + '% ' +
+                (movePct >= 0 ? 'above' : 'below') + ' the $' + entry.toFixed(2) + ' entry — ' +
+                (favorable ? 'in favor of' : 'against') + ' the ' + dir + ' side.');
+        }
+
+        var tps = [];
+        if (s.tp1_at) tps.push('TP1' + (_fmtStoryDate(s.tp1_at) ? ' on ' + _fmtStoryDate(s.tp1_at) : ''));
+        if (s.tp2_at) tps.push('TP2' + (_fmtStoryDate(s.tp2_at) ? ' on ' + _fmtStoryDate(s.tp2_at) : ''));
+        if (tps.length) parts.push('The position reached ' + tps.join(' and ') + ' before the exit.');
+        else if (!/tp/.test(rl)) parts.push('No profit target was reached before the exit.');
+
+        var d0 = parseSignalDate(s.timestamp), d1 = parseSignalDate(s.closed_at);
+        if (d0 && d1 && d1 > d0) {
+            var mins = Math.round((d1 - d0) / 60000);
+            var span;
+            if (mins < 60) span = mins + (mins === 1 ? ' minute' : ' minutes');
+            else if (mins < 1440) { var h = Math.round(mins / 60); span = h + (h === 1 ? ' hour' : ' hours'); }
+            else { var days = Math.round(mins / 1440); span = days + (days === 1 ? ' day' : ' days'); }
+            parts.push('The position was open for ' + span + '.');
+        }
+        return { text: parts.join(' ') };
+    }
+
+    window.BCSSignalStory = {
+        entry: composeEntryStory,
+        exit: composeExitStory,
+        isClosed: signalIsClosed
+    };
+
+    /* ── Story strip under the featured carousel card (dashboard only) ── */
+    function _renderStoryStrip(signal) {
+        var strip = document.getElementById('sig-story-strip');
+        if (!strip) return;
+        var labelEl = strip.querySelector('.sig-story-label');
+        var textEl  = strip.querySelector('.sig-story-text');
+        var fenceEl = strip.querySelector('.sig-story-fence');
+        var story = null, label = '', fence = '';
+        if (signal) {
+            if (signalIsClosed(signal)) {
+                story = composeExitStory(signal);
+                label = 'Why this position closed';
+                fence = 'Derived from the Algo’s logged exit data';
+            } else {
+                story = composeEntryStory(signal);
+                label = 'Why this position opened';
+                fence = story && story.ai
+                    ? 'AI-generated context · may contain inaccuracies'
+                    : 'Derived from the signal’s logged entry data';
+            }
+        }
+        if (!story || !story.text) {
+            strip.hidden = true;
+            if (textEl) textEl.textContent = '';
+            return;
+        }
+        if (labelEl) labelEl.textContent = label;
+        if (textEl)  textEl.textContent = story.text;
+        if (fenceEl) fenceEl.textContent = fence;
+        strip.hidden = false;
+        strip.open = !window.matchMedia('(max-width: 520px)').matches;
+    }
+
     function signalHasTpHit(s) {
         var statusLower = String(s.status || '').toLowerCase();
         var reasonLower = String(s.exit_reason || '').toLowerCase();
@@ -353,6 +505,234 @@
         '</div>';
     }
 
+    /* ── Live position value ──────────────────────────────────────────────
+     * An open card shows what the CONTRACT is worth now, not just what the
+     * underlying did. bcs-options-pricing.mjs backs the entry implied vol out
+     * of the stored premium and reprices against the live quote, so a 1%
+     * underlying move shows up as the ~25% contract move a holder actually
+     * sees. The number is MODELED (constant IV, no vega) and is labeled as
+     * such on the card — never presented as a broker fill.
+     *
+     * Quotes come free from the ticker-tape poll in pages/dashboard-app.js
+     * (Finnhub, 60s) via the 'bcs:quotes' event. No extra API calls, no new key.
+     */
+    var _pricing = null;
+    var _pricingPromise = null;
+
+    function _loadPricing() {
+        if (_pricing) return Promise.resolve(_pricing);
+        if (!_pricingPromise) {
+            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs')
+                .then(function (m) { _pricing = m; return m; })
+                .catch(function (e) {
+                    console.warn('[BCS] options pricing module unavailable:', e);
+                    return null;
+                });
+        }
+        return _pricingPromise;
+    }
+
+    /* Mirrors isMarketOpen() in signal-chart.js — kept local so this file stays a
+     * standalone classic script with no load-order dependency on the chart widget. */
+    function _isMarketOpen() {
+        try {
+            var et = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+            var day = et.getDay();
+            if (day === 0 || day === 6) return false;
+            var mins = et.getHours() * 60 + et.getMinutes();
+            return mins >= 570 && mins < 960;
+        } catch (_) { return true; }
+    }
+
+    var QTY_KEY = 'bcs_live_contract_qty';
+
+    function _getQty() {
+        try {
+            var n = parseInt(localStorage.getItem(QTY_KEY), 10);
+            if (n >= 1 && n <= 999) return n;
+        } catch (_) { /* storage blocked — fall through to the default */ }
+        return 1;
+    }
+
+    function _setQty(n) {
+        var v = Math.max(1, Math.min(999, parseInt(n, 10) || 1));
+        try { localStorage.setItem(QTY_KEY, String(v)); } catch (_) { /* non-fatal */ }
+        return v;
+    }
+
+    function _signalById(id) {
+        for (var i = 0; i < _allSignals.length; i++) {
+            if (String(_allSignals[i].id) === String(id)) return _allSignals[i];
+        }
+        return null;
+    }
+
+    function _fmtSigned(n, decimals) {
+        var d = decimals == null ? 2 : decimals;
+        return (n >= 0 ? '+' : '-') + '$' + Math.abs(n).toFixed(d);
+    }
+
+    /* Shell only — numbers are painted in by _paintLiveReturns so a 60s quote
+     * tick never has to re-render the card (which would reset the carousel). */
+    function buildLiveReturnBlock(s) {
+        if (signalIsClosed(s)) return '';
+        var id = escapeHtml(s.id != null ? String(s.id) : '');
+        var qty = _getQty();
+
+        return '<div class="sig-live-block" data-live-for="' + id + '">' +
+            '<div class="sig-live-head">' +
+                '<span class="sig-live-label">Contract Value Now</span>' +
+                '<button type="button" class="sig-live-tag" data-live-explain aria-expanded="false" title="How this is calculated">' +
+                    'Modeled <i class="fas fa-circle-info" aria-hidden="true"></i>' +
+                '</button>' +
+            '</div>' +
+            '<div class="sig-live-main">' +
+                '<span class="sig-live-value" data-live-value>—</span>' +
+                '<span class="sig-live-pct" data-live-pct></span>' +
+            '</div>' +
+            '<div class="sig-live-foot">' +
+                '<div class="sig-live-qty">' +
+                    '<button type="button" class="sig-live-step" data-live-step="-1" aria-label="Fewer contracts">&minus;</button>' +
+                    '<div class="sig-live-qty-box">' +
+                        '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + qty + '" aria-label="Number of contracts">' +
+                        '<span class="sig-live-qty-unit">contracts</span>' +
+                    '</div>' +
+                    '<button type="button" class="sig-live-step" data-live-step="1" aria-label="More contracts">+</button>' +
+                '</div>' +
+                '<div class="sig-live-total-wrap">' +
+                    '<span class="sig-live-total-label">Open P&amp;L</span>' +
+                    '<span class="sig-live-total" data-live-total></span>' +
+                '</div>' +
+            '</div>' +
+            '<p class="sig-live-note" data-live-note hidden></p>' +
+            '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
+        '</div>';
+    }
+
+    function _paintLiveReturns() {
+        var blocks = document.querySelectorAll('[data-live-for]');
+        if (!blocks.length) return;
+
+        _loadPricing().then(function (pricing) {
+            if (!pricing) return;
+            var quotes = window.bcsLiveQuotes || {};
+            var marketOpen = _isMarketOpen();
+            var qty = _getQty();
+
+            Array.prototype.forEach.call(blocks, function (block) {
+                var valueEl = block.querySelector('[data-live-value]');
+                var pctEl   = block.querySelector('[data-live-pct]');
+                var totalEl = block.querySelector('[data-live-total]');
+                var noteEl  = block.querySelector('[data-live-note]');
+                var explEl  = block.querySelector('[data-live-explain-text]');
+                var qtyEl   = block.querySelector('[data-live-qty]');
+                if (qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
+
+                var s = _signalById(block.getAttribute('data-live-for'));
+                var contract = (s && s.contract) || {};
+                var spot = s ? quotes[stockUpper(s.stock)] : null;
+
+                function unavailable(msg) {
+                    block.setAttribute('data-live-state', 'unavailable');
+                    if (valueEl) valueEl.textContent = '—';
+                    if (pctEl)   { pctEl.textContent = ''; pctEl.className = 'sig-live-pct'; }
+                    if (totalEl) { totalEl.textContent = ''; totalEl.className = 'sig-live-total'; }
+                    if (noteEl)  { noteEl.textContent = msg; noteEl.hidden = false; }
+                }
+
+                if (!s) { unavailable('Signal no longer in view.'); return; }
+                if (spot == null) { unavailable('Live quote unavailable right now.'); return; }
+
+                var res = pricing.repriceLive({
+                    contract_type: contract.type,
+                    strike:        contract.strike,
+                    premium:       contract.premium,
+                    price:         s.price,
+                    expiration:    contract.expiration,
+                    timestamp:     s.timestamp
+                }, spot);
+
+                if (!res.ok) {
+                    unavailable(res.flag === 'premium-below-intrinsic' || res.flag === 'iv-unsolvable'
+                        ? 'Contract data on this signal will not price cleanly, so no value is shown.'
+                        : 'Not enough contract detail to value this position.');
+                    return;
+                }
+
+                var pct = res.contractReturn * 100;
+                var dir = res.perContract >= 0 ? 'pos' : 'neg';
+                block.setAttribute('data-live-state', 'ok');
+
+                if (valueEl) valueEl.textContent = '$' + res.value.toFixed(2);
+                if (pctEl) {
+                    pctEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                    pctEl.className = 'sig-live-pct ' + dir;
+                }
+                if (totalEl) {
+                    /* The stepper sits immediately left of this, so the count is
+                     * already on screen — the number alone is the clearer read. */
+                    totalEl.textContent = _fmtSigned(res.perContract * qty, 0);
+                    totalEl.className = 'sig-live-total ' + dir;
+                }
+
+                var notes = [];
+                if (res.tNow <= 0) notes.push('This contract has expired. The value shown is what it settles at.');
+                else if (!marketOpen) notes.push('Market closed. Priced off the last quote.');
+                if (noteEl) {
+                    noteEl.textContent = notes.join(' ');
+                    noteEl.hidden = !notes.length;
+                }
+
+                if (explEl) {
+                    explEl.textContent =
+                        'Modeled, not a broker fill. We solve the implied volatility that explains the ' +
+                        '$' + Number(contract.premium).toFixed(2) + ' entry premium, then reprice the same contract ' +
+                        'at the live share price of $' + Number(spot).toFixed(2) + ' with the time left to expiry. ' +
+                        'Of the ' + _fmtSigned(res.perContract, 0) + ' per contract, ' + _fmtSigned(res.move, 0) +
+                        ' is the share-price move and ' + _fmtSigned(res.decay, 0) + ' is time decay. ' +
+                        'It holds volatility fixed from entry, so a real fill will differ, usually by more on losers.';
+                }
+            });
+        });
+    }
+
+    var _liveWired = false;
+    function _wireLiveReturns() {
+        if (_liveWired) return;
+        var container = document.getElementById('latest-signals-list');
+        if (!container) return;
+        _liveWired = true;
+
+        container.addEventListener('click', function (e) {
+            var step = e.target.closest('[data-live-step]');
+            if (step) {
+                e.stopPropagation();
+                _setQty(_getQty() + parseInt(step.getAttribute('data-live-step'), 10));
+                _paintLiveReturns();
+                return;
+            }
+            var explain = e.target.closest('[data-live-explain]');
+            if (explain) {
+                e.stopPropagation();
+                var block = explain.closest('.sig-live-block');
+                var text = block && block.querySelector('[data-live-explain-text]');
+                if (text) {
+                    text.hidden = !text.hidden;
+                    explain.setAttribute('aria-expanded', text.hidden ? 'false' : 'true');
+                }
+            }
+        });
+
+        container.addEventListener('input', function (e) {
+            var input = e.target.closest('[data-live-qty]');
+            if (!input) return;
+            _setQty(input.value);
+            _paintLiveReturns();
+        });
+
+        document.addEventListener('bcs:quotes', _paintLiveReturns);
+    }
+
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
     function _updateRefreshLabel() {
         var el = document.getElementById('signals-refresh-note');
@@ -389,26 +769,12 @@
     function buildCard(s) {
         var contract = s.contract || {};
         const style    = STOCK_STYLES[s.stock] || { bg: 'rgba(201,176,55,0.1)', color: '#c9b037', top: 'linear-gradient(90deg,#c9b037,#e2cfb5)' };
-        const typeLower = String(contract.type || '').toLowerCase();
-        const isCall   = typeLower === 'call';
-        const isPut    = typeLower === 'put';
-        const dirClass = isCall ? 'call' : 'put';
-        const dirIcon  = isCall ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
-        const dirLabel = isCall ? 'CALL' : 'PUT';
-        const directionLabel = (isCall || isPut)
-            ? '<span class="sig-contract-type ' + dirClass + '"><i class="fas ' + dirIcon + '"></i> ' + dirLabel + '</span>'
-            : '';
         const strike   = fmtMoney(contract.strike);
         const premium  = fmtMoney(contract.premium);
         const price    = fmtMoney(s.price) || '-';
         const expInfo  = formatExpWithUrgency(contract.expiration);
         const duration = formatDuration(contract.expiration);
         const statusMeta = getStatusMeta(s);
-        const signalTime = timeAgo(s.timestamp);
-
-        const signalTypeLabel = s.signal_title
-            ? '<span class="sig-signal-type">' + escapeHtml(s.signal_title) + '</span>'
-            : '';
 
         var contractDetails = [
             buildDetailCell('Strike', strike),
@@ -424,12 +790,20 @@
             '<div class="sig-card-top">' +
                 '<div class="sig-card-left">' +
                     '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
-                    directionLabel +
-                    signalTypeLabel +
+                    (s.signal_title ? '<span class="sig-signal-type">' + escapeHtml(s.signal_title) + '</span>' : '') +
                 '</div>' +
                 '<div class="sig-card-right">' +
-                    '<span class="sig-status-badge ' + statusMeta.cls + '">' + escapeHtml(statusMeta.label) + '</span>' +
-                    (signalTime ? '<span class="sig-time">' + escapeHtml(signalTime) + '</span>' : '') +
+                    '<div class="sig-card-actions">' +
+                        '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);" title="Chart" aria-label="Chart">' +
+                            '<i class="fas fa-chart-line" aria-hidden="true"></i>' +
+                        '</button>' +
+                        '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();" title="History" aria-label="History">' +
+                            '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>' +
+                        '</a>' +
+                        '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);" title="Journal" aria-label="Journal">' +
+                            '<i class="fas fa-book-open" aria-hidden="true"></i>' +
+                        '</button>' +
+                    '</div>' +
                 '</div>' +
             '</div>' +
 
@@ -445,19 +819,9 @@
                 '</div>' +
             '</div>' +
 
-            buildProgressRow(s, statusMeta) +
+            buildLiveReturnBlock(s) +
 
-            '<div class="sig-card-actions">' +
-                '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);">' +
-                    '<i class="fas fa-chart-line"></i><span>View Chart</span>' +
-                '</button>' +
-                '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();">' +
-                    '<i class="fas fa-clock-rotate-left"></i><span>View History</span>' +
-                '</a>' +
-                '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);">' +
-                    '<i class="fas fa-book-open"></i><span>Open Journal</span>' +
-                '</button>' +
-            '</div>' +
+            buildProgressRow(s, statusMeta) +
 
         '</div>';
     }
@@ -501,6 +865,7 @@
             });
         }
 
+        _renderStoryStrip(_carouselSignals[index] || null);
         _syncCommandFeaturedHeight();
     }
 
@@ -637,7 +1002,7 @@
     function _renderActivityList(signals) {
         var list = document.getElementById('sig-activity-list');
         if (!list) return;
-        var recent = (signals || []).slice(0, 6);
+        var recent = (signals || []).slice(0, 5);
         if (!recent.length) {
             list.innerHTML = '<p class="sig-activity-empty">No recent signals.</p>';
             return;
@@ -656,6 +1021,22 @@
             if (isNaN(idx)) return;
             _closeDetailPanel();
             _updateCarousel(idx);
+        });
+    }
+
+
+    function _wireActivityArrows() {
+        var panel = document.querySelector('.sig-activity-panel');
+        if (!panel || panel.dataset.arrowsWired === '1') return;
+        panel.dataset.arrowsWired = '1';
+        panel.querySelectorAll('.sig-activity-arrow').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var rows = document.querySelectorAll('#sig-activity-list .sig-activity-row').length;
+                if (!rows) return;
+                var delta = btn.classList.contains('sig-activity-prev') ? -1 : 1;
+                _closeDetailPanel();
+                _updateCarousel((_carouselIndex + delta + rows) % rows);
+            });
         });
     }
 
@@ -680,7 +1061,10 @@
         _renderCommandCenter();
         _wireCarouselClick();
         _wireActivityList();
+        _wireActivityArrows();
         _wireDetailPanel();
+        _wireLiveReturns();
+        _paintLiveReturns();
     }
 
     var _filtersWired = false;
@@ -737,6 +1121,7 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-circle-exclamation"></i> Could not reach signals server. Retrying…</p>';
             _renderActivityList([]);
+            _renderStoryStrip(null);
             var footer = document.querySelector('.sig-carousel-footer');
             if (footer) footer.style.display = 'none';
             return;
@@ -747,6 +1132,7 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-hourglass-half"></i> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
             _renderActivityList([]);
+            _renderStoryStrip(null);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';
             if (badge) badge.textContent = '0';
@@ -795,6 +1181,7 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
             _renderActivityList([]);
+            _renderStoryStrip(null);
             var footer2 = document.querySelector('.sig-carousel-footer');
             if (footer2) footer2.style.display = 'none';
             return;
@@ -934,7 +1321,8 @@
                 premium: row.premium,
                 expiration: row.expiration,
                 volume: row.volume || 0
-            }
+            },
+            context_json: row.context_json || null
         };
     }
 
@@ -1052,18 +1440,6 @@
                 _channelEnabled = null;
             }
 
-            /* Demo mode: render mock signals, skip network fetch */
-            if (window._BCS_DEMO_SIGNALS) {
-                var demoSignals = window._BCS_DEMO_SIGNALS.map(function (s) {
-                    return normalizeFlatSignalDoc(s, s.id);
-                });
-                window._BCS_DEMO_SIGNALS = null;
-                _allSignals = demoSignals;
-                _startRefreshLabel();
-                renderSignals(demoSignals);
-                return;
-            }
-
             if (_supabaseClient) {
                 var startListen = function () { listenSupabase(); };
                 if (_channelEnabled && typeof _channelEnabled === 'object') {
@@ -1081,6 +1457,13 @@
             if (opts && opts.ticker)    _activeTicker    = opts.ticker.toUpperCase();
             if (opts && opts.direction) _activeDirection = opts.direction.toUpperCase();
             renderSignals(_allSignals);
+        },
+
+        /* Re-paint channel detail stats after carousel moves DOM nodes */
+        rerenderHero: function () {
+            if (typeof window.renderHeroSignals === 'function') {
+                window.renderHeroSignals(_allSignals);
+            }
         }
     };
 })();

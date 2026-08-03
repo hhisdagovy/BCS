@@ -6,8 +6,9 @@
     <meta name="theme-color" content="#080B0F">
     <meta name="robots" content="noindex, nofollow">
     <title>Agents Command Center - Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="/assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="/assets/css/global.css">
     <style>
         :root {
@@ -26,7 +27,7 @@
         body { position: relative; min-height: 100vh; background: var(--darker-bg); }
 
         /* ── Futuristic backdrop ── */
-        .fx-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .fx-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow-x: clip; }
         .fx-bg::before {
             content: ''; position: absolute; inset: -20%;
             background:
@@ -94,13 +95,16 @@
         }
         .ghost-btn:hover { color: var(--primary-gold); border-color: rgba(201,176,55,0.4); transform: translateY(-1px); }
         .ghost-btn:active { transform: translateY(0) scale(0.97); }
+        a.ghost-btn { text-decoration: none; }
+        .ghost-btn-gold { color: var(--primary-gold); border-color: rgba(201,176,55,0.4); }
+        .ghost-btn-gold:hover { background: rgba(201,176,55,0.12); color: var(--secondary-gold); }
 
         /* ── Glass primitives ── */
         .glass {
             position: relative; background: var(--glass-bg);
             backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25);
             border: 1px solid var(--glass-border); border-radius: 20px;
-            box-shadow: 0 12px 44px rgba(0,0,0,0.45), inset 0 1px 0 var(--glass-hi); overflow: hidden;
+            box-shadow: 0 12px 44px rgba(0,0,0,0.45), inset 0 1px 0 var(--glass-hi); overflow-x: clip;
         }
         .glass::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); }
 
@@ -114,7 +118,7 @@
         .reveal.in { opacity: 1; transform: none; }
 
         /* ── Skeleton ── */
-        .sk { position: relative; overflow: hidden; background: rgba(255,255,255,0.05); border-radius: 8px; color: transparent !important; }
+        .sk { position: relative; overflow-x: clip; background: rgba(255,255,255,0.05); border-radius: 8px; color: transparent !important; }
         .sk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); animation: shimmer 1.3s infinite; }
         @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
@@ -154,7 +158,7 @@
         .cycle-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
         .cycle-head span:first-child { font-size: 0.8rem; font-weight: 700; }
         .cycle-head span:last-child { font-size: 0.74rem; color: var(--gray-text); }
-        .cycle-bar { height: 8px; border-radius: 100px; background: rgba(255,255,255,0.06); overflow: hidden; }
+        .cycle-bar { height: 8px; border-radius: 100px; background: rgba(255,255,255,0.06); overflow-x: clip; }
         .cycle-bar > div { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold)); box-shadow: 0 0 12px var(--gold-glow); transition: width 0.9s ease; }
 
         /* ── Quick actions ── */
@@ -207,7 +211,7 @@
         .state-badge.resolved { color: var(--sev-clean); border-color: rgba(74,222,128,0.4); }
         .state-badge.wont_fix { color: var(--gray-text); }
         .state-badge.snoozed { color: var(--sev-medium); border-color: rgba(255,209,102,0.4); }
-        .finding-file { font-size: 0.7rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .finding-file { font-size: 0.7rem; color: var(--primary-gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 50%; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
         .finding-file:hover { text-decoration: underline; }
         .finding-sum { font-size: 0.8rem; color: var(--gray-text); line-height: 1.6; margin-bottom: 0.7rem; }
         .finding-action { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: rgba(179,161,125,0.07); border: 1px solid rgba(179,161,125,0.18); margin-bottom: 0.6rem; }
@@ -323,6 +327,7 @@
 
     <!-- Shared site nav -->
     <div id="nav-placeholder" data-nav-type="internal" data-base="/"></div>
+    <script src="/assets/js/hygiene-score.js"></script>
     <script src="/assets/js/nav-component.js"></script>
 
     <!-- Dashboard -->
@@ -334,6 +339,8 @@
                 <div class="ph-sub" id="ph-sub">Live agent health, hygiene score, and recommended actions.</div>
             </div>
             <div class="ph-actions">
+                <a href="/agents/thought-web/" class="ghost-btn ghost-btn-gold">Connections</a>
+                <a href="/think-bank" class="ghost-btn ghost-btn-gold">Think Bank</a>
                 <button class="ghost-btn" id="report-btn"><i class="fas fa-file-lines"></i> Latest report</button>
                 <button class="ghost-btn" id="refresh-btn"><i class="fas fa-rotate"></i> Refresh</button>
             </div>
@@ -388,7 +395,10 @@
         <div class="section-label reveal"><i class="fas fa-clipboard-list"></i> Reports</div>
         <div class="findings-grid">
             <div class="glass panel reveal">
-                <h3><i class="fas fa-triangle-exclamation" style="color:var(--sev-medium)"></i> Needs Fixing</h3>
+                <h3 style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+                    <span><i class="fas fa-triangle-exclamation" style="color:var(--sev-medium)"></i> Needs Fixing</span>
+                    <button class="copy-btn" id="fix-all-btn" style="display:none;"><i class="fas fa-wand-magic-sparkles"></i> Fix All</button>
+                </h3>
                 <div id="open-findings"></div>
             </div>
             <div class="glass panel reveal">
@@ -425,7 +435,7 @@
     <div id="toasts"></div>
 
     <!-- Shared site footer -->
-    <div id="footer-placeholder" data-base="/"></div>
+    <div id="footer-placeholder" data-footer-scope="member" data-base="/"></div>
     <script src="/assets/js/footer-component.js"></script>
 
     <script type="module">
@@ -446,59 +456,33 @@
         };
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // ── Seed data (fallback before live data exists) ──
-        const SEED_AGENTS = [
-            { slug:'orchestrator', name:'Orchestrator', role:'Ships features end-to-end', category:'Pipeline', icon:'fa-sitemap', accent:'#b3a17d', tools:['Task','Read','Write','Bash'], description:'Runs a full feature from idea to commit-ready. Delegates to researcher, spec-writer, builders, validator and reviewer in sequence.' },
-            { slug:'researcher', name:'Researcher', role:'Maps context before any change', category:'Pipeline', icon:'fa-magnifying-glass', accent:'#6ea8fe', tools:['Read','Glob','Grep','LS','Bash'], description:'Reads MEMORY.md and the codebase, finds existing patterns, and produces a context report so the other agents never duplicate code or break conventions.' },
-            { slug:'spec-writer', name:'Spec Writer', role:'Turns intent into a precise spec', category:'Pipeline', icon:'fa-file-pen', accent:'#9b8cff', tools:['Read','Write'], description:'Converts the task and researcher output into an unambiguous implementation spec the builder agents can execute without guessing.' },
-            { slug:'frontend-builder', name:'Frontend Builder', role:'Builds the site UI', category:'Builder', icon:'fa-paintbrush', accent:'#f0a868', tools:['Read','Write','Edit','MultiEdit','Bash','Glob','Grep'], description:'Builds and modifies HTML pages, sections, CSS and JavaScript for the Blue Chip Signals website.' },
-            { slug:'backend-builder', name:'Backend Builder', role:'Flask API + Python logic', category:'Builder', icon:'fa-server', accent:'#5cc8a5', tools:['Read','Write','Edit','Bash','Grep'], description:'Adds or modifies Flask API endpoints in backend/main_flask.py and other Python logic. Invoked only when the spec requires backend changes.' },
-            { slug:'database-agent', name:'Database Agent', role:'Migrations + edge scaffolding', category:'Builder', icon:'fa-database', accent:'#56b6c2', tools:['Read','Write','Bash','Grep','Glob'], description:'Writes Supabase SQL migration files and Edge Function scaffolding. Never runs migrations or deploys functions — that stays manual.' },
-            { slug:'validator', name:'Validator', role:'Checks work against the spec', category:'Quality', icon:'fa-circle-check', accent:'#7bc96f', tools:['Read','Bash','Glob','Grep'], description:'Checks built files against the spec acceptance criteria, CLAUDE.md rules and BCS quality standards. Produces a pass/fail report.' },
-            { slug:'reviewer', name:'Reviewer', role:'Final go/no-go before commit', category:'Quality', icon:'fa-clipboard-check', accent:'#e06c9f', tools:['Read','Bash','Glob','Grep'], description:'Reviews all changes holistically, checks for regressions and security issues, prepares the PR description and issues a go/no-go.' },
-            { slug:'fix-orchestrator', name:'Fix Orchestrator', role:'Executes hygiene fixes', category:'Pipeline', icon:'fa-screwdriver-wrench', accent:'#d19a66', tools:['Task','Read','Write','Edit','Bash','Grep','Glob'], description:'Reads a hygiene report and executes fixes for CRITICAL and HIGH issues, routing each to the right builder, validating, committing and opening a PR.' },
-            { slug:'codehygiene', name:'Code Hygiene', role:'Scans for issues + rule breaks', category:'Quality', icon:'fa-broom', accent:'#b3a17d', tools:['Read','Write','Bash','Grep','Glob'], description:'Scans a section of the codebase for security holes, dead code, significant duplication and broken CLAUDE.md rules. Writes findings to a report. Never modifies files.' },
-            { slug:'production-ready', name:'Production Ready', role:'Production readiness inspector', category:'Quality', icon:'fa-shield-halved', accent:'#b3a17d', tools:['Read','Bash','Report'], description:'Scans the codebase for production readiness, generates blocker/warning reports, and feeds the Thinking Agent fix plan. Read-only. Does not modify files.' },
-            { slug:'debug', name:'Debug', role:'Fast fix for broken things', category:'Builder', icon:'fa-bug', accent:'#ff6b6b', tools:['Read','Write','Edit','Bash','Grep','Glob'], description:'Goes straight to diagnosis and minimal fix when something is broken in prod or dev. Skips research and spec for speed.' }
-        ];
-        const SEED_SNAPSHOT = {
-            created_at: '2026-06-08T20:50:00Z', critical_open:0, high_open:0, medium_open:3, fixed_total:0, cycle_position:0, cycle_total:12,
-            sections_scanned: SECTIONS,
-            open_findings: [
-                { id:'MEDIUM-001', severity:'medium', file:'assets/css/signal-style.css', summary:'15 overflow:hidden declarations vs CLAUDE.md rule 8. No live breakage today.', action:'Convert the 3 wrapper rules to overflow-x: clip; comment the leaf clips.', fix:'/hygiene css' },
-                { id:'MEDIUM-002', severity:'medium', file:'CLAUDE.md:166', summary:'requireMember is documented but not defined anywhere in the codebase.', action:'Update CLAUDE.md to document the real getSession + evaluateMemberStateAccess pattern.', fix:'/quick fix CLAUDE.md auth pattern' },
-                { id:'MEDIUM-003', severity:'medium', file:'backend/main_flask.py:624', summary:'Telegram webhook skips secret verification when TELEGRAM_WEBHOOK_SECRET is unset.', action:'Make it fail closed: return 401 when the secret is missing. Security-sensitive.', fix:'/fix-hygiene backend' }
-            ],
-            recently_fixed: [
-                { id:'BACKEND', summary:'DELETE /api/signals routes now require @admin_required.', date:'2026-06-07' },
-                { id:'BACKEND', summary:'Hardcoded Flask secret key replaced with env var.', date:'2026-06-07' },
-                { id:'JS', summary:'_buildCarousel / _renderCarousel dead code removed.', date:'2026-06-08' }
-            ]
+        const EMPTY_SNAPSHOT = {
+            critical_open: 0, high_open: 0, medium_open: 0, fixed_total: 0,
+            cycle_position: 0, cycle_total: 12, sections_scanned: [],
+            open_findings: [], recently_fixed: []
         };
-        const SEED_RUNS = [
-            { agent_slug:'codehygiene', run_type:'scan', status:'flagged', summary:'Full baseline scan — 0C / 0H / 3M across all 12 sections.', created_at:'2026-06-08T20:50:00Z' },
-            { agent_slug:'fix-orchestrator', run_type:'fix', status:'success', summary:'Applied JS dead-code removal, committed to fix branch.', created_at:'2026-06-08T18:10:00Z' }
-        ];
 
         // ── Helpers ──
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        const scoreOf = (c,h,m) => Math.max(0, Math.min(100, 100 - (c*15 + h*7 + m*2)));
-        const gradeFor = (s) => s>=97?'A+':s>=93?'A':s>=90?'A-':s>=87?'B+':s>=83?'B':s>=80?'B-':s>=70?'C':s>=60?'D':'F';
+        const scoreOf = (c,h,m) => (typeof computeHygieneScore === 'function'
+            ? computeHygieneScore(c,h,m)
+            : Math.max(0, Math.min(100, 100 - (c*15 + h*7 + m*2))));
+        const gradeFor = (s) => (typeof gradeForHygieneScore === 'function'
+            ? gradeForHygieneScore(s)
+            : (s>=97?'A+':s>=93?'A':s>=90?'A-':s>=87?'B+':s>=83?'B':s>=80?'B-':s>=70?'C':s>=60?'D':'F'));
         const timeAgo = (iso) => { const d=new Date(iso); if(isNaN(d))return''; const m=Math.floor((Date.now()-d.getTime())/60000); if(m<1)return'just now'; if(m<60)return m+'m ago'; const h=Math.floor(m/60); if(h<24)return h+'h ago'; return Math.floor(h/24)+'d ago'; };
         const fmtDate = (iso) => { const d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
         const ghUrl = (file) => { if(!file) return ''; const m=String(file).match(/^([^:]+)(?::(\d+))?/); return m ? `https://github.com/${REPO}/blob/main/${m[1]}`+(m[2]?`#L${m[2]}`:'') : ''; };
         const defaultAction = (f) => { const t=((f.file||'')+' '+(f.summary||'')).toLowerCase(); if(/secret|webhook|auth|token|401|credential/.test(t)) return 'Security review — patch before next deploy.'; const sev=(f.severity||'').toLowerCase(); if(sev==='critical') return 'Patch immediately — this blocks a clean score.'; if(sev==='high') return 'Fix soon — run the fix orchestrator.'; return 'Review and resolve when convenient.'; };
         const defaultFix = (f) => { const file=(f.file||'').toLowerCase(); if(file.endsWith('.css')||file.startsWith('assets/css')) return '/hygiene css'; if(file.startsWith('backend/')) return '/fix-hygiene backend'; if(file.includes('claude.md')) return '/quick fix CLAUDE.md'; return '/fix-hygiene'; };
-        const mergeAgents = (liveAgents=[]) => {
-            const bySlug = new Map(SEED_AGENTS.map(a => [a.slug, a]));
-            liveAgents.forEach(a => { if (a?.slug) bySlug.set(a.slug, { ...(bySlug.get(a.slug)||{}), ...a }); });
-            return [...bySlug.values()].sort((a,b) => (+a.sort_order||100) - (+b.sort_order||100) || String(a.name||'').localeCompare(String(b.name||'')));
-        };
+        const sortAgents = (liveAgents = []) => [...liveAgents].sort(
+            (a, b) => (+a.sort_order || 100) - (+b.sort_order || 100) || String(a.name || '').localeCompare(String(b.name || ''))
+        );
 
         // ── State ──
         let supabase = null, currentUserId = null, isLive = false;
-        let allAgents = SEED_AGENTS, latestSnapshot = SEED_SNAPSHOT, scoreHistory = [], agentRuns = SEED_RUNS;
+        let allAgents = [], latestSnapshot = EMPTY_SNAPSHOT, scoreHistory = [], agentRuns = [];
         let findingStateMap = {}, runRequests = [], latestReport = null, runsChannel = null;
 
         // ── Toast ──
@@ -539,7 +523,8 @@
 
         // ── Data load ──
         async function loadAll() {
-            let agents=SEED_AGENTS, snap=SEED_SNAPSHOT, history=[], runs=SEED_RUNS, reqs=[], fstates=[], report=null;
+            let agents = [], snap = EMPTY_SNAPSHOT, history = [], runs = [], reqs = [], fstates = [], report = null;
+            let hasAgents = false, hasSnapshot = false;
             isLive = false;
             try {
                 const [regRes, snapRes, runRes, reqRes, fsRes, repRes] = await Promise.all([
@@ -550,39 +535,46 @@
                     supabase.from('finding_states').select('*'),
                     supabase.from('hygiene_reports').select('*').order('created_at',{ascending:false}).limit(1)
                 ]);
-                if (!regRes.error && regRes.data) { agents = mergeAgents(regRes.data); isLive = true; }
+                if (!regRes.error && regRes.data?.length) { agents = sortAgents(regRes.data); hasAgents = true; isLive = true; }
                 if (!snapRes.error && snapRes.data?.length) {
                     history = snapRes.data.slice().reverse();
-                    snap = snapRes.data[0]; snap._prev = snapRes.data[1] || null; isLive = true;
+                    snap = snapRes.data[0]; snap._prev = snapRes.data[1] || null; hasSnapshot = true; isLive = true;
                 }
-                if (!runRes.error && runRes.data?.length) runs = runRes.data;
+                if (!runRes.error && runRes.data?.length) { runs = runRes.data; isLive = true; }
                 if (!reqRes.error && reqRes.data) reqs = reqRes.data;
                 if (!fsRes.error && fsRes.data) fstates = fsRes.data;
                 if (!repRes.error && repRes.data?.length) report = repRes.data[0];
-            } catch (err) { console.warn('[agents] live data unavailable, using seed', err); }
+            } catch (err) { console.warn('[agents] live data unavailable', err); }
 
             allAgents = agents; latestSnapshot = snap; scoreHistory = history; agentRuns = runs;
             runRequests = reqs; latestReport = report;
             findingStateMap = {}; fstates.forEach(f => { findingStateMap[f.finding_key] = f; });
 
-            renderHealth(snap); renderSparkline(history); renderQuickActions(snap);
+            renderHealth(snap, hasSnapshot); renderSparkline(history); renderQuickActions(snap, hasSnapshot);
             renderFindings(snap); renderAgents(agents); renderActivity(runs); renderActiveRuns();
-            $('data-source-note').textContent = isLive
-                ? `${snap.source==='production-ready'?'Production Ready':'Code Hygiene'} data from Supabase · updated ${fmtDate(snap.created_at) || 'recently'}`
-                : 'Seed data — sign in as staff against the live project to load real data.';
+            if (isLive) {
+                const parts = [];
+                if (hasSnapshot) parts.push(`${snap.source === 'production-ready' ? 'Production Ready' : 'Code Hygiene'} snapshot · ${fmtDate(snap.created_at) || 'recently'}`);
+                if (hasAgents) parts.push(`${agents.length} agents`);
+                $('data-source-note').textContent = 'Live Supabase data · ' + parts.join(' · ');
+            } else {
+                $('data-source-note').textContent = 'No live data yet. Run Production Ready or Code Hygiene to populate the command center.';
+            }
         }
 
         // ── Render: health ──
-        function renderHealth(s) {
+        function renderHealth(s, hasSnapshot = true) {
             const c=+s.critical_open||0, h=+s.high_open||0, m=+s.medium_open||0;
-            const sc=(s.hygiene_score!=null)?+s.hygiene_score:scoreOf(c,h,m);
+            const sc = hasSnapshot ? ((s.hygiene_score != null) ? +s.hygiene_score : scoreOf(c, h, m)) : 0;
             countUp($('score-num'), sc);
-            $('score-grade').textContent = 'Grade ' + (s.grade || gradeFor(sc));
+            $('score-grade').textContent = hasSnapshot ? ('Grade ' + (s.grade || gradeFor(sc))) : 'Awaiting first scan';
             const circ = 2*Math.PI*82;
             $('score-arc').style.strokeDasharray = circ;
             requestAnimationFrame(() => { $('score-arc').style.strokeDashoffset = circ - (sc/100)*circ; });
             countUp($('stat-crit'), c); countUp($('stat-high'), h); countUp($('stat-med'), m); countUp($('stat-fixed'), +s.fixed_total||0);
-            $('score-meta').textContent = (s.sections_scanned?.length) ? s.sections_scanned.length+' sections last scanned' : 'Awaiting first scan';
+            $('score-meta').textContent = hasSnapshot && s.sections_scanned?.length
+                ? s.sections_scanned.length + ' sections last scanned'
+                : 'Run Production Ready or Code Hygiene to seed platform_snapshots';
             const prev=s._prev, tEl=$('score-trend');
             if (prev && prev.hygiene_score!=null) {
                 const d=sc-prev.hygiene_score;
@@ -609,10 +601,11 @@
         }
 
         // ── Render: quick actions ──
-        function renderQuickActions(s) {
+        function renderQuickActions(s, hasSnapshot = true) {
             const c=+s.critical_open||0, h=+s.high_open||0, m=+s.medium_open||0, findings=s.open_findings||[];
             const items=[];
             items.push({tone:'info',icon:'fa-shield-halved',text:'Run Production Ready Check',cmd:'',runProductionReady:true});
+            if (!hasSnapshot) items.push({tone:'info',icon:'fa-database',text:'No platform snapshot yet — run a scan to populate hygiene scores and findings',cmd:''});
             if (s.raw?.next_agent || s.raw?.next_task) items.push({tone:'info',icon:'fa-brain',text:`Thinking Agent next: ${s.raw?.next_agent||'agent TBD'} — ${s.raw?.next_task||'task TBD'}`,cmd:s.raw?.next_agent?`/production-ready ${s.raw.next_agent}`:''});
             const sec=findings.find(f=>/secret|webhook|auth|token|401|credential/.test(((f.file||'')+' '+(f.summary||'')).toLowerCase()));
             if (sec) items.push({tone:'crit',icon:'fa-shield-halved',text:`Security item open: ${sec.id} — review before next deploy`,cmd:defaultFix(sec)});
@@ -660,6 +653,7 @@
             fixedEl.innerHTML = !fixed.length
                 ? '<div class="empty-state" style="color:var(--gray-text)">No fixes logged yet.</div>'
                 : fixed.map(f => `<div class="fixed-item"><span class="sev-chip fixed">fixed</span><div><div class="finding-id">${esc(f.id||'')} ${f.date?`<span style="color:var(--gray-text);font-weight:400;font-size:0.7rem">· ${esc(fmtDate(f.date))}</span>`:''}</div><div class="finding-sum" style="margin:0.2rem 0 0">${esc(f.summary||'')}</div></div></div>`).join('');
+            const fixAllBtn=$('fix-all-btn'); if (fixAllBtn) fixAllBtn.style.display = (open.length && isLive) ? 'inline-flex' : 'none';
         }
 
         // ── Render: agents ──
@@ -674,6 +668,10 @@
         }
         function drawAgents(cat) {
             const list = cat==='All' ? allAgents : allAgents.filter(a=>a.category===cat);
+            if (!list.length) {
+                $('agents-grid').innerHTML = '<div class="empty-state"><i class="fas fa-robot"></i>No agents in registry yet. Populate agent_registry in Supabase or run your first hygiene scan.</div>';
+                return;
+            }
             $('agents-grid').innerHTML = list.map(a => {
                 const accent=a.accent||'#b3a17d', tools=(a.tools||[]).map(t=>`<span class="tool-chip">${esc(t)}</span>`).join('');
                 const can = ACTIONABLE[a.slug];
@@ -779,6 +777,21 @@
             }
         }
 
+
+        // ── Action: queue one fix-all run covering every open finding ──
+        async function fixAll() {
+            if (!isLive || !currentUserId) { toast('Fix All needs the live project (sign in as staff).', 'error'); return; }
+            const open = (latestSnapshot?.open_findings) || [];
+            const actionable = open.filter(f => (findingStateMap[f.id]?.status || 'open') === 'open');
+            if (!actionable.length) { toast('Nothing open to fix.', 'info'); return; }
+            // Mutating run: the agent-runner parks it for approval before the
+            // fix-orchestrator executes /fix-hygiene over these findings.
+            await requestRun('fix-orchestrator', 'fix', 'all-open-findings', {
+                command: '/fix-hygiene',
+                finding_ids: actionable.map(f => f.id),
+                count: actionable.length
+            });
+        }
 
         async function requestProductionReady() {
             if (!currentUserId) { toast('Production Ready requires staff sign-in.', 'error'); return; }
@@ -908,6 +921,7 @@ ${lines||'No open findings. Codebase is clean.'}
         document.addEventListener('click', async (e) => {
             const prQuick = e.target.closest('[data-run-production-ready]');
             if (prQuick) { requestProductionReady(); return; }
+            if (e.target.closest('#fix-all-btn')) { fixAll(); return; }
             const copyBtn = e.target.closest('.copy-btn');
             if (copyBtn) {
                 try { await navigator.clipboard.writeText(copyBtn.getAttribute('data-copy')||''); const o=copyBtn.innerHTML; copyBtn.classList.add('copied'); copyBtn.innerHTML='<i class="fas fa-check"></i> Copied'; setTimeout(()=>{copyBtn.classList.remove('copied');copyBtn.innerHTML=o;},1400); } catch(_){}

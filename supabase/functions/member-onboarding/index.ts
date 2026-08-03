@@ -1,10 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+import { isEntitlementBlocked } from "../_shared/entitlements.ts";
 
 const ENTITLEMENT_STATUS = {
   ACTIVE: "active",
   PENDING: "pending_channel_selection",
   FAILED: "provisioning_failed",
+  REVOKED: "revoked",
 };
 
 const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
@@ -212,6 +214,13 @@ function mapProfileFromMetadata(metadata: Record<string, any> = {}) {
     tradingExperience: String(metadata.trading_experience ?? metadata.tradingExperience ?? "").trim(),
     primaryInterest: String(metadata.primary_interest ?? metadata.primaryInterest ?? "").trim(),
     setupCompleted: isTruthySetupCompleted(metadata.setup_completed),
+    avatarUrl: String(metadata.avatar_url ?? metadata.avatarUrl ?? "").trim(),
+    avatarPosY: (() => {
+      const raw = metadata.avatar_pos_y ?? metadata.avatarPosY;
+      const n = typeof raw === "number" ? raw : parseFloat(String(raw ?? ""));
+      if (!Number.isFinite(n)) return 35;
+      return Math.max(0, Math.min(100, Math.round(n)));
+    })(),
   };
 }
 
@@ -309,11 +318,17 @@ function buildStateResponse({
     allowedTickers = DEFAULT_BUNDLE_TICKERS;
   }
 
-  const telegramChannels = channelAccess?.telegram_channels?.length
-    ? buildTelegramChannels((channelAccess.telegram_channels as string[]).map(normalizeTicker).filter(Boolean))
-    : buildTelegramChannels(allowedTickers);
+  const accessRevoked = isEntitlementBlocked(entitlementStatus);
 
-  const pendingTickerSelection = plan === "single" && (entitlementStatus === ENTITLEMENT_STATUS.PENDING || (!allowedTicker && !allowedTickers.length));
+  // A revoked member keeps their plan record for history but loses all channel
+  // access: no Telegram invite links are handed out by the dashboard.
+  const telegramChannels = accessRevoked
+    ? []
+    : channelAccess?.telegram_channels?.length
+      ? buildTelegramChannels((channelAccess.telegram_channels as string[]).map(normalizeTicker).filter(Boolean))
+      : buildTelegramChannels(allowedTickers);
+
+  const pendingTickerSelection = !accessRevoked && plan === "single" && (entitlementStatus === ENTITLEMENT_STATUS.PENDING || (!allowedTicker && !allowedTickers.length));
 
   return {
     profile: {
@@ -325,6 +340,7 @@ function buildStateResponse({
     allowedTicker,
     allowedTickers,
     entitlementStatus,
+    accessRevoked,
     pendingTickerSelection,
     setupCompleted: metadataProfile.setupCompleted,
     telegramChannels,
@@ -341,6 +357,10 @@ async function handleAction(
   const channelAccess = entitlement ? await loadChannelAccess(supabase, entitlement.user_id || authUser.id) : null;
 
   if (action === "complete_setup") {
+    if (isEntitlementBlocked(entitlement?.entitlement_status)) {
+      throw new Error("This account is inactive. Contact support@bluechipsignals.online if you need help.");
+    }
+
     const profileInput = body?.profile || {};
     const firstName = String(profileInput.firstName || profileInput.first_name || "").trim();
     const lastName = String(profileInput.lastName || profileInput.last_name || "").trim();
@@ -383,6 +403,47 @@ async function handleAction(
       entitlement: refreshedEntitlement,
       channelAccess: refreshedAccess,
     });
+  }
+
+  if (action === "get_telegram_link") {
+    // Mint (or reuse) the deep-link the member opens to connect their Telegram
+    // identity to their account: t.me/<bot>?start=<token>. Pressing Start lets
+    // the telegram-bot function record their telegram_user_id, which is what we
+    // ban on revocation.
+    const botUsername = String(Deno.env.get("TELEGRAM_SUPPORT_BOT_USERNAME") || "").trim();
+
+    const { data: existing } = await supabase
+      .from("bcs_telegram_links")
+      .select("*")
+      .eq("user_id", authUser.id)
+      .maybeSingle();
+
+    let link = existing;
+    if (!link) {
+      const token = crypto.randomUUID().replace(/-/g, "");
+      const { data: created, error: createError } = await supabase
+        .from("bcs_telegram_links")
+        .insert({
+          user_id: authUser.id,
+          email: normalizeEmail(authUser.email || ""),
+          link_token: token,
+        })
+        .select("*")
+        .single();
+      if (createError) {
+        throw new Error(createError.message || "Unable to create Telegram link token.");
+      }
+      link = created;
+    }
+
+    return {
+      telegramConnect: {
+        status: link.status || "pending",
+        username: link.telegram_username || null,
+        linked: link.status === "linked",
+        deepLink: botUsername ? `https://t.me/${botUsername}?start=${link.link_token}` : "",
+      },
+    };
   }
 
   return buildStateResponse({ authUser, entitlement, channelAccess });

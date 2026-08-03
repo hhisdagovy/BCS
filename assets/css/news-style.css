@@ -20,7 +20,7 @@
     background: var(--dark-bg);
     border: 1px solid rgba(201, 176, 55, 0.2);
     border-radius: 15px;
-    overflow: hidden;
+    overflow: clip;
     display: flex;
     flex-direction: column;
     transition: transform 0.3s, box-shadow 0.3s;
@@ -78,4 +78,4 @@
 
 .news-date {
     font-style: italic;
-} 
+}

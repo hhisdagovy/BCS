@@ -1,0 +1,289 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Detects which areas changed so downstream jobs can skip when their
+  # sources are untouched. Guard jobs (pages-artifact, legal-guards,
+  # memory-flywheel) always run regardless.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      agents: ${{ steps.filter.outputs.agents }}
+      backend: ${{ steps.filter.outputs.backend }}
+      edge: ${{ steps.filter.outputs.edge }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      track_record: ${{ steps.filter.outputs.track_record }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            agents:
+              - 'agent_system/**'
+              - '.github/workflows/test.yml'
+            backend:
+              - 'backend/**'
+              - '.github/workflows/test.yml'
+            edge:
+              - 'supabase/**'
+              - 'scripts/check-edge-function-manifest.mjs'
+              - '.github/workflows/test.yml'
+            frontend:
+              - '*.html'
+              - 'pages/**'
+              - 'assets/**'
+              - 'src/**'
+              - 'crm/**'
+              - 'agents/**'
+              - 'about/**'
+              - 'scripts/**'
+              - '.github/workflows/test.yml'
+            track_record:
+              - 'track-record.html'
+              - 'assets/js/bcs-replay.mjs'
+              - 'assets/js/pages/track-record*'
+              - 'scripts/audit-track-record.mjs'
+              - 'scripts/methodology-check.mjs'
+              - 'scripts/replay-fixture-206.json'
+              - '.github/workflows/test.yml'
+
+  agent-system:
+    needs: changes
+    if: needs.changes.outputs.agents == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run controller routing tests
+        run: PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router
+
+      - name: Run readiness scanner tests
+        run: PYTHONPATH=. python -m agent_system.scanner.tests.smoke_checks
+
+  backend-pytest:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run pytest
+        run: pytest tests/ -q
+
+  edge-shared-deno:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Run shared edge function unit tests
+        run: deno test --allow-env supabase/functions/_shared/
+
+  edge-webhook-integration:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Run Stripe webhook integration tests
+        run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
+
+  edge-deploy-drift:
+    needs: changes
+    if: needs.changes.outputs.edge == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify Edge Function deploy manifest
+        run: node scripts/check-edge-function-manifest.mjs
+
+  pages-artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify tracked sources contain placeholders only
+        run: bash scripts/check-secrets.sh
+
+      - name: Build and verify public Pages artifact
+        run: |
+          npm run verify:think-bank
+          node --enable-source-maps .claude/hooks/think-bank-render.mjs
+          npm ci --prefix src/modules/thought-web
+          npm run build --prefix src/modules/thought-web
+          node scripts/build-pages-artifact.mjs
+          node scripts/build-pages-artifact.mjs --verify-only
+
+      - name: Verify missing deploy values fail closed
+        run: |
+          if node scripts/inject-config.mjs --write --root _site --strict; then
+            echo "Strict injection unexpectedly accepted missing values."
+            exit 1
+          fi
+
+      - name: Verify artifact-only config injection
+        env:
+          POLYGON_API_KEY: test_polygon
+          POLYGON_API_KEY_2: test_polygon_2
+          ALPHA_VANTAGE_KEY: test_alpha
+          BLS_API_KEY: test_bls
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: test_publishable
+          TWELVE_DATA_API: test_twelve
+          FINNHUB_API: test_finnhub
+        run: |
+          node scripts/inject-config.mjs --write --root _site --strict
+          node scripts/build-pages-artifact.mjs --verify-only --require-injected
+          bash scripts/check-secrets.sh
+
+  e2e-smoke:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm i --prefix scripts --no-save playwright@1.61.1
+          npx --prefix scripts playwright install --with-deps chromium
+
+      - name: Write .env for serve-local config injection
+        run: |
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' \
+            "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" > .env
+
+      - name: Run Playwright smoke suite
+        run: node scripts/smoke-e2e.mjs
+
+  track-record-audit:
+    needs: changes
+    if: needs.changes.outputs.track_record == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run replay and methodology audits
+        run: |
+          node scripts/audit-track-record.mjs
+          node scripts/methodology-check.mjs
+
+  legal-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run legal and static guards
+        run: node scripts/legal-guards.mjs
+
+  memory-flywheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test memory flywheel hooks
+        run: bash scripts/test-memory-flywheel-hooks.sh
+
+      - name: Verify memory flywheel on production changes
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+            if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              exit 0
+            fi
+          fi
+          bash scripts/verify-memory-flywheel-ci.sh "$BASE" "$HEAD"
+
+  e2e-member:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm i --prefix scripts --no-save playwright@1.61.1
+          npx --prefix scripts playwright install --with-deps chromium
+
+      - name: Write .env for serve-local config injection
+        run: |
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' \
+            "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" > .env
+
+      - name: Run member journey E2E
+        env:
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+        run: node scripts/member-e2e.mjs

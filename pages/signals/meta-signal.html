@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>META Signals – Trade Meta Platforms | Blue Chip Signals</title>
-    <link rel="icon" type="image/png" href="../../assets/images/Crest logo.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>META Options Trading Signals | Blue Chip Signals</title>
+    <meta name="description" content="META options trading signals with defined entries, contracts, stops, and targets, informed by earnings, ad revenue, regulatory news, VWAP, and MFI.">
+    <link rel="canonical" href="https://bluechipsignals.online/pages/signals/meta-signal">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebPage","@id":"https://bluechipsignals.online/pages/signals/meta-signal#webpage","url":"https://bluechipsignals.online/pages/signals/meta-signal","name":"META Options Trading Signals","description":"META options trading signals with defined entries, contracts, stops, and profit targets.","about":{"@type":"Corporation","name":"Meta Platforms, Inc.","tickerSymbol":"NASDAQ:META","url":"https://about.meta.com/"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"isPartOf":{"@id":"https://bluechipsignals.online/#website"}}</script>
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="../../assets/css/signal-style.css">
     <style>
         :root {
@@ -23,12 +28,19 @@
 
         <!-- ── Hero ── -->
         <section class="sp-hero">
+            <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
+            <div class="bcs-top-floral" aria-hidden="true">
+                <img src="../../assets/images/ornaments/wrapped-flower-2-h.webp"
+                     alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+            </div>
+
             <div class="sp-hero-inner">
                 <div class="sp-hero-left">
                     <div class="sp-badge"><i class="fab fa-meta"></i> Meta Platforms</div>
-                    <div class="sp-ticker">META</div>
+                    <h1 class="sp-ticker">META<span class="sp-ticker-topic">Options Trading Signals</span></h1>
                     <p class="sp-subtitle">Trade the social media<br><em>advertising giant.</em></p>
-                    <p class="sp-description">Event-driven signals for Meta -  capturing massive earnings moves, ad revenue cycles, and news-driven volatility with VWAP and MFI confirmation.</p>
+                    <p class="sp-description">META options trading signals focus on earnings moves, advertising revenue cycles, regulatory catalysts, VWAP, and MFI confirmation.</p>
+                    <p class="sp-sources">Company reference: <a href="https://investor.atmeta.com/" target="_blank" rel="noopener">Meta Investor Relations</a>.</p>
                     <div class="sp-stat-chips">
                         <span class="sp-stat-chip"><i class="fas fa-bolt"></i> Event-Driven</span>
                         <span class="sp-stat-chip"><i class="fas fa-fire"></i> High Volatility</span>
@@ -147,7 +159,7 @@
                     <div class="sp-phone">
                         <div class="sp-phone-screen">
                             <div class="sp-tg-header">
-                                <img src="../../assets/images/telegramlogo.png" alt="Telegram">
+                                <img src="../../assets/images/telegramlogo.png" alt="Telegram" loading="lazy">
                                 <div><h3>Blue Chip Signals</h3><p>META Alert · Just now</p></div>
                             </div>
                             <div class="sp-tg-body">
@@ -239,7 +251,7 @@
         <!-- ── CTA ── -->
         <section class="sp-cta-section sp-reveal">
             <div class="sp-cta-card">
-                <img src="../../assets/images/Crest logo.png" alt="" class="sp-cta-stamp" aria-hidden="true">
+                <img src="../../assets/images/Crest logo.png" alt="" class="sp-cta-stamp" aria-hidden="true" loading="lazy">
                 <div class="sp-cta-stats">
                     <span class="sp-cta-stat"><i class="fas fa-chart-line"></i> 6 Tickers</span>
                     <span class="sp-cta-stat"><i class="fas fa-bolt"></i> Daily Signals</span>
@@ -261,35 +273,6 @@
     <script type="module">
         /* Signal pages are publicly viewable -  guide pages handle their own auth */
     </script>
-    <script>
-        (function () {
-            /* Why marquee shift */
-            function setWhyMarqueeShift() {
-                var track = document.querySelector('.sp-why-track');
-                if (!track) return;
-                var cards = track.querySelectorAll('.sp-why-card:not([aria-hidden])');
-                var totalPx = 0;
-                cards.forEach(function (card) {
-                    var style = window.getComputedStyle(card);
-                    totalPx += card.offsetWidth + parseFloat(style.marginRight || 0);
-                });
-                track.style.setProperty('--sp-why-shift', '-' + totalPx + 'px');
-            }
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', setWhyMarqueeShift);
-            } else {
-                setWhyMarqueeShift();
-            }
-            window.addEventListener('resize', setWhyMarqueeShift);
-
-            /* Section scroll reveal */
-            var obs = new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) {
-                    if (e.isIntersecting) { e.target.classList.add('sp-visible'); obs.unobserve(e.target); }
-                });
-            }, { threshold: 0.08 });
-            document.querySelectorAll('.sp-reveal').forEach(function (el) { obs.observe(el); });
-        })();
-    </script>
+    <script src="../../assets/js/signal-page-reveal.js"></script>
 </body>
 </html>

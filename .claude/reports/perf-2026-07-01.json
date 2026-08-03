@@ -1,0 +1,25 @@
+{
+  "date": "2026-07-01",
+  "section": "signal-spy",
+  "method": "lighthouse",
+  "runs": 3,
+  "url": "https://bluechipsignals.online/pages/signals/spy-signal.html",
+  "results": {
+    "perf_score_median": 99,
+    "fcp_ms_median": 773.145,
+    "lcp_ms_median": 773.145,
+    "tbt_ms_median": 0,
+    "cls_median": 0.0006336232381051298,
+    "ttfb_ms_median": 37.306,
+    "total_bytes": 138337,
+    "request_count": 19
+  },
+  "raw_runs": [
+    { "perf_score": 98, "fcp_ms": 840.692, "lcp_ms": 840.692, "tbt_ms": 0, "ttfb_ms": 37.306, "bytes": 138333 },
+    { "perf_score": 99, "fcp_ms": 773.145, "lcp_ms": 773.145, "tbt_ms": 0, "ttfb_ms": 8.898, "bytes": 138337 },
+    { "perf_score": 100, "fcp_ms": 623.835, "lcp_ms": 623.835, "tbt_ms": 0, "ttfb_ms": 37.306, "bytes": 138361 }
+  ],
+  "targets": { "ttfb_ms": 200, "fcp_ms": 1000, "lcp_ms": 1500, "tbt_ms": 150, "perf_score": 95 },
+  "result": "clean",
+  "fix_applied": null
+}

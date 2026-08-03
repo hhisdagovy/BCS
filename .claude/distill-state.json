@@ -1,0 +1,6 @@
+{
+  "last_run": "2026-07-26",
+  "entries_read": 115,
+  "tier1_count": 15,
+  "note": "Weekly run 2026-07-26: window 2026-07-19 to 2026-07-26. Two causes cleared the >=2 bar, both repeat-despite-citation of verify-in-a-real-browser: (1) no live/authenticated browser screenshot proof, static/DOM check substituted (9x, codex) (2) 'visual nudge pending' self-flagged at ship time instead of confirmed before claiming done (8x, grok florals). Sharpened verify-in-a-real-browser in place (tier 1, already at cap of 15) with both sub-cases -- no new tier-1 slot consumed. 0 nodes added, 1 sharpened, 0 demoted, 0 merged. Tier-1 recounted fresh via Python id-dedup: 15 before, 15 after. All 12 agent Operating Lessons files at or under the 12-bullet cap; only 3 window entries across agent memories (2 codehygiene, 1 legal-reviewer), neither cause hit the >=2 bar for that agent, no trims. Resolved as a wording sharpen, not a rail, since the skill already exists and is already invoked -- flagged as a watch item for next week if the same two sub-cases recur despite the sharper wording."
+}

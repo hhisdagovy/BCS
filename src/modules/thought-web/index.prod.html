@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050810" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Connections · Blue Chip Signals</title>
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/global.css" />
+  </head>
+  <body>
+    <section id="auth-gate">
+      <div class="gate-inner">
+        <div class="gate-spinner" id="gate-spinner"></div>
+        <h2 id="gate-title">Verifying access…</h2>
+        <p id="gate-msg">Checking your staff credentials.</p>
+        <a href="/login" class="gate-btn hidden" id="gate-login">Go to login</a>
+      </div>
+    </section>
+
+    <div id="nav-placeholder" data-nav-type="internal" data-base="/" class="hidden"></div>
+    <script src="/assets/js/nav-component.js"></script>
+
+    <div id="root" class="hidden"></div>
+    <script type="module" src="/prod-main.tsx"></script>
+    <script src="/assets/js/footer-component.js"></script>
+  </body>
+</html>

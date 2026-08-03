@@ -1,9 +1,7 @@
 (function () {
-    /* BCS Micro-animations — GPU-composited (opacity + transform only).
-       Exposes window.bcsAnimate for programmatic use.
-       Auto-initialises IntersectionObserver reveals for data-bcs-animate elements. */
+    
 
-    /* Stagger children into view: opacity 0→1, translateY dy→0 with step delay */
+    
     function stagger(container, opts) {
         if (!container) return;
         opts     = opts || {};
@@ -19,7 +17,7 @@
             el.style.transitionDelay = (i * step) + 'ms';
         });
 
-        /* Commit hidden state to GPU before animating */
+        
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 items.forEach(function (el) {
@@ -30,7 +28,7 @@
         });
     }
 
-    /* Single element slide up + fade in */
+    
     function slideIn(el, delay) {
         if (!el) return;
         delay = delay || 0;
@@ -45,7 +43,7 @@
         });
     }
 
-    /* Count up from 0 to target using rAF — ease-out cubic */
+    
     function countUp(el, target, prefix, suffix, duration) {
         if (!el) return;
         prefix   = prefix   !== undefined ? prefix   : '';
@@ -65,13 +63,12 @@
         requestAnimationFrame(step);
     }
 
-    /* IntersectionObserver-driven reveals for data-bcs-animate elements.
-       Called once on DOMContentLoaded; programmatic use via window.bcsAnimate. */
+    
     function initScrollReveals() {
         var els = document.querySelectorAll('[data-bcs-animate]');
         if (!els.length) return;
 
-        /* Pre-hide elements before observer fires to avoid flicker */
+        
         Array.prototype.forEach.call(els, function (el) {
             var type = el.dataset.bcsAnimate;
             if (type === 'stagger') {

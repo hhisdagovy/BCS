@@ -1,0 +1,24 @@
+{"id":"design","name":"Design & Layout","color":"#c9b037"}
+{"id":"copy","name":"Copy & Voice","color":"#E2CFB5"}
+{"id":"process","name":"Process & Craft","color":"#4ade80"}
+{"id":"comms","name":"Working Style","color":"#f59e0b"}
+{"id":"product","name":"Product & Strategy","color":"#f87171"}
+{"id":"legal","name":"Legal & Compliance","color":"#f472b6"}
+{"id":"security","name":"Security & Auth","color":"#38bdf8"}
+{"id":"meta","name":"Memory & Meta","color":"#a78bfa"}
+{"id":"goal","name":"Goal & Vision","color":"#60a5fa"}
+{"id":"architecture","name":"Architecture & Stack","color":"#34d399"}
+{"id":"history","name":"Feature History","color":"#fb923c"}
+{"id":"ops","name":"Ops & Automation","color":"#e879f9"}
+{"id":"performance","name":"Performance","color":"#22d3ee"}
+{"id":"js","name":"JavaScript","color":"#fbbf24"}
+{"id":"css","name":"CSS","color":"#818cf8"}
+{"id":"workflow","name":"Workflow","color":"#a3e635"}
+{"id":"operator","name":"Operator Model","color":"#facc15"}
+{"id":"backend","name":"Backend","color":"#10b981"}
+{"id":"bug","name":"Bugs & Debugging","color":"#ef4444"}
+{"id":"crm","name":"CRM","color":"#14b8a6"}
+{"id":"frontend","name":"Frontend","color":"#60a5fa"}
+{"id":"hygiene","name":"Code Hygiene","color":"#84cc16"}
+{"id":"perf","name":"Performance Ops","color":"#06b6d4"}
+{"id":"data-integrity","name":"Data Integrity","color":"#f59e0b"}

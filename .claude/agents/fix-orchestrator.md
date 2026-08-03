@@ -1,6 +1,6 @@
 ---
 name: fix-orchestrator
-description: Reads a BCS code hygiene report and executes fixes for CRITICAL and HIGH issues. Routes each issue to the correct builder agent, validates after each fix, commits clean changes, then opens a PR. Invoked via /fix-hygiene. Never touches MEDIUM issues unless explicitly instructed. Never auto-runs migrations or deploys edge functions.
+description: Reads a BCS code hygiene report and executes fixes for CRITICAL, HIGH, and MEDIUM issues. Routes each issue to the correct builder agent, validates after each fix, commits clean changes, pushes the branch, and hands the PR back to the orchestrating session to open. Invoked via /fix-hygiene. Skips MEDIUM only when --skip-medium is passed. Never auto-runs migrations or deploys edge functions.
 tools: Task, Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -30,7 +30,7 @@ Read the full report. Extract every CRITICAL and HIGH issue into a working list:
 Issue ID | Priority | File:Line | Problem summary | Suggested fix | Responsible agent
 ```
 
-Skip MEDIUM issues. Skip any issue that was already marked RESOLVED in the report.
+Process CRITICAL, HIGH, and MEDIUM issues. Skip MEDIUM only if `--skip-medium` was passed. Skip any issue that was already marked RESOLVED in the report.
 
 Determine the responsible agent for each issue using this routing table:
 
@@ -173,12 +173,16 @@ git push origin $(git branch --show-current)
 
 ### 5c — Open PR
 
-```bash
-gh pr create \
-  --title "fix: automated hygiene fixes — $(date +%Y-%m-%d)" \
-  --body "[PR body — see format below]" \
-  --base main
+The Claude Code remote environment has **no `gh` CLI**, and this agent has no GitHub MCP tools. So do not call `gh`. After pushing the branch (5b), return the PR **title** and **body** (format below) to the orchestrating session in your final report. That session opens the PR with the GitHub MCP tool `mcp__github__create_pull_request` (base `main`, head = the `fix/` branch).
+
 ```
+PR title: fix: automated hygiene fixes — [YYYY-MM-DD]
+PR base:  main
+PR head:  [the fix/hygiene-... branch you pushed]
+PR body:  [see format below]
+```
+
+(For a local run where `gh` exists, `gh pr create --base main` is an acceptable fallback.)
 
 PR body format:
 ```markdown
@@ -226,8 +230,8 @@ Save to `.claude/reports/fixes-$(date +%Y-%m-%d).md`:
 ## Flagged / Manual Action Required ([N])
 - [ISSUE-ID]: [description] — [reason not auto-fixed]
 
-## Skipped (MEDIUM)
-[N] MEDIUM issues were not processed. Run /fix-hygiene --include-medium to include them.
+## Skipped (only if --skip-medium)
+[N] MEDIUM issues were skipped because --skip-medium was passed. Omit this section when MEDIUM issues were processed (the default).
 ```
 
 ---
@@ -241,7 +245,7 @@ Source: [hygiene report path]
 Branch: [branch name]
 PR: [PR URL]
 
-Fixed: [N] issues ([N] CRITICAL, [N] HIGH)
+Fixed: [N] issues ([N] CRITICAL, [N] HIGH, [N] MEDIUM)
 Flagged for manual action: [N] issues
 Validation failures (reverted): [N]
 
@@ -264,7 +268,7 @@ Files changed: [N]
 - Never attempt a fix if the report's suggested fix is unclear or says "requires Hamza review"
 - If validation fails, revert the file cleanly before moving to the next issue
 - Never push to `main` directly — always work on a `fix/` branch
-- Never process MEDIUM issues unless `--include-medium` was explicitly passed
+- Process MEDIUM issues by default; skip them only when `--skip-medium` was explicitly passed
 - If reviewer says HOLD: fix before pushing — never push a HOLD result
 - Maximum 2 rounds of validation retry per issue — if still failing, revert and flag
 

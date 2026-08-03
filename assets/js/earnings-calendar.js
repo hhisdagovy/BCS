@@ -14,6 +14,8 @@ import { FINNHUB_API } from './config.js';
         NVDA: 'pages/signals/nvda-signal.html',
         AMZN: 'pages/signals/amzn-signal.html'
     };
+    // Full pre-earnings scenarios + history live on the member Earnings Calendar.
+    var EARNINGS_HUB = 'earnings-calendar.html';
     var CACHE_KEY = 'bcs_earnings_cache_fh2';
     var CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
 
@@ -62,8 +64,6 @@ import { FINNHUB_API } from './config.js';
         var json = await res.json();
 
         var calendar = (json && Array.isArray(json.earningsCalendar)) ? json.earningsCalendar : [];
-        console.log('[earnings-calendar] total entries:', calendar.length, '| sample:', calendar.slice(0, 3));
-        console.log('[earnings-calendar] ticker matches:', calendar.filter(function(e){ return TICKERS.includes(e.symbol); }).slice(0, 5));
 
         // Find the earliest upcoming date per ticker
         var results = {};
@@ -99,10 +99,11 @@ import { FINNHUB_API } from './config.js';
         chips.forEach(function (e) {
             var label = e.days === 0 ? 'TODAY' : e.days === 1 ? '1d' : e.days + 'd';
             var cls   = e.days <= 7 ? 'earnings-chip soon' : 'earnings-chip';
-            var href  = SIGNAL_PAGES[e.ticker] || '#';
-            html += '<a href="' + href + '" class="' + cls + '">'
+            var href  = EARNINGS_HUB + '?ticker=' + encodeURIComponent(e.ticker);
+            html += '<a href="' + href + '" class="' + cls + '" title="Open earnings scenarios">'
                   + e.ticker + ' · ' + label + '</a>';
         });
+        html += '<a href="' + EARNINGS_HUB + '" class="earnings-chip" style="opacity:0.75">All scenarios →</a>';
         row.innerHTML = html;
     }
 

@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "static",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve-local.mjs", "--port", "4183"],
+      "port": 4183,
+      "autoPort": false
+    },
+    {
+      "name": "static-alt",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve-local.mjs", "--port", "4184"],
+      "port": 4184,
+      "autoPort": true
+    }
+  ]
+}

@@ -2,49 +2,25 @@
     var iris = document.getElementById('bcs-pt-iris');
     if (!iris) return;
 
-    /* 100px element × scale(50) = 5000px diameter.
-       Covers the full diagonal of any 4K display, even from a corner click. */
-    var SCALE    = 50;
-    /* Exit: decisive — user tapped, page should respond immediately.
-       Enter: cinematic — gold ring sweeps inward, page breathes into view. */
-    var EXIT_MS  = 260;
-    var ENTER_MS = 560;
-    /* Exit accelerates hard (shutter snap); enter decelerates gradually (lens opening) */
-    var EASE_IN  = 'cubic-bezier(0.7, 0, 1, 0.4)';
-    var EASE_OUT = 'cubic-bezier(0.12, 1, 0.28, 1)';
+    var EXIT_MS = 240;
 
-    /* ── Enter: shrink from full-screen to nothing ───────────────────── */
-    function revealPage() {
-        /* Ensure iris is centred and full-size before starting the shrink */
-        iris.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(' + SCALE + ');pointer-events:all;';
+    /* Clean dark fade, no gold. The ENTER fade (revealing a page you navigated to)
+       is driven purely in CSS via the .bcs-pt-entering class that nav-component.js
+       adds before first paint — so a slow or failed load of this script can never
+       trap the page under the overlay. JS here only drives the EXIT fade on a
+       same-origin link click. A cold refresh or direct visit shows no overlay. */
 
-        /* Two rAF frames: first commits the full-scale state to the GPU,
-           second kicks off the transition so the browser doesn't skip it. */
-        requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-                iris.style.transition    = 'transform ' + ENTER_MS + 'ms ' + EASE_OUT;
-                iris.style.transform     = 'translate(-50%,-50%) scale(0)';
-                iris.style.pointerEvents = 'none';
-            });
-        });
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
-        });
-    } else {
-        requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
-    }
-
-    /* Bfcache restore — browser back/forward from cache */
+    /* Bfcache restore — back/forward from cache: make sure the overlay is clear. */
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) {
-            iris.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%) scale(0);pointer-events:none;';
+            iris.classList.remove('bcs-pt-entering');
+            iris.style.transition = 'none';
+            iris.style.opacity = '0';
+            iris.style.pointerEvents = 'none';
         }
     });
 
-    /* ── Exit: expand from cursor outward ───────────────────────────── */
+    /* ── Exit: fade the dark overlay in, then navigate ───────────────── */
     document.addEventListener('click', function (e) {
         var anchor = e.target.closest('a[href]');
         if (!anchor) return;
@@ -67,19 +43,16 @@
 
         e.preventDefault();
 
-        /* 1. Snap iris to cursor at scale(0) — no transition yet */
-        iris.style.cssText = 'top:' + e.clientY + 'px;left:' + e.clientX +
-                             'px;transform:translate(-50%,-50%) scale(0);pointer-events:none;';
+        /* Flag the next page so it plays the dark enter-fade (consumed in
+           nav-component.js). Cleared on read, so a later refresh won't replay it. */
+        try { sessionStorage.setItem('bcs-pt-nav', '1'); } catch (_) {}
 
-        /* 2. Force reflow so the browser registers the snap before we animate */
-        iris.getBoundingClientRect();
-
-        /* 3. Expand to full coverage */
-        iris.style.transition    = 'transform ' + EXIT_MS + 'ms ' + EASE_IN;
-        iris.style.transform     = 'translate(-50%,-50%) scale(' + SCALE + ')';
+        iris.classList.remove('bcs-pt-entering');
+        iris.style.transition    = 'opacity ' + EXIT_MS + 'ms ease';
+        iris.style.opacity       = '1';
         iris.style.pointerEvents = 'all';
 
-        /* 4. Navigate once the iris is fully opaque */
+        /* Navigate once the overlay is fully opaque */
         var navigated = false;
         function navigate() {
             if (!navigated) { navigated = true; window.location.href = href; }

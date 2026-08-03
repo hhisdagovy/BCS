@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "note": "Edge Functions are deployed manually. Update this manifest only after reviewing the deploy plan.",
+  "functions": {
+    "admin-create-employee": {
+      "entrypoint": "supabase/functions/admin-create-employee/index.ts",
+      "sha256": "71c9e3945176c262485c88eaa808b9e269834e239b18d496d40661aa76b2f620"
+    },
+    "admin-create-member": {
+      "entrypoint": "supabase/functions/admin-create-member/index.ts",
+      "sha256": "ab0bd6110c78ba821f9c1b3c4e49ddbf019887c1347560c30e8d62de44816e9f"
+    },
+    "admin-delete-member": {
+      "entrypoint": "supabase/functions/admin-delete-member/index.ts",
+      "sha256": "a676976eaede797b838e8852d6c449f9b668d53a276bea886fe48ffeadc9f453"
+    },
+    "briefing-desk-send": {
+      "entrypoint": "supabase/functions/briefing-desk-send/index.ts",
+      "sha256": "f10dc0d0ab7e6433bd3da38bd8eb7aa480120aa5e42de97a7adb24a6f28762b7"
+    },
+    "briefing-desk-unsubscribe": {
+      "entrypoint": "supabase/functions/briefing-desk-unsubscribe/index.ts",
+      "sha256": "da1b4699a3e967a582a3b7f700cef75f90f5a0c3238c993347bcb25da6c11c2c"
+    },
+    "crm-save-mailbox": {
+      "entrypoint": "supabase/functions/crm-save-mailbox/index.ts",
+      "sha256": "0f8716bd3ddb177400734cf3e8c5573b767b99553b01f0da303a8bedbeb4c438"
+    },
+    "crm-save-profile-preferences": {
+      "entrypoint": "supabase/functions/crm-save-profile-preferences/index.ts",
+      "sha256": "dda09289e0242161c6ec03f1c29fc3a479f732039c515c6e000bac5360850c9a"
+    },
+    "crm-send-email": {
+      "entrypoint": "supabase/functions/crm-send-email/index.ts",
+      "sha256": "574103d2f979f43a2fb7f18003f338211650690a4fa7ef422254102e7ab07812"
+    },
+    "crm-sync-email": {
+      "entrypoint": "supabase/functions/crm-sync-email/index.ts",
+      "sha256": "ad59e9e086fcb5be9e63a0240a8eb433ec288bc03e2eaa846754264df14b9d24"
+    },
+    "hygiene-notify": {
+      "entrypoint": "supabase/functions/hygiene-notify/index.ts",
+      "sha256": "545527beb21fcd81586b47380a9e8c9c1306bbab24e0706826d0c4a99cebd49e"
+    },
+    "member-onboarding": {
+      "entrypoint": "supabase/functions/member-onboarding/index.ts",
+      "sha256": "18b9d560fa8a63e2d0600c433f0b77d0a10132259253ac9692bd14711a601f6c"
+    },
+    "morning-brief-notify": {
+      "entrypoint": "supabase/functions/morning-brief-notify/index.ts",
+      "sha256": "1abe187ca188ad95d429c9544b934534cb562429fcec8fc5b1cca7503e9b0fe9"
+    },
+    "operator-model": {
+      "entrypoint": "supabase/functions/operator-model/index.ts",
+      "sha256": "5bf0356f31332c15d4a7343f3c0d9f72640399b0f6520ddecec659e19b5750ad"
+    },
+    "platform-snapshot": {
+      "entrypoint": "supabase/functions/platform-snapshot/index.ts",
+      "sha256": "b3c0434a1f74ec6d85911f362328c18f106bed6af9d31d4a7ec57883be82b704"
+    },
+    "send-password-reset": {
+      "entrypoint": "supabase/functions/send-password-reset/index.ts",
+      "sha256": "639a5f871ea926dcdb815ee34448ef7a8fe1d92de8f10d8e8a7f13d29809ae9f"
+    },
+    "send-test-welcome-email": {
+      "entrypoint": "supabase/functions/send-test-welcome-email/index.ts",
+      "sha256": "c464c3c376df28f615b644871b9eed539c7069eeaca90951f02e0a0d4b989517"
+    },
+    "stripe-checkout-fulfillment": {
+      "entrypoint": "supabase/functions/stripe-checkout-fulfillment/index.ts",
+      "sha256": "92af235f01595a20e6753e56af6a5b46dc640a28f74a0e8109f9384b9bc5634b"
+    },
+    "stripe-lifecycle": {
+      "entrypoint": "supabase/functions/stripe-lifecycle/index.ts",
+      "sha256": "d84cbe7b40e867c517c6185bfca191994d4c269555c90379bb58d69122f51f2d"
+    },
+    "telegram-bot": {
+      "entrypoint": "supabase/functions/telegram-bot/index.ts",
+      "sha256": "2c87bdf2617ffc5385e8be37bdced0279b87198d64fb6bef1a4ce01ae06b9f01"
+    }
+  },
+  "shared": {
+    "supabase/functions/_shared/cors.ts": "7d9e76bb5116e3038995317f5b9edeb893e555611e5d29a6595ab4d76ca384f3",
+    "supabase/functions/_shared/crm-email.ts": "3401fed15b5418d4db2a0e09fa282795cf55f8c490f4b2ac06419fa35c82e0f4",
+    "supabase/functions/_shared/entitlements.ts": "cfd81641da7b44e9d1cad916a8bfd88405e692804c3c93a15106f93ac816c135",
+    "supabase/functions/_shared/hygiene-score.ts": "d7cb19eb50260ee6c37f27a3782ce4892b21ad51eb2057e2dbaf75af7efa55b7",
+    "supabase/functions/_shared/stripe.ts": "b18de45bed800aea335a89c67e1fb647522b03549fc4a246144c958508bb1c8a",
+    "supabase/functions/_shared/telegram.ts": "2b2e26f9f6bdcee2632ffbe07e43d39aa443278434c6f55520dfbb6ce03ffc44"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "date": "2026-07-06",
+  "section": "pricing",
+  "method": "lighthouse",
+  "runs": 3,
+  "url": "https://bluechipsignals.online/pricing",
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 777.1,
+    "lcp_ms": 822.2,
+    "tbt_ms": 0,
+    "cls": 0.00063,
+    "ttfb_ms": 8.6,
+    "total_bytes": 131015,
+    "request_count": 18
+  },
+  "targets_met": true
+}

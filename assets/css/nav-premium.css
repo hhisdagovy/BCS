@@ -1,0 +1,690 @@
+/* Premium command bar: traveling border glow, brand lockup, auth chip */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
+
+@property --nav-border-glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+nav.nav-premium {
+    --nav-zone-gap: 2.25rem;
+    /* Hang menus from the trigger inside the pill — not a floating panel below it. */
+    --nav-dropdown-drop: 0.28rem;
+    /* Site-wide bar size: matched to the Think Bank-approved compact pill (64px). */
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+    height: 64px;
+    max-width: 1120px;
+    border-radius: 66px;
+}
+
+nav.nav-premium .nav-container {
+    justify-content: flex-start;
+    gap: var(--nav-zone-gap);
+    padding: 0 0.25rem;
+}
+
+nav.nav-premium .nav-links {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
+    min-width: 0;
+    font-size: 0.78rem;
+}
+
+nav.nav-premium .nav-links > li > a,
+nav.nav-premium .nav-links > li > button.nav-stocks-trigger,
+nav.nav-premium .nav-links > li > button.nav-about-trigger,
+nav.nav-premium .nav-links > li > button.nav-admin-trigger,
+nav.nav-premium .nav-links > li > button.nav-stocks-mobile-btn,
+nav.nav-premium .nav-links > li > button.nav-about-mobile-btn,
+nav.nav-premium .nav-links > li > button.nav-admin-mobile-btn,
+/* Drill-in panels share this rule on purpose: a sub-menu row is the same
+   control one level down, so its type can never drift from the top level. */
+nav.nav-premium .sub-panel-list li a {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+}
+
+nav.nav-premium .nav-links > li:last-child {
+    flex-shrink: 0;
+}
+
+nav.nav-premium .nav-auth-gap {
+    display: none;
+}
+
+.nav-shimmer-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 66px;
+    overflow: visible;
+    isolation: isolate;
+}
+
+.nav-shimmer-ring {
+    --nav-border-glow-angle: 0deg;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 0;
+    background: conic-gradient(
+        from var(--nav-border-glow-angle),
+        rgba(179, 161, 125, 0.24) 0deg,
+        rgba(179, 161, 125, 0.24) 302deg,
+        rgba(179, 161, 125, 0.38) 316deg,
+        rgba(226, 207, 181, 0.72) 326deg,
+        rgba(179, 161, 125, 0.38) 336deg,
+        rgba(179, 161, 125, 0.24) 360deg
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: nav-border-glow-travel 14s linear infinite;
+}
+
+@keyframes nav-border-glow-travel {
+    to { --nav-border-glow-angle: 360deg; }
+}
+
+.nav-shell-inner {
+    position: relative;
+    z-index: 1;
+    margin: 1px;
+    height: calc(100% - 2px);
+    border-radius: 64px;
+    background: var(--darker-bg);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(179, 161, 125, 0.26);
+    display: flex;
+    align-items: center;
+    padding: 0.3rem 1.5rem;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.nav-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: inherit;
+    flex-shrink: 0;
+}
+
+.nav-brand-lockup:hover .nav-brand-crest img {
+    transform: scale(1.04);
+}
+
+nav.nav-premium .logo img,
+.nav-brand-crest img {
+    width: 40px;
+    height: 40px;
+    max-height: 40px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(201, 176, 55, 0.22));
+    transition: transform 0.3s ease;
+}
+
+.nav-brand-divider {
+    display: block;
+    width: 1px;
+    height: 1.75rem;
+    flex-shrink: 0;
+    background: rgba(179, 161, 125, 0.14);
+    box-shadow: none;
+}
+
+.nav-brand-wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
+    line-height: 1.05;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.nav-brand-line-1 {
+    color: var(--light-text);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.nav-brand-rule {
+    display: none;
+}
+
+.nav-brand-line-2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.36rem;
+    color: var(--primary-gold);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.nav-brand-dash {
+    display: block;
+    width: 0.4rem;
+    height: 1px;
+    background: rgba(179, 161, 125, 0.72);
+    flex-shrink: 0;
+}
+
+.nav-auth-chip,
+.login-btn,
+.logout-btn {
+    background: rgba(5, 8, 16, 0.82);
+    color: var(--primary-gold) !important;
+    min-height: 32px;
+    padding: 0 1rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, background 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid rgba(179, 161, 125, 0.58);
+    box-shadow:
+        0 0 14px rgba(179, 161, 125, 0.28),
+        0 0 4px rgba(179, 161, 125, 0.12);
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.nav-auth-chip i,
+.login-btn i,
+.logout-btn i {
+    color: var(--primary-gold);
+    font-size: 0.72rem;
+    line-height: 1;
+}
+
+.nav-auth-chip:hover,
+.login-btn:hover,
+.logout-btn:hover {
+    background: rgba(8, 12, 18, 0.9);
+    border-color: rgba(226, 207, 181, 0.72);
+    box-shadow:
+        0 0 18px rgba(179, 161, 125, 0.38),
+        0 0 6px rgba(179, 161, 125, 0.2);
+    color: var(--secondary-gold) !important;
+}
+
+.nav-member-menu {
+    position: relative;
+    flex: 0 0 auto;
+    z-index: 20;
+}
+
+.nav-member-menu summary {
+    list-style: none;
+}
+
+.nav-member-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-member-avatar {
+    position: relative;
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(179,161,125,0.58);
+    border-radius: 50%;
+    background: rgba(179,161,125,0.12);
+    color: var(--secondary-gold);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+    /* clip both axes so the photo fills the circle with no side gutters */
+    overflow-x: clip;
+    overflow-y: clip;
+    padding: 0;
+    line-height: 0;
+}
+
+.nav-member-avatar [data-member-avatar] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    overflow-x: clip;
+    overflow-y: clip;
+    line-height: 1;
+    font-size: 0.92rem;
+    font-weight: 800;
+}
+
+/* Photo must cover the full circle — global img max-width/height:auto would letterbox */
+.nav-member-avatar [data-member-avatar] img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    object-position: 50% 35%;
+    display: block;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.nav-member-avatar:has([data-member-avatar] img) {
+    background: #0a0e14;
+}
+
+.nav-member-avatar:hover,
+.nav-member-menu[open] .nav-member-avatar {
+    border-color: var(--secondary-gold);
+    background: rgba(179,161,125,0.2);
+}
+
+.nav-member-avatar:has([data-member-avatar] img):hover,
+.nav-member-menu[open] .nav-member-avatar:has([data-member-avatar] img) {
+    background: #0a0e14;
+}
+
+.nav-member-dropdown {
+    position: absolute;
+    top: calc(100% + 0.65rem);
+    right: 0;
+    width: 260px;
+    padding: 0.55rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    background: #0b1018;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.46);
+}
+
+.nav-member-identity {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.22rem;
+    padding: 0.65rem 0.7rem 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.nav-member-identity strong {
+    max-width: 100%;
+    color: rgba(255,255,255,0.94);
+    font-size: 0.86rem;
+    line-height: 1.25;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-member-identity > span:not(.nav-member-plan) {
+    max-width: 100%;
+    color: rgba(255,255,255,0.48);
+    font-size: 0.7rem;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-member-plan {
+    position: absolute;
+    top: 0.62rem;
+    right: 0.7rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: 999px;
+    background: rgba(179,161,125,0.11);
+    color: var(--secondary-gold);
+    font-size: 0.62rem;
+    font-weight: 750;
+}
+
+.nav-member-identity strong {
+    max-width: calc(100% - 5.4rem);
+}
+
+.nav-member-admin {
+    width: 100%;
+    margin-top: 0.3rem;
+}
+
+.nav-member-admin summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    color: var(--secondary-gold);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+}
+
+.nav-member-admin summary::-webkit-details-marker { display: none; }
+.nav-member-admin summary::after { content: '›'; font-size: 1rem; }
+.nav-member-admin[open] summary::after { transform: rotate(90deg); }
+
+.nav-member-admin a {
+    display: block;
+    padding: 0.32rem 0.45rem;
+    border-radius: 5px;
+    color: rgba(255,255,255,0.62);
+    font-size: 0.68rem;
+    text-decoration: none;
+}
+
+.nav-member-admin a:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.92); }
+
+.nav-member-link,
+.nav-member-signout {
+    width: 100%;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.2rem;
+    padding: 0.45rem 0.7rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: rgba(255,255,255,0.72) !important;
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-member-link:hover,
+.nav-member-signout:hover {
+    background: rgba(255,255,255,0.055);
+    color: rgba(255,255,255,0.94) !important;
+}
+
+.nav-member-link span {
+    padding: 0.08rem 0.3rem;
+    border-radius: 4px;
+    background: rgba(179,161,125,0.15);
+    color: var(--secondary-gold);
+    font-size: 0.54rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.nav-member-signout {
+    margin-top: 0.45rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    border-radius: 0 0 7px 7px;
+    color: rgba(248,113,113,0.78) !important;
+}
+
+.nav-member-link[hidden] {
+    display: none !important;
+}
+
+/* Index tape-hero: gap from fixed nav bottom to With/Without pill (desktop labels). */
+body:has(nav.nav-premium) .tape-pane-label {
+    top: calc(20px + 64px + 0.7rem);
+}
+
+/*
+ * Site-wide desktop collapsible command bar (public + member).
+ * Resting: full-size crest + wordmark, pill hugs brand (tight side padding).
+ * Open: full nav links (marketing or member) + auth chip / avatar.
+ * Width is driven in px by nav-component.js for a short, snappy expand/collapse.
+ * Do not transition flex-basis/max-width on chrome (layout thrash).
+ * Mobile ≤768px keeps the hamburger path.
+ */
+@media screen and (min-width: 769px) {
+    nav.nav-premium.nav-collapsible {
+        /* Fallback until JS measures brand; intentionally tight side filler */
+        --nav-collapsed-width: max-content;
+        --nav-collapsed-pad-x: 0.7rem;
+        height: 64px;
+        width: var(--nav-collapsed-width);
+        max-width: min(1120px, calc(100% - 2rem));
+        /* JS sets a short inline transition; default none avoids sticky lag */
+        transition: none;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded {
+        width: min(1120px, calc(100% - 2rem));
+    }
+
+    /* Pause traveling glow while width is animating — major compositor cost */
+    nav.nav-premium.nav-collapsible.is-nav-animating .nav-shimmer-ring {
+        animation: none;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-shimmer-shell {
+        border-radius: inherit;
+        height: 100%;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shimmer-shell,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-shell-inner {
+        overflow-x: clip;
+        overflow-y: clip;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-shell-inner {
+        height: calc(100% - 2px);
+        /* Tight left/right black filler around crest + wordmark */
+        padding: 0.3rem var(--nav-collapsed-pad-x);
+        justify-content: center;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-shell-inner {
+        padding: 0.3rem 1.5rem;
+        justify-content: flex-start;
+        overflow: visible;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-container {
+        height: 100%;
+        width: 100%;
+        gap: 0;
+        justify-content: center;
+        padding: 0;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-container {
+        justify-content: flex-start;
+        gap: var(--nav-zone-gap);
+        padding: 0 0.25rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-lockup {
+        cursor: pointer;
+        gap: 0.715rem;
+    }
+
+    nav.nav-premium.nav-collapsible .logo {
+        flex-shrink: 0;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-crest img {
+        width: 44px;
+        height: 44px;
+        max-height: 44px;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-divider {
+        height: 1.925rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-wordmark {
+        gap: 0.132rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-line-1 {
+        font-size: 1.012rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-line-2 {
+        gap: 0.396rem;
+        font-size: 0.704rem;
+    }
+
+    nav.nav-premium.nav-collapsible .nav-brand-dash {
+        width: 0.44rem;
+    }
+
+    /* Chrome: instant layout hide/show — no width transitions on children */
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-links,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-member-menu {
+        flex: 0 0 0;
+        width: 0;
+        min-width: 0;
+        max-width: 0;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        overflow-x: clip;
+        overflow-y: clip;
+        pointer-events: none;
+        visibility: hidden;
+        border: 0;
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .hamburger-menu,
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-sub-panel {
+        display: none;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-links {
+        flex: 1 1 auto;
+        width: auto;
+        max-width: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        overflow: visible;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded .nav-member-menu {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        overflow: visible;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-shimmer-ring {
+        animation: none;
+        background: transparent;
+    }
+
+    .nav-shell-inner {
+        box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.45),
+            inset 0 0 0 1px rgba(179, 161, 125, 0.38);
+    }
+
+    nav.nav-premium.nav-collapsible,
+    nav.nav-premium.nav-collapsible.is-nav-animating {
+        transition: none !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    nav.nav-premium {
+        height: auto;
+        max-width: none;
+        border-radius: 50px;
+    }
+
+    nav.nav-premium .nav-container {
+        justify-content: space-between;
+        gap: 0;
+    }
+
+    nav.nav-premium .nav-member-menu {
+        margin-left: auto;
+    }
+
+    nav.nav-premium .nav-member-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    nav.nav-premium .nav-member-dropdown {
+        top: calc(100% + 0.5rem);
+        right: 0;
+        width: min(260px, calc(100vw - 2rem));
+    }
+
+    nav.nav-premium .nav-links {
+        flex: none;
+        justify-content: center;
+        gap: 0;
+        font-size: inherit;
+    }
+
+    nav.nav-premium .nav-auth-gap {
+        display: none;
+    }
+
+    nav.nav-premium .nav-links > li:last-child {
+        margin-left: 0;
+        /* Member menu ends with Roadmap, not Login — do not inherit auth CTA top gap */
+        margin-top: 0;
+    }
+
+    .nav-shimmer-shell {
+        border-radius: 50px;
+    }
+
+    .nav-shimmer-ring {
+        animation-duration: 20s;
+    }
+
+    .nav-brand-divider,
+    .nav-brand-wordmark {
+        display: none;
+    }
+
+    .nav-brand-crest img {
+        width: 46px;
+        height: 46px;
+        max-height: 46px;
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "date": "2026-06-24",
+  "section": "track-record",
+  "method": "lighthouse",
+  "lighthouse_version": "12.8.2",
+  "urls": ["https://bluechipsignals.online/track-record"],
+  "runs": 3,
+  "results": {
+    "track-record": {
+      "perf_score": 100,
+      "fcp_ms": 538,
+      "lcp_ms": 705,
+      "tbt_ms": 0,
+      "cls": 0.001,
+      "ttfb_ms": 12,
+      "total_bytes": 562572,
+      "request_count": 36,
+      "pass": true,
+      "all_runs": [
+        {"perf": 95, "fcp_ms": 1041, "lcp_ms": 1212, "tbt_ms": 0, "cls": 0, "ttfb_ms": 150, "bytes": 563097, "reqs": 36},
+        {"perf": 100, "fcp_ms": 538, "lcp_ms": 705, "tbt_ms": 0, "cls": 0.001, "ttfb_ms": 12, "bytes": 562572, "reqs": 36},
+        {"perf": 100, "fcp_ms": 525, "lcp_ms": 525, "tbt_ms": 0, "cls": 0.001, "ttfb_ms": 34, "bytes": 563055, "reqs": 36}
+      ],
+      "note": "All targets met. Median score 100, FCP 538ms, LCP 705ms, TBT 0ms, TTFB 12ms. One warm-cache run showed TTFB 150ms and perf 95 — still passing. No fix needed."
+    }
+  },
+  "verdict": "clean",
+  "next_section": "signal-aapl"
+}

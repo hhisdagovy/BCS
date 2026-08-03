@@ -1,0 +1,20 @@
+{
+  "date": "2026-07-17",
+  "section": "about",
+  "method": "lighthouse",
+  "runs": 3,
+  "pages": {
+    "/about": {
+      "perf_score": 100,
+      "fcp_ms": 514.68,
+      "lcp_ms": 816.09,
+      "tbt_ms": 0,
+      "cls": 0.0006336232381051298,
+      "ttfb_ms": 10.75,
+      "total_bytes": 121704,
+      "request_count": 18
+    }
+  },
+  "result": "clean",
+  "fix_applied": null
+}
