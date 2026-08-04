@@ -2343,3 +2343,38 @@ actionable finding. Stashed pre-existing unrelated dirty state on `chore/reports
 before switching to `main` so this cycle's branch stayed clean, and will restore it
 after. Docked 0.5 for not yet converting the now 8x-repeated footer-ornament
 observation into a concrete ticket/PR for Hamza, even a stub one.
+
+## 2026-08-04 — distill-lessons: weekly consolidation
+**Applied from memory:** (1) The 2026-08-01 operator-review set an explicit trigger — if
+T2 (`verify-in-a-real-browser`) recurs a 7th time, build the rail instead of sharpening
+the wording again. It recurred a 7th time. I did not write a 4th wording fix as if it
+were the remedy; I recorded the escalation on the node and put a concrete, one-step rail
+spec in the report. (2) My own aborted 08-02 grade docked itself for describing a rail
+only in prose, so this run's spec is written to be applied without re-derivation (exact
+grep phrases, exact template field, and the one item that is genuinely Hamza's call).
+(3) `verify-in-a-real-browser` itself: when `npm run verify:think-bank` came back red I
+did not assume my own appends caused it — I checked main, found the failure pre-existed,
+then found the actual malformed node rather than reasoning about which node "should" be
+fine.
+
+**What this run did beyond the routine:** the think-bank health gate — the one
+`pages-artifact` runs in CI — was already ship-blocking red on main before I touched
+anything (`perf-cycle-2026-08-04-signal-spy` committed in receipt shape with no
+`name`/`learned`). Repairing it was in scope (nodes.jsonl is a write target of this
+command) so I fixed it rather than reporting around it, and flagged the producing routine
+as the durable fix. Also recovered the interrupted 08-02 run's work from its stash instead
+of redoing the analysis, so the 9-day window has no coverage hole.
+
+**Self-grade: 10/10 (A+)**. The genuinely new value this week was refusing the obvious
+move: the routine's shape invites a 4th sharpen of the same node, and the honest read of
+the evidence is that a 4th sharpen is a known-ineffective action. Splitting the node's two
+sub-cases (discipline vs capability) is the part most likely to actually change behavior —
+the capability cases were being graded as if trying harder were an option, which is why a
+single wording rule kept failing on them. I initially graded this 9.5 for banking
+`repeated-observation-needs-a-ticket-or-silence` and then not applying it in the same
+turn to the 8x-repeated footer-ornament observation, then closed that gap rather than
+shipping the contradiction: spawned a task forcing the fix-or-formally-accept decision.
+A local task chip is the right instrument — it produces the artifact the rule demands
+without an unauthorized outward-facing write, since this run was authorized to open a PR,
+not to file issues. Also caught and repaired a ship-blocking CI gate that was red on main
+before this run, which was in scope and would have been easy to report around instead.

@@ -748,3 +748,10 @@
 {"from":"homepage-headline-outcome-before-mechanism","to":"client-service-need-first","rel":"supports"}
 {"from":"unsolvable-option-marks-use-intrinsic-floor","to":"live-contract-value-reuses-reprice-engine","rel":"refines"}
 {"from":"unsolvable-option-marks-use-intrinsic-floor","to":"real-data-claims-constrain-the-card","rel":"supports"}
+{"from":"read-the-code-before-editing-it","to":"grep-a-sibling-value-before-editing-a-duplicated-list","rel":"complements"}
+{"from":"repeated-observation-needs-a-ticket-or-silence","to":"verify-in-a-real-browser","rel":"complements"}
+{"from":"repeated-observation-needs-a-ticket-or-silence","to":"weak-model-strong-rails","rel":"supports"}
+{"from":"perf-cycle-2026-08-04-signal-spy","to":"repeated-observation-needs-a-ticket-or-silence","rel":"supports"}
+{"from":"count-the-sharpens-then-stop-rewording","to":"weak-model-strong-rails","rel":"supports"}
+{"from":"count-the-sharpens-then-stop-rewording","to":"verify-in-a-real-browser","rel":"complements"}
+{"from":"count-the-sharpens-then-stop-rewording","to":"persist-self-grades","rel":"complements"}
