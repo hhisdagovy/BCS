@@ -742,6 +742,23 @@ footer {
     color: var(--secondary-gold);
 }
 
+/* Support channels sit in the follow row but read as their own group. */
+.bcs-footer .ff-support {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--ff-rule);
+}
+
+@media (max-width: 700px) {
+    .bcs-footer .ff-support {
+        padding-left: 0;
+        border-left: none;
+    }
+}
+
 .bcs-footer .ff-trust {
     display: flex;
     align-items: center;

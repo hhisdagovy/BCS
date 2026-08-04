@@ -764,3 +764,4 @@
 {"from": "decorative-image-can-be-the-lcp-element", "to": "ornament-alpha-channel-is-the-weight", "rel": "supports"}
 {"from": "decorative-image-can-be-the-lcp-element", "to": "perf-report-triage", "rel": "supports"}
 {"from": "ornament-alpha-channel-is-the-weight", "to": "repeated-observation-needs-a-ticket-or-silence", "rel": "resolves"}
+{"from":"fixed-column-grid-strands-added-cards","to":"nav-footer-injection","rel":"supports"}
