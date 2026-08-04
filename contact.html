@@ -81,19 +81,15 @@
         }
 
         /* ---- Info cards ---- */
-        /* Flex, not grid: 5 cards wrap 3 + 2 and the short last row stays centered. */
+        /* auto-fit: 4 cards sit in one row on desktop and reflow to 2 then 1
+           without stranding a short last row. */
         .contact-info-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
             gap: 1.25rem;
             max-width: 1060px;
             margin: 0 auto;
             padding: 0 2rem 4rem;
-        }
-        .contact-info-card {
-            flex: 1 1 280px;
-            max-width: 336px;
         }
         .contact-info-card {
             background: var(--field-bg);
@@ -111,7 +107,9 @@
             transform: translateY(-2px);
         }
         .contact-info-card .info-card-icon,
-        .contact-info-card .info-card-text { position: relative; z-index: 1; }
+        /* min-width:0 — a flex item defaults to min-width:auto and refuses to shrink
+           below the support email's intrinsic width, pushing it past the clipped edge. */
+        .contact-info-card .info-card-text { position: relative; z-index: 1; min-width: 0; }
         .info-card-icon {
             width: 40px; height: 40px;
             border-radius: 10px;
@@ -137,7 +135,7 @@
             color: var(--light-text);
             font-weight: 500;
             text-decoration: none;
-            overflow-wrap: break-word;
+            overflow-wrap: anywhere;
         }
         .info-card-text a:hover { color: var(--primary-gold); }
 
@@ -370,8 +368,7 @@
             }
         }
         @media (max-width: 700px) {
-            .contact-info-row { flex-direction: column; padding: 0 1.25rem 3rem; }
-            .contact-info-card { max-width: none; }
+            .contact-info-row { grid-template-columns: 1fr; padding: 0 1.25rem 3rem; }
             .contact-hero { padding: 7.5rem 1.25rem 3rem; }
             .contact-form-section { padding: 3.5rem 1.25rem; }
             .contact-form-wrap { padding: 1.75rem 1.25rem; }
@@ -431,17 +428,10 @@
             </div>
         </div>
         <div class="contact-info-card reveal">
-            <div class="info-card-icon"><i class="fas fa-phone"></i></div>
-            <div class="info-card-text">
-                <h3>Phone</h3>
-                <a href="tel:+13234057388">+1 (323) 405-7388</a>
-            </div>
-        </div>
-        <div class="contact-info-card reveal">
             <div class="info-card-icon"><i class="fab fa-telegram-plane"></i></div>
             <div class="info-card-text">
                 <h3>Telegram</h3>
-                <a href="https://t.me/BCSSupport" target="_blank" rel="noopener">@BCSSupport</a>
+                <a href="https://t.me/bcssupport" target="_blank" rel="noopener">@BCSSupport</a>
             </div>
         </div>
         <div class="contact-info-card reveal">
