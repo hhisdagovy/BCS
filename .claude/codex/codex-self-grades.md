@@ -755,3 +755,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
 - What I did: Replaced only the hero’s secondary line while preserving its existing gold italic treatment and two-line composition. Verified the exact visible text plus zero horizontal overflow at desktop and mobile widths. Ran diff, secret, and legal guards.
 - What cost the points: Nothing. The copy change is precise, keeps the established visual hierarchy, and is ready for human review.
+
+### 2026-08-04 · SPY signal activity metrics
+- Task: Fix the SPY-only blank open P&L and Day Change values in the dashboard signal activity view.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, `ancestor-scoped-rules-break-on-move`, and `live-contract-value-reuses-reprice-engine`.
+- What I did: Traced Day Change to the default SPY detail panel being reparented before the first quote, then made the quote painter target the active detail slot. Traced P&L to a real data mismatch where the $1.53 premium sat below the $1.90 intrinsic value implied by the stored entry snapshot. Added a clearly marked intrinsic-value lower bound for that unsolvable live-pricing case while preserving the existing IV model for clean rows. Added the screenshot row to the pricing suite, versioned every lazy runtime boundary, and verified the 2 repaired states in Chromium at 1440×900 and 390×844. Pricing, replay, legal, member-auth, Pages artifact, syntax, diff, and overflow checks passed.
+- What cost the points: The workspace had no authenticated E2E member credentials, so the final dashboard check used the exact moved-panel DOM plus the real pricing module instead of a full authenticated production-data render. A 10 requires opening the merged dashboard with a member session and confirming the live SPY row after deployment.
