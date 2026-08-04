@@ -2377,7 +2377,10 @@ shipping the contradiction: spawned a task forcing the fix-or-formally-accept de
 A local task chip is the right instrument — it produces the artifact the rule demands
 without an unauthorized outward-facing write, since this run was authorized to open a PR,
 not to file issues. Also caught and repaired a ship-blocking CI gate that was red on main
-before this run, which was in scope and would have been easy to report around instead.
+before this run, which was in scope and would have been easy to report around instead —
+though PR #580 landed the same repair concurrently, so the honest framing is duplicated
+effort, not a save. I merged origin/main and verified the combined state rather than
+assuming two independent supersede lines for one node would coexist cleanly.
 ## 2026-08-04 — recent-merge breakage: Pages deploy skipped
 
 **Ask:** check the recent merge, fix the issue, redeploy.
