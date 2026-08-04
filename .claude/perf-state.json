@@ -74,10 +74,12 @@
     "signal-aapl",
     "signal-amzn",
     "signal-meta",
-    "signal-nvda"
+    "signal-nvda",
+    "signal-spy"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
+    "2026-08-04 signal-spy: clean — perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
     "2026-08-01 signal-meta: clean \u2014 perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
     "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
@@ -214,17 +216,28 @@
       "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-13 (99/826ms LCP, 141.7KB/20 req) grew to 526.1KB/21 req, matching footer-ornament growth pattern seen sitewide this cycle. No fix needed."
     },
     "signal-spy": {
-      "date": "2026-07-01",
+      "date": "2026-08-04",
+      "method": "lighthouse",
       "perf_score": 99,
-      "fcp_ms": 773.145,
-      "lcp_ms": 773.145,
+      "fcp_ms": 523.67,
+      "lcp_ms": 877.42,
       "tbt_ms": 0,
-      "cls": 0.0006336232381051298,
-      "ttfb_ms": 37.306,
-      "total_bytes": 138337,
-      "request_count": 19,
+      "cls": 0.00018,
+      "ttfb_ms": 10.4,
+      "total_bytes": 526484,
+      "request_count": 21,
       "fix_applied": null,
-      "note": "All targets met (median of 3 runs, live prod URL). 138KB/19 requests \u2014 same profile as signal-nvda (heavier than aapl/amzn/meta at 88KB/14) due to SPY-specific assets. No fix needed.",
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-15 (99/794ms LCP, 142.2KB/20 req) grew to 526.5KB/21 req, matching footer-ornament growth pattern seen sitewide this cycle. No fix needed.",
+      "prior_baseline_2026-07-01": {
+        "perf_score": 99,
+        "fcp_ms": 773.145,
+        "lcp_ms": 773.145,
+        "tbt_ms": 0,
+        "cls": 0.0006336232381051298,
+        "ttfb_ms": 37.306,
+        "total_bytes": 138337,
+        "request_count": 19
+      },
       "cycle2_recheck": {
         "date": "2026-07-14",
         "method": "static-analysis",

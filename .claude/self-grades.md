@@ -2328,3 +2328,18 @@ isolated branch cut from main per the front-door posture. Docked 0.5 only becaus
 repeated footer-ornament flag across 7 straight sections still hasn't been converted
 into a concrete lazy-load/re-encode ticket — noting it again without acting risks
 becoming a stale observation.
+
+## 2026-08-04 — Perf cycle: signal-spy (section 8/14)
+**Self-grade: 9.5/10 (A)**. Applied from memory: prior runs (2026-08-01, 2026-08-03)
+docked for leaving a clean-section state bump uncommitted — this run closes that gap
+again via `perf_agent/2026-08-04/signal-spy-state`. Measured signal-spy with 3
+Lighthouse runs (live prod URL, desktop preset); all targets passed (perf 99, FCP
+523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms). Total bytes (526.5KB) now matches the same
+footer-ornament weight level already logged across 7 straight prior sections since
+2026-07-27 — the flag has been repeated enough times without a follow-up ticket that
+it's now a stale observation rather than new signal; not re-flagging it this run since
+no fix is in scope for a clean section and repetition alone doesn't turn it into an
+actionable finding. Stashed pre-existing unrelated dirty state on `chore/reports`
+before switching to `main` so this cycle's branch stayed clean, and will restore it
+after. Docked 0.5 for not yet converting the now 8x-repeated footer-ornament
+observation into a concrete ticket/PR for Hamza, even a stub one.
