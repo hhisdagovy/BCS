@@ -2378,3 +2378,10 @@ A local task chip is the right instrument — it produces the artifact the rule 
 without an unauthorized outward-facing write, since this run was authorized to open a PR,
 not to file issues. Also caught and repaired a ship-blocking CI gate that was red on main
 before this run, which was in scope and would have been easy to report around instead.
+## 2026-08-04 — recent-merge breakage: Pages deploy skipped
+
+**Ask:** check the recent merge, fix the issue, redeploy.
+**Root cause:** #577 banked a think-bank node with `summary`/`grade` instead of `name`/`learned`; `verify-think-bank-health.mjs` hard-fails on that, Test went red on main, and the Pages deploy was skipped from 14:51 UTC. #578's SPY dashboard fix sat undeployed.
+**Fix:** PR #580 — repaired the node (content preserved), added two edges, merged, deploy green, live site 200.
+**Lessons applied:** think-bank verify is the CI gate (not `build`); edge ids copied from the JSONL.
+**Self-grade: 9/10.** Cost: ran the gate in a stale local main worktree first and saw it pass, before diffing origin/main. Fix: reproduce a CI failure at the failing ref and read the checker's pass condition before treating it as non-reproducible. Banked as `reproduce-ci-failure-at-the-failing-ref`.
