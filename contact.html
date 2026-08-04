@@ -81,13 +81,19 @@
         }
 
         /* ---- Info cards ---- */
+        /* Flex, not grid: 5 cards wrap 3 + 2 and the short last row stays centered. */
         .contact-info-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 1.25rem;
             max-width: 1060px;
             margin: 0 auto;
             padding: 0 2rem 4rem;
+        }
+        .contact-info-card {
+            flex: 1 1 280px;
+            max-width: 336px;
         }
         .contact-info-card {
             background: var(--field-bg);
@@ -364,7 +370,8 @@
             }
         }
         @media (max-width: 700px) {
-            .contact-info-row { grid-template-columns: 1fr; padding: 0 1.25rem 3rem; }
+            .contact-info-row { flex-direction: column; padding: 0 1.25rem 3rem; }
+            .contact-info-card { max-width: none; }
             .contact-hero { padding: 7.5rem 1.25rem 3rem; }
             .contact-form-section { padding: 3.5rem 1.25rem; }
             .contact-form-wrap { padding: 1.75rem 1.25rem; }
@@ -421,6 +428,20 @@
             <div class="info-card-text">
                 <h3>Email</h3>
                 <a href="mailto:support@bluechipsignals.online">support@bluechipsignals.online</a>
+            </div>
+        </div>
+        <div class="contact-info-card reveal">
+            <div class="info-card-icon"><i class="fas fa-phone"></i></div>
+            <div class="info-card-text">
+                <h3>Phone</h3>
+                <a href="tel:+13234057388">+1 (323) 405-7388</a>
+            </div>
+        </div>
+        <div class="contact-info-card reveal">
+            <div class="info-card-icon"><i class="fab fa-telegram-plane"></i></div>
+            <div class="info-card-text">
+                <h3>Telegram</h3>
+                <a href="https://t.me/BCSSupport" target="_blank" rel="noopener">@BCSSupport</a>
             </div>
         </div>
         <div class="contact-info-card reveal">

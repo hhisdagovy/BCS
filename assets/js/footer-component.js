@@ -33,6 +33,15 @@
         }
     ];
 
+    var TELEGRAM_SUPPORT = {
+        label: 'Support on Telegram',
+        handle: '@BCSSupport',
+        href: 'https://t.me/BCSSupport',
+        path: 'M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z'
+    };
+
+    var SUPPORT_PHONE = { label: 'Support phone', display: '+1 (323) 405-7388', href: 'tel:+13234057388' };
+
     var FALLBACK_TICKERS = [
         { sym: 'SPY',  path: 'pages/signals/spy-signal'  },
         { sym: 'META', path: 'pages/signals/meta-signal' },
@@ -181,9 +190,24 @@
             '</a>' +
         '</div>';
 
+        var support = '<div class="ff-support">' +
+            '<span class="ff-eyebrow">Support</span>' +
+            '<div class="ff-social-row">' +
+                '<a class="ff-social" href="' + TELEGRAM_SUPPORT.href + '" target="_blank" rel="noopener" aria-label="' + TELEGRAM_SUPPORT.label + '">' +
+                    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="' + TELEGRAM_SUPPORT.path + '"></path></svg>' +
+                    '<span>' + TELEGRAM_SUPPORT.handle + '</span>' +
+                '</a>' +
+                '<a class="ff-social" href="' + SUPPORT_PHONE.href + '" aria-label="' + SUPPORT_PHONE.label + '">' +
+                    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.24.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"></path></svg>' +
+                    '<span>' + SUPPORT_PHONE.display + '</span>' +
+                '</a>' +
+            '</div>' +
+        '</div>';
+
         return '<div class="ff-follow">' +
             '<span class="ff-eyebrow">Follow</span>' +
             '<div class="ff-social-row">' + links + '</div>' +
+            support +
             trust +
         '</div>';
     }
@@ -295,7 +319,13 @@
                     '<path fill="currentColor" d="' + s.path + '"></path>' +
                 '</svg>' +
             '</a>';
-        }).join('') + '</div>';
+        }).join('') +
+            '<a href="' + TELEGRAM_SUPPORT.href + '" target="_blank" rel="noopener" aria-label="' + TELEGRAM_SUPPORT.label + '">' +
+                '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:1em;height:1em;display:inline-block;vertical-align:-0.125em;">' +
+                    '<path fill="currentColor" d="' + TELEGRAM_SUPPORT.path + '"></path>' +
+                '</svg>' +
+            '</a>' +
+        '</div>';
 
         var trust = '<div class="footer-trust">' +
             '<a class="footer-trust-link" href="https://www.trustpilot.com/review/bluechipsignals.online" target="_blank" rel="noopener" aria-label="Trustpilot reviews">' +
