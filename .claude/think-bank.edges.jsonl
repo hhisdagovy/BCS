@@ -746,3 +746,5 @@
 {"from":"js-injected-components-reveal-atomically","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"js-injected-components-reveal-atomically","to":"component-markup-has-as-many-sources-as-call-sites","rel":"complements"}
 {"from":"homepage-headline-outcome-before-mechanism","to":"client-service-need-first","rel":"supports"}
+{"from":"unsolvable-option-marks-use-intrinsic-floor","to":"live-contract-value-reuses-reprice-engine","rel":"refines"}
+{"from":"unsolvable-option-marks-use-intrinsic-floor","to":"real-data-claims-constrain-the-card","rel":"supports"}

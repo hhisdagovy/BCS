@@ -522,7 +522,7 @@
     function _loadPricing() {
         if (_pricing) return Promise.resolve(_pricing);
         if (!_pricingPromise) {
-            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs')
+            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs?v=20260804-spy-metrics')
                 .then(function (m) { _pricing = m; return m; })
                 .catch(function (e) {
                     console.warn('[BCS] options pricing module unavailable:', e);
@@ -661,22 +661,24 @@
 
                 var pct = res.contractReturn * 100;
                 var dir = res.perContract >= 0 ? 'pos' : 'neg';
+                var isLowerBound = res.flag === 'intrinsic-lower-bound';
                 block.setAttribute('data-live-state', 'ok');
 
-                if (valueEl) valueEl.textContent = '$' + res.value.toFixed(2);
+                if (valueEl) valueEl.textContent = (isLowerBound ? '≥ ' : '') + '$' + res.value.toFixed(2);
                 if (pctEl) {
-                    pctEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
                     pctEl.className = 'sig-live-pct ' + dir;
                 }
                 if (totalEl) {
                     /* The stepper sits immediately left of this, so the count is
                      * already on screen — the number alone is the clearer read. */
-                    totalEl.textContent = _fmtSigned(res.perContract * qty, 0);
+                    totalEl.textContent = (isLowerBound ? '≥ ' : '') + _fmtSigned(res.perContract * qty, 0);
                     totalEl.className = 'sig-live-total ' + dir;
                 }
 
                 var notes = [];
-                if (res.tNow <= 0) notes.push('This contract has expired. The value shown is what it settles at.');
+                if (isLowerBound) notes.push('The entry snapshots do not support an implied-volatility model. The minimum intrinsic value is shown.');
+                else if (res.tNow <= 0) notes.push('This contract has expired. The value shown is what it settles at.');
                 else if (!marketOpen) notes.push('Market closed. Priced off the last quote.');
                 if (noteEl) {
                     noteEl.textContent = notes.join(' ');
@@ -684,7 +686,9 @@
                 }
 
                 if (explEl) {
-                    explEl.textContent =
+                    explEl.textContent = isLowerBound
+                      ? 'Modeled, not a broker fill. The stored option premium is below the intrinsic value implied by the entry share-price snapshot, so no valid implied volatility exists. We show the contract\'s minimum value from the live share price and strike. Its market value can be higher while time remains.'
+                      :
                         'Modeled, not a broker fill. We solve the implied volatility that explains the ' +
                         '$' + Number(contract.premium).toFixed(2) + ' entry premium, then reprice the same contract ' +
                         'at the live share price of $' + Number(spot).toFixed(2) + ' with the time left to expiry. ' +

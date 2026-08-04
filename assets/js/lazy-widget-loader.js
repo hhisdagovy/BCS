@@ -59,7 +59,7 @@
                 { src: 'assets/js/signal-detail.js', defer: true },
                 { src: 'assets/js/signal-chart.js', defer: true },
                 { src: 'assets/js/signal-channels.js', type: 'module' },
-                { src: 'assets/js/backend-signals.js?v=20260716', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20260804-spy-metrics', defer: true }
             ]
         }
     ];

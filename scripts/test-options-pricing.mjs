@@ -105,6 +105,20 @@ const liveRow = {
   else { failed += 1; console.log(`  FAIL repriceLive rejects a null quote: got ${noQuote.flag}`); }
 }
 
+// A mismatched entry snapshot can put the stored premium below intrinsic. Live
+// value must fall back to the option's defensible intrinsic floor, not disappear.
+{
+  const spy = {
+    contract_type: 'Call', strike: 763, premium: 1.53,
+    price: 764.90, expiration: '2026-08-04', timestamp: '2026-08-04 14:00:00+00',
+  };
+  const r = repriceLive(spy, 764.54, '2026-08-04 14:30:00+00');
+  if (r.ok && r.flag === 'intrinsic-lower-bound') { passed += 1; }
+  else { failed += 1; console.log(`  FAIL SPY intrinsic fallback: got ${r.flag}`); }
+  approx('SPY intrinsic fallback value', r.value, 1.54, 1e-9);
+  approx('SPY intrinsic fallback P&L', r.perContract, 1, 1e-9);
+}
+
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 
 // --- Part 2: reprice real closed signals --------------------------------------
