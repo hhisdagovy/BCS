@@ -79,7 +79,7 @@
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
-    "2026-08-04 signal-spy: clean — perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
+    "2026-08-04 signal-spy: clean \u2014 perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
     "2026-08-01 signal-meta: clean \u2014 perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
     "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
@@ -494,5 +494,26 @@
         "note": "Chrome/Lighthouse (Playwright chromium-1228, headless) returned NO_FCP twice this run; static-analysis confirms all 6 legal pages unchanged from 2026-07-04 baseline \u2014 no render-blocking CSS/JS, zero images. Recommend fresh Lighthouse pass next time Chrome cooperates."
       }
     }
-  }
+  },
+  "resolved_findings": [
+    {
+      "date": "2026-08-04",
+      "finding": "Public-page total bytes grew ~141.7KB -> ~526.1KB after commit 8b992d2 wired wrapped-flower-2-h.webp into footer-component.js sitewide.",
+      "logged_on_sections": [
+        "pricing",
+        "track-record",
+        "signal-aapl",
+        "signal-amzn",
+        "signal-meta",
+        "signal-nvda",
+        "signal-spy"
+      ],
+      "cycles_reported_without_action": 8,
+      "resolution": "FIXED. Re-encoded wrapped-flower-2-h.webp from its PNG master at 1200x366 q80 alpha-q70 (lossy alpha is the win): 370.6KB -> 189.5KB, -48%. Same filename, aspect ratio bit-exact, no markup change. Reproducible via scripts/encode-ornament.py.",
+      "measured_effect": "Total bytes -172.4KB. LCP/FCP/score flat within run noise - a byte-weight win, not a speed win.",
+      "correction": "The ornament is NOT below-fold/non-LCP as baselines.pricing.note claims. The same file is also placed at hero top via .bcs-top-floral and IS the Lighthouse LCP element on signal pages. The footer copy is already loading=lazy; the top copy must stay eager or LCP regresses.",
+      "report": ".claude/reports/perf-2026-08-04-footer-ornament.md",
+      "do_not_reflag": "Do not re-report this ornament as unexplained byte growth. If a future cycle wants more, the lever is the index.html-only ornaments (lily/orchid/chrysanthemum/magnolia/anemone), same lossless-alpha issue, via scripts/encode-ornament.py."
+    }
+  ]
 }
