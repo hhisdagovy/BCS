@@ -748,3 +748,5 @@
 {"from":"homepage-headline-outcome-before-mechanism","to":"client-service-need-first","rel":"supports"}
 {"from":"unsolvable-option-marks-use-intrinsic-floor","to":"live-contract-value-reuses-reprice-engine","rel":"refines"}
 {"from":"unsolvable-option-marks-use-intrinsic-floor","to":"real-data-claims-constrain-the-card","rel":"supports"}
+{"from":"perf-cycle-2026-08-04-signal-spy","to":"perf-cycle-signal-meta-2026-08-01","rel":"refines"}
+{"from":"perf-cycle-2026-08-04-signal-spy","to":"perf-routine-staged-sweep","rel":"supports"}
