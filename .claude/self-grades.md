@@ -2403,3 +2403,11 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Built:** Support group (Telegram + phone) in the public footer follow row, Telegram icon in the member footer social row, Phone and Telegram cards on contact.html, info row regridded to centered flex so 5 cards wrap 3 + 2.
 **Lessons applied:** nav/footer are JS-injected — edited footer-component.js, never page HTML.
 **Self-grade: 9/10.** Cost: burned four calls on blank screenshots while the Browser pane was stuck, instead of switching to geometry/computed-style assertions after the second failure. Fix: when two consecutive screenshots come back blank, treat the pane as unreliable and verify numerically, then take one screenshot at the end. Durable CSS lesson banked as `fixed-column-grid-strands-added-cards`.
+
+## 2026-08-04 — drop the support phone, keep the Telegram link
+
+**Ask:** remove the number, keep https://t.me/bcssupport as the single support channel.
+**Built:** Removed SUPPORT_PHONE from the footer component and the Phone card from contact.html; href switched to the exact lowercase link. Card row back to 4, so the row moved to `repeat(auto-fit, minmax(232px,1fr))` — one row on desktop, reflows to 1 on mobile with no stranded remainder.
+**Caught in review:** at 234px the support email was spilling past the card's `overflow-x:clip` edge and vanishing. `.info-card-text` is a flex item, so `min-width:auto` blocked the shrink. Fixed with `min-width:0` + `overflow-wrap:anywhere`.
+**Lessons applied:** `fixed-column-grid-strands-added-cards` (chose auto-fit over a fixed 3-col); and the prior grade's own fix — after two blank screenshots I stopped retrying the pane and asserted geometry numerically.
+**Self-grade: 9/10.** Cost: the clipping bug was visible in the first screenshot and I read the numeric `emailWrapLines: 1` as confirmation instead of a contradiction of what I could see. Fix: when a measurement and a screenshot disagree, the screenshot wins — measure the element's right edge against its container, not just its line count. Banked as `flex-item-min-width-auto-clips-long-text`.
