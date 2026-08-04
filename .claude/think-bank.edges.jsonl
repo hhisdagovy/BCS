@@ -750,3 +750,5 @@
 {"from":"unsolvable-option-marks-use-intrinsic-floor","to":"real-data-claims-constrain-the-card","rel":"supports"}
 {"from":"perf-cycle-2026-08-04-signal-spy","to":"perf-cycle-signal-meta-2026-08-01","rel":"refines"}
 {"from":"perf-cycle-2026-08-04-signal-spy","to":"perf-routine-staged-sweep","rel":"supports"}
+{"from":"reproduce-ci-failure-at-the-failing-ref","to":"perf-state-check-head-vs-disk","rel":"supports"}
+{"from":"reproduce-ci-failure-at-the-failing-ref","to":"verify-in-a-real-browser","rel":"supports"}
