@@ -32,9 +32,16 @@
                     if (cEl) { cEl.textContent = chg; cEl.className = 'sc-change ' + dir; }
                 });
                 /* Mirror into the expanded detail "Day Change" stat */
-                var dayChg = row.querySelector('[data-daychg]');
+                /* Card View reparents the selected ticker's detail panel into the
+                 * shared slot. SPY is selected before the first quote arrives, so
+                 * searching only inside its original row left Day Change blank. */
+                var detailScope = row;
+                if (row.classList.contains('sc2-selected')) {
+                    detailScope = document.querySelector('.sc2-detail-slot') || row;
+                }
+                var dayChg = detailScope.querySelector('[data-daychg]');
                 if (dayChg) { dayChg.textContent = chg; dayChg.className = 'sc-stat-val ' + (dir === 'up' ? 'pos' : 'neg'); }
-                var dayPrice = row.querySelector('[data-dayprice]');
+                var dayPrice = detailScope.querySelector('[data-dayprice]');
                 if (dayPrice) dayPrice.textContent = price;
             });
         }
