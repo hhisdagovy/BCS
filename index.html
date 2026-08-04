@@ -834,50 +834,6 @@
             padding: 0 1.5rem;
             text-align: left;
         }
-        /* Crest watermark behind the card — soft gold halo behind the crest */
-        .clarity-watermark {
-            position: absolute;
-            top: 62%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: clamp(483px, 62vw, 794px);
-            height: clamp(483px, 62vw, 794px);
-            pointer-events: none;
-            user-select: none;
-            z-index: 0;
-            opacity: 1;
-            background: none;
-        }
-        /* Ambient halo sits under the crest so light reads as coming from behind */
-        .clarity-watermark::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 58%;
-            height: 58%;
-            border-radius: 50%;
-            background: radial-gradient(
-                circle,
-                rgba(226, 207, 181, 0.43) 0%,
-                rgba(179, 161, 125, 0.19) 38%,
-                rgba(179, 161, 125, 0.05) 62%,
-                transparent 76%
-            );
-            filter: blur(19px);
-            z-index: 0;
-        }
-        .clarity-watermark::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            background-image: url('assets/images/Crest logo.png');
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
-            opacity: 0.14;
-        }
         /* Decorative frame: thin gold corner brackets around the card */
         .clarity-frame {
             position: relative;
@@ -1157,12 +1113,6 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-        }
-        .hero-anatomy-stage .clarity-watermark {
-            opacity: 1;
-        }
-        .hero-anatomy-stage .clarity-watermark::after {
-            opacity: 0.14;
         }
         .hero-anatomy-stage .anatomy-head {
             text-align: center;
@@ -2760,10 +2710,6 @@
                 line-height: 1.4;
                 color: rgba(255,255,255,0.62);
             }
-            .hero-anatomy-stage .clarity-watermark {
-                top: 36%;
-                transform: translate(-50%, -50%);
-            }
             .hero-anatomy-stage .anatomy-delivery {
                 justify-content: center;
             }
@@ -4207,8 +4153,6 @@
         <!-- CLARITY PANE -->
         <div class="tape-pane clarity" id="tapePaneClarity">
             <div class="hero-anatomy-stage">
-                <div class="clarity-watermark" aria-hidden="true"></div>
-
                 <div class="anatomy-head">
                     <h1 class="anatomy-title">Options Signals<br><em>Without The Noise</em></h1>
                 </div>
