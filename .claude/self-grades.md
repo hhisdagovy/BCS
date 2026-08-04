@@ -2343,3 +2343,11 @@ actionable finding. Stashed pre-existing unrelated dirty state on `chore/reports
 before switching to `main` so this cycle's branch stayed clean, and will restore it
 after. Docked 0.5 for not yet converting the now 8x-repeated footer-ornament
 observation into a concrete ticket/PR for Hamza, even a stub one.
+
+## 2026-08-04 — recent-merge breakage: Pages deploy skipped
+
+**Ask:** check the recent merge, fix the issue, redeploy.
+**Root cause:** #577 banked a think-bank node with `summary`/`grade` instead of `name`/`learned`; `verify-think-bank-health.mjs` hard-fails on that, Test went red on main, and the Pages deploy was skipped from 14:51 UTC. #578's SPY dashboard fix sat undeployed.
+**Fix:** PR #580 — repaired the node (content preserved), added two edges, merged, deploy green, live site 200.
+**Lessons applied:** think-bank verify is the CI gate (not `build`); edge ids copied from the JSONL.
+**Self-grade: 9/10.** Cost: ran the gate in a stale local main worktree first and saw it pass, before diffing origin/main. Fix: reproduce a CI failure at the failing ref and read the checker's pass condition before treating it as non-reproducible. Banked as `reproduce-ci-failure-at-the-failing-ref`.
