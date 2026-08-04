@@ -755,3 +755,23 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
 - What I did: Replaced only the hero’s secondary line while preserving its existing gold italic treatment and two-line composition. Verified the exact visible text plus zero horizontal overflow at desktop and mobile widths. Ran diff, secret, and legal guards.
 - What cost the points: Nothing. The copy change is precise, keeps the established visual hierarchy, and is ready for human review.
+
+### 2026-08-04 · Remove homepage proof crest locally
+- Task: Remove the oversized crest behind “Options Signals” on the homepage and open the result locally without pushing or creating a PR.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `remove-full-vertical-slice-not-just-the-markup`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
+- What I did: Identified the screenshot target as the root homepage proof hero, removed the dedicated `.clarity-watermark` markup, halo, crest image, and responsive overrides, and preserved the unrelated shared-nav crest and simulator stamp. Opened the local page in the in-app browser and verified the headline and proof card remain visible, the watermark count is zero, horizontal overflow is zero, and browser warnings and errors are zero.
+- What cost the points: Nothing. The requested artwork is removed completely, the local preview is open, and no commit, push, or PR was created.
+
+### 2026-08-04 · Due Diligence single sticky navigation
+- Task: Stop the shared site navigation and Due Diligence section index from scrolling as 2 stacked bars, leaving the section index as the page's reading navigation.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `due-diligence-trust-builder`, `global-nav-selector-collides-with-local-nav`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Scoped the shared nav to `position: absolute` on Due Diligence only, so it remains at the document top and scrolls away. Moved the section index sticky offset to zero and reduced section jump margins to the height of that single bar at desktop, tablet, and mobile widths. Verified the shared nav is fully offscreen while the section index is pinned at the top, with zero overlap, overflow, warnings, or errors at desktop and mobile widths. Legal and Pages artifact guards passed.
+- What cost the points: Nothing. One element owns sticky navigation during reading, and the shared navigation remains intact at the page top.
+### 2026-08-04 · SPY signal activity metrics
+- Task: Fix the SPY-only blank open P&L and Day Change values in the dashboard signal activity view.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, `ancestor-scoped-rules-break-on-move`, and `live-contract-value-reuses-reprice-engine`.
+- What I did: Traced Day Change to the default SPY detail panel being reparented before the first quote, then made the quote painter target the active detail slot. Traced P&L to a real data mismatch where the $1.53 premium sat below the $1.90 intrinsic value implied by the stored entry snapshot. Added a clearly marked intrinsic-value lower bound for that unsolvable live-pricing case while preserving the existing IV model for clean rows. Added the screenshot row to the pricing suite, versioned every lazy runtime boundary, and verified the 2 repaired states in Chromium at 1440×900 and 390×844. Pricing, replay, legal, member-auth, Pages artifact, syntax, diff, and overflow checks passed.
+- What cost the points: The workspace had no authenticated E2E member credentials, so the final dashboard check used the exact moved-panel DOM plus the real pricing module instead of a full authenticated production-data render. A 10 requires opening the merged dashboard with a member session and confirming the live SPY row after deployment.

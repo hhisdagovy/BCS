@@ -19,7 +19,12 @@
     "edge",
     "auth-js",
     "admin-pages",
-    "member-pages"
+    "member-pages",
+    "js",
+    "crm",
+    "css",
+    "src-lib",
+    "signal-pages"
   ],
   "cycle_start": "2026-08-01",
   "clean_log": [
@@ -27,7 +32,12 @@
     "2026-08-03 edge: clean \u2014 18 functions in supabase/functions/ checked. Standing MEDIUM-001 (platform-snapshot/hygiene-notify caller auth) reconfirmed resolved via SUPABASE_SERVICE_ROLE_KEY bearer comparison. All others gated via bcs_site_staff dual check, requireAuthenticatedProfile, OPERATOR_API_KEY bearer, or Stripe webhook signature verify. No hardcoded credentials.",
     "2026-08-03 auth-js: clean \u2014 supabase-auth-check.js + supabase-member-access.js read in full. Dual admin check intact in isStaffUser (bcs_site_staff OR profiles.role), single Supabase client import, loadAndEvaluateUserProfileSupabase deprecated shim 6 lines (under threshold), await-guarded redirects, no credentials.",
     "2026-08-03 admin-pages: clean \u2014 admin.html (via admin-app.js guardAdmin->isStaffUser) and agents/index.html both use the shared dual-check isStaffUser import, bcs-auth-pending gate present, nav-placeholder internal on both, zero overflow:hidden.",
-    "2026-08-03 member-pages: clean \u2014 all 7 pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade, track-record) verified. 6 gated pages have bcs-auth-pending head gate + async removal post-check in their -app.js files, track-record correctly public. Zero overflow:hidden across all 7."
+    "2026-08-03 member-pages: clean \u2014 all 7 pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade, track-record) verified. 6 gated pages have bcs-auth-pending head gate + async removal post-check in their -app.js files, track-record correctly public. Zero overflow:hidden across all 7.",
+    "2026-08-04 js: clean \u2014 35 files in assets/js/ (excl. auth-js). Full 4-grep dead-export protocol run on all exports; gauge.js/stats-period.js/demo-data.js reconfirmed actively used. Zero overflow:hidden, zero real credentials, no 20+ line duplication.",
+    "2026-08-04 crm: clean \u2014 crm/scripts/app.js + crm/styles.css. Prior overflow:hidden HIGH (2026-06-10) reconfirmed fixed. Zero fetch() without error handling, zero hardcoded credentials. auth-service.js confirmed removed (only supabase-auth-service.js remains); crm-data-service.js/supabase-crm-data-service.js reconfirmed intentional base/subclass pattern, not duplication.",
+    "2026-08-04 css: clean \u2014 global.css, signal-style.css, guide-style.css, news-style.css. Zero overflow:hidden. No hex color at 3+ raw usages outside its var() declaration. Prior HIGH (pages/ split files) reconfirmed already fixed, out of this section's scope anyway.",
+    "2026-08-04 src-lib: clean (first scan) \u2014 supabase-browser.js, supabase.ts, member-state-unwrap.js, parse-functions-http-error.js. Single createClient call, no real credentials. supabase.ts vestigial 5-line client reconfirmed dead/documented, not flagged.",
+    "2026-08-04 signal-pages: clean \u2014 all 6 pages/signals/*.html. nav-placeholder present, zero overflow:hidden, zero real credentials, correctly public (no auth guards). Prior HIGH-001 (duplicated marquee/reveal script) reconfirmed resolved via signal-page-reveal.js."
   ],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
