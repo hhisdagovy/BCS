@@ -765,3 +765,4 @@
 {"from": "decorative-image-can-be-the-lcp-element", "to": "perf-report-triage", "rel": "supports"}
 {"from": "ornament-alpha-channel-is-the-weight", "to": "repeated-observation-needs-a-ticket-or-silence", "rel": "resolves"}
 {"from":"fixed-column-grid-strands-added-cards","to":"nav-footer-injection","rel":"supports"}
+{"from":"fixed-column-grid-strands-added-cards","to":"flex-fill-scroll-basis-zero","rel":"sibling","reason":"both are flex-basis-misapplied-to-the-wrong-axis gotchas"}
