@@ -6,9 +6,15 @@ on:
   pull_request:
     branches: [main]
 
+# Cancel superseded runs on pull requests only. On main, a Test run is the
+# gate the Deploy workflow waits on (deploy.yml runs on workflow_run and
+# requires conclusion == 'success'), so cancelling it also cancels the
+# deploy. Several pushes in quick succession used to cancel each other and
+# leave main with no successful Test at all, which is why Pages silently
+# stopped redeploying. On main these now queue and each one completes.
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Detects which areas changed so downstream jobs can skip when their

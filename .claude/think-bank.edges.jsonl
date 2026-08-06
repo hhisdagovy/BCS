@@ -773,3 +773,5 @@
 {"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "nav-footer-injection", "rel": "refines"}
 {"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "guide-pages-auth-loads-late", "rel": "supports"}
 {"from": "closing-a-pr-does-not-prevent-its-merge", "to": "range-gates-not-head-commits", "rel": "supports"}
+{"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "pages-rerun-duplicate-artifacts", "rel": "refines"}
+{"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
