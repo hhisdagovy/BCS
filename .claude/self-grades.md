@@ -2411,3 +2411,9 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Caught in review:** at 234px the support email was spilling past the card's `overflow-x:clip` edge and vanishing. `.info-card-text` is a flex item, so `min-width:auto` blocked the shrink. Fixed with `min-width:0` + `overflow-wrap:anywhere`.
 **Lessons applied:** `fixed-column-grid-strands-added-cards` (chose auto-fit over a fixed 3-col); and the prior grade's own fix — after two blank screenshots I stopped retrying the pane and asserted geometry numerically.
 **Self-grade: 9/10.** Cost: the clipping bug was visible in the first screenshot and I read the numeric `emailWrapLines: 1` as confirmation instead of a contradiction of what I could see. Fix: when a measurement and a screenshot disagree, the screenshot wins — measure the element's right edge against its container, not just its line count. Banked as `flex-item-min-width-auto-clips-long-text`.
+## 2026-08-05 — perf cycle: signal-tsla
+
+**Ask:** scheduled daily perf-optimize run, section signal-tsla (9th of 14).
+**Applied from memory:** `repeated-observation-needs-a-ticket-or-silence` — the footer-ornament weight growth was already ticketed in the 2026-08-03 run, so this run notes it exists without re-flagging it as a fresh finding.
+**Result:** clean. Lighthouse median of 3: perf 99, FCP/LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 req. All targets met, no fix needed. State/report committed, no PR (nothing to review).
+**Self-grade: 9/10.** Cost: this is a straightforward clean-section run with no fix to ship — full marks on solving the ask and BCS conventions. Docking one point only because I didn't verify whether the 2026-08-03 "spawned task" for the footer-ornament is still open before citing it as already-ticketed; I inferred from the prior grade-log text rather than checking task state directly.

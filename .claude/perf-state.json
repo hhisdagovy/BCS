@@ -75,11 +75,13 @@
     "signal-amzn",
     "signal-meta",
     "signal-nvda",
-    "signal-spy"
+    "signal-spy",
+    "signal-tsla"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
-    "2026-08-04 signal-spy: clean \u2014 perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
+    "2026-08-05 signal-tsla: clean — perf 99 (median of 3), FCP 819.1ms, LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 requests",
+    "2026-08-04 signal-spy: clean — perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
     "2026-08-01 signal-meta: clean \u2014 perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
     "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
@@ -260,17 +262,28 @@
       "note": "All targets met (median of 3 Lighthouse runs, live prod URL, cached Playwright Chromium). Cycle 2 remeasure \u2014 prior baseline 2026-07-01 (99/773ms LCP, 138KB/19 req) grew slightly to 142.2KB/20 req, still well within targets. No fix needed."
     },
     "signal-tsla": {
-      "date": "2026-07-16",
+      "date": "2026-08-05",
+      "method": "lighthouse",
       "perf_score": 99,
-      "fcp_ms": 799.14,
-      "lcp_ms": 799.14,
+      "fcp_ms": 819.13,
+      "lcp_ms": 819.13,
       "tbt_ms": 0,
-      "cls": 0.0006336232381051298,
-      "ttfb_ms": 20.71,
-      "total_bytes": 144429,
-      "request_count": 21,
+      "cls": 0.00018,
+      "ttfb_ms": 9.01,
+      "total_bytes": 351333,
+      "request_count": 22,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). First real Lighthouse measurement for this page; prior baseline 2026-07-02 was static-analysis estimate (170968 bytes). 144.4KB/21 requests, in line with sibling signal pages. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure — prior baseline 2026-07-16 (99/799.1ms LCP, 144.4KB/21 req) grew to 351.3KB/22 req, in line with the footer-ornament growth pattern seen sitewide this cycle. No fix needed.",
+      "prior_baseline_2026-07-16": {
+        "perf_score": 99,
+        "fcp_ms": 799.14,
+        "lcp_ms": 799.14,
+        "tbt_ms": 0,
+        "cls": 0.0006336232381051298,
+        "ttfb_ms": 20.71,
+        "total_bytes": 144429,
+        "request_count": 21
+      }
     },
     "about": {
       "date": "2026-07-17",
