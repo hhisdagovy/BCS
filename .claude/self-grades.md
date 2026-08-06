@@ -2403,3 +2403,10 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Built:** Support group (Telegram + phone) in the public footer follow row, Telegram icon in the member footer social row, Phone and Telegram cards on contact.html, info row regridded to centered flex so 5 cards wrap 3 + 2.
 **Lessons applied:** nav/footer are JS-injected — edited footer-component.js, never page HTML.
 **Self-grade: 9/10.** Cost: burned four calls on blank screenshots while the Browser pane was stuck, instead of switching to geometry/computed-style assertions after the second failure. Fix: when two consecutive screenshots come back blank, treat the pane as unreliable and verify numerically, then take one screenshot at the end. Durable CSS lesson banked as `fixed-column-grid-strands-added-cards`.
+
+## 2026-08-06 — perf cycle: about (clean)
+
+**Ask:** scheduled daily perf-optimize cycle, section "about".
+**Lessons applied (read-receipt):** `state file branch drift` (compared on-disk perf-state.json against `main`, found main missing signal-tsla because PR #586 is still open/unmerged, reconciled by adding both signal-tsla and about to visited rather than re-testing signal-tsla).
+**Result:** `/about` measured (median of 3 Lighthouse runs, live prod): perf 100, FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 134.1KB. All targets met — clean, no fix needed.
+**Self-grade: 9/10.** Cost: didn't capture request_count for this run's raw JSON parse (network-requests audit key absent in this Lighthouse output), left it out of the report rather than re-running to backfill — minor completeness gap, not worth a 4th run.
