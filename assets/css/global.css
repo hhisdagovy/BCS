@@ -233,9 +233,12 @@ nav {
         transition: opacity 0.4s ease, visibility 0s linear 0.4s;
     }
 
+    /* inherit, not visible — see the note in nav-premium.css. An explicit
+       `visible` here would let an open mobile drawer paint through the
+       member-page auth gate. */
     .nav-links.active {
         opacity: 1;
-        visibility: visible;
+        visibility: inherit;
         pointer-events: all;
         transition: opacity 0.4s ease, visibility 0s linear 0s;
     }
@@ -1507,7 +1510,7 @@ footer {
 
     .nav-sub-panel.active {
         opacity: 1;
-        visibility: visible;
+        visibility: inherit;
         pointer-events: all;
         transition: opacity 0.35s ease, visibility 0s linear 0s;
     }

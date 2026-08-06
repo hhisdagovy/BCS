@@ -770,3 +770,5 @@
 {"from":"flex-item-min-width-auto-clips-long-text","to":"fixed-column-grid-strands-added-cards","rel":"refines"}
 {"from":"flex-item-min-width-auto-clips-long-text","to":"overflow-x-clip-rule","rel":"supports"}
 {"from": "fixed-column-grid-strands-added-cards", "to": "flex-fill-scroll-basis-zero", "rel": "sibling", "reason": "both are flex-basis-misapplied-to-the-wrong-axis gotchas"}
+{"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "nav-footer-injection", "rel": "refines"}
+{"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "guide-pages-auth-loads-late", "rel": "supports"}
