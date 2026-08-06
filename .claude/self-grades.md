@@ -2423,3 +2423,19 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Lessons applied (read-receipt):** `state file branch drift` (compared on-disk perf-state.json against `main`, found main missing signal-tsla because PR #586 is still open/unmerged, reconciled by adding both signal-tsla and about to visited rather than re-testing signal-tsla).
 **Result:** `/about` measured (median of 3 Lighthouse runs, live prod): perf 100, FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 134.1KB. All targets met — clean, no fix needed.
 **Self-grade: 9/10.** Cost: didn't capture request_count for this run's raw JSON parse (network-requests audit key absent in this Lighthouse output), left it out of the report rather than re-running to backfill — minor completeness gap, not worth a 4th run.
+
+## 2026-08-05 — contact page box-sizing fix + phone number removal (PR #589)
+
+**Ask:** fix oversized empty space in each contact-page info-card box, remove the phone number from the contact page and the footer.
+**Read-receipt:** did not apply `fixed-column-grid-strands-added-cards` before diagnosing — it was the exact prior session that wrote the mobile fix (`flex-direction: column` override) now shown to be the bug's source. Found this only while writing the self-grade, not during the fix itself.
+**Root cause:** the 2026-08-04 session gave `.contact-info-card` a desktop `flex: 1 1 280px` (280px meant as a row-layout width basis) and added `flex-direction: column` in the mobile media query, but did not reset the card's flex-basis for the new axis. In a column flex container the main axis is vertical, so the unchanged `280px` basis became a 280px *minimum height* on every card — the empty-space bug reported.
+**Self-grade: 8/10.** Cost 2: skipped the Rule 14 think-bank scan before starting, so didn't surface the node documenting this exact axis-switch trap until after re-deriving it by inspection.
+**Superseded on merge (2026-08-06):** PR #585 landed first and reverted `.contact-info-row` to `repeat(auto-fit, minmax(232px, 1fr))` grid, which removes the flex axis entirely — so this PR's `flex: 1 1 auto` fix targets CSS that no longer exists, and its phone removal was already achieved. Only the durable lesson was carried across, sharpened onto the existing node with the auto-fit route recorded as the way that avoids the bug class.
+
+## 2026-08-06 — merge all open PRs into main
+
+**Ask:** merge every open PR into main and resolve the conflicts.
+**Read-receipt:** applied `dont-relitigate-merge-instructions` (flagged nothing twice, just merged), the state-file branch-drift lesson (newest `cycle_start` wins, reconcile rather than overwrite), and `think-bank-verify-is-the-ci-gate` (ran `npm run verify:think-bank`, not just `build`).
+**Did:** merged #585, #586, #587, #588 in creation order. Three conflicts: footer-component.js + contact.html (#585 vs #584's phone channel — resolved wholly in favour of #585, the explicit follow-up), perf-state.json (#586 vs #588, both appended to the same arrays — kept both, dropped #588's now-stale "PR #586 unmerged" qualifier), hygiene-state.json (two runs logging the same cycle 9 — kept the newer cycle_start, merged both history sentences).
+**Caught beyond the merge:** #588 sat at UNSTABLE because its think-bank node used a `summary`/`type` shape instead of `name`/`learned`, failing the ship-blocking health check. A plain merge would have pushed a red gate to main. Rewrote it to the sibling node's schema. Also swept the dead flex declarations the grid revert left inert in contact.html's mobile query.
+**Self-grade: 9/10.** Cost 1: verified contact.html in the browser only after committing all four merges, so a layout regression would have been found four commits deep rather than at the merge that caused it. Fix: verify the one PR with real frontend changes immediately after resolving its conflict, before moving to the next merge.
