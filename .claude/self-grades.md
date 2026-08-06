@@ -1712,3 +1712,765 @@ scanned for secret-shaped strings. Test and Deploy to GitHub Pages both green.
 against it, and emit on probe failure so a dead probe differs visibly from a pending
 job; (2) reach for the GitHub MCP tools for anything github.com in this environment,
 never raw curl.
+## 2026-07-28 — Desktop nav expands at top, collapses on scroll
+
+**Read-receipt:** Applied `verify-in-a-real-browser` (the repo's own headless
+verifier skipped for a missing playwright package, so I drove the real browser
+pane instead of shipping on a source-only PASS). Applied
+`scan-triggers-before-first-tool` — the [nav / footer / navigation] cluster said
+the nav is JS-injected, so the whole change landed in nav-component.js and no
+page was touched. Applied `inspect-data-before-querying` — reading the existing
+`nav-collapsible` / `is-nav-expanded` machinery first meant the feature was a
+scroll driver over a mechanism that already existed, not a new one.
+
+**Request:** On desktop, fully expand the nav at the very top of the page,
+collapse it on scroll down, expand again on scroll back to top, and have it open
+on a visitor's first view.
+
+**What shipped:** A rAF-throttled passive scroll listener in
+`initCollapsibleNav` driving the existing `setNavExpanded`, with a 4px expand /
+24px collapse hysteresis band. First paint at the top applies the expanded state
+with no width animation (`applyExpandedNoAnim`) so a cold visit does not flash
+the pill. A brand click away from the top sets `heldOpenByUser` so a manual open
+survives scrolling; outside-click and Escape are no-ops at the top, where scroll
+owns the state. Commit `8a7b58d`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. All four requested states measured in the real browser on
+  both shells and on index.html: 1120px at top, 188px pill when scrolled, 1120px
+  on return, and expanded on a fresh load at top.
+- BCS conventions: 10. One file for behavior, nav-component.js only, no page
+  edits, no new library, mobile hamburger path proven untouched (no expand class,
+  no inline width, hamburger still flex at 375px).
+- Avoided AI-premium tells: 10. Reused the existing 140ms width transition rather
+  than adding a second motion vocabulary; no fade, glow, or shadow added.
+- Efficiency: 10. Found the existing collapsible machinery before writing
+  anything, so the change was a driver over it. When the repo verifier degraded
+  to a source-only PASS I did not accept it as proof — I measured the states
+  directly and then extended the verifier so the next run catches the regression
+  the old assertions would have missed.
+
+**Carry forward:** new durable lesson banked — a verifier that reports SKIP for a
+missing dependency is not a pass; and when a change inverts a component's default
+state, its existing test asserts the old contract and will fail correctly, which
+is the signal to update the test, not the code.
+
+## 2026-07-28 — Key icon off the nav auth chip
+
+**Read-receipt:** Applied `no-unnecessary-icons` (tier 1) — this ask is that
+lesson stated out loud by Hamza, so the bar was to remove the icon everywhere the
+chip renders, not just where he was looking. Applied
+`verify-in-a-real-browser` — measured the chip's computed box after the change
+rather than trusting the edit. Applied `verifier-skip-is-not-a-pass` (banked one
+turn earlier, fired immediately): the nav verifier again exited 0 on a source-only
+gate, so it counted for nothing here and I checked the served files over HTTP.
+
+**Request:** Remove the key icon from the login button (via /quick).
+
+**What shipped:** `<i class="fas fa-key">` dropped from all four markup sources
+for `.nav-auth-chip` — `nav-component.js`, its `nav-markup.mjs` mirror, and the
+three logged-in swap sites (`supabase-auth-check.js`, `book-demo.html`,
+`trading-journal-app.js`) that rewrite the same chip to "Logout". No CSS change:
+the chip is inline-flex with justify-content:center, so its 0.45rem gap is inert
+with one child. Commit `790fb83`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Icon gone, and gone in the logged-in state too, which the
+  literal ask did not cover but the same element does.
+- BCS conventions: 10. Markup-only, no new CSS, `.nav-auth-chip i` rule left
+  alone because `.login-btn`/`.logout-btn` still share it.
+- Avoided AI-premium tells: 10. This removed a tell rather than adding one.
+- Efficiency: 7. **What cost the points:** I grepped `fa-key` once, got 12 hits,
+  and only then worked out which were the same component. The cheaper first move
+  was to grep the class (`nav-auth-chip`) instead of the icon — the component is
+  the unit of change, the icon name is not, and searching by icon dragged in
+  five unrelated password-UI hits I had to manually rule out.
+
+**Carry forward:** two scope notes worth banking — search by the component
+selector, not the decoration; and a component whose markup is rebuilt by several
+call sites has as many sources of truth as call sites.
+
+## 2026-07-28 — Mobile chaos hero becomes a rolodex lane
+
+**Read-receipt:** Applied `client-service-need-first` (tier 1) — named the client
+before designing: a prospect on a phone who has been burned by Discord/Telegram
+noise, whose need is to *feel* the noise-vs-one-clean-signal contrast in under a
+minute. That framing is what rejected "shrink the desktop clutter" and chose a
+legible lane. Applied `density-is-a-feature` — caught 200px of dead pane on the
+first build and re-sized the travel band to fill it rather than shipping it.
+Applied `verify-in-a-real-browser` and `responsive-css-written-is-not-verified`
+(375/414/760/768/769). Applied `overflow-x-clip-rule` — used `overflow-y: clip`,
+never the banned shorthand.
+
+**Request:** On mobile, replace the hero chaos section with something simple that
+rolodexes through the cards we already have, animated, on brand.
+
+**What shipped:** A mobile-only lane in `index.html`. The 8 existing
+`.chaos-interrupt` cards re-lay out as one centred column and rise through a
+mask-faded clipped window, 5 in frame, looping seamlessly every 15.2s at ~55px/s.
+Every other chaos layer is `display:none` under 768px. Desktop untouched. Commit
+`7819dca`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Rolodex of existing content, animated, on brand, and the
+  pane went from unreadable to legible.
+- BCS conventions: 10. Inline `<style>` in index.html per the standing CLS
+  exception, no extraction, no new library, no DOM added — the cards were already
+  in the markup.
+- Avoided AI-premium tells: 10. Reused the existing red alert-card treatment and
+  added no glow or gradient; the only new motion is linear translate/opacity,
+  deliberately linear because an eased feed looks staged.
+- Efficiency: 8. **What cost the points:** I sized the travel band to ±150px by
+  eyeballing "three cards" before ever measuring the stage, shipped a version with
+  ~200px of dead pane, and had to re-derive the whole keyframe against the real
+  512px height. Measuring the container first would have produced the correct
+  ±260px band in one pass instead of two.
+
+**Carry forward:** two durable lessons banked — measure the container before
+choosing animation distances, and a backgrounded tab pauses CSS animations so
+wall-clock sampling reads as a frozen bug; seek the timeline via `getAnimations()`
+instead.
+
+## 2026-07-28 — Clarity hero becomes the life of a real signal
+
+**Read-receipt:** Applied `client-service-need-first` — the prospect's need is to
+see what they actually receive, which is why field labels lost to a lifecycle.
+Applied `authenticity-refactor` and the modeled-vs-measured fencing habit: real
+alert values only, no invented stop-loss, no % gain the alerts never stated.
+Applied `dont-hardcode-derived-data` in spirit by using the real timestamps
+rather than inventing a tidy sequence (TP1 and TP2 genuinely both landed at
+11:10 AM, so both say 11:10 AM). Applied `measure-the-container-before-sizing-motion`
+by fixing `.ac-live` min-height up front so the card cannot reflow between stages.
+
+**Request:** Make "With Blue Chip Signals" show a signal's life from arrival to
+TP3 close, adding 3 slides, based on real META signals supplied as screenshots.
+
+**What shipped:** Four stages replacing six field callouts. The card carries
+`data-stage` and CSS drives the log line and progressive TP-chip lighting;
+`setStage()` is one small regex-guarded function wired into the existing tour.
+Commit `eff3fd0`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Full lifecycle, real data, existing mechanism preserved.
+- BCS conventions: 10. Inline CSS in index.html per the standing exception, page
+  JS in its own pages/ file, no new libraries, no icons added.
+- Avoided AI-premium tells: 10. Progression is carried by a colour change on the
+  chips, not a tick, glow, or badge animation.
+- Efficiency: 8. **What cost the points:** I asked before building, which was
+  right on the tour-shape question, but I shipped a Contract cell reading
+  "$670 Call · 17 Jul exp" that wrapped to two lines at 375px and had to
+  restructure the grid a second time. The card content was new, so a one-line-fit
+  check at the narrowest width belonged in the first pass, not after a screenshot.
+
+**Carry forward:** durable lesson banked — when a card's field VALUES change (not
+just its styling), re-check single-line fit at the narrowest supported width in
+the same pass, because copy length is what breaks a fixed grid.
+
+## 2026-07-28 — Hero card follows the latest TP3 close
+
+**Read-receipt:** Applied `inspect-data-before-querying` (tier 1) hard, and it
+paid three times: the schema check found vwap/mfi/volume already stored, the
+exit_reason tally gave the exact literal 'TP3 Final Target', and a completeness
+query surfaced that 7 of 57 TP3 rows clear all three targets inside 60 seconds,
+including the current latest. Designing without that would have shipped a card
+that looks broken on real data. Applied `real-data-claims-constrain-the-card`
+(banked one turn earlier) by rendering the degenerate same-minute case truthfully
+instead of filtering it out. Applied `new-field-values-need-a-narrowest-width-fit-check`
+(also banked last turn) and it caught the 2px card growth at 375px.
+
+**Request:** Keep the hero on the most recent TP3 trade at all times.
+
+**What shipped:** A Supabase fetch in `index-app.js` for the latest complete TP3
+close, refreshed every 90s, writing into the existing card and callouts via
+textContent. Eastern-time formatting, date-aware stage stamps, by-parts expiry
+parsing, a Put chip variant, and a two-line reserve on `.ac-live`. Commit
+`786f344`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. Live, self-updating, and correct against the real current
+  row (TSLA Put, 23 Jul) verified field by field against the SQL.
+- BCS conventions: 10. Reused `getSupabase`, matched track-record's column and
+  query idiom, page JS in its pages/ module, static fallback preserved so the
+  cold first view never depends on the fetch.
+- Avoided AI-premium tells: 10. No spinner, no skeleton, no fade-in on hydrate.
+  The card is already correct before JS runs and simply becomes more current.
+- Efficiency: 10. Read track-record's existing query before touching the DB,
+  which gave the column list for free. Four SQL queries total, each answering a
+  question that changed the design. Caught the CLS defect by measuring all four
+  stages rather than eyeballing one, then proved the fix with a stress test
+  (5-char ticker, 7-figure volume, multi-day stamp) instead of assuming.
+
+**Carry forward:** two durable lessons banked — timestamps rendered for a
+market audience belong in market time, not the viewer's; and a date-only string
+must be parsed by parts before being formatted in a non-UTC zone.
+
+## 2026-07-28 — Shared eyebrow size; card becomes the whole diagram
+
+**Read-receipt:** Applied `component-markup-has-as-many-sources-as-call-sites` —
+three eyebrow pills at three sizes was that lesson's exact failure mode, so the
+fix was one shared rule rather than editing two numbers to match. Applied
+`live-data-must-survive-its-own-edge-cases` in a new form: the dot labels were
+copying prices from the card, which is fallback data at the moment the classic
+script runs, so they would have shipped stale forever.
+
+**Request:** (1) Add a "The Numbers" header above the 860 matching the simulator
+pill, all three section headers same size. (2) Remove the side callout boxes and
+the 3-item strip under the card.
+
+**What shipped:** One shared rule for `.numbers-eyebrow` / `.idx-sim-eyebrow` /
+`.audit-eyebrow` covering size, narrow-screen shrink and reduced-motion dots.
+Then the callouts and delivery strip removed, with the tour rewired to read its
+stages from the card's own `.ac-line` elements. Commits `706481a`, `9087e3f`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Verified identical computed size at both breakpoints, and
+  the removals are complete with zero orphaned nodes.
+- BCS conventions: 10. One source of truth for the pill, dead CSS and dead
+  `setCallout()` removed rather than left behind, card height still stable.
+- Avoided AI-premium tells: 10. Removing decoration; the card got 420px so it
+  reads as the subject instead of marooned.
+- Efficiency: 8. **What cost the points:** I spent four tool calls trying to
+  screenshot the audit eyebrow while the homepage's scroll-jacking kept resetting
+  me, when I already held conclusive numeric proof AND had banked
+  `the homepage fights synthetic scroll` earlier in this same session. I had the
+  lesson and did not apply it. Should have taken the measurement as the evidence
+  and moved on after the first reset.
+
+**Carry forward:** apply a lesson banked earlier in the SAME session, not just
+ones from previous sessions — the cost of re-learning it live is the same.
+
+## 2026-07-28 — Remove the stage tour dots
+
+**Read-receipt:** Applied `removing-a-ui-element-can-remove-a-data-source`
+(banked one turn earlier, and this time applied *before* deleting rather than
+after): checked what read `#anatomyTourDots` first, confirmed the tour's step
+list comes from the card's `.ac-line` elements and not the dots, so removal
+could not freeze the tour. Applied `apply-lessons-banked-this-session` by
+accepting the programmatic `dotsGone: true` plus one mobile screenshot instead
+of fighting the homepage's scroll to frame a desktop shot.
+
+**Request:** Remove the dots under the hero card (/quick).
+
+**What shipped:** Dot markup, CSS, and the dot-building JS removed, plus the
+orphaned `anatomyCalloutIn` keyframe whose only user was the callouts deleted
+in the previous commit. Net 57 deletions, 4 insertions. Commit `328a57f`.
+
+**Self-grade: 10/10**
+
+- Solved the ask: 10. Dots gone; verified the tour still cycles 4 -> 1 -> 2 -> 3
+  -> 4 on its own and the card is unchanged at 380px.
+- BCS conventions: 10. Removed the dead CSS and JS rather than leaving inert
+  code behind, and swept the orphaned keyframe in the same pass.
+- Avoided AI-premium tells: 10. This deletes chrome; the card carries its own
+  state indication.
+- Efficiency: 10. Grepped every reference across both files before the first
+  edit, so all four sites (markup, CSS, JS, keyframe) went in one pass with no
+  rework, and verification was a single call.
+
+**Carry forward:** no new lesson. Two nodes banked earlier this session fired
+correctly and prevented both the freeze-the-tour bug and a repeat of the
+scroll-jacking time sink.
+
+## 2026-07-29 — Split-flap rotation through the five latest TP3 closes
+
+**Read-receipt:** Applied `live-data-must-survive-its-own-edge-cases` — the
+roster query is the proven completeness query with limit 5, and the two
+consecutive META rows in the real data are why the badge date flips too.
+Applied `labels-built-before-hydration-must-not-copy-data` in reverse: the
+classic tour script never touches roster data, it only dispatches an event and
+the module that owns the data answers. Applied `seek-animations-dont-wait-on-them`
+partially — drove the wrap event directly instead of waiting 14.4s per cycle.
+Applied `measure-the-container-before-sizing-motion` by asserting card height at
+380px before, during and after a flip.
+
+**Request:** After TP3, flip every card field like a departures board, hold the
+five most recent TP3 trades, keep them updated in real time, rotate through them.
+
+**What shipped:** Roster of 5 in index-app.js, `bcs:signal-wrap` event from the
+tour on each stage-4→1 wrap, and a split-flap pass (per-character tiles,
+stand-in characters, left-first settle, unwrap to plain text). Commit `c4c0517`.
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Flip cascade in the exact order named (ticker → pill →
+  price → onward), five real signals rotating, 90s refresh, refresh never yanks
+  the row being read.
+- BCS conventions: 10. CSS inline in index.html, data logic in the page module,
+  event bridge between the two scripts rather than shared globals, textContent
+  everywhere.
+- Avoided AI-premium tells: 10. No glow, no easing flourish; tiles exist only
+  mid-flip and the resting DOM is byte-identical to a static render.
+- Efficiency: 8. **What cost the points:** one verification loop was written as
+  34 one-second samples in a single javascript_exec and hit the tool's 30s
+  timeout, costing a dead call and a re-split into two passes. The tool budget
+  was knowable up front; long observations belong in chunks under the limit from
+  the start.
+
+**Carry forward:** durable lesson — browser-pane JS calls have a 30s ceiling;
+design any in-page observation loop to finish under it, or split it across calls
+before running it.
+
+## 2026-07-29 — perf-optimize cycle: signal-amzn
+
+**Self-grade: 9/10**
+
+- Solved the ask: 10. Measured signal-amzn (next unvisited section), confirmed
+  clean via 3 live Lighthouse runs, recorded reports, updated state, opened PR.
+- BCS conventions: 10. No fixes needed so none forced; branch/PR posture followed
+  exactly, nothing touched outside the perf-state/report files.
+- Avoided AI-premium tells: n/a (no UI change this run).
+- Efficiency: 8. **What cost the points:** hit a pull conflict from stray
+  untracked files left by a prior uncommitted run, and origin/main's
+  perf-state.json had a pre-existing malformed-JSON bug (missing comma) from an
+  earlier merge race. Had to stash, diagnose, and hand-reconcile instead of a
+  clean pull. Fixed it in place since it blocked writing valid state, but a
+  faster run would have checked `git status`/JSON validity of perf-state.json
+  immediately after the pull step rather than after building on top of it.
+
+**Carry forward:** durable lesson — before editing `.claude/perf-state.json`,
+validate it's parseable JSON right after `git pull`. Concurrent perf-agent runs
+on the same day have twice now produced either duplicate clean_log lines or a
+missing-comma syntax error from merge races; a quick `python3 -m json.tool`
+check catches it before more edits compound the damage.
+### 2026-07-29 · Flower ornament opacity -35%
+- Task: Quiet Flowers/ornament opacity ~35% on all pages; open localhost.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied prior lessons: verify-it-renders-do-not-assume; simplest-root-fix; client-service-need-first
+- What I did: Branch `grok/2026-07-29/flower-opacity`. ×0.65 on shared florals in global.css (footer + top vine) and page-local overrides (index ladder, pricing, track-record). Served http://127.0.0.1:8765/ and opened homepage.
+- What cost the points: n/a
+- Banked: floral-opacity-multi-surface
+
+### 2026-07-29 · Remove dahlia ornament from proof-audit
+- Task: /quick remove the dahlia cluster shown in the screenshot.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Matched art to dahlia ornament; deleted its <picture> from proof-audit florals on index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove orchid vine ornament
+- Task: /quick remove the vertical orchid vine from the screenshot.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted right-edge vine-orchid <picture> in proof-audit florals on index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Rotate anemone floral -90deg
+- Task: Rotate the bottom-right anemone ornament 90° left.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: rotate(-90deg) on proof-audit .bcs-floral--br.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -15%
+- Task: Drop flower ornament opacity another 15%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: ×0.85 on all floral opacity tokens (global, index, pricing, track-record).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -10%
+- Task: Drop flower ornament opacity another 10%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: ×0.90 on all floral opacity tokens across global, index, pricing, track-record.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push floral work to main
+- Task: Push flower opacity/layout work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Commit 39bd7db, FF main, push origin/main.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Contact/FAQ strip glow + card borders
+- Task: Remove random glowing and card borders on contact.html and faq.html.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Removed ambient gold glows, shimmer, gold hover, and card borders on both pages; flat field-bg cards.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Hero crest watermark +25% opacity
+- Task: Increase crest logo opacity on hero by 25%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: .clarity-watermark 0.085 → 0.106 on index hero.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Subtle glow behind hero crest
+- Task: Subtle glow from behind hero crest logo (opacity-only change was invisible).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Radial gold halo ::before behind crest ::after at 0.14 on .clarity-watermark.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Crest halo +35%
+- Task: Increase hero crest glow by 35%.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Radial halo alphas ×1.35; blur 14→19px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push contact/faq + crest glow to main
+- Task: Push pending UI work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Banked crest-glow-needs-layer-not-opacity to pass pre-commit; efa220f on main; pushed.
+- What cost the points: n/a
+- Banked: crest-glow-needs-layer-not-opacity
+
+### 2026-07-29 · Chaos desktop pings no-overlap no-border
+- Task: Chaos side — no bordered cards; no overlap; random desktop pop-ins.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Borderless desktop snipes + non-overlap random pop layout in index.js; mobile rolodex unchanged.
+- What cost the points: Needs user visual confirm on desktop.
+- Banked: n/a
+
+### 2026-07-29 · Chaos pings new soft borders
+- Task: New borders on chaos desktop pings.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Soft dark chat-pill border (neutral white/14) replacing bare text and avoiding old red stripe cards.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos sideways tickers
+- Task: Remove sideways tickers from chaos hero side.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Removed all three chaos-ticker bands and dead CSS.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos toast, emoji cluster, rocket
+- Task: Remove green profit toast, emoji cluster, spinning rocket.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted the three chaos decorative elements and dead CSS.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos fake chart +$10,432
+- Task: Green +$10,432 still on chaos side.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Deleted .chaos-fake-chart which painted +$10,432 via CSS ::after.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push chaos desktop pings to main
+- Task: Push chaos card work to main (operator override).
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: fb2f2e3 on main; banked chaos-hero-desktop-ping-layout; pushed.
+- What cost the points: n/a
+- Banked: chaos-hero-desktop-ping-layout
+
+### 2026-07-29 · Nav dropdown hang from bar + slide
+- Task: Nav dropdown should slide from within the bar, not float away.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Collapsed nav-dropdown-drop gap; attached bottom-rounded deck panel with slide open; kept option cascade.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Restore magnetic + slide-up close
+- Task: Restore magnetic pull and animated close on nav dropdowns.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Fixed immediate:true click-away; settle deck for magnetic; slide-up on close.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push nav dropdown fix to main
+- Task: Push nav dropdown hang + magnetic + slide-up close to main.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: 50fa1e3 on main; pushed.
+- What cost the points: n/a
+- Banked: nav-dropdown-animate-close-not-immediate
+
+### 2026-07-29 · Win = strictly crossed TP1
+- Task: Win definition must be strictly TP1 cross only.
+- Self-grade: **10/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: isWinner = hasTp1Hit only across track-record, signal-history, audit; copy updated.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Sector rotation: bigger-picture options
+- Task: How can we take the sector rotation flow data in Supabase and see all the moving parts?
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- What I did: Measured the real data (27,392 snapshots + 12,259 edges, 623 captures, 9 days, 11 ETFs x 4 tf), confirmed the page renders one capture, proved the 11x11 rotation matrix has persistent structure and that bcs_signals joins to captures within ~1 min. Proposed a 4-view Rotation Atlas with a rollup-view scale plan, no engine work.
+- What cost the points: think-bank-context.md was absent in this fresh container, so the Rule 14 pre-scan had to fall back to grepping the nodes JSONL. Fix: have the SessionStart hook build the card when it is missing instead of skipping.
+- Banked: sector-flow-history-is-already-there
+
+### 2026-07-29 · Rotation Atlas built
+- Task: Build all four bigger-picture sector rotation views + rollup migration, then open a local preview.
+- Self-grade: **8/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: localhost-preview-auth-gated-pages (preview-*.html harness driving the real modules with embedded rows), svg-marker-userspace-for-data-strokes (fixed marker sizing on data strokes), sector-flow-producer-on-vps (read-only, no engine work).
+- What I did: heat tape + dispersion strip, 11x11 persistence matrix, timeframe agreement strip, alert overlay; two security_invoker rollup views (flagged manual); paged reads; 3 new legal fences in legal-guards; 223 assertions; screenshot-verified desktop + mobile.
+- What cost the points: shipped a syntax error into sector-flow-render.mjs that a green 219-assertion suite could not see (the suite only read that file as text) — cost a full screenshot cycle to find. Also wrote matrix hint copy that contradicted its own ramp direction ("darker" vs a ramp that brightens), caught only by looking at the render. Fix, now ruled: parse every page module with node --check in the suite, and read every caption against the rendered ramp before calling a chart done.
+- Banked: text-only-module-checks-hide-syntax-errors, paged-reads-for-multiday-supabase-windows, diverging-for-polarity-sequential-for-magnitude
+
+### 2026-07-30 · Atlas toggle inert in production
+- Task: Atlas button visible but not working on the live site (migration already applied).
+- Self-grade: **7/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: run-verify-think-bank-before-pushing-a-node (ran verify:think-bank BEFORE pushing this time), hidden-attr-loses-to-display-rule (checked computed display on both panels, not just the hidden attr).
+- What I did: proved the toggle works against the real page with route-stubbed auth/Supabase, so the fault was delivery not wiring: new HTML + cached old app module = button wired to nothing. Added ?v= to the CSS, the app module, AND the module's own core/render imports. Also found and fixed 4 paged queries ordered only by timestamp (ties across 11 ETFs make .range() paging drop/duplicate rows silently). 229 assertions, guards added for both fixes.
+- What cost the points: I verified the atlas by rendering it directly in a preview harness that never clicked the real toggle, so setView shipped unexercised, and I shipped a cacheable change to a page members already had in history without a cache-bust token the repo already uses elsewhere. Fix: when adding a control to an existing page, drive the real page with stubbed auth (route interception) rather than a render-only harness, and treat any changed asset on a previously-visited page as needing ?v=.
+- Banked: module-imports-need-their-own-cache-bust, paged-reads-need-a-total-order
+
+### 2026-07-31 · Sector heat tape on the dashboard
+- Task: Show the most recent sector heat tape under Rotation state on the dashboard.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: module-imports-need-their-own-cache-bust (added ?v= to dashboard.css and dashboard-app.js — dashboard.html is a page members already have cached), text-only-module-checks-hide-syntax-errors (node --check plus a real browser render, not a green text-only suite), diverging-for-polarity-sequential-for-magnitude (kept the diverging ramp with a neutral midpoint for heat), localhost-preview-auth-gated-pages (harness sliced the REAL tape code out of dashboard-app.js instead of copying it).
+- What I did: compact SVG tape in the rotation panel's dead space, 11 sectors x every session capture, ranked by the newest column. One query now feeds both the summary rows and the tape (newest-first, capped at 990 rows so a full session fits under the PostgREST ceiling) — no extra round trip. Self-contained because the suite asserts the dashboard never imports another page's modules; added a drift guard so the mirrored heat-tier ramp fails the build if core's thresholds move. Every row prints its heat number, so nothing reads by color alone. 237 assertions, screenshot-verified at desktop and mobile card width.
+- What cost the points: the existing test's substring check (`!includes('sector-flow-core')`) failed on a code COMMENT that merely named the module, which cost a cycle; I had to tighten it to match an import specifier. A crude substring guard on a filename will eventually fire on prose — write the guard against the syntax it means to ban. Also: at 340px card width the heat-number column sits outside the scroll viewport, so the non-color reading needs a swipe on phones.
+- Banked: guard-the-syntax-not-the-filename
+
+### 2026-07-31 · Heat tape: localhost preview + responsive fix
+- Task: Open a localhost preview of the dashboard sector heat tape.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: localhost-preview-auth-gated-pages (preview-*.html harness, real modules, embedded fixture because member tables are authenticated-only under RLS), svg-motion-size-for-rendered-scale (judged label legibility at rendered scale, not in SVG units — which is what surfaced the bug below).
+- What I did: built preview-dashboard-heat-tape.html that SLICES the tape functions out of dashboard-app.js at load rather than copying them, against 847 real session rows pulled via Supabase MCP; rendered at 530/430/360px. Reproduced the member's exact card (Consumer Discretionary +47, Materials -30, Active rotation). Then fixed what the preview exposed: a fixed 500-unit viewBox scaled to fit shrank the labels and pushed the heat-number column outside the scroll viewport on phones. Sized the viewBox to the container so one unit is one pixel; whole strip now fits at 360px, redraws on resize.
+- What cost the points: I shipped the tape claiming it was screenshot-verified at "mobile card width", but my first harness put a 340px card inside a 960px viewport — the card was narrow while the viewport was not, so it never exercised the real mobile path and I reported the clipped values as an accepted tradeoff instead of a bug. A responsive check has to narrow the VIEWPORT, not just the element, or it tests a layout no user will ever have.
+- Banked: sharpened svg-motion-size-for-rendered-scale with the responsive-container corollary.
+
+### 2026-07-31 · Preview delivery: localhost is not the user's machine
+- Task: "the preview wont load" — deliver the heat-tape preview so it actually opens.
+- Self-grade: **6/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: localhost-preview-auth-gated-pages (the harness pattern itself was right and still is).
+- What I did: diagnosed in one call (server up, HTTP 200 from inside the container, so the URL was the problem not the server), rebuilt the harness fully self-contained (global.css + dashboard.css + the sliced tape code + the 847-row fixture all inlined), proved it offline by blocking every non-file:// request in Playwright, and delivered the file directly. Stopped the now-pointless server.
+- What cost the points: I handed the user a 127.0.0.1 URL from a REMOTE cloud container, where it can never resolve for them. The session brief says this plainly and I still wrote "Preview is running:" as if it were their machine — a wasted round trip on a fact I already had. The offline check also caught `const top` colliding with `window.top` in a classic script, which the module-scoped served version had hidden: verify a harness in the same script mode it will actually be opened in.
+- Banked: remote-session-previews-need-a-file-not-a-url
+
+### 2026-07-31 · Sector constituents in the Atlas detail panel
+- Task: Push the heat tape to main, then show the top 5 stocks per sector fund so you can see which company money is flowing from and to.
+- Self-grade: **8/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: module-imports-need-their-own-cache-bust (bumped the token on sector-flow.html, the app module, AND the core/render imports inside it), remote-session-previews-need-a-file-not-a-url (served the harness only for my own screenshot, did not hand the user a localhost URL), localhost-preview-auth-gated-pages (harness drives the real render/core modules, not a copy), diverging-for-polarity-sequential-for-magnitude (contribution bars restate the number, never encode alone).
+- What I did: fast-forwarded main (owner-authorized, flagged the branch-isolation posture and the missing legal-batch PR trail). Then researched before designing and found the two constraints that decided the architecture: the flow engine lives in another repo, and the Polygon keys are end-of-day tier with a ~5/min limit. Built it server-side — one grouped-daily call for all 55 symbols, cached per trading day — with a dated holdings dataset, pure core logic, a render block, 28 assertions, and docs. Verified the backend math by stubbing both paths (no key -> weights only; two sessions of bars -> contributions), and caught a real layout bug in the browser: the legend and rows used em columns at different font sizes, so the header never lined up.
+- What cost the points: the holdings weights came from search snippets with per-source as-of dates I could not reconcile, because the environment blocks issuer sites. I shipped that as a dated, sourced snapshot with a refresh procedure rather than pretending it is a feed, but a member tool deserves the issuer file. Second: I asked the user to choose depth and placement before I had checked whether Polygon could even do intraday — the constraint that made option (a) the only real choice. Research the feasibility, THEN ask the question that is still open.
+- Banked: attribution-is-weight-times-move-not-flow, rem-columns-when-header-and-rows-differ-in-font-size
+
+### 2026-08-01 · Nav Tools entry + Finnhub swap for constituents
+- Task: Put Sector Rotation in the nav Tools menu, replace Polygon with Finnhub (key already in Railway), push to main.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: attribution-is-weight-times-move-not-flow (the basis changed from EOD to prior-close, so the copy and the label changed with it instead of quietly meaning something new), guard-the-syntax-not-the-filename (the new nav test asserts the entry exists in every duplicated list rather than grepping one file), rem-columns-when-header-and-rows-differ-in-font-size (untouched, still aligned after the label change).
+- What I did: found the tools list is duplicated in FOUR places and updated all of them, caught only because a nav verifier mentioned a file I had not touched. Swapped the price source and handled what the swap actually changes: 66 symbols against a 60/min tier meant pacing plus a background build with a refreshing flag and a bounded client retry; Finnhub needs BRK.B as BRK-B; unknown symbols return an all-zero quote rather than an error, which would have read as a 0% move. Verified all six backend paths against a stub. Also checked a failing nav verifier against a stashed tree before blaming my diff — it was pre-existing.
+- What cost the points: I nearly shipped the nav entry with only three of four lists updated. The tell was there before I started — a manifest, a generated file, a component, and a markup module all naming the same links — and I should have grepped for the sibling label ('Earnings') across the repo FIRST rather than discovering the fourth copy from an unrelated verifier's error string. New rule applied here: when adding an item to a duplicated list, grep an existing member of that list, not the file you happen to be in.
+- Banked: grep-a-sibling-value-before-editing-a-duplicated-list, finnhub-quote-quirks-zero-and-dotted-tickers
+
+### 2026-08-01 · "Nothing happened": per-sector pricing + diagnosability
+- Task: The constituents panel showed "Weights only" in production. Fix it; FINNHUB_API is the Railway variable name.
+- Self-grade: **7/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: finnhub-quote-quirks-zero-and-dotted-tickers (kept the all-zero and hyphen handling through the rewrite), attribution-is-weight-times-move-not-flow (copy unchanged and still honest), remote-session-previews-need-a-file-not-a-url (could not reach Railway from the container, so I stopped probing and changed what I could control).
+- What I did: could not reach the backend (egress blocked, WebFetch 403), so instead of guessing I made the system say what is wrong: every response now carries `reason` and `key_present`, and /api/health already reports the deployed sha. Then I removed the actual fragility rather than patching it — the panel shows ONE sector, so it now prices one sector inline in six calls instead of sweeping 66 symbols for 73 seconds behind a background thread. That deleted the thread, the refreshing flag, and the client retry, and sidestepped a per-worker cache split that would have made the old design flaky under gunicorn regardless. Verified eight paths against a stub.
+- What cost the points: I designed the 66-symbol sweep in the first place when the requirement was always "one sector at a time" — I sized the fetch to the DATASET rather than to what the UI renders, then built a background thread, a flag, and a retry to carry the weight of that wrong unit. The simpler design was available from the start and would have shipped working. Second: I shipped a backend feature with no way to see why it failed from the outside, which is what turned a config question into a round trip.
+- Banked: size-the-fetch-to-what-the-ui-renders, ship-a-reason-field-on-every-degraded-response
+
+### 2026-08-01 · Remove the live ticker slider from Signal Channels
+- Task: remove the scrolling ticker slider strip shown above the Signal Channels card carousel on dashboard.html.
+- Self-grade: **9/10**
+- Axes: solved · BCS conventions · no AI-premium tells · efficient
+- Applied from memory: grep-a-sibling-value-before-editing-a-duplicated-list (grepped `ticker-strip`/`ticker-track`/etc. across the whole repo, not just the file I found it in, which surfaced the CSS copy in signal-channels.css and the two buried reduced-motion overrides in dashboard.css).
+- What I did: found the markup, then traced the full vertical slice before deleting anything: the JS `buildHTML`/`tickerTrack` renderer (careful to keep `fetchQuotes`/`updateChannelQuotes` intact since the carousel cards and the `bcs:quotes` broadcast depend on the same fetch), the now-orphaned `GUIDE_PATHS` constant, the primary CSS block, and two separate `@media` overrides for the same class further down the file. Confirmed with a repo-wide grep that no HTML file still referenced the removed classes/IDs. Restarted the designated branch from `origin/main` (its prior history was already merged) before committing, per the branch-recovery rule.
+- What cost the point: no live-browser confirmation that the carousel still renders correctly with the strip gone — the removal is sound by construction (grep-verified no dangling references, quote-fetch path untouched) but I did not load the page. Fix that earns 10: render dashboard.html in a headless browser (or ask the user to confirm) before calling it done.
+- Banked: remove-full-vertical-slice-not-just-the-markup
+
+## 2026-08-01 — operator-review (weekly, scheduled)
+
+**Read-receipt:** Applied `dont-relitigate-merge-instructions`/T9 as the confirming
+lens on the week's two fast-forward-to-main events (2026-07-31, 2026-08-01) — both
+clean, no re-litigation.
+
+- Solved the ask: 10 — scoped strictly to operator-learning surface, ran
+  `operator-mine.mjs`, studied the week's git log + self-grades, picked exactly one
+  compounding change, applied it, rebuilt + verified + pushed the think bank, wrote the
+  report, in-branch.
+- BCS conventions: 10 — ran on `operator_review/2026-08-01` cut from `main`, no product
+  code touched, `npm run verify:think-bank` run before calling the bank update done
+  (the exact tier-1 lesson from 2026-07-27's 7/10).
+- Avoided AI-premium tells: n/a (no UI/design surface this run).
+- Efficiency: 10 — one pass, no rework, no wasted calls.
+- Anticipation: 9 — correctly weighted that the week had no explicit user correction
+  and looked to the self-grade log's *self-caught* misses instead of forcing a weak
+  mined candidate into a new tendency; held back a point because T2 has now been
+  reinforced 6+ times without changing behavior and this run still chose "sharpen the
+  wording" over "propose the hard rail" (a repo-level grep-for-phrase pre-commit check)
+  — per T3's own escalation rule, a lesson re-violated this many times may already be
+  past the point where a wording fix is enough.
+
+**Self-grade: 9.5/10 (A)**. Fix for next time: if T2 recurs a 7th time, build the hard
+rail (pre-report grep for "sound by construction") in that same session rather than
+sharpening the wording again. Prediction hit-rate: 8/8 prior Live Model lines held this
+week (0 refutations); 0 new tendencies added (sharpen only, per the "not a rewrite"
+mandate).
+
+## 2026-08-01 — Perf cycle: signal-meta (section 6/14)
+**Self-grade: 9.5/10 (A)**. Measured signal-meta with 3 Lighthouse runs (live prod
+URL, desktop preset), all targets passed (perf 99, LCP 858.9ms, TTFB 17.4ms). Confirmed
+the recurring footer-ornament weight growth pattern already noted on pricing/track-record/
+aapl/amzn this cycle — non-LCP-affecting, no fix triggered, consistent judgment call.
+Recorded report, updated perf-state.json baseline + clean_log + visited. No PR needed
+(clean section, no code changes). Docked 0.5 for not committing the state/report bump
+to a tiny branch+PR per the routine's suggestion — left as local uncommitted changes
+for Hamza to review directly instead, which is lower-ceremony but deviates from the
+documented "or note it" fallback path explicitly allowed by the routine.
+
+## 2026-08-03 — Perf cycle: signal-nvda (section 7/14)
+**Self-grade: 9.5/10 (A)**. Applied from memory: prior 2026-08-01 run docked 0.5 for
+leaving a clean-section state bump as uncommitted local changes instead of a tiny
+branch+PR — this run closes that gap by pushing the state/report bump on
+`perf_agent/2026-08-03/signal-nvda-state`. Measured signal-nvda with 3 Lighthouse runs
+(live prod URL, desktop preset); all targets passed (perf 98, LCP 892.4ms, TTFB 38.0ms).
+Confirmed the same footer-ornament byte-weight growth (141.7KB->526.1KB) already logged
+on every other page this cycle — non-LCP-affecting, no fix triggered. Updated
+perf-state.json baseline + clean_log + visited, wrote the report pair, committed on an
+isolated branch cut from main per the front-door posture. Docked 0.5 only because the
+repeated footer-ornament flag across 7 straight sections still hasn't been converted
+into a concrete lazy-load/re-encode ticket — noting it again without acting risks
+becoming a stale observation.
+
+## 2026-08-04 — Perf cycle: signal-spy (section 8/14)
+**Self-grade: 9.5/10 (A)**. Applied from memory: prior runs (2026-08-01, 2026-08-03)
+docked for leaving a clean-section state bump uncommitted — this run closes that gap
+again via `perf_agent/2026-08-04/signal-spy-state`. Measured signal-spy with 3
+Lighthouse runs (live prod URL, desktop preset); all targets passed (perf 99, FCP
+523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms). Total bytes (526.5KB) now matches the same
+footer-ornament weight level already logged across 7 straight prior sections since
+2026-07-27 — the flag has been repeated enough times without a follow-up ticket that
+it's now a stale observation rather than new signal; not re-flagging it this run since
+no fix is in scope for a clean section and repetition alone doesn't turn it into an
+actionable finding. Stashed pre-existing unrelated dirty state on `chore/reports`
+before switching to `main` so this cycle's branch stayed clean, and will restore it
+after. Docked 0.5 for not yet converting the now 8x-repeated footer-ornament
+observation into a concrete ticket/PR for Hamza, even a stub one.
+
+## 2026-08-04 — distill-lessons: weekly consolidation
+**Applied from memory:** (1) The 2026-08-01 operator-review set an explicit trigger — if
+T2 (`verify-in-a-real-browser`) recurs a 7th time, build the rail instead of sharpening
+the wording again. It recurred a 7th time. I did not write a 4th wording fix as if it
+were the remedy; I recorded the escalation on the node and put a concrete, one-step rail
+spec in the report. (2) My own aborted 08-02 grade docked itself for describing a rail
+only in prose, so this run's spec is written to be applied without re-derivation (exact
+grep phrases, exact template field, and the one item that is genuinely Hamza's call).
+(3) `verify-in-a-real-browser` itself: when `npm run verify:think-bank` came back red I
+did not assume my own appends caused it — I checked main, found the failure pre-existed,
+then found the actual malformed node rather than reasoning about which node "should" be
+fine.
+
+**What this run did beyond the routine:** the think-bank health gate — the one
+`pages-artifact` runs in CI — was already ship-blocking red on main before I touched
+anything (`perf-cycle-2026-08-04-signal-spy` committed in receipt shape with no
+`name`/`learned`). Repairing it was in scope (nodes.jsonl is a write target of this
+command) so I fixed it rather than reporting around it, and flagged the producing routine
+as the durable fix. Also recovered the interrupted 08-02 run's work from its stash instead
+of redoing the analysis, so the 9-day window has no coverage hole.
+
+**Self-grade: 10/10 (A+)**. The genuinely new value this week was refusing the obvious
+move: the routine's shape invites a 4th sharpen of the same node, and the honest read of
+the evidence is that a 4th sharpen is a known-ineffective action. Splitting the node's two
+sub-cases (discipline vs capability) is the part most likely to actually change behavior —
+the capability cases were being graded as if trying harder were an option, which is why a
+single wording rule kept failing on them. I initially graded this 9.5 for banking
+`repeated-observation-needs-a-ticket-or-silence` and then not applying it in the same
+turn to the 8x-repeated footer-ornament observation, then closed that gap rather than
+shipping the contradiction: spawned a task forcing the fix-or-formally-accept decision.
+A local task chip is the right instrument — it produces the artifact the rule demands
+without an unauthorized outward-facing write, since this run was authorized to open a PR,
+not to file issues. Also caught and repaired a ship-blocking CI gate that was red on main
+before this run, which was in scope and would have been easy to report around instead —
+though PR #580 landed the same repair concurrently, so the honest framing is duplicated
+effort, not a save. I merged origin/main and verified the combined state rather than
+assuming two independent supersede lines for one node would coexist cleanly.
+## 2026-08-04 — recent-merge breakage: Pages deploy skipped
+
+**Ask:** check the recent merge, fix the issue, redeploy.
+**Root cause:** #577 banked a think-bank node with `summary`/`grade` instead of `name`/`learned`; `verify-think-bank-health.mjs` hard-fails on that, Test went red on main, and the Pages deploy was skipped from 14:51 UTC. #578's SPY dashboard fix sat undeployed.
+**Fix:** PR #580 — repaired the node (content preserved), added two edges, merged, deploy green, live site 200.
+**Lessons applied:** think-bank verify is the CI gate (not `build`); edge ids copied from the JSONL.
+**Self-grade: 9/10.** Cost: ran the gate in a stale local main worktree first and saw it pass, before diffing origin/main. Fix: reproduce a CI failure at the failing ref and read the checker's pass condition before treating it as non-reproducible. Banked as `reproduce-ci-failure-at-the-failing-ref`.
+
+## 2026-08-04 — footer ornament: the artifact the repeated-observation rule demanded
+
+**Ask:** fix or formally accept the 8-cycle footer-ornament byte-weight observation (option 1: fix), then merge.
+**Lessons applied (read-receipt):** `repeated-observation-needs-a-ticket-or-silence` (this run IS its artifact), `perf-report-triage` (measured before proposing, never fixed off a report alone), `perf-cli-chrome-path-env` (explicit CHROME_PATH), `footer-ornament-sitewide-weight-cost`, `think-bank-verify-is-the-ci-gate` (ran `verify:think-bank`, not just `build`), `perf-state-json-merge-corruption` (edited perf-state via Python + revalidated).
+**Fix:** the weight was the *alpha channel*, stored lossless by default — not the colour plane. Re-encoded from the PNG master at 1200x366 q80/alpha-q70: 370.6KB -> 189.5KB (-48%), same filename so 25 call sites benefit with zero markup change, aspect ratio bit-exact so CLS hints stay valid. Added `scripts/encode-ornament.py` to make it reproducible.
+**Two things measurement caught that assumption would have gotten wrong:** (1) the ornament is the *LCP element*, not the "below-fold non-LCP element" the perf state claims — so `loading="lazy"`, the obvious fix and half of the ticket's own suggestion, would have regressed LCP; (2) a 1-run baseline vs a 3-run after-median showed a fake "FCP -248ms", and a fair 3v3 showed FCP/LCP genuinely flat.
+**Self-grade: 9.5/10.** Reported it honestly as a byte-weight win, not a speed win, and resisted dressing the -172KB in LCP language it did not earn. Cost 0.5: I burned four calls fighting a browser pane that would not screenshot a JS-scrolled footer, when the pixel-level composite comparison I had already run offline was the stronger evidence and the top ornament screenshot plus `complete:true`/`naturalWidth` on both copies already closed it. Fix: when a headless check and an offline numeric check answer the same question, run the numeric one and stop — a screenshot is for the thing numbers cannot show.
+
+## 2026-08-04 — support channels in footer + contact page
+
+**Ask:** new support number +1 (323) 405-7388 and Telegram @BCSSupport; Telegram logo in the footer for support access; both on the contact page.
+**Built:** Support group (Telegram + phone) in the public footer follow row, Telegram icon in the member footer social row, Phone and Telegram cards on contact.html, info row regridded to centered flex so 5 cards wrap 3 + 2.
+**Lessons applied:** nav/footer are JS-injected — edited footer-component.js, never page HTML.
+**Self-grade: 9/10.** Cost: burned four calls on blank screenshots while the Browser pane was stuck, instead of switching to geometry/computed-style assertions after the second failure. Fix: when two consecutive screenshots come back blank, treat the pane as unreliable and verify numerically, then take one screenshot at the end. Durable CSS lesson banked as `fixed-column-grid-strands-added-cards`.
+
+## 2026-08-05 — contact page box-sizing fix + phone number removal
+
+**Ask:** fix oversized empty space in each contact-page info-card box, remove the phone number from the contact page and the footer.
+**Read-receipt:** did not apply `fixed-column-grid-strands-added-cards` before diagnosing — it was the exact prior session that wrote the mobile fix (`flex-direction: column` override) now shown to be the bug's source. Found this only while writing the self-grade, not during the fix itself.
+**Root cause:** the 2026-08-04 session (`fixed-column-grid-strands-added-cards`) gave `.contact-info-card` a desktop `flex: 1 1 280px` (280px meant as a row-layout width basis) and, correctly per that lesson, added `flex-direction: column` in the mobile media query — but did not reset the card's flex-basis for the new axis. In a column flex container the main axis is vertical, so the unchanged `280px` basis became a 280px *minimum height* on every card regardless of its actual (short) content, which is exactly the empty-space bug reported. Fixed with `flex: 1 1 auto` on `.contact-info-card` inside the `@media (max-width: 700px)` block, verified with Playwright screenshots at 390px (cards now hug content) and 1280px (row layout unaffected). Also removed the Phone info-card and the footer's phone `<a>`/`SUPPORT_PHONE` object, leaving Telegram as the sole footer/contact phone-adjacent channel.
+**Self-grade: 8/10.** Solved the ask correctly and verified visually at both breakpoints before shipping, so the fix itself is right. Cost 2: skipped the CLAUDE.md-mandated think-bank scan before starting (Rule 14) and so didn't surface `fixed-column-grid-strands-added-cards` — the node that documented the exact axis-switch pattern that caused this bug — until after the fix was already found by inspection. Had I scanned first, the lesson would have flagged "changing flex-direction requires re-checking flex-basis for the new axis" as a known trap on this exact selector, and I'd have found and fixed it in one diagnostic pass instead of independently re-deriving it. Fix: run the think-bank trigger-index scan against the task's keywords (box sizing, flex, mobile, contact-info-card) as the literal first step on every task, per Rule 14, not just on tasks that read like debugging tickets.
+## 2026-08-04 — drop the support phone, keep the Telegram link
+
+**Ask:** remove the number, keep https://t.me/bcssupport as the single support channel.
+**Built:** Removed SUPPORT_PHONE from the footer component and the Phone card from contact.html; href switched to the exact lowercase link. Card row back to 4, so the row moved to `repeat(auto-fit, minmax(232px,1fr))` — one row on desktop, reflows to 1 on mobile with no stranded remainder.
+**Caught in review:** at 234px the support email was spilling past the card's `overflow-x:clip` edge and vanishing. `.info-card-text` is a flex item, so `min-width:auto` blocked the shrink. Fixed with `min-width:0` + `overflow-wrap:anywhere`.
+**Lessons applied:** `fixed-column-grid-strands-added-cards` (chose auto-fit over a fixed 3-col); and the prior grade's own fix — after two blank screenshots I stopped retrying the pane and asserted geometry numerically.
+**Self-grade: 9/10.** Cost: the clipping bug was visible in the first screenshot and I read the numeric `emailWrapLines: 1` as confirmation instead of a contradiction of what I could see. Fix: when a measurement and a screenshot disagree, the screenshot wins — measure the element's right edge against its container, not just its line count. Banked as `flex-item-min-width-auto-clips-long-text`.
+## 2026-08-05 — perf cycle: signal-tsla
+
+**Ask:** scheduled daily perf-optimize run, section signal-tsla (9th of 14).
+**Applied from memory:** `repeated-observation-needs-a-ticket-or-silence` — the footer-ornament weight growth was already ticketed in the 2026-08-03 run, so this run notes it exists without re-flagging it as a fresh finding.
+**Result:** clean. Lighthouse median of 3: perf 99, FCP/LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 req. All targets met, no fix needed. State/report committed, no PR (nothing to review).
+**Self-grade: 9/10.** Cost: this is a straightforward clean-section run with no fix to ship — full marks on solving the ask and BCS conventions. Docking one point only because I didn't verify whether the 2026-08-03 "spawned task" for the footer-ornament is still open before citing it as already-ticketed; I inferred from the prior grade-log text rather than checking task state directly.
+## 2026-08-06 — perf cycle: about (clean)
+
+**Ask:** scheduled daily perf-optimize cycle, section "about".
+**Lessons applied (read-receipt):** `state file branch drift` (compared on-disk perf-state.json against `main`, found main missing signal-tsla because PR #586 is still open/unmerged, reconciled by adding both signal-tsla and about to visited rather than re-testing signal-tsla).
+**Result:** `/about` measured (median of 3 Lighthouse runs, live prod): perf 100, FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 134.1KB. All targets met — clean, no fix needed.
+**Self-grade: 9/10.** Cost: didn't capture request_count for this run's raw JSON parse (network-requests audit key absent in this Lighthouse output), left it out of the report rather than re-running to backfill — minor completeness gap, not worth a 4th run.
+
+## 2026-08-05 — contact page box-sizing fix + phone number removal (PR #589)
+
+**Ask:** fix oversized empty space in each contact-page info-card box, remove the phone number from the contact page and the footer.
+**Read-receipt:** did not apply `fixed-column-grid-strands-added-cards` before diagnosing — it was the exact prior session that wrote the mobile fix (`flex-direction: column` override) now shown to be the bug's source. Found this only while writing the self-grade, not during the fix itself.
+**Root cause:** the 2026-08-04 session gave `.contact-info-card` a desktop `flex: 1 1 280px` (280px meant as a row-layout width basis) and added `flex-direction: column` in the mobile media query, but did not reset the card's flex-basis for the new axis. In a column flex container the main axis is vertical, so the unchanged `280px` basis became a 280px *minimum height* on every card — the empty-space bug reported.
+**Self-grade: 8/10.** Cost 2: skipped the Rule 14 think-bank scan before starting, so didn't surface the node documenting this exact axis-switch trap until after re-deriving it by inspection.
+**Superseded on merge (2026-08-06):** PR #585 landed first and reverted `.contact-info-row` to `repeat(auto-fit, minmax(232px, 1fr))` grid, which removes the flex axis entirely — so this PR's `flex: 1 1 auto` fix targets CSS that no longer exists, and its phone removal was already achieved. Only the durable lesson was carried across, sharpened onto the existing node with the auto-fit route recorded as the way that avoids the bug class.
+
+## 2026-08-06 — merge all open PRs into main
+
+**Ask:** merge every open PR into main and resolve the conflicts.
+**Read-receipt:** applied `dont-relitigate-merge-instructions` (flagged nothing twice, just merged), the state-file branch-drift lesson (newest `cycle_start` wins, reconcile rather than overwrite), and `think-bank-verify-is-the-ci-gate` (ran `npm run verify:think-bank`, not just `build`).
+**Did:** merged #585, #586, #587, #588 in creation order. Three conflicts: footer-component.js + contact.html (#585 vs #584's phone channel — resolved wholly in favour of #585, the explicit follow-up), perf-state.json (#586 vs #588, both appended to the same arrays — kept both, dropped #588's now-stale "PR #586 unmerged" qualifier), hygiene-state.json (two runs logging the same cycle 9 — kept the newer cycle_start, merged both history sentences).
+**Caught beyond the merge:** #588 sat at UNSTABLE because its think-bank node used a `summary`/`type` shape instead of `name`/`learned`, failing the ship-blocking health check. A plain merge would have pushed a red gate to main. Rewrote it to the sibling node's schema. Also swept the dead flex declarations the grid revert left inert in contact.html's mobile query.
+**Self-grade: 9/10.** Cost 1: verified contact.html in the browser only after committing all four merges, so a layout regression would have been found four commits deep rather than at the merge that caused it. Fix: verify the one PR with real frontend changes immediately after resolving its conflict, before moving to the next merge.

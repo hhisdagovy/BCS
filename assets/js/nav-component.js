@@ -26,7 +26,7 @@ function buildBrandLockup(href, base) {
 
 function buildAuthChipLogin(base) {
     return '<a href="' + base + 'login" class="nav-auth-chip">' +
-        '<i class="fas fa-key" aria-hidden="true"></i><span>Login</span>' +
+        '<span>Login</span>' +
     '</a>';
 }
 
@@ -93,7 +93,8 @@ function getNavManifest() {
         toolsLinks: [
             { label: 'Journal', href: 'trading-journal' },
             { label: 'Planner', href: 'trade-planner' },
-            { label: 'Earnings', href: 'earnings-calendar' }
+            { label: 'Earnings', href: 'earnings-calendar' },
+            { label: 'Sector Rotation', href: 'sector-flow' }
         ],
         adminLinks: [
             { label: 'Admin Panel', href: 'admin' },
@@ -319,6 +320,13 @@ function buildNav(navType, base, opts) {
     }
 
     var nav = document.createElement('nav');
+    /* Keep the injected component out of first paint until its complete shell,
+       collapsible state, and responsive controls are bound. Without this inline
+       gate, a cold CSS/image load can expose one link-only frame before the
+       brand and premium shell settle. Inline visibility makes the gate work
+       even while the stylesheet itself is still loading. */
+    nav.style.visibility = 'hidden';
+    nav.setAttribute('data-nav-preparing', 'true');
     if (type === 'member-v2') {
         nav.className = 'bcs-v2-nav-shell';
     } else if (type !== 'minimal') {
@@ -476,15 +484,69 @@ function buildNav(navType, base, opts) {
             }
         }
 
-        /* Initial resting width hugs brand (full crest/wordmark size, tight side pad) */
+        /*
+         * Scroll position owns the desktop state: full bar at the very top of the page,
+         * brand pill once the page moves, full bar again on the way back up.
+         * A brand click away from the top is a manual open and survives further scrolling.
+         */
+        var TOP_EXPAND_PX = 4;
+        var TOP_COLLAPSE_PX = 24;
+        var heldOpenByUser = false;
+        var scrollQueued = false;
+
+        function scrollTopPx() {
+            return window.scrollY || window.pageYOffset || 0;
+        }
+
+        function isAtPageTop() {
+            return scrollTopPx() <= TOP_EXPAND_PX;
+        }
+
+        /* First paint at the top is already open — no expand animation on load. */
+        function applyExpandedNoAnim() {
+            clearAnimTimer();
+            rootNav.classList.add('is-nav-expanded');
+            rootNav.classList.remove('is-nav-animating');
+            rootNav.style.transition = '';
+            rootNav.style.width = '';
+            rootNav.setAttribute('data-nav-expanded', 'true');
+            brand.setAttribute('aria-expanded', 'true');
+            brand.setAttribute('aria-label', brandHomeLabel);
+        }
+
+        function syncNavToScroll() {
+            if (!isDesktopCollapsible()) return;
+            var y = scrollTopPx();
+            if (y <= TOP_EXPAND_PX) {
+                heldOpenByUser = false;
+                if (!rootNav.classList.contains('is-nav-expanded')) setNavExpanded(true);
+            } else if (y > TOP_COLLAPSE_PX && !heldOpenByUser) {
+                if (rootNav.classList.contains('is-nav-expanded')) setNavExpanded(false);
+            }
+        }
+
+        /* Initial state: expanded at the top, otherwise resting width hugs the brand */
         if (isDesktopCollapsible()) {
-            rootNav.classList.remove('is-nav-expanded');
-            rootNav.style.width = measureCollapsedWidthPx() + 'px';
-            brand.setAttribute('aria-expanded', 'false');
-            rootNav.setAttribute('data-nav-expanded', 'false');
+            if (isAtPageTop()) {
+                applyExpandedNoAnim();
+            } else {
+                rootNav.classList.remove('is-nav-expanded');
+                rootNav.style.width = measureCollapsedWidthPx() + 'px';
+                brand.setAttribute('aria-expanded', 'false');
+                rootNav.setAttribute('data-nav-expanded', 'false');
+            }
         } else {
             setNavExpanded(false);
         }
+
+        window.addEventListener('scroll', function () {
+            if (scrollQueued) return;
+            scrollQueued = true;
+            window.requestAnimationFrame(function () {
+                scrollQueued = false;
+                syncNavToScroll();
+            });
+        }, { passive: true });
 
         /* Capture phase so expand wins over page-transition / default navigation. */
         brand.addEventListener('click', function (event) {
@@ -492,6 +554,7 @@ function buildNav(navType, base, opts) {
             if (!rootNav.classList.contains('is-nav-expanded')) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
+                heldOpenByUser = !isAtPageTop();
                 setNavExpanded(true);
             }
             /* Expanded: allow brand href (home / dashboard) */
@@ -501,12 +564,17 @@ function buildNav(navType, base, opts) {
             if (!rootNav.classList.contains('is-nav-expanded')) return;
             if (!isDesktopCollapsible()) return;
             if (rootNav.contains(event.target)) return;
+            /* At the top the open state belongs to the scroll position, not the pointer */
+            if (isAtPageTop()) return;
+            heldOpenByUser = false;
             setNavExpanded(false);
         });
 
         document.addEventListener('keydown', function (event) {
             if (event.key !== 'Escape') return;
             if (!rootNav.classList.contains('is-nav-expanded')) return;
+            if (isDesktopCollapsible() && isAtPageTop()) return;
+            heldOpenByUser = false;
             setNavExpanded(false);
             brand.focus();
         });
@@ -516,6 +584,7 @@ function buildNav(navType, base, opts) {
                 setNavExpanded(false);
                 return;
             }
+            syncNavToScroll();
             if (rootNav.classList.contains('is-nav-expanded')) {
                 if (!rootNav.classList.contains('is-nav-animating')) {
                     rootNav.style.width = '';
@@ -658,7 +727,7 @@ function buildNav(navType, base, opts) {
         }
         var dropdownScript = document.createElement('script');
         dropdownScript.id = scriptId;
-        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=14';
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=15';
         dropdownScript.onload = boot;
         document.head.appendChild(dropdownScript);
     })();
@@ -802,6 +871,28 @@ function buildNav(navType, base, opts) {
         publicNav: function () { return publicNav(base); },
         internalNav: function () { return internalNav(base, readNavContext()); }
     };
+
+    function revealPreparedNav() {
+        nav.style.visibility = '';
+        nav.removeAttribute('data-nav-preparing');
+        nav.setAttribute('data-nav-ready', 'true');
+    }
+
+    /* Two animation frames guarantee that the browser has resolved the
+       injected markup and its imported premium styles before revealing it.
+       The timer is a fail-open path for background tabs where rAF may pause. */
+    var navRevealTimer = setTimeout(revealPreparedNav, 250);
+    if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                if (typeof clearTimeout === 'function') clearTimeout(navRevealTimer);
+                revealPreparedNav();
+            });
+        });
+    } else {
+        if (typeof clearTimeout === 'function') clearTimeout(navRevealTimer);
+        revealPreparedNav();
+    }
 
     if (type === 'internal' || (type === 'public' && readNavContext().isLoggedIn)) {
         setTimeout(function () {

@@ -944,52 +944,6 @@
             color: var(--primary-gold);
         }
 
-        /* ---- Live ticker strip ---- */
-        .ticker-strip {
-            overflow-x: clip;
-            margin-bottom: 1rem;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            border-top: 1px solid rgba(201, 176, 55, 0.1);
-            border-bottom: 1px solid rgba(201, 176, 55, 0.1);
-            padding: 0.4rem 0;
-        }
-
-        .ticker-track {
-            display: flex;
-            gap: 0;
-            width: max-content;
-            animation: ticker-scroll 48s linear infinite;
-        }
-
-        .ticker-track:hover { animation-play-state: paused; }
-
-        @keyframes ticker-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-
-        .ticker-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0 1.5rem;
-            font-size: 0.78rem;
-            font-weight: 600;
-            white-space: nowrap;
-            border-right: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .ticker-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
-        .ticker-sym { color: var(--light-text); letter-spacing: 0.04em; }
-        .ticker-price { color: var(--gray-text); }
-        .ticker-change.up   { color: #4ade80; }
-        .ticker-change.down { color: #ef4444; }
-        .ticker-dot.up   { background: #4ade80; }
-        .ticker-dot.down { background: #ef4444; }
-        a.ticker-item { text-decoration: none; }
-        a.ticker-item:hover { background: rgba(201,176,55,0.06); border-radius: 6px; }
-
         /* ---- Economic Indicators card ---- */
         .card-econ {
             grid-column: 1;
@@ -4329,11 +4283,6 @@
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
             }
-            .ticker-track { animation: none; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .ticker-track { animation: none; }
         }
 
         /* Dashboard signal command center: compact controls and information-dense card. */
@@ -4764,3 +4713,129 @@
         }
 
         .sfp-footer-link:hover { color: var(--secondary-gold); }
+
+        /* ─── Sector heat tape (preview strip under Rotation state) ───
+           Diverging ramp with a neutral gray midpoint, same values as the
+           full tape on sector-flow.html. Every row also prints its heat
+           number, so nothing here is encoded by color alone. */
+        .sfp-tape {
+            --sfp-tape-neg-3: #FF6B6B;
+            --sfp-tape-neg-2: #C23A3C;
+            --sfp-tape-neg-1: #7E2126;
+            --sfp-tape-zero:  #232833;
+            --sfp-tape-pos-1: #1E6B41;
+            --sfp-tape-pos-2: #2FA85E;
+            --sfp-tape-pos-3: #4ADE80;
+            margin-top: 0.9rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sfp-tape[hidden] { display: none; }
+
+        .sfp-tape-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sfp-tape-title {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.42);
+        }
+
+        .sfp-tape-meta {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.32);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Narrow cards scroll the strip in their own container rather than
+           squeezing the labels to nothing. */
+        .sfp-tape-wrap {
+            overflow-x: auto;
+            overflow-y: clip;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* The renderer sizes the viewBox to the container, so the strip fits
+           without scrolling and its text keeps a fixed pixel size. The floor is
+           a fallback for the case where the card has no measurable width yet. */
+        .sfp-tape-wrap svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            min-width: 260px;
+        }
+
+        .sfp-tape-label {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            fill: rgba(255, 255, 255, 0.52);
+        }
+
+        .sfp-tape-value {
+            font-size: 8.5px;
+            font-weight: 700;
+            fill: rgba(255, 255, 255, 0.66);
+        }
+
+        .sfp-tape-value-pos { fill: #4ade80; }
+        .sfp-tape-value-neg { fill: #ff6b6b; }
+
+        .sfp-tape-cell { shape-rendering: crispEdges; }
+        .sfp-tape-neutral { fill: var(--sfp-tape-zero); }
+        .sfp-tape-pos-1 { fill: var(--sfp-tape-pos-1); }
+        .sfp-tape-pos-2 { fill: var(--sfp-tape-pos-2); }
+        .sfp-tape-pos-3 { fill: var(--sfp-tape-pos-3); }
+        .sfp-tape-neg-1 { fill: var(--sfp-tape-neg-1); }
+        .sfp-tape-neg-2 { fill: var(--sfp-tape-neg-2); }
+        .sfp-tape-neg-3 { fill: var(--sfp-tape-neg-3); }
+        .sfp-tape-gap { fill: rgba(255, 255, 255, 0.04); }
+        .sfp-tape-degraded { opacity: 0.55; }
+
+        .sfp-tape-desc {
+            margin: 0.5rem 0 0;
+            font-size: 0.62rem;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .sfp-tape-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .sfp-tape-legend-label {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.28);
+        }
+
+        .sfp-tape-legend-label:last-child { margin-left: 0.15rem; }
+        .sfp-tape-legend-label:first-child { margin-right: 0.15rem; }
+
+        .sfp-sw {
+            width: 14px;
+            height: 7px;
+            border-radius: 1px;
+        }
+
+        .sfp-sw.sfp-tape-neutral { background: var(--sfp-tape-zero); }
+        .sfp-sw.sfp-tape-pos-1 { background: var(--sfp-tape-pos-1); }
+        .sfp-sw.sfp-tape-pos-2 { background: var(--sfp-tape-pos-2); }
+        .sfp-sw.sfp-tape-pos-3 { background: var(--sfp-tape-pos-3); }
+        .sfp-sw.sfp-tape-neg-1 { background: var(--sfp-tape-neg-1); }
+        .sfp-sw.sfp-tape-neg-2 { background: var(--sfp-tape-neg-2); }
+        .sfp-sw.sfp-tape-neg-3 { background: var(--sfp-tape-neg-3); }

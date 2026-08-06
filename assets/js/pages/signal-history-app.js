@@ -70,21 +70,9 @@
         function getExitReason(row) { return normalizeExitReason(row.exit_reason || row.exitReason); }
         function getStatus(row) { return String(row.status || '').trim().toLowerCase(); }
 
-        /* Exits where the Algo's close verdict is that the setup failed before
-           any target was banked. A stray TP stamp on one of these rows
-           contradicts the close and does not count; a stamp also only counts
-           when its touch price was recorded alongside it. Keep in sync with
-           track-record-app.js. */
-        const FAILED_SETUP_EXITS = new Set([
-            'Initial Stop Hit', 'Next-Day Continuation Failed',
-        ].map(normalizeExitReason));
-
-        function hasFailedSetupExit(row) {
-            return FAILED_SETUP_EXITS.has(getExitReason(row));
-        }
-
+        /* Win = the trade crossed TP1. That is the only test.
+           Keep in sync with track-record-app.js. */
         function hasTp2Hit(row) {
-            if (hasFailedSetupExit(row)) return false;
             const reason = getExitReason(row);
             const status = getStatus(row);
             return (getTp2At(row) != null && getTp2Price(row) != null)
@@ -94,13 +82,16 @@
         }
 
         function hasTp1Hit(row) {
-            if (hasFailedSetupExit(row)) return false;
             const reason = getExitReason(row);
             const status = getStatus(row);
             return (getTp1At(row) != null && getTp1Price(row) != null)
                 || hasTp2Hit(row)
                 || status === 'tp1'
                 || reason === 'tp1 hit';
+        }
+
+        function isWinner(row) {
+            return hasTp1Hit(row);
         }
 
         function mapDbRow(row) {
@@ -196,9 +187,9 @@
             const tp2Hit = resolved.filter(hasTp2Hit).length;
             const tp3Hit = resolved.filter(r => getExitReason(r) === 'tp3 final target').length;
 
-            /* Win = closed signal that hit TP1. Ask only once the signal has a terminal exit_reason. */
+            /* Win = crossed TP1. Denominator = terminal-exit closed set. */
             const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
-            const wins = withTerminalExit.filter(hasTp1Hit).length;
+            const wins = withTerminalExit.filter(isWinner).length;
 
             /* Avg % move from entry price to TP1 price */
             const tp1Moves = resolved
@@ -404,7 +395,7 @@
                 ? Math.round(allResolved.filter(hasTp1Hit).length / allResolved.length * 100) : 0;
             const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
             const overallWinRate   = allWithTerminal.length > 0
-                ? Math.round(allWithTerminal.filter(hasTp1Hit).length / allWithTerminal.length * 100) : 0;
+                ? Math.round(allWithTerminal.filter(isWinner).length / allWithTerminal.length * 100) : 0;
 
             renderStatsPanel({
                 cards,

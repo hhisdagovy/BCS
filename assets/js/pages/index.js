@@ -245,108 +245,236 @@
         })();
 
         /* ============================================================
-           ANATOMY OF AN ALERT
-           Desktop: hover a callout (or card part) to spotlight its pair.
-           Mobile:  the hover becomes an auto-advancing tour — one callout
-                    at a time, each spotlighting the matching card part.
+           CHAOS DESKTOP PINGS — random non-overlapping pop-ins
+           Desktop only. Replaces fixed overlapping bordered cards with
+           borderless snipes that appear in free slots across the stage.
+           Mobile keeps the rolodex interrupt lane (CSS owns that path).
+           ============================================================ */
+        (function () {
+            const stage = document.querySelector('.tape-pane.chaos .chaos-stage');
+            if (!stage) return;
+
+            const mqDesktop = window.matchMedia('(min-width: 769px)');
+            const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const items = Array.from(stage.querySelectorAll('.chaos-card, .chaos-interrupt'));
+            if (!items.length) return;
+
+            const PAD = 16;
+            const MARGIN = 14;
+            const MAX_VISIBLE = 5;
+            const CYCLE_MS = 4400;
+            const STAGGER_MS = 110;
+            let cycleTimer = null;
+            let staggerTimers = [];
+            let sizeCache = new WeakMap();
+
+            function clearStagger() {
+                staggerTimers.forEach(function (id) { clearTimeout(id); });
+                staggerTimers = [];
+            }
+
+            function measure(el) {
+                const cached = sizeCache.get(el);
+                if (cached) return cached;
+                const prev = {
+                    vis: el.style.visibility,
+                    op: el.style.opacity,
+                    left: el.style.left,
+                    top: el.style.top,
+                    transform: el.style.transform,
+                    display: el.style.display
+                };
+                el.classList.remove('is-popped');
+                el.style.visibility = 'hidden';
+                el.style.opacity = '1';
+                el.style.display = 'block';
+                el.style.left = '0';
+                el.style.top = '0';
+                el.style.transform = 'none';
+                const size = { w: Math.max(el.offsetWidth, 120), h: Math.max(el.offsetHeight, 40) };
+                el.style.visibility = prev.vis;
+                el.style.opacity = prev.op;
+                el.style.left = prev.left;
+                el.style.top = prev.top;
+                el.style.transform = prev.transform;
+                el.style.display = prev.display;
+                sizeCache.set(el, size);
+                return size;
+            }
+
+            function overlaps(a, b) {
+                return !(
+                    a.right + PAD < b.left ||
+                    a.left - PAD > b.right ||
+                    a.bottom + PAD < b.top ||
+                    a.top - PAD > b.bottom
+                );
+            }
+
+            function place(el, occupied) {
+                const sw = stage.clientWidth;
+                const sh = stage.clientHeight;
+                if (sw < 80 || sh < 80) return null;
+                const dim = measure(el);
+                const maxL = Math.max(MARGIN, sw - dim.w - MARGIN);
+                const maxT = Math.max(MARGIN, sh - dim.h - MARGIN);
+                for (let i = 0; i < 48; i++) {
+                    const left = MARGIN + Math.random() * Math.max(0, maxL - MARGIN);
+                    const top = MARGIN + Math.random() * Math.max(0, maxT - MARGIN);
+                    const rect = {
+                        left: left,
+                        top: top,
+                        right: left + dim.w,
+                        bottom: top + dim.h
+                    };
+                    var clash = false;
+                    for (var j = 0; j < occupied.length; j++) {
+                        if (overlaps(rect, occupied[j])) { clash = true; break; }
+                    }
+                    if (!clash) return rect;
+                }
+                return null;
+            }
+
+            function shuffle(list) {
+                const arr = list.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+                }
+                return arr;
+            }
+
+            function clearInline() {
+                clearStagger();
+                items.forEach(function (el) {
+                    el.classList.remove('is-popped');
+                    el.style.left = '';
+                    el.style.top = '';
+                    el.style.right = '';
+                    el.style.bottom = '';
+                    el.style.transform = '';
+                });
+            }
+
+            function cycle() {
+                if (!mqDesktop.matches) {
+                    clearInline();
+                    return;
+                }
+                clearStagger();
+                items.forEach(function (el) { el.classList.remove('is-popped'); });
+
+                const order = shuffle(items);
+                const occupied = [];
+                let shown = 0;
+
+                for (let i = 0; i < order.length && shown < MAX_VISIBLE; i++) {
+                    const el = order[i];
+                    const rect = place(el, occupied);
+                    if (!rect) continue;
+                    occupied.push(rect);
+                    const rot = ((Math.random() * 5) - 2.5).toFixed(1);
+                    el.style.left = rect.left + 'px';
+                    el.style.top = rect.top + 'px';
+                    el.style.right = 'auto';
+                    el.style.bottom = 'auto';
+                    el.style.transform = 'scale(0.92) rotate(' + rot + 'deg)';
+                    (function (node, delay, r) {
+                        const id = setTimeout(function () {
+                            node.style.transform = 'scale(1) rotate(' + r + 'deg)';
+                            node.classList.add('is-popped');
+                        }, delay);
+                        staggerTimers.push(id);
+                    })(el, shown * STAGGER_MS, rot);
+                    shown += 1;
+                }
+            }
+
+            function start() {
+                if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
+                sizeCache = new WeakMap();
+                if (!mqDesktop.matches) {
+                    clearInline();
+                    return;
+                }
+                cycle();
+                if (!mqReduce.matches) {
+                    cycleTimer = setInterval(cycle, CYCLE_MS);
+                }
+            }
+
+            if (typeof mqDesktop.addEventListener === 'function') {
+                mqDesktop.addEventListener('change', start);
+            } else if (typeof mqDesktop.addListener === 'function') {
+                mqDesktop.addListener(start);
+            }
+
+            let resizeT = null;
+            window.addEventListener('resize', function () {
+                if (!mqDesktop.matches) return;
+                clearTimeout(resizeT);
+                resizeT = setTimeout(function () {
+                    sizeCache = new WeakMap();
+                    cycle();
+                }, 180);
+            });
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', start);
+            } else {
+                start();
+            }
+        })();
+
+        /* ============================================================
+           THE LIFE OF A SIGNAL
+           Four stages: signal sent, TP1, TP2, closed at TP3. Each callout
+           owns a stage; making it current sets data-stage on the alert card
+           and CSS does the rest (which log line shows, which targets are lit).
+           Desktop: hover a stage to jump the card to it.
+           Mobile:  the same four stages auto-advance with the tour dots.
            ============================================================ */
         (function () {
             const diagram = document.querySelector('.anatomy-diagram');
             if (!diagram) return;
             const card = diagram.querySelector('.alert-card');
-            const callouts = Array.prototype.slice.call(
-                diagram.querySelectorAll('.callout[data-target]'));
+            if (!card) return;
 
-            function setHi(targetId, on) {
-                diagram.querySelectorAll('[data-part="' + targetId + '"]').forEach(function (p) {
-                    p.classList.toggle('highlighted', on);
-                });
-                const co = diagram.querySelector('.callout[data-target="' + targetId + '"]');
-                if (co) co.classList.toggle('highlighted', on);
-                if (targetId === 'part-card' && card) card.classList.toggle('part-glow', on);
-            }
+            /* Stages come from the card's own log lines. The flanking callouts
+               that used to define them are gone, so the card is the single
+               source of truth for how many stages exist. */
+            const stages = Array.prototype.slice.call(
+                card.querySelectorAll('.ac-line[data-stage]'))
+                .map(function (l) { return l.getAttribute('data-stage'); });
+            if (!stages.length) return;
 
-            /* ---- Desktop hover (pauses auto-tour while hovering) ---- */
-            callouts.forEach(function (co) {
-                const t = co.getAttribute('data-target');
-                co.addEventListener('mouseenter', function () {
-                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                    setHi(t, true);
-                });
-                co.addEventListener('mouseleave', function () {
-                    setHi(t, false);
-                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
-                });
-            });
-            diagram.querySelectorAll('[data-part]').forEach(function (part) {
-                const t = part.getAttribute('data-part');
-                part.addEventListener('mouseenter', function () {
-                    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                    setHi(t, true);
-                });
-                part.addEventListener('mouseleave', function () {
-                    setHi(t, false);
-                    if (isHeroDiagram && !mqReduce.matches) restartTimer();
-                });
-            });
-
-            /* ---- Mobile auto-tour ---- */
-            const dotsWrap = document.getElementById('anatomyTourDots');
-            const mqMobile = window.matchMedia('(max-width: 980px)');
             const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const isHeroDiagram = !!diagram.closest('.hero-anatomy-stage');
             let tourIdx = 0;
             let tourTimer = null;
 
             function goToStep(i) {
-                tourIdx = (i + callouts.length) % callouts.length;
-                callouts.forEach(function (co, n) {
-                    const on = n === tourIdx;
-                    co.classList.toggle('is-current', on);
-                    setHi(co.getAttribute('data-target'), on);
-                });
-                if (dotsWrap) {
-                    Array.prototype.forEach.call(dotsWrap.children, function (dot, n) {
-                        dot.classList.toggle('active', n === tourIdx);
-                    });
-                }
+                const next = (i + stages.length) % stages.length;
+                const wrapped = next === 0 && tourIdx === stages.length - 1;
+                tourIdx = next;
+                card.setAttribute('data-stage', stages[tourIdx]);
+                /* The close stage has just finished showing: tell the live-data
+                   module to flip the board to the next signal in its roster. */
+                if (wrapped) card.dispatchEvent(new CustomEvent('bcs:signal-wrap'));
             }
             function restartTimer() {
                 if (tourTimer) clearInterval(tourTimer);
+                if (mqReduce.matches) return;
                 tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
             }
-            function stopTour() {
+
+            /* Pausing on the card lets someone read a stage without it moving */
+            card.addEventListener('mouseenter', function () {
                 if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-                callouts.forEach(function (co) {
-                    co.classList.remove('is-current');
-                    setHi(co.getAttribute('data-target'), false);
-                });
-            }
-            function syncTour() {
-                if (mqMobile.matches || isHeroDiagram) {
-                    goToStep(tourIdx);
-                    if (!mqReduce.matches) restartTimer();
-                } else {
-                    stopTour();
-                }
-            }
+            });
+            card.addEventListener('mouseleave', restartTimer);
 
-            if (dotsWrap && !dotsWrap.children.length) {
-                callouts.forEach(function (co, i) {
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = 'atd-dot';
-                    dot.setAttribute('aria-label', 'Show alert detail ' + (i + 1));
-                    dot.addEventListener('click', function () {
-                        goToStep(i);
-                        if (!mqReduce.matches) restartTimer();
-                    });
-                    dotsWrap.appendChild(dot);
-                });
-            }
-
-            syncTour();
-            if (mqMobile.addEventListener) mqMobile.addEventListener('change', syncTour);
-            else if (mqMobile.addListener) mqMobile.addListener(syncTour);
+            goToStep(0);
+            restartTimer();
         })();
 

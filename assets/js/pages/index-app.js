@@ -1150,3 +1150,232 @@
         setupSimulator();
         loadSimData(true);
         setInterval(() => loadSimData(false), 90 * 1000);
+
+        /* ============================================================
+           HERO: THE LATEST TP3 CLOSE
+           The clarity hero tells the life of one real signal. Keep it on
+           the most recent complete TP3 close instead of a trade frozen at
+           build time, so a new TP3 takes the slot on its own.
+
+           Requires tp1_at, tp2_at and closed_at: the card structurally has
+           four stages, and a row missing a target time cannot fill them.
+           2 of 59 TP3 rows lack those timestamps. That is a completeness
+           requirement, not curation — every TP3 row is a winner, so
+           skipping an incomplete one hides nothing about outcomes.
+
+           The static markup ships a real signal as the fallback, so the
+           card is never empty, never shifts, and never lies if this fetch
+           fails: it is labelled with its own date either way.
+           ============================================================ */
+        (function () {
+            const card = document.getElementById('anatomyAlertCard');
+            if (!card) return;
+
+            /* Signal times are Eastern. Formatting in the viewer's zone would
+               show a London reader 3:30 PM for a 10:30 AM alert. */
+            const ET = 'America/New_York';
+            const fmtClock = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' });
+            const fmtDay = new Intl.DateTimeFormat('en-GB', { timeZone: ET, day: 'numeric', month: 'short' });
+            const fmtFull = new Intl.DateTimeFormat('en-GB', { timeZone: ET, day: 'numeric', month: 'short', year: 'numeric' });
+
+            function money(n) {
+                const v = Number(n);
+                if (!isFinite(v)) return '';
+                return '$' + v.toLocaleString('en-US', {
+                    minimumFractionDigits: v % 1 === 0 ? 0 : 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            /* expiration is a date-only string. new Date('2026-07-24') parses
+               as UTC midnight, which renders as 23 Jul in Eastern — so read
+               the parts directly rather than round-tripping through a Date. */
+            const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            function fmtExpiry(s) {
+                const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+                if (!m) return String(s || '');
+                return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+            }
+
+            /* A stage on a later day than the entry needs its date, or a
+               multi-day trade reads as though it closed within the hour. */
+            function stamp(iso, entryIso) {
+                const d = new Date(iso);
+                if (isNaN(d)) return '';
+                const e = new Date(entryIso);
+                const sameDay = !isNaN(e) && fmtDay.format(d) === fmtDay.format(e);
+                return sameDay ? fmtClock.format(d) : fmtDay.format(d) + ', ' + fmtClock.format(d);
+            }
+
+            /* textContent throughout: these values come from the database and
+               are never interpolated as markup. */
+            function setLine(stage, when, prefix, price) {
+                const line = card.querySelector('.ac-line[data-stage="' + stage + '"]');
+                if (!line) return;
+                line.querySelector('.acl-time').textContent = when;
+                const text = line.querySelector('.acl-text');
+                text.textContent = prefix;
+                if (price != null && price !== '') {
+                    const b = document.createElement('b');
+                    b.textContent = money(price);
+                    text.appendChild(b);
+                }
+            }
+            function setCell(index, value) {
+                const cell = card.querySelectorAll('.ac-cell')[index];
+                if (cell) cell.querySelector('.v').textContent = value;
+            }
+            function cellV(index) {
+                const cell = card.querySelectorAll('.ac-cell')[index];
+                return cell ? cell.querySelector('.v') : null;
+            }
+
+            /* Everything that is not a flip surface: the pill's colour class
+               and the four hidden log lines with their Eastern timestamps. */
+            function applyMeta(row, isPut) {
+                const entry = row.timestamp;
+                const dir = card.querySelector('.ac-dir');
+                dir.classList.toggle('put', isPut);
+                dir.classList.toggle('call', !isPut);
+
+                setLine(1, stamp(entry, entry), 'Signal sent to the channel');
+                setLine(2, stamp(row.tp1_at, entry), 'TP1 reached at ', row.tp1_price);
+                setLine(3, stamp(row.tp2_at, entry), 'TP2 reached at ', row.tp2_price);
+                setLine(4, stamp(row.closed_at, entry), 'Closed on TP3 Final Target at ', row.exit_price);
+            }
+
+            /* The visible faces in the order they flip: ticker first, then the
+               direction pill, then field by field down the card, badge last. */
+            function faceTargets(row, isPut) {
+                const bits = [];
+                if (row.vwap != null) bits.push('VWAP ' + money(row.vwap));
+                if (row.mfi != null) bits.push('MFI ' + Number(row.mfi));
+                if (row.volume != null) bits.push('Volume ' + Number(row.volume).toLocaleString('en-US'));
+                return [
+                    [card.querySelector('.ac-ticker'), row.stock],
+                    [card.querySelector('.ac-dir'), isPut ? 'PUT' : 'CALL'],
+                    [cellV(0), money(row.price)],
+                    [cellV(1), money(row.strike) + (isPut ? ' P' : ' C')],
+                    [cellV(2), money(row.premium)],
+                    [cellV(3), fmtExpiry(row.expiration)],
+                    [card.querySelector('.ac-context'), bits.join(' · ')],
+                    [card.querySelector('.alert-verified'), 'Real signal · ' + fmtFull.format(new Date(row.timestamp))]
+                ];
+            }
+
+            function render(row) {
+                const isPut = String(row.contract_type || '').toLowerCase() === 'put';
+                applyMeta(row, isPut);
+                faceTargets(row, isPut).forEach(function (job) {
+                    if (job[0]) job[0].textContent = job[1];
+                });
+            }
+
+            /* ---- split-flap ----
+               Each character becomes a tile that somersaults on its midline
+               while stand-in characters tick past (digits for digits, letters
+               for letters), left positions settling first. When a field's last
+               tile lands, the field unwraps back to plain text so the resting
+               layout is exactly what a static render produces. */
+            const FLIP_TICK_MS = 90;
+            const DIGITS = '0123456789';
+            const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            function standIn(ch) {
+                if (DIGITS.indexOf(ch) !== -1) return DIGITS[Math.floor(Math.random() * DIGITS.length)];
+                if (LETTERS.indexOf(ch.toUpperCase()) !== -1) return LETTERS[Math.floor(Math.random() * LETTERS.length)];
+                return ch;
+            }
+            function flipTextTo(el, next) {
+                if (!el || el.textContent === next) return;
+                const cur = el.textContent;
+                const len = Math.max(cur.length, next.length);
+                el.textContent = '';
+                let live = 0;
+                for (let i = 0; i < len; i++) {
+                    (function (i) {
+                        const span = document.createElement('span');
+                        span.className = 'sf-char sf-spin';
+                        span.textContent = cur[i] || ' ';
+                        el.appendChild(span);
+                        live += 1;
+                        const target = next[i] || ' ';
+                        let ticks = 2 + Math.min(i, 5) + Math.floor(Math.random() * 2);
+                        const iv = setInterval(function () {
+                            ticks -= 1;
+                            if (ticks <= 0) {
+                                clearInterval(iv);
+                                span.classList.remove('sf-spin');
+                                span.textContent = target;
+                                live -= 1;
+                                if (!live) el.textContent = next;
+                                return;
+                            }
+                            span.textContent = standIn(target === ' ' ? (cur[i] || 'A') : target);
+                        }, FLIP_TICK_MS);
+                    })(i);
+                }
+            }
+            function flipRender(row) {
+                const isPut = String(row.contract_type || '').toLowerCase() === 'put';
+                applyMeta(row, isPut);
+                faceTargets(row, isPut).forEach(function (job, i) {
+                    setTimeout(function () { flipTextTo(job[0], job[1]); }, i * 160);
+                });
+            }
+
+            /* ---- roster: the five most recent complete TP3 closes ---- */
+            let heroRows = [];
+            let heroIdx = 0;
+            let heroHydrated = false;
+
+            async function loadTp3Roster() {
+                try {
+                    const sb = await getSupabase();
+                    const { data, error } = await sb
+                        .from('bcs_signals')
+                        .select('id, stock, contract_type, price, premium, strike, expiration, timestamp, vwap, mfi, volume, tp1_at, tp1_price, tp2_at, tp2_price, closed_at, exit_price')
+                        .eq('status', 'Closed')
+                        .eq('exit_reason', 'TP3 Final Target')
+                        .not('tp1_at', 'is', null)
+                        .not('tp2_at', 'is', null)
+                        .not('closed_at', 'is', null)
+                        .order('closed_at', { ascending: false })
+                        .limit(5);
+                    if (error) throw error;
+                    if (!data || !data.length) return;
+                    /* Keep whatever is on screen in place across a refresh; a
+                       brand-new TP3 enters the roster and appears on the next
+                       flip rather than yanking the current card mid-read. */
+                    const shownId = heroRows.length ? heroRows[heroIdx].id : null;
+                    heroRows = data;
+                    const keep = shownId ? heroRows.findIndex(function (r) { return r.id === shownId; }) : -1;
+                    heroIdx = keep !== -1 ? keep : 0;
+                    if (!heroHydrated) {
+                        heroHydrated = true;
+                        /* First paint goes straight to the latest close with no
+                           flip: the fallback markup is already correct, and the
+                           cold first view should not open on a shuffle. */
+                        render(heroRows[0]);
+                    }
+                } catch (err) {
+                    /* Leave the shipped fallback in place. It is a real signal
+                       carrying its own date, so a failed fetch shows an older
+                       trade, never a wrong or empty one. */
+                    console.error('[BCS Hero] TP3 roster fetch failed', err);
+                }
+            }
+
+            /* The stage tour dispatches this when the close stage has finished
+               and the cycle restarts. That is the moment the board flips to the
+               next of the five. */
+            card.addEventListener('bcs:signal-wrap', function () {
+                if (heroRows.length < 2) return;
+                heroIdx = (heroIdx + 1) % heroRows.length;
+                flipRender(heroRows[heroIdx]);
+            });
+
+            loadTp3Roster();
+            /* Same cadence as the simulator: a TP3 that closes while the page
+               is open joins the roster without a reload. */
+            setInterval(loadTp3Roster, 90 * 1000);
+        })();

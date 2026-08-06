@@ -227,7 +227,7 @@
                 if (!authChip) return;
 
                 authChip.removeAttribute('href');
-                authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+                authChip.innerHTML = '<span>Logout</span>';
                 authChip.onclick = function(e) {
                     e.preventDefault();
                     localStorage.removeItem('bluechip_logged_in');

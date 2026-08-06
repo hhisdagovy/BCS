@@ -2,18 +2,6 @@
     import { FINNHUB_API } from '/assets/js/config.js';
     (function () {
         const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
-        const GUIDE_PATHS = {
-            SPY:   'pages/signals/spy-signal.html',
-            TSLA:  'pages/signals/tsla-signal.html',
-            META:  'pages/signals/meta-signal.html',
-            AAPL:  'pages/signals/aapl-signal.html',
-            NVDA:  'pages/signals/nvda-signal.html',
-            AMZN:  'pages/signals/amzn-signal.html',
-            GOOGL: '#',
-            MSFT:  '#',
-            AVGO:  '#',
-            'BRK.B': '#'
-        };
 
         async function fetchQuotes() {
             const results = await Promise.all(
@@ -25,23 +13,6 @@
                 )
             );
             return results;
-        }
-
-        function buildHTML(quotes) {
-            var items = quotes.map(function (q) {
-                var dir   = (q.change == null || q.change >= 0) ? 'up' : 'down';
-                var sign  = (q.change != null && q.change >= 0) ? '+' : '';
-                var price = q.price  != null ? '$' + q.price.toFixed(2)         : '-';
-                var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '-';
-                var href  = GUIDE_PATHS[q.sym] || '#';
-                return '<a class="ticker-item" href="' + href + '">' +
-                    '<span class="ticker-dot ' + dir + '"></span>' +
-                    '<span class="ticker-sym">'                     + q.sym  + '</span>' +
-                    '<span class="ticker-price">'                   + price  + '</span>' +
-                    '<span class="ticker-change ' + dir + '">'      + chg    + '</span>' +
-                '</a>';
-            }).join('');
-            return items + items; /* duplicate for seamless loop */
         }
 
         function updateChannelQuotes(quotes) {
@@ -61,17 +32,22 @@
                     if (cEl) { cEl.textContent = chg; cEl.className = 'sc-change ' + dir; }
                 });
                 /* Mirror into the expanded detail "Day Change" stat */
-                var dayChg = row.querySelector('[data-daychg]');
+                /* Card View reparents the selected ticker's detail panel into the
+                 * shared slot. SPY is selected before the first quote arrives, so
+                 * searching only inside its original row left Day Change blank. */
+                var detailScope = row;
+                if (row.classList.contains('sc2-selected')) {
+                    detailScope = document.querySelector('.sc2-detail-slot') || row;
+                }
+                var dayChg = detailScope.querySelector('[data-daychg]');
                 if (dayChg) { dayChg.textContent = chg; dayChg.className = 'sc-stat-val ' + (dir === 'up' ? 'pos' : 'neg'); }
-                var dayPrice = row.querySelector('[data-dayprice]');
+                var dayPrice = detailScope.querySelector('[data-dayprice]');
                 if (dayPrice) dayPrice.textContent = price;
             });
         }
 
         async function refresh() {
             var quotes = await fetchQuotes();
-            var track  = document.getElementById('tickerTrack');
-            if (track) track.innerHTML = buildHTML(quotes);
             updateChannelQuotes(quotes);
             if (typeof window.sc2OnQuotesUpdate === 'function') window.sc2OnQuotesUpdate(quotes);
 
@@ -509,16 +485,18 @@
             const stateEl = document.getElementById('sfp-state');
             const rowsEl = document.getElementById('sfp-rows');
             const updatedEl = document.getElementById('sfp-updated');
+            const tapeEl = document.getElementById('sfp-tape');
             if (!stateEl || !rowsEl) return;
             const fail = (message) => {
                 stateEl.textContent = message;
                 stateEl.hidden = false;
                 rowsEl.hidden = true;
+                if (tapeEl) tapeEl.hidden = true;
             };
             try {
                 const latest = await supabase
                     .from('sector_flow_snapshots')
-                    .select('captured_at')
+                    .select('captured_at,market_date')
                     .eq('timeframe', 'session')
                     .order('captured_at', { ascending: false })
                     .limit(1);
@@ -528,15 +506,26 @@
                     return;
                 }
                 const capturedAt = latest.data[0].captured_at;
-                const snap = await supabase
+                const marketDate = latest.data[0].market_date;
+
+                // One query feeds both the three summary rows and the heat tape.
+                // Newest capture first so the row cap can only ever trim the far
+                // end of the session, never the capture the summary reads.
+                let snapQuery = supabase
                     .from('sector_flow_snapshots')
-                    .select('sector_name,etf,heat_score,captured_at')
+                    .select('sector_name,etf,heat_score,captured_at,data_status')
                     .eq('timeframe', 'session')
-                    .eq('captured_at', capturedAt);
+                    .order('captured_at', { ascending: false })
+                    .limit(TAPE_ROW_CAP);
+                snapQuery = marketDate
+                    ? snapQuery.eq('market_date', marketDate)
+                    : snapQuery.eq('captured_at', capturedAt);
+                const snap = await snapQuery;
                 if (snap.error) throw snap.error;
-                const rows = (snap.data || []).filter(
-                    (r) => r && r.captured_at === capturedAt && Number.isFinite(Number(r.heat_score))
+                const sessionRows = (snap.data || []).filter(
+                    (r) => r && Number.isFinite(Number(r.heat_score))
                 );
+                const rows = sessionRows.filter((r) => r.captured_at === capturedAt);
                 if (!rows.length) {
                     fail('No rotation snapshot yet. Data publishes during market hours.');
                     return;
@@ -570,11 +559,198 @@
                 }
                 stateEl.hidden = true;
                 rowsEl.hidden = false;
+                tapeRows = sessionRows;
+                renderPreviewTape(sessionRows);
             } catch (error) {
                 console.warn('Sector flow preview:', error?.message || error);
                 fail('Not available yet.');
             }
         }
+
+        /* ── Sector heat tape (dashboard preview) ─────────────────────────
+           A compact read of the most recent session: every sector, every
+           capture, ranked by the newest column. It answers the question the
+           three summary rows cannot — has today's leader led all session, or
+           did it flip in the last hour — without leaving the dashboard.
+
+           Deliberately self-contained. The full tape on sector-flow.html is
+           drawn by that page's own modules, and page modules are never shared
+           across pages, so the tier thresholds below mirror heatTier() in
+           assets/js/pages/sector-flow-core.mjs. Keep the two in step. */
+
+        // ~11 sectors per capture, so this holds a full session (roughly 90
+        // captures) while staying under the PostgREST row ceiling.
+        const TAPE_ROW_CAP = 990;
+        // Geometry is in SVG user units and the strip is drawn at the card's own
+        // width, so one unit is one pixel and the labels and heat numbers hold a
+        // fixed size instead of shrinking with the card.
+        const TAPE_GEO = { minWidth: 260, maxWidth: 520, labelW: 32, valueW: 34, gutter: 6, rowH: 13, rowGap: 3 };
+        const TAPE_ET_TIME = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit',
+        });
+
+        function tapeHeatTier(heatScore) {
+            const h = Number(heatScore) || 0;
+            const magnitude = Math.abs(h) >= 60 ? 3 : Math.abs(h) >= 30 ? 2 : Math.abs(h) > 15 ? 1 : 0;
+            if (magnitude === 0) return 'neutral';
+            return `${h > 0 ? 'pos' : 'neg'}-${magnitude}`;
+        }
+
+        function tapeHeatLabel(heatScore) {
+            const h = Math.round(Number(heatScore) || 0);
+            return h > 0 ? `+${h}` : String(h);
+        }
+
+        function tapePressureLabel(heatScore) {
+            const h = Number(heatScore) || 0;
+            if (h > 15) return 'inflow pressure';
+            if (h < -15) return 'outflow pressure';
+            return 'neutral rotation';
+        }
+
+        /** Groups snapshot rows into a sectors-by-capture grid, oldest column first. */
+        function buildPreviewTape(rows) {
+            const columns = new Set();
+            const byEtf = new Map();
+            for (const row of rows) {
+                if (!row || !row.etf || !row.captured_at) continue;
+                const heat = Number(row.heat_score);
+                if (!Number.isFinite(heat)) continue;
+                columns.add(row.captured_at);
+                let entry = byEtf.get(row.etf);
+                if (!entry) {
+                    entry = { etf: row.etf, sector_name: row.sector_name || row.etf, byKey: new Map() };
+                    byEtf.set(row.etf, entry);
+                }
+                entry.byKey.set(row.captured_at, {
+                    heat,
+                    tier: tapeHeatTier(heat),
+                    degraded: Boolean(row.data_status) && row.data_status !== 'ok',
+                });
+            }
+            const keys = [...columns].sort((a, b) => new Date(a) - new Date(b));
+            const sectors = [...byEtf.values()].map((entry) => {
+                const cells = keys.map((key) => entry.byKey.get(key) || null);
+                const present = cells.filter(Boolean);
+                return {
+                    etf: entry.etf,
+                    sector_name: entry.sector_name,
+                    cells,
+                    filled: present.length,
+                    closeHeat: present.length ? present[present.length - 1].heat : null,
+                };
+            });
+            // Ranked by the newest capture, so the tape reads like the live map.
+            sectors.sort((a, b) => {
+                const av = a.closeHeat;
+                const bv = b.closeHeat;
+                if (av == null && bv == null) return a.etf.localeCompare(b.etf);
+                if (av == null) return 1;
+                if (bv == null) return -1;
+                return bv - av;
+            });
+            return { keys, sectors };
+        }
+
+        function svgNode(name, attrs) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+            for (const [key, value] of Object.entries(attrs || {})) el.setAttribute(key, value);
+            return el;
+        }
+
+        function renderPreviewTape(sessionRows) {
+            const wrap = document.getElementById('sfp-tape');
+            const svg = document.getElementById('sfp-tape-svg');
+            const metaEl = document.getElementById('sfp-tape-meta');
+            const descEl = document.getElementById('sfp-tape-desc');
+            if (!wrap || !svg) return;
+            svg.textContent = '';
+
+            const tape = buildPreviewTape(sessionRows);
+            // A single-column tape is just the summary rows again. Not worth the
+            // pixels, so the card keeps the three rows and drops the strip.
+            if (tape.keys.length < 2 || !tape.sectors.length) {
+                wrap.hidden = true;
+                return;
+            }
+
+            const geo = TAPE_GEO;
+            const measured = svg.parentElement ? svg.parentElement.clientWidth : 0;
+            const width = Math.round(Math.min(geo.maxWidth, Math.max(geo.minWidth, measured || geo.maxWidth)));
+            const gridLeft = geo.labelW + geo.gutter;
+            const gridWidth = width - gridLeft - geo.valueW - geo.gutter;
+            const cellWidth = gridWidth / tape.keys.length;
+            const height = tape.sectors.length * geo.rowH
+                + Math.max(0, tape.sectors.length - 1) * geo.rowGap;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            tape.sectors.forEach((sector, index) => {
+                const y = index * (geo.rowH + geo.rowGap);
+                const row = svgNode('g', { class: 'sfp-tape-row' });
+
+                const label = svgNode('text', {
+                    class: 'sfp-tape-label', x: 0, y: y + geo.rowH / 2 + 3.4,
+                });
+                label.textContent = sector.etf;
+                row.appendChild(label);
+
+                sector.cells.forEach((cell, col) => {
+                    row.appendChild(svgNode('rect', {
+                        class: cell
+                            ? `sfp-tape-cell sfp-tape-${cell.tier}${cell.degraded ? ' sfp-tape-degraded' : ''}`
+                            : 'sfp-tape-cell sfp-tape-gap',
+                        x: (gridLeft + col * cellWidth).toFixed(2),
+                        y,
+                        width: Math.max(cellWidth, 0.6).toFixed(2),
+                        height: geo.rowH,
+                    }));
+                });
+
+                // The heat number is printed on every row, so the tape is never
+                // read by color alone.
+                const value = svgNode('text', {
+                    class: `sfp-tape-value sfp-tape-value-${tapeHeatTier(sector.closeHeat).split('-')[0]}`,
+                    // Inset by 2 units: flush against the viewBox edge, the last
+                    // glyph gets clipped by the SVG bounds.
+                    x: width - 2, y: y + geo.rowH / 2 + 3.4, 'text-anchor': 'end',
+                });
+                value.textContent = sector.closeHeat == null ? '—' : tapeHeatLabel(sector.closeHeat);
+                row.appendChild(value);
+
+                const title = svgNode('title', {});
+                title.textContent = `${sector.etf} ${sector.sector_name}: `
+                    + `${tapeHeatLabel(sector.closeHeat)} on the newest capture, `
+                    + `${tapePressureLabel(sector.closeHeat)}, ${sector.filled} captures.`;
+                row.appendChild(title);
+
+                svg.appendChild(row);
+            });
+
+            const first = TAPE_ET_TIME.format(new Date(tape.keys[0]));
+            const last = TAPE_ET_TIME.format(new Date(tape.keys[tape.keys.length - 1]));
+            if (metaEl) metaEl.textContent = `${first} to ${last} ET`;
+            if (descEl) {
+                descEl.textContent = `${tape.sectors.length} sectors across `
+                    + `${tape.keys.length} captures, ${first} to ${last} ET. `
+                    + 'Rows are ranked by the newest capture.';
+            }
+            wrap.hidden = false;
+        }
+
+        // The strip is drawn at the card's measured width, so a resize or an
+        // orientation change has to redraw it. Debounced, and only when the
+        // width actually moved.
+        let tapeRows = null;
+        let tapeWidth = 0;
+        let tapeResizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (!tapeRows) return;
+            const wrap = document.querySelector('#sfp-tape .sfp-tape-wrap');
+            if (!wrap || wrap.clientWidth === tapeWidth) return;
+            tapeWidth = wrap.clientWidth;
+            clearTimeout(tapeResizeTimer);
+            tapeResizeTimer = setTimeout(() => renderPreviewTape(tapeRows), 180);
+        });
 
         window.logout = async function () {
             await performSupabaseLogout('login.html');

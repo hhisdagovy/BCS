@@ -252,7 +252,7 @@
             max-width: none;
             /* Footer: translate(-50%, 48%); top mirror: translate(-50%, -48%) + flip */
             transform: translate(-50%, -48%) scaleY(-1);
-            opacity: 0.42;
+            opacity: 0.21;
         }
         /* Hero top floral — desktop only (match tape mobile breakpoint) */
         @media (max-width: 768px) {
@@ -267,101 +267,65 @@
             inset: 0;
             overflow-x: clip;
         }
+        /* Desktop chaos pings: soft chat-pill frames (new border language).
+           Not the old red left-stripe hype cards. Layout JS owns positions.
+           Mobile hides .chaos-card; interrupts get rolodex chrome separately. */
         .chaos-card {
             position: absolute;
-            min-width: 240px;
-            max-width: 300px;
-            padding: 0.85rem 1rem;
-            border-radius: 10px;
-            background: linear-gradient(150deg, rgba(50,15,15,0.92) 0%, rgba(20,8,10,0.95) 100%);
-            border: 1px solid rgba(248,113,113,0.25);
-            border-left: 3px solid rgba(248,113,113,0.55);
-            box-shadow: 0 12px 28px rgba(0,0,0,0.5);
-            color: rgba(255,200,200,0.95);
+            min-width: 0;
+            max-width: 250px;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            background: rgba(12, 10, 14, 0.78);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            color: rgba(255, 220, 220, 0.96);
             font-family: 'Trebuchet MS', sans-serif;
             font-size: 0.85rem;
-            line-height: 1.35;
-            transform: rotate(-2deg);
-            opacity: 0.92;
-            will-change: transform;
+            line-height: 1.3;
+            opacity: 0;
+            pointer-events: none;
+            will-change: opacity, transform;
+            text-shadow: none;
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1);
+            z-index: 3;
+        }
+        .chaos-card.is-popped {
+            opacity: 0.96;
         }
         .chaos-card .cc-headline {
             font-weight: 900;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
             text-transform: uppercase;
-            color: #ff9a9a;
-            margin-bottom: 0.25rem;
-            font-size: 0.92rem;
+            color: #ffb4b4;
+            margin-bottom: 0.2rem;
+            font-size: 0.88rem;
         }
         .chaos-card .cc-sub {
-            color: rgba(255,255,255,0.55);
+            color: rgba(255, 255, 255, 0.55);
             font-size: 0.72rem;
+            font-weight: 600;
         }
         .chaos-card .cc-stamp {
-            position: absolute;
-            top: 0.5rem; right: 0.5rem;
-            font-size: 0.55rem;
+            display: inline-block;
+            position: static;
+            font-size: 0.5rem;
             font-weight: 800;
-            letter-spacing: 0.15em;
-            padding: 0.15rem 0.4rem;
-            border: 1px solid rgba(248,113,113,0.4);
-            color: rgba(248,113,113,0.85);
-            border-radius: 3px;
-            transform: rotate(7deg);
+            letter-spacing: 0.14em;
+            padding: 0.12rem 0.38rem;
+            margin-bottom: 0.28rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 170, 170, 0.92);
+            border-radius: 999px;
+            transform: none;
+            text-transform: uppercase;
         }
-
-        .chaos-card.c1 { top: 14%;  left: 6%;  animation: drift-a 14s ease-in-out infinite; }
-        .chaos-card.c2 { top: 42%;  left: 22%; animation: drift-b 17s ease-in-out infinite; transform: rotate(3deg); }
-        .chaos-card.c3 { top: 68%;  left: 5%;  animation: drift-c 12s ease-in-out infinite; transform: rotate(-5deg); }
-        .chaos-card.c4 { top: 40%;  left: 79%; animation: drift-d 19s ease-in-out infinite; transform: rotate(2deg); opacity: 0.7; }
-
-        @keyframes drift-a {
-            0%, 100% { transform: translate(0,0)     rotate(-2deg); }
-            50%      { transform: translate(18px,-12px) rotate(-4deg); }
-        }
-        @keyframes drift-b {
-            0%, 100% { transform: translate(0,0)     rotate(3deg); }
-            50%      { transform: translate(-14px,10px) rotate(5deg); }
-        }
-        @keyframes drift-c {
-            0%, 100% { transform: translate(0,0)     rotate(-5deg); }
-            50%      { transform: translate(22px,-8px) rotate(-2deg); }
-        }
-        @keyframes drift-d {
-            0%, 100% { transform: translate(0,0)     rotate(2deg); }
-            50%      { transform: translate(-18px,14px) rotate(-1deg); }
-        }
-
-        /* Chaos ticker — running conflicting calls */
-        .chaos-ticker {
-            position: absolute;
-            left: 0; right: 0;
-            height: 22px;
-            overflow-x: clip;
-            font-family: 'Courier New', monospace;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            opacity: 0.6;
-        }
-        .chaos-ticker.top    { top: 36%; }
-        .chaos-ticker.middle { top: 58%; }
-        .chaos-ticker .ct-track {
-            display: inline-flex;
-            white-space: nowrap;
-            animation: ct-scroll 22s linear infinite;
-        }
-        .chaos-ticker.middle .ct-track { animation-duration: 28s; animation-direction: reverse; }
-        .chaos-ticker .ct-item {
-            padding: 0 1.5rem;
-            color: rgba(255,180,180,0.7);
-        }
-        .chaos-ticker .ct-buy  { color: rgba(120,255,160,0.7); }
-        .chaos-ticker .ct-sell { color: rgba(255,120,120,0.7); }
-        @keyframes ct-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
+        /* Fallback static anchors if JS never runs (no-js / reduced layout) */
+        .chaos-card.c1 { top: 12%; left: 6%; }
+        .chaos-card.c2 { top: 38%; left: 48%; }
+        .chaos-card.c3 { top: 64%; left: 10%; }
+        .chaos-card.c4 { top: 28%; left: 72%; }
 
         /* Red flash alert banner — sits across the top of chaos pane */
         .chaos-alert-banner {
@@ -471,100 +435,6 @@
             margin-top: 0.1rem;
         }
 
-        /* Floating emoji cluster */
-        .chaos-emoji-cluster {
-            position: absolute;
-            top: 8%;
-            right: 26%;
-            font-size: 1.35rem;
-            letter-spacing: -0.08em;
-            opacity: 0.7;
-            filter: drop-shadow(0 2px 8px rgba(255,150,30,0.3));
-            animation: emoji-jitter 4.2s ease-in-out infinite;
-        }
-        @keyframes emoji-jitter {
-            0%, 100% { transform: translate(0,0) rotate(-4deg); }
-            25%      { transform: translate(8px,-4px) rotate(2deg); }
-            50%      { transform: translate(-4px,6px) rotate(-2deg); }
-            75%      { transform: translate(6px,2px) rotate(4deg); }
-        }
-
-        /* Glitchy fake "screenshot" of a green candle chart */
-        .chaos-fake-chart {
-            position: absolute;
-            top: 54%;
-            left: 38%;
-            width: 140px;
-            height: 70px;
-            background:
-                linear-gradient(180deg, rgba(15,20,15,0.85), rgba(8,12,8,0.95)),
-                repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 8px),
-                repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 12px);
-            border: 1px solid rgba(120,200,120,0.3);
-            border-radius: 6px;
-            transform: rotate(4deg);
-            opacity: 0.65;
-            overflow-x: clip;
-            box-shadow: 0 8px 18px rgba(0,0,0,0.5);
-            animation: glitch-flicker 5s steps(2) infinite;
-        }
-        .chaos-fake-chart::before {
-            content: '';
-            position: absolute;
-            bottom: 8px; left: 10%;
-            width: 80%; height: 2px;
-            background: linear-gradient(to right, transparent, #6dff8a, #6dff8a, transparent);
-            transform: rotate(-12deg);
-            box-shadow: 0 0 8px rgba(109,255,138,0.6);
-        }
-        .chaos-fake-chart::after {
-            content: '+$10,432';
-            position: absolute;
-            top: 6px; left: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: rgba(109,255,138,0.85);
-            letter-spacing: 0.04em;
-        }
-        @keyframes glitch-flicker {
-            0%, 100% { opacity: 0.65; filter: none; }
-            45%      { opacity: 0.4; filter: hue-rotate(20deg) saturate(1.4); }
-            55%      { opacity: 0.8; }
-        }
-
-
-        /* Green "PROFIT!!" toast that pops in/out */
-        .chaos-toast {
-            position: absolute;
-            top: 18%;
-            left: 14%;
-            padding: 0.55rem 0.9rem;
-            background: linear-gradient(135deg, rgba(76,175,80,0.92), rgba(46,125,50,0.92));
-            border: 1px solid rgba(120,255,140,0.55);
-            border-radius: 6px;
-            color: #fff;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.45);
-            box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 18px rgba(76,175,80,0.45);
-            transform: rotate(-3deg);
-            white-space: nowrap;
-            animation: toast-pop 7.5s ease-in-out infinite;
-            opacity: 0;
-        }
-        .chaos-toast .ct-icon {
-            display: inline-block;
-            margin-right: 0.25rem;
-            transform: rotate(-12deg);
-        }
-        @keyframes toast-pop {
-            0%, 100% { opacity: 0; transform: translateY(18px) rotate(-3deg) scale(0.88); }
-            8%, 26%  { opacity: 1; transform: translateY(0)    rotate(-3deg) scale(1); }
-            32%      { opacity: 0; transform: translateY(-14px) rotate(-3deg) scale(0.9); }
-        }
-
         /* Strobing "VIP ONLY" button */
         .chaos-vip-btn {
             position: absolute;
@@ -590,8 +460,6 @@
         }
 
         /* Third ticker — bottom edge of chaos pane */
-        .chaos-ticker.bottom { top: auto; bottom: 6%; }
-        .chaos-ticker.bottom .ct-track { animation-duration: 17s; }
 
         /* Brief red strobe overlay — fires every ~9s */
         .chaos-crash-flash {
@@ -657,21 +525,6 @@
             0%, 100% { opacity: 0; transform: translateX(-20px); }
             12%, 38% { opacity: 0.95; transform: translateX(0); }
             48%      { opacity: 0; transform: translateX(8px); }
-        }
-
-        /* Spinning rocket emoji in a corner */
-        .chaos-rocket {
-            position: absolute;
-            top: 50%;
-            left: 8%;
-            font-size: 1.6rem;
-            opacity: 0.55;
-            filter: drop-shadow(0 0 6px rgba(255,150,30,0.4));
-            animation: rocket-spin 4s linear infinite;
-        }
-        @keyframes rocket-spin {
-            from { transform: rotate(0deg)   translateX(4px) rotate(0deg); }
-            to   { transform: rotate(360deg) translateX(4px) rotate(-360deg); }
         }
 
         /* Desktop noise storm: unread messages stacking faster than you can read */
@@ -742,66 +595,64 @@
             to   { transform: translateY(-33.333%); }
         }
 
-        /* Foreground interruption popups: alerts that keep stealing attention */
+        /* Desktop: same soft chat-pill frame as .chaos-card.
+           Mobile rolodex overrides with denser card chrome below. */
         .chaos-interrupt {
             position: absolute;
             z-index: 4;
-            min-width: 178px;
-            max-width: 255px;
-            padding: 0.62rem 0.76rem;
-            border-radius: 9px;
-            background: linear-gradient(150deg, rgba(75,16,18,0.95), rgba(25,8,12,0.96));
-            border: 1px solid rgba(248,113,113,0.45);
-            color: rgba(255,230,230,0.95);
-            box-shadow: 0 14px 34px rgba(0,0,0,0.58), 0 0 24px rgba(248,113,113,0.14);
+            min-width: 0;
+            max-width: 250px;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            background: rgba(12, 10, 14, 0.78);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            color: rgba(255, 230, 230, 0.96);
             opacity: 0;
             pointer-events: none;
-            transform: translateY(18px) scale(0.94) rotate(-1deg);
-            animation: interrupt-pop 9s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
             will-change: opacity, transform;
+            text-shadow: none;
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1);
         }
-        .chaos-interrupt.i1 { top: 16%; left: 28%; animation-delay: 0.4s; }
-        .chaos-interrupt.i2 { top: 47%; left: 8%; animation-delay: 2.1s; transform: translateY(18px) scale(0.94) rotate(2deg); }
-        .chaos-interrupt.i3 { top: 36%; left: 36%; animation-delay: 3.8s; }
-        .chaos-interrupt.i4 { bottom: 18%; left: 30%; animation-delay: 5.4s; transform: translateY(18px) scale(0.94) rotate(-3deg); }
-        .chaos-interrupt.i5 { top: 34%; left: 69%; animation-delay: 1.3s; transform: translateY(18px) scale(0.94) rotate(3deg); }
-        .chaos-interrupt.i6 { bottom: 32%; left: 72%; animation-delay: 6.6s; }
-        .chaos-interrupt.i7 { top: 55%; left: 78%; animation-delay: 4.9s; transform: translateY(18px) scale(0.94) rotate(-2deg); }
-        .chaos-interrupt.i8 { top: 48%; left: 67%; animation-delay: 7.4s; }
+        .chaos-interrupt.is-popped {
+            opacity: 0.96;
+        }
+        /* Fallback anchors if layout JS does not run */
+        .chaos-interrupt.i1 { top: 14%; left: 22%; }
+        .chaos-interrupt.i2 { top: 52%; left: 8%; }
+        .chaos-interrupt.i3 { top: 30%; left: 40%; }
+        .chaos-interrupt.i4 { bottom: 16%; left: 18%; }
+        .chaos-interrupt.i5 { top: 20%; left: 68%; }
+        .chaos-interrupt.i6 { bottom: 28%; left: 62%; }
+        .chaos-interrupt.i7 { top: 58%; left: 74%; }
+        .chaos-interrupt.i8 { top: 42%; left: 55%; }
         .interrupt-kicker {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.7rem;
-            color: rgba(255,140,140,0.88);
+            color: rgba(255, 140, 140, 0.9);
             font-size: 0.56rem;
             font-weight: 900;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            margin-bottom: 0.28rem;
+            margin-bottom: 0.22rem;
         }
         .interrupt-kicker::after {
             content: 'now';
-            color: rgba(255,255,255,0.34);
+            color: rgba(255, 255, 255, 0.34);
             font-size: 0.5rem;
         }
         .interrupt-text {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 850;
             line-height: 1.3;
         }
         .interrupt-meta {
-            margin-top: 0.22rem;
-            color: rgba(255,255,255,0.44);
+            margin-top: 0.18rem;
+            color: rgba(255, 255, 255, 0.48);
             font-size: 0.62rem;
             line-height: 1.35;
-        }
-        @keyframes interrupt-pop {
-            0%, 15%, 100% { opacity: 0; transform: translateY(18px) scale(0.94) rotate(-1deg); }
-            18%, 34%      { opacity: 0.98; transform: translateY(0) scale(1) rotate(0deg); }
-            37%           { opacity: 0.22; transform: translateY(-3px) scale(1.03) rotate(1deg); }
-            40%, 52%      { opacity: 0.95; transform: translateY(0) scale(1) rotate(0deg); }
-            58%           { opacity: 0; transform: translateY(-18px) scale(0.96) rotate(1deg); }
         }
 
         /* Extra overwhelm layers: counters, typing storms, collapsing stacks, deleted edits */
@@ -982,23 +833,6 @@
             max-width: 480px;
             padding: 0 1.5rem;
             text-align: left;
-        }
-        /* Crest watermark behind the card */
-        .clarity-watermark {
-            position: absolute;
-            top: 62%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: clamp(483px, 62vw, 794px);
-            height: clamp(483px, 62vw, 794px);
-            pointer-events: none;
-            user-select: none;
-            z-index: 0;
-            opacity: 0.085;
-            background-image: url('assets/images/Crest logo.png');
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
-            filter: none;
         }
         /* Decorative frame: thin gold corner brackets around the card */
         .clarity-frame {
@@ -1279,9 +1113,6 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-        }
-        .hero-anatomy-stage .clarity-watermark {
-            opacity: 0.08;
         }
         .hero-anatomy-stage .anatomy-head {
             text-align: center;
@@ -1669,7 +1500,7 @@
             max-width: none;
             user-select: none;
             -webkit-user-drag: none;
-            opacity: 0.88;
+            opacity: 0.43;
         }
         .bcs-floral img {
             display: block;
@@ -1683,8 +1514,8 @@
             width: clamp(70px, 9vw, 130px);
             height: auto;
         }
-        .bcs-floral--soft { opacity: 0.62; }
-        .bcs-floral--muted { opacity: 0.48; }
+        .bcs-floral--soft { opacity: 0.31; }
+        .bcs-floral--muted { opacity: 0.23; }
         .bcs-floral--tl { top: -1.1rem; left: -2rem; }
         .bcs-floral--tr { top: -1.1rem; right: -2rem; }
         .bcs-floral--bl { bottom: -1.25rem; left: -2rem; }
@@ -1722,13 +1553,13 @@
                 right: auto;
                 bottom: auto;
                 width: clamp(200px, 72vw, 300px);
-                opacity: 0.72;
+                opacity: 0.36;
                 transform: translateX(-50%) rotate(180deg);
                 transform-origin: center center;
             }
             .proof-audit-section .bcs-floral--lg {
                 width: clamp(160px, 48vw, 240px);
-                opacity: 0.55;
+                opacity: 0.28;
             }
             .proof-audit-section .bcs-floral--md,
             .proof-audit-section .bcs-floral--vine {
@@ -1793,7 +1624,7 @@
             width: 100%;
             height: auto;
             max-width: none;
-            opacity: 0.28;
+            opacity: 0.14;
         }
         .numbers-row-wrap .numbers-row,
         .numbers-row-wrap .numbers-trust {
@@ -1952,6 +1783,8 @@
         .proof-audit-section .bcs-floral--br {
             bottom: -1rem;
             right: -1.75rem;
+            transform: rotate(-90deg);
+            transform-origin: center center;
         }
         .proof-audit-section .bcs-floral--tr {
             top: 8%;
@@ -2014,12 +1847,19 @@
             color: rgba(255,255,255,0.55);
         }
 
-        /* 3-column exploded diagram */
+        /* The card is the diagram. It used to sit in the middle column of a
+           3-column exploded layout; with the flanking callouts removed it
+           centres on its own and takes a little more width, so it reads as
+           the subject rather than as something left behind. */
         .anatomy-diagram {
-            display: grid;
-            grid-template-columns: 1fr minmax(300px, 360px) 1fr;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 2rem;
+            gap: 1.4rem;
+        }
+        .anatomy-diagram .anatomy-card-wrap {
+            width: 100%;
+            max-width: 420px;
         }
         .anatomy-col {
             display: grid;
@@ -2125,31 +1965,10 @@
             box-shadow: inset 0 0 0 1px rgba(201,176,55,0.32);
         }
 
-        /* Mobile tour dots — hidden on desktop, revealed by the 980px block */
-        .anatomy-tour-dots {
-            display: none;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-        .atd-dot {
-            width: 7px;
-            height: 7px;
-            padding: 0;
-            border-radius: 50%;
-            border: 1px solid rgba(201,176,55,0.45);
-            background: rgba(201,176,55,0.1);
-            cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-        .atd-dot.active {
-            background: var(--primary-gold);
-            border-color: var(--primary-gold);
-            transform: scale(1.25);
-        }
-        @keyframes anatomyCalloutIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+        /* The stage tour has no chrome: the card advances on its own and
+           shows which stage it is on through its own log line and lit
+           targets. The dot row and the callout entrance keyframe that used
+           to sit here went with the callouts. */
 
         /* Center sample alert card */
         .anatomy-card-wrap {
@@ -2240,6 +2059,14 @@
             border: 1px solid rgba(76,175,80,0.35);
             color: #7adf85;
         }
+        /* The hero card follows the latest TP3 close, which is a Put as often
+           as a Call. Direction colours the chip; the target chips stay green
+           either way, because green there means "target reached", not "up". */
+        .ac-dir.put {
+            background: rgba(248,113,113,0.12);
+            border: 1px solid rgba(248,113,113,0.35);
+            color: #ff9a9a;
+        }
         .ac-setup {
             font-size: 0.78rem;
             line-height: 1.55;
@@ -2287,15 +2114,122 @@
             border-radius: 8px;
             transition: background 0.2s ease, box-shadow 0.2s ease;
         }
+        /* Targets start unlit and light as the signal reaches them. The colour
+           change carries it; no tick marks, the chip filling in is the signal. */
         .ac-tp {
             font-size: 0.66rem;
             font-weight: 700;
             letter-spacing: 0.03em;
             padding: 0.2rem 0.5rem;
             border-radius: 6px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.34);
+            transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+        }
+        .alert-card[data-stage="2"] .ac-tp[data-tp="1"],
+        .alert-card[data-stage="3"] .ac-tp[data-tp="1"],
+        .alert-card[data-stage="3"] .ac-tp[data-tp="2"],
+        .alert-card[data-stage="4"] .ac-tp[data-tp="1"],
+        .alert-card[data-stage="4"] .ac-tp[data-tp="2"],
+        .alert-card[data-stage="4"] .ac-tp[data-tp="3"] {
             background: rgba(76,175,80,0.1);
-            border: 1px solid rgba(76,175,80,0.28);
+            border-color: rgba(76,175,80,0.28);
             color: #7adf85;
+        }
+
+        /* The badge is a link to the full record, wins and losses both.
+           gap 0: the base rule's icon gap is vestigial, and during a split-
+           flap pass every character becomes a flex item the gap would spread. */
+        a.alert-verified {
+            gap: 0;
+            text-decoration: none;
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        a.alert-verified:hover,
+        a.alert-verified:focus-visible {
+            background: rgba(201,176,55,0.1);
+            border-color: rgba(201,176,55,0.6);
+            color: var(--secondary-gold);
+        }
+
+        /* Indicator context from the alert, kept small: it is supporting detail,
+           not one of the four numbers a reader needs. */
+        .ac-context {
+            font-size: 0.64rem;
+            letter-spacing: 0.04em;
+            color: rgba(255,255,255,0.34);
+            font-variant-numeric: tabular-nums;
+            margin: 0 -0.45rem 0.7rem;
+            padding: 0 0.45rem;
+        }
+
+        /* Running log line. Fixed min-height so the card never reflows as the
+           stages advance. A hero card that jumps is a CLS problem, and the
+           card now follows whatever the latest TP3 is, so line length is not
+           under our control: a multi-day close reads "23 Jul, 10:10 AM"
+           rather than "12:20 PM" and wraps to two lines on a phone. Reserve
+           two lines' worth so the longest stage cannot resize the card. */
+        .ac-live {
+            margin: 0.85rem -0.45rem 0;
+            padding: 0.6rem 0.45rem 0;
+            border-top: 1px solid rgba(201,176,55,0.14);
+            min-height: 2.9rem;
+        }
+        .ac-line {
+            display: none;
+            align-items: baseline;
+            gap: 0.55rem;
+            font-size: 0.74rem;
+            line-height: 1.4;
+        }
+        .alert-card[data-stage="1"] .ac-line[data-stage="1"],
+        .alert-card[data-stage="2"] .ac-line[data-stage="2"],
+        .alert-card[data-stage="3"] .ac-line[data-stage="3"],
+        .alert-card[data-stage="4"] .ac-line[data-stage="4"] {
+            display: flex;
+        }
+        .acl-time {
+            flex: 0 0 auto;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(201,176,55,0.9);
+            font-variant-numeric: tabular-nums;
+        }
+        .acl-text {
+            color: rgba(255,255,255,0.62);
+        }
+        .acl-text b {
+            color: rgba(255,255,255,0.92);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Split-flap pass between signals. Each character rides its own tile
+           that somersaults on its horizontal midline while stand-in characters
+           tick past; the JS unwraps the field to plain text when it lands, so
+           the tiles only exist mid-flip. Timing matches FLIP_TICK_MS in
+           index-app.js: one somersault per character change. */
+        .sf-char {
+            display: inline-block;
+            min-width: 0.55em;
+            text-align: center;
+            transform-origin: 50% 55%;
+            backface-visibility: hidden;
+        }
+        .sf-char.sf-spin {
+            animation: sf-flap 90ms linear infinite;
+        }
+        @keyframes sf-flap {
+            0%   { transform: rotateX(0deg); }
+            45%  { transform: rotateX(-84deg); }
+            55%  { transform: rotateX(78deg); }
+            100% { transform: rotateX(0deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sf-char.sf-spin { animation: none; }
         }
 
         /* Delivery strip below the diagram */
@@ -2353,23 +2287,34 @@
             text-align: center;
             margin: 0 0 3.5rem;
         }
+        /* Section eyebrow pill. ONE definition for all three section headers
+           (The Numbers, Equity Curve Simulator, Closed Signal Audit) so they
+           cannot drift to three different sizes again. Only the trailing
+           margin is per-section. */
+        .numbers-eyebrow,
+        .idx-sim-eyebrow,
         .audit-eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 0.55rem;
-            font-size: 0.66rem;
+            gap: 0.7rem;
+            font-size: 1.05rem;
             font-weight: 800;
             letter-spacing: 0.22em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.5);
-            padding: 0.42rem 0.95rem;
+            padding: 0.95rem 2.25rem;
             border: 1px solid rgba(201,176,55,0.28);
             border-radius: 999px;
             background: rgba(201,176,55,0.04);
-            margin-bottom: 1.4rem;
         }
+        .numbers-eyebrow { margin-bottom: 1.6rem; }
+        .audit-eyebrow { margin-bottom: 1.4rem; }
+        .idx-sim-eyebrow { margin-bottom: 0; }
+
+        .numbers-eyebrow .numbers-dot,
+        .idx-sim-eyebrow-dot,
         .audit-eyebrow .audit-dot {
-            width: 6px; height: 6px;
+            width: 8px; height: 8px;
             border-radius: 50%;
             background: var(--primary-gold);
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
@@ -2709,32 +2654,14 @@
             .stats-tile .st-value { font-size: 2rem; }
         }
 
-        /* Anatomy diagram collapses to one column before the side
-           callout columns get too cramped to read. */
+        /* The diagram is a centred column at every width now, so this block
+           only tightens it. The callout-stacking rules it used to carry had
+           nothing left to act on once the side columns were removed. */
         @media (max-width: 980px) {
             .anatomy-diagram {
-                grid-template-columns: 1fr;
                 gap: 1rem;
                 max-width: 440px;
                 margin: 0 auto;
-            }
-            .anatomy-card-wrap { order: -1; }
-            /* Promote the 6 callouts to grid items sharing one slot — the
-               auto-tour reveals one step at a time instead of stacking all 6. */
-            .anatomy-col { display: contents; }
-            .callout-connector { display: none; }
-            .callout {
-                display: none;
-                min-height: 96px;
-                align-items: center;
-            }
-            .callout.is-current {
-                display: flex;
-                animation: anatomyCalloutIn 0.45s ease;
-            }
-            .anatomy-tour-dots {
-                display: flex;
-                order: 1;
             }
             .hero-anatomy-stage {
                 position: relative;
@@ -2782,10 +2709,6 @@
                 font-size: 1rem;
                 line-height: 1.4;
                 color: rgba(255,255,255,0.62);
-            }
-            .hero-anatomy-stage .clarity-watermark {
-                top: 36%;
-                transform: translate(-50%, -50%);
             }
             .hero-anatomy-stage .anatomy-delivery {
                 justify-content: center;
@@ -2889,16 +2812,10 @@
                 border-color: rgba(248, 113, 113, 0.55);
             }
 
-            .chaos-card { transform: rotate(-2deg) scale(0.85); transform-origin: top left; }
-            .chaos-card.c4 { display: none; }
-            .chaos-message-col.col5,
-            .chaos-interrupt.i5,
-            .chaos-interrupt.i6,
-            .chaos-interrupt.i7,
-            .chaos-interrupt.i8,
-            .chaos-stack,
-            .chaos-delete-flashes,
-            .chaos-unread-counter { display: none; }
+            /* The old per-element mobile trims (shrunk drift cards, hiding
+               half the interrupts and the extra overwhelm layers) are gone:
+               the rolodex block below hides those layers outright, and all
+               eight interrupts are needed to keep the lane full. */
             .clarity-stage { padding: 0 1rem; }
             .clarity-card { min-height: 240px; padding: 1rem 1.1rem 1.1rem; }
             .cc-pnl { font-size: 1.55rem; }
@@ -3142,10 +3059,11 @@
             .typing-pill::after,
             .stack-bubble,
             .delete-flash,
-            .chaos-ticker .ct-track,
             .tape-handle,
             .clarity-eyebrow .ce-dot,
             .closed-tape-track,
+            .numbers-eyebrow .numbers-dot,
+            .idx-sim-eyebrow-dot,
             .audit-eyebrow .audit-dot {
                 animation: none !important;
             }
@@ -3169,8 +3087,7 @@
             .typing-pill,
             .typing-pill::after,
             .stack-bubble,
-            .delete-flash,
-            .chaos-ticker .ct-track {
+            .delete-flash {
                 animation: none;
             }
             /* The clarity card sits on a 92%-opaque background, so the 14px
@@ -3179,6 +3096,140 @@
             .clarity-card {
                 backdrop-filter: blur(6px);
                 -webkit-backdrop-filter: blur(6px);
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           Mobile chaos pane — rolodex feed.
+
+           The desktop pane layers ~280 elements (message rain, tickers, drift
+           cards, toasts, strobes) across a wide canvas. At 375px they land on
+           top of each other and the whole point, "you cannot read any of this",
+           becomes literally true: the copy is unreadable mush.
+
+           On a phone the same idea is carried by ONE lane instead: the alert
+           cards we already have, rising through a clipped window, about five
+           in frame at a time, never stopping. Legible, and the relentlessness
+           still reads. It also drops the pane from ~280 animated elements to 8.
+
+           Placed after the mobile perf-freeze block on purpose — that block
+           sets `animation: none` on .chaos-interrupt, and these rules are
+           scoped `.tape-pane.chaos ...` so they win on specificity, not order.
+           ------------------------------------------------------------------ */
+        @media (max-width: 768px) {
+            /* Everything except the alert cards leaves the phone layout */
+            .tape-pane.chaos .chaos-message-rain,
+            .tape-pane.chaos .chaos-card,
+            .tape-pane.chaos .chaos-alert-banner,
+            .tape-pane.chaos .chaos-countdown,
+            .tape-pane.chaos .chaos-dm,
+            .tape-pane.chaos .chaos-loss-stamp,
+            .tape-pane.chaos .chaos-vip-btn,
+            .tape-pane.chaos .chaos-crash-flash,
+            .tape-pane.chaos .chaos-glitch,
+            .tape-pane.chaos .chaos-join-toast,
+            .tape-pane.chaos .chaos-typing-storm,
+            .tape-pane.chaos .chaos-stack,
+            .tape-pane.chaos .chaos-delete-flashes,
+            .tape-pane.chaos .chaos-unread-counter {
+                display: none;
+            }
+
+            /* The lane. overflow-y: clip, never hidden — CLAUDE.md rule 8.
+               Height is not set here: the flex track already stretches this
+               pane to match the clarity pane (a steady 512px from 375px up to
+               the 768px breakpoint), and the travel band below is sized to
+               fill that so the lane never shows dead space. */
+            .tape-pane.chaos .chaos-stage {
+                overflow-y: clip;
+                /* Fade the cards in and out at the lane edges instead of
+                   cutting them on a hard line. */
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+            }
+
+            /* One column, full pane width, centred on the lane's midpoint.
+               translateY is owned by the animation, so horizontal centring
+               uses left/right rather than a transform. */
+            /* Phone rolodex restores card chrome so the lane stays readable */
+            .tape-pane.chaos .chaos-interrupt {
+                top: 50%;
+                bottom: auto;
+                left: 1.1rem;
+                right: 1.1rem;
+                min-width: 0;
+                max-width: none;
+                margin-top: -3rem;
+                border-radius: 11px;
+                padding: 0.7rem 0.85rem;
+                background: linear-gradient(150deg, rgba(75,16,18,0.95), rgba(25,8,12,0.96));
+                border: 1px solid rgba(248,113,113,0.45);
+                box-shadow: 0 14px 34px rgba(0,0,0,0.58);
+                text-shadow: none;
+                opacity: 0;
+                transform: none;
+                transition: none;
+                animation: chaos-rolodex 15.2s linear infinite;
+                animation-delay: calc(var(--rx, 0) * -1.9s);
+            }
+            .tape-pane.chaos .chaos-interrupt.is-popped {
+                opacity: 0;
+                transform: none;
+            }
+            .tape-pane.chaos .chaos-interrupt.i1 { --rx: 0; }
+            .tape-pane.chaos .chaos-interrupt.i2 { --rx: 1; }
+            .tape-pane.chaos .chaos-interrupt.i3 { --rx: 2; }
+            .tape-pane.chaos .chaos-interrupt.i4 { --rx: 3; }
+            .tape-pane.chaos .chaos-interrupt.i5 { --rx: 4; }
+            .tape-pane.chaos .chaos-interrupt.i6 { --rx: 5; }
+            .tape-pane.chaos .chaos-interrupt.i7 { --rx: 6; }
+            .tape-pane.chaos .chaos-interrupt.i8 { --rx: 7; }
+            .tape-pane.chaos .interrupt-text { font-size: 0.82rem; }
+            .tape-pane.chaos .interrupt-meta { font-size: 0.64rem; }
+        }
+
+        /* 8 cards, 1.9s apart, each crossing a 520px band over 5 slots (9.5s of
+           the 15.2s cycle = 62.5%). Five are therefore in frame at once and the
+           lane is full from the very first frame, with no gap when the set
+           wraps. ~55px/s — slow enough to read a card before it leaves.
+           Linear, because a feed that eases is a feed that looks staged. */
+        @keyframes chaos-rolodex {
+            0%              { transform: translateY(260px); opacity: 0; }
+            2.5%            { opacity: 1; }
+            60%             { opacity: 1; }
+            62.5%           { transform: translateY(-260px); opacity: 0; }
+            62.6%, 100%     { transform: translateY(-260px); opacity: 0; }
+        }
+
+        /* Reduced motion: the lane stops and simply shows the first four cards,
+           which is what fills the pane at rest. The base .chaos-interrupt is
+           opacity:0, so "freeze" alone would leave an empty pane — these have
+           to be made visible explicitly. */
+        @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+            .tape-pane.chaos .chaos-stage {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 0.55rem;
+                padding: 1.1rem;
+                -webkit-mask-image: none;
+                mask-image: none;
+            }
+            .tape-pane.chaos .chaos-interrupt {
+                animation: none;
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                margin-top: 0;
+                opacity: 1;
+                transform: none;
+            }
+            .tape-pane.chaos .chaos-interrupt.i5,
+            .tape-pane.chaos .chaos-interrupt.i6,
+            .tape-pane.chaos .chaos-interrupt.i7,
+            .tape-pane.chaos .chaos-interrupt.i8 {
+                display: none;
             }
         }
 
@@ -3212,28 +3263,8 @@
             max-width: 800px;
             margin: 0 auto 2rem;
         }
-        .idx-sim-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.7rem;
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            padding: 0.95rem 2.25rem;
-            border: 1px solid rgba(201,176,55,0.28);
-            border-radius: 999px;
-            background: rgba(201,176,55,0.04);
-            margin-bottom: 0;
-        }
-        .idx-sim-eyebrow-dot {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 8px rgba(201,176,55,0.7);
-            animation: pulse-dot 2.4s ease-in-out infinite;
-        }
+        /* Sizing for this pill lives in the shared .numbers-eyebrow /
+           .idx-sim-eyebrow / .audit-eyebrow rule above. */
         .idx-sim-head h2 {
             font-size: clamp(1.8rem, 4vw, 2.6rem);
             font-weight: 900;
@@ -3354,8 +3385,14 @@
             .idx-sim-section { padding: 1.25rem 1.05rem 1.25rem; }
             .idx-sim-head { margin-bottom: 1.5rem; }
             /* the desktop pill is sized to the wide layout; keep it proportionate here */
-            .idx-sim-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
-            .idx-sim-eyebrow-dot { width: 6px; height: 6px; }
+            /* All three section eyebrows shrink together, same as they size
+               together above. */
+            .numbers-eyebrow,
+            .idx-sim-eyebrow,
+            .audit-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
+            .numbers-eyebrow .numbers-dot,
+            .idx-sim-eyebrow-dot,
+            .audit-eyebrow .audit-dot { width: 6px; height: 6px; }
             /* slider: stack lead above the track so it never crushes on narrow screens */
             .sim-slider-wrap { gap: 0.7rem; padding: 0.85rem 1rem 0.9rem; }
             .sim-slider-row { flex-direction: column; align-items: stretch; gap: 0.65rem; }
@@ -3603,7 +3640,7 @@
             width: 100%;
             height: auto;
             max-width: none;
-            opacity: 0.36;
+            opacity: 0.18;
         }
         .chart-panel .chart-head,
         .chart-panel .chart-svg-wrap,
@@ -3621,7 +3658,7 @@
                 width: min(1400px, 140%);
             }
             .sim-chart-floral img {
-                opacity: 0.28;
+                opacity: 0.14;
             }
         }
         /* Header row carries the control deck between the title and the ending
@@ -4059,8 +4096,6 @@
 
                 <div class="chaos-alert-banner">⚠ Alert · Alert · Alert ⚠</div>
 
-                <div class="chaos-emoji-cluster">🚀🌙💎🙌🔥</div>
-
                 <div class="chaos-card c1">
                     <span class="cc-stamp">Expired</span>
                     <div class="cc-headline">🚀🚀 GME 0DTE LOTTO!!</div>
@@ -4089,8 +4124,6 @@
                     00:14:32
                 </div>
 
-                <div class="chaos-fake-chart"></div>
-
                 <div class="chaos-dm">
                     <div class="cd-from">📩 CryptoLordVIP · just now</div>
                     yo bro come 2 my discord 🚀🚀 only $99/mo · wild return claims 💎🙌
@@ -4101,69 +4134,8 @@
                     <span class="cls-pct">−78%</span>
                 </div>
 
-                <div class="chaos-ticker top">
-                    <div class="ct-track">
-                        <span class="ct-item ct-buy">▲ BUY SPY 0DTE</span>
-                        <span class="ct-item ct-sell">▼ SHORT SPY NOW</span>
-                        <span class="ct-item ct-buy">▲ TSLA TO $500</span>
-                        <span class="ct-item ct-sell">▼ TSLA CRASHING</span>
-                        <span class="ct-item ct-buy">▲ NVDA MOON</span>
-                        <span class="ct-item ct-sell">▼ NVDA DUMP</span>
-                        <span class="ct-item ct-buy">▲ AAPL BREAKOUT</span>
-                        <span class="ct-item ct-sell">▼ AAPL REJECT</span>
-                        <span class="ct-item ct-buy">▲ BUY SPY 0DTE</span>
-                        <span class="ct-item ct-sell">▼ SHORT SPY NOW</span>
-                        <span class="ct-item ct-buy">▲ TSLA TO $500</span>
-                        <span class="ct-item ct-sell">▼ TSLA CRASHING</span>
-                        <span class="ct-item ct-buy">▲ NVDA MOON</span>
-                        <span class="ct-item ct-sell">▼ NVDA DUMP</span>
-                        <span class="ct-item ct-buy">▲ AAPL BREAKOUT</span>
-                        <span class="ct-item ct-sell">▼ AAPL REJECT</span>
-                    </div>
-                </div>
-
-                <div class="chaos-ticker middle">
-                    <div class="ct-track">
-                        <span class="ct-item">META TO 1000 LFG</span>
-                        <span class="ct-item">AMZN PUT LOAD UP</span>
-                        <span class="ct-item">SECRET WHALE PLAY</span>
-                        <span class="ct-item">DM ME FOR ALERTS</span>
-                        <span class="ct-item">HYPE RETURNS</span>
-                        <span class="ct-item">META TO 1000 LFG</span>
-                        <span class="ct-item">AMZN PUT LOAD UP</span>
-                        <span class="ct-item">SECRET WHALE PLAY</span>
-                        <span class="ct-item">DM ME FOR ALERTS</span>
-                        <span class="ct-item">HYPE RETURNS</span>
-                    </div>
-                </div>
-
-                <!-- Green PROFIT!! toast -->
-                <div class="chaos-toast">
-                    <span class="ct-icon">🤑</span> +$5,432 PROFIT TODAY!!
-                </div>
-
                 <!-- Strobing VIP button -->
                 <div class="chaos-vip-btn">★ VIP · LAST 2 SPOTS ★</div>
-
-                <!-- Third (bottom) ticker line, faster -->
-                <div class="chaos-ticker bottom">
-                    <div class="ct-track">
-                        <span class="ct-item">SECRET MOON PLAY</span>
-                        <span class="ct-item">ENDS TONIGHT</span>
-                        <span class="ct-item">100% WIN RATE PROMISE</span>
-                        <span class="ct-item">JOIN BEFORE PRICE GOES UP</span>
-                        <span class="ct-item">DM FOR ACCESS</span>
-                        <span class="ct-item">WHALE INSIDER TIP</span>
-                        <span class="ct-item">DON'T MISS OUT 🚀</span>
-                        <span class="ct-item">SECRET MOON PLAY</span>
-                        <span class="ct-item">ENDS TONIGHT</span>
-                        <span class="ct-item">100% WIN RATE PROMISE</span>
-                        <span class="ct-item">JOIN BEFORE PRICE GOES UP</span>
-                        <span class="ct-item">DM FOR ACCESS</span>
-                        <span class="ct-item">WHALE INSIDER TIP</span>
-                        <span class="ct-item">DON'T MISS OUT 🚀</span>
-                    </div>
-                </div>
 
                 <!-- Brief red strobe overlay -->
                 <div class="chaos-crash-flash"></div>
@@ -4175,114 +4147,78 @@
                 <div class="chaos-join-toast">
                     <span class="cjt-dot">●</span> 47 people just joined the VIP discord
                 </div>
-
-                <!-- Spinning rocket -->
-                <div class="chaos-rocket">🚀</div>
             </div>
         </div>
 
         <!-- CLARITY PANE -->
         <div class="tape-pane clarity" id="tapePaneClarity">
             <div class="hero-anatomy-stage">
-                <div class="clarity-watermark" aria-hidden="true"></div>
-
                 <div class="anatomy-head">
-                    <h1 class="anatomy-title">Options Signals<br><em>with Defined Risk.</em></h1>
+                    <h1 class="anatomy-title">Options Signals<br><em>Without The Noise</em></h1>
                 </div>
 
+                <!-- The life of one real signal: META $670 Call, 15 Jul 2026.
+                     Every value below is what the Algo actually sent to the
+                     channel that day. Deliberately no percentage gain and no
+                     P&L: the alerts did not state one, and the hero does not
+                     make a performance claim. The badge links to the full
+                     record, losses included. -->
                 <div class="anatomy-diagram">
-                    <!-- LEFT callouts -->
-                    <div class="anatomy-col left">
-                        <div class="callout is-current" data-target="part-ticker">
-                            <div class="callout-body">
-                                <h3>Blue-chip names only</h3>
-                                <p>AAPL, AMZN, META, NVDA, SPY, TSLA</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="part-setup">
-                            <div class="callout-body">
-                                <h3>Algo-based entry</h3>
-                                <p>Entry zone confirmed by the Algo</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="part-stop">
-                            <div class="callout-body">
-                                <h3>Built-in risk management</h3>
-                                <p>Stop-loss included with every signal</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                    </div>
+                    <!-- The card is the whole diagram now. The stage callouts
+                         that used to flank it restated what the card already
+                         shows at each stage, so the tour drives the card and
+                         the dots below it and nothing else. -->
 
-                    <!-- CENTER: sample alert card -->
                     <div class="anatomy-card-wrap">
                         <div class="anatomy-frame">
-                            <article class="alert-card">
-                                <span class="alert-verified">Sample Alert Format</span>
-                                <div class="ac-head" data-part="part-ticker">
-                                    <span class="ac-ticker">NVDA</span>
+                            <article class="alert-card" id="anatomyAlertCard" data-stage="1">
+                                <a class="alert-verified" href="track-record">Real signal &middot; 15 Jul 2026</a>
+                                <div class="ac-head">
+                                    <span class="ac-ticker">META</span>
                                     <span class="ac-dir call">CALL</span>
                                 </div>
                                 <div class="ac-grid">
-                                    <div class="ac-cell" data-part="part-setup">
-                                        <span class="k">Entry Zone</span><span class="v">$129.40</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Price at signal</span><span class="v">$672.34</span>
                                     </div>
-                                    <div class="ac-cell" data-part="part-contract">
-                                        <span class="k">Contract</span><span class="v">$132 Call &middot; Fri exp</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Contract</span><span class="v">$670 C</span>
                                     </div>
-                                    <div class="ac-cell" data-part="part-stop">
-                                        <span class="k">Stop-Loss</span><span class="v stop">$127.80</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Premium</span><span class="v">$6.26</span>
                                     </div>
-                                    <div class="ac-cell" data-part="part-targets">
-                                        <span class="k">Targets</span><span class="v">3 scaled</span>
+                                    <div class="ac-cell">
+                                        <span class="k">Expiry</span><span class="v">17 Jul 2026</span>
                                     </div>
                                 </div>
-                                <div class="ac-targets" data-part="part-targets">
-                                    <span class="ac-tp">TP1 $131.20</span>
-                                    <span class="ac-tp">TP2 $133.00</span>
-                                    <span class="ac-tp">TP3 $135.50</span>
+                                <div class="ac-context">VWAP $664.32 &middot; MFI 71.78 &middot; Volume 423</div>
+                                <div class="ac-targets">
+                                    <span class="ac-tp" data-tp="1">TP1</span>
+                                    <span class="ac-tp" data-tp="2">TP2</span>
+                                    <span class="ac-tp" data-tp="3">TP3</span>
+                                </div>
+                                <div class="ac-live" aria-live="off">
+                                    <span class="ac-line" data-stage="1">
+                                        <span class="acl-time">10:30 AM</span>
+                                        <span class="acl-text">Signal sent to the channel</span>
+                                    </span>
+                                    <span class="ac-line" data-stage="2">
+                                        <span class="acl-time">11:10 AM</span>
+                                        <span class="acl-text">TP1 reached at <b>$683.88</b></span>
+                                    </span>
+                                    <span class="ac-line" data-stage="3">
+                                        <span class="acl-time">11:10 AM</span>
+                                        <span class="acl-text">TP2 reached at <b>$683.88</b></span>
+                                    </span>
+                                    <span class="ac-line" data-stage="4">
+                                        <span class="acl-time">12:20 PM</span>
+                                        <span class="acl-text">Closed on TP3 Final Target at <b>$684.66</b></span>
+                                    </span>
                                 </div>
                             </article>
                         </div>
                     </div>
 
-                    <!-- RIGHT callouts -->
-                    <div class="anatomy-col right">
-                        <div class="callout" data-target="part-card">
-                            <div class="callout-body">
-                                <h3>Simple, clear, transparent</h3>
-                                <p>No ambiguity. Every field defined.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="part-contract">
-                            <div class="callout-body">
-                                <h3>The exact contract</h3>
-                                <p>Strike, expiry, and direction.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                        <div class="callout" data-target="part-targets">
-                            <div class="callout-body">
-                                <h3>Scaled take-profit</h3>
-                                <p>Three targets. Lock in gains as it moves.</p>
-                            </div>
-                            <span class="callout-connector"></span>
-                        </div>
-                    </div>
-
-                    <!-- Mobile tour progress dots (hidden on desktop) -->
-                    <div class="anatomy-tour-dots" id="anatomyTourDots" aria-hidden="true"></div>
-                </div>
-
-                <div class="anatomy-delivery">
-                    <span class="ad-item">Delivered the moment the Algo confirms</span>
-                    <span class="ad-sep"></span>
-                    <span class="ad-item">1&ndash;2 setups per day</span>
-                    <span class="ad-sep"></span>
-                    <span class="ad-item">Logged to the public track record</span>
                 </div>
             </div>
         </div>
@@ -4332,6 +4268,11 @@
         </div>
     <section class="numbers-section">
         <div class="numbers-inner">
+            <div class="numbers-eyebrow ix-reveal" style="--ix-delay:0.05s">
+                <span class="numbers-dot"></span>
+                The Numbers
+            </div>
+
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">0</div>
                 <div class="nh-label"><strong>Signals Delivered</strong></div>
@@ -4564,20 +4505,10 @@
                 <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
                 <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
             </picture>
-            <!-- Dahlia (Flower Pack 3) — top-right secondary -->
-            <picture class="bcs-floral bcs-floral--tr bcs-floral--md bcs-floral--muted">
-                <source srcset="assets/images/ornaments/dahlia.webp" type="image/webp">
-                <img src="assets/images/ornaments/dahlia.png" alt="" width="802" height="880" decoding="async" loading="lazy">
-            </picture>
             <!-- Lily vine (Wrapped Flower 2) — left edge -->
             <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
                 <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
                 <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
-            </picture>
-            <!-- Orchid vine (Wrapped flower 3) — right edge -->
-            <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-r bcs-floral--muted">
-                <source srcset="assets/images/ornaments/vine-orchid.webp" type="image/webp">
-                <img src="assets/images/ornaments/vine-orchid.png" alt="" width="304" height="1000" decoding="async" loading="lazy">
             </picture>
         </div>
         <div class="anatomy-inner proof-audit-inner">

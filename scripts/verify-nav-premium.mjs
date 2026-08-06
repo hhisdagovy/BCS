@@ -18,6 +18,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.SHIPPED_ROOT || path.resolve(__dirname, '..');
 const SCRATCH = process.env.SCRATCH || path.join(__dirname, '.verify-scratch');
+const NAV_ONLY = process.argv.includes('--nav-only');
 
 fs.mkdirSync(SCRATCH, { recursive: true });
 
@@ -45,6 +46,8 @@ function step1SourceInspection() {
         ['function buildNav', navComponent],
         ['nav-shimmer-ring', navComponent],
         ["nav.className = 'nav-premium'", navComponent],
+        ["nav.setAttribute('data-nav-preparing', 'true')", navComponent],
+        ["nav.setAttribute('data-nav-ready', 'true')", navComponent],
         ['window.__bcsNavBuilders', navComponent],
         ['@import url("nav-premium.css")', globalCss],
         ['prefers-reduced-motion', premiumCss]
@@ -104,6 +107,10 @@ function step2BuilderGate() {
     assert(sandbox.window.__bcsNavBuilders, 'vm: missing __bcsNavBuilders');
     const vmPub = sandbox.window.__bcsNavBuilders.publicNav();
     const vmInternal = sandbox.window.__bcsNavBuilders.internalNav();
+    assert(sandbox._insertedNavVisibility === 'hidden', 'runtime nav must be hidden at DOM insertion');
+    assert(sandbox._insertedNavPreparing === 'true', 'runtime nav must be preparing at DOM insertion');
+    assert(sandbox._injectedNav.style.visibility === '', 'runtime nav visibility gate must clear');
+    assert(sandbox._injectedNav.getAttribute('data-nav-ready') === 'true', 'runtime nav must reach ready state');
     assert(vmPub === outputs[0].pub, 'runtime publicNav drift from nav-markup.mjs');
     assert(vmInternal === outputs[0].internal, 'runtime internalNav drift from nav-markup.mjs');
     lines.push('PASS nav-markup.mjs import deterministic (2 runs)');
@@ -120,12 +127,16 @@ function createNavVmSandbox() {
         parentNode: {
             replaceChild: function (nav) {
                 sandbox._injectedNav = nav;
+                sandbox._insertedNavVisibility = nav.style.visibility;
+                sandbox._insertedNavPreparing = nav.getAttribute('data-nav-preparing');
             }
         }
     };
 
     const sandbox = {
         _injectedNav: null,
+        _insertedNavVisibility: '',
+        _insertedNavPreparing: '',
         window: {},
         document: {
             getElementById: (id) => {
@@ -136,12 +147,16 @@ function createNavVmSandbox() {
             },
             querySelector: () => null,
             createElement: (tag) => {
+                const attrs = {};
                 const el = {
                     tagName: tag.toUpperCase(),
                     className: '',
                     innerHTML: '',
                     style: {},
-                    setAttribute: function () {},
+                    setAttribute: function (name, value) { attrs[name] = String(value); },
+                    getAttribute: function (name) { return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null; },
+                    hasAttribute: function (name) { return Object.prototype.hasOwnProperty.call(attrs, name); },
+                    removeAttribute: function (name) { delete attrs[name]; },
                     addEventListener: function () {},
                     appendChild: function () {},
                     insertBefore: function () {},
@@ -296,7 +311,10 @@ async function probeLiveNav(page) {
             memberAdminHidden: !!(memberMenu && memberMenu.querySelector('[data-member-admin]')?.hidden),
             hasTopLevelAdmin: !!(nav && nav.querySelector('.nav-admin-item')),
             hasTopLevelAccount: !!(nav && nav.querySelector('.nav-links > li > a[href*="account"]')),
-            magneticDropdown: nav ? nav.innerHTML.includes('magnetic-dropdown') : false
+            magneticDropdown: nav ? nav.innerHTML.includes('magnetic-dropdown') : false,
+            navReady: !!(nav && nav.getAttribute('data-nav-ready') === 'true'),
+            navPreparing: !!(nav && nav.hasAttribute('data-nav-preparing')),
+            inlineVisibility: nav ? nav.style.visibility : 'missing'
         };
     });
 }
@@ -333,6 +351,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
             const targetUrl = base + spec.file;
             await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
             await page.waitForSelector('nav.nav-premium .nav-shimmer-ring', { state: 'attached', timeout: 8000 });
+            await page.waitForSelector('nav.nav-premium[data-nav-ready="true"]', { state: 'attached', timeout: 8000 });
             const finalUrl = page.url();
 
             lines.push('--- ' + spec.file + ' run ' + i + ' ---');
@@ -351,6 +370,9 @@ async function step3PlaywrightPageLoads(server, chromium) {
             assert(probe.navPresent, spec.file + ' run ' + i + ': nav missing');
             assert(probe.placeholderGone, spec.file + ' run ' + i + ': placeholder still present');
             assert(probe.hasShimmer, spec.file + ' run ' + i + ': shimmer missing');
+            assert(probe.navReady, spec.file + ' run ' + i + ': nav never reached ready state');
+            assert(!probe.navPreparing, spec.file + ' run ' + i + ': preparing state was not cleared');
+            assert(probe.inlineVisibility === '', spec.file + ' run ' + i + ': inline visibility gate was not cleared');
             assert(runErrors.length === 0, 'errors before interaction: ' + runErrors.join('; '));
             if (spec.navType === 'public') {
                 assert(probe.brandHref.includes('index'), 'public brand href');
@@ -503,7 +525,8 @@ async function main() {
         allLines.push(...await step3PlaywrightPageLoads(server, chromium), '');
         allLines.push(...checkAuthContract(), '');
         allLines.push(...checkReducedMotion(), '');
-        allLines.push(...await step5Screenshots(server, chromium), '');
+        if (NAV_ONLY) allLines.push('SKIP unrelated dashboard portfolio screenshots (--nav-only)', '');
+        else allLines.push(...await step5Screenshots(server, chromium), '');
     } finally {
         server.close();
     }

@@ -12,12 +12,7 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        @keyframes card-shimmer-sweep {
-            0%   { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-
-        /* ---- Page background (dot-grid + glow) ---- */
+        /* ---- Page background (dot-grid only) ---- */
         .contact-page-wrap {
             position: relative;
             overflow-x: clip;
@@ -29,16 +24,6 @@
             inset: 0;
             background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
             background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .contact-page-wrap::after {
-            content: '';
-            position: absolute;
-            top: -100px; left: -15%; right: -15%; bottom: 0;
-            background:
-                radial-gradient(circle at 35% 55%, rgba(201,176,55,0.10), transparent 50%),
-                radial-gradient(circle at 72% 30%, rgba(201,176,55,0.05), transparent 45%);
             pointer-events: none;
             z-index: 0;
         }
@@ -54,15 +39,6 @@
             max-width: 800px;
             margin: 0 auto;
             position: relative;
-        }
-        .contact-hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 50%; transform: translateX(-50%);
-            width: 600px; height: 400px;
-            background: radial-gradient(ellipse, rgba(201,176,55,0.07), transparent 70%);
-            pointer-events: none;
-            z-index: 0;
         }
         .contact-hero-inner { position: relative; z-index: 1; }
         .contact-hero-label {
@@ -105,53 +81,35 @@
         }
 
         /* ---- Info cards ---- */
+        /* auto-fit: 4 cards sit in one row on desktop and reflow to 2 then 1
+           without stranding a short last row. */
         .contact-info-row {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
             gap: 1.25rem;
             max-width: 1060px;
             margin: 0 auto;
             padding: 0 2rem 4rem;
         }
         .contact-info-card {
-            background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
+            background: var(--field-bg);
+            border: none;
             border-radius: 18px;
             padding: 1.75rem 1.5rem;
             display: flex;
             gap: 1rem;
             align-items: flex-start;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
-            transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
             position: relative;
             overflow-x: clip;
-        }
-        .contact-info-card::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s;
-            pointer-events: none;
-            z-index: 0;
+            transition: transform 0.3s;
         }
         .contact-info-card:hover {
-            border-color: rgba(201,176,55,0.55);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
-        }
-        .contact-info-card:hover::after {
-            opacity: 1;
-            animation: card-shimmer-sweep 0.65s ease forwards;
+            transform: translateY(-2px);
         }
         .contact-info-card .info-card-icon,
-        .contact-info-card .info-card-text { position: relative; z-index: 1; }
+        /* min-width:0 — a flex item defaults to min-width:auto and refuses to shrink
+           below the support email's intrinsic width, pushing it past the clipped edge. */
+        .contact-info-card .info-card-text { position: relative; z-index: 1; min-width: 0; }
         .info-card-icon {
             width: 40px; height: 40px;
             border-radius: 10px;
@@ -177,7 +135,7 @@
             color: var(--light-text);
             font-weight: 500;
             text-decoration: none;
-            overflow-wrap: break-word;
+            overflow-wrap: anywhere;
         }
         .info-card-text a:hover { color: var(--primary-gold); }
 
@@ -242,32 +200,12 @@
 
         /* ---- The form itself ---- */
         .contact-form-wrap {
-            background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
+            background: var(--field-bg);
+            border: none;
             border-radius: 22px;
             padding: 2.5rem;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
             position: relative;
             overflow-x: clip;
-        }
-        .contact-form-wrap::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .contact-form-wrap:hover::after {
-            opacity: 1;
-            animation: card-shimmer-sweep 0.65s ease forwards;
         }
         .contact-form-wrap form { position: relative; z-index: 1; }
         .form-group { margin-bottom: 1.25rem; }
@@ -341,7 +279,7 @@
         }
         .submit-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(201,176,55,0.35);
+            opacity: 0.92;
         }
         .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
@@ -367,9 +305,8 @@
 
         /* ---- Bottom CTA ---- */
         .contact-cta {
-            background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-            border: 1px solid rgba(201,176,55,0.28);
-            border-top: 3px solid var(--primary-gold);
+            background: var(--field-bg);
+            border: none;
             border-radius: 24px;
             max-width: 1060px;
             margin: 0 auto 5rem;
@@ -381,39 +318,6 @@
             flex-wrap: wrap;
             position: relative;
             overflow-x: clip;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-        .contact-cta::before {
-            content: '';
-            position: absolute;
-            right: -60px; top: -60px;
-            width: 300px; height: 300px;
-            background: radial-gradient(ellipse, rgba(201,176,55,0.06), transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-        .contact-cta::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%);
-            background-size: 200% 100%;
-            opacity: 0;
-            transition: opacity 0.35s;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .contact-cta:hover {
-            border-color: rgba(201,176,55,0.55);
-            box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
-        }
-        .contact-cta:hover::after {
-            opacity: 1;
-            animation: card-shimmer-sweep 0.65s ease forwards;
         }
         .contact-cta-text,
         .contact-cta .btn-telegram { position: relative; z-index: 1; }
@@ -464,7 +368,8 @@
             }
         }
         @media (max-width: 700px) {
-            .contact-info-row { grid-template-columns: 1fr; padding: 0 1.25rem 3rem; }
+            .contact-info-row { flex-direction: column; padding: 0 1.25rem 3rem; }
+            .contact-info-card { max-width: none; flex: 1 1 auto; }
             .contact-hero { padding: 7.5rem 1.25rem 3rem; }
             .contact-form-section { padding: 3.5rem 1.25rem; }
             .contact-form-wrap { padding: 1.75rem 1.25rem; }
@@ -521,6 +426,13 @@
             <div class="info-card-text">
                 <h3>Email</h3>
                 <a href="mailto:support@bluechipsignals.online">support@bluechipsignals.online</a>
+            </div>
+        </div>
+        <div class="contact-info-card reveal">
+            <div class="info-card-icon"><i class="fab fa-telegram-plane"></i></div>
+            <div class="info-card-text">
+                <h3>Telegram</h3>
+                <a href="https://t.me/bcssupport" target="_blank" rel="noopener">@BCSSupport</a>
             </div>
         </div>
         <div class="contact-info-card reveal">

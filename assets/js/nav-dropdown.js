@@ -11,9 +11,12 @@
     var MAGNETIC_SCALE = 1.04;
     var DECK_REVEAL_DURATION_MS = 220;
     var DECK_REVEAL_STEP_MS = 70;
+    /* Keep in sync with --deck-panel-duration in global.css */
+    var DECK_PANEL_DURATION_MS = 420;
 
     var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
     var closingTimersFallback = {};
+    var settleTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
 
     function prefersReducedMotion() {
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,10 +42,75 @@
         if (!menu) {
             return;
         }
-        menu.querySelectorAll('.magnetic-dropdown--deck > li').forEach(function (item) {
+        menu.style.animation = '';
+        menu.style.clipPath = '';
+        menu.style.transform = '';
+        menu.querySelectorAll('.magnetic-dropdown--deck > li, :scope > li').forEach(function (item) {
             item.style.animation = 'none';
+            item.style.opacity = '';
+            item.style.transform = '';
+            item.style.pointerEvents = '';
             void item.offsetHeight;
             item.style.animation = '';
+        });
+    }
+
+    /* After the open cascade finishes, drop animation fill so magnetic
+       transform on each link is free to follow the cursor. */
+    function settleDeckForMagnetic(dropdown) {
+        var menu = getMenu(dropdown);
+        if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) {
+            return;
+        }
+        if (settleTimers) {
+            var prior = settleTimers.get(dropdown);
+            if (prior) {
+                clearTimeout(prior);
+            }
+        }
+        var wait = getDeckOpenDuration(dropdown) + 40;
+        var timer = setTimeout(function () {
+            if (!dropdown.classList.contains('is-open') || dropdown.classList.contains('is-closing')) {
+                return;
+            }
+            menu.style.animation = 'none';
+            menu.style.clipPath = 'inset(0 0 0 0)';
+            menu.style.transform = 'none';
+            menu.querySelectorAll(':scope > li').forEach(function (item) {
+                item.style.animation = 'none';
+                item.style.opacity = '1';
+                item.style.transform = 'none';
+                item.style.pointerEvents = 'auto';
+            });
+            if (settleTimers) {
+                settleTimers.delete(dropdown);
+            }
+        }, wait);
+        if (settleTimers) {
+            settleTimers.set(dropdown, timer);
+        }
+    }
+
+    function clearDeckSettle(dropdown) {
+        if (settleTimers) {
+            var prior = settleTimers.get(dropdown);
+            if (prior) {
+                clearTimeout(prior);
+                settleTimers.delete(dropdown);
+            }
+        }
+        var menu = getMenu(dropdown);
+        if (!menu) {
+            return;
+        }
+        menu.style.animation = '';
+        menu.style.clipPath = '';
+        menu.style.transform = '';
+        menu.querySelectorAll(':scope > li').forEach(function (item) {
+            item.style.animation = '';
+            item.style.opacity = '';
+            item.style.transform = '';
+            item.style.pointerEvents = '';
         });
     }
 
@@ -97,16 +165,21 @@
         dropdown.classList.remove('is-closing');
     }
 
-    function getDeckCloseDuration(dropdown) {
+    function getDeckOpenDuration(dropdown) {
         var menu = getMenu(dropdown);
         if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) {
-            return 0;
+            return DECK_PANEL_DURATION_MS;
         }
         var count = menu.children.length;
         if (count <= 0) {
-            return 0;
+            return DECK_PANEL_DURATION_MS;
         }
-        return ((count - 1) * DECK_REVEAL_STEP_MS) + DECK_REVEAL_DURATION_MS;
+        var itemDuration = ((count - 1) * DECK_REVEAL_STEP_MS) + DECK_REVEAL_DURATION_MS;
+        return Math.max(itemDuration, DECK_PANEL_DURATION_MS);
+    }
+
+    function getDeckCloseDuration(dropdown) {
+        return getDeckOpenDuration(dropdown);
     }
 
     function shouldAnimateClose(dropdown, immediate) {
@@ -123,7 +196,7 @@
 
         cancelClosing(dropdown);
 
-        if (!dropdown.classList.contains('is-open')) {
+        if (!dropdown.classList.contains('is-open') && !dropdown.classList.contains('is-closing')) {
             dropdown.classList.remove('is-closing');
             setExpanded(dropdown, false);
             return;
@@ -131,13 +204,31 @@
 
         if (!shouldAnimateClose(dropdown, immediate)) {
             getLinks(dropdown).forEach(resetMagneticLink);
+            clearDeckSettle(dropdown);
             setExpanded(dropdown, false);
             dropdown.classList.remove('is-closing');
             return;
         }
 
         getLinks(dropdown).forEach(resetMagneticLink);
+        /* Drop settled inline styles so the CSS slide-up cascade can run. */
+        clearDeckSettle(dropdown);
+        var menu = getMenu(dropdown);
+        if (menu) {
+            void menu.offsetHeight;
+        }
         dropdown.classList.add('is-closing');
+        if (menu) {
+            /* Retrigger panel close animation after settle clear. */
+            menu.style.animation = 'none';
+            void menu.offsetHeight;
+            menu.style.animation = '';
+            menu.querySelectorAll(':scope > li').forEach(function (item) {
+                item.style.animation = 'none';
+                void item.offsetHeight;
+                item.style.animation = '';
+            });
+        }
         var trigger = getTrigger(dropdown);
         if (trigger) {
             trigger.setAttribute('aria-expanded', 'false');
@@ -149,6 +240,7 @@
         var timer = setTimeout(function () {
             dropdown.classList.remove('is-closing');
             dropdown.classList.remove('is-open');
+            clearDeckSettle(dropdown);
             setClosingTimer(dropdown, null);
         }, getDeckCloseDuration(dropdown));
         setClosingTimer(dropdown, timer);
@@ -157,10 +249,12 @@
     function openDropdown(dropdown) {
         var wasOpen = dropdown.classList.contains('is-open');
         cancelClosing(dropdown);
+        clearDeckSettle(dropdown);
         if (!wasOpen) {
             resetDeckAnimation(getMenu(dropdown));
         }
         setExpanded(dropdown, true);
+        settleDeckForMagnetic(dropdown);
     }
 
     function closeAllDropdowns(except, root, immediate) {
@@ -258,7 +352,7 @@
         if (menu.classList.contains('magnetic-dropdown--deck')) {
             var deckCount = menu.children.length;
             menu.style.setProperty('--deck-max', Math.max(0, deckCount - 1));
-            menu.style.setProperty('--deck-panel-duration', getDeckCloseDuration(dropdown) + 'ms');
+            menu.style.setProperty('--deck-panel-duration', DECK_PANEL_DURATION_MS + 'ms');
         }
 
         getLinks(dropdown).forEach(function (link) {
@@ -280,13 +374,15 @@
                 }
                 event.stopPropagation();
             }
-            var willOpen = !dropdown.classList.contains('is-open') &&
+            var isOpen = dropdown.classList.contains('is-open') &&
                 !dropdown.classList.contains('is-closing');
+            /* Close siblings immediately so only one panel animates. */
             closeAllDropdowns(dropdown, root, true);
-            if (willOpen) {
+            if (!isOpen) {
                 openDropdown(dropdown);
             } else {
-                closeDropdown(dropdown, true);
+                /* Self-close slides up — do not snap shut. */
+                closeDropdown(dropdown, false);
             }
         }
 
@@ -298,7 +394,7 @@
             var key = event.key;
 
             if (key === 'Escape') {
-                closeDropdown(dropdown, true);
+                closeDropdown(dropdown, false);
                 trigger.focus();
                 return;
             }
@@ -344,7 +440,7 @@
             if (key === 'ArrowUp' && focusedIndex >= 0) {
                 event.preventDefault();
                 if (focusedIndex === 0) {
-                    closeDropdown(dropdown, true);
+                    closeDropdown(dropdown, false);
                     trigger.focus();
                 } else {
                     links[focusedIndex - 1].focus();
@@ -354,7 +450,7 @@
 
         menu.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
-                closeDropdown(dropdown, true);
+                closeDropdown(dropdown, false);
                 trigger.focus();
             }
         });
@@ -366,13 +462,14 @@
 
         document.addEventListener('click', function (event) {
             if (!event.target.closest('.magnetic-dropdown')) {
-                closeAllDropdowns(null, null, true);
+                /* Click-away must slide up, not snap shut. */
+                closeAllDropdowns(null, null, false);
             }
         });
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
-                closeAllDropdowns(null, null, true);
+                closeAllDropdowns(null, null, false);
             }
         });
 

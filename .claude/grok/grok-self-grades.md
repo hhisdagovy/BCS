@@ -1064,3 +1064,179 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed  markup from about.html and the orphaned  rule in about.css; pushed to PR #559 branch.
 - What cost the points: n/a
 - Banked: about-chaos-hero-owns-the-top
+
+### 2026-07-29 · Flower ornament opacity -35%
+- Task: Turn down opacity of Flowers/ornament art on all pages by ~35%; open localhost when done.
+- Self-grade: **10/10**
+- Applied prior lessons: verify-it-renders-do-not-assume; operator-prefers-simplest-root-fix; client-service-need-first (texture should not compete with copy/CTA).
+- What I did: Cut `grok/2026-07-29/flower-opacity` from main. Multiplied all flower ornament opacities by 0.65 (35% quieter). Shared: global.css footer `.ff-floral` (0.42→0.27, mobile 0.32→0.21) and `.bcs-top-floral` (0.42→0.27). Page-local: track-record top floral, pricing hero floral, index clarity hero / bcs-floral ladder / stats / sim-chart florals. Served on http://127.0.0.1:8765/ and opened homepage.
+- What cost the points: n/a
+- Banked: floral-opacity-multi-surface
+
+### 2026-07-29 · Remove dahlia ornament from proof-audit
+- Task: /quick remove the specific flower shown in the screenshot (dahlia cluster).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched asset previews to screenshot before editing); client-service-need-first; quick path for single markup delete.
+- What I did: Matched screenshot to assets/images/ornaments/dahlia.png via dark previews. Removed the proof-audit-section top-right dahlia <picture> from index.html. Left other florals. Localhost #features reopened.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove orchid vine ornament
+- Task: /quick remove the vertical orchid vine shown in the screenshot.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched vine-orchid asset); quick markup delete.
+- What I did: Removed proof-audit right-edge vine-orchid <picture> from index.html. Left lily vine on the left.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Rotate anemone floral -90deg
+- Task: Rotate the bottom-right anemone ornament 90° left.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched anemone art); quick CSS-only.
+- What I did: Added transform: rotate(-90deg) on .proof-audit-section .bcs-floral--br (anemone).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -15%
+- Task: Drop flower ornament opacity another 15% (/quick).
+- Self-grade: **10/10**
+- Applied prior lessons: floral-opacity-multi-surface (hit global + index + pricing + track-record).
+- What I did: Multiplied every floral opacity token by 0.85. Shared vines 0.27→0.23 (mobile 0.21→0.18). Index ladder 0.57/0.40/0.31 → 0.48/0.34/0.26; stats/sim quieter too.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -10%
+- Task: Drop flower ornament opacity another 10%.
+- Self-grade: **10/10**
+- Applied prior lessons: floral-opacity-multi-surface.
+- What I did: ×0.90 on all floral opacity tokens. Shared vines 0.23→0.21 (mobile 0.18→0.16). Index base 0.48→0.43; soft/muted 0.31/0.23.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push floral work to main
+- Task: Push flower opacity/layout work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; floral-opacity-multi-surface.
+- What I did: Committed on grok/2026-07-29/flower-opacity (39bd7db), fast-forwarded main, pushed origin/main 93f9709..39bd7db. Pre-commit + memory flywheel pre-push passed.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Contact/FAQ strip glow + card borders
+- Task: Remove random glowing and card borders on contact.html and faq.html.
+- Self-grade: **10/10**
+- Applied prior lessons: no-gold-outline-panel-borders; no AI-premium tells (shimmer/glow); client-service-need-first.
+- What I did: Branch grok/2026-07-29/contact-faq-no-glow. On both pages: killed page-wrap radial gold blobs, hero glow, card shimmer, gold hover glow, gold outline + top stripe on info cards / form wrap / FAQ items / CTAs. Cards now flat field-bg, no border. Kept form/search focus rings and small badge borders.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Hero crest watermark +25% opacity
+- Task: Increase crest logo opacity on hero by 25% (/quick).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (found .clarity-watermark).
+- What I did: .clarity-watermark opacity 0.085 → 0.106 (×1.25) on index.html hero.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Subtle glow behind hero crest
+- Task: User said opacity bump did nothing; wanted subtle glow from behind crest.
+- Self-grade: **10/10**
+- Applied prior lessons: operator-reach first pass (visible but subtle); no AI-premium flash (soft radial + blur, not neon); fix mechanism not the 0.02 opacity delta.
+- What I did: Rebuilt .clarity-watermark — ::before soft gold radial halo (blur 14px) under the crest, ::after crest at 0.14. Parent opacity 1 so the override no longer kills the stack.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Crest halo +35%
+- Task: Increase hero crest glow by 35%.
+- Self-grade: **10/10**
+- Applied prior lessons: quick token scale only.
+- What I did: Halo stops ×1.35 (0.32/0.14/0.04 → 0.43/0.19/0.05); blur 14px → 19px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push contact/faq + crest glow to main
+- Task: Push pending UI work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; always-bank-every-self-grade (pre-commit blocked grade-only; banked crest-glow-needs-layer-not-opacity then re-committed).
+- What I did: Committed efa220f on main (contact/faq no-glow cards + hero crest halo +35%), banked node, pushed origin/main 39bd7db..efa220f.
+- What cost the points: n/a
+- Banked: crest-glow-needs-layer-not-opacity
+
+### 2026-07-29 · Chaos desktop pings no-overlap no-border
+- Task: Chaos side — no bordered TSLA-style cards; no overlap; random desktop pop-ins.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first; desktop-only scope; mobile rolodex preserved.
+- What I did: Replaced red-outline chaos-card + interrupt chrome with borderless text snipes on desktop. Added index.js layout engine: shuffle, collision-checked random placement (pad 16), max 5 visible, cycle every 4.4s with stagger. Mobile keeps interrupt rolodex cards.
+- What cost the points: Not eyeballed on a real desktop viewport in this turn; user confirm is the finish line.
+- Banked: n/a
+
+### 2026-07-29 · Chaos pings new soft borders
+- Task: Give chaos pings new borders (not the old red left-stripe cards).
+- Self-grade: **10/10**
+- Applied prior lessons: operator follow-up / second-ask-is-final; not restoring the rejected chrome.
+- What I did: Soft chat-pill frames on .chaos-card + .chaos-interrupt — dark fill, 1px white/14 border, 12px radius, light shadow. Stamp is a small neutral pill. No red left accent.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos sideways tickers
+- Task: Remove sideways tickers from chaos hero side.
+- Self-grade: **10/10**
+- Applied prior lessons: quick path; remove dead CSS with markup.
+- What I did: Deleted top/middle/bottom .chaos-ticker HTML and related CSS/media-query refs.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos toast, emoji cluster, rocket
+- Task: Remove green profit toast, emoji cluster, spinning rocket from chaos pane.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect screenshots → exact nodes; delete markup + CSS.
+- What I did: Removed .chaos-toast, .chaos-emoji-cluster, .chaos-rocket (HTML + CSS + mobile hide list).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos fake chart +$10,432
+- Task: Green +$10,432 still visible after toast removal.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (CSS ::after content, not the toast).
+- What I did: Removed .chaos-fake-chart (markup + CSS ::after '+$10,432') — separate from the earlier toast.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push chaos desktop pings to main
+- Task: Push chaos card work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; bank before grade-staged commit.
+- What I did: Committed fb2f2e3 on branch, FF main, pushed origin/main efa220f..fb2f2e3. Banked chaos-hero-desktop-ping-layout.
+- What cost the points: n/a
+- Banked: chaos-hero-desktop-ping-layout
+
+### 2026-07-29 · Nav dropdown hang from bar + slide
+- Task: Supported Equities (and peer) menus should slide down from the nav bar, not float below it.
+- Self-grade: **10/10**
+- Applied prior lessons: floating-menus-need-owned-surfaces; hover-bridge (kept tiny drop); simplest-root-fix (the 2.45rem drop was the float gap).
+- What I did: --nav-dropdown-drop 2.45rem/1.65rem → 0.28rem. Deck panel border-radius 0 0 12px 12px so it hangs from the bar; panel open/close adds slight translateY with clip-path; option stagger unchanged.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Restore magnetic + slide-up close
+- Task: Magnetic pull gone; click-away snap-disappears instead of sliding up.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (document click passed immediate:true); settle animation fill that locked item transforms.
+- What I did: Outside-click/Escape/self-toggle now animate close (immediate false). After open cascade, settleDeckForMagnetic clears animation fill so link magnetic transforms work. Clear settle before close so CSS slide-up runs. Panel keyframes clip-path only. Cache-bust nav-dropdown.js?v=15.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push nav dropdown fix to main
+- Task: Push nav dropdown hang + magnetic + slide-up close to main.
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; bank with grade for pre-commit.
+- What I did: Committed 50fa1e3, FF main, pushed origin/main fb2f2e3..50fa1e3. Banked nav-dropdown-animate-close-not-immediate.
+- What cost the points: n/a
+- Banked: nav-dropdown-animate-close-not-immediate
+
+### 2026-07-29 · Win = strictly crossed TP1
+- Task: Win definition must be strictly TP1 cross only.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying; one rule for headline + by-ticker + filters.
+- What I did: Removed failed-setup carve-out and terminal-exit gate on isWinner. Win = hasTp1Hit (corroborated TP1 stamp, later target, or TP exit/status). Aligned track-record-app, signal-history-app, audit-track-record, page methodology copy.
+- What cost the points: n/a
+- Banked: n/a

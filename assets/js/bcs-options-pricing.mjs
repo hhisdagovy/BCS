@@ -228,11 +228,23 @@ export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, clo
 
   const entryIV = impliedVol({ type, price: entryPremium, S: S0, K, T: tEntry, r, q });
   if (entryIV == null) {
-    // Same refusal as repriceSignal: no implied vol explains the stored premium,
-    // so there is no honest number to show. Never invent one.
-    out.flag = entryPremium <= intrinsicValue({ type, S: S0, K }) + 1e-8
-      ? 'premium-below-intrinsic'
-      : 'iv-unsolvable';
+    const entryIntrinsic = intrinsicValue({ type, S: S0, K });
+    if (entryPremium <= entryIntrinsic + 1e-8) {
+      // Some live alerts pair an option mark with a slightly later underlying
+      // snapshot. That can put the stored premium below intrinsic value, which
+      // makes entry IV mathematically unsolvable. The current intrinsic value is
+      // still a hard, defensible floor for a long option. Return that lower bound
+      // instead of hiding the position or inventing volatility.
+      const value = intrinsicValue({ type, S: S1, K });
+      out.ok = true;
+      out.flag = 'intrinsic-lower-bound';
+      out.value = value;
+      out.contractReturn = (value - entryPremium) / entryPremium;
+      out.perContract = (value - entryPremium) * CONTRACT_MULTIPLIER;
+      return out;
+    }
+    // Inputs beyond the solver's volatility cap still have no defensible value.
+    out.flag = 'iv-unsolvable';
     return out;
   }
 

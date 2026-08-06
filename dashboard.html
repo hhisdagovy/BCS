@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-channels.css">
-    <link rel="stylesheet" href="assets/css/pages/dashboard.css">
+    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20260731-heat-tape">
 </head>
 <body>
     <!-- Navigation -->
@@ -199,6 +199,27 @@
                                 <span class="sfp-value" id="sfp-regime">—</span>
                             </div>
                         </div>
+                        <div class="sfp-tape" id="sfp-tape" hidden>
+                            <div class="sfp-tape-head">
+                                <span class="sfp-tape-title">Sector heat tape</span>
+                                <span class="sfp-tape-meta" id="sfp-tape-meta"></span>
+                            </div>
+                            <div class="sfp-tape-wrap">
+                                <svg id="sfp-tape-svg" role="img" aria-labelledby="sfp-tape-desc"></svg>
+                            </div>
+                            <p class="sfp-tape-desc" id="sfp-tape-desc"></p>
+                            <div class="sfp-tape-legend" aria-hidden="true">
+                                <span class="sfp-tape-legend-label">Outflow</span>
+                                <i class="sfp-sw sfp-tape-neg-3"></i>
+                                <i class="sfp-sw sfp-tape-neg-2"></i>
+                                <i class="sfp-sw sfp-tape-neg-1"></i>
+                                <i class="sfp-sw sfp-tape-neutral"></i>
+                                <i class="sfp-sw sfp-tape-pos-1"></i>
+                                <i class="sfp-sw sfp-tape-pos-2"></i>
+                                <i class="sfp-sw sfp-tape-pos-3"></i>
+                                <span class="sfp-tape-legend-label">Inflow</span>
+                            </div>
+                        </div>
                     </div>
                     <hr class="dmc-panel-divider">
                     <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
@@ -229,16 +250,6 @@
                 <div class="earnings-row" id="earnings-row" aria-hidden="true">
                     <span class="earnings-row-label">Earnings</span>
                     <span style="font-size:0.62rem;color:rgba(255,255,255,0.2);align-self:center;">Loading…</span>
-                </div>
-
-                <!-- Live Ticker Strip -->
-                <div class="ticker-strip">
-                    <div class="ticker-track" id="tickerTrack">
-                        <div class="ticker-item">
-                            <span class="ticker-dot"></span>
-                            <span class="ticker-sym">Loading...</span>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="sc2-carousel-shell">
@@ -543,10 +554,10 @@
     <script src="assets/js/footer-component.js"></script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js?v=20260716" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20260804-spy-metrics" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js"></script>
-    <script type="module" src="assets/js/pages/dashboard-app.js"></script>
+    <script type="module" src="assets/js/pages/dashboard-app.js?v=20260804-spy-metrics"></script>
 </body>
 </html>
