@@ -368,8 +368,10 @@
             }
         }
         @media (max-width: 700px) {
-            .contact-info-row { flex-direction: column; padding: 0 1.25rem 3rem; }
-            .contact-info-card { max-width: none; flex: 1 1 auto; }
+            /* No flex declarations here: .contact-info-row is an auto-fit grid,
+               which already collapses to one column at this width. flex-direction
+               on a grid container, and flex/max-width on grid items, are inert. */
+            .contact-info-row { padding: 0 1.25rem 3rem; }
             .contact-hero { padding: 7.5rem 1.25rem 3rem; }
             .contact-form-section { padding: 3.5rem 1.25rem; }
             .contact-form-wrap { padding: 1.75rem 1.25rem; }
