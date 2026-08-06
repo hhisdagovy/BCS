@@ -2417,3 +2417,9 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Applied from memory:** `repeated-observation-needs-a-ticket-or-silence` — the footer-ornament weight growth was already ticketed in the 2026-08-03 run, so this run notes it exists without re-flagging it as a fresh finding.
 **Result:** clean. Lighthouse median of 3: perf 99, FCP/LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 req. All targets met, no fix needed. State/report committed, no PR (nothing to review).
 **Self-grade: 9/10.** Cost: this is a straightforward clean-section run with no fix to ship — full marks on solving the ask and BCS conventions. Docking one point only because I didn't verify whether the 2026-08-03 "spawned task" for the footer-ornament is still open before citing it as already-ticketed; I inferred from the prior grade-log text rather than checking task state directly.
+## 2026-08-06 — perf cycle: about (clean)
+
+**Ask:** scheduled daily perf-optimize cycle, section "about".
+**Lessons applied (read-receipt):** `state file branch drift` (compared on-disk perf-state.json against `main`, found main missing signal-tsla because PR #586 is still open/unmerged, reconciled by adding both signal-tsla and about to visited rather than re-testing signal-tsla).
+**Result:** `/about` measured (median of 3 Lighthouse runs, live prod): perf 100, FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 134.1KB. All targets met — clean, no fix needed.
+**Self-grade: 9/10.** Cost: didn't capture request_count for this run's raw JSON parse (network-requests audit key absent in this Lighthouse output), left it out of the report rather than re-running to backfill — minor completeness gap, not worth a 4th run.

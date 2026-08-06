@@ -76,12 +76,14 @@
     "signal-meta",
     "signal-nvda",
     "signal-spy",
-    "signal-tsla"
+    "signal-tsla",
+    "about"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
-    "2026-08-05 signal-tsla: clean — perf 99 (median of 3), FCP 819.1ms, LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 requests",
-    "2026-08-04 signal-spy: clean — perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
+    "2026-08-06 about: clean \u2014 perf 100 (median of 3), FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 131.0KB/n requests",
+    "2026-08-05 signal-tsla: clean \u2014 perf 99 (median of 3), FCP 819.1ms, LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 requests",
+    "2026-08-04 signal-spy: clean \u2014 perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
     "2026-08-01 signal-meta: clean \u2014 perf 99 (median of 3), FCP 794.7ms, LCP 858.9ms, TBT 0ms, TTFB 17.4ms, CLS 0.00048, 525.8KB/21 requests",
     "2026-07-24 home: clean \u2014 perf 97 (median of 3), FCP 868.9ms, LCP 1012.4ms, TBT 0ms, TTFB 8.3ms, CLS 0.0010, 389.3KB/55 requests",
     "2026-07-27 pricing: clean \u2014 perf 98 (median of 3), FCP 839.9ms, LCP 920.2ms, TBT 0ms, TTFB 8.5ms, CLS 0.00008, 516.1KB/19 requests",
@@ -286,17 +288,27 @@
       }
     },
     "about": {
-      "date": "2026-07-17",
+      "date": "2026-08-06",
+      "method": "lighthouse",
       "perf_score": 100,
-      "fcp_ms": 514.68,
-      "lcp_ms": 816.09,
+      "fcp_ms": 514.2,
+      "lcp_ms": 813.3,
       "tbt_ms": 0,
-      "cls": 0.0006336232381051298,
-      "ttfb_ms": 10.75,
-      "total_bytes": 121704,
-      "request_count": 18,
+      "cls": 0.00018,
+      "ttfb_ms": 16.5,
+      "total_bytes": 134066,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 2 remeasure \u2014 prior baseline 2026-07-03 (99/758.7ms LCP, 117KB/16 req) improved slightly to perf 100/816ms LCP/121.7KB/18 req. No fix needed."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 4 remeasure \u2014 prior baseline 2026-07-17 (100/816.1ms LCP, 121.7KB/18 req) essentially unchanged. No fix needed.",
+      "prior_baseline_2026-07-17": {
+        "perf_score": 100,
+        "fcp_ms": 514.68,
+        "lcp_ms": 816.09,
+        "tbt_ms": 0,
+        "cls": 0.0006336232381051298,
+        "ttfb_ms": 10.75,
+        "total_bytes": 121704,
+        "request_count": 18
+      }
     },
     "faq": {
       "date": "2026-07-18",
