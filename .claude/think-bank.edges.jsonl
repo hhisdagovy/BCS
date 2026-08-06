@@ -772,3 +772,4 @@
 {"from": "fixed-column-grid-strands-added-cards", "to": "flex-fill-scroll-basis-zero", "rel": "sibling", "reason": "both are flex-basis-misapplied-to-the-wrong-axis gotchas"}
 {"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "nav-footer-injection", "rel": "refines"}
 {"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "guide-pages-auth-loads-late", "rel": "supports"}
+{"from": "closing-a-pr-does-not-prevent-its-merge", "to": "range-gates-not-head-commits", "rel": "supports"}
