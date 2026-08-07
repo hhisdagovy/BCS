@@ -14,9 +14,21 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [],
+  "visited": [
+    "backend",
+    "edge",
+    "auth-js",
+    "admin-pages",
+    "member-pages"
+  ],
   "cycle_start": "2026-08-06",
-  "clean_log": [],
+  "clean_log": [
+    "2026-08-07 backend: clean \u2014 main_flask.py + routes/*.py read/greped; DELETE routes have @admin_required, FLASK_SECRET_KEY fails closed, only edit_supabase_signal exists (SQLite dup gone), admin.py import os present (prior HIGH-001 resolved), auth.py app.logger.warning correctly uses state.app.logger, no bare print() in error paths",
+    "2026-08-07 edge: clean \u2014 prior MEDIUM-001 (platform-snapshot/hygiene-notify missing bearer auth) confirmed resolved with fail-closed service-key check; 6 new functions since last scan (briefing-desk-send/unsubscribe, morning-brief-notify, operator-model, send-password-reset, send-test-welcome-email) reviewed: all auth appropriately (JWT bearer, opaque deactivate-only token, or dedicated fail-closed API key), CORS OPTIONS handled, secrets via Deno.env.get only",
+    "2026-08-07 auth-js: clean \u2014 both files read in full; requireAuth/requirePlan/redirectIfLoggedIn all await session check before any redirect or revealAuthGate() call, single supabase-browser.js import, no hardcoded credentials, dual admin check (bcs_site_staff OR profiles.role) present in isStaffUser, all exports actively used or re-exported",
+    "2026-08-07 admin-pages: clean \u2014 admin.html enforces dual check via isStaffUser() import (bcs_site_staff OR profiles.role) in admin-app.js:2,48, bcs-auth-pending gate present, nav-placeholder internal type present; check-admin.html does not exist in repo (nothing to scan)",
+    "2026-08-07 member-pages: clean \u2014 dashboard/trading-journal/signal-history/account/trade-planner all gate via fetchMemberState+evaluateMemberStateAccess or isStaffUser from the verified auth-js layer, bcs-auth-pending CSS gate present; track-record.html correctly ungated (CLAUDE.md File Map places it under public/marketing, not Member \u2014 stale codehygiene.md section list superseded); upgrade.html intentionally semi-public; zero overflow:hidden, zero leaked credentials"
+  ],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ \u2014 Edge Functions, payment, member auth",
