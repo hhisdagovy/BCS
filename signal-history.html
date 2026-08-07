@@ -116,14 +116,18 @@
                 <p class="hpn-sub">Every closed signal in your channels, replayed in order at your account size, risking 10% per trade.</p>
             </div>
 
-            <div class="hpn-body">
+            <!-- Top band: control reads down the left edge, result down the
+                 right, both edge-aligned so the first read is size then money. -->
+            <div class="hpn-top">
                 <div class="hpn-control">
                     <label class="hpn-ctl-label" for="hpnAccount">Account size</label>
                     <div class="hpn-amount" id="hpnAmount">$10,000</div>
-                    <input type="range" id="hpnAccount" class="hpn-range"
-                           min="0" max="100000" step="500" value="10000"
-                           aria-label="Model account size">
-                    <div class="hpn-range-ends"><span>$0</span><span>$100k</span></div>
+                    <div class="hpn-slider">
+                        <input type="range" id="hpnAccount" class="hpn-range"
+                               min="0" max="100000" step="500" value="10000"
+                               aria-label="Model account size">
+                        <div class="hpn-range-ends"><span>$0</span><span>$100k</span></div>
+                    </div>
                     <button type="button" class="hpn-custom-btn" id="hpnCustomBtn" aria-expanded="false">Over $100k? Enter an amount</button>
                     <div class="hpn-custom" id="hpnCustom" hidden>
                         <label class="hpn-ctl-label" for="hpnCustomInput">Custom amount</label>
@@ -136,33 +140,34 @@
                     </div>
                 </div>
 
-                <div class="hpn-readout">
-                    <div class="hpn-hero">
-                        <div class="hpn-hero-label">Modeled ending balance</div>
-                        <div class="hpn-hero-val" id="hpnEnding">—</div>
-                        <div class="hpn-hero-delta" id="hpnDelta">—</div>
-                    </div>
-                    <div class="hpn-stats">
-                        <div class="hpn-stat">
-                            <div class="hpn-stat-val" id="hpnTrades">—</div>
-                            <div class="hpn-stat-label">Signals replayed</div>
-                        </div>
-                        <div class="hpn-stat">
-                            <div class="hpn-stat-val" id="hpnPeak">—</div>
-                            <div class="hpn-stat-label">Peak balance</div>
-                        </div>
-                        <div class="hpn-stat">
-                            <div class="hpn-stat-val" id="hpnDrawdown">—</div>
-                            <div class="hpn-stat-label">Deepest drawdown</div>
-                        </div>
-                        <div class="hpn-stat">
-                            <div class="hpn-stat-val" id="hpnRange">—</div>
-                            <div class="hpn-stat-label">Period covered</div>
-                        </div>
-                    </div>
-                    <p class="hpn-note" id="hpnNote"></p>
+                <div class="hpn-result">
+                    <div class="hpn-hero-label">Modeled ending balance</div>
+                    <div class="hpn-hero-val" id="hpnEnding">—</div>
+                    <div class="hpn-hero-delta" id="hpnDelta">—</div>
                 </div>
             </div>
+
+            <!-- Full-width stat strip, same hairline grid as .hsh-kpis above. -->
+            <div class="hpn-strip">
+                <div class="hpn-cell">
+                    <div class="hpn-cell-val" id="hpnTrades">—</div>
+                    <div class="hpn-cell-label">Signals replayed</div>
+                </div>
+                <div class="hpn-cell">
+                    <div class="hpn-cell-val" id="hpnPeak">—</div>
+                    <div class="hpn-cell-label">Peak balance</div>
+                </div>
+                <div class="hpn-cell">
+                    <div class="hpn-cell-val" id="hpnDrawdown">—</div>
+                    <div class="hpn-cell-label">Deepest drawdown</div>
+                </div>
+                <div class="hpn-cell">
+                    <div class="hpn-cell-val" id="hpnRange">—</div>
+                    <div class="hpn-cell-label">Period covered</div>
+                </div>
+            </div>
+
+            <p class="hpn-note" id="hpnNote"></p>
 
             <p class="hpn-fence">
                 <i class="fas fa-shield-halved"></i>
