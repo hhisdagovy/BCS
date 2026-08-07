@@ -2556,3 +2556,11 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Verified:** harness rendering the panel next to the real `.hist-overview`; `getComputedStyle` diff shows byte-identical bg / border / radius / padding / shadow on both the shell and the strip. Checked 1280 and 375, no overflow. Caught and fixed a divider floating 90px inside a 112px band (`align-items: end` → `stretch`) and a strip cramped at 560–720px.
 **Lessons applied:** copy-pinned-guards-follow-the-constant — ran the whole CI parity block locally *before* pushing this time (replay, audit-track-record, methodology-check, legal-guards, check-secrets, edge-manifest, all green).
 **Self-grade: 10/10.** Fixed the layout fault first and only then styled, matched the neighbour by assertion rather than by eye, and net-deleted CSS while improving fit. Banked as `dead-space-is-a-layout-bug-not-a-styling-one` and `reuse-the-neighbours-computed-values-verbatim`.
+
+## 2026-08-07 — remove the P&L panel header
+
+**Ask:** remove the panel's title, "Modeled" pill, and subtitle (selected in the browser).
+**Done:** dropped `.hpn-header` from signal-history.html and its four now-dead rules (`.hpn-header`, `.hpn-title`, `.hpn-flag`, `.hpn-sub`) from the CSS. Zero references remain in HTML, CSS or JS. Panel now opens straight into the control/result band, which reads denser.
+**Fencing check before removing:** the `.hpn-flag` pill was a modeled cue, so I verified the fence survives without it. It does, twice: the value's own label is "Modeled ending balance", and the bottom disclosure paragraph still reads "This is a modeled outcome, not a record of real trades and not a projection." Asserted both in the browser rather than assuming. `legal-guards` passes.
+**Verified:** 1280 and 375px, no overflow, numbers unchanged ($26,715 at $10k). Full CI parity block green locally before pushing.
+**Self-grade: 10/10.** A delete request on a surface with a legal cue is exactly where a fast "sure, removed" goes wrong; checked what the pill was carrying and confirmed two independent fences remained before touching it, and removed the dead CSS rather than orphaning it.
