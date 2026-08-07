@@ -796,3 +796,5 @@
 {"from": "closing-a-pr-does-not-prevent-its-merge", "to": "range-gates-not-head-commits", "rel": "supports"}
 {"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "pages-rerun-duplicate-artifacts", "rel": "refines"}
 {"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
+{"from":"copy-pinned-guards-follow-the-constant","to":"bucket-vs-target-ranges-are-different-quantities","rel":"supports"}
+{"from":"copy-pinned-guards-follow-the-constant","to":"think-bank-verify-is-the-ci-gate","rel":"supports"}

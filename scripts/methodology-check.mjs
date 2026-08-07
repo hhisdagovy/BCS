@@ -1,8 +1,8 @@
-// Compare track-record.html methodology pills vs DEFAULT_ASSUMPTIONS ranges.
+// Compare track-record.html methodology pills vs the measured ranges the page runs on.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { DEFAULT_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
+import { MEASURED_ASSUMPTIONS } from '../assets/js/bcs-replay.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'track-record.html'), 'utf8');
@@ -14,11 +14,16 @@ const pills = {};
 let m;
 while ((m = pillRe.exec(html)) !== null) pills[m[1]] = m[2];
 
+// The page runs the replay on MEASURED_ASSUMPTIONS, so that is what the pills
+// must agree with — DEFAULT_ASSUMPTIONS is the frozen workbook reference and is
+// no longer what track-record renders. The pills are labelled "at each target",
+// so they map to the target ranges (value when the target prints), not the
+// bucket ranges (full-trade outcome). Stop has no target form.
 const ranges = {
-  TP1: DEFAULT_ASSUMPTIONS.tp1,
-  TP2: DEFAULT_ASSUMPTIONS.tp2,
-  TP3: DEFAULT_ASSUMPTIONS.tp3,
-  Stop: DEFAULT_ASSUMPTIONS.hardLoss,
+  TP1: MEASURED_ASSUMPTIONS.targetTp1,
+  TP2: MEASURED_ASSUMPTIONS.targetTp2,
+  TP3: MEASURED_ASSUMPTIONS.targetTp3,
+  Stop: MEASURED_ASSUMPTIONS.hardLoss,
 };
 
 function enginePctRange([lo, hi]) {
@@ -32,7 +37,7 @@ function parseDisplayedPct(displayed) {
 }
 
 const lines = [
-  'Methodology pill vs DEFAULT_ASSUMPTIONS comparison',
+  'Methodology pill vs MEASURED_ASSUMPTIONS comparison',
   '================================================',
   '',
 ];
