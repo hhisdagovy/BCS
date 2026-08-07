@@ -586,12 +586,19 @@ body:has(nav.nav-premium) .tape-pane-label {
         display: none;
     }
 
+    /* visibility: inherit, not visible. `visible` is an explicit value that
+       overrides the inherited one, so it punches through every ancestor gate:
+       the member-page auth gate (html.bcs-auth-pending body{visibility:hidden})
+       and the nav's own [data-nav-preparing] gate. That painted bare links and
+       the avatar over an otherwise blank page — no pill, no crest — for a beat
+       on every gated load. `inherit` still beats the collapsed state's explicit
+       hidden below, but yields to a hidden ancestor. */
     nav.nav-premium.nav-collapsible.is-nav-expanded .nav-links {
         flex: 1 1 auto;
         width: auto;
         max-width: none;
         opacity: 1;
-        visibility: visible;
+        visibility: inherit;
         pointer-events: auto;
         overflow: visible;
     }
@@ -601,7 +608,7 @@ body:has(nav.nav-premium) .tape-pane-label {
         width: auto;
         max-width: none;
         opacity: 1;
-        visibility: visible;
+        visibility: inherit;
         pointer-events: auto;
         overflow: visible;
     }

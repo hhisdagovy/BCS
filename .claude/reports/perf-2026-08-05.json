@@ -1,0 +1,18 @@
+{
+  "date": "2026-08-05",
+  "section": "signal-tsla",
+  "method": "lighthouse",
+  "url": "https://bluechipsignals.online/pages/signals/tsla-signal",
+  "median_of_3": {
+    "perf_score": 99,
+    "fcp_ms": 819.13,
+    "lcp_ms": 819.13,
+    "tbt_ms": 0,
+    "cls": 0.00018,
+    "ttfb_ms": 9.01,
+    "total_bytes": 351333,
+    "request_count": 22
+  },
+  "result": "clean",
+  "fix_applied": null
+}

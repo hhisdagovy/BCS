@@ -116,6 +116,16 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
+        with:
+          # The action's 10-minute default is shorter than the Pages queue can
+          # take. On 2026-08-06 the f488dc0 deploy sat in `deployment_queued`,
+          # hit "Timeout reached, aborting!" at 10m, and the retry below then
+          # created a SECOND deployment that superseded the first, which failed
+          # the job with "Deployment cancelled" while the original was still
+          # pending. Waiting longer is strictly better than racing ourselves:
+          # a slow deployment still succeeds, and the retry is left for genuine
+          # API errors, which is what it was written for.
+          timeout: 1800000
 
       # GitHub Pages API intermittently returns "Deployment failed, try again later"
       # even when the artifact is valid. A short wait + second attempt usually clears it.

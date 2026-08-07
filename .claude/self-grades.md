@@ -1683,6 +1683,35 @@ their respective defects. No new durable lesson; sharpened the flex-alignment no
 with the confirmation that setting align-items alongside flex-direction is what
 made this run clean.
 
+## 2026-07-28 — Push to main (owner override of the branch-isolation rule)
+
+**Request:** "Push to main." Flagged the CLAUDE.md rule once, owner chose to override,
+proceeded per the reaffirm-and-continue policy.
+
+**What happened:** Fast-forward `d8f4952..ed00e44`, 9 commits. Pre-flight: tests
+16/16 + 60/60, verify:signals clean, 5 placeholders intact in config.js, diff
+scanned for secret-shaped strings. Test and Deploy to GitHub Pages both green.
+
+**Self-grade: 7/10**
+
+- Solved the ask: 10. Pushed, confirmed fast-forward with no merge commit, verified
+  both workflows green rather than assuming.
+- BCS conventions: 8. Raised the rule conflict once with the PR alternative rather
+  than either silently complying or refusing, then respected the decision. Lost 2
+  for leaving `main` and the branch to drift with a memory commit afterwards instead
+  of deciding that up front.
+- Avoided AI-premium tells: 10.
+- Efficiency: 4. **Lost 6:** armed a Monitor polling api.github.com, which this
+  sandbox's proxy 403s, so it burned its full 10-minute timeout emitting nothing.
+  Silence looked like "CI in progress" when it meant "the probe never worked".
+  A single manual probe before arming would have caught it in seconds. Then found
+  outbound to bluechipsignals.online is blocked too, so live-site confirmation was
+  not possible at all from here.
+
+**Concrete fixes:** (1) probe a remote host once by hand before arming a monitor
+against it, and emit on probe failure so a dead probe differs visibly from a pending
+job; (2) reach for the GitHub MCP tools for anything github.com in this environment,
+never raw curl.
 ## 2026-07-28 — Desktop nav expands at top, collapses on scroll
 
 **Read-receipt:** Applied `verify-in-a-real-browser` (the repo's own headless
@@ -2443,3 +2472,72 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Verified:** browser harness built by slicing the shipped panel code out of the page module (page is auth-gated) and running it against the real 875 rows. $10k → $26,715, matching the Node recalc exactly. Exercised $0 / $500 / $2k / $50k / $100k / custom $250k, mobile 375px with no horizontal overflow. Confirmed the pre-existing zeroed KPIs on track-record are baseline by stashing and re-testing, not mine.
 **Lessons applied:** verify-in-a-real-browser; dont-hardcode-derived-data (period label derived from the data); measured/modeled fencing (labeled the ranges measured, kept the output fenced as modeled).
 **Self-grade: 9/10.** −1: the first harness attempt failed because module strict mode does not leak eval'd function declarations, costing a round trip — should have exported them from the eval string on the first pass. Everything else held: the design bug was caught before it shipped a wrong number, and browser testing caught a $0 account rendering a "$1" ending balance that no unit test would have. Banked as `bucket-vs-target-ranges-are-different-quantities`, `measured-inputs-are-still-a-modeled-outcome`, `harness-by-slicing-verifies-gated-pages`.
+## 2026-08-05 — contact page box-sizing fix + phone number removal
+
+**Ask:** fix oversized empty space in each contact-page info-card box, remove the phone number from the contact page and the footer.
+**Read-receipt:** did not apply `fixed-column-grid-strands-added-cards` before diagnosing — it was the exact prior session that wrote the mobile fix (`flex-direction: column` override) now shown to be the bug's source. Found this only while writing the self-grade, not during the fix itself.
+**Root cause:** the 2026-08-04 session (`fixed-column-grid-strands-added-cards`) gave `.contact-info-card` a desktop `flex: 1 1 280px` (280px meant as a row-layout width basis) and, correctly per that lesson, added `flex-direction: column` in the mobile media query — but did not reset the card's flex-basis for the new axis. In a column flex container the main axis is vertical, so the unchanged `280px` basis became a 280px *minimum height* on every card regardless of its actual (short) content, which is exactly the empty-space bug reported. Fixed with `flex: 1 1 auto` on `.contact-info-card` inside the `@media (max-width: 700px)` block, verified with Playwright screenshots at 390px (cards now hug content) and 1280px (row layout unaffected). Also removed the Phone info-card and the footer's phone `<a>`/`SUPPORT_PHONE` object, leaving Telegram as the sole footer/contact phone-adjacent channel.
+**Self-grade: 8/10.** Solved the ask correctly and verified visually at both breakpoints before shipping, so the fix itself is right. Cost 2: skipped the CLAUDE.md-mandated think-bank scan before starting (Rule 14) and so didn't surface `fixed-column-grid-strands-added-cards` — the node that documented the exact axis-switch pattern that caused this bug — until after the fix was already found by inspection. Had I scanned first, the lesson would have flagged "changing flex-direction requires re-checking flex-basis for the new axis" as a known trap on this exact selector, and I'd have found and fixed it in one diagnostic pass instead of independently re-deriving it. Fix: run the think-bank trigger-index scan against the task's keywords (box sizing, flex, mobile, contact-info-card) as the literal first step on every task, per Rule 14, not just on tasks that read like debugging tickets.
+## 2026-08-04 — drop the support phone, keep the Telegram link
+
+**Ask:** remove the number, keep https://t.me/bcssupport as the single support channel.
+**Built:** Removed SUPPORT_PHONE from the footer component and the Phone card from contact.html; href switched to the exact lowercase link. Card row back to 4, so the row moved to `repeat(auto-fit, minmax(232px,1fr))` — one row on desktop, reflows to 1 on mobile with no stranded remainder.
+**Caught in review:** at 234px the support email was spilling past the card's `overflow-x:clip` edge and vanishing. `.info-card-text` is a flex item, so `min-width:auto` blocked the shrink. Fixed with `min-width:0` + `overflow-wrap:anywhere`.
+**Lessons applied:** `fixed-column-grid-strands-added-cards` (chose auto-fit over a fixed 3-col); and the prior grade's own fix — after two blank screenshots I stopped retrying the pane and asserted geometry numerically.
+**Self-grade: 9/10.** Cost: the clipping bug was visible in the first screenshot and I read the numeric `emailWrapLines: 1` as confirmation instead of a contradiction of what I could see. Fix: when a measurement and a screenshot disagree, the screenshot wins — measure the element's right edge against its container, not just its line count. Banked as `flex-item-min-width-auto-clips-long-text`.
+## 2026-08-05 — perf cycle: signal-tsla
+
+**Ask:** scheduled daily perf-optimize run, section signal-tsla (9th of 14).
+**Applied from memory:** `repeated-observation-needs-a-ticket-or-silence` — the footer-ornament weight growth was already ticketed in the 2026-08-03 run, so this run notes it exists without re-flagging it as a fresh finding.
+**Result:** clean. Lighthouse median of 3: perf 99, FCP/LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 req. All targets met, no fix needed. State/report committed, no PR (nothing to review).
+**Self-grade: 9/10.** Cost: this is a straightforward clean-section run with no fix to ship — full marks on solving the ask and BCS conventions. Docking one point only because I didn't verify whether the 2026-08-03 "spawned task" for the footer-ornament is still open before citing it as already-ticketed; I inferred from the prior grade-log text rather than checking task state directly.
+## 2026-08-06 — perf cycle: about (clean)
+
+**Ask:** scheduled daily perf-optimize cycle, section "about".
+**Lessons applied (read-receipt):** `state file branch drift` (compared on-disk perf-state.json against `main`, found main missing signal-tsla because PR #586 is still open/unmerged, reconciled by adding both signal-tsla and about to visited rather than re-testing signal-tsla).
+**Result:** `/about` measured (median of 3 Lighthouse runs, live prod): perf 100, FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 134.1KB. All targets met — clean, no fix needed.
+**Self-grade: 9/10.** Cost: didn't capture request_count for this run's raw JSON parse (network-requests audit key absent in this Lighthouse output), left it out of the report rather than re-running to backfill — minor completeness gap, not worth a 4th run.
+
+## 2026-08-05 — contact page box-sizing fix + phone number removal (PR #589)
+
+**Ask:** fix oversized empty space in each contact-page info-card box, remove the phone number from the contact page and the footer.
+**Read-receipt:** did not apply `fixed-column-grid-strands-added-cards` before diagnosing — it was the exact prior session that wrote the mobile fix (`flex-direction: column` override) now shown to be the bug's source. Found this only while writing the self-grade, not during the fix itself.
+**Root cause:** the 2026-08-04 session gave `.contact-info-card` a desktop `flex: 1 1 280px` (280px meant as a row-layout width basis) and added `flex-direction: column` in the mobile media query, but did not reset the card's flex-basis for the new axis. In a column flex container the main axis is vertical, so the unchanged `280px` basis became a 280px *minimum height* on every card — the empty-space bug reported.
+**Self-grade: 8/10.** Cost 2: skipped the Rule 14 think-bank scan before starting, so didn't surface the node documenting this exact axis-switch trap until after re-deriving it by inspection.
+**Superseded on merge (2026-08-06):** PR #585 landed first and reverted `.contact-info-row` to `repeat(auto-fit, minmax(232px, 1fr))` grid, which removes the flex axis entirely — so this PR's `flex: 1 1 auto` fix targets CSS that no longer exists, and its phone removal was already achieved. Only the durable lesson was carried across, sharpened onto the existing node with the auto-fit route recorded as the way that avoids the bug class.
+
+## 2026-08-06 — merge all open PRs into main
+
+**Ask:** merge every open PR into main and resolve the conflicts.
+**Read-receipt:** applied `dont-relitigate-merge-instructions` (flagged nothing twice, just merged), the state-file branch-drift lesson (newest `cycle_start` wins, reconcile rather than overwrite), and `think-bank-verify-is-the-ci-gate` (ran `npm run verify:think-bank`, not just `build`).
+**Did:** merged #585, #586, #587, #588 in creation order. Three conflicts: footer-component.js + contact.html (#585 vs #584's phone channel — resolved wholly in favour of #585, the explicit follow-up), perf-state.json (#586 vs #588, both appended to the same arrays — kept both, dropped #588's now-stale "PR #586 unmerged" qualifier), hygiene-state.json (two runs logging the same cycle 9 — kept the newer cycle_start, merged both history sentences).
+**Caught beyond the merge:** #588 sat at UNSTABLE because its think-bank node used a `summary`/`type` shape instead of `name`/`learned`, failing the ship-blocking health check. A plain merge would have pushed a red gate to main. Rewrote it to the sibling node's schema. Also swept the dead flex declarations the grid revert left inert in contact.html's mobile query.
+**Self-grade: 9/10.** Cost 1: verified contact.html in the browser only after committing all four merges, so a layout regression would have been found four commits deep rather than at the merge that caused it. Fix: verify the one PR with real frontend changes immediately after resolving its conflict, before moving to the next merge.
+
+## 2026-08-06 — nav paints before the page on member pages
+
+**Ask:** the nav bar shows its contents before the page has loaded, for a split second; make it load in with the rest of the page.
+**Read-receipt (Rule 14 scan):** matched `[nav / footer / navigation]` (nav-footer-injection), `[auth / gating / staff]` (client-gating-hides-ui-not-source), `[guide / auth / member]` (guide-pages-auth-loads-late — the bcs-auth-pending gate), `[lazy / loading forever / DOMContentLoaded]`. Also applied the banked "pane unreliable → verify numerically" lesson when the Browser pane went hidden mid-check.
+**Root cause:** `visibility` is inherited, but an explicit `visibility: visible` on a descendant *overrides* the inherited value rather than restoring it — and `!important` on the ancestor does not help, since inheritance passes a computed value and the child's own declaration still wins. `nav-premium.css` declared `visibility: visible` on `.nav-links` and `.nav-member-menu` in the `.is-nav-expanded` rules (to undo the collapsed state's explicit `hidden`). That let both subtrees paint through the two gates designed to hold them: the member auth gate `html.bcs-auth-pending body{visibility:hidden!important}` and the nav's own inline `[data-nav-preparing]` gate. Fixed with `visibility: inherit` (4 declarations, 2 files), which still beats the mutually-exclusive collapsed rule but yields to a hidden ancestor.
+**Diagnostic tell:** the screenshot showed bare link text + avatar with no pill, no crest, no wordmark. The shell obeyed the gate; only the two elements carrying explicit `visible` escaped. That asymmetry is what identified the mechanism — worth reading before theorising.
+**Verified:** reproduced the exact screenshot by re-injecting `visibility: visible` at runtime under the real auth gate (body hidden, nav shell hidden, links+menu visible), then confirmed the fix leaves the gated page fully blank and nav+content appearing together on release. Collapse/expand still correct (collapsed links hidden, width 0; expanded visible, 793px). Homepage desktop nav unchanged. Affects all 10 gated member pages.
+**Honest scoping:** two things I did NOT change and confirmed are pre-existing, not regressions — `scripts/verify-nav-premium.mjs` fails identically with and without my diff (stash-tested), and the mobile drawer's `opacity: 0` under a synthetic `.click()` is byte-identical on original CSS (stash-tested). Both are outside this fix.
+**Self-grade: 9/10.** Cost 1: my first hypothesis (nav's 2-rAF reveal racing page content) was wrong, and I spent an instrumented timing probe on it before re-reading the screenshot closely enough to notice the missing pill/crest — the detail that actually named the mechanism. Fix: when a screenshot is the bug report, inventory what is *missing* from it before building instrumentation; the absent shell was more informative than any timing number.
+
+## 2026-08-06 — dead flex rules resurrected by a closed PR's merge
+
+**Ask:** (follow-up within the nav-fix session) main moved while I worked; reconcile.
+**What happened:** PR #589, which I had closed as superseded, was merged into main anyway. Its diff restored three flex declarations to contact.html's mobile query that an earlier commit had removed as dead. Git reported no conflict — the stale branch's version is a legitimate change to those exact lines.
+**Assessed before acting:** all three are inert on the auto-fit grid (grid containers ignore flex-direction, grid items ignore the flex shorthand, max-width:none is the initial value), and re-measured at 375px: 4 cards, single column, ~105px tall, no overflow. So it was dead code, not a visual regression — reported as such rather than inflating it.
+**Self-grade: 9/10.** Cost 1: I closed #589 and treated that as final, so the resurrection was caught only because the push was rejected and I re-read main. Fix: after closing a PR as superseded, re-check the files it touched the next time main moves. Also added a comment stating why the flex rules are absent, so a future re-merge reads as a contradiction instead of an invisible restore. Banked as `closing-a-pr-does-not-prevent-its-merge`.
+
+## 2026-08-06 — GitHub Pages stopped redeploying; checks appeared stuck
+
+**Ask:** checks sit queued and nothing happens, and GitHub Pages has not been redeploying. Fix both.
+**Read-receipt (Rule 14 scan):** matched `[deploy / JSON.parse / build step]` → `pages-rerun-duplicate-artifacts` and `deploy-resilient-to-bad-memory-json`; also applied `think-bank-verify-is-the-ci-gate` (ran verify, which caught an undefined `deploy` category before it could block CI).
+**Root causes — two, compounding:**
+1. `deploy.yml` runs on `workflow_run` of Test and requires `conclusion == 'success'`. Test had `cancel-in-progress: true` on all events, so rapid pushes to main cancelled each other; a cancelled Test is not a success, so every deploy was created and immediately **skipped**. Nothing shows red — the site just silently stops updating.
+2. The 08-06 f488dc0 deploy failed on its own: the Pages deployment sat in `deployment_queued` past `deploy-pages`' 10-minute default → `Timeout reached, aborting!` → the retry step (conditioned on `outcome == 'failure'`) created a **second** deployment that superseded the still-pending first → `Deployment cancelled`.
+**Diagnostic that actually worked:** comparing the last *successful* `github-pages` deployment (Aug 4) against main's HEAD, via `gh api .../deployments`. Reading run lists was misleading, because "skipped" looks benign.
+**Fixes:** `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` in test.yml so main runs always complete; `timeout: 1800000` on the first deploy-pages attempt so a slow queue succeeds instead of racing its own retry.
+**Self-grade: 7/10.** Cost 3. (a) I twice asserted the deploy "did not fire" while reading `createdAt` instead of `updatedAt`, so my first claim that the trigger was broken was wrong and I had to correct it — check completion time before diagnosing a downstream trigger. (b) I burned several polling calls on a lagging `workflow_run` instead of setting one properly-bounded wait up front. (c) I banked a node with an undefined category; the verify gate caught it, but the category list should have been checked before writing, per the existing lesson. Banked as `deploy-gated-on-test-dies-when-test-self-cancels`.

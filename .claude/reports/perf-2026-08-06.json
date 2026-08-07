@@ -1,0 +1,19 @@
+{
+  "date": "2026-08-06",
+  "section": "about",
+  "method": "lighthouse",
+  "urls": {
+    "/about": {
+      "runs": 3,
+      "perf_score_median": 100,
+      "fcp_ms_median": 514.2,
+      "lcp_ms_median": 813.3,
+      "tbt_ms_median": 0,
+      "ttfb_ms_median": 16.5,
+      "cls_median": 0.00018,
+      "bytes": 134066,
+      "pass": true
+    }
+  },
+  "result": "clean"
+}
