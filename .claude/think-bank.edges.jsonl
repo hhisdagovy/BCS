@@ -765,3 +765,24 @@
 {"from": "decorative-image-can-be-the-lcp-element", "to": "perf-report-triage", "rel": "supports"}
 {"from": "ornament-alpha-channel-is-the-weight", "to": "repeated-observation-needs-a-ticket-or-silence", "rel": "resolves"}
 {"from":"fixed-column-grid-strands-added-cards","to":"nav-footer-injection","rel":"supports"}
+{"from":"exit-mode-loss-is-runner-concentration","to":"bcs-replay-engine","rel":"supports"}
+{"from":"exit-mode-loss-is-runner-concentration","to":"track-record-two-models","rel":"supports"}
+{"from":"validation-guards-must-cover-every-pricing-path","to":"bcs-replay-engine","rel":"supports"}
+{"from":"validation-guards-must-cover-every-pricing-path","to":"exit-mode-loss-is-runner-concentration","rel":"supports"}
+{"from":"tp3-rate-is-the-edge","to":"exit-mode-loss-is-runner-concentration","rel":"supports"}
+{"from":"tp3-rate-is-the-edge","to":"bcs-replay-engine","rel":"supports"}
+{"from":"shadow-put-is-not-the-live-put-path","to":"tp3-rate-is-the-edge","rel":"supports"}
+{"from":"shadow-put-is-not-the-live-put-path","to":"telegram-signal-delivery","rel":"supports"}
+{"from":"shadow-edge-is-agreement-not-volume","to":"shadow-put-is-not-the-live-put-path","rel":"refines"}
+{"from":"shadow-edge-is-agreement-not-volume","to":"tp3-rate-is-the-edge","rel":"supports"}
+{"from":"split-candidate-edge-against-incumbent-state","to":"shadow-edge-is-agreement-not-volume","rel":"supports"}
+{"from":"agreement-tier-is-a-meta-artifact","to":"shadow-edge-is-agreement-not-volume","rel":"refines"}
+{"from":"agreement-tier-is-a-meta-artifact","to":"split-candidate-edge-against-incumbent-state","rel":"supports"}
+{"from":"pooled-cohort-can-be-one-ticker-in-disguise","to":"agreement-tier-is-a-meta-artifact","rel":"supports"}
+{"from":"pooled-cohort-can-be-one-ticker-in-disguise","to":"never-fabricate-a-data-number","rel":"supports"}
+{"from":"bucket-vs-target-ranges-are-different-quantities","to":"bcs-replay-engine","rel":"refines"}
+{"from":"bucket-vs-target-ranges-are-different-quantities","to":"exit-mode-loss-is-runner-concentration","rel":"refines"}
+{"from":"measured-inputs-are-still-a-modeled-outcome","to":"track-record-two-models","rel":"supports"}
+{"from":"measured-inputs-are-still-a-modeled-outcome","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from":"harness-by-slicing-verifies-gated-pages","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"harness-by-slicing-verifies-gated-pages","to":"client-gating-hides-ui-not-source","rel":"supports"}

@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs';
+        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -406,6 +406,7 @@
             const trades = filterReplayTradesByTicker(normalizeSignals(resolved), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
             const result = runReplay(trades, {
+                ...MEASURED_ASSUMPTIONS,
                 startingAccount: Math.max(1, _modelAccount),
                 contractPricing: true,
                 timeDecay: true,

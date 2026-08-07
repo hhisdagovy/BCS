@@ -23,11 +23,23 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   maxTotalExposure: 0.50,
   maxDirectionalExposure: 0.40,
   maxContractsPerTrade: 50,
+  // Bucket ranges — the FULL-TRADE outcome for a trade that ends in this bucket.
+  // A TP1-bucket trade reached TP1 and then closed wherever it actually closed,
+  // which is frequently below entry. Used by exitMode 'actual'.
   tp1: [0.18, 0.32],
   tp2: [0.35, 0.60],
   tp3: [0.45, 0.85],
   hardLoss: [-0.40, -0.20],
   forcedClose: [-0.10, 0.15],
+  // Target ranges — what the contract is worth AT the moment the target is
+  // stamped, i.e. what selling there would bank. A different quantity from the
+  // bucket ranges above: a TP1 trade is up ~27% at the stamp and closes ~-19%.
+  // Used only by the hypothetical exit modes (tp1/tp2/scaled), which model
+  // selling at the target rather than riding to the actual exit. Defaulted to
+  // the bucket values so the frozen workbook path is unchanged.
+  targetTp1: [0.18, 0.32],
+  targetTp2: [0.35, 0.60],
+  targetTp3: [0.45, 0.85],
   stressHardLoss: [-0.50, -0.25],
   oneContractAccounts: [10000, 100000],
   // Exit model — which profit-taking rule each accepted trade is replayed under.
@@ -53,6 +65,35 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   // strike, expiration, underlying entry/exit, and premium are present. Falls
   // back to bucket midpoints + timeDecay drag when inputs are incomplete.
   contractPricing: false,
+});
+
+/**
+ * Measured replacement for the estimated ranges in DEFAULT_ASSUMPTIONS.
+ *
+ * Every range below is the p25–p75 of a Black-Scholes reprice of real closed
+ * `bcs_signals` rows (875 closed, measured 2026-08-07), not an estimate:
+ *   - bucket ranges: repriced at the actual exit, grouped by outcome bucket
+ *   - target ranges: repriced at the exact tp1_at / tp2_at / TP3 stamp
+ *
+ * The two differ sharply and must not be collapsed. TP1 is worth ~+27% at the
+ * stamp and ~-19% by the actual exit; Forced Close was estimated at roughly
+ * breakeven and actually averages -27%.
+ *
+ * The replay built on these is still a MODELED outcome, never a measured fill —
+ * measured inputs do not make the portfolio result a record of real trades.
+ * DEFAULT_ASSUMPTIONS stays frozen as the workbook reference; opt in explicitly.
+ */
+export const MEASURED_ASSUMPTIONS = Object.freeze({
+  ...DEFAULT_ASSUMPTIONS,
+  tp1: [-0.36, 0.02],
+  tp2: [-0.16, 0.37],
+  tp3: [0.85, 1.83],
+  hardLoss: [-0.53, -0.26],
+  forcedClose: [-0.43, -0.15],
+  targetTp1: [0.20, 0.41],
+  targetTp2: [0.39, 0.85],
+  targetTp3: [0.85, 1.83],
+  stressHardLoss: [-0.67, -0.33],
 });
 
 /**
@@ -221,10 +262,11 @@ function repriceAt(trade, exitPrice, closedAt) {
     timestamp: trade.entry_at,
     closed_at: closedAt,
   });
-  if (res.ok && res.contractReturn != null && Number.isFinite(res.contractReturn)) {
-    return res.contractReturn;
-  }
-  return null;
+  // Same sanity guard the 'actual' path applies: a solved entry IV pinned to the
+  // floor means the BS fit is degenerate, so the hypothetical modes must fall
+  // back to the bucket midpoint too. Without this, a contract excluded from BS
+  // under 'actual' kept a fantasy number under tp1/tp2/scaled.
+  return validateBsResult(res);
 }
 
 function validateBsResult(bs) {
@@ -377,9 +419,12 @@ function modeledReturnFor(trade, bucket, a) {
   const level = reachedLevel(trade, bucket);
   if (level === 0) return midpoint(a[BUCKET_RANGE_KEY[bucket]]);
 
-  const tp1 = midpoint(a.tp1);
-  const tp2 = midpoint(a.tp2);
-  const tp3 = midpoint(a.tp3);
+  // Hypothetical modes sell AT the target, so they price off the target ranges,
+  // not the full-trade bucket ranges. Fall back to the bucket values for callers
+  // passing a pre-targetTp* assumptions object.
+  const tp1 = midpoint(a.targetTp1 || a.tp1);
+  const tp2 = midpoint(a.targetTp2 || a.tp2);
+  const tp3 = midpoint(a.targetTp3 || a.tp3);
   const fc = midpoint(a.forcedClose); // gain given back when a held runner reverses
 
   if (mode === 'tp1') return tp1; // full exit at the first target, every winner
