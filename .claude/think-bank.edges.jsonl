@@ -801,3 +801,5 @@
 {"from":"dead-space-is-a-layout-bug-not-a-styling-one","to":"density-is-a-feature","rel":"supports"}
 {"from":"reuse-the-neighbours-computed-values-verbatim","to":"harness-by-slicing-verifies-gated-pages","rel":"supports"}
 {"from":"reuse-the-neighbours-computed-values-verbatim","to":"dead-space-is-a-layout-bug-not-a-styling-one","rel":"supports"}
+{"from":"check-what-a-deleted-element-carries","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
+{"from":"check-what-a-deleted-element-carries","to":"performance-numbers-must-be-fenced","rel":"supports"}

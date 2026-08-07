@@ -1958,40 +1958,6 @@
             overflow-x: clip;
         }
 
-        .hpn-header { margin-bottom: 1.15rem; }
-
-        .hpn-title {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.09em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.45);
-        }
-
-        /* The one earned accent: gold fences a modeled value. */
-        .hpn-flag {
-            font-size: 0.6rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            padding: 0.12rem 0.45rem;
-            border-radius: 20px;
-            background: rgba(201,176,55,0.15);
-            border: 1px solid rgba(201,176,55,0.3);
-            color: var(--primary-gold);
-            text-transform: none;
-        }
-
-        .hpn-sub {
-            margin: 0.4rem 0 0;
-            font-size: 0.72rem;
-            line-height: 1.5;
-            color: var(--gray-text);
-            max-width: 62ch;
-        }
-
         /* Same column rhythm and internal hairline as .hist-overview. */
         .hpn-top {
             display: grid;
