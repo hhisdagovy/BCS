@@ -110,16 +110,18 @@
                 <summary class="tr-method-summary"><i class="fas fa-circle-info"></i> How outcomes are measured</summary>
                 <div class="tr-method-body">
                     <div class="tr-fn-method">
-                        <span class="tr-fn-label">Modeled contract return ranges</span>
-                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+18–32%</span></span>
-                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+35–60%</span></span>
-                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+45–85%</span></span>
-                        <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−20 to −40%</span></span>
+                        <span class="tr-fn-label">Measured contract return at each target</span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+39–85%</span></span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+85–183%</span></span>
+                        <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−26 to −53%</span></span>
                     </div>
+                    <p class="tr-fn-ratchet">These ranges are measured, not estimated. Each is the middle half (25th to 75th percentile) of a Black-Scholes reprice of every closed signal on file, taken at the exact timestamp the target was stamped. They replace the earlier estimated ranges, which understated both the winners and the losses.</p>
+                    <p class="tr-fn-ratchet">A target range is what the contract was worth at the moment the target printed. It is not what the trade finished at. A TP1 trade is worth about +27% at the stamp and closes near −19% on average when the move reverses afterward, which is why the two figures differ.</p>
                     <p class="tr-fn-ratchet">A win is strict: the trade crossed TP1. That is the only test. We count a TP1 cross when the touch time and touch price are both on file, when a later target was hit, or when the close reason is a TP outcome. Win Rate is wins divided by resolved trades, and Resolved Trades is that exact denominator.</p>
                     <p class="tr-fn-ratchet">A trade can cross TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
                     <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
-                    <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to bucket midpoints with a small theta drag. Modeled, not measured fills.</p>
+                    <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to the measured ranges above with a small theta drag. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
                 </div>
             </details>
             <div class="tr-fn-notes">

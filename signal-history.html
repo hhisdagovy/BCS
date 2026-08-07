@@ -103,6 +103,73 @@
 
         </div>
         </div>
+
+        <!-- Position Sizing — modeled portfolio replay at the member's own
+             account size. Same engine as the public track record
+             (/assets/js/bcs-replay.mjs), measured ranges, one extra query. -->
+        <div class="hist-pnl-card" id="hist-pnl-card">
+            <div class="hpn-header">
+                <div class="hpn-title">
+                    What This Would Have Meant For You
+                    <span class="hpn-flag">Modeled</span>
+                </div>
+                <p class="hpn-sub">Every closed signal in your channels, replayed in order at your account size, risking 10% per trade.</p>
+            </div>
+
+            <div class="hpn-body">
+                <div class="hpn-control">
+                    <label class="hpn-ctl-label" for="hpnAccount">Account size</label>
+                    <div class="hpn-amount" id="hpnAmount">$10,000</div>
+                    <input type="range" id="hpnAccount" class="hpn-range"
+                           min="0" max="100000" step="500" value="10000"
+                           aria-label="Model account size">
+                    <div class="hpn-range-ends"><span>$0</span><span>$100k</span></div>
+                    <button type="button" class="hpn-custom-btn" id="hpnCustomBtn" aria-expanded="false">Over $100k? Enter an amount</button>
+                    <div class="hpn-custom" id="hpnCustom" hidden>
+                        <label class="hpn-ctl-label" for="hpnCustomInput">Custom amount</label>
+                        <div class="hpn-custom-row">
+                            <span class="hpn-custom-prefix">$</span>
+                            <input type="number" id="hpnCustomInput" class="hpn-custom-input"
+                                   min="100001" step="1000" placeholder="150000" aria-label="Custom account size over $100,000">
+                        </div>
+                        <button type="button" class="hpn-custom-clear" id="hpnCustomClear">Back to slider</button>
+                    </div>
+                </div>
+
+                <div class="hpn-readout">
+                    <div class="hpn-hero">
+                        <div class="hpn-hero-label">Modeled ending balance</div>
+                        <div class="hpn-hero-val" id="hpnEnding">—</div>
+                        <div class="hpn-hero-delta" id="hpnDelta">—</div>
+                    </div>
+                    <div class="hpn-stats">
+                        <div class="hpn-stat">
+                            <div class="hpn-stat-val" id="hpnTrades">—</div>
+                            <div class="hpn-stat-label">Signals replayed</div>
+                        </div>
+                        <div class="hpn-stat">
+                            <div class="hpn-stat-val" id="hpnPeak">—</div>
+                            <div class="hpn-stat-label">Peak balance</div>
+                        </div>
+                        <div class="hpn-stat">
+                            <div class="hpn-stat-val" id="hpnDrawdown">—</div>
+                            <div class="hpn-stat-label">Deepest drawdown</div>
+                        </div>
+                        <div class="hpn-stat">
+                            <div class="hpn-stat-val" id="hpnRange">—</div>
+                            <div class="hpn-stat-label">Period covered</div>
+                        </div>
+                    </div>
+                    <p class="hpn-note" id="hpnNote"></p>
+                </div>
+            </div>
+
+            <p class="hpn-fence">
+                <i class="fas fa-shield-halved"></i>
+                This is a modeled outcome, not a record of real trades and not a projection. It replays closed signals against measured contract-return ranges at a fixed 10% risk per trade, and ignores fees, taxes, slippage, and fills. Your own results will differ. <a href="disclaimer">Risk Disclaimer</a>.
+            </p>
+        </div>
+
         <!-- Filters -->
         <div class="hist-filter-card" id="hist-filters" hidden>
             <div class="hfc-header">
