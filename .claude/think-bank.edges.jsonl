@@ -798,3 +798,6 @@
 {"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
 {"from":"copy-pinned-guards-follow-the-constant","to":"bucket-vs-target-ranges-are-different-quantities","rel":"supports"}
 {"from":"copy-pinned-guards-follow-the-constant","to":"think-bank-verify-is-the-ci-gate","rel":"supports"}
+{"from":"dead-space-is-a-layout-bug-not-a-styling-one","to":"density-is-a-feature","rel":"supports"}
+{"from":"reuse-the-neighbours-computed-values-verbatim","to":"harness-by-slicing-verifies-gated-pages","rel":"supports"}
+{"from":"reuse-the-neighbours-computed-values-verbatim","to":"dead-space-is-a-layout-bug-not-a-styling-one","rel":"supports"}

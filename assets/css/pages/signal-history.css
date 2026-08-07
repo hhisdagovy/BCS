@@ -1941,153 +1941,191 @@
         @media (max-width: 900px) { #footer-placeholder { min-height: 150px; } }
         @media (max-width: 560px) { #footer-placeholder { min-height: 180px; } }
 
-        /* ==========================================================
-           POSITION SIZING PANEL — modeled replay at the member's own
-           account size. Matches the hist-* card rhythm.
-           ========================================================== */
+
+        /* ================================================================
+           POSITION SIZING PANEL
+           Wears the .hist-overview shell and the .hsh-kpis hairline grid so
+           it reads as the same page, not a new component. Slider values are
+           ported from track-record's .tr-slider, the sibling control doing
+           this exact job. No shadow and no glow: the neighbour has neither.
+        ================================================================ */
         .hist-pnl-card {
-            background: rgba(10, 14, 22, 0.7);
-            border: 1px solid rgba(201, 176, 55, 0.15);
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(201,176,55,0.1);
             border-radius: 16px;
+            padding: 1.25rem 1.4rem;
             margin-bottom: 1.25rem;
-            padding: 1.15rem 1.25rem 1rem;
             overflow-x: clip;
         }
 
-        .hpn-header { margin-bottom: 1rem; }
+        .hpn-header { margin-bottom: 1.15rem; }
 
         .hpn-title {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.92rem;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: var(--light-text);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
         }
 
+        /* The one earned accent: gold fences a modeled value. */
         .hpn-flag {
-            font-size: 0.5rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 0.12rem 0.45rem;
+            border-radius: 20px;
+            background: rgba(201,176,55,0.15);
+            border: 1px solid rgba(201,176,55,0.3);
             color: var(--primary-gold);
-            border: 1px solid rgba(201, 176, 55, 0.35);
-            border-radius: 999px;
-            padding: 0.14rem 0.44rem;
+            text-transform: none;
         }
 
         .hpn-sub {
-            margin: 0.34rem 0 0;
+            margin: 0.4rem 0 0;
             font-size: 0.72rem;
             line-height: 1.5;
             color: var(--gray-text);
             max-width: 62ch;
         }
 
-        .hpn-body {
+        /* Same column rhythm and internal hairline as .hist-overview. */
+        .hpn-top {
             display: grid;
-            grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-            gap: 1.5rem;
-            align-items: start;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: 1.4rem;
+            /* stretch, so the divider runs the full band instead of floating
+               short against the taller column. Same as .hist-overview. */
+            align-items: stretch;
+            margin-bottom: 1.15rem;
         }
 
-        /* ---- control column ---- */
-        .hpn-ctl-label {
+        .hpn-result {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            border-left: 1px solid rgba(201,176,55,0.1);
+            padding-left: 1.4rem;
+            text-align: right;
+        }
+
+        /* ---- control ---- */
+        .hpn-ctl-label,
+        .hpn-hero-label {
             display: block;
             font-size: 0.54rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.1em;
-            color: rgba(255, 255, 255, 0.3);
-            margin-bottom: 0.3rem;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 0.34rem;
         }
 
         .hpn-amount {
-            font-size: 1.42rem;
-            font-weight: 900;
-            letter-spacing: -0.03em;
+            font-size: 1.28rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
             color: var(--light-text);
             font-variant-numeric: tabular-nums;
             line-height: 1;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.85rem;
         }
+
+        .hpn-slider { position: relative; min-width: 0; }
 
         .hpn-range {
             -webkit-appearance: none;
             appearance: none;
+            display: block;
             width: 100%;
             height: 4px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
             outline: none;
+            background: linear-gradient(to right,
+                var(--primary-gold) 0 var(--hpn-pct, 10%),
+                rgba(255,255,255,0.09) var(--hpn-pct, 10%) 100%);
+            transition: background 0.36s cubic-bezier(0.12,1,0.28,1);
         }
 
         .hpn-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
             background: var(--primary-gold);
-            cursor: pointer;
-            border: 0;
+            border: 2px solid #0c0f16;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.55);
+            cursor: grab;
         }
 
         .hpn-range::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
             background: var(--primary-gold);
-            cursor: pointer;
-            border: 0;
+            border: 2px solid #0c0f16;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.55);
+            cursor: grab;
         }
 
-        .hpn-range:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 4px; }
+        .hpn-range:focus-visible {
+            box-shadow: 0 0 0 3px rgba(201,176,55,0.15);
+        }
 
         .hpn-range-ends {
             display: flex;
             justify-content: space-between;
-            margin-top: 0.34rem;
-            font-size: 0.58rem;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.3);
+            margin-top: 0.7rem;
+            font-size: 0.54rem;
+            color: rgba(255,255,255,0.26);
             font-variant-numeric: tabular-nums;
         }
 
         .hpn-custom-btn,
         .hpn-custom-clear {
-            margin-top: 0.7rem;
+            margin-top: 0.75rem;
             background: none;
             border: 0;
             padding: 0;
+            font-family: inherit;
             font-size: 0.66rem;
             font-weight: 600;
-            color: var(--primary-gold);
+            color: rgba(255,255,255,0.32);
             cursor: pointer;
             text-align: left;
+            transition: color 0.18s ease;
         }
 
         .hpn-custom-btn:hover,
-        .hpn-custom-clear:hover { color: var(--secondary-gold); }
+        .hpn-custom-clear:hover { color: var(--primary-gold); }
 
-        .hpn-custom { margin-top: 0.8rem; }
+        .hpn-custom { margin-top: 0.85rem; }
         .hpn-custom[hidden] { display: none; }
 
         .hpn-custom-row {
             display: flex;
             align-items: center;
             gap: 0.34rem;
-            background: var(--field-bg);
-            border: 1px solid rgba(201, 176, 55, 0.18);
+            background: #0d1117;
+            border: 1px solid rgba(255,255,255,0.12);
             border-radius: 8px;
-            padding: 0.4rem 0.6rem;
+            padding: 0.35rem 0.55rem;
+        }
+
+        .hpn-custom-row:focus-within {
+            border-color: rgba(201,176,55,0.48);
+            box-shadow: 0 0 0 2px rgba(201,176,55,0.08);
         }
 
         .hpn-custom-prefix {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
-            color: var(--gray-text);
+            color: rgba(255,255,255,0.32);
         }
 
         .hpn-custom-input {
@@ -2096,32 +2134,18 @@
             background: none;
             border: 0;
             outline: none;
-            color: var(--light-text);
-            font-size: 0.86rem;
+            color: rgba(255,255,255,0.85);
+            font-family: inherit;
+            font-size: 0.82rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
         }
 
-        .hpn-custom-clear { margin-top: 0.5rem; }
+        .hpn-custom-clear { margin-top: 0.5rem; display: block; }
 
-        /* ---- readout column ---- */
-        .hpn-hero {
-            padding-bottom: 0.85rem;
-            border-bottom: 1px solid rgba(201, 176, 55, 0.1);
-            margin-bottom: 0.85rem;
-        }
-
-        .hpn-hero-label {
-            font-size: 0.54rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: rgba(255, 255, 255, 0.3);
-            margin-bottom: 0.34rem;
-        }
-
+        /* ---- result: the focal value, plain weight and colour only ---- */
         .hpn-hero-val {
-            font-size: clamp(1.7rem, 4vw, 2.4rem);
+            font-size: clamp(1.9rem, 4.4vw, 2.75rem);
             font-weight: 900;
             letter-spacing: -0.035em;
             line-height: 1;
@@ -2130,9 +2154,9 @@
         }
 
         .hpn-hero-delta {
-            margin-top: 0.34rem;
+            margin-top: 0.4rem;
             font-size: 0.8rem;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--gray-text);
             font-variant-numeric: tabular-nums;
         }
@@ -2140,56 +2164,88 @@
         .hpn-hero-delta.is-up   { color: #4ade80; }
         .hpn-hero-delta.is-down { color: #f87171; }
 
-        .hpn-stats {
+        /* ---- stat strip: the .hsh-kpis hairline grid, full width ---- */
+        .hpn-strip {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.9rem;
+            gap: 1px;
+            background: rgba(201,176,55,0.08);
+            border: 1px solid rgba(201,176,55,0.08);
+            border-radius: 12px;
+            overflow-x: clip;
         }
 
-        .hpn-stat-val {
-            font-size: 0.95rem;
+        .hpn-cell {
+            padding: 0.75rem 0.6rem;
+            background: rgba(10,14,22,0.5);
+            text-align: center;
+        }
+
+        .hpn-cell:first-child { border-radius: 12px 0 0 12px; }
+        .hpn-cell:last-child  { border-radius: 0 12px 12px 0; }
+
+        .hpn-cell-val {
+            font-size: clamp(0.92rem, 1.6vw, 1.12rem);
             font-weight: 800;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
             color: var(--light-text);
             line-height: 1;
-            margin-bottom: 0.28rem;
+            margin-bottom: 0.3rem;
             font-variant-numeric: tabular-nums;
         }
 
-        .hpn-stat-label {
-            font-size: 0.52rem;
+        .hpn-cell-label {
+            font-size: 0.54rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.09em;
-            color: rgba(255, 255, 255, 0.3);
-            line-height: 1.3;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.3);
         }
 
         .hpn-note {
-            margin: 0.85rem 0 0;
+            margin: 0.9rem 0 0;
             font-size: 0.68rem;
             line-height: 1.5;
-            color: var(--gray-text);
+            color: rgba(255,255,255,0.38);
         }
+
+        .hpn-note:empty { display: none; }
 
         .hpn-fence {
             margin: 1rem 0 0;
-            padding-top: 0.8rem;
-            border-top: 1px solid rgba(201, 176, 55, 0.1);
+            padding-top: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.07);
             font-size: 0.63rem;
             line-height: 1.6;
-            color: rgba(255, 255, 255, 0.4);
+            color: rgba(255,255,255,0.3);
         }
 
-        .hpn-fence i { color: var(--primary-gold); margin-right: 0.34rem; }
+        .hpn-fence i { color: rgba(201,176,55,0.6); margin-right: 0.34rem; }
         .hpn-fence a { color: var(--primary-gold); text-decoration: underline; }
 
-        @media (max-width: 860px) {
-            .hpn-body { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
-            .hpn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+        @media (max-width: 900px) {
+            .hpn-top { grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
+            .hpn-result {
+                border-left: 0;
+                padding-left: 0;
+                border-top: 1px solid rgba(201,176,55,0.1);
+                padding-top: 1.25rem;
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .hpn-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .hpn-cell:first-child { border-radius: 12px 0 0 0; }
+            .hpn-cell:nth-child(2) { border-radius: 0 12px 0 0; }
+            .hpn-cell:nth-child(3) { border-radius: 0 0 0 12px; }
+            .hpn-cell:last-child   { border-radius: 0 0 12px 0; }
         }
 
         @media (max-width: 420px) {
-            .hist-pnl-card { padding: 1rem 0.9rem 0.9rem; }
-            .hpn-hero-val { font-size: 1.6rem; }
+            .hist-pnl-card { padding: 1.1rem 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hpn-range { transition: none; }
         }

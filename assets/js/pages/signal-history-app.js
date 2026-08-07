@@ -1632,10 +1632,22 @@
             return aYr === b.split(' ')[1] ? aMon + ' – ' + b : a + ' – ' + b;
         }
 
-        function renderPnl() {
-            if (!pnlEl('hist-pnl-card')) return;
+        /* Amount readout and the slider's gold fill are one concern: the fill
+           is a CSS gradient stop driven by --hpn-pct, so it has to move with
+           the value whether the change came from the slider or the custom box. */
+        function setPnlAmount() {
             const amt = pnlEl('hpnAmount');
             if (amt) amt.textContent = pnlMoney(_pnlAccount);
+            const range = pnlEl('hpnAccount');
+            if (!range) return;
+            const max = Number(range.max) || 1;
+            const pct = Math.max(0, Math.min(100, (_pnlAccount / max) * 100));
+            range.style.setProperty('--hpn-pct', pct.toFixed(2) + '%');
+        }
+
+        function renderPnl() {
+            if (!pnlEl('hist-pnl-card')) return;
+            setPnlAmount();
 
             const blank = () => {
                 ['hpnEnding', 'hpnDelta', 'hpnTrades', 'hpnPeak', 'hpnDrawdown', 'hpnRange']
@@ -1711,8 +1723,7 @@
 
             range.addEventListener('input', () => {
                 _pnlAccount = Number(range.value) || 0;
-                const a = pnlEl('hpnAmount');
-                if (a) a.textContent = pnlMoney(_pnlAccount);
+                setPnlAmount();
                 schedulePnlRender();
             });
 
@@ -1727,8 +1738,7 @@
                 const v = Number(customInput.value);
                 if (!Number.isFinite(v) || v <= 100000) return;
                 _pnlAccount = v;
-                const a = pnlEl('hpnAmount');
-                if (a) a.textContent = pnlMoney(_pnlAccount);
+                setPnlAmount();
                 schedulePnlRender();
             });
 
@@ -1737,8 +1747,7 @@
                 customBtn?.setAttribute('aria-expanded', 'false');
                 if (customInput) customInput.value = '';
                 _pnlAccount = Number(range.value) || 0;
-                const a = pnlEl('hpnAmount');
-                if (a) a.textContent = pnlMoney(_pnlAccount);
+                setPnlAmount();
                 schedulePnlRender();
             });
         }
