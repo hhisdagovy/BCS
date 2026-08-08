@@ -803,3 +803,9 @@
 {"from":"reuse-the-neighbours-computed-values-verbatim","to":"dead-space-is-a-layout-bug-not-a-styling-one","rel":"supports"}
 {"from":"check-what-a-deleted-element-carries","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
 {"from":"check-what-a-deleted-element-carries","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "operator-verifies-the-render", "rel": "extends"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "copy-pinned-guards-follow-the-constant", "rel": "supports"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "deploy-gated-on-test-dies-when-test-self-cancels", "rel": "supports"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "think-bank-verify-is-the-ci-gate", "rel": "supports"}
+{"from": "operator-miner-reads-the-wrong-field", "to": "operator-reports-symptoms-at-the-deployed-surface", "rel": "supports"}
+{"from": "operator-miner-reads-the-wrong-field", "to": "operator-prefers-simplest-root-fix", "rel": "supports"}

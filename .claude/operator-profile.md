@@ -60,6 +60,7 @@ the strongest are `tier: 1` so the SessionStart card shows them as ALWAYS-ON.
 | T6 | **Notices and enforces the self-grade / memory protocol.** | 2026-06-21 7/10: "skipped self-grading until the user explicitly asked — the exact anti-pattern". | Never skip the protocol. Write the grade to its store in the same turn, not at session end. |
 | T7 | **Wants dense, smaller-than-default text — but not illegibly small.** | default-to-smaller-text node; then corrected: "text at 8–12px is unreadable, medium is the right call". | Target compact-but-legible (~11–16px), not tiny. The bias is *down from my default*, with a legibility floor. |
 | T8 | **Dark-luxury, no glow-on-resting-data, no blue tint, no decorative icons.** | no-unnecessary-icons, no-gold-glow-on-resting-cards, near-black-rgba-blue-tint. | Hold the design doctrine on every pixel; these are non-negotiable house style. |
+| T10 | **Reports symptoms at the deployed surface, not in the source.** He notices the live site, not the diff. "Verified locally" is not his bar: a merge is done when main's Test is green *and* the Pages deploy actually landed at that ref. | Week of 2026-08-01: 2026-08-04 (9/10) Pages deploy silently skipped, #578 undeployed; 2026-08-06 (7/10) "checks sit queued and Pages has not been redeploying"; 2026-08-07 (7/10) methodology audit still pinned to the old constant, main red post-merge. The week's two 10/10s both cite running the full CI parity block *before* pushing. | Run the repo's CI parity block locally before pushing. After merging to main, confirm the `github-pages` deployment completed at main's HEAD before calling it done — a skipped deploy shows nothing red. |
 | T9 | **A repeated instruction is final — resolving it toward a smaller reading is a second ask, not diligence.** When he confirms an ambiguous instruction with a short "do it", that means execute the larger/literal action already implied, not re-interpret toward the safer option. | 2026-07-21 PR #550: task was "push to main", I opened a PR (correct, stated the rule once); he said "do it" and I resolved that toward the smaller underwater-band fix instead of the already-confirmed merge — verbatim correction: "i ment merge it into main and if I ask you to do it again then dont question me on it." | State the tradeoff/consequence once at the first request. Once confirmed, treat any repeat of the same instruction as final and act — never ask again in different clothing. |
 
 ---
@@ -125,6 +126,7 @@ block below). Keep each to one line. `[status]` is `hypothesis` / `confirmed` / 
 - [confirmed] You think in compounding systems; given a one-off, also offer the automated version; once a pattern proves out ~2-3 times, expect it documented as convention and the rest mechanized (T4).
 - [hypothesis] You prefer I pick the bold interpretation and proceed over asking to clarify scope (T5).
 - [hypothesis] Smaller-than-default text, but never below a ~11px legibility floor (T7).
+- [hypothesis] You see breakage on the live site, not in the diff — run the CI parity block before pushing, and confirm the Pages deploy landed at main's HEAD before saying done (T10).
 - [confirmed] A repeated instruction ("do it") is final; resolve toward the larger/literal action already confirmed, never re-ask by picking the smaller option (T9).
 <!-- OPERATOR-MODEL:END -->
 
@@ -256,3 +258,16 @@ One line per confirmed/refuted prediction or newly captured tendency. Newest at 
   this week (0 refutations); T9's `dont-relitigate-merge-instructions` fired cleanly
   twice more (2026-07-31 sector fast-forward, 2026-08-01 nav push), no re-litigation.
   No product-code changes made (out of scope for this command).
+- 2026-08-08 · Weekly review: `operator-mine.mjs` found zero direct corrections again, but the
+  week's grade log carried a genuinely new tendency across three independent entries
+  (2026-08-04 deploy-skipped 9/10, 2026-08-06 Pages-stopped 7/10, 2026-08-07 methodology-audit
+  7/10): every one of them is Hamza reporting a **production symptom**, not a code defect —
+  "the site has not been redeploying", "check the recent merge". The common failure is treating
+  a green branch as done while main's own gates were never run and the Pages deploy silently
+  skipped. Added **T10** (`operator-reports-symptoms-at-the-deployed-surface`, tier 2 — tier 1
+  is at its 15-node cap, so no swap was made) plus a new hypothesis Live Model line. This is an
+  addition, not a sharpen: T2 covers the rendered browser result, T10 covers the post-merge
+  deployed state, which no existing node claimed. All 8 prior Live Model lines held this week
+  (0 refutations); T2 fired correctly and repeatedly (the 08-07 design and header-removal runs
+  both verified in a real browser and earned 10/10), and T9 saw no re-litigation. No
+  product-code changes made (out of scope).
