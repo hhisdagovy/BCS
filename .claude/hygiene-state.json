@@ -19,7 +19,12 @@
     "edge",
     "auth-js",
     "admin-pages",
-    "member-pages"
+    "member-pages",
+    "js",
+    "crm",
+    "css",
+    "src-lib",
+    "signal-pages"
   ],
   "cycle_start": "2026-08-06",
   "clean_log": [
@@ -27,7 +32,12 @@
     "2026-08-07 edge: clean \u2014 prior MEDIUM-001 (platform-snapshot/hygiene-notify missing bearer auth) confirmed resolved with fail-closed service-key check; 6 new functions since last scan (briefing-desk-send/unsubscribe, morning-brief-notify, operator-model, send-password-reset, send-test-welcome-email) reviewed: all auth appropriately (JWT bearer, opaque deactivate-only token, or dedicated fail-closed API key), CORS OPTIONS handled, secrets via Deno.env.get only",
     "2026-08-07 auth-js: clean \u2014 both files read in full; requireAuth/requirePlan/redirectIfLoggedIn all await session check before any redirect or revealAuthGate() call, single supabase-browser.js import, no hardcoded credentials, dual admin check (bcs_site_staff OR profiles.role) present in isStaffUser, all exports actively used or re-exported",
     "2026-08-07 admin-pages: clean \u2014 admin.html enforces dual check via isStaffUser() import (bcs_site_staff OR profiles.role) in admin-app.js:2,48, bcs-auth-pending gate present, nav-placeholder internal type present; check-admin.html does not exist in repo (nothing to scan)",
-    "2026-08-07 member-pages: clean \u2014 dashboard/trading-journal/signal-history/account/trade-planner all gate via fetchMemberState+evaluateMemberStateAccess or isStaffUser from the verified auth-js layer, bcs-auth-pending CSS gate present; track-record.html correctly ungated (CLAUDE.md File Map places it under public/marketing, not Member \u2014 stale codehygiene.md section list superseded); upgrade.html intentionally semi-public; zero overflow:hidden, zero leaked credentials"
+    "2026-08-07 member-pages: clean \u2014 dashboard/trading-journal/signal-history/account/trade-planner all gate via fetchMemberState+evaluateMemberStateAccess or isStaffUser from the verified auth-js layer, bcs-auth-pending CSS gate present; track-record.html correctly ungated (CLAUDE.md File Map places it under public/marketing, not Member \u2014 stale codehygiene.md section list superseded); upgrade.html intentionally semi-public; zero overflow:hidden, zero leaked credentials",
+    "2026-08-08 js: clean \u2014 assets/js/ (excluding auth-js files) scanned; prior HIGH-001 dead carousel code (backend-signals.js _buildCarousel/_renderCarousel) confirmed removed; no credentials, no overflow:hidden, no dead code 20+ lines, no significant duplication",
+    "2026-08-08 crm: clean \u2014 app.js (now 5018 lines, decomposed into core/panels/events/render/utils/import/data per 2026-06-28 refactor), styles.css, and all services scanned; prior HIGH-001 lead-views overflow:hidden (3 instances) confirmed resolved, zero credentials, no dead code, no hardcoded nav/footer",
+    "2026-08-08 css: clean \u2014 7 core files + 14 pages/ files scanned; prior HIGH-001 overflow:hidden (8 instances, aapl-guide-desk.css + sector-flow.css) confirmed still resolved via 2026-07-16 fix, zero regressions; dead-selector sweep on rewritten sector-flow.css/roadmap.css/track-record.css traced ~140 apparent-dead .sf-* classes to dynamic template-literal class construction in sector-flow-render.mjs, all live",
+    "2026-08-08 src-lib: clean \u2014 supabase-browser.js sole live client (54 importers), supabase.ts vestigial createClient reconfirmed dead/documented, unwrapMemberPayload/parseFunctionsHttpError both actively imported, no credentials, no overflow:hidden",
+    "2026-08-08 signal-pages: clean \u2014 6 pages match known ticker set (AAPL/AMZN/META/NVDA/SPY/TSLA), no new pages since 07-08; prior HIGH-001 duplicated inline marquee/reveal script confirmed resolved via signal-page-reveal.js, no regression; nav/footer compliant, no credentials, no overflow:hidden, correct public auth posture"
   ],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",

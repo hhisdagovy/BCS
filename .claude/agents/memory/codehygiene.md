@@ -192,3 +192,27 @@ See `.claude/agents/memory/README.md` for the protocol.
 - Request: hygiene scan of root-html (16 root public/marketing/auth pages) — nav component, overflow, credentials, accidental auth guards. Re-verify prior HIGH-001 (body overflow-x:hidden on 7 legal pages, fixed 2026-07-12) and check fixes-2026-07-08/07-12/07-16 for carried-over root-html items.
 - Outcome: clean, zero findings. Confirmed all 7 legal pages (pricing, legal, disclaimer, refund, cancellation, privacy, terms) still read `overflow-x: clip` at line 15 — fix held since 2026-07-12, no regression. No fixes-* report referenced root-html files. Zero overflow:hidden variants across all 16 files, zero hardcoded nav/footer, only reset-password.html lacks nav-placeholder (reconfirmed intentional standalone auth page, no nav/footer markup at all), zero real credentials, zero accidental requireAuth/requireMember on public pages. index.html inline CSS block correctly not flagged (documented CLS exception). No report file written per zero-findings protocol.
 - Self-grade: 10/10 — read prior report + all 3 named fixes reports before scanning, verified the carried-over overflow fix with a direct grep rather than assuming it held, ran full batch-grep set efficiently after working around a local shell/grep-alias quoting quirk.
+
+### 2026-08-08 12:06 UTC · perf_agent/2026-08-08/faq-state
+- Request: cycle 10 hygiene scan, js section (assets/js/, excluding auth-js files scanned clean 2026-08-07).
+- Outcome: CLEAN — 38 files checked, no credentials/overflow:hidden/hardcoded nav-footer/dead exports found; all new files since 2026-06-08 report confirmed actively referenced. No report file written (zero findings), summarized findings inline for parent agent to append to clean_log.
+- Self-grade: 9/10, one line on what cost points and how to hit 10 next time — did not run a full pairwise duplication diff across the larger files (signal-chart.js/signal-detail.js/backend-signals.js); relied on naming/purpose review instead, which is reasonable at this file count but a targeted line-count-similarity script would be more rigorous.
+
+### 2026-08-08 · crm hygiene scan (cycle 10, section 7)
+- Request: scan crm/scripts/app.js, crm/styles.css, crm/scripts/services/* for CRITICAL/HIGH/MEDIUM issues.
+- Outcome: CLEAN. Prior HIGH (3 overflow:hidden in lead-views, hygiene-2026-06-10-crm.md) confirmed resolved — zero overflow:hidden anywhere in crm/styles.css. No credentials, no dead services (permissions.js, crm-time-zone-resolver.js, both auth/data-service pairs all actively imported), app.js now decomposed to 5018 lines across core/panels/events/render/utils modules. No report file written per zero-findings protocol.
+- Self-grade: 9/10 — efficient batch-grep-first approach, confirmed all prior findings without re-deriving; docked 1 for not spot-checking CSS class dead-selector count given styles.css is 9.5K lines (spot check only, not exhaustive).
+
+### 2026-08-08 · css hygiene scan (cycle 10, section 8/8)
+- Request: scan assets/css/ (7 core files) + assets/css/pages/ (14 split files) — regression-check prior HIGH-001 (8 bare overflow:hidden, fixed same-day 2026-07-16) and scan for new issues.
+- Outcome: CLEAN. Fresh grep confirms 0 overflow:hidden instances anywhere (regression check passed, was 8 pre-fix). No new page-split CSS files since 2026-07-16 report (same 14 files). No credentials. Spot-checked heavily-changed files (sector-flow.css post "Rotation Atlas" rebuild, roadmap.css post "treasure-map" rebuild, track-record.css post restructure) for orphaned selectors from the rewrites — initial grep flagged ~140 "unused" sf- classes in sector-flow.css but all were false positives from template-literal class interpolation (`sf-heat-${tier}`, `sf-map-lane-${lane.id}`) in sector-flow-render.mjs; corrected the JS filename glob (actual files are -app.js/-core.mjs/-render.mjs, not <page>.js) and re-verified zero true dead code. No report file written per zero-findings protocol.
+- Self-grade: 9/10 — caught my own false-positive dead-code list before reporting it (would have been a wasted HIGH finding), but cost a round-trip because I guessed the wrong JS filename pattern first instead of running `ls assets/js/pages/ | grep <page>` before the orphan-check loop.
+
+### 2026-08-08 · perf_agent/2026-08-08/faq-state (cycle 10, section 9/9)
+- Request: scheduled hygiene scan of src/lib/ (Supabase browser client integrity, credentials, dead code, second-client check).
+- Outcome: clean — both createClient calls verified (live: supabase-browser.js, 54 importers; vestigial: supabase.ts, 0 importers, matches CLAUDE.md doc), credentials all %%PLACEHOLDER%%, both utility exports actively imported. No report file written (zero findings).
+- Self-grade: 10/10 — reused prior-cycle context per instructions, ran all required greps, confirmed rather than re-derived.
+### 2026-08-08 12:12 UTC · perf_agent/2026-08-08/faq-state
+- Request: scheduled scan of pages/signals/*.html (nav, auth guards, credentials, duplication) — 5th/final section of cycle 10.
+- Outcome: CLEAN. Confirmed prior HIGH-001 (174-line duplicated marquee/IntersectionObserver script) stayed resolved via signal-page-reveal.js, no regression, no new signal pages added since 2026-07-08. Report written to .claude/reports/hygiene-2026-08-08-signal-pages.md.
+- Self-grade: 10/10. Read prior report first, reused its verified baseline instead of re-deriving, ran targeted greps to confirm no drift rather than full re-read of all 6 files line by line — efficient and correct.
