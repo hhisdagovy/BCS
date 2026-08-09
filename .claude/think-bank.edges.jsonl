@@ -803,3 +803,5 @@
 {"from":"reuse-the-neighbours-computed-values-verbatim","to":"dead-space-is-a-layout-bug-not-a-styling-one","rel":"supports"}
 {"from":"check-what-a-deleted-element-carries","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
 {"from":"check-what-a-deleted-element-carries","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"check-what-a-deleted-element-carries","rel":"supports"}
+{"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
