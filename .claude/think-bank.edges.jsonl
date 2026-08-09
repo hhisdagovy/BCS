@@ -803,3 +803,13 @@
 {"from":"reuse-the-neighbours-computed-values-verbatim","to":"dead-space-is-a-layout-bug-not-a-styling-one","rel":"supports"}
 {"from":"check-what-a-deleted-element-carries","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
 {"from":"check-what-a-deleted-element-carries","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from": "conclusive-evidence-is-the-stop-condition", "to": "atomic-js-verification-in-flaky-panes", "rel": "supports"}
+{"from": "conclusive-evidence-is-the-stop-condition", "to": "verify-in-a-real-browser", "rel": "refines"}
+{"from": "run-the-repo-audit-block-before-merging", "to": "reproduce-ci-failure-at-the-failing-ref", "rel": "generalizes"}
+{"from": "run-the-repo-audit-block-before-merging", "to": "copy-pinned-guards-follow-the-constant", "rel": "generalizes"}
+{"from": "run-the-repo-audit-block-before-merging", "to": "weak-model-strong-rails", "rel": "supports"}
+{"from": "read-state-from-the-authority-not-a-local-copy", "to": "closing-a-pr-does-not-prevent-its-merge", "rel": "generalizes"}
+{"from": "read-state-from-the-authority-not-a-local-copy", "to": "hygiene-state-branch-drift-reconcile", "rel": "generalizes"}
+{"from": "read-state-from-the-authority-not-a-local-copy", "to": "inspect-data-model-before-writing-the-query", "rel": "supports"}
+{"from": "sharpen-the-node-that-already-owns-the-cause", "to": "weak-model-strong-rails", "rel": "supports"}
+{"from": "sharpen-the-node-that-already-owns-the-cause", "to": "persist-self-grades", "rel": "supports"}
