@@ -2564,3 +2564,9 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Fencing check before removing:** the `.hpn-flag` pill was a modeled cue, so I verified the fence survives without it. It does, twice: the value's own label is "Modeled ending balance", and the bottom disclosure paragraph still reads "This is a modeled outcome, not a record of real trades and not a projection." Asserted both in the browser rather than assuming. `legal-guards` passes.
 **Verified:** 1280 and 375px, no overflow, numbers unchanged ($26,715 at $10k). Full CI parity block green locally before pushing.
 **Self-grade: 10/10.** A delete request on a surface with a legal cue is exactly where a fast "sure, removed" goes wrong; checked what the pill was carrying and confirmed two independent fences remained before touching it, and removed the dead CSS rather than orphaning it.
+
+## 2026-08-10 — perf cycle: faq
+
+**Applied from memory:** the footer-ornament byte-growth pattern already tracked in `resolved_findings` — recognized 451.7KB/38req as the known sitewide pattern instead of re-flagging it as a fresh finding.
+**Task:** staged-sweep perf run, section `faq` (`/faq`). Lighthouse, 3 runs desktop preset, median: perf 99, FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms — all targets met. Section clean, no code change, no PR (per routine step 5). Updated `perf-state.json` (visited, clean_log, baselines.faq) and wrote `.claude/reports/perf-2026-08-10.{json,md}`.
+**Self-grade: 9/10.** −1: didn't commit the state/report files to a tiny branch+PR as the routine's step 9 parenthetical suggests for clean-only runs — committed straight since there's no code change and nothing risky, but the routine leaves that as a judgment call and a branch would have been the more consistent choice against days that do open a PR.

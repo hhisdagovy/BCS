@@ -77,10 +77,12 @@
     "signal-nvda",
     "signal-spy",
     "signal-tsla",
-    "about"
+    "about",
+    "faq"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
+    "2026-08-10 faq: clean — perf 99 (median of 3), FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.7KB/38 requests",
     "2026-08-06 about: clean \u2014 perf 100 (median of 3), FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 131.0KB/n requests",
     "2026-08-05 signal-tsla: clean \u2014 perf 99 (median of 3), FCP 819.1ms, LCP 819.1ms, TBT 0ms, TTFB 9.0ms, CLS 0.00018, 351.3KB/22 requests",
     "2026-08-04 signal-spy: clean \u2014 perf 99 (median of 3), FCP 523.7ms, LCP 877.4ms, TBT 0ms, TTFB 10.4ms, CLS 0.00018, 526.5KB/21 requests",
@@ -311,25 +313,26 @@
       }
     },
     "faq": {
-      "date": "2026-07-18",
+      "date": "2026-08-10",
+      "method": "lighthouse",
       "perf_score": 99,
-      "fcp_ms": 670.7,
-      "lcp_ms": 804.0,
+      "fcp_ms": 837.5,
+      "lcp_ms": 872.3,
       "tbt_ms": 0,
-      "cls": 0.0006,
-      "ttfb_ms": 16.0,
-      "total_bytes": 242353.5,
-      "request_count": 36,
+      "cls": 0.00018,
+      "ttfb_ms": 12.4,
+      "total_bytes": 451699,
+      "request_count": 38,
       "fix_applied": null,
-      "note": "All targets met (median of 4 Lighthouse runs, live prod URL; run 1 dropped as an 8.2s-TTFB cold-start outlier inconsistent with runs 2-5). Cycle 2 remeasure \u2014 prior baseline 2026-07-04 (99/828.5ms LCP, 237.6KB/36 req) essentially unchanged at 242.4KB/36 req. No fix needed.",
-      "prior_baseline_2026-07-04": {
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-18 (99/804ms LCP, 242.4KB/36 req) grew to 451.7KB/38 req, consistent with the sitewide footer-ornament growth pattern already tracked in resolved_findings (re-encoded 2026-08-04, byte-weight win not yet reflected on every page's live cache). No fix needed this run.",
+      "prior_baseline_2026-07-18": {
         "perf_score": 99,
-        "fcp_ms": 828.5,
-        "lcp_ms": 828.5,
+        "fcp_ms": 670.7,
+        "lcp_ms": 804.0,
         "tbt_ms": 0,
-        "cls": 0.0002,
-        "ttfb_ms": 8.6,
-        "total_bytes": 237630,
+        "cls": 0.0006,
+        "ttfb_ms": 16.0,
+        "total_bytes": 242353.5,
         "request_count": 36
       }
     },

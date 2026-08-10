@@ -1,0 +1,21 @@
+{
+  "date": "2026-08-10",
+  "section": "faq",
+  "method": "lighthouse",
+  "urls": ["/faq"],
+  "runs": 3,
+  "pages": {
+    "/faq": {
+      "perf_score": 99,
+      "fcp_ms": 837.5,
+      "lcp_ms": 872.3,
+      "tbt_ms": 0,
+      "ttfb_ms": 12.4,
+      "cls": 0.00018,
+      "total_bytes": 451699,
+      "request_count": 38
+    }
+  },
+  "result": "clean",
+  "fix_applied": null
+}
