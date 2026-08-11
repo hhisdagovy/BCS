@@ -1,0 +1,24 @@
+{
+  "date": "2026-08-08",
+  "section": "faq",
+  "method": "lighthouse",
+  "urls": ["/faq"],
+  "runs": 3,
+  "median": {
+    "perf_score": 99,
+    "fcp_ms": 786.53,
+    "lcp_ms": 786.53,
+    "tbt_ms": 0,
+    "cls": 0.00018,
+    "ttfb_ms": 18.63,
+    "total_bytes": 451608,
+    "request_count": 38
+  },
+  "raw_runs": [
+    {"perf_score": 98, "fcp_ms": 841.32, "lcp_ms": 841.32, "tbt_ms": 0, "cls": 0.00018, "ttfb_ms": 29.63, "total_bytes": 451648, "request_count": 38},
+    {"perf_score": 99, "fcp_ms": 786.53, "lcp_ms": 786.53, "tbt_ms": 0, "cls": 0.00018, "ttfb_ms": 9.46, "total_bytes": 451526, "request_count": 38},
+    {"perf_score": 99, "fcp_ms": 781.37, "lcp_ms": 781.37, "tbt_ms": 0, "cls": 0.00018, "ttfb_ms": 18.63, "total_bytes": 451608, "request_count": 38}
+  ],
+  "result": "clean",
+  "fix_applied": null
+}
