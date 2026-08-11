@@ -78,10 +78,12 @@
     "signal-spy",
     "signal-tsla",
     "about",
-    "faq"
+    "faq",
+    "roadmap-contact"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
+    "2026-08-09 roadmap-contact: clean \u2014 roadmap perf 98 (FCP 839.6ms, LCP 855.5ms, TTFB 30.2ms, 424.3KB/44req), contact perf 99 (FCP 810.6ms, LCP 810.6ms, TTFB 35.0ms, 340.8KB/20req), book-demo perf 99 (FCP 813.5ms, LCP 813.5ms, TTFB 31.6ms, 335.5KB/18req) \u2014 median of 3",
     "2026-08-08 faq: clean \u2014 perf 99 (median of 3), FCP 786.5ms, LCP 786.5ms, TBT 0ms, TTFB 18.6ms, CLS 0.00018, 451.6KB/38 requests",
     "2026-08-07 faq: clean \u2014 perf 99 (median of 3), FCP 809.3ms, LCP 809.3ms, TBT 0ms, TTFB 8.7ms, CLS 0.00018, 451.7KB/38 requests",
     "2026-08-06 about: clean \u2014 perf 100 (median of 3), FCP 514.2ms, LCP 813.3ms, TBT 0ms, TTFB 16.5ms, CLS 0.00018, 131.0KB/n requests",
@@ -325,7 +327,7 @@
       "total_bytes": 451608,
       "request_count": 38,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-18 (99/804ms LCP, 242.4KB/36 req) grew to 451.6KB/38 req, in line with the sitewide footer-ornament growth pattern already tracked in resolved_findings. No fix needed.",
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-18 (99/804ms LCP, 242.4KB/36 req) grew to 451.6KB/38 req, in line with the sitewide footer-ornament growth pattern already tracked in resolved_findings. No fix needed. Landed via PR #597.",
       "prior_baseline_2026-07-18": {
         "perf_score": 99,
         "fcp_ms": 670.7,
@@ -338,68 +340,65 @@
       }
     },
     "roadmap-contact": {
-      "date": "2026-07-20",
-      "method": "median of 3 Lighthouse runs (roadmap) / 2 runs (contact, book-demo), live prod URLs, cached Playwright Chromium",
+      "date": "2026-08-09",
+      "method": "median of 3 Lighthouse desktop runs, live prod URLs",
       "pages": {
         "/roadmap": {
-          "date": "2026-07-20",
-          "perf_score": 99,
-          "fcp_ms": 578.25,
-          "lcp_ms": 858.34,
+          "perf_score": 98,
+          "fcp_ms": 839.64,
+          "lcp_ms": 855.53,
           "tbt_ms": 0,
-          "cls": 0.00112,
-          "ttfb_ms": 50.87,
-          "total_bytes": 260770,
-          "request_count": 47,
+          "ttfb_ms": 30.22,
+          "cls": 0.00018,
+          "total_bytes": 424274,
+          "request_count": 44,
           "fix_applied": null
         },
         "/contact": {
-          "date": "2026-07-20",
           "perf_score": 99,
-          "fcp_ms": 661.75,
-          "lcp_ms": 839.69,
+          "fcp_ms": 810.63,
+          "lcp_ms": 810.63,
           "tbt_ms": 0,
-          "cls": 0.00043,
-          "ttfb_ms": 20.3,
-          "total_bytes": 131502.5,
-          "request_count": 18,
+          "ttfb_ms": 35.01,
+          "cls": 0.00018,
+          "total_bytes": 340768,
+          "request_count": 20,
           "fix_applied": null
         },
         "/book-demo": {
-          "date": "2026-07-20",
-          "perf_score": 100,
-          "fcp_ms": 504.31,
-          "lcp_ms": 504.31,
+          "perf_score": 99,
+          "fcp_ms": 813.51,
+          "lcp_ms": 813.51,
           "tbt_ms": 0,
-          "cls": 0.00064,
-          "ttfb_ms": 20.88,
-          "total_bytes": 128739,
-          "request_count": 17,
+          "ttfb_ms": 31.58,
+          "cls": 0.00018,
+          "total_bytes": 335475,
+          "request_count": 18,
           "fix_applied": null
         }
       },
       "fix_applied": null,
-      "note": "All roadmap/contact/book-demo targets met. Cycle 2 remeasure \u2014 prior baseline 2026-07-04 (roadmap 99/825.8ms LCP 255.8KB/47req, contact 99/780.4ms LCP 127.4KB/18req, book-demo 99/787.4ms LCP 124.8KB/17req) essentially unchanged; roadmap grew slightly to 260.8KB, still within budget. No fix needed.",
-      "prior_baseline_2026-07-04": {
+      "note": "All roadmap/contact/book-demo targets met. Cycle 3 remeasure \u2014 prior baseline 2026-07-20 (roadmap 99/858.3ms LCP 260.8KB/47req, contact 99/839.7ms LCP 131.5KB/18req, book-demo 100/504.3ms LCP 128.7KB/17req). Byte weight grew across all three (roadmap->424.3KB, contact->340.8KB, book-demo->335.5KB), consistent with the sitewide footer-ornament asset already tracked in resolved_findings \u2014 not re-flagging. No fix needed.",
+      "prior_baseline_2026-07-20": {
         "roadmap": {
           "perf_score": 99,
-          "fcp_ms": 825.8,
-          "lcp_ms": 825.8,
-          "total_bytes": 255793,
+          "fcp_ms": 578.25,
+          "lcp_ms": 858.34,
+          "total_bytes": 260770,
           "request_count": 47
         },
         "contact": {
           "perf_score": 99,
-          "fcp_ms": 760.4,
-          "lcp_ms": 780.4,
-          "total_bytes": 127398,
+          "fcp_ms": 661.75,
+          "lcp_ms": 839.69,
+          "total_bytes": 131502.5,
           "request_count": 18
         },
         "book-demo": {
-          "perf_score": 99,
-          "fcp_ms": 787.4,
-          "lcp_ms": 787.4,
-          "total_bytes": 124785,
+          "perf_score": 100,
+          "fcp_ms": 504.31,
+          "lcp_ms": 504.31,
+          "total_bytes": 128739,
           "request_count": 17
         }
       }
