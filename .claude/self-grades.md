@@ -2564,3 +2564,11 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Fencing check before removing:** the `.hpn-flag` pill was a modeled cue, so I verified the fence survives without it. It does, twice: the value's own label is "Modeled ending balance", and the bottom disclosure paragraph still reads "This is a modeled outcome, not a record of real trades and not a projection." Asserted both in the browser rather than assuming. `legal-guards` passes.
 **Verified:** 1280 and 375px, no overflow, numbers unchanged ($26,715 at $10k). Full CI parity block green locally before pushing.
 **Self-grade: 10/10.** A delete request on a surface with a legal cue is exactly where a fast "sure, removed" goes wrong; checked what the pill was carrying and confirmed two independent fences remained before touching it, and removed the dead CSS rather than orphaning it.
+
+## 2026-08-11 — perf cycle: faq — clean, no fix needed
+
+**Ask:** scheduled `/perf-optimize` daily run.
+**Applied from memory:** state-file branch drift lesson (codehygiene digest) — the working-copy `.claude/perf-state.json` I first read was from a stale `chore/reports` branch; caught it before shipping a redundant signal-spy re-measure by diffing against `main` after `git checkout main && git pull`. Correct next section was `faq`, not `signal-spy` (already visited 2026-08-04).
+**Measured:** `/faq`, 3 Lighthouse runs, live prod URL. Median: perf 100, FCP 578.4ms, LCP 611.7ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.8KB/38 req. All targets pass by a wide margin.
+**Result:** clean. No code change. Updated `perf-state.json` (visited, clean_log, baselines.faq) and wrote `.claude/reports/perf-2026-08-11.{json,md}`.
+**Self-grade: 9/10.** −1: burned one Lighthouse 3-run pass on the wrong section (signal-spy) before catching the branch-stale state file; should have diffed `perf-state.json` against `main` before measuring anything, not after. Correction folded into the codehygiene "state file branch drift" lesson — the same check applies to perf-state, not just hygiene-state.

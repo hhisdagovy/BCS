@@ -1,0 +1,18 @@
+{
+  "date": "2026-08-11",
+  "section": "faq",
+  "method": "lighthouse",
+  "pages": {
+    "/faq": {
+      "perf_score": 100,
+      "fcp_ms": 578.42,
+      "lcp_ms": 611.67,
+      "tbt_ms": 0,
+      "cls": 0.00018,
+      "ttfb_ms": 12.36,
+      "total_bytes": 451796,
+      "request_count": 38
+    }
+  },
+  "result": "clean"
+}
