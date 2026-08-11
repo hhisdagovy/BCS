@@ -819,3 +819,5 @@
 {"from": "read-state-from-the-authority-not-a-local-copy", "to": "inspect-data-model-before-writing-the-query", "rel": "supports"}
 {"from": "sharpen-the-node-that-already-owns-the-cause", "to": "weak-model-strong-rails", "rel": "supports"}
 {"from": "sharpen-the-node-that-already-owns-the-cause", "to": "persist-self-grades", "rel": "supports"}
+{"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"check-what-a-deleted-element-carries","rel":"supports"}
+{"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
