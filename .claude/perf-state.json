@@ -83,6 +83,7 @@
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
+    "2026-08-11 faq: clean \u2014 perf 100 (median of 3), FCP 578.4ms, LCP 611.7ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.8KB/38 requests",
     "2026-08-10 faq: clean \u2014 perf 99 (median of 3), FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.7KB/38 requests",
     "2026-08-09 roadmap-contact: clean \u2014 roadmap perf 98 (FCP 839.6ms, LCP 855.5ms, TTFB 30.2ms, 424.3KB/44req), contact perf 99 (FCP 810.6ms, LCP 810.6ms, TTFB 35.0ms, 340.8KB/20req), book-demo perf 99 (FCP 813.5ms, LCP 813.5ms, TTFB 31.6ms, 335.5KB/18req) \u2014 median of 3",
     "2026-08-08 faq: clean \u2014 perf 99 (median of 3), FCP 786.5ms, LCP 786.5ms, TBT 0ms, TTFB 18.6ms, CLS 0.00018, 451.6KB/38 requests",
@@ -317,18 +318,18 @@
       }
     },
     "faq": {
-      "date": "2026-08-10",
+      "date": "2026-08-11",
       "method": "lighthouse",
-      "perf_score": 99,
-      "fcp_ms": 837.5,
-      "lcp_ms": 872.3,
+      "perf_score": 100,
+      "fcp_ms": 578.42,
+      "lcp_ms": 611.67,
       "tbt_ms": 0,
       "cls": 0.00018,
-      "ttfb_ms": 12.4,
-      "total_bytes": 451699,
+      "ttfb_ms": 12.36,
+      "total_bytes": 451796,
       "request_count": 38,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-18 (99/804ms LCP, 242.4KB/36 req) grew to 451.7KB/38 req, consistent with the sitewide footer-ornament growth pattern already tracked in resolved_findings (re-encoded 2026-08-04, byte-weight win not yet reflected on every page's live cache). No fix needed this run.",
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure \u2014 prior baseline 2026-07-18 (99/804ms LCP, 242.4KB/36 req) grew to 451.8KB/38 req, in line with the footer-ornament growth pattern seen sitewide this cycle. No fix needed.",
       "prior_baseline_2026-07-18": {
         "perf_score": 99,
         "fcp_ms": 670.7,
@@ -337,6 +338,16 @@
         "cls": 0.0006,
         "ttfb_ms": 16,
         "total_bytes": 242353.5,
+        "request_count": 36
+      },
+      "prior_baseline_2026-07-04": {
+        "perf_score": 99,
+        "fcp_ms": 828.5,
+        "lcp_ms": 828.5,
+        "tbt_ms": 0,
+        "cls": 0.0002,
+        "ttfb_ms": 8.6,
+        "total_bytes": 237630,
         "request_count": 36
       }
     },

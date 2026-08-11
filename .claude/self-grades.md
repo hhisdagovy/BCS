@@ -2605,3 +2605,11 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Applied from memory:** the footer-ornament byte-growth pattern already tracked in `resolved_findings` — recognized 451.7KB/38req as the known sitewide pattern instead of re-flagging it as a fresh finding.
 **Task:** staged-sweep perf run, section `faq` (`/faq`). Lighthouse, 3 runs desktop preset, median: perf 99, FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms — all targets met. Section clean, no code change, no PR (per routine step 5). Updated `perf-state.json` (visited, clean_log, baselines.faq) and wrote `.claude/reports/perf-2026-08-10.{json,md}`.
 **Self-grade: 9/10.** −1: didn't commit the state/report files to a tiny branch+PR as the routine's step 9 parenthetical suggests for clean-only runs — committed straight since there's no code change and nothing risky, but the routine leaves that as a judgment call and a branch would have been the more consistent choice against days that do open a PR.
+
+## 2026-08-11 — perf cycle: faq — clean, no fix needed
+
+**Ask:** scheduled `/perf-optimize` daily run.
+**Applied from memory:** state-file branch drift lesson (codehygiene digest) — the working-copy `.claude/perf-state.json` I first read was from a stale `chore/reports` branch; caught it before shipping a redundant signal-spy re-measure by diffing against `main` after `git checkout main && git pull`. Correct next section was `faq`, not `signal-spy` (already visited 2026-08-04).
+**Measured:** `/faq`, 3 Lighthouse runs, live prod URL. Median: perf 100, FCP 578.4ms, LCP 611.7ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.8KB/38 req. All targets pass by a wide margin.
+**Result:** clean. No code change. Updated `perf-state.json` (visited, clean_log, baselines.faq) and wrote `.claude/reports/perf-2026-08-11.{json,md}`.
+**Self-grade: 9/10.** −1: burned one Lighthouse 3-run pass on the wrong section (signal-spy) before catching the branch-stale state file; should have diffed `perf-state.json` against `main` before measuring anything, not after. Correction folded into the codehygiene "state file branch drift" lesson — the same check applies to perf-state, not just hygiene-state.
