@@ -14,9 +14,9 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [],
+  "visited": ["backend", "edge", "auth-js", "admin-pages", "member-pages"],
   "cycle_start": "2026-08-10",
-  "clean_log": [],
+  "clean_log": ["2026-08-11 backend: clean — backend/main_flask.py scanned, no credentials, no unauth mutating routes, no dead code 20+ lines, no duplication", "2026-08-11 edge: clean — all 22 edge functions + _shared/ scanned, prior MEDIUM-001 unauth notify endpoints reconfirmed resolved, admin dual-check intact, Stripe/Telegram signature verification intact, no credentials", "2026-08-11 auth-js: clean — supabase-auth-check.js + supabase-member-access.js scanned, fetchMemberState/evaluateMemberStateAccess pattern intact, admin dual-check intact, no credentials, no dead code over threshold", "2026-08-11 admin-pages: clean — admin.html + admin-app.js/admin.js/admin.css scanned, dual admin check intact, bcs-auth-pending gate intact, no overflow:hidden, no hardcoded nav, no credentials"],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ \u2014 Edge Functions, payment, member auth",
