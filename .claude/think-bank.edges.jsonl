@@ -821,3 +821,6 @@
 {"from": "sharpen-the-node-that-already-owns-the-cause", "to": "persist-self-grades", "rel": "supports"}
 {"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"check-what-a-deleted-element-carries","rel":"supports"}
 {"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
+{"from":"think-bank-node-schema-unchecked-at-write","to":"think-bank-verify-is-the-ci-gate","rel":"refines"}
+{"from":"daily-agent-state-files-serialize-badly","to":"perf-state-file-branch-drift-applies-too","rel":"relates-to"}
+{"from":"daily-agent-state-files-serialize-badly","to":"think-bank-node-schema-unchecked-at-write","rel":"relates-to"}
