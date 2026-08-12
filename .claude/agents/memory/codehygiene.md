@@ -217,3 +217,28 @@ See `.claude/agents/memory/README.md` for the protocol.
 - Request: scheduled scan of pages/signals/*.html (nav, auth guards, credentials, duplication) — 5th/final section of cycle 10.
 - Outcome: CLEAN. Confirmed prior HIGH-001 (174-line duplicated marquee/IntersectionObserver script) stayed resolved via signal-page-reveal.js, no regression, no new signal pages added since 2026-07-08. Report written to .claude/reports/hygiene-2026-08-08-signal-pages.md.
 - Self-grade: 10/10. Read prior report first, reused its verified baseline instead of re-deriving, ran targeted greps to confirm no drift rather than full re-read of all 6 files line by line — efficient and correct.
+
+### 2026-08-12 08:06 UTC · perf_agent/2026-08-12/guides-state (backend hygiene scan, cycle 11)
+- Request: run scheduled backend hygiene scan (backend/main_flask.py + routes/*.py), check carried-over items from 2026-07-05 report and fixes-2026-07-08/07-12/07-16.
+- Outcome: CLEAN. Confirmed prior HIGH-001 (missing `import os` in routes/admin.py causing NameError on admin login) and the related auth.py `app.logger` NameError both remain fixed. All DELETE/POST mutation routes guarded (admin_required, API-key, or staff check). No credentials, no print(), no duplicate routes. State file updated, no report file written per zero-findings protocol.
+- Self-grade: 10/10 — applied the "Backend secrets fail-open pattern" and re-verify-carried-over lessons, read the actual prior report instead of trusting only the Operating Lessons summary, ran full route enumeration + auth-guard grep sweep before concluding clean.
+
+### 2026-08-12 · edge scan (cycle 11)
+- Request: scheduled hygiene scan of supabase/functions/ (edge functions, payment, member auth).
+- Outcome: CLEAN. Verified prior MEDIUM-001 fix still in place; reviewed 8 new functions since 2026-06-22 (briefing-desk-send/unsubscribe, crm-save-mailbox, crm-save-profile-preferences, morning-brief-notify, operator-model, send-password-reset, send-test-welcome-email) — all auth-guarded correctly, no credentials, no missing error handling. State file updated, no report file written.
+- Self-grade: 10/10 — reused prior report + fix-report context to scope the diff, only fully read what was new/changed rather than re-reading all 22 files from scratch.
+
+### 2026-08-12 (cycle 11) · perf_agent/2026-08-12/guides-state
+- Request: scheduled hygiene scan of "auth-js" section (supabase-auth-check.js + supabase-member-access.js).
+- Outcome: clean, no findings. No prior report or fixes-report referenced these files. State file updated (visited + clean_log), no report file written.
+- Self-grade: 10/10 — read both files in full, verified single-client import, dual admin check, no race condition on redirect gate (bcs-auth-pending), zero wasted calls.
+
+### 2026-08-12 (cycle 11) · perf_agent/2026-08-12/guides-state
+- Request: scheduled hygiene scan, admin-pages section (admin.html dual admin check enforcement)
+- Outcome: clean. guardAdmin() -> isStaffUser() dual-checks bcs_site_staff OR profiles.role per CLAUDE.md rule 9, bcs-auth-pending flash gate confirmed race-free, zero overflow:hidden, nav-placeholder present, check-admin.html deletion reconfirmed, no carried items from recent fixes reports. State file updated, no report file written.
+- Self-grade: 10/10 — checked prior report + fixes reports for carry-over first, verified split-page convention (admin-app.js) rather than assuming logic lives inline in admin.html.
+
+### 2026-08-12 12:11 UTC · perf_agent/2026-08-12/guides-state (member-pages hygiene scan, cycle 11, 5th/last section this run)
+- Request: scheduled hygiene scan, member-pages section (dashboard/trading-journal/signal-history/account/trade-planner/upgrade/track-record — auth guard load order, overflow, credentials, nav/footer).
+- Outcome: CLEAN. Read prior 2026-07-06 report first — confirmed its HIGH-001 (upgrade.html overflow-x:hidden) stays resolved. Verified split-page pages (dashboard-app.js, account-app.js) implement the auth session-check + bcs-auth-pending gate release directly rather than calling requireAuth/fetchMemberState by name, matched against other app.js files (signal-history/trading-journal/trade-planner) that do call the named helpers — both are the documented convention, not a gap. Zero overflow:hidden, zero credentials, zero hardcoded nav/footer across all 7 pages. State file updated, no report file written.
+- Self-grade: 10/10 — did not stop at the first grep miss (dashboard-app.js/account-app.js lacking literal "requireAuth" string); traced the actual auth flow in each file before concluding clean, avoiding a false-positive CRITICAL flag.

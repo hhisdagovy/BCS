@@ -14,9 +14,21 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [],
+  "visited": [
+    "backend",
+    "edge",
+    "auth-js",
+    "admin-pages",
+    "member-pages"
+  ],
   "cycle_start": "2026-08-10",
-  "clean_log": [],
+  "clean_log": [
+    "2026-08-12: backend clean \u2014 14 routes reviewed across main_flask.py + routes/*.py (admin.py, agents.py, auth.py, briefing.py, context.py, econ.py, sector.py, signals.py). Both DELETE /api/signals/<id> and /api/signals/all confirmed @admin_required. FLASK_SECRET_KEY fail-closed (raises RuntimeError if unset). ADMIN_PASSWORD login fail-closed, prior NameError-missing-import-os bug (2026-07-05 HIGH-001) confirmed fixed. TELEGRAM_WEBHOOK_SECRET fail-closed. auth.py app.logger NameError bug also confirmed fixed. No SQLite duplicate routes remain (Supabase-only). No print() statements, no hardcoded credentials, all mutation routes (POST/DELETE) guarded by admin_required or API-key/staff checks.",
+    "2026-08-12: edge clean \u2014 reviewed all 22 supabase/functions/. Prior MEDIUM-001 (platform-snapshot + hygiene-notify missing service-role bearer check) reconfirmed resolved (bearer/serviceKey comparison present in both). 8 new functions since last full edge scan (2026-06-22) reviewed in full: briefing-desk-send (dual auth: service_role JWT OR staff dual-check), briefing-desk-unsubscribe (public by design, token can only deactivate, never leaks match status), crm-save-mailbox + crm-save-profile-preferences (requireAuthenticatedProfile guard), morning-brief-notify (assertSiteStaff dual check), operator-model (fail-closed bearer key check), send-password-reset (public, does not leak account existence, service-role admin client), send-test-welcome-email (JWT + assertSiteStaff dual check). No hardcoded credentials, no missing OPTIONS/CORS handling, no missing try/catch, no dead _shared exports found.",
+    "2026-08-12: auth-js clean \u2014 supabase-auth-check.js (requireAuth, requirePlan, redirectIfLoggedIn, updateAuthButton) + supabase-member-access.js (fetchMemberState, isStaffUser dual-check, evaluateMemberStateAccess) reviewed in full. No prior hygiene report or fixes-report items reference these files. Single Supabase client import confirmed (getSupabase from /src/lib/supabase-browser.js), no inline instantiation. No hardcoded credentials. requirePlan/requireAuth gate content via bcs-auth-pending CSS class removed only after async check resolves (revealAuthGate) \u2014 no race condition. isStaffUser dual-checks bcs_site_staff OR profiles.role per CLAUDE.md rule 9.",
+    "2026-08-12: admin-pages clean \u2014 admin.html (split-page convention: markup in HTML shell, logic in assets/js/pages/admin-app.js) reviewed. guardAdmin() calls isStaffUser(supabase) imported from supabase-auth-check.js, which dual-checks bcs_site_staff table OR profiles.role IN (admin,staff,owner,super_admin) \u2014 both paths present, OR logic confirmed, matches CLAUDE.md rule 9. bcs-auth-pending flash gate present (html.bcs-auth-pending body{visibility:hidden}) added inline at admin.html:12, removed only after guardAdmin() resolves true at admin-app.js:62 \u2014 no race condition. nav-placeholder with data-nav-type=\"internal\" present at admin.html:18, no hardcoded <nav>/<footer> HTML. Zero overflow:hidden in admin.html or assets/css/pages/admin.css or assets/js/pages/admin*.js. check-admin.html reconfirmed deleted (prior CRITICAL-001, resolved 2026-06-30, still absent). No carried-over items from most recent fixes reports (fixes-2026-07-16/07-12/07-08 have zero admin.html references).",
+    "2026-08-12 member-pages: clean \u2014 auth guards, bcs-auth-pending gate load order, credentials, overflow, nav/footer all verified clean across dashboard/trading-journal/signal-history/account/trade-planner/upgrade/track-record. Prior upgrade.html overflow-x:hidden fix (2026-07-06) confirmed resolved."
+  ],
   "_notes": {
     "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
     "edge": "supabase/functions/ \u2014 Edge Functions, payment, member auth",
