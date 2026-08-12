@@ -79,10 +79,12 @@
     "signal-tsla",
     "about",
     "faq",
-    "roadmap-contact"
+    "roadmap-contact",
+    "guides"
   ],
   "cycle_start": "2026-07-23",
   "clean_log": [
+    "2026-08-12 guides: clean (static-analysis, no lighthouse available) — tsla-delivery-production.html (52.3KB) + aapl-product-cycles.html (48.0KB), no CDN-blocking CSS (local fontawesome subset already in place), no images/CLS risk, no webfont block, auth gate intact",
     "2026-08-11 faq: clean \u2014 perf 100 (median of 3), FCP 578.4ms, LCP 611.7ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.8KB/38 requests",
     "2026-08-10 faq: clean \u2014 perf 99 (median of 3), FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.7KB/38 requests",
     "2026-08-09 roadmap-contact: clean \u2014 roadmap perf 98 (FCP 839.6ms, LCP 855.5ms, TTFB 30.2ms, 424.3KB/44req), contact perf 99 (FCP 810.6ms, LCP 810.6ms, TTFB 35.0ms, 340.8KB/20req), book-demo perf 99 (FCP 813.5ms, LCP 813.5ms, TTFB 31.6ms, 335.5KB/18req) \u2014 median of 3",
@@ -416,6 +418,10 @@
       }
     },
     "guides": {
+      "date": "2026-08-12",
+      "method": "static-analysis (chrome/lighthouse unavailable this run)",
+      "note": "Cycle 4 remeasure — same two heaviest pages as 2026-07-04 baseline (tsla-delivery-production, aapl-product-cycles). No render-blocking CDN CSS, no images, no webfont block, no head-level blocking scripts, auth gate untouched. HTML weight essentially flat (52.3KB/48.0KB vs prior 282.7KB/282.5KB total transfer incl. assets — not a like-for-like comparison since this run has no network trace). No fix needed; recommend fresh Lighthouse pass next time Chrome is available.",
+      "prior_lighthouse_baseline_2026-07-04": {
       "date": "2026-07-04",
       "method": "median of 3 Lighthouse runs on two heaviest guide pages by byte size",
       "pages": {
@@ -446,6 +452,7 @@
       },
       "fix_applied": null,
       "note": "Two heaviest guide pages met perf, TTFB, and CLS targets. No fix needed."
+      }
     },
     "legal": {
       "date": "2026-07-04",
