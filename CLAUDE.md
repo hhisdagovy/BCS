@@ -233,11 +233,6 @@ Never gate admin logic on only one of these paths. Edge Functions enforce this s
 - `.guide-highlight-box` — gold info callout (left border `--primary-gold`)
 - `.back-button` — pill back link
 
-### News (news-style.css)
-- `.news-container`, `.news-grid` — news layout
-- `.news-card`, `.news-image`, `.news-content`, `.news-title`, `.news-description`
-- `.news-footer`, `.news-publisher`, `.news-date`
-
 ---
 
 ## Page Code Layout — Two Conventions
