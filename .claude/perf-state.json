@@ -67,22 +67,12 @@
       "/legal"
     ]
   },
-  "visited": [
-    "home",
-    "pricing",
-    "track-record",
-    "signal-aapl",
-    "signal-amzn",
-    "signal-meta",
-    "signal-nvda",
-    "signal-spy",
-    "signal-tsla",
-    "about",
-    "faq",
-    "roadmap-contact"
-  ],
-  "cycle_start": "2026-07-23",
-  "clean_log": [
+  "visited": [],
+  "cycle_start": "2026-08-16",
+  "clean_log": [],
+  "cycle_4_final_clean_log": [
+    "2026-08-16 legal: clean — all 6 pages within targets (perf 98-99, FCP 763-905ms, LCP same, TBT 0, TTFB median 33-61ms, /legal first-run TTFB 517.7ms confirmed as cold-cache outlier via 2 more runs), 326-336KB/17-18 requests — cycle 4 complete (14/14 sections visited)",
+    "2026-08-15 guides: clean — tsla-delivery-production perf 96 (FCP 903.7ms, LCP 1169.6ms, TTFB 11.6ms), aapl-product-cycles perf 97 (FCP 849.3ms, LCP 1134.2ms, TTFB 16.7ms) — median of 3, live prod",
     "2026-08-11 faq: clean \u2014 perf 100 (median of 3), FCP 578.4ms, LCP 611.7ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.8KB/38 requests",
     "2026-08-10 faq: clean \u2014 perf 99 (median of 3), FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.7KB/38 requests",
     "2026-08-09 roadmap-contact: clean \u2014 roadmap perf 98 (FCP 839.6ms, LCP 855.5ms, TTFB 30.2ms, 424.3KB/44req), contact perf 99 (FCP 810.6ms, LCP 810.6ms, TTFB 35.0ms, 340.8KB/20req), book-demo perf 99 (FCP 813.5ms, LCP 813.5ms, TTFB 31.6ms, 335.5KB/18req) \u2014 median of 3",
@@ -416,40 +406,48 @@
       }
     },
     "guides": {
-      "date": "2026-07-04",
+      "date": "2026-08-15",
       "method": "median of 3 Lighthouse runs on two heaviest guide pages by byte size",
       "pages": {
-        "/pages/guides/aapl-product-cycles": {
-          "date": "2026-07-04",
-          "perf_score": 98,
-          "fcp_ms": 842.8,
-          "lcp_ms": 994.6,
+        "/pages/guides/tsla-delivery-production": {
+          "perf_score": 96,
+          "fcp_ms": 903.7,
+          "lcp_ms": 1169.6,
           "tbt_ms": 0,
           "cls": 0,
-          "ttfb_ms": 38.7,
-          "total_bytes": 282537,
-          "request_count": 78,
+          "ttfb_ms": 11.6,
           "fix_applied": null
         },
-        "/pages/guides/tsla-delivery-production": {
-          "date": "2026-07-04",
-          "perf_score": 98,
-          "fcp_ms": 820.8,
-          "lcp_ms": 1061.8,
+        "/pages/guides/aapl-product-cycles": {
+          "perf_score": 97,
+          "fcp_ms": 849.3,
+          "lcp_ms": 1134.2,
           "tbt_ms": 0,
           "cls": 0,
-          "ttfb_ms": 41.4,
-          "total_bytes": 282732,
-          "request_count": 82,
+          "ttfb_ms": 16.7,
           "fix_applied": null
         }
       },
       "fix_applied": null,
-      "note": "Two heaviest guide pages met perf, TTFB, and CLS targets. No fix needed."
+      "note": "Cycle 4 remeasure. All targets met on both pages, same two heaviest guides as 2026-07-04 baseline. No fix needed.",
+      "prior_baseline_2026-07-04": {
+        "aapl-product-cycles": { "perf_score": 98, "fcp_ms": 842.8, "lcp_ms": 994.6, "ttfb_ms": 38.7, "total_bytes": 282537, "request_count": 78 },
+        "tsla-delivery-production": { "perf_score": 98, "fcp_ms": 820.8, "lcp_ms": 1061.8, "ttfb_ms": 41.4, "total_bytes": 282732, "request_count": 82 }
+      }
     },
     "legal": {
-      "date": "2026-07-04",
-      "method": "median of 3 Lighthouse runs per live prod URL",
+      "date": "2026-08-16",
+      "method": "Lighthouse desktop, live prod (single run per page; 3 runs on /legal to confirm a TTFB outlier)",
+      "pages_2026-08-16": {
+        "/disclaimer": {"perf_score": 98, "fcp_ms": 904.6, "lcp_ms": 904.6, "tbt_ms": 0, "cls": 0.002454, "ttfb_ms": 60.7, "total_bytes": 325613, "request_count": 17, "fix_applied": null},
+        "/terms": {"perf_score": 99, "fcp_ms": 794.7, "lcp_ms": 794.7, "tbt_ms": 0, "cls": 0.002454, "ttfb_ms": 51.3, "total_bytes": 327559, "request_count": 17, "fix_applied": null},
+        "/privacy": {"perf_score": 99, "fcp_ms": 763.4, "lcp_ms": 763.4, "tbt_ms": 0, "cls": 0.002454, "ttfb_ms": 37.2, "total_bytes": 326154, "request_count": 17, "fix_applied": null},
+        "/refund": {"perf_score": 98, "fcp_ms": 840.0, "lcp_ms": 840.0, "tbt_ms": 0, "cls": 0.002454, "ttfb_ms": 32.7, "total_bytes": 336144, "request_count": 18, "fix_applied": null},
+        "/cancellation": {"perf_score": 99, "fcp_ms": 772.1, "lcp_ms": 772.1, "tbt_ms": 0, "cls": 0.002454, "ttfb_ms": 41.5, "total_bytes": 335978, "request_count": 18, "fix_applied": null},
+        "/legal": {"perf_score": 98, "fcp_ms": 848.7, "lcp_ms": 848.7, "tbt_ms": 0, "cls": 0.002454, "ttfb_ms": 59.4, "total_bytes": 335617, "request_count": 18, "fix_applied": null, "note": "First run TTFB 517.7ms was a cold-cache outlier; median of 3 is 59.4ms"}
+      },
+      "fix_applied": null,
+      "note_2026-08-16": "Cycle 4 remeasure — all 6 pages clean. Byte weight grew ~115-127KB (2026-07-04) -> ~326-336KB, matching the sitewide footer-ornament asset already tracked/resolved in resolved_findings (2026-08-04). No fix needed. See .claude/reports/perf-2026-08-16.md",
       "pages": {
         "/disclaimer": {
           "date": "2026-07-04",

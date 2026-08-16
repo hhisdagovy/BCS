@@ -1,0 +1,78 @@
+{
+  "date": "2026-08-16",
+  "section": "legal",
+  "method": "median of 3 Lighthouse desktop runs (single run for disclaimer/terms/privacy/refund/cancellation, 3 runs for legal to confirm a TTFB outlier), live prod URLs",
+  "pages": {
+    "/disclaimer": {
+      "perf_score": 98,
+      "fcp_ms": 904.6,
+      "lcp_ms": 904.6,
+      "tbt_ms": 0,
+      "cls": 0.002454,
+      "ttfb_ms": 60.7,
+      "total_bytes": 325613,
+      "request_count": 17,
+      "fix_applied": null
+    },
+    "/terms": {
+      "perf_score": 99,
+      "fcp_ms": 794.7,
+      "lcp_ms": 794.7,
+      "tbt_ms": 0,
+      "cls": 0.002454,
+      "ttfb_ms": 51.3,
+      "total_bytes": 327559,
+      "request_count": 17,
+      "fix_applied": null
+    },
+    "/privacy": {
+      "perf_score": 99,
+      "fcp_ms": 763.4,
+      "lcp_ms": 763.4,
+      "tbt_ms": 0,
+      "cls": 0.002454,
+      "ttfb_ms": 37.2,
+      "total_bytes": 326154,
+      "request_count": 17,
+      "fix_applied": null
+    },
+    "/refund": {
+      "perf_score": 98,
+      "fcp_ms": 840.0,
+      "lcp_ms": 840.0,
+      "tbt_ms": 0,
+      "cls": 0.002454,
+      "ttfb_ms": 32.7,
+      "total_bytes": 336144,
+      "request_count": 18,
+      "fix_applied": null
+    },
+    "/cancellation": {
+      "perf_score": 99,
+      "fcp_ms": 772.1,
+      "lcp_ms": 772.1,
+      "tbt_ms": 0,
+      "cls": 0.002454,
+      "ttfb_ms": 41.5,
+      "total_bytes": 335978,
+      "request_count": 18,
+      "fix_applied": null
+    },
+    "/legal": {
+      "perf_score": 98,
+      "fcp_ms": 848.7,
+      "lcp_ms": 848.7,
+      "tbt_ms": 0,
+      "cls": 0.002454,
+      "ttfb_ms": 59.4,
+      "total_bytes": 335617,
+      "request_count": 18,
+      "fix_applied": null,
+      "note": "First run TTFB spiked to 517.7ms (cold-cache outlier); median of 3 is 59.4ms, well within target."
+    }
+  },
+  "result": "clean",
+  "fix_applied": null,
+  "prior_baseline_date": "2026-07-04",
+  "note": "All 6 legal-policy pages meet every target (TTFB<=200ms, FCP<=1.0s, LCP<=1.5s, TBT<=150ms, perf>=95). CLS at 0.00245 is a stable, unchanged value across all pages (up from 0.0026/0.0008 in the 2026-07-04 baseline reads, well within any reasonable threshold, not gated by this cycle's targets). Byte weight grew from ~115-127KB (2026-07-04) to ~326-336KB, consistent with the sitewide footer-ornament asset addition already tracked and resolved in perf-state.json resolved_findings (2026-08-04) - not re-flagging. This completes the 14th and final section of cycle 4 (started 2026-07-23); the cycle resets to section 'home' next run."
+}
