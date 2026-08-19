@@ -242,6 +242,26 @@ See `.claude/agents/memory/README.md` for the protocol.
 - Request: scheduled hygiene scan, member-pages section (dashboard/trading-journal/signal-history/account/trade-planner/upgrade/track-record — auth guard load order, overflow, credentials, nav/footer).
 - Outcome: CLEAN. Read prior 2026-07-06 report first — confirmed its HIGH-001 (upgrade.html overflow-x:hidden) stays resolved. Verified split-page pages (dashboard-app.js, account-app.js) implement the auth session-check + bcs-auth-pending gate release directly rather than calling requireAuth/fetchMemberState by name, matched against other app.js files (signal-history/trading-journal/trade-planner) that do call the named helpers — both are the documented convention, not a gap. Zero overflow:hidden, zero credentials, zero hardcoded nav/footer across all 7 pages. State file updated, no report file written.
 - Self-grade: 10/10 — did not stop at the first grep miss (dashboard-app.js/account-app.js lacking literal "requireAuth" string); traced the actual auth flow in each file before concluding clean, avoiding a false-positive CRITICAL flag.
+
+### 2026-08-13 · perf_agent/2026-08-13/guides-scope-gap
+- Request: daily hygiene scan on js section — assets/js/ excluding pages/ (split-page convention) and auth-js (scanned 2026-08-12).
+- Outcome: clean across ~36 files. No credentials, no overflow:hidden, no hardcoded nav/footer HTML. Confirmed prior HIGH-001 (_buildCarousel/_renderCarousel dead code) resolved. Cross-referenced gauge.js/stats-period.js/demo-data.js/load-demo-data.js/v2-pure.js/v2-workspace.mjs — all actively imported (lazy-widget-loader, ES module imports in pages/*-app.js). No fixes-2026-07-08/07-12/07-16 carried-over items apply. No report file written (zero findings).
+- Self-grade: 10/10 — used prior context efficiently (didn't re-derive resolved HIGH-001), targeted greps for the small/suspicious files only rather than reading all 36 in full, confirmed dead-code protocol via 4-source grep pattern.
+
+### 2026-08-13 14:00 UTC · perf_agent/2026-08-13/guides-scope-gap
+- Request: daily hygiene scan of `crm` section (crm/scripts/ decomposed tree + crm/styles.css) per pipeline schedule.
+- Outcome: CLEAN. Reconfirmed zero overflow:hidden, no hardcoded creds, single supabase-browser.js client import, crm-data-service/supabase-crm-data-service inheritance intentional. No report file written (zero findings).
+- Self-grade: 9/10, applied prior lesson to verify fixes-2026-07-08.md before re-deriving — cost point: could have also spot-checked new files (permissions-matrix.json, crm-time-zone-resolver.js) added since decomposition for dead-export status, skipped since no signal suggested they were suspect.
+
+### 2026-08-13 · css scan (daily pipeline)
+- Request: run css hygiene scan on assets/css/ (7 shared stylesheets + 14 pages/ split files), verify vs prior 2026-07-16 report.
+- Outcome: CLEAN. Prior HIGH-001 (8x bare `overflow: hidden` in aapl-guide-desk.css + sector-flow.css) confirmed fixed via fixes-2026-07-16.md, zero `overflow: hidden|overflow:hidden` matches repo-wide in assets/css/. No credentials, all 14 pages/ files still referenced by at least one HTML page. No new css files since last scan. No report file written (zero findings) — logged to hygiene-state.json clean_log only.
+- Self-grade: 10/10 — read prior report first, verified fix status directly rather than re-deriving, ran only the checks not already exhaustively covered (overflow, credentials, orphan check), used grep batching efficiently, correctly skipped writing a report file per zero-findings protocol.
+
+### 2026-08-13 (time not tracked) UTC · perf_agent/2026-08-13/guides-scope-gap
+- Request: Daily pipeline scan, 5th/final section — signal-pages (pages/signals/*.html).
+- Outcome: Clean. Verified prior HIGH-001 fix (signal-page-reveal.js extraction) still in place on all 6 pages; no new findings. No report file written (zero-finding protocol).
+- Self-grade: 10/10 — reused prior report + fixes log instead of re-deriving, ran targeted greps only, confirmed fix persistence directly.
 ### 2026-08-11 · perf_agent/2026-08-11/faq-state (backend, cycle 11)
 - Request: scheduled hygiene scan of backend/main_flask.py (+ routes/*.py), re-verify 2026-07-05 HIGH-001 (missing `import os` in routes/admin.py, missing `state.app.logger` in routes/auth.py) and check fixes-2026-07-08/07-12/07-16 for manual-action items.
 - Outcome: clean, zero findings. Both 2026-07-05 issues confirmed resolved in current code (admin.py:3 has `import os`; auth.py:46 uses `state.app.logger.warning`). Both DELETE routes still `@admin_required`, FLASK_SECRET_KEY still fail-closed, no dup SQLite edit route, TELEGRAM_WEBHOOK_SECRET still fail-closed, no print()/credentials/overflow:hidden anywhere in backend/. No fixes-* report referenced main_flask.py. No report file written per zero-findings protocol.

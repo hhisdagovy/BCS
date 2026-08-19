@@ -2623,6 +2623,20 @@ assuming two independent supersede lines for one node would coexist cleanly.
 **Second bug found and fixed:** #596/#597 were failing `pages-artifact` on a ship-blocking think-bank health error ("an active node is missing id, name, or learned text"). Cause: the 08-08 perf agent wrote node `perf-faq-clean-2026-08-08` with `insight`/`context` instead of the required `name`/`learned`. Fixed by appending a complete corrected record with a newer `updated` — the assembler dedupes by id with newest-wins, so this supersedes the bad line without rewriting the append-only JSONL. CI on main is green: pages-artifact, legal-guards, memory-flywheel, changes all pass.
 **Self-grade: 9/10.** −1: I resolved the same `perf-state.json` conflict shape four times and only wrote the resolver after hitting it the second time; the five identical perf branches were visible in the very first `gh pr list` + file-list pass, so the resolver should have been the first move after seeing that all five touched the same state file. Also worth noting as a producer-side gap, not just a merge chore: the perf agent's node writer has no schema check, which is why a malformed node reached CI at all — the durable fix is a validator at write time, not at merge time.
 
+## 2026-08-12 — Post-Market BCS Briefing (scheduled)
+Applied from memory: think-bank verify is the CI gate (verify node presence after build, don't trust the count).
+- Ran briefing-template.mjs (exit 0), 11 web searches across indices/6 tickers/AH/VIX, filled every [WRITE] slot, ingested (23 nodes / 19 edges), email sent.
+- Fact-check: 24 numbers verified against GROUND TRUTH, 0 corrected, 1 removed (VIX 15.28 — no attributable major-outlet same-day source, so volatility stayed qualitative per house rule).
+- Caught article/table price conflicts (search snippets gave AAPL 302.79-309.97, AMZN 272.27, TSLA 327.77) and used the table only.
+- Self-grade: 9/10. Lost a point on a delivery defect I did not pre-check: the deployed morning-brief-notify returned subject "BCS Morning Brief (08/12/26)" instead of the spec'd "BCS Post Market (MM/DD/YY)" — the edge function on prod is behind the spec (Rule 11: manual deploy). Fix: flag it in the report rather than silently accepting the wrong subject, and have the owner redeploy the function.
+
+## 2026-08-13 — perf-optimize: guides section
+Applied from memory: think-bank verify is the CI gate (verify node presence after build, don't trust the count).
+- Read prior context, ran Lighthouse (median of 3) against the two heaviest guide pages, found both redirect anonymous visitors to login.html (member-gated via requirePlan) — the "guides" section as scoped in perf-state.json is unmeasurable anonymously, the same class of gap already handled by the excluded list for dashboard/account/admin.
+- Rather than silently fixing whatever page Lighthouse happened to land on, investigated login.html directly (it's real traffic every anonymous guide link hits) and found a genuine LCP issue (decorative floral ornament, fetchpriority=low, LCP 2.6s).
+- Tried a targeted fix (fetchpriority low->high) but verification via local static server was inconclusive (no CDN latency locally to expose the effect) — reverted per the "no safe win" rule instead of shipping an unverified change.
+- Flagged the scope gap and login.html as a new candidate section in the PR body for Hamza's judgment call.
+- Self-grade: 9/10. Lost a point for not having a way to verify the fetchpriority fix against real prod network conditions before deciding to revert — I could have used lighthouse's own network throttling more deliberately (e.g. simulated slow-4g against localhost) to at least partially reproduce the priority-queue effect, rather than relying on local zero-latency conditions that couldn't possibly show it. Fix: for CDN/priority-dependent fixes, always apply Lighthouse's throttling flags explicitly rather than assuming the desktop preset's simulated throttling reproduces the effect over localhost.
 ## 2026-08-14 — perf cycle: legal — clean, no fix needed
 
 **Ask:** scheduled `/perf-optimize` daily run.
