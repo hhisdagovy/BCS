@@ -70,6 +70,7 @@
   "visited": [],
   "cycle_start": "2026-08-14",
   "clean_log": [
+    "2026-08-15 guides: clean — tsla-delivery-production perf 96 (FCP 903.7ms, LCP 1169.6ms, TTFB 11.6ms), aapl-product-cycles perf 97 (FCP 849.3ms, LCP 1134.2ms, TTFB 16.7ms) — median of 3, live prod",
     "2026-08-14 legal: clean — perf 99 (median of 3) all 6 pages, FCP 769.8-835.9ms, LCP 769.8-848.0ms, TBT 0ms, TTFB 8.7-36.9ms, CLS 0.0025, 325.6-336.1KB/17-18 requests each",
     "2026-08-13 guides: not measurable — both heaviest guide pages (tsla-delivery-production, aapl-product-cycles) are member-gated and redirect anonymous Lighthouse to login.html (perf 72/95, login.html LCP 2.6s is the real failing metric). Flagged for Hamza to move 'guides' to excluded list or add authenticated measurement. No code fix shipped (local verification of a login.html fetchpriority fix was inconclusive).",
     "2026-08-13 guides: not measurable — flagged member-gating scope gap, PR #606 open (accepted for rotation)",

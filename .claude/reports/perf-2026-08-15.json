@@ -1,0 +1,27 @@
+{
+  "date": "2026-08-15",
+  "section": "guides",
+  "method": "median of 3 Lighthouse desktop runs on two heaviest guide pages by byte size",
+  "pages": {
+    "/pages/guides/tsla-delivery-production": {
+      "perf_score": 96,
+      "fcp_ms": 903.7,
+      "lcp_ms": 1169.6,
+      "tbt_ms": 0,
+      "cls": 0,
+      "ttfb_ms": 11.6,
+      "total_bytes_source": 52325
+    },
+    "/pages/guides/aapl-product-cycles": {
+      "perf_score": 97,
+      "fcp_ms": 849.3,
+      "lcp_ms": 1134.2,
+      "tbt_ms": 0,
+      "cls": 0,
+      "ttfb_ms": 16.7,
+      "total_bytes_source": 47995
+    }
+  },
+  "fix_applied": null,
+  "note": "Two heaviest guide pages (by HTML byte size, same as 2026-07-04 baseline) meet all targets: perf >=95, FCP <=1.0s, LCP <=1.5s, TBT <=150ms, TTFB <=200ms. No fix needed."
+}

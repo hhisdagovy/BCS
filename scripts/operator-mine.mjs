@@ -41,16 +41,20 @@ try {
   process.exit(0);
 }
 
-// Split into dated entries (### YYYY-MM-DD ... or "- Date: YYYY-MM-DD").
+// Split into dated entries. The grade log has used ##, ###, and "- Date:" headings over
+// time — accept all of them. (A heading level the parser does not know silently folds
+// every later entry into the previous one, which made --since filter out six weeks of
+// real signal before 2026-08-15.)
 const lines = md.split('\n');
 const entries = [];
 let cur = null;
 const dateRe = /(\d{4}-\d{2}-\d{2})/;
+const headingRe = /^(#{2,4})\s+\d{4}-\d{2}-\d{2}/;
 for (const line of lines) {
-  if (/^###\s/.test(line) || /^- Date:/.test(line)) {
+  if (headingRe.test(line) || /^- Date:/.test(line)) {
     if (cur) entries.push(cur);
     const d = (line.match(dateRe) || [])[1] || null;
-    cur = { date: d, title: line.replace(/^###\s*/, '').trim(), body: [] };
+    cur = { date: d, title: line.replace(/^#{2,4}\s*/, '').trim(), body: [] };
   } else if (cur) {
     cur.body.push(line);
   }
