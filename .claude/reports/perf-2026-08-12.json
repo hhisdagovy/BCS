@@ -1,0 +1,37 @@
+{
+  "date": "2026-08-12",
+  "section": "guides",
+  "method": "static-analysis",
+  "method_reason": "chrome/chromium not available in this environment; lighthouse CLI installed but has no browser to launch",
+  "urls_tested": [
+    "pages/guides/tsla-delivery-production.html",
+    "pages/guides/aapl-product-cycles.html"
+  ],
+  "selection_note": "two heaviest of pages/guides/*.html by byte size (52325B tsla-delivery-production, 47995B aapl-product-cycles; next largest was nvda-ai-sector-news.html at 47776B)",
+  "pages": {
+    "tsla-delivery-production.html": {
+      "html_bytes": 52325,
+      "images": 0,
+      "local_asset_refs": 11,
+      "head_stylesheets": ["assets/css/fontawesome-subset.css", "assets/css/signal-style.css", "assets/css/guide-style.css"],
+      "cdn_render_blocking_css": false,
+      "webfont_blocking": false,
+      "unsized_media": false,
+      "auth_gate": "bcs-auth-pending inline sync gate present, untouched",
+      "notes": "no CDN Font Awesome (already local subset), Inter font never loaded (falls back to system stack, no webfont block), zero <img> tags, nav-component.js/footer-component.js load in body not head"
+    },
+    "aapl-product-cycles.html": {
+      "html_bytes": 47995,
+      "images": 0,
+      "local_asset_refs": 13,
+      "head_stylesheets": ["assets/css/fontawesome-subset.css", "assets/css/signal-style.css", "assets/css/guide-style.css"],
+      "cdn_render_blocking_css": false,
+      "webfont_blocking": false,
+      "unsized_media": false,
+      "auth_gate": "bcs-auth-pending inline sync gate present, untouched",
+      "notes": "same profile as tsla-delivery-production.html"
+    }
+  },
+  "verdict": "clean",
+  "reasoning": "No render-blocking CDN stylesheet, no unsized images/CLS risk, no webfont blocking, no head-level synchronous non-critical scripts, auth gate intact. Byte weight (~48-52KB HTML + shared 77KB CSS bundle + shared nav/footer JS) is in line with already-clean signal and about pages (about: 131KB total, perf 100; signal pages: 350-525KB, perf 98-99). No lighthouse available to get a numeric score, so this is a static-analysis pass — no code change made this run."
+}
