@@ -1,0 +1,15 @@
+{
+  "date": "2026-08-14",
+  "section": "legal",
+  "method": "median of 3 Lighthouse desktop runs per live prod URL",
+  "pages": {
+    "/disclaimer": {"perf": 99.0, "fcp_ms": 835.92, "lcp_ms": 835.92, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 8.73, "total_bytes": 325602, "request_count": 17},
+    "/terms": {"perf": 99.0, "fcp_ms": 818.16, "lcp_ms": 818.16, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 11.26, "total_bytes": 327550, "request_count": 17},
+    "/privacy": {"perf": 99.0, "fcp_ms": 786.98, "lcp_ms": 786.98, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 12.03, "total_bytes": 326144, "request_count": 17},
+    "/refund": {"perf": 99.0, "fcp_ms": 825.04, "lcp_ms": 847.95, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 8.83, "total_bytes": 336109, "request_count": 18},
+    "/cancellation": {"perf": 99.0, "fcp_ms": 769.75, "lcp_ms": 769.75, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 36.87, "total_bytes": 335969, "request_count": 18},
+    "/legal": {"perf": 99.0, "fcp_ms": 791.19, "lcp_ms": 799.98, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 9.70, "total_bytes": 335629, "request_count": 18}
+  },
+  "result": "clean",
+  "fix_applied": null
+}

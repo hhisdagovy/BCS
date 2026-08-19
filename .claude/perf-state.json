@@ -67,23 +67,11 @@
       "/legal"
     ]
   },
-  "visited": [
-    "home",
-    "pricing",
-    "track-record",
-    "signal-aapl",
-    "signal-amzn",
-    "signal-meta",
-    "signal-nvda",
-    "signal-spy",
-    "signal-tsla",
-    "about",
-    "faq",
-    "roadmap-contact",
-    "guides"
-  ],
-  "cycle_start": "2026-07-23",
+  "visited": [],
+  "cycle_start": "2026-08-14",
   "clean_log": [
+    "2026-08-14 legal: clean — perf 99 (median of 3) all 6 pages, FCP 769.8-835.9ms, LCP 769.8-848.0ms, TBT 0ms, TTFB 8.7-36.9ms, CLS 0.0025, 325.6-336.1KB/17-18 requests each",
+    "2026-08-13 guides: not measurable — flagged member-gating scope gap, PR #606 open (accepted for rotation)",
     "2026-08-12 guides: clean (static-analysis, no lighthouse available) — tsla-delivery-production.html (52.3KB) + aapl-product-cycles.html (48.0KB), no CDN-blocking CSS (local fontawesome subset already in place), no images/CLS risk, no webfont block, auth gate intact",
     "2026-08-11 faq: clean \u2014 perf 100 (median of 3), FCP 578.4ms, LCP 611.7ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.8KB/38 requests",
     "2026-08-10 faq: clean \u2014 perf 99 (median of 3), FCP 837.5ms, LCP 872.3ms, TBT 0ms, TTFB 12.4ms, CLS 0.00018, 451.7KB/38 requests",
@@ -455,90 +443,34 @@
       }
     },
     "legal": {
-      "date": "2026-07-04",
-      "method": "median of 3 Lighthouse runs per live prod URL",
+      "date": "2026-08-14",
+      "method": "median of 3 Lighthouse desktop runs per live prod URL",
       "pages": {
-        "/disclaimer": {
-          "date": "2026-07-04",
-          "perf_score": 99,
-          "fcp_ms": 772.8,
-          "lcp_ms": 772.8,
-          "tbt_ms": 0,
-          "cls": 0.0026,
-          "ttfb_ms": 9.6,
-          "total_bytes": 127760,
-          "request_count": 17,
-          "fix_applied": null
-        },
-        "/terms": {
-          "date": "2026-07-04",
-          "perf_score": 99,
-          "fcp_ms": 822.2,
-          "lcp_ms": 822.2,
-          "tbt_ms": 0,
-          "cls": 0.0026,
-          "ttfb_ms": 28.7,
-          "total_bytes": 116548,
-          "request_count": 16,
-          "fix_applied": null
-        },
-        "/privacy": {
-          "date": "2026-07-04",
-          "perf_score": 99,
-          "fcp_ms": 753.9,
-          "lcp_ms": 753.9,
-          "tbt_ms": 0,
-          "cls": 0.0026,
-          "ttfb_ms": 8.6,
-          "total_bytes": 115134,
-          "request_count": 16,
-          "fix_applied": null
-        },
-        "/refund": {
-          "date": "2026-07-04",
-          "perf_score": 99,
-          "fcp_ms": 819.6,
-          "lcp_ms": 819.6,
-          "tbt_ms": 0,
-          "cls": 0.0026,
-          "ttfb_ms": 26.1,
-          "total_bytes": 125175,
-          "request_count": 17,
-          "fix_applied": null
-        },
-        "/cancellation": {
-          "date": "2026-07-04",
-          "perf_score": 98,
-          "fcp_ms": 849.3,
-          "lcp_ms": 849.3,
-          "tbt_ms": 0,
-          "cls": 0.0026,
-          "ttfb_ms": 30,
-          "total_bytes": 125028,
-          "request_count": 17,
-          "fix_applied": null
-        },
-        "/legal": {
-          "date": "2026-07-04",
-          "perf_score": 98,
-          "fcp_ms": 854.9,
-          "lcp_ms": 854.9,
-          "tbt_ms": 0,
-          "cls": 0.0026,
-          "ttfb_ms": 7.9,
-          "total_bytes": 124654,
-          "request_count": 17,
-          "fix_applied": null
-        }
+        "/disclaimer": {"perf_score": 99, "fcp_ms": 835.92, "lcp_ms": 835.92, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 8.73, "total_bytes": 325602, "request_count": 17, "fix_applied": null},
+        "/terms": {"perf_score": 99, "fcp_ms": 818.16, "lcp_ms": 818.16, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 11.26, "total_bytes": 327550, "request_count": 17, "fix_applied": null},
+        "/privacy": {"perf_score": 99, "fcp_ms": 786.98, "lcp_ms": 786.98, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 12.03, "total_bytes": 326144, "request_count": 17, "fix_applied": null},
+        "/refund": {"perf_score": 99, "fcp_ms": 825.04, "lcp_ms": 847.95, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 8.83, "total_bytes": 336109, "request_count": 18, "fix_applied": null},
+        "/cancellation": {"perf_score": 99, "fcp_ms": 769.75, "lcp_ms": 769.75, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 36.87, "total_bytes": 335969, "request_count": 18, "fix_applied": null},
+        "/legal": {"perf_score": 99, "fcp_ms": 791.19, "lcp_ms": 799.98, "tbt_ms": 0, "cls": 0.00245, "ttfb_ms": 9.70, "total_bytes": 335629, "request_count": 18, "fix_applied": null}
       },
       "fix_applied": null,
-      "note": "All legal-policy pages met perf, TTFB, and CLS targets. No fix needed.",
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 5 remeasure \u2014 prior baseline 2026-07-04 (99/854.9ms LCP, ~115-128KB/16-17req) grew to ~325-336KB/17-18req, consistent with the sitewide footer-ornament asset already tracked in resolved_findings. No fix needed.",
+      "prior_baseline_2026-07-04": {
+        "pages": {
+          "/disclaimer": {"perf_score": 99, "fcp_ms": 772.8, "lcp_ms": 772.8, "total_bytes": 127760, "request_count": 17},
+          "/terms": {"perf_score": 99, "fcp_ms": 822.2, "lcp_ms": 822.2, "total_bytes": 116548, "request_count": 16},
+          "/privacy": {"perf_score": 99, "fcp_ms": 753.9, "lcp_ms": 753.9, "total_bytes": 115134, "request_count": 16},
+          "/refund": {"perf_score": 99, "fcp_ms": 819.6, "lcp_ms": 819.6, "total_bytes": 125175, "request_count": 17},
+          "/cancellation": {"perf_score": 98, "fcp_ms": 849.3, "lcp_ms": 849.3, "total_bytes": 125028, "request_count": 17},
+          "/legal": {"perf_score": 98, "fcp_ms": 854.9, "lcp_ms": 854.9, "total_bytes": 124654, "request_count": 17}
+        }
+      },
       "cycle2_recheck": {
         "date": "2026-07-23",
         "method": "static-analysis",
         "prior_lighthouse_date": "2026-07-04",
         "fix_applied": null,
-        "note": "Chrome/Lighthouse (Playwright chromium-1228, headless) returned NO_FCP twice this run; static-analysis confirms all 6 legal pages unchanged from 2026-07-04 baseline \u2014 no render-blocking CSS/JS, zero images. Recommend fresh Lighthouse pass next time Chrome cooperates."
+        "note": "Chrome/Lighthouse (Playwright chromium-1228, headless) returned NO_FCP twice this run; static-analysis confirms all 6 legal pages unchanged from 2026-07-04 baseline \u2014 no render-blocking CSS/JS, zero images."
       }
     }
   },
