@@ -243,21 +243,32 @@ See `.claude/agents/memory/README.md` for the protocol.
 - Outcome: CLEAN. Read prior 2026-07-06 report first — confirmed its HIGH-001 (upgrade.html overflow-x:hidden) stays resolved. Verified split-page pages (dashboard-app.js, account-app.js) implement the auth session-check + bcs-auth-pending gate release directly rather than calling requireAuth/fetchMemberState by name, matched against other app.js files (signal-history/trading-journal/trade-planner) that do call the named helpers — both are the documented convention, not a gap. Zero overflow:hidden, zero credentials, zero hardcoded nav/footer across all 7 pages. State file updated, no report file written.
 - Self-grade: 10/10 — did not stop at the first grep miss (dashboard-app.js/account-app.js lacking literal "requireAuth" string); traced the actual auth flow in each file before concluding clean, avoiding a false-positive CRITICAL flag.
 
+### 2026-08-14 12:06 UTC · perf_agent/2026-08-14/legal-recheck
+- Request: scheduled hygiene scan, js section (assets/js/ excluding auth-js and pages/), with carried-over check on backend-signals.js dead carousel code (prior HIGH-001, 2026-06-08).
+- Outcome: CLEAN. Confirmed prior HIGH-001 (_buildCarousel/_renderCarousel) resolved — zero grep matches, also corroborated by interim fixes-2026-07-08.md full re-scan. Verified all exports across 13 new-since-2026-06-08 files (hygiene-score.js, lazy-widget-loader.js, nav-dropdown.js, nav-manifest.js, nav-markup.mjs, recovery-landing-redirect.js, signal-detail.js, signal-page-reveal.js, load-demo-data.js, bcs-earnings-core.mjs, bd-hero.mjs, v2-pure.js, v2-workspace.mjs) are live via HTML/JS caller greps. Zero credentials, zero overflow:hidden, zero hardcoded nav/footer. Wrote full report (not just clean_log) since instructions required a written report either way plus the carried-issue verdict.
+- Self-grade: 10/10 — used fixes-2026-07-08.md's own clean re-scan note to avoid redundant re-derivation of prior "Investigated, Not Flagged" list, only verified deltas since then.
+
+### 2026-08-14 12:30 UTC · perf_agent/2026-08-14/legal-recheck
+- Request: hygiene scan of "crm" section (crm/index.html, crm/scripts/app.js, crm/styles.css) with carried-over check against hygiene-2026-06-10-crm.md HIGH-001 (3 overflow:hidden violations) and fixes-2026-07-08.md's full re-scan.
+- Outcome: CLEAN. Confirmed HIGH-001 stays resolved (zero overflow:hidden matches in crm/styles.css, only one legitimate overflow-y:hidden case pre-existing). No hardcoded nav/footer, no credentials, no createClient duplication, no dead code in post-decomposition core/panels/events modules. No report file written per protocol.
+- Self-grade: 10/10 — checked both the prior hygiene report and the relevant fixes-report for carry-over before re-deriving, verified module imports rather than assuming decomposed files were still wired correctly.
+
+### 2026-08-14 13:15 UTC · perf_agent/2026-08-14/legal-recheck
+- Request: hygiene scan of "css" section (assets/css/ + pages/) with carried-over check against hygiene-2026-07-16-css.md HIGH-001 (bare overflow:hidden in aapl-guide-desk.css/sector-flow.css) and 3 most recent fix reports.
+- Outcome: 1 HIGH found — news-style.css (80 lines) is fully orphaned: zero references in any HTML <link>, JS, CSS @import, or Python across all 4 dead-code greps, while stock-prices.js injects matching .news-card/.news-container classes into index.html with no stylesheet backing it. Flagged as needing a live visual check (unstyled cards vs. dead file to delete) rather than guessing. Prior overflow:hidden HIGH-001 reconfirmed RESOLVED via fixes-2026-07-16.md + fresh grep. Report written to hygiene-2026-08-14-css.md.
+- Self-grade: 9/10 — caught a real orphaned-stylesheet issue prior scans missed by extending the dead-code protocol to "is this file linked at all," not just "does it contain overflow:hidden." Lost a point for not being able to confirm on this pass which of the two fixes (add link vs delete file) is correct — that requires a live render check I can't do read-only from source alone.
 ### 2026-08-13 · perf_agent/2026-08-13/guides-scope-gap
 - Request: daily hygiene scan on js section — assets/js/ excluding pages/ (split-page convention) and auth-js (scanned 2026-08-12).
 - Outcome: clean across ~36 files. No credentials, no overflow:hidden, no hardcoded nav/footer HTML. Confirmed prior HIGH-001 (_buildCarousel/_renderCarousel dead code) resolved. Cross-referenced gauge.js/stats-period.js/demo-data.js/load-demo-data.js/v2-pure.js/v2-workspace.mjs — all actively imported (lazy-widget-loader, ES module imports in pages/*-app.js). No fixes-2026-07-08/07-12/07-16 carried-over items apply. No report file written (zero findings).
 - Self-grade: 10/10 — used prior context efficiently (didn't re-derive resolved HIGH-001), targeted greps for the small/suspicious files only rather than reading all 36 in full, confirmed dead-code protocol via 4-source grep pattern.
-
 ### 2026-08-13 14:00 UTC · perf_agent/2026-08-13/guides-scope-gap
 - Request: daily hygiene scan of `crm` section (crm/scripts/ decomposed tree + crm/styles.css) per pipeline schedule.
 - Outcome: CLEAN. Reconfirmed zero overflow:hidden, no hardcoded creds, single supabase-browser.js client import, crm-data-service/supabase-crm-data-service inheritance intentional. No report file written (zero findings).
 - Self-grade: 9/10, applied prior lesson to verify fixes-2026-07-08.md before re-deriving — cost point: could have also spot-checked new files (permissions-matrix.json, crm-time-zone-resolver.js) added since decomposition for dead-export status, skipped since no signal suggested they were suspect.
-
 ### 2026-08-13 · css scan (daily pipeline)
 - Request: run css hygiene scan on assets/css/ (7 shared stylesheets + 14 pages/ split files), verify vs prior 2026-07-16 report.
 - Outcome: CLEAN. Prior HIGH-001 (8x bare `overflow: hidden` in aapl-guide-desk.css + sector-flow.css) confirmed fixed via fixes-2026-07-16.md, zero `overflow: hidden|overflow:hidden` matches repo-wide in assets/css/. No credentials, all 14 pages/ files still referenced by at least one HTML page. No new css files since last scan. No report file written (zero findings) — logged to hygiene-state.json clean_log only.
 - Self-grade: 10/10 — read prior report first, verified fix status directly rather than re-deriving, ran only the checks not already exhaustively covered (overflow, credentials, orphan check), used grep batching efficiently, correctly skipped writing a report file per zero-findings protocol.
-
 ### 2026-08-13 (time not tracked) UTC · perf_agent/2026-08-13/guides-scope-gap
 - Request: Daily pipeline scan, 5th/final section — signal-pages (pages/signals/*.html).
 - Outcome: Clean. Verified prior HIGH-001 fix (signal-page-reveal.js extraction) still in place on all 6 pages; no new findings. No report file written (zero-finding protocol).
