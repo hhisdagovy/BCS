@@ -68,8 +68,10 @@
     ]
   },
   "visited": [],
-  "cycle_start": "2026-08-14",
-  "clean_log": [
+  "cycle_start": "2026-08-16",
+  "clean_log": [],
+  "cycle_4_final_clean_log": [
+    "2026-08-16 legal: clean — all 6 pages within targets (perf 98-99, FCP 763-905ms, LCP same, TBT 0, TTFB median 33-61ms, /legal first-run TTFB 517.7ms confirmed as cold-cache outlier via 2 more runs), 326-336KB/17-18 requests — cycle 4 complete (14/14 sections visited)",
     "2026-08-15 guides: clean — tsla-delivery-production perf 96 (FCP 903.7ms, LCP 1169.6ms, TTFB 11.6ms), aapl-product-cycles perf 97 (FCP 849.3ms, LCP 1134.2ms, TTFB 16.7ms) — median of 3, live prod",
     "2026-08-14 legal: clean — perf 99 (median of 3) all 6 pages, FCP 769.8-835.9ms, LCP 769.8-848.0ms, TBT 0ms, TTFB 8.7-36.9ms, CLS 0.0025, 325.6-336.1KB/17-18 requests each",
     "2026-08-13 guides: not measurable — both heaviest guide pages (tsla-delivery-production, aapl-product-cycles) are member-gated and redirect anonymous Lighthouse to login.html (perf 72/95, login.html LCP 2.6s is the real failing metric). Flagged for Hamza to move 'guides' to excluded list or add authenticated measurement. No code fix shipped (local verification of a login.html fetchpriority fix was inconclusive).",
@@ -408,167 +410,204 @@
       }
     },
     "guides": {
-      "date": "2026-08-12",
-      "method": "static-analysis (chrome/lighthouse unavailable this run)",
-      "note": "Cycle 4 remeasure — same two heaviest pages as 2026-07-04 baseline (tsla-delivery-production, aapl-product-cycles). No render-blocking CDN CSS, no images, no webfont block, no head-level blocking scripts, auth gate untouched. HTML weight essentially flat (52.3KB/48.0KB vs prior 282.7KB/282.5KB total transfer incl. assets — not a like-for-like comparison since this run has no network trace). No fix needed; recommend fresh Lighthouse pass next time Chrome is available.",
-      "prior_lighthouse_baseline_2026-07-04": {
-        "date": "2026-07-04",
-        "method": "median of 3 Lighthouse runs on two heaviest guide pages by byte size",
-        "pages": {
-          "/pages/guides/aapl-product-cycles": {
-            "date": "2026-07-04",
-            "perf_score": 98,
-            "fcp_ms": 842.8,
-            "lcp_ms": 994.6,
-            "tbt_ms": 0,
-            "cls": 0,
-            "ttfb_ms": 38.7,
-            "total_bytes": 282537,
-            "request_count": 78,
-            "fix_applied": null
-          },
-          "/pages/guides/tsla-delivery-production": {
-            "date": "2026-07-04",
-            "perf_score": 98,
-            "fcp_ms": 820.8,
-            "lcp_ms": 1061.8,
-            "tbt_ms": 0,
-            "cls": 0,
-            "ttfb_ms": 41.4,
-            "total_bytes": 282732,
-            "request_count": 82,
-            "fix_applied": null
-          }
+      "date": "2026-08-15",
+      "method": "median of 3 Lighthouse runs on two heaviest guide pages by byte size",
+      "pages": {
+        "/pages/guides/tsla-delivery-production": {
+          "perf_score": 96,
+          "fcp_ms": 903.7,
+          "lcp_ms": 1169.6,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 11.6,
+          "fix_applied": null
         },
-        "fix_applied": null,
-        "note": "Two heaviest guide pages met perf, TTFB, and CLS targets. No fix needed."
+        "/pages/guides/aapl-product-cycles": {
+          "perf_score": 97,
+          "fcp_ms": 849.3,
+          "lcp_ms": 1134.2,
+          "tbt_ms": 0,
+          "cls": 0,
+          "ttfb_ms": 16.7,
+          "fix_applied": null
+        }
+      },
+      "fix_applied": null,
+      "note": "Cycle 4 remeasure. All targets met on both pages, same two heaviest guides as 2026-07-04 baseline. No fix needed.",
+      "prior_baseline_2026-07-04": {
+        "aapl-product-cycles": {
+          "perf_score": 98,
+          "fcp_ms": 842.8,
+          "lcp_ms": 994.6,
+          "ttfb_ms": 38.7,
+          "total_bytes": 282537,
+          "request_count": 78
+        },
+        "tsla-delivery-production": {
+          "perf_score": 98,
+          "fcp_ms": 820.8,
+          "lcp_ms": 1061.8,
+          "ttfb_ms": 41.4,
+          "total_bytes": 282732,
+          "request_count": 82
+        }
       }
     },
     "legal": {
-      "date": "2026-08-14",
-      "method": "median of 3 Lighthouse desktop runs per live prod URL",
-      "pages": {
+      "date": "2026-08-16",
+      "method": "Lighthouse desktop, live prod (single run per page; 3 runs on /legal to confirm a TTFB outlier)",
+      "pages_2026-08-16": {
         "/disclaimer": {
-          "perf_score": 99,
-          "fcp_ms": 835.92,
-          "lcp_ms": 835.92,
+          "perf_score": 98,
+          "fcp_ms": 904.6,
+          "lcp_ms": 904.6,
           "tbt_ms": 0,
-          "cls": 0.00245,
-          "ttfb_ms": 8.73,
-          "total_bytes": 325602,
+          "cls": 0.002454,
+          "ttfb_ms": 60.7,
+          "total_bytes": 325613,
           "request_count": 17,
           "fix_applied": null
         },
         "/terms": {
           "perf_score": 99,
-          "fcp_ms": 818.16,
-          "lcp_ms": 818.16,
+          "fcp_ms": 794.7,
+          "lcp_ms": 794.7,
           "tbt_ms": 0,
-          "cls": 0.00245,
-          "ttfb_ms": 11.26,
-          "total_bytes": 327550,
+          "cls": 0.002454,
+          "ttfb_ms": 51.3,
+          "total_bytes": 327559,
           "request_count": 17,
           "fix_applied": null
         },
         "/privacy": {
           "perf_score": 99,
-          "fcp_ms": 786.98,
-          "lcp_ms": 786.98,
+          "fcp_ms": 763.4,
+          "lcp_ms": 763.4,
           "tbt_ms": 0,
-          "cls": 0.00245,
-          "ttfb_ms": 12.03,
-          "total_bytes": 326144,
+          "cls": 0.002454,
+          "ttfb_ms": 37.2,
+          "total_bytes": 326154,
           "request_count": 17,
           "fix_applied": null
         },
         "/refund": {
-          "perf_score": 99,
-          "fcp_ms": 825.04,
-          "lcp_ms": 847.95,
+          "perf_score": 98,
+          "fcp_ms": 840.0,
+          "lcp_ms": 840.0,
           "tbt_ms": 0,
-          "cls": 0.00245,
-          "ttfb_ms": 8.83,
-          "total_bytes": 336109,
+          "cls": 0.002454,
+          "ttfb_ms": 32.7,
+          "total_bytes": 336144,
           "request_count": 18,
           "fix_applied": null
         },
         "/cancellation": {
           "perf_score": 99,
-          "fcp_ms": 769.75,
-          "lcp_ms": 769.75,
+          "fcp_ms": 772.1,
+          "lcp_ms": 772.1,
           "tbt_ms": 0,
-          "cls": 0.00245,
-          "ttfb_ms": 36.87,
-          "total_bytes": 335969,
+          "cls": 0.002454,
+          "ttfb_ms": 41.5,
+          "total_bytes": 335978,
           "request_count": 18,
           "fix_applied": null
         },
         "/legal": {
-          "perf_score": 99,
-          "fcp_ms": 791.19,
-          "lcp_ms": 799.98,
+          "perf_score": 98,
+          "fcp_ms": 848.7,
+          "lcp_ms": 848.7,
           "tbt_ms": 0,
-          "cls": 0.00245,
-          "ttfb_ms": 9.7,
-          "total_bytes": 335629,
+          "cls": 0.002454,
+          "ttfb_ms": 59.4,
+          "total_bytes": 335617,
           "request_count": 18,
-          "fix_applied": null
+          "fix_applied": null,
+          "note": "First run TTFB 517.7ms was a cold-cache outlier; median of 3 is 59.4ms"
         }
       },
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 5 remeasure — prior baseline 2026-07-04 (99/854.9ms LCP, ~115-128KB/16-17req) grew to ~325-336KB/17-18req, consistent with the sitewide footer-ornament asset already tracked in resolved_findings. No fix needed.",
-      "prior_baseline_2026-07-04": {
-        "pages": {
-          "/disclaimer": {
-            "perf_score": 99,
-            "fcp_ms": 772.8,
-            "lcp_ms": 772.8,
-            "total_bytes": 127760,
-            "request_count": 17
-          },
-          "/terms": {
-            "perf_score": 99,
-            "fcp_ms": 822.2,
-            "lcp_ms": 822.2,
-            "total_bytes": 116548,
-            "request_count": 16
-          },
-          "/privacy": {
-            "perf_score": 99,
-            "fcp_ms": 753.9,
-            "lcp_ms": 753.9,
-            "total_bytes": 115134,
-            "request_count": 16
-          },
-          "/refund": {
-            "perf_score": 99,
-            "fcp_ms": 819.6,
-            "lcp_ms": 819.6,
-            "total_bytes": 125175,
-            "request_count": 17
-          },
-          "/cancellation": {
-            "perf_score": 98,
-            "fcp_ms": 849.3,
-            "lcp_ms": 849.3,
-            "total_bytes": 125028,
-            "request_count": 17
-          },
-          "/legal": {
-            "perf_score": 98,
-            "fcp_ms": 854.9,
-            "lcp_ms": 854.9,
-            "total_bytes": 124654,
-            "request_count": 17
-          }
+      "note_2026-08-16": "Cycle 4 remeasure — all 6 pages clean. Byte weight grew ~115-127KB (2026-07-04) -> ~326-336KB, matching the sitewide footer-ornament asset already tracked/resolved in resolved_findings (2026-08-04). No fix needed. See .claude/reports/perf-2026-08-16.md",
+      "pages": {
+        "/disclaimer": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 772.8,
+          "lcp_ms": 772.8,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 9.6,
+          "total_bytes": 127760,
+          "request_count": 17,
+          "fix_applied": null
+        },
+        "/terms": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 822.2,
+          "lcp_ms": 822.2,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 28.7,
+          "total_bytes": 116548,
+          "request_count": 16,
+          "fix_applied": null
+        },
+        "/privacy": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 753.9,
+          "lcp_ms": 753.9,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 8.6,
+          "total_bytes": 115134,
+          "request_count": 16,
+          "fix_applied": null
+        },
+        "/refund": {
+          "date": "2026-07-04",
+          "perf_score": 99,
+          "fcp_ms": 819.6,
+          "lcp_ms": 819.6,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 26.1,
+          "total_bytes": 125175,
+          "request_count": 17,
+          "fix_applied": null
+        },
+        "/cancellation": {
+          "date": "2026-07-04",
+          "perf_score": 98,
+          "fcp_ms": 849.3,
+          "lcp_ms": 849.3,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 30,
+          "total_bytes": 125028,
+          "request_count": 17,
+          "fix_applied": null
+        },
+        "/legal": {
+          "date": "2026-07-04",
+          "perf_score": 98,
+          "fcp_ms": 854.9,
+          "lcp_ms": 854.9,
+          "tbt_ms": 0,
+          "cls": 0.0026,
+          "ttfb_ms": 7.9,
+          "total_bytes": 124654,
+          "request_count": 17,
+          "fix_applied": null
         }
       },
+      "note": "All legal-policy pages met perf, TTFB, and CLS targets. No fix needed.",
       "cycle2_recheck": {
         "date": "2026-07-23",
         "method": "static-analysis",
         "prior_lighthouse_date": "2026-07-04",
         "fix_applied": null,
-        "note": "Chrome/Lighthouse (Playwright chromium-1228, headless) returned NO_FCP twice this run; static-analysis confirms all 6 legal pages unchanged from 2026-07-04 baseline — no render-blocking CSS/JS, zero images."
+        "note": "Chrome/Lighthouse (Playwright chromium-1228, headless) returned NO_FCP twice this run; static-analysis confirms all 6 legal pages unchanged from 2026-07-04 baseline — no render-blocking CSS/JS, zero images. Recommend fresh Lighthouse pass next time Chrome cooperates."
       }
     }
   },
