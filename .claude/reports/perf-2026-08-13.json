@@ -1,0 +1,35 @@
+{
+  "date": "2026-08-13",
+  "section": "guides",
+  "method": "median of 3 Lighthouse desktop runs on two heaviest guide pages by byte size",
+  "pages": {
+    "/pages/guides/aapl-product-cycles": {
+      "perf": 95,
+      "fcp_ms": 1024.763,
+      "lcp_ms": 1217.076,
+      "tbt_ms": 0,
+      "cls": 0,
+      "ttfb_ms": 33.852,
+      "total_bytes": 500814,
+      "request_count": 82,
+      "final_url": "https://bluechipsignals.online/login.html",
+      "date": "2026-08-13",
+      "fix_applied": null
+    },
+    "/pages/guides/tsla-delivery-production": {
+      "perf": 72,
+      "fcp_ms": 2404.025,
+      "lcp_ms": 2604.525,
+      "tbt_ms": 0,
+      "cls": 0.031,
+      "ttfb_ms": 12.021,
+      "total_bytes": 498973,
+      "request_count": 85,
+      "final_url": "https://bluechipsignals.online/login.html",
+      "date": "2026-08-13",
+      "fix_applied": null
+    }
+  },
+  "fix_applied": null,
+  "note": "Both guide pages are member-gated (requirePlan redirects to login.html for anonymous visitors) \u2014 Lighthouse measured login.html, not the guide content, for both URLs (finalDisplayedUrl confirms). This is a measurement-scope gap: guides should not have been on the anonymous-sweep checklist alongside dashboard/account/admin etc, which are already excluded for the same reason. Flagged for Hamza to correct perf-state.json (move guides to excluded, or gate guide measurement behind an authenticated Lighthouse session). Investigated login.html itself as the de-facto measured page (perf 72, FCP 2.4s, LCP 2.6s, CLS 0.031) since it is real traffic every anonymous guide-link click hits. LCP element is the decorative footer-style floral ornament (fetchpriority=low) in .bcs-top-floral, which becomes the largest painted element despite being decorative (alt=\"\"). Tried raising fetchpriority to high; verified locally via a static server (before/after Lighthouse) and saw no measurable LCP change (FCP/LCP ~880-950ms and unchanged between before/after) \u2014 local network has no latency to expose a priority-queue effect, so the fix could not be verified with confidence against the actual bottleneck. Reverted per rule 7 (no safe win this run). Recommend a follow-up run measure login.html directly (with real network throttling against prod) as its own section, since it is unauthenticated, in-scope, and currently failing."
+}
