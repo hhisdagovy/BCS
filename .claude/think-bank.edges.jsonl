@@ -824,5 +824,20 @@
 {"from":"think-bank-node-schema-unchecked-at-write","to":"think-bank-verify-is-the-ci-gate","rel":"refines"}
 {"from":"daily-agent-state-files-serialize-badly","to":"perf-state-file-branch-drift-applies-too","rel":"relates-to"}
 {"from":"daily-agent-state-files-serialize-badly","to":"think-bank-node-schema-unchecked-at-write","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"monitor-on-an-unreachable-endpoint-is-silent","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"perf-static-fallback-cross-check-baseline","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"conclusive-evidence-is-the-stop-condition","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"operator-miner-reads-the-wrong-field","rel":"relates-to"}
+{"from":"re-derive-the-sample-from-current-data","to":"read-state-from-the-authority-not-a-local-copy","rel":"relates-to"}
+{"from":"re-derive-the-sample-from-current-data","to":"dont-hardcode-derived-data","rel":"relates-to"}
+{"from":"re-derive-the-sample-from-current-data","to":"hygiene-scan-pipeline","rel":"relates-to"}
+{"from":"second-identical-manual-repeat-is-the-tool-trigger","to":"sharpen-the-node-that-already-owns-the-cause","rel":"relates-to"}
+{"from":"second-identical-manual-repeat-is-the-tool-trigger","to":"repeated-observation-needs-a-ticket-or-silence","rel":"relates-to"}
+{"from":"second-identical-manual-repeat-is-the-tool-trigger","to":"count-the-sharpens-then-stop-rewording","rel":"relates-to"}
+{"from":"perf-open-pr-blocks-state-advance","to":"perf-state-file-branch-drift-applies-too","rel":"relates-to"}
+{"from":"perf-open-pr-blocks-state-advance","to":"reconcile-perf-state-against-main-before-picking-section","rel":"relates-to"}
+{"from":"distill-sources-live-on-unmerged-branches","to":"weekly-lesson-distillation","rel":"relates-to"}
+{"from":"distill-sources-live-on-unmerged-branches","to":"read-state-from-the-authority-not-a-local-copy","rel":"relates-to"}
+{"from":"distill-sources-live-on-unmerged-branches","to":"branch-isolation-posture","rel":"relates-to"}
 {"from":"operator-miner-reads-the-wrong-field","to":"verify-in-a-real-browser","type":"related","note":"both are: confirm the instrument actually observed the thing before believing its verdict"}
 {"from":"operator-miner-reads-the-wrong-field","to":"think-bank-verify-is-the-ci-gate","type":"related","note":"a command that prints a count is not a check; assert the record is present"}
