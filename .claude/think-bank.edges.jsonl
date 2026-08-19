@@ -839,3 +839,5 @@
 {"from":"distill-sources-live-on-unmerged-branches","to":"weekly-lesson-distillation","rel":"relates-to"}
 {"from":"distill-sources-live-on-unmerged-branches","to":"read-state-from-the-authority-not-a-local-copy","rel":"relates-to"}
 {"from":"distill-sources-live-on-unmerged-branches","to":"branch-isolation-posture","rel":"relates-to"}
+{"from":"operator-miner-reads-the-wrong-field","to":"verify-in-a-real-browser","type":"related","note":"both are: confirm the instrument actually observed the thing before believing its verdict"}
+{"from":"operator-miner-reads-the-wrong-field","to":"think-bank-verify-is-the-ci-gate","type":"related","note":"a command that prints a count is not a check; assert the record is present"}

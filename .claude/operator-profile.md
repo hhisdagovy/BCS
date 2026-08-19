@@ -271,3 +271,18 @@ One line per confirmed/refuted prediction or newly captured tendency. Newest at 
   (0 refutations); T2 fired correctly and repeatedly (the 08-07 design and header-removal runs
   both verified in a real browser and earned 10/10), and T9 saw no re-litigation. No
   product-code changes made (out of scope).
+- 2026-08-15 · Weekly review: the 1% change is the instrument, not a tendency. Last week's
+  grade committed to fixing `operator-mine.mjs` "without waiting for further evidence"
+  (T3: a rail recommended twice is already the trigger), so this run built it. The cause
+  was not the theorised wrong *field* — it was one line in the entry splitter: it matched
+  only `^###` headings, while every grade written since 2026-08-01 uses `##`. All later
+  entries folded into the last `###` entry (dated 2026-08-01), so `--since` filtered the
+  entire recent window out. Six "clean" weeks were a parse failure, not a clean record.
+  Fixed to accept `##`/`###`/`####`; parsed entries went 140 → 295, and the miner's
+  current empty result for 08-08→08-15 is now an honest one. Sharpened
+  `operator-miner-reads-the-wrong-field` with the real root cause and the durable rule:
+  when a scanner reports clean N times while a human reading the same source finds signal
+  every time, suspect the parser before the heuristic, and count parsed records before
+  trusting an empty verdict. All 9 Live Model lines held this week (0 refutations); T10
+  saw no new production-symptom reports, so it stays `[hypothesis]` rather than being
+  promoted on an absence of evidence. No product-code changes made (out of scope).
