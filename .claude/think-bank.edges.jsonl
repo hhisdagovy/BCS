@@ -824,3 +824,5 @@
 {"from":"think-bank-node-schema-unchecked-at-write","to":"think-bank-verify-is-the-ci-gate","rel":"refines"}
 {"from":"daily-agent-state-files-serialize-badly","to":"perf-state-file-branch-drift-applies-too","rel":"relates-to"}
 {"from":"daily-agent-state-files-serialize-badly","to":"think-bank-node-schema-unchecked-at-write","rel":"relates-to"}
+{"from":"operator-miner-reads-the-wrong-field","to":"verify-in-a-real-browser","type":"related","note":"both are: confirm the instrument actually observed the thing before believing its verdict"}
+{"from":"operator-miner-reads-the-wrong-field","to":"think-bank-verify-is-the-ci-gate","type":"related","note":"a command that prints a count is not a check; assert the record is present"}
