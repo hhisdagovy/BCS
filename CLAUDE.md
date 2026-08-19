@@ -384,10 +384,15 @@ Every PR must clear four gates or it parks, labelled `needs-human`, untouched:
 4. **guards** — `verify:think-bank`, `legal-guards.mjs`, `check-secrets.sh` re-run
    against the *merged* tree, since the PR's CI only covered its head commit
 
-The sweep also resolves the append-only collisions the routines always produce:
-the rotation-state JSONs (`perf-state`, `hygiene-state`, `distill-state`), agent
-memory logs, `self-grades.md`, `operator-profile.md`, `.claude/reports/`. Any
-other conflict parks the PR. The resolver's decision table is tested by
+The sweep also resolves the collisions the routines always produce. The
+rotation-state JSONs (`perf-state`, `hygiene-state`, `distill-state`) merge by
+cycle: the newer `cycle_start` owns `visited`, receipts union newest-first, and an
+archived cycle's empty `clean_log` is a deliberate reset, not an absence. The
+markdown logs (agent memory, `self-grades.md`, `operator-profile.md`,
+`.claude/reports/`) get a three-way merge at `##`/`###` chunk granularity — **never
+a line union**: log entries routinely share a body line, so git aligns it as common
+context outside the conflict hunk and any hunk-level patch severs that body onto
+the wrong entry. Any other conflict parks the PR. The decision table is tested by
 `scripts/test-merge-routine-prs.mjs`, which runs in CI as the `automerge-resolver`
 job — **run it after any change to the resolver**; a regression there silently
 rewinds a routine's rotation state.

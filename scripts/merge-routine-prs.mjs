@@ -187,25 +187,90 @@ function resolveRotationState(path) {
   return `cycle_start=${merged.cycle_start} visited=${(merged.visited ?? []).length} clean_log=${(merged.clean_log ?? []).length}`;
 }
 
-/** Keep both sides' lines in an append-only log, ours first, dropping exact repeats. */
-function resolveLineUnion(path) {
-  const text = readFileSync(path, 'utf8');
-  let hunks = 0;
-  const resolved = text.replace(
-    /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g,
-    (_m, ourSide, theirSide) => {
-      hunks += 1;
-      const ourLines = ourSide.replace(/\n$/, '').split('\n');
-      const have = new Set(ourLines.map(l => l.trim()).filter(Boolean));
-      const extra = theirSide
-        .replace(/\n$/, '')
-        .split('\n')
-        .filter(l => l.trim() && !have.has(l.trim()));
-      return `${[...ourLines, ...extra].join('\n')}\n`;
-    },
-  );
-  writeFileSync(path, resolved);
-  return `${hunks} hunk(s) unioned`;
+/**
+ * Split a markdown log into its lead-in text plus one chunk per `##`/`###` heading.
+ *
+ * Chunks are the unit these files actually change in: an agent appends a `### <date>`
+ * log entry, the weekly distill rewrites the `## Operating Lessons` bullet list. Merging
+ * them line-by-line is what breaks — two entries routinely share a short body line
+ * ("- clean", "- Self-grade: 10/10"), so git aligns the shared line as common context
+ * and leaves only the headings inside the conflict. Patching that hunk can never put the
+ * body back on the right entry, because the information is outside the hunk.
+ */
+function parseLogChunks(text) {
+  const lines = text.split('\n');
+  const starts = [];
+  lines.forEach((line, i) => { if (/^#{2,4}\s+\S/.test(line)) starts.push(i); });
+  const header = lines.slice(0, starts[0] ?? lines.length).join('\n');
+  const chunks = starts.map((start, i) => {
+    const end = starts[i + 1] ?? lines.length;
+    return { title: lines[start].trim(), text: lines.slice(start, end).join('\n').replace(/\n+$/, '') };
+  });
+  return { header, chunks };
+}
+
+/** Key a chunk by heading plus occurrence, since repeated headings are common. */
+function chunkKeys(chunks) {
+  const seen = new Map();
+  return chunks.map(c => {
+    const n = (seen.get(c.title) ?? 0) + 1;
+    seen.set(c.title, n);
+    return `${c.title}#${n}`;
+  });
+}
+
+/**
+ * Three-way merge of an append-only markdown log at chunk granularity.
+ *
+ * Per chunk present in the merge base: if only one side changed it, that side wins
+ * (including a deletion — that is how the weekly distill prunes lessons); if both changed
+ * it differently, the merge is not safe to guess at and the PR parks. Chunks new to
+ * either side are appended, ours first, which is where new log entries belong.
+ * Returns null when the file cannot be merged safely.
+ */
+function mergeLogChunks(base, ours, theirs) {
+  const b = parseLogChunks(base);
+  const o = parseLogChunks(ours);
+  const t = parseLogChunks(theirs);
+
+  // `value: undefined` means the chunk was deleted on the winning side, which is
+  // distinct from `ok: false` (both sides edited it differently — not safe to guess).
+  const pick = (baseVal, ourVal, theirVal) => {
+    if (ourVal === theirVal) return { ok: true, value: ourVal };
+    if (ourVal === baseVal) return { ok: true, value: theirVal };
+    if (theirVal === baseVal) return { ok: true, value: ourVal };
+    return { ok: false };
+  };
+
+  const header = pick(b.header, o.header, t.header);
+  if (!header.ok) return null;
+
+  const bKeys = chunkKeys(b.chunks);
+  const oMap = new Map(chunkKeys(o.chunks).map((k, i) => [k, o.chunks[i].text]));
+  const tMap = new Map(chunkKeys(t.chunks).map((k, i) => [k, t.chunks[i].text]));
+
+  const out = [];
+  for (const [i, key] of bKeys.entries()) {
+    const merged = pick(b.chunks[i].text, oMap.get(key), tMap.get(key));
+    if (!merged.ok) return null;
+    if (merged.value !== undefined) out.push(merged.value);
+  }
+  const known = new Set(bKeys);
+  for (const map of [oMap, tMap]) {
+    for (const [key, text] of map) {
+      if (!known.has(key)) { known.add(key); out.push(text); }
+    }
+  }
+  return [header.value.replace(/\n+$/, ''), ...out].filter(s => s !== '').join('\n\n') + '\n';
+}
+
+/** Resolve an append-only markdown log from its three merge stages. */
+function resolveAppendOnlyLog(path) {
+  const stage = n => run('git', ['show', `:${n}:${path}`], { allowFail: true }) ?? '';
+  const merged = mergeLogChunks(stage(1), stage(2), stage(3));
+  if (merged === null) return null;
+  writeFileSync(path, merged);
+  return `${parseLogChunks(merged).chunks.length} chunk(s) after 3-way merge`;
 }
 
 function conflictedPaths() {
@@ -221,7 +286,9 @@ function resolveConflicts() {
     if (ROTATION_STATE.test(path)) {
       notes.push(`${path}: ${resolveRotationState(path)}`);
     } else if (matchAny(APPEND_ONLY_TEXT, path)) {
-      notes.push(`${path}: ${resolveLineUnion(path)}`);
+      const note = resolveAppendOnlyLog(path);
+      if (note === null) { unresolved.push(path); continue; }
+      notes.push(`${path}: ${note}`);
     } else {
       unresolved.push(path);
       continue;
@@ -382,7 +449,10 @@ function main() {
 }
 
 // Exported for scripts/test-merge-routine-prs.mjs; the sweep only runs when invoked directly.
-export { mergeRotationState, isRoutineBranch, matchAny, SENSITIVE_PATHS, ROTATION_STATE, APPEND_ONLY_TEXT };
+export {
+  mergeRotationState, mergeLogChunks, parseLogChunks, isRoutineBranch, matchAny,
+  resolveConflicts, SENSITIVE_PATHS, ROTATION_STATE, APPEND_ONLY_TEXT,
+};
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   main();

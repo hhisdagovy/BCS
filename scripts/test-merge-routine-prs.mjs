@@ -9,6 +9,8 @@
 
 import {
   mergeRotationState,
+  mergeLogChunks,
+  parseLogChunks,
   isRoutineBranch,
   matchAny,
   SENSITIVE_PATHS,
@@ -138,6 +140,63 @@ check('index.html is not append-only', matchAny(APPEND_ONLY_TEXT, 'index.html'),
     { checklist: [], cycle_start: '2026-08-10', visited: [], clean_log: ['2026-08-10 css: clean'] },
   );
   check('duplicate receipts collapse', merged.clean_log, ['2026-08-10 css: clean']);
+}
+
+// --- markdown log: both sides appended a different entry -------------------------
+// The case that broke a line-level union: both entries end in the same "- clean" body
+// line, so git leaves only the headings inside the conflict hunk and the shared line
+// sits outside it. Patching the hunk cannot put the body back on the right entry.
+{
+  const base = '# log\n';
+  const ours = '# log\n\n### 2026-08-18 pricing\n- clean\n';
+  const theirs = '# log\n\n### 2026-08-17 legal\n- clean\n';
+  const merged = mergeLogChunks(base, ours, theirs);
+  check('both entries survive', parseLogChunks(merged).chunks.map(c => c.title),
+    ['### 2026-08-18 pricing', '### 2026-08-17 legal']);
+  check('each entry keeps its own body',
+    parseLogChunks(merged).chunks.map(c => c.text.split('\n')[1]), ['- clean', '- clean']);
+}
+
+// --- markdown log: one side edits in place, the other appends (PR #612 shape) -----
+// The weekly distill sharpens Operating Lessons near the top while an agent appends a
+// log entry at the bottom. Both must land, and the edited lesson must stay in place.
+{
+  const base = '# memory\n\n## Operating Lessons\n- old lesson\n\n## Log\n\n### 2026-08-01 run\n- done\n';
+  const ours = '# memory\n\n## Operating Lessons\n- sharpened lesson\n\n## Log\n\n### 2026-08-01 run\n- done\n';
+  const theirs = `${base}\n### 2026-08-18 run\n- done\n`;
+  const merged = mergeLogChunks(base, ours, theirs);
+  check('in-place edit and append both land', parseLogChunks(merged).chunks.map(c => c.title),
+    ['## Operating Lessons', '## Log', '### 2026-08-01 run', '### 2026-08-18 run']);
+  check('the edited lesson keeps its position and its new text',
+    parseLogChunks(merged).chunks[0].text, '## Operating Lessons\n- sharpened lesson');
+}
+
+// --- markdown log: a side deletes a chunk (distill demoting a lesson) -------------
+{
+  const base = '# memory\n\n## Lessons\n- a\n\n### entry one\n- x\n';
+  const ours = '# memory\n\n## Lessons\n- a\n';
+  const merged = mergeLogChunks(base, ours, base);
+  check('a one-sided deletion is honoured', parseLogChunks(merged).chunks.map(c => c.title),
+    ['## Lessons']);
+}
+
+// --- markdown log: both sides edit the same chunk differently -> park -------------
+{
+  const base = '# memory\n\n## Lessons\n- a\n';
+  const ours = '# memory\n\n## Lessons\n- b\n';
+  const theirs = '# memory\n\n## Lessons\n- c\n';
+  check('conflicting edits to one chunk are not guessed at',
+    mergeLogChunks(base, ours, theirs), null);
+}
+
+// --- markdown log: repeated headings stay distinct --------------------------------
+// codehygiene.md really does carry five separate entries titled the same thing.
+{
+  const base = '# log\n';
+  const ours = '# log\n\n### same day\n- first\n\n### same day\n- second\n';
+  const merged = mergeLogChunks(base, ours, base);
+  check('duplicate headings are kept as separate entries',
+    parseLogChunks(merged).chunks.map(c => c.text.split('\n')[1]), ['- first', '- second']);
 }
 
 if (failures.length) {

@@ -28,10 +28,17 @@ oldest first (so each merge becomes the base the next one resolves against):
    pages. These are the CLAUDE.md front-door carve-outs; a branch does not exempt them.
 3. **CI gate** — the PR's own checks must be green on its head commit. Pending means
    "retry next sweep", failing or missing means park.
-4. **Merge main in**, resolving the append-only files the routines always collide on:
-   the rotation-state JSONs (`perf-state`, `hygiene-state`, `distill-state`), the agent
-   memory logs, `self-grades.md`, `operator-profile.md`, and `.claude/reports/`.
-   Anything else conflicting parks the PR untouched.
+4. **Merge main in**, resolving the files the routines always collide on:
+   - **rotation-state JSONs** (`perf-state`, `hygiene-state`, `distill-state`) — the
+     newer `cycle_start` owns `visited`; receipts are unioned newest-first; an archived
+     cycle's empty `clean_log` is a deliberate reset and is left empty.
+   - **markdown logs** (agent memory, `self-grades.md`, `operator-profile.md`,
+     `.claude/reports/`) — a three-way merge at `##`/`###` chunk granularity, not a
+     line union. Entries routinely share a body line, so git leaves only the headings
+     inside the conflict hunk and patching that hunk severs a body onto the wrong entry.
+
+   Anything else conflicting parks the PR untouched, as does a chunk both sides edited
+   differently.
 5. **Re-run the fast guards** on the merged tree (`verify:think-bank`, `legal-guards.mjs`,
    `check-secrets.sh`) — the PR's CI covered its head commit, not the merge result.
 6. **Push the branch, then merge it to main** with a `Merge PR #N: <title>` commit,
