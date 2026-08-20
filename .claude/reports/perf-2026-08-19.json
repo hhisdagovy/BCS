@@ -1,0 +1,19 @@
+{
+  "date": "2026-08-19",
+  "section": "home",
+  "method": "lighthouse",
+  "cycle": 5,
+  "runs": 3,
+  "pages": {
+    "/": {
+      "perf_score": 97,
+      "fcp_ms": 894.1,
+      "lcp_ms": 1141.3,
+      "tbt_ms": 0,
+      "ttfb_ms": 9.65,
+      "cls": 0.00107,
+      "total_bytes": 2295344,
+      "note": "run1 was a cold-start outlier (score 89, LCP 1883ms); runs 2-3 stable at score 97. Median of 3 taken per protocol."
+    }
+  }
+}
