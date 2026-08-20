@@ -59,8 +59,11 @@ force-pushed and nothing is closed.
   `scripts/test-merge-routine-prs.mjs`.
 - If a PR parked on the **path gate**, do not merge it yourself. Summarize what it changes
   and leave the call to Hamza.
-- If a PR parked on **failing CI**, read the failure and say whether it is the PR's own
-  bug or drift from main.
+- If a PR parked on **failing CI**, read the failure and say which of three it is: the
+  PR's own bug, drift from main, or infrastructure flake. Flake is common on the
+  Playwright jobs (`e2e-smoke`, `e2e-member`) — the browser CDN intermittently 403s by
+  runner region. For a flake, `gh run rerun --failed <run-id>` and re-run the sweep for
+  that PR once it is green; do not treat a flake as a finding.
 - After the sweep, confirm `main`'s Test run is green. A red main blocks the Pages deploy,
   which is the actual thing that matters.
 
