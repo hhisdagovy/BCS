@@ -243,6 +243,21 @@ jobs:
       - name: Run legal and static guards
         run: node scripts/legal-guards.mjs
 
+  # The routine auto-merge sweep resolves the rotation-state files the scheduled
+  # routines collide on. A regression there silently rewinds a routine's state, so
+  # the resolver's decision table is tested on every PR like any other guard.
+  automerge-resolver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test the routine auto-merge resolver
+        run: node scripts/test-merge-routine-prs.mjs
+
   memory-flywheel:
     runs-on: ubuntu-latest
     steps:

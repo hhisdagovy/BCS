@@ -360,7 +360,46 @@ The branch is the blast radius: a bad auto-fix sits on a throwaway branch you ca
 delete. What still parks for a human even on a branch (touches live systems):
 security/auth, compliance/legal posture, trading-engine or live-alert behavior,
 **running** a migration, **deploying** an edge function, secrets/`config.js`, and
-anything that would push to `main` or auto-merge.
+anything that would push to `main`.
+
+### The merge lane — `/merge-routines`
+
+The agent still never merges its own PR. The merge is a separate, later pass with
+its own gates: the **`/merge-routines`** sweep (`scripts/merge-routine-prs.mjs`),
+run by a daily scheduled session at 10:00. Owner-accepted 2026-08-18.
+
+It lands **only scheduled-routine branches** — `perf_agent/`, `fix/hygiene-`,
+`legal/`, `distill/`, `operator_review/`, `codehygiene/`, `chore/reports`. These
+are near-entirely append-only bookkeeping under `.claude/`, they pile up, and they
+conflict with each other on the same handful of state files. Interactive branches
+(`claude/`, `grok/`, `codex/`, `frontend-builder/`, `debug_agent/`, `ux_agent/`)
+are never auto-merged — Hamza reviews those himself.
+
+Every PR must clear four gates or it parks, labelled `needs-human`, untouched:
+1. **branch** — a scheduled-routine prefix
+2. **path** — nothing on the sensitive surface above (`supabase/`, `backend/`,
+   `agent_system/`, `.github/`, `config.js`, the auth helpers, `nav-component.js`,
+   `src/lib/`, `bcs-replay.mjs`, the replay fixture, the admin pages)
+3. **CI** — the PR's own checks green on its head commit
+4. **guards** — `verify:think-bank`, `legal-guards.mjs`, `check-secrets.sh` re-run
+   against the *merged* tree, since the PR's CI only covered its head commit
+
+The sweep also resolves the collisions the routines always produce. The
+rotation-state JSONs (`perf-state`, `hygiene-state`, `distill-state`) merge by
+cycle: the newer `cycle_start` owns `visited`, receipts union newest-first, and an
+archived cycle's empty `clean_log` is a deliberate reset, not an absence. The
+markdown logs (agent memory, `self-grades.md`, `operator-profile.md`,
+`.claude/reports/`) get a three-way merge at `##`/`###` chunk granularity — **never
+a line union**: log entries routinely share a body line, so git aligns it as common
+context outside the conflict hunk and any hunk-level patch severs that body onto
+the wrong entry. Any other conflict parks the PR. The decision table is tested by
+`scripts/test-merge-routine-prs.mjs`, which runs in CI as the `automerge-resolver`
+job — **run it after any change to the resolver**; a regression there silently
+rewinds a routine's rotation state.
+
+Accepted trade-off: a routine PR can reach `main` without a human reading its
+diff. The sensitive surface is what makes that safe, so never widen the allowed
+paths to force a merge through.
 
 ---
 
