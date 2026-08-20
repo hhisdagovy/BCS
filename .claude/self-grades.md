@@ -2704,3 +2704,10 @@ Self-grade: 8/10. −1: no way to get a real Lighthouse score this run since Chr
 **Measured:** `/` (home), 3 Lighthouse runs, live prod, desktop preset. Run 1 was a cold-start outlier (score 89, LCP 1883ms); runs 2-3 stable (score 97). Median: perf 97, FCP 894.1ms, LCP 1141.3ms, TBT 0ms, TTFB 9.65ms, CLS 0.00107, 2295.3KB. All 5 gating targets pass.
 **Result:** clean. No code change. Byte weight (2.3MB, up from 389.3KB two cycles ago) isn't gating but flagged in the report as worth investigating next time it's a candidate section — not chased this run since it wasn't the ask and every gating metric passed with margin.
 **Self-grade: 9/10.** −1: didn't diff the pre-existing uncommitted changes on the source branch (`.claude/agents/memory/codehygiene.md`, `.claude/hygiene-state.json`) before stashing them out of the way to switch to `main` — they were unrelated to this task and untouched, but I should have confirmed via `git log`/`git diff` that they were genuinely another session's in-progress work rather than something already safe to lose, before trusting the stash as sufficient protection. Fix: for future runs sharing a working tree with other in-flight sessions, `git stash list` + a one-line diff summary before switching branches, not just `stash -u`.
+## 2026-08-19 — bcs-post-market-brief (scheduled)
+Applied from memory: prices only from the Step 0 GROUND TRUTH table; never quote article prices (META quote pages returned $568.97 high and $544.96 last vs. table high $554.04 / close $546.19 — all discarded).
+- Solve ask: 10 — template filled, fact-check PASS, ingest 200 (23 nodes/19 edges), email 200.
+- Conventions: 10 — SPY/QQQ dollars vs index in % only; VIX attributed inline to CNBC with timestamp.
+- No AI-premium tells: 10.
+- Efficiency: 9 — 8 web searches in 2 parallel batches, one template run, no rework. Lost a point: did not pre-check the deployed `morning-brief-notify` subject line, which returned "BCS Morning Brief (08/19/26)" instead of the spec'd "BCS Post Market (MM/DD/YY)" — a deploy drift I surfaced only after sending.
+Self-grade: 9.75/10
