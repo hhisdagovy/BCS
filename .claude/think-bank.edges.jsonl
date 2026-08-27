@@ -842,3 +842,11 @@
 {"from":"operator-miner-reads-the-wrong-field","to":"verify-in-a-real-browser","type":"related","note":"both are: confirm the instrument actually observed the thing before believing its verdict"}
 {"from":"operator-miner-reads-the-wrong-field","to":"think-bank-verify-is-the-ci-gate","type":"related","note":"a command that prints a count is not a check; assert the record is present"}
 {"from": "post-market-email-subject-drift", "to": "client-service-need-first", "type": "relates", "created": "2026-08-19"}
+{"from":"historical-copy-needs-evidence-provenance","to":"due-diligence-trust-builder","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"historical-copy-needs-evidence-provenance","to":"authenticity-refactor","rel":"refines","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"historical-copy-needs-evidence-provenance","to":"inspect-data-model-before-writing-the-query","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"historical-copy-needs-evidence-provenance","to":"client-service-need-first","rel":"constrained-by","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-milestone-count-is-layout-input","to":"mobile-is-a-different-composition-not-a-shrink","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-milestone-count-is-layout-input","to":"default-to-smaller-text","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-marker-aligns-to-date-row","to":"timeline-milestone-count-is-layout-input","rel":"refines","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-marker-aligns-to-date-row","to":"mobile-is-a-different-composition-not-a-shrink","rel":"constrained-by","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}

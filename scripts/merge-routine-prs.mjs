@@ -392,18 +392,22 @@ function landPr(pr) {
     return 'parked';
   }
 
+  // Build the merge commit on a detached HEAD and push it to main by ref. Checking out
+  // `main` by name fails outright when any other worktree holds it, which is the normal
+  // state of this repo — .claude/worktrees/* and the main checkout share one object store.
   git('push', '--quiet', 'origin', `HEAD:${branch}`);
-  git('checkout', '--quiet', 'main');
-  git('merge', '--quiet', '--ff-only', 'origin/main');
+  git('checkout', '--quiet', '--detach', 'origin/main');
   git('merge', '--no-ff', '-m', `Merge PR #${number}: ${title}`, `origin/${branch}`);
-  git('push', '--quiet', 'origin', 'main');
+  git('push', '--quiet', 'origin', 'HEAD:main');
   git('fetch', '--quiet', 'origin');
   console.log('  MERGED');
   return 'merged';
 }
 
 function main() {
-  const startBranch = git('rev-parse', '--abbrev-ref', 'HEAD');
+  // Restore whatever HEAD pointed at, named branch or detached commit.
+  const named = git('rev-parse', '--abbrev-ref', 'HEAD');
+  const startRef = named === 'HEAD' ? git('rev-parse', 'HEAD') : named;
   if (git('status', '--porcelain')) {
     console.error('Working tree is dirty. Commit or stash before running the sweep.');
     process.exit(1);
@@ -437,7 +441,7 @@ function main() {
     tally[outcome].push(pr.number);
   }
 
-  git('checkout', '--quiet', startBranch);
+  git('checkout', '--quiet', ...(named === 'HEAD' ? ['--detach', startRef] : [startRef]));
   console.log('\n--- sweep summary ---');
   for (const [state, numbers] of Object.entries(tally)) {
     if (numbers.length) console.log(`${state}: ${numbers.map(n => `#${n}`).join(', ')}`);

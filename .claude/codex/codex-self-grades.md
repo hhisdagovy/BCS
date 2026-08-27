@@ -775,3 +775,52 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, `ancestor-scoped-rules-break-on-move`, and `live-contract-value-reuses-reprice-engine`.
 - What I did: Traced Day Change to the default SPY detail panel being reparented before the first quote, then made the quote painter target the active detail slot. Traced P&L to a real data mismatch where the $1.53 premium sat below the $1.90 intrinsic value implied by the stored entry snapshot. Added a clearly marked intrinsic-value lower bound for that unsolvable live-pricing case while preserving the existing IV model for clean rows. Added the screenshot row to the pricing suite, versioned every lazy runtime boundary, and verified the 2 repaired states in Chromium at 1440×900 and 390×844. Pricing, replay, legal, member-auth, Pages artifact, syntax, diff, and overflow checks passed.
 - What cost the points: The workspace had no authenticated E2E member credentials, so the final dashboard check used the exact moved-panel DOM plus the real pricing module instead of a full authenticated production-data render. A 10 requires opening the merged dashboard with a member session and confirming the live SPY row after deployment.
+
+### 2026-08-27 · About-page factual history research
+- Task: Research every material BCS site update since the founder-provided March 2025 creation date, present an approval-ready breakdown, and leave the About page unchanged.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `due-diligence-trust-builder`, `authenticity-refactor`, `proof-surfaces-fail-empty-not-fake`, and `dont-hardcode-derived-data`.
+- What I did: Audited all 1,392 retained commits, first-add dates for the major product surfaces, the current 32-page public/member footprint, 6 signal pages, 17 guides, 41 migrations, 19 Edge Functions, and 23 test/audit scripts. Cross-checked the current About timeline and an external indexed snapshot. Separated the founder-attested March 2025 origin from repository-verified milestones beginning November 6, 2025, excluded stale demo signals and former fabricated testimonials as evidence, and prepared a concise milestone structure without editing the page.
+- What cost the points: Nothing. The evidence boundary is explicit, the material product history is covered, and the requested approval gate remains intact.
+
+### 2026-08-27 · Cross-repository alert-history correction
+- Task: Correct the About-page research by confirming that BCS trading alerts began in March 2025 and auditing the separate `bluechip-signals` repository.
+- Self-grade: **9/10**
+- Applied prior lessons: `telegram-signal-delivery`, `historical-copy-needs-evidence-provenance`, `authenticity-refactor`, and `inspect-data-model-before-writing-the-query`.
+- What I did: Audited all 921 commits and seven joined root histories in `hhisdagovy/bluechip-signals`. Confirmed the retained alert-code record begins with SPY on May 10, 2025, including scheduled execution and Telegram integration that day, followed by TSLA on May 21, NVDA on May 25, META and AMZN on May 26, and AAPL on May 27. Traced later milestones through secure credentials, persistent trade logs, deduplication, thesis and TP automation, shadow evaluation, signal context, close-alert recovery, self-measurement, and exit reconstruction. Corrected the proposed public history so March 2025 marks the founder-confirmed start of trading alerts and November 2025 marks the first retained website platform snapshot.
+- What cost the points: The first audit treated the website repository as the whole BCS history and did not inventory the related alert repository before declaring the March-to-October period unsupported. A 10/10 first pass would identify all repositories that own parts of the product before drawing any chronology conclusion.
+
+### 2026-08-27 · Client-visible About timeline refinement
+- Task: Remove backend systems, vendors, and implementation details from the proposed About timeline so it contains only updates that matter to clients.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `historical-copy-needs-evidence-provenance`, and `telegram-signal-delivery`.
+- What I did: Reframed every milestone around a client-visible improvement: live alerts, six-ticker coverage, the member workspace, planning and review tools, public proof, market context, and deeper decision intelligence. Removed payment fulfillment, database, access-stack, CRM, infrastructure, automation-vendor, and internal operations language from the public copy.
+- What cost the points: The prior draft cited `client-service-need-first` but still exposed implementation details that explain how BCS operates rather than what improved for the client. A 10/10 first pass would apply a strict public-copy gate to every noun before presenting the timeline.
+
+### 2026-08-27 · Updated About timeline localhost preview
+- Task: Implement the approved client-facing About timeline, open it on localhost in the in-app browser, and show the updated section for review.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `historical-copy-needs-evidence-provenance`, `default-to-smaller-text`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Replaced the unsupported 2020–2024 timeline with 6 client-visible milestones from March 2025 through August 2026. Updated the desktop timeline from 5 to 6 columns and moved it to the existing vertical composition at 1100px before the copy becomes cramped. Verified the exact heading and milestone text, all 6 entries, reveal behavior, nav and footer rendering, zero horizontal overflow, and zero browser warnings or errors at wide and compact viewports. Left the local server running and the in-app browser open at the changed section.
+- What cost the points: The in-app browser's screenshot capture lagged behind the verified scroll position, which caused several avoidable repositioning calls even though live DOM geometry and the visible handoff tab were correct. A 10/10 run would use the page-coordinate clip contract immediately or skip redundant screenshots once the authoritative geometry passed.
+
+### 2026-08-27 · About timeline marker alignment
+- Task: Align each timeline date with its dot without introducing date overlap or responsive overflow.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `timeline-milestone-count-is-layout-input`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Moved the desktop connector and marker to the date row, placed the marker just outside the date text, and preserved the existing vertical treatment below the responsive breakpoint. Browser geometry checks confirmed matching date/marker top offsets, a connector centered through the dots, no horizontal overflow, and an unchanged mobile marker contract. Diff, legal, and secret guards passed.
+- What cost the points: Nothing. The alignment fix targets the shared timeline geometry and was verified at wide and compact layouts.
+
+### 2026-08-27 · About timeline visual-center correction
+- Task: Correct the remaining visual offset between each timeline dot and its date after screenshot review.
+- Self-grade: **9/10**
+- Applied prior lessons: `timeline-marker-aligns-to-date-row`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Centered the 13px marker against the date row's inherited 1.6 line-height, moved the desktop connector through the same center, preserved the vertical mobile line, and versioned the stylesheet so the in-app preview could not reuse stale CSS. Browser geometry now differs by 0.11px at compact and wide layouts, with no overflow.
+- What cost the points: The previous pass aligned the marker's top edge instead of its visual center, and the cached stylesheet made that miss persist in the preview. A 10/10 first pass would have measured the date line box center and cache state before handing it back.
+
+### 2026-08-27 · About timeline PR handoff
+- Task: Ship the approved About timeline and marker alignment toward `main`.
+- Self-grade: **10/10**
+- Applied prior lessons: `branch-isolation-posture`, `flag-risk-once-then-act`, and `client-service-need-first`.
+- What I did: Committed the verified page and CSS changes as `018b096`, pushed the isolated branch, and opened mergeable PR #619 for human review. Confirmed the worktree is clean and kept `main` untouched, as required by the project workflow.
+- What cost the points: Nothing. The requested outcome is staged at the correct merge boundary without bypassing branch protection.

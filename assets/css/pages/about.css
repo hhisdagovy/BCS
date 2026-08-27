@@ -341,7 +341,7 @@ body { overflow-x: clip; }
         .timeline-list {
             margin-top: 3.5rem;
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(6, 1fr);
             gap: 1.5rem;
             position: relative;
         }
@@ -349,9 +349,9 @@ body { overflow-x: clip; }
         .timeline-list::before {
             content: '';
             position: absolute;
-            top: 6px;
-            left: 6px;
-            right: 6px;
+            top: calc(2.55rem + 6.5px);
+            left: -6.5px;
+            right: -6.5px;
             height: 1px;
             background: rgba(201,176,55,0.25);
         }
@@ -364,8 +364,8 @@ body { overflow-x: clip; }
         .timeline-entry::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 2.55rem;
+            left: -13px;
             width: 13px;
             height: 13px;
             border-radius: 50%;
@@ -731,6 +731,23 @@ body { overflow-x: clip; }
             transform: translateY(0);
         }
 
+        @media (max-width: 1100px) {
+            .timeline-list {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .timeline-list::before { display: none; }
+            .timeline-entry {
+                padding: 1.75rem 0 1.75rem 2.2rem;
+                border-left: 1px solid rgba(201,176,55,0.2);
+            }
+            .timeline-entry:last-child { border-left: 1px solid transparent; padding-bottom: 0; }
+            .timeline-entry::before {
+                top: 2.55rem;
+                left: -7px;
+            }
+        }
+
         /* ─── Mobile ─────────────────────────────── */
         @media (max-width: 900px) {
             .chaos-section { height: 180vh; }
@@ -754,7 +771,7 @@ body { overflow-x: clip; }
             }
             .timeline-entry:last-child { border-left: 1px solid transparent; padding-bottom: 0; }
             .timeline-entry::before {
-                top: 1.75rem;
+                top: 2.55rem;
                 left: -7px;
             }
 
