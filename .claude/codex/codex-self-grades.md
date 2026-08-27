@@ -859,3 +859,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `no-unnecessary-icons`, `no-gold-outline-panel-borders`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Replaced the shared gold gradient, thick accent edge, blur, shadow, shimmer, and lift treatment with a flat solid surface, uniform 1px neutral border, and 8px radius for Why, Strategy, and Tools cards. Removed every Why icon and data-index watermark from all six ticker files. Removed all six CTA sections plus their complete shared CSS slice. Verified all six pages at 1440×900 and 390×844 with zero CTA elements, visible Why icons, watermark content, horizontal overflow, console errors, or failed requests. Signal-manifest, legal, secret, and diff checks passed.
 - What cost the points: I used one stale signal-test filename and one obsolete footer selector before locating the current commands and component class. Both were corrected before handoff. A 10/10 run would inspect the current package scripts and footer implementation before writing the first verification pass.
+
+### 2026-08-27 · In-app localhost signal preview
+- Task: Open the completed signal-page changes on localhost in the Codex in-app browser.
+- Self-grade: **10/10**
+- Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `requested-preview-lifetime-outlives-turn`, and `verify-in-a-real-browser`.
+- What I did: Restarted the isolated branch server on `127.0.0.1:4177`, reused the visible in-app browser tab, navigated it to the extensionless SPY signal route, made the browser visible, and left both the tab and server available for review. Verified the local URL, page title, visible “Why Trade SPY?” heading, and zero CTA elements before handoff.
+- What cost the points: Nothing. The requested page is visibly open in the requested browser and the preview remains available.
