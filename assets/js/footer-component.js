@@ -89,23 +89,7 @@
             '</div>' +
         '</div>';
 
-        // briefings.html already carries a full subscribe section. Do not repeat it.
-        if (document.getElementById('bd-subscribe-form')) {
-            return '<div class="ff-top ff-top-solo">' + lede + '</div>';
-        }
-
-        var news = '<form class="ff-news" id="ff-news-form" novalidate>' +
-            '<span class="ff-eyebrow">Briefing Desk</span>' +
-            '<p class="ff-news-copy">One email each trading day. The morning setup and the post-market read, written by the desk.</p>' +
-            '<div class="ff-news-row">' +
-                '<input type="email" id="ff-news-email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">' +
-                '<button type="submit" id="ff-news-submit">Join</button>' +
-            '</div>' +
-            '<p class="ff-news-msg" id="ff-news-msg" role="status" aria-live="polite"></p>' +
-            '<p class="ff-news-note">Free. Unsubscribe anytime. Educational market context, not personalized investment advice.</p>' +
-        '</form>';
-
-        return '<div class="ff-top">' + lede + news + '</div>';
+        return '<div class="ff-top">' + lede + '</div>';
     }
 
     function buildColumns(base) {
@@ -236,53 +220,6 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         }
-
-        var form = root.querySelector('#ff-news-form');
-        if (!form) return;
-
-        var email = form.querySelector('#ff-news-email');
-        var submit = form.querySelector('#ff-news-submit');
-        var msg = form.querySelector('#ff-news-msg');
-
-        function setMsg(text, kind) {
-            msg.textContent = text;
-            msg.className = 'ff-news-msg' + (kind ? ' ' + kind : '');
-        }
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var value = email.value.trim().toLowerCase();
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                setMsg('Enter a valid email address.', 'err');
-                return;
-            }
-            submit.disabled = true;
-            setMsg('Adding you to the desk...', '');
-
-            import('/src/lib/supabase-browser.js').then(function (mod) {
-                return mod.getSupabase();
-            }).then(function (supabase) {
-                return supabase.from('briefing_desk_subscribers')
-                    .insert({ email: value, source: 'site_footer' });
-            }).then(function (res) {
-                var error = res && res.error;
-                if (error) {
-                    // 23505 = unique violation: already subscribed.
-                    if (error.code === '23505' || /duplicate/i.test(error.message || '')) {
-                        setMsg("You are already on the list. See you at the open.", 'ok');
-                        form.reset();
-                        return;
-                    }
-                    throw error;
-                }
-                setMsg('You are in. The next briefing lands in your inbox.', 'ok');
-                form.reset();
-            }).catch(function () {
-                setMsg('Something went wrong. Try again in a moment.', 'err');
-            }).then(function () {
-                submit.disabled = false;
-            });
-        });
     }
 
     /* ── Member footer (unchanged compact bar) ─────────────────────────── */

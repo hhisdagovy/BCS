@@ -856,3 +856,6 @@
 {"from":"named-link-targets-reuse-browser-tabs","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"channel-comparisons-disclose-data-windows","to":"filtered-signal-metrics-preserve-definitions","rel":"supports"}
 {"from":"channel-comparisons-disclose-data-windows","to":"dont-hardcode-derived-data","rel":"supports"}
+{"from":"no-gold-outline-panel-borders","to":"no-unnecessary-icons","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"requested-preview-lifetime-outlives-turn","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"nav-footer-injection","rel":"applies-to","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
