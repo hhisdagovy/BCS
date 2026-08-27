@@ -866,3 +866,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `six-ticker-depth`, `filtered-signal-metrics-preserve-definitions`, `win-strictly-tp1-cross-only`, `track-record-two-models`, and `dont-hardcode-derived-data`.
 - What I did: Recomputed the live performance metrics for AAPL, AMZN, META, NVDA, SPY, and TSLA from one 899-row closed-signal fetch. The 6 channel samples reconcile exactly to the 330 resolved-signal aggregate. Reported each channel's resolved denominator and data window because SPY begins in April 2025 while the other computable channel histories begin in March 2026.
 - What cost the points: Nothing. Every channel uses the same current BCS definitions, the samples reconcile, and unequal history windows are disclosed instead of hidden inside a ranking.
+
+### 2026-08-27 · TP3-only channel win rates
+- Task: Calculate strict TP3-only winning percentages for all channels and the TSLA+META subset.
+- Self-grade: **10/10**
+- Applied prior lessons: `win-strictly-tp1-cross-only`, `filtered-signal-metrics-preserve-definitions`, `channel-comparisons-disclose-data-windows`, and `dont-hardcode-derived-data`.
+- What I did: Counted only `TP3 Final Target` exits over each channel's resolved denominator from the live closed-signal set. Reported 64 of 330 overall (19.4%) and 30 of 108 for TSLA+META (27.8%), with each channel's numerator, denominator, and date window visible.
+- What cost the points: Nothing. The strict TP3 rule is explicit and does not get conflated with the site's canonical TP1-cross win rate.

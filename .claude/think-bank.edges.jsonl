@@ -856,3 +856,5 @@
 {"from":"named-link-targets-reuse-browser-tabs","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"channel-comparisons-disclose-data-windows","to":"filtered-signal-metrics-preserve-definitions","rel":"supports"}
 {"from":"channel-comparisons-disclose-data-windows","to":"dont-hardcode-derived-data","rel":"supports"}
+{"from":"tp3-only-rate-is-a-stricter-outcome-definition","to":"win-strictly-tp1-cross-only","rel":"contradicts"}
+{"from":"tp3-only-rate-is-a-stricter-outcome-definition","to":"channel-comparisons-disclose-data-windows","rel":"supports"}
