@@ -852,3 +852,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `crm-internal`, `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `branch-isolation-posture`, and `verify-in-a-real-browser`.
 - What I did: Replaced the per-click `_blank` call target with one stable named Google Voice target, removed the `noreferrer` relation that would force named targets back into new browsing contexts, updated the user-facing call hint, and bumped the CRM script cache version. A Chromium two-number test kept exactly 2 tabs and navigated the same Voice page to the second number. The unauthenticated CRM gate rendered at 1440×900 and 390×844 with no overflow or runtime exceptions. Syntax, source-contract, legal, secret, and Pages artifact checks passed.
 - What cost the points: The authenticated CRM phone control and a real signed-in Google Voice account were unavailable locally. A 10/10 requires one post-deploy click sequence in the signed-in production CRM to confirm Google's live account state preserves the same behavior.
+
+### 2026-08-27 · TSLA and META signal performance
+- Task: Calculate profit factor, win rate, and per-signal edge for following only TSLA and META signals.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `win-strictly-tp1-cross-only`, `track-record-two-models`, and `derive-published-stats-from-live-rows`.
+- What I did: Queried all 899 live closed signal rows, reproduced the public aggregate as a control, then filtered to the 108 resolved TSLA and META rows. Calculated a 1.98 profit factor, 52.8% canonical TP1-cross win rate, and +0.57% direction-adjusted underlying-move edge per signal for March 24 through August 26, 2026. Kept the measured track-record model separate from modeled option returns and identified the 39.8% positive-at-close rate as a different definition rather than silently substituting it for BCS win rate.
+- What cost the points: Nothing. The subset uses current live rows, the current BCS definitions, an explicit 108-signal denominator, and a live RPC control check.

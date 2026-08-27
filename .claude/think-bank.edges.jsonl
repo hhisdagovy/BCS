@@ -706,6 +706,8 @@
 {"from":"nav-dropdown-animate-close-not-immediate","to":"floating-menus-need-owned-surfaces","type":"supports"}
 {"from":"win-strictly-tp1-cross-only","to":"track-record-two-models","type":"refines"}
 {"from":"win-strictly-tp1-cross-only","to":"performance-numbers-must-be-fenced","type":"supports"}
+{"from":"filtered-signal-metrics-preserve-definitions","to":"win-strictly-tp1-cross-only","rel":"supports"}
+{"from":"filtered-signal-metrics-preserve-definitions","to":"track-record-two-models","rel":"supports"}
 {"from":"sector-flow-history-is-already-there","to":"sector-flow-producer-on-vps","type":"refines"}
 {"from":"sector-flow-history-is-already-there","to":"client-service-need-first","type":"supports"}
 {"from":"paged-reads-for-multiday-supabase-windows","to":"sector-flow-history-is-already-there","type":"supports"}
