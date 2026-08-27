@@ -859,3 +859,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `win-strictly-tp1-cross-only`, `track-record-two-models`, and `derive-published-stats-from-live-rows`.
 - What I did: Queried all 899 live closed signal rows, reproduced the public aggregate as a control, then filtered to the 108 resolved TSLA and META rows. Calculated a 1.98 profit factor, 52.8% canonical TP1-cross win rate, and +0.57% direction-adjusted underlying-move edge per signal for March 24 through August 26, 2026. Kept the measured track-record model separate from modeled option returns and identified the 39.8% positive-at-close rate as a different definition rather than silently substituting it for BCS win rate.
 - What cost the points: Nothing. The subset uses current live rows, the current BCS definitions, an explicit 108-signal denominator, and a live RPC control check.
+
+### 2026-08-27 · All-channel signal performance
+- Task: Calculate profit factor, win rate, and per-signal edge for all 6 signal channels.
+- Self-grade: **10/10**
+- Applied prior lessons: `six-ticker-depth`, `filtered-signal-metrics-preserve-definitions`, `win-strictly-tp1-cross-only`, `track-record-two-models`, and `dont-hardcode-derived-data`.
+- What I did: Recomputed the live performance metrics for AAPL, AMZN, META, NVDA, SPY, and TSLA from one 899-row closed-signal fetch. The 6 channel samples reconcile exactly to the 330 resolved-signal aggregate. Reported each channel's resolved denominator and data window because SPY begins in April 2025 while the other computable channel histories begin in March 2026.
+- What cost the points: Nothing. Every channel uses the same current BCS definitions, the samples reconcile, and unequal history windows are disclosed instead of hidden inside a ranking.

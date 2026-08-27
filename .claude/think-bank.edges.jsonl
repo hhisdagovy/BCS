@@ -854,3 +854,5 @@
 {"from":"timeline-marker-aligns-to-date-row","to":"mobile-is-a-different-composition-not-a-shrink","rel":"constrained-by","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"named-link-targets-reuse-browser-tabs","to":"fix-the-mechanism-not-the-symptom","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"named-link-targets-reuse-browser-tabs","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"channel-comparisons-disclose-data-windows","to":"filtered-signal-metrics-preserve-definitions","rel":"supports"}
+{"from":"channel-comparisons-disclose-data-windows","to":"dont-hardcode-derived-data","rel":"supports"}
