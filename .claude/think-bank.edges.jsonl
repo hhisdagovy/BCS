@@ -842,3 +842,6 @@
 {"from":"operator-miner-reads-the-wrong-field","to":"verify-in-a-real-browser","type":"related","note":"both are: confirm the instrument actually observed the thing before believing its verdict"}
 {"from":"operator-miner-reads-the-wrong-field","to":"think-bank-verify-is-the-ci-gate","type":"related","note":"a command that prints a count is not a check; assert the record is present"}
 {"from": "post-market-email-subject-drift", "to": "client-service-need-first", "type": "relates", "created": "2026-08-19"}
+{"from":"client-service-need-first","to":"sales-conversations-qualify-before-pitch","rel":"leads-to"}
+{"from":"sales-conversations-qualify-before-pitch","to":"due-diligence-trust-builder","rel":"supports"}
+{"from":"authenticity-refactor","to":"sales-conversations-qualify-before-pitch","rel":"supports"}
