@@ -866,3 +866,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first` and `first-principles-first`.
 - What I did: Checked current US Twilio Voice and SMS pricing, separated the two charged call legs for browser-to-phone calls, and gave the monthly cost as duration-based scenarios rather than inventing an average call length. Included the monthly number charge, SMS segment pricing, and carrier-fee caveat.
 - What cost the points: Nothing. The estimate is transparent about the only material unknown, average connected minutes per call.
+
+### 2026-08-27 · Connected-call Twilio cost correction
+- Task: Recalculate Twilio cost when 300 daily dials produce only 15 to 20 three-minute conversations.
+- Self-grade: **10/10**
+- Applied prior lessons: `embedded-calling-cost-scales-with-connected-minutes` and `first-principles-first`.
+- What I did: Corrected the estimate from 300 assumed conversations to 45 to 60 connected minutes per day. Confirmed Twilio bills completed calls by leg with partial minutes rounded up, while busy, failed, and unanswered calls are not billed as completed. Flagged that voicemail is a completed and billable connection.
+- What cost the points: Nothing. The revised estimate matches the actual connected-call volume rather than the dial-attempt volume.
