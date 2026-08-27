@@ -845,3 +845,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `deploy-resilient-to-bad-memory-json`, `timeline-milestone-count-is-layout-input`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
 - What I did: Traced the skipped deployment to the ship-blocking Think Bank health check, repaired the active pricing-performance record from legacy title/insight fields to required name/learned fields, and passed the exact Pages artifact sequence locally. Replaced the six 160px timeline columns with a restrained 3/2/1-column milestone-card system, chronological step numbers, single-line dates, and measured spacing. Verified 345px desktop cards, 417px tablet cards, 343px phone cards, all six dates on one line, full reveal state, and zero horizontal overflow.
 - What cost the points: Nothing. The deployment blocker and the underlying layout contract were both repaired and verified before handoff.
+
+### 2026-08-27 · Reusable Google Voice call tab
+- Task: Stop CRM phone clicks from opening a separate Google Voice tab for every number.
+- Self-grade: **9/10**
+- Applied prior lessons: `crm-internal`, `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `branch-isolation-posture`, and `verify-in-a-real-browser`.
+- What I did: Replaced the per-click `_blank` call target with one stable named Google Voice target, removed the `noreferrer` relation that would force named targets back into new browsing contexts, updated the user-facing call hint, and bumped the CRM script cache version. A Chromium two-number test kept exactly 2 tabs and navigated the same Voice page to the second number. The unauthenticated CRM gate rendered at 1440×900 and 390×844 with no overflow or runtime exceptions. Syntax, source-contract, legal, secret, and Pages artifact checks passed.
+- What cost the points: The authenticated CRM phone control and a real signed-in Google Voice account were unavailable locally. A 10/10 requires one post-deploy click sequence in the signed-in production CRM to confirm Google's live account state preserves the same behavior.

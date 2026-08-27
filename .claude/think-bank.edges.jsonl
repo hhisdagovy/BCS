@@ -850,3 +850,5 @@
 {"from":"timeline-milestone-count-is-layout-input","to":"default-to-smaller-text","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"timeline-marker-aligns-to-date-row","to":"timeline-milestone-count-is-layout-input","rel":"refines","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"timeline-marker-aligns-to-date-row","to":"mobile-is-a-different-composition-not-a-shrink","rel":"constrained-by","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"named-link-targets-reuse-browser-tabs","to":"fix-the-mechanism-not-the-symptom","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"named-link-targets-reuse-browser-tabs","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
