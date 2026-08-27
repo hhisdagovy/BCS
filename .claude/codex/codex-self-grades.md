@@ -838,3 +838,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `branch-isolation-posture`, `squash-merge-content-diff`, and `verify-in-a-real-browser`.
 - What I did: Rebasing the follow-up onto current `origin/main` reduced PR #620 to the marker-spacing change plus its required memory record, removed the false conflict, force-pushed with lease, and reran legal, secret, and diff checks.
 - What cost the points: Nothing. The PR now has a clean merge base and `main` remains untouched.
+
+### 2026-08-27 · About deployment repair and timeline redesign
+- Task: Repair the failed Pages deployment after PR #620 and redesign the About timeline so it is readable, cohesive, and professional.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `deploy-resilient-to-bad-memory-json`, `timeline-milestone-count-is-layout-input`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Traced the skipped deployment to the ship-blocking Think Bank health check, repaired the active pricing-performance record from legacy title/insight fields to required name/learned fields, and passed the exact Pages artifact sequence locally. Replaced the six 160px timeline columns with a restrained 3/2/1-column milestone-card system, chronological step numbers, single-line dates, and measured spacing. Verified 345px desktop cards, 417px tablet cards, 343px phone cards, all six dates on one line, full reveal state, and zero horizontal overflow.
+- What cost the points: Nothing. The deployment blocker and the underlying layout contract were both repaired and verified before handoff.
