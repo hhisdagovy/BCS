@@ -866,3 +866,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `requested-preview-lifetime-outlives-turn`, and `verify-in-a-real-browser`.
 - What I did: Restarted the isolated branch server on `127.0.0.1:4177`, reused the visible in-app browser tab, navigated it to the extensionless SPY signal route, made the browser visible, and left both the tab and server available for review. Verified the local URL, page title, visible “Why Trade SPY?” heading, and zero CTA elements before handoff.
 - What cost the points: Nothing. The requested page is visibly open in the requested browser and the preview remains available.
+
+### 2026-08-27 · Remove shared footer briefing signup
+- Task: Remove the selected Briefing Desk email signup from the public footer.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `client-service-need-first`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the shared footer form markup, its page-specific exception, Supabase subscription handler, desktop and mobile styles, and reduced-motion rules. Simplified the footer lead area to one full-width column. Verified the signal page and homepage contain zero footer signup elements, one full-width lead child, zero console errors, and no empty right column at the annotated 1219×986 viewport.
+- What cost the points: Nothing. The complete shared feature slice is removed site-wide and the surrounding footer layout was directly verified.
