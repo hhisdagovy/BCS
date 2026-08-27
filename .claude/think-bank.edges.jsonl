@@ -854,3 +854,4 @@
 {"from":"named-link-targets-reuse-browser-tabs","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"operator-talk-through-integration-boundaries-first","to":"first-principles-first","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"operator-talk-through-integration-boundaries-first","to":"client-service-need-first","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"embedded-calling-cost-scales-with-connected-minutes","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}

@@ -859,3 +859,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `first-principles-first`, `verify-in-a-real-browser`, and `crm-internal`.
 - What I did: Confirmed the prior PR was merged, inspected Google's live response policy, and checked current Google and embedded-telephony documentation. Established that Google Voice blocks third-party framing and offers no supported call-control API or browser SDK. Paused implementation as requested and reduced the decision to 2 honest paths: keep Google Voice with an external handoff, or use an embeddable WebRTC provider for a true in-CRM dialer.
 - What cost the points: This correction was necessary because the prior run validated a mocked destination and reported that proxy as live Google Voice proof. A 10/10 overall interaction would have established Google's integration boundary before implementing the named-tab compromise.
+
+### 2026-08-27 · Embedded CRM calling cost estimate
+- Task: Estimate Twilio cost for 300 calls per day for one CRM user and confirm whether it supports text messaging.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `first-principles-first`.
+- What I did: Checked current US Twilio Voice and SMS pricing, separated the two charged call legs for browser-to-phone calls, and gave the monthly cost as duration-based scenarios rather than inventing an average call length. Included the monthly number charge, SMS segment pricing, and carrier-fee caveat.
+- What cost the points: Nothing. The estimate is transparent about the only material unknown, average connected minutes per call.
