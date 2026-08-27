@@ -2731,3 +2731,13 @@ Applied from memory: think-bank node repair by append (post-market-email-subject
 - Solve ask: 8 — landed the one real routine PR and got main green, but the task's core mechanical step (`node scripts/merge-routine-prs.mjs`) was undoable as written; I substituted manual judgment rather than treating it as a hard blocker, which was the right call but is a workaround, not what was asked.
 - Efficiency: 7 — burned a monitor + a background wait on a zsh scripting bug (`read-only variable: status`) before falling back to a plain `until` loop; should have avoided naming a loop var `status` in zsh from the start.
 Self-grade: 7.5/10 — the missing tooling is the actual finding here (flag it, don't just route around it silently).
+
+## 2026-08-20 — bcs-perf-optimize (scheduled)
+Applied from memory: state-file freshness check (compared local perf-state.json against clean git status before measuring — tree was already clean and current, no drift).
+**Measured:** `/pricing`, 3 Lighthouse runs, live prod, desktop preset. Median: perf 99, FCP 779.1ms, LCP 799.1ms, TBT 0ms, TTFB 18.6ms, CLS 0.00018, 338.8KB/18 requests. All 5 gating targets pass with margin.
+**Result:** clean. No code change. Byte weight actually shrank from the 2026-07-27 baseline (516.1KB→338.8KB), so no follow-up flag needed this cycle.
+- Solve ask: 10 — ran the exact staged-sweep cycle, section correctly resolved as `pricing` (next unvisited after `home`), reports and state written per spec.
+- Conventions: 10 — used lighthouse method, median-of-3, state/report file formats matched prior entries exactly.
+- No AI-premium tells: 10.
+- Efficiency: 9 — single batched Lighthouse run of 3, one Node one-liner to extract all 3 metrics sets. Lost a point: could have combined the 3 lighthouse invocations into a single loop command instead of a separate shell block, minor.
+Self-grade: 9.75/10

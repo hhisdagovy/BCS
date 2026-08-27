@@ -68,10 +68,12 @@
     ]
   },
   "visited": [
-    "home"
+    "home",
+    "pricing"
   ],
   "cycle_start": "2026-08-16",
   "clean_log": [
+    "2026-08-20 pricing: clean — perf 99 (median of 3), FCP 779.1ms, LCP 799.1ms, TBT 0ms, TTFB 18.6ms, CLS 0.00018, 338.8KB/18 requests — cycle 5, section 2/14",
     "2026-08-19 home: clean — perf 97 (median of 3), FCP 894.1ms, LCP 1141.3ms, TBT 0ms, TTFB 9.65ms, CLS 0.00107, 2295.3KB (run1 was a 89-score cold-start outlier, excluded from median) — cycle 5, section 1/14"
   ],
   "cycle_4_final_clean_log": [
@@ -122,17 +124,28 @@
       }
     },
     "pricing": {
-      "date": "2026-07-27",
-      "perf_score": 98,
-      "fcp_ms": 839.88,
-      "lcp_ms": 920.22,
+      "date": "2026-08-20",
+      "method": "lighthouse",
+      "perf_score": 99,
+      "fcp_ms": 779.1,
+      "lcp_ms": 799.1,
       "tbt_ms": 0,
-      "cls": 8e-05,
-      "ttfb_ms": 8.53,
-      "total_bytes": 516078,
-      "request_count": 19,
+      "cls": 0.00018,
+      "ttfb_ms": 18.6,
+      "total_bytes": 338838,
+      "request_count": 18,
       "fix_applied": null,
-      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 3 remeasure — prior baseline 2026-07-06 (99/822.2ms LCP, 131KB/18 req) grew to 516.1KB/19 req: the shared footer/index dark-luxury florals addition (commit 8b992d2, wrapped-flower-2-h.webp, 371KB transfer) now loads sitewide via footer-component.js. LCP/FCP/TBT/TTFB all still comfortably within budget (image is below-fold / non-LCP element), so no fix triggered this run — flagged for a future cycle to consider lazy-loading or re-encoding that ornament if it starts affecting LCP on lighter pages."
+      "note": "All targets met (median of 3 Lighthouse runs, live prod URL). Cycle 5 remeasure — prior baseline 2026-07-27 (98/920.2ms LCP, 516.1KB/19 req) actually shrank to 338.8KB/18 req; no fix needed.",
+      "prior_baseline_2026-07-27": {
+        "perf_score": 98,
+        "fcp_ms": 839.88,
+        "lcp_ms": 920.22,
+        "tbt_ms": 0,
+        "cls": 8e-05,
+        "ttfb_ms": 8.53,
+        "total_bytes": 516078,
+        "request_count": 19
+      }
     },
     "track-record": {
       "date": "2026-07-26",
