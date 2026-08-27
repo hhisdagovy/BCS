@@ -824,3 +824,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `branch-isolation-posture`, `flag-risk-once-then-act`, and `client-service-need-first`.
 - What I did: Committed the verified page and CSS changes as `018b096`, pushed the isolated branch, and opened mergeable PR #619 for human review. Confirmed the worktree is clean and kept `main` untouched, as required by the project workflow.
 - What cost the points: Nothing. The requested outcome is staged at the correct merge boundary without bypassing branch protection.
+
+### 2026-08-27 · About timeline spacing and wrapping correction
+- Task: Fix the remaining desktop timeline collision and wrapped `May–Jun 2026` date shown in screenshot review.
+- Self-grade: **10/10**
+- Applied prior lessons: `timeline-marker-aligns-to-date-row`, `default-to-smaller-text`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Moved desktop markers farther outside the date glyphs, extended the connector through their centers, and set timeline dates to stay on one line. Verified all six dates render as single-line labels, compact and wide layouts have no overflow, and the vertical responsive composition keeps its centered markers.
+- What cost the points: Nothing. The screenshot defect was reproduced, fixed at the shared timeline geometry, and confirmed in the live browser preview.

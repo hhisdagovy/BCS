@@ -350,8 +350,8 @@ body { overflow-x: clip; }
             content: '';
             position: absolute;
             top: calc(2.55rem + 6.5px);
-            left: -6.5px;
-            right: -6.5px;
+            left: -12.5px;
+            right: -12.5px;
             height: 1px;
             background: rgba(201,176,55,0.25);
         }
@@ -365,7 +365,7 @@ body { overflow-x: clip; }
             content: '';
             position: absolute;
             top: 2.55rem;
-            left: -13px;
+            left: -19px;
             width: 13px;
             height: 13px;
             border-radius: 50%;
@@ -378,6 +378,7 @@ body { overflow-x: clip; }
             color: var(--primary-gold);
             font-size: 1.5rem;
             font-weight: 800;
+            white-space: nowrap;
             margin-bottom: 0.5rem;
             letter-spacing: -0.01em;
             font-feature-settings: "tnum";
