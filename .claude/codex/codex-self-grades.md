@@ -817,3 +817,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `timeline-marker-aligns-to-date-row`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
 - What I did: Centered the 13px marker against the date row's inherited 1.6 line-height, moved the desktop connector through the same center, preserved the vertical mobile line, and versioned the stylesheet so the in-app preview could not reuse stale CSS. Browser geometry now differs by 0.11px at compact and wide layouts, with no overflow.
 - What cost the points: The previous pass aligned the marker's top edge instead of its visual center, and the cached stylesheet made that miss persist in the preview. A 10/10 first pass would have measured the date line box center and cache state before handing it back.
+
+### 2026-08-27 · About timeline PR handoff
+- Task: Ship the approved About timeline and marker alignment toward `main`.
+- Self-grade: **10/10**
+- Applied prior lessons: `branch-isolation-posture`, `flag-risk-once-then-act`, and `client-service-need-first`.
+- What I did: Committed the verified page and CSS changes as `018b096`, pushed the isolated branch, and opened mergeable PR #619 for human review. Confirmed the worktree is clean and kept `main` untouched, as required by the project workflow.
+- What cost the points: Nothing. The requested outcome is staged at the correct merge boundary without bypassing branch protection.
