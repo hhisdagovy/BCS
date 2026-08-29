@@ -645,6 +645,9 @@
 {"from": "live-contract-value-reuses-reprice-engine", "to": "capture-stoppropagation-kills-own-bubble-handlers", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "live-contract-value-reuses-reprice-engine", "to": "assertion-tolerance-must-match-value-units", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "live-contract-value-reuses-reprice-engine", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from":"live-contract-value-reuses-reprice-engine","to":"filtered-signal-metrics-preserve-definitions","rel":"supports"}
+{"from":"scale-outs-trade-payoff-for-hit-rate","to":"bucket-vs-target-ranges-are-different-quantities","rel":"supports"}
+{"from":"scale-outs-trade-payoff-for-hit-rate","to":"live-contract-value-reuses-reprice-engine","rel":"supports"}
 {"from": "responsive-css-written-is-not-verified", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "touch-target-floor-beats-compact-layout", "to": "compact-over-stacked", "rel": "refines", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
 {"from": "touch-target-floor-beats-compact-layout", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
@@ -799,6 +802,7 @@
 {"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "pages-rerun-duplicate-artifacts", "rel": "refines"}
 {"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
 {"from":"copy-pinned-guards-follow-the-constant","to":"bucket-vs-target-ranges-are-different-quantities","rel":"supports"}
+{"from":"bucket-vs-target-ranges-are-different-quantities","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
 {"from":"copy-pinned-guards-follow-the-constant","to":"think-bank-verify-is-the-ci-gate","rel":"supports"}
 {"from":"dead-space-is-a-layout-bug-not-a-styling-one","to":"density-is-a-feature","rel":"supports"}
 {"from":"reuse-the-neighbours-computed-values-verbatim","to":"harness-by-slicing-verifies-gated-pages","rel":"supports"}
