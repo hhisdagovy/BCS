@@ -859,3 +859,7 @@
 {"from":"no-gold-outline-panel-borders","to":"no-unnecessary-icons","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"requested-preview-lifetime-outlives-turn","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
 {"from":"remove-full-vertical-slice-not-just-the-markup","to":"nav-footer-injection","rel":"applies-to","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"pooled-cohort-can-be-one-ticker-in-disguise","rel":"refines","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"filtered-signal-metrics-preserve-definitions","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
