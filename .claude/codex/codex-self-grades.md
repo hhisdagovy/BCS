@@ -887,6 +887,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the shared footer form markup, its page-specific exception, Supabase subscription handler, desktop and mobile styles, and reduced-motion rules. Simplified the footer lead area to one full-width column. Verified the signal page and homepage contain zero footer signup elements, one full-width lead child, zero console errors, and no empty right column at the annotated 1219×986 viewport.
 - What cost the points: Nothing. The complete shared feature slice is removed site-wide and the surrounding footer layout was directly verified.
 
+### 2026-08-28 · Six-ticker signal engine performance audit
+- Task: Inspect the live signal code and resolved signal rows for SPY, AAPL, AMZN, META, NVDA, and TSLA, then produce an improvement report.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `pooled-cohort-can-be-one-ticker-in-disguise`, `measured-inputs-are-still-a-modeled-outcome`, `filtered-signal-metrics-preserve-definitions`, and `channel-comparisons-disclose-data-windows`.
+- What I did: Audited the shared screener gates, ticker-specific target geometry, stop confirmation, contract selector, premium shadow logger, and observation-only circuit breaker. Recomputed six-ticker profit factor, modeled option edge, target ladder, direction, timing, continuation, and scaled-exit diagnostics from the live Supabase snapshot. Delivered a portable HTML report, canonical artifact JSON, and executed notebook on an isolated signal-repo branch with browser validation at desktop and mobile widths.
+- What cost the points: Historical exit quotes were unavailable for most rows, so the report must remain fenced as a constant-entry-IV modeled outcome. The portable reader also needed a narrow wrapper override for its 100vw header before browser QA passed. A 10/10 run would have had measured bid/ask/mid exits and a first-pass reader-safe layout.
 ### 2026-08-28 · Target-return performance scenarios
 - Task: Recalculate profit factor and per-signal edge using realistic TP1, TP2, and TP3 option-contract return ranges.
 - Self-grade: **10/10**
