@@ -886,3 +886,24 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `client-service-need-first`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Removed the shared footer form markup, its page-specific exception, Supabase subscription handler, desktop and mobile styles, and reduced-motion rules. Simplified the footer lead area to one full-width column. Verified the signal page and homepage contain zero footer signup elements, one full-width lead child, zero console errors, and no empty right column at the annotated 1219×986 viewport.
 - What cost the points: Nothing. The complete shared feature slice is removed site-wide and the surrounding footer layout was directly verified.
+
+### 2026-08-28 · Target-return performance scenarios
+- Task: Recalculate profit factor and per-signal edge using realistic TP1, TP2, and TP3 option-contract return ranges.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `win-strictly-tp1-cross-only`, `filtered-signal-metrics-preserve-definitions`, `bucket-vs-target-ranges-are-different-quantities`, and `measured-inputs-are-still-a-modeled-outcome`.
+- What I did: Queried the current live signal set, reconciled 331 resolved signals across all 6 channels, preserved the canonical TP1-cross win rate, and modeled the user's 50% to 60% TP1, 80% to 90% TP2, and 100% to 200% TP3 contract-return ranges against the existing measured loss buckets. Reported both a highest-target mark model and an executable 50/25/25 scale-out model so the result does not treat a later target stamp as a full-position fill. The midrange all-channel result is 2.22 profit factor and +25.6% modeled edge under highest-target marking, versus 1.10 and +2.1% under the scale-out plan.
+- What cost the points: Nothing. The answer uses live denominators, preserves the public win definition, separates modeled contract returns from measured underlying returns, and makes the execution assumption visible.
+
+### 2026-08-28 · Actual-exit contract premium audit
+- Task: Calculate what the signal performance says when using the premiums BCS entered at and the times the positions actually exited.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `inspect-data-before-querying`, `live-contract-value-reuses-reprice-engine`, `filtered-signal-metrics-preserve-definitions`, and `measured-inputs-are-still-a-modeled-outcome`.
+- What I did: Confirmed the live table stores each alerted entry premium, strike, expiration, entry underlying, final exit underlying, and exact exit timestamp, but no option exit premium. Repriced the same contract at the actual exit for 314 of 331 resolved signals using the tested constant-entry-IV engine. Reported one-contract profit factor, equal-signal contract edge, positive-at-final-exit rate, average premium, average one-contract P&L, and coverage for every channel. The all-channel result is 1.34 one-contract profit factor, +5.3% modeled contract edge, and 28.7% positive at final exit. TSLA and META are the only clearly strong channels.
+- What cost the points: The historical option-minute feed proved the observed-market backfill is possible, but its request cap prevented a representative full sample in this response. I also tested the lower-capacity key before the primary key. A 10/10 run would probe both keys and the rate limit first, then complete a throttled backfill before comparing modeled and observed exit premiums.
+
+### 2026-08-28 · TP1, TP2, TP3, and scaled exit comparison
+- Task: Break contract-premium performance down by full TP1 exit, strict TP2 exit, TP3/final exit, and 50/25/25 scaling.
+- Self-grade: **10/10**
+- Applied prior lessons: `bucket-vs-target-ranges-are-different-quantities`, `live-contract-value-reuses-reprice-engine`, `win-strictly-tp1-cross-only`, and `track-record-two-models`.
+- What I did: Repriced the live resolved signal set under four deterministic exit rules using each contract's stored entry premium and recorded target or final-exit timestamp. Reported positive-return rate, one-contract profit factor, equal-signal edge, and average one-contract P&L. Across all channels, full TP1 produced 0.85 profit factor and -4.7% edge, strict TP2 produced 0.90 and -3.2%, TP3/final produced 1.34 and +5.3%, and 50/25/25 scaling produced 0.96 and -2.6%. Also reconciled the target-stamp values: TP1 averaged +38.1%, TP2 +69.8%, and TP3 +141.1% among priceable target hits.
+- What cost the points: Nothing. The comparison uses one live denominator, explicit strategy rules, tested premium repricing, per-strategy coverage, and keeps target-stamp returns separate from full-sample strategy outcomes.
