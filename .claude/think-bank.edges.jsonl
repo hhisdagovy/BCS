@@ -867,3 +867,6 @@
 {"from":"ticker-specific-eligibility-before-global-exit-change","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
 {"from":"ticker-specific-eligibility-before-global-exit-change","to":"filtered-signal-metrics-preserve-definitions","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
 {"from":"ticker-specific-eligibility-before-global-exit-change","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"ticker-specific-eligibility-before-global-exit-change","rel":"complements","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"fix-the-mechanism-not-the-symptom","rel":"example-of","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"telegram-signal-delivery","rel":"supports","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}

@@ -893,6 +893,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `pooled-cohort-can-be-one-ticker-in-disguise`, `measured-inputs-are-still-a-modeled-outcome`, `filtered-signal-metrics-preserve-definitions`, and `channel-comparisons-disclose-data-windows`.
 - What I did: Audited the shared screener gates, ticker-specific target geometry, stop confirmation, contract selector, premium shadow logger, and observation-only circuit breaker. Recomputed six-ticker profit factor, modeled option edge, target ladder, direction, timing, continuation, and scaled-exit diagnostics from the live Supabase snapshot. Delivered a portable HTML report, canonical artifact JSON, and executed notebook on an isolated signal-repo branch with browser validation at desktop and mobile widths.
 - What cost the points: Historical exit quotes were unavailable for most rows, so the report must remain fenced as a constant-entry-IV modeled outcome. The portable reader also needed a narrow wrapper override for its 100vw header before browser QA passed. A 10/10 run would have had measured bid/ask/mid exits and a first-pass reader-safe layout.
+
+### 2026-08-29 · Ticker entry policy and SPY one-minute target monitor
+- Task: Restrict META and AMZN entry windows, silence selected live puts, leave TSLA unchanged, fix missed intrabar SPY targets, and confirm VPS access.
+- Self-grade: **9/10**
+- Applied prior lessons: `ticker-specific-eligibility-before-global-exit-change`, `fix-the-mechanism-not-the-symptom`, `telegram-signal-delivery`, `branch-isolation-posture`, and `client-service-need-first`.
+- What I did: Added one named live-entry policy for META 11:00–14:00 ET, AMZN 09:30–10:30 ET, and put silencing on AAPL, AMZN, NVDA, and SPY. Kept META calls and puts, left TSLA untouched, and preserved every existing exit rule. Added a target-only SPY 1m monitor that accepts calls at or above TP prices between the 5m scans while leaving stop confirmation on the 5m path. Verified saved root SSH access, reconciled relevant VPS code hashes against `origin/main`, ran all 137 synthetic tests, verified the 1m quote path, and opened signal PR #54.
+- What cost the points: The live VPS checkout has extensive uncommitted runtime and code state, so deployment and cron activation correctly remain owner-gated. A 10/10 outcome requires a safe VPS reconciliation after merge and one supervised market-hours alert check without risking a duplicate subscriber alert.
 ### 2026-08-28 · Target-return performance scenarios
 - Task: Recalculate profit factor and per-signal edge using realistic TP1, TP2, and TP3 option-contract return ranges.
 - Self-grade: **10/10**
