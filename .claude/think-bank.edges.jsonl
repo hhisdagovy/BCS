@@ -870,3 +870,6 @@
 {"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"ticker-specific-eligibility-before-global-exit-change","rel":"complements","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
 {"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"fix-the-mechanism-not-the-symptom","rel":"example-of","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
 {"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"telegram-signal-delivery","rel":"supports","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"backtest-policy-and-execution-separately","to":"measured-inputs-are-still-a-modeled-outcome","rel":"guards","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"backtest-policy-and-execution-separately","to":"ticker-specific-eligibility-before-global-exit-change","rel":"validates","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"backtest-policy-and-execution-separately","to":"separate-target-monitor-from-entry-and-stop-cadence","rel":"tests","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
