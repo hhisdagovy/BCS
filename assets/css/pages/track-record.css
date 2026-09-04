@@ -298,19 +298,17 @@
             background: rgba(255,255,255,0.09);
         }
         .tr-bt-card {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            gap: 0.75rem;
+            display: block;
+            position: relative;
             min-height: 4.7rem;
             padding: 0.8rem 0.9rem;
             background: rgba(10,14,22,0.94);
         }
         .tr-bt-top {
             display: flex;
-            flex-direction: column;
             align-items: flex-start;
-            gap: 0.25rem;
+            justify-content: space-between;
+            gap: 0.75rem;
             margin: 0;
         }
         .tr-bt-sym {
@@ -320,16 +318,16 @@
             color: var(--primary-gold);
         }
         .tr-bt-count {
-            font-size: 0.52rem;
-            font-weight: 700;
-            letter-spacing: 0.07em;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.38);
             white-space: nowrap;
         }
-        .tr-bt-metric { text-align: right; }
+        .tr-bt-metric { margin-top: 0.75rem; text-align: center; }
         .tr-bt-mval {
-            font-size: 1.45rem;
+            font-size: 1.7rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             font-variant-numeric: tabular-nums;
@@ -890,10 +888,10 @@
            its closed count still share one line at 360px. */
         @media (max-width: 460px) {
             .tr-bt-card { min-height: 4.4rem; padding: 0.7rem; }
-            .tr-bt-top { gap: 0.2rem; }
+            .tr-bt-top { gap: 0.4rem; }
             .tr-bt-sym { font-size: 0.9rem; }
-            .tr-bt-count { font-size: 0.5rem; letter-spacing: 0.03em; }
-            .tr-bt-mval { font-size: 1.3rem; }
+            .tr-bt-count { font-size: 0.9rem; letter-spacing: 0.02em; }
+            .tr-bt-mval { font-size: 1.55rem; }
         }
 
         @media (max-width: 360px) {
