@@ -920,3 +920,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `client-service-need-first`, `refine-deletes-before-it-polishes`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
 - What I did: Reduced the visible summary from 8 metrics to 4, promoted the 338 resolved-trade denominator over the unrelated 907 delivery count, replaced the two-tier scoreboard with one flat strip, collapsed all methodology and legal copy into one accessible disclosure without deleting any fence, and converted 6 oversized ticker cards into a compact comparison ledger. Removed the pulsing dot, metric gradients, colored average-return figures, decorative icons, repeated qualifier copy, and hover lift. Verified live data at desktop and 390px mobile, disclosure open and close, 6 ticker results, zero horizontal overflow, zero browser errors, legal guards, engine-aligned methodology ranges, and 5,220 track-record assertions.
 - What cost the points: Nothing. The section now answers the prospect's trust question first, preserves the complete evidence trail on demand, and passed both visual and data-integrity checks.
+
+### 2026-09-04 · Track Record Codex preview handoff
+- Task: Reopen the completed Track Record cleanup in Codex's built-in browser and keep the local preview available.
+- Self-grade: **10/10**
+- Applied prior lessons: `requested-preview-lifetime-outlives-turn`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Restarted the exact isolated branch on `127.0.0.1:4173`, opened the extensionless Track Record route in the visible Codex browser panel, marked the tab as a deliverable, and left the server running. Verified the current branch headline, 338 resolved trades, 907 published signals, 6 ticker cards, zero horizontal overflow, and zero browser errors.
+- What cost the points: Nothing. The requested branch, origin, browser surface, live data, and preview lifetime were all verified directly.
