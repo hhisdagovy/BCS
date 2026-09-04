@@ -1046,3 +1046,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
 - What I did: Added a small count top offset that leaves the count center within 1px of the ticker center, and added a semantic Contract Open header class with centered alignment. Verified the desktop 1920px preview, exact value/subline centerlines, zero overflow, zero browser errors, and 5,220 track-record assertions.
 - What cost the points: Nothing. Both small alignment corrections are scoped to their intended fields.
+
+### 2026-09-04 · Added ticker profit factors and simplified Potential Return header
+- Task: Add a Win Rate label and per-ticker Profit Factor beneath each tile, then remove the redundant Modeled tag from the Potential Return table header.
+- Self-grade: **9/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Derived each ticker’s profit factor from the same resolved terminal rows and direction-aware stock movement used by the page, rendered it as a compact value-plus-label beneath Win Rate, and removed only the header’s duplicate Modeled tag while retaining the modeled rail fence and disclosure. Verified desktop and in-app previews, all six values, no overflow, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: The per-ticker PF is a measured stock-movement ratio rather than the separate modeled portfolio PF, so the UI keeps the label explicit and does not imply option-fill performance.

@@ -259,6 +259,12 @@
            Only resolved trades (those with a recorded exit_reason) are counted,
            matching how the headline outcome metrics are measured. */
         const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+        function tickerProfitFactor(rows) {
+            const moves = rows.map(stockPnl).filter(v => Number.isFinite(v));
+            const grossWins = moves.filter(v => v > 0).reduce((sum, v) => sum + v, 0);
+            const grossLosses = Math.abs(moves.filter(v => v < 0).reduce((sum, v) => sum + v, 0));
+            return grossLosses > 0 ? grossWins / grossLosses : null;
+        }
         function renderPerTicker() {
             const host = document.getElementById('trByTicker');
             if (!host) return;
@@ -269,16 +275,18 @@
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
                         + '<span class="tr-bt-sym">' + sym + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div></div>'
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">—</span><span class="tr-bt-pf-label">Profit Factor</span></div></div>'
                         + '</div>';
                 }
                 const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
                 const wins = withTerminalExit.filter(isWinner).length;
                 const winPct = withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : 0;
+                const pf = tickerProfitFactor(withTerminalExit);
+                const pfText = pf == null ? '—' : pf.toFixed(2) + 'x';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + sym + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div></div>'
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">Profit Factor</span></div></div>'
                     + '</div>';
             }).join('');
             host.innerHTML = cards;
