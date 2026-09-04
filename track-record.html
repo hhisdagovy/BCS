@@ -56,59 +56,44 @@
         <div class="tr-shell tr-hero-grid">
             <div class="tr-hero-copy">
                 <div class="tr-eyebrow">
-                    <span class="tre-dot"></span>
-                    Public Track Record · Closed Signals Only
+                    Public track record
                 </div>
-                <h1>Every closed trade.<br><em>Every outcome.</em></h1>
+                <h1>Every result.<br><em>One public record.</em></h1>
                 <p class="tr-hero-desc">
-                    This public track record lists closed Blue Chip Signals alerts—including wins, losses, and stop-outs—and explains how each outcome is measured. Open positions remain excluded until they close.
+                    Review every closed Blue Chip Signals alert, including wins, losses, and stop-outs.
                 </p>
-                <div class="tr-hero-disclaimer">
-                    <i class="fas fa-shield-halved"></i>
-                    Closed signals only. Open positions stay member-only.
-                </div>
             </div>
 
             <!-- Summary stats -->
             <div class="tr-scoreboard">
                 <div class="tr-summary-hero">
-                    <div class="tr-summary-hero-value" id="trHero">0</div>
-                    <div class="tr-summary-hero-label"><strong>Signals Delivered</strong> Live database total</div>
+                    <div class="tr-summary-hero-value" id="trResolved">0</div>
+                    <div class="tr-summary-hero-label"><strong>Resolved trades</strong> With recorded exits</div>
                 </div>
                 <div class="tr-figure-row tr-summary-row">
                     <div class="tr-stat">
-                        <div class="tr-stat-value gold" id="trPF">0</div>
-                        <div class="tr-stat-label">Profit Factor</div>
+                        <div class="tr-stat-value" id="trHero">0</div>
+                        <div class="tr-stat-label">Signals published</div>
                     </div>
                     <div class="tr-stat">
-                        <div class="tr-stat-value" id="trWlRatio">0</div>
-                        <div class="tr-stat-label">Win / Loss Ratio</div>
+                        <div class="tr-stat-value gold" id="trWin">0</div>
+                        <div class="tr-stat-label">Win rate</div>
                     </div>
                     <div class="tr-stat">
-                        <div class="tr-stat-value" id="trEdge">0</div>
-                        <div class="tr-stat-label">Per-Signal Edge</div>
+                        <div class="tr-stat-value" id="trPF">0</div>
+                        <div class="tr-stat-label">Profit factor</div>
                     </div>
-                </div>
-
-                <div class="tr-figure-row tr-detail-strip">
-                    <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">0</span></div>
-                    <div class="ds-item"><span class="ds-label">Resolved Trades</span><span class="ds-value" id="trResolved">0</span></div>
-                    <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
-                    <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
                 </div>
             </div>
         </div>
 
-        <!-- ============================================================
-             FOOTNOTE — methodology reference + disclaimer.
-             Runs as a band on the same two-column rhythm: the method
-             disclosure sits under the copy, the disclaimers sit under
-             the figures they qualify.
-             ============================================================ -->
+        <!-- Methodology and legal context stay available without competing
+             with the headline results. -->
         <div class="tr-shell tr-footnote">
             <details class="tr-method">
-                <summary class="tr-method-summary"><i class="fas fa-circle-info"></i> How outcomes are measured</summary>
+                <summary class="tr-method-summary">Methodology and disclosures</summary>
                 <div class="tr-method-body">
+                    <p class="tr-method-intro">A win means the alert crossed TP1. Resolved trades are closed alerts with a recorded exit.</p>
                     <div class="tr-fn-method">
                         <span class="tr-fn-label">Measured contract return at each target</span>
                         <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
@@ -122,16 +107,12 @@
                     <p class="tr-fn-ratchet">A trade can cross TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
                     <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
                     <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to the measured ranges above with a small theta drag. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
+                    <div class="tr-fn-notes">
+                        <p class="tr-fn-disclaimer">Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.</p>
+                        <p class="tr-fn-disclaimer tr-fn-availability">Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.</p>
+                    </div>
                 </div>
             </details>
-            <div class="tr-fn-notes">
-                <p class="tr-fn-disclaimer">
-                    <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
-                </p>
-                <p class="tr-fn-disclaimer tr-fn-availability">
-                    <i class="fas fa-clock-rotate-left"></i>Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.
-                </p>
-            </div>
         </div>
     </section>
 
@@ -143,8 +124,7 @@
     <section class="tr-byticker-wrap">
         <div class="tr-shell">
             <div class="tr-byticker-head">
-                <h2 class="tr-byticker-title">Performance by ticker</h2>
-                <p class="tr-byticker-sub">Each name trades differently. These are resolved closed trades only, measured the same way as the headline stats.</p>
+                <h2 class="tr-byticker-title">Win rate by ticker</h2>
             </div>
             <div class="tr-byticker-grid" id="trByTicker">
                 <div class="tr-bt-empty">Loading per-ticker breakdown…</div>

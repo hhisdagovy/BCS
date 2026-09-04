@@ -867,3 +867,6 @@
 {"from":"ticker-specific-eligibility-before-global-exit-change","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
 {"from":"ticker-specific-eligibility-before-global-exit-change","to":"filtered-signal-metrics-preserve-definitions","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
 {"from":"ticker-specific-eligibility-before-global-exit-change","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"proof-pages-lead-with-relevant-sample","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"proof-pages-lead-with-relevant-sample","to":"refine-deletes-before-it-polishes","rel":"example-of","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"proof-pages-lead-with-relevant-sample","to":"performance-numbers-must-be-fenced","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}

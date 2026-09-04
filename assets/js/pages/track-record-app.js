@@ -183,10 +183,7 @@
             }
         }
 
-        /* Marketing stats RPC — same source of truth used by the homepage.
-           Returns a jsonb with profit_factor, win_loss_ratio, per_signal_edge,
-           best_win, best_streak, win_rate, tp1_hit_rate, avg_win, avg_loss,
-           and total_alerts. */
+        /* Marketing stats RPC — same source of truth used by the homepage. */
         async function fetchMarketingStats() {
             try {
                 const sb = await getSupabase();
@@ -200,9 +197,8 @@
         }
 
         function renderStats(stats) {
-            /* trWin and trResolved are deliberately absent: they are derived
-               from the live rows by renderOutcomeTiles(), not from the RPC. */
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trAvgWin', 'trAvgLoss'];
+            /* Win rate and resolved trades come from renderOutcomeTiles(). */
+            const statIds = ['trHero', 'trPF'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -230,15 +226,7 @@
                 animateStatText(id, value, formatter);
             };
 
-            /* Main edge tiles */
             render('trPF',      'profit_factor',   v => v.toFixed(2));
-            render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-
-            /* Detail strip. Avg Winner / Avg Loser stay on the RPC: they are the
-               stock-movement return model, which is measured, not TP-based. */
-            render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
-            render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
         }
 
         /* ---- Win Rate + Resolved Trades: derived from the live rows ----
