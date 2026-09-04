@@ -275,7 +275,7 @@
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
                         + '<span class="tr-bt-sym">' + sym + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-label">PF</span><span class="tr-bt-pf-value">—</span></div></div>'
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">—</span><span class="tr-bt-pf-label">PF</span></div></div>'
                         + '</div>';
                 }
                 const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
@@ -286,7 +286,7 @@
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + sym + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-label">PF</span><span class="tr-bt-pf-value">' + pfText + '</span></div></div>'
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">PF</span></div></div>'
                     + '</div>';
             }).join('');
             host.innerHTML = cards;

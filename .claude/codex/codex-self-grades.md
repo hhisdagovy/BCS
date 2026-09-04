@@ -1067,3 +1067,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
 - What I did: Added a small “PF Profit Factor” key above the ticker comparison bar, preserving the compact tile treatment while removing ambiguity.
 - What cost the points: Nothing. The definition is visible once without repeating the long caption in every tile.
+
+### 2026-09-04 · Led ticker PF rows with the value
+- Task: Flip the compact ticker PF row so the number appears before the abbreviation.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked` and `verify-in-a-real-browser`.
+- What I did: Reordered the inline PF row to value first, PF second, matching the reading order of the primary metrics while retaining the explanatory key.
+- What cost the points: Nothing. The change is scoped to content order and keeps the visual footprint unchanged.
