@@ -142,6 +142,13 @@
         function isWinner(r) {
             return hasTp1Hit(r);
         }
+        function exitTone(reason) {
+            const text = normalizeExitReason(reason);
+            if (text.includes('target') || text.includes('tp1') || text.includes('tp2')) return 'target';
+            if (text.includes('stop') || text.includes('failed')) return 'risk';
+            if (text.includes('trailing') || text.includes('force close') || text.includes('end of day')) return 'managed';
+            return 'neutral';
+        }
 
         /* ---- data ----
            Paged to completion, not capped. The Win Rate and Resolved Trades
@@ -334,7 +341,7 @@
                     + contractOpenCell(r)
                     + stockMoveCell(r, entry, exit, pnl, winLoss)
                     + potentialReturnCell(r)
-                    + '<td class="tr-exit-reason" data-label="Exit">' + (r.exit_reason || '—') + '</td>'
+                    + '<td class="tr-exit-reason" data-label="Exit"><span class="tr-exit-chip ' + exitTone(r.exit_reason) + '">' + (r.exit_reason || '—') + '</span></td>'
                     + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
                     + '</tr>';
             }).join('');

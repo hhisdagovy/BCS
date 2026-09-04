@@ -911,3 +911,4 @@
 {"from":"put-control-label-under-its-rail","to":"minimum-slider-label-needs-vertical-clearance","rel":"supersedes","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"name-interactive-rails-by-their-job","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"use-action-language-for-view-controls","to":"name-interactive-rails-by-their-job","rel":"sharpens","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"exit-reasons-benefit-from-semantic-chips","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}

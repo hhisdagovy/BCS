@@ -641,6 +641,16 @@
             font-size: 0.74rem;
             color: rgba(255,255,255,0.55);
         }
+        .tr-exit-chip {
+            display: inline-block;
+            padding: 0.24rem 0.45rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 5px;
+            line-height: 1.2;
+        }
+        .tr-exit-chip.target { color: #9be7a3; background: rgba(76,175,80,0.1); border-color: rgba(122,223,133,0.24); }
+        .tr-exit-chip.managed { color: #d7c68e; background: rgba(201,176,55,0.09); border-color: rgba(201,176,55,0.24); }
+        .tr-exit-chip.risk { color: #ffadad; background: rgba(248,113,113,0.09); border-color: rgba(248,113,113,0.22); }
         .tr-closed-time {
             font-size: 0.74rem;
             color: rgba(255,255,255,0.42);

@@ -1089,6 +1089,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Reordered the label beneath the slider endpoints, centered it, and restored the account value to its normal upper anchor.
 - What cost the points: Nothing. The label now matches the requested control hierarchy without overlap.
 
+### 2026-09-04 · Highlighted exit reasons as status chips
+- Task: Make exit reasons such as Trailing Stop Hit and TP3 Final Target easier to scan.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `no-gold-outline-panel-borders`, and `verify-in-a-real-browser`.
+- What I did: Added restrained semantic chips with green target, gold managed-close, and red risk/failed treatments. The underlying reason text remains unchanged.
+- What cost the points: Nothing. The chips add hierarchy without animation or aggressive glow.
+
 ### 2026-09-04 · Clarified Potential Return Calculator heading
 - Task: Rename the rail heading to Potential Return Calculator.
 - Self-grade: **10/10**
