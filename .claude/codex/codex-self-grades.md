@@ -1088,3 +1088,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `proof-unit-centers-with-its-supporting-detail` and `verify-in-a-real-browser`.
 - What I did: Reordered the label beneath the slider endpoints, centered it, and restored the account value to its normal upper anchor.
 - What cost the points: Nothing. The label now matches the requested control hierarchy without overlap.
+
+### 2026-09-04 · Clarified Potential Return Calculator heading
+- Task: Rename the rail heading to Potential Return Calculator.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
+- What I did: Updated the existing rail label only, preserving all calculator behavior and disclosures.
+- What cost the points: Nothing. The heading now names the control directly.
