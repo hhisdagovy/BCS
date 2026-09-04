@@ -82,6 +82,10 @@
             if (d < 30)    return d + 'd ago';
             return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
+        function formatExpiration(expiration) {
+            const match = String(expiration || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return match ? match[2] + '/' + match[3] + '/' + match[1] : (expiration || '—');
+        }
         function chooseExit(r) {
             /* Underlying stock price at the exit moment — not an option premium. */
             if (r.exit_price != null) return Number(r.exit_price);
@@ -138,6 +142,13 @@
         function isWinner(r) {
             return hasTp1Hit(r);
         }
+        function exitTone(reason) {
+            const text = normalizeExitReason(reason);
+            if (text.includes('target') || text.includes('tp1') || text.includes('tp2')) return 'target';
+            if (text.includes('stop') || text.includes('failed')) return 'risk';
+            if (text.includes('trailing') || text.includes('force close') || text.includes('end of day')) return 'managed';
+            return 'neutral';
+        }
 
         /* ---- data ----
            Paged to completion, not capped. The Win Rate and Resolved Trades
@@ -183,10 +194,7 @@
             }
         }
 
-        /* Marketing stats RPC — same source of truth used by the homepage.
-           Returns a jsonb with profit_factor, win_loss_ratio, per_signal_edge,
-           best_win, best_streak, win_rate, tp1_hit_rate, avg_win, avg_loss,
-           and total_alerts. */
+        /* Marketing stats RPC — same source of truth used by the homepage. */
         async function fetchMarketingStats() {
             try {
                 const sb = await getSupabase();
@@ -200,9 +208,8 @@
         }
 
         function renderStats(stats) {
-            /* trWin and trResolved are deliberately absent: they are derived
-               from the live rows by renderOutcomeTiles(), not from the RPC. */
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trAvgWin', 'trAvgLoss'];
+            /* Win rate and resolved trades come from renderOutcomeTiles(). */
+            const statIds = ['trHero', 'trPF'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
                 return;
@@ -230,15 +237,7 @@
                 animateStatText(id, value, formatter);
             };
 
-            /* Main edge tiles */
             render('trPF',      'profit_factor',   v => v.toFixed(2));
-            render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-
-            /* Detail strip. Avg Winner / Avg Loser stay on the RPC: they are the
-               stock-movement return model, which is measured, not TP-based. */
-            render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
-            render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
         }
 
         /* ---- Win Rate + Resolved Trades: derived from the live rows ----
@@ -267,6 +266,12 @@
            Only resolved trades (those with a recorded exit_reason) are counted,
            matching how the headline outcome metrics are measured. */
         const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+        function tickerProfitFactor(rows) {
+            const moves = rows.map(stockPnl).filter(v => Number.isFinite(v));
+            const grossWins = moves.filter(v => v > 0).reduce((sum, v) => sum + v, 0);
+            const grossLosses = Math.abs(moves.filter(v => v < 0).reduce((sum, v) => sum + v, 0));
+            return grossLosses > 0 ? grossWins / grossLosses : null;
+        }
         function renderPerTicker() {
             const host = document.getElementById('trByTicker');
             if (!host) return;
@@ -277,16 +282,18 @@
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
                         + '<span class="tr-bt-sym">' + sym + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div></div>'
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">—</span><span class="tr-bt-pf-label">PF</span></div></div>'
                         + '</div>';
                 }
                 const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
                 const wins = withTerminalExit.filter(isWinner).length;
                 const winPct = withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : 0;
+                const pf = tickerProfitFactor(withTerminalExit);
+                const pfText = pf == null ? '—' : pf.toFixed(2) + 'x';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + sym + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div></div>'
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">PF</span></div></div>'
                     + '</div>';
             }).join('');
             host.innerHTML = cards;
@@ -334,7 +341,7 @@
                     + contractOpenCell(r)
                     + stockMoveCell(r, entry, exit, pnl, winLoss)
                     + potentialReturnCell(r)
-                    + '<td class="tr-exit-reason" data-label="Exit">' + (r.exit_reason || '—') + '</td>'
+                    + '<td class="tr-exit-reason" data-label="Exit"><span class="tr-exit-chip ' + exitTone(r.exit_reason) + '">' + (r.exit_reason || '—') + '</span></td>'
                     + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
                     + '</tr>';
             }).join('');
@@ -415,7 +422,13 @@
             for (const row of result.rows) {
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
-                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
+                    {
+                        pnl: row.pnl,
+                        contracts: row.contracts,
+                        deployed: row.deployed,
+                        accepted: row.accepted,
+                        blockReason: row.blockReason
+                    }
                 );
             }
             updateModeledReadout();
@@ -453,14 +466,24 @@
             _modeledCur = gross;
         }
 
-        /* Cost to open one contract: the entry premium times 100. */
+        /* Opening capital: entry premium × 100 × the replay's sized contract
+           count. This keeps the displayed cost on the same account model as
+           the Potential Return column. */
         function contractOpenCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
                 return '<td class="col-right tr-pr" data-label="Contract"><span class="tr-pr-na">—</span></td>';
             }
-            return '<td class="col-right tr-pr" data-label="Contract">$' + Math.round(premium * 100).toLocaleString()
-                + '<span class="tr-pr-sub">$' + premium.toFixed(2) + ' premium</span></td>';
+            const oneContract = premium * 100;
+            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', oneContract));
+            if (!rep || !rep.accepted) {
+                return '<td class="col-right tr-pr" data-label="Contract"><span class="tr-pr-skip">Skipped</span>'
+                    + '<span class="tr-pr-sub">' + ((rep && rep.blockReason) || 'not sized in') + '</span></td>';
+            }
+            const cost = Number.isFinite(rep.deployed) ? rep.deployed : oneContract * rep.contracts;
+            const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
+            return '<td class="col-right tr-pr" data-label="Contract">$' + Math.round(cost).toLocaleString()
+                + '<span class="tr-pr-sub">' + count + ' · $' + oneContract.toFixed(0) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and
@@ -468,7 +491,7 @@
         function tradeCell(r, dir, strike) {
             const sub = [];
             if (strike && strike !== '—') sub.push(strike + ' strike');
-            if (r.expiration) sub.push(r.expiration);
+            if (r.expiration) sub.push(formatExpiration(r.expiration));
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
                 + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
@@ -537,7 +560,13 @@
             if (fill)   fill.style.width = pct + '%';
             if (handle) handle.style.left = pct + '%';
             if (val) {
-                val.style.left = pct + '%';
+            val.style.left = pct + '%';
+            val.style.top = '0';
+            val.style.transform = pct === 0
+                    ? 'translateX(0)'
+                    : pct === 100
+                        ? 'translateX(-100%)'
+                        : 'translateX(-50%)';
                 val.textContent = '$' + TR_ACCOUNTS[i].toLocaleString();
             }
         }
@@ -583,17 +612,4 @@
             renderTable();
             renderPerTicker();
             renderOutcomeTiles();
-
-            /* Keep the dataset live: re-fetch closed signals on an interval so a
-               newly closed trade joins the table and the model without a reload.
-               Current filters, sort, and model account are preserved. */
-            setInterval(async () => {
-                const fresh = await loadClosedSignals();
-                if (fresh == null) return; // keep showing existing data on a transient failure
-                _allRows = fresh;
-                buildReplayMap();
-                renderTable();
-                renderPerTicker();
-                renderOutcomeTiles();
-            }, 90 * 1000);
         })();

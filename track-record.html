@@ -55,84 +55,32 @@
 
         <div class="tr-shell tr-hero-grid">
             <div class="tr-hero-copy">
-                <div class="tr-eyebrow">
-                    <span class="tre-dot"></span>
-                    Public Track Record · Closed Signals Only
-                </div>
-                <h1>Every closed trade.<br><em>Every outcome.</em></h1>
-                <p class="tr-hero-desc">
-                    This public track record lists closed Blue Chip Signals alerts—including wins, losses, and stop-outs—and explains how each outcome is measured. Open positions remain excluded until they close.
-                </p>
-                <div class="tr-hero-disclaimer">
-                    <i class="fas fa-shield-halved"></i>
-                    Closed signals only. Open positions stay member-only.
-                </div>
+                <h1>Every result.<br><em>One public record.</em></h1>
             </div>
 
             <!-- Summary stats -->
             <div class="tr-scoreboard">
                 <div class="tr-summary-hero">
-                    <div class="tr-summary-hero-value" id="trHero">0</div>
-                    <div class="tr-summary-hero-label"><strong>Signals Delivered</strong> Live database total</div>
+                    <div class="tr-summary-hero-value" id="trResolved">0</div>
+                    <div class="tr-summary-hero-label"><strong>Resolved trades</strong> With recorded exits</div>
                 </div>
                 <div class="tr-figure-row tr-summary-row">
                     <div class="tr-stat">
-                        <div class="tr-stat-value gold" id="trPF">0</div>
-                        <div class="tr-stat-label">Profit Factor</div>
+                        <div class="tr-stat-value" id="trHero">0</div>
+                        <div class="tr-stat-label">Signals published</div>
                     </div>
                     <div class="tr-stat">
-                        <div class="tr-stat-value" id="trWlRatio">0</div>
-                        <div class="tr-stat-label">Win / Loss Ratio</div>
+                        <div class="tr-stat-value gold" id="trWin">0</div>
+                        <div class="tr-stat-label">Win rate</div>
                     </div>
                     <div class="tr-stat">
-                        <div class="tr-stat-value" id="trEdge">0</div>
-                        <div class="tr-stat-label">Per-Signal Edge</div>
+                        <div class="tr-stat-value" id="trPF">0</div>
+                        <div class="tr-stat-label">Profit factor</div>
                     </div>
-                </div>
-
-                <div class="tr-figure-row tr-detail-strip">
-                    <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">0</span></div>
-                    <div class="ds-item"><span class="ds-label">Resolved Trades</span><span class="ds-value" id="trResolved">0</span></div>
-                    <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
-                    <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
                 </div>
             </div>
         </div>
 
-        <!-- ============================================================
-             FOOTNOTE — methodology reference + disclaimer.
-             Runs as a band on the same two-column rhythm: the method
-             disclosure sits under the copy, the disclaimers sit under
-             the figures they qualify.
-             ============================================================ -->
-        <div class="tr-shell tr-footnote">
-            <details class="tr-method">
-                <summary class="tr-method-summary"><i class="fas fa-circle-info"></i> How outcomes are measured</summary>
-                <div class="tr-method-body">
-                    <div class="tr-fn-method">
-                        <span class="tr-fn-label">Measured contract return at each target</span>
-                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
-                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+39–85%</span></span>
-                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+85–183%</span></span>
-                        <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−26 to −53%</span></span>
-                    </div>
-                    <p class="tr-fn-ratchet">These ranges are measured, not estimated. Each is the middle half (25th to 75th percentile) of a Black-Scholes reprice of every closed signal on file, taken at the exact timestamp the target was stamped. They replace the earlier estimated ranges, which understated both the winners and the losses.</p>
-                    <p class="tr-fn-ratchet">A target range is what the contract was worth at the moment the target printed. It is not what the trade finished at. A TP1 trade is worth about +27% at the stamp and closes near −19% on average when the move reverses afterward, which is why the two figures differ.</p>
-                    <p class="tr-fn-ratchet">A win is strict: the trade crossed TP1. That is the only test. We count a TP1 cross when the touch time and touch price are both on file, when a later target was hit, or when the close reason is a TP outcome. Win Rate is wins divided by resolved trades, and Resolved Trades is that exact denominator.</p>
-                    <p class="tr-fn-ratchet">A trade can cross TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
-                    <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
-                    <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to the measured ranges above with a small theta drag. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
-                </div>
-            </details>
-            <div class="tr-fn-notes">
-                <p class="tr-fn-disclaimer">
-                    <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
-                </p>
-                <p class="tr-fn-disclaimer tr-fn-availability">
-                    <i class="fas fa-clock-rotate-left"></i>Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.
-                </p>
-            </div>
-        </div>
     </section>
 
     <!-- ================================================================
@@ -142,10 +90,7 @@
          ================================================================ -->
     <section class="tr-byticker-wrap">
         <div class="tr-shell">
-            <div class="tr-byticker-head">
-                <h2 class="tr-byticker-title">Performance by ticker</h2>
-                <p class="tr-byticker-sub">Each name trades differently. These are resolved closed trades only, measured the same way as the headline stats.</p>
-            </div>
+            <div class="tr-byticker-key"><span>PF</span> Profit Factor</div>
             <div class="tr-byticker-grid" id="trByTicker">
                 <div class="tr-bt-empty">Loading per-ticker breakdown…</div>
             </div>
@@ -205,8 +150,7 @@
 
                 <div class="tr-rail-panel tr-rail-return">
                     <div class="tr-ret-lead">
-                        <span class="tr-flabel">Potential Return</span>
-                        <span class="tr-ret-sub">Account size</span>
+                        <span class="tr-flabel">View Potential Return</span>
                     </div>
                     <div class="tr-slider">
                         <div class="tr-slider-val" id="trSliderVal">$10,000</div>
@@ -215,6 +159,7 @@
                             <div class="tr-slider-handle" id="trSliderHandle"></div>
                         </div>
                         <div class="tr-slider-ends"><span>$1k</span><span>$100k</span></div>
+                        <span class="tr-ret-sub">Account size</span>
                         <input type="range" id="trModelAccount" min="0" max="4" step="1" value="2" aria-label="Model account size">
                     </div>
                     <div class="tr-modeled-readout">
@@ -234,9 +179,9 @@
                         <thead>
                             <tr>
                                 <th>Trade</th>
-                                <th class="col-right">Contract Open</th>
+                                <th class="col-right tr-contract-col">Contract Open</th>
                                 <th class="col-right">Stock Move</th>
-                                <th class="col-right tr-modeled-col">Potential Return<span class="tr-modeled-tag">Modeled</span></th>
+                                <th class="col-right tr-modeled-col">Potential Return</th>
                                 <th>Exit Reason</th>
                                 <th>Closed</th>
                             </tr>
@@ -252,6 +197,34 @@
                 </div>
                 <button class="tr-load-more" id="trLoadMore" style="display:none;">Show all closed trades</button>
             </div>
+        </div>
+    </section>
+
+    <section class="tr-footnote">
+        <div class="tr-shell">
+            <details class="tr-method">
+                <summary class="tr-method-summary">Methodology and disclosures</summary>
+                <div class="tr-method-body">
+                    <p class="tr-method-intro">A win means the alert crossed TP1. Resolved trades are closed alerts with a recorded exit.</p>
+                    <div class="tr-fn-method">
+                        <span class="tr-fn-label">Measured contract return at each target</span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+39–85%</span></span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+85–183%</span></span>
+                        <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−26 to −53%</span></span>
+                    </div>
+                    <p class="tr-fn-ratchet">These ranges are measured, not estimated. Each is the middle half (25th to 75th percentile) of a Black-Scholes reprice of every closed signal on file, taken at the exact timestamp the target was stamped. They replace the earlier estimated ranges, which understated both the winners and the losses.</p>
+                    <p class="tr-fn-ratchet">A target range is what the contract was worth at the moment the target printed. It is not what the trade finished at. A TP1 trade is worth about +27% at the stamp and closes near −19% on average when the move reverses afterward, which is why the two figures differ.</p>
+                    <p class="tr-fn-ratchet">A win is strict: the trade crossed TP1. That is the only test. We count a TP1 cross when the touch time and touch price are both on file, when a later target was hit, or when the close reason is a TP outcome. Win Rate is wins divided by resolved trades, and Resolved Trades is that exact denominator.</p>
+                    <p class="tr-fn-ratchet">A trade can cross TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
+                    <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
+                    <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to the measured ranges above with a small theta drag. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
+                    <div class="tr-fn-notes">
+                        <p class="tr-fn-disclaimer">Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.</p>
+                        <p class="tr-fn-disclaimer tr-fn-availability">Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.</p>
+                    </div>
+                </div>
+            </details>
         </div>
     </section>
 
