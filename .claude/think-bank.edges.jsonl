@@ -894,6 +894,8 @@
 {"from":"ticker-win-rate-bar-uses-three-fixed-zones","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"sample-counts-should-not-outweigh-outcomes","to":"ticker-win-rate-bar-uses-three-fixed-zones","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"sample-counts-should-not-outweigh-outcomes","to":"default-to-smaller-text","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"align-counts-to-their-companion-baseline","to":"sample-counts-should-not-outweigh-outcomes","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"align-counts-to-their-companion-baseline","to":"proof-unit-centers-with-its-supporting-detail","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"variable-labels-need-a-fixed-scan-column","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"variable-labels-need-a-fixed-scan-column","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"summary-motion-runs-once-not-on-poll","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}

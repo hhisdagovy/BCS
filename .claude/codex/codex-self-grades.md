@@ -1039,3 +1039,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `default-to-smaller-text`, `compact-over-stacked`, and `verify-in-a-real-browser`.
 - What I did: Kept counts top right but reduced them to 0.72rem desktop and 0.68rem mobile, restoring the win rate as the clear primary tile value. Verified the live desktop bar, no overflow, no browser errors, and all legal, methodology, and 5,220 replay checks.
 - What cost the points: Nothing. The adjustment responds to the operator’s visual hierarchy feedback without undoing the requested placement.
+
+### 2026-09-04 · Fine-aligned ticker counts and Contract Open column
+- Task: Move ticker closed counts onto the ticker midline and center the Contract Open header with its values.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
+- What I did: Added a small count top offset that leaves the count center within 1px of the ticker center, and added a semantic Contract Open header class with centered alignment. Verified the desktop 1920px preview, exact value/subline centerlines, zero overflow, zero browser errors, and 5,220 track-record assertions.
+- What cost the points: Nothing. Both small alignment corrections are scoped to their intended fields.
