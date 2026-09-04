@@ -1096,6 +1096,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Added restrained semantic chips with green target, gold managed-close, and red risk/failed treatments. The underlying reason text remains unchanged.
 - What cost the points: Nothing. The chips add hierarchy without animation or aggressive glow.
 
+### 2026-09-04 · Moved methodology below the ledger
+- Task: Move the methodology and disclosure accordion below the Show All closed trades control.
+- Self-grade: **10/10**
+- Applied prior lessons: `refine-deletes-before-it-polishes`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Relocated the existing disclosure block after the full ledger, preserving every legal and measurement statement while making the record the page’s primary reading path.
+- What cost the points: Nothing. The move changes placement only.
+
 ### 2026-09-04 · Clarified Potential Return Calculator heading
 - Task: Rename the rail heading to Potential Return Calculator.
 - Self-grade: **10/10**
