@@ -997,3 +997,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
 - What I did: Converted the modeled readout to a two-column, two-row unit. The Modeled fence stays left, the account-scaled return amount anchors right, and the scope caption sits beneath that amount. Verified the desktop preview with matching right edges, no browser errors, legal guards, methodology alignment, and 5,220 replay assertions.
 - What cost the points: Nothing. The amount now has clear right-side priority without losing the modeled disclaimer cue.
+
+### 2026-09-04 · Centered modeled scope caption
+- Task: Enlarge the Modeled cue slightly and center the All Tickers · 10% Base Risk scope across the Potential Return card.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Increased the Modeled cue to a readable compact badge and made the scope caption span both readout columns, centered beneath the amount row. Verified desktop centerlines and no browser errors, plus legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. The scope now explains the full card instead of hanging under only the right-hand figure.

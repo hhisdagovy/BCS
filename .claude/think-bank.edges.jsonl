@@ -882,6 +882,8 @@
 {"from":"proof-unit-centers-with-its-supporting-detail","to":"account-scaled-cost-must-match-contract-count","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"modeled-readout-keeps-fence-and-amount-separate","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"modeled-readout-keeps-fence-and-amount-separate","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"scope-caption-spans-the-whole-modeled-card","to":"modeled-readout-keeps-fence-and-amount-separate","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"scope-caption-spans-the-whole-modeled-card","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"variable-labels-need-a-fixed-scan-column","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"variable-labels-need-a-fixed-scan-column","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"summary-motion-runs-once-not-on-poll","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
