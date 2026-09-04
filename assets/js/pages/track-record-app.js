@@ -327,19 +327,17 @@
 
             const showing = rows.slice(0, _displayN);
             tbody.innerHTML = showing.map(r => {
-                /* Entry / Exit feed the Stock Move cell's underlying-price subtext;
-                   stockPnl is the measured direction-aware move. */
+                /* Entry / Exit remain visible beneath the projected contract return
+                   so the modeled percentage keeps its underlying-price context. */
                 const entry  = r.price != null ? Number(r.price) : null;
                 const exit   = chooseExit(r);
-                const pnl    = stockPnl(r);
-                const winLoss = pnl != null && pnl >= 0 ? 'win' : 'loss';
                 const dir    = (r.contract_type || 'Call').toLowerCase();
                 const closedRel = relTime(chooseClosedAt(r));
                 const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
                 return '<tr>'
                     + tradeCell(r, dir, strike)
                     + contractOpenCell(r)
-                    + stockMoveCell(r, entry, exit, pnl, winLoss)
+                    + projectedContractReturnCell(r, entry, exit)
                     + potentialReturnCell(r)
                     + '<td class="tr-exit-reason" data-label="Exit"><span class="tr-exit-chip ' + exitTone(r.exit_reason) + '">' + (r.exit_reason || '—') + '</span></td>'
                     + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
@@ -424,6 +422,7 @@
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
                     {
                         pnl: row.pnl,
+                        modeledReturn: row.modeledReturn,
                         contracts: row.contracts,
                         deployed: row.deployed,
                         accepted: row.accepted,
@@ -472,17 +471,17 @@
         function contractOpenCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr" data-label="Contract"><span class="tr-pr-na">—</span></td>';
+                return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-na">—</span></td>';
             }
             const oneContract = premium * 100;
             const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', oneContract));
             if (!rep || !rep.accepted) {
-                return '<td class="col-right tr-pr" data-label="Contract"><span class="tr-pr-skip">Skipped</span>'
+                return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + ((rep && rep.blockReason) || 'not sized in') + '</span></td>';
             }
             const cost = Number.isFinite(rep.deployed) ? rep.deployed : oneContract * rep.contracts;
             const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
-            return '<td class="col-right tr-pr" data-label="Contract">$' + Math.round(cost).toLocaleString()
+            return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
                 + '<span class="tr-pr-sub">' + count + ' · $' + oneContract.toFixed(0) + ' each</span></td>';
         }
 
@@ -501,21 +500,25 @@
                 + '</td>';
         }
 
-        /* Measured stock-movement outcome: direction-aware P/L percent with the
-           underlying entry → exit prices folded in as subtext. A trade can hit
-           TP1 and still close below entry (trailing exits); it stays a win in
-           the outcome filter, so say why or the red percent reads as a bug. */
-        function stockMoveCell(r, entry, exit, pnl, winLoss) {
-            if (pnl == null) {
-                return '<td class="col-right tr-pnl" data-label="Outcome"><span class="tr-pr-na">—</span></td>';
-            }
+        /* Projected option-contract return comes directly from the replay's
+           per-contract model, so portfolio sizing cannot hide a valid return. */
+        function projectedContractReturnCell(r, entry, exit) {
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
                 : '';
-            const tpNote = (pnl < 0 && isWinner(r))
+            const premium = r.premium == null ? null : Number(r.premium);
+            const rep = premium > 0
+                ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100))
+                : null;
+            if (!rep || !Number.isFinite(rep.modeledReturn)) {
+                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
+            }
+            const projectedPct = rep.modeledReturn * 100;
+            const winLoss = projectedPct >= 0 ? 'win' : 'loss';
+            const tpNote = (projectedPct < 0 && isWinner(r))
                 ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
                 : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + tpNote + '</td>';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Projected Contract Return">' + fmtPnl(projectedPct) + flow + tpNote + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
@@ -523,19 +526,19 @@
         function potentialReturnCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }
             const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
             if (!rep) {
-                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }
             if (!rep.accepted) {
-                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-skip">Skipped</span>'
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + (rep.blockReason || 'not sized in') + '</span></td>';
             }
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
-            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Modeled">' + fmtSignedMoney0(rep.pnl)
+            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Total Return">' + fmtSignedMoney0(rep.pnl)
                 + '<span class="tr-pr-sub">' + sub + '</span></td>';
         }
 

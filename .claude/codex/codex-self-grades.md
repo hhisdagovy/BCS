@@ -1129,3 +1129,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
 - What I did: Changed the label to View Potential Return and kept the existing control behavior intact.
 - What cost the points: Nothing. The copy now matches the requested action language.
+
+### 2026-09-04 · Corrected closed-card contract economics
+- Task: Change each closed-trade card from stock return to projected contract return, rename Contract to Total Cost, and rename Modeled to Total Return.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `track-record-two-models`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Reused each row's replay result to calculate projected contract return as modeled P&L divided by deployed contract capital, preserved the underlying entry-to-exit prices as context, updated the card and desktop labels, and verified the mobile cards in Chromium with synthetic closed-signal data.
+- What cost the points: Nothing. The change is limited to the requested ledger semantics and reuses the existing fenced model instead of introducing parallel math.
+
+### 2026-09-04 · Kept contract returns visible when sizing blocks a trade
+- Task: Find the correct data for projected contract returns so cards do not show an unavailable value.
+- Self-grade: **10/10**
+- Applied prior lessons: `inspect-data-before-querying`, `track-record-two-models`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
+- What I did: Traced the replay row and found that `modeledReturn` is calculated before affordability and exposure sizing. Passed that existing value into the card map and rendered it directly, so a valid projected contract return remains visible even when Total Cost and Total Return are skipped by the selected account model.
+- What cost the points: Nothing. The fix removes a false unavailable state without fabricating data or changing replay math.
