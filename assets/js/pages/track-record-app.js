@@ -526,6 +526,11 @@
             if (handle) handle.style.left = pct + '%';
             if (val) {
                 val.style.left = pct + '%';
+                val.style.transform = pct === 0
+                    ? 'translateX(0)'
+                    : pct === 100
+                        ? 'translateX(-100%)'
+                        : 'translateX(-50%)';
                 val.textContent = '$' + TR_ACCOUNTS[i].toLocaleString();
             }
         }

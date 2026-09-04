@@ -870,3 +870,7 @@
 {"from":"proof-pages-lead-with-relevant-sample","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"proof-pages-lead-with-relevant-sample","to":"refine-deletes-before-it-polishes","rel":"example-of","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"proof-pages-lead-with-relevant-sample","to":"performance-numbers-must-be-fenced","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"range-labels-align-at-edges","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"range-labels-align-at-edges","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"secondary-data-needs-a-contrast-floor","to":"default-to-smaller-text","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"secondary-data-needs-a-contrast-floor","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}

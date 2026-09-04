@@ -927,3 +927,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `requested-preview-lifetime-outlives-turn`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
 - What I did: Restarted the exact isolated branch on `127.0.0.1:4173`, opened the extensionless Track Record route in the visible Codex browser panel, marked the tab as a deliverable, and left the server running. Verified the current branch headline, 338 resolved trades, 907 published signals, 6 ticker cards, zero horizontal overflow, and zero browser errors.
 - What cost the points: Nothing. The requested branch, origin, browser surface, live data, and preview lifetime were all verified directly.
+
+### 2026-09-04 · Track Record slider endpoint and ticker-label cleanup
+- Task: Make the `$100,000` account-size value fully visible and remove the marked ticker-section heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `remove-full-vertical-slice-not-just-the-markup`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Made the floating slider value edge-aware so the minimum anchors inside the left edge, the maximum anchors inside the right edge, and intermediate stops remain centered. Removed the complete ticker-heading wrapper and its orphaned CSS. Verified both slider endpoints, the exact 1259×986 review viewport, 6 ticker results, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: Nothing. The selected `$100,000` label is fully visible, the requested heading is gone, and the surrounding layout and calculations remain intact.
+
+### 2026-09-04 · Track Record secondary-data contrast
+- Task: Make the annotated strike-and-date and entry-to-exit price lines easier to read without flattening the table hierarchy.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, `one-level-quiet`, and `verify-in-a-real-browser`.
+- What I did: Gave the two selected secondary-data selectors distinct, brand-compatible colors at desktop and mobile sizes: warm stone for strike-and-date identity and cool slate for entry-to-exit movement. Left premiums, close times, exit reasons, target notes, and primary outcomes unchanged. Verified both rendered colors in the annotated 1259×986 viewport, the `$100,000` slider endpoint, removed ticker heading, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: The first pass only raised white opacity from roughly 40% to 62%, which was technically measurable but visually too subtle for the operator to recognize. The corrected pass uses distinct hues and stronger contrast so the change is unmistakable without promoting the lines to primary status.
