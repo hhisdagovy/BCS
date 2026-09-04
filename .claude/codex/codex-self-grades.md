@@ -1060,3 +1060,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
 - What I did: Replaced the long caption with a compact inline “PF” and value row beneath each Win Rate. Verified the live desktop preview shows all six tiles without overflow or visual crowding.
 - What cost the points: Nothing. The abbreviation preserves the metric while materially improving scanability.
+
+### 2026-09-04 · Explained the PF abbreviation
+- Task: Make the compact PF label understandable to first-time readers.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Added a small “PF Profit Factor” key above the ticker comparison bar, preserving the compact tile treatment while removing ambiguity.
+- What cost the points: Nothing. The definition is visible once without repeating the long caption in every tile.

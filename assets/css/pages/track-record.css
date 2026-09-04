@@ -289,6 +289,16 @@
            rows of three hid the point and burned vertical space.
            ================================================================ */
         .tr-byticker-wrap { margin-top: 1.5rem; }
+        .tr-byticker-key {
+            margin: 0 0 0.45rem;
+            color: rgba(255,255,255,0.42);
+            font-size: 0.58rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-align: right;
+            text-transform: uppercase;
+        }
+        .tr-byticker-key span { color: var(--primary-gold); }
         .tr-byticker-grid {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
