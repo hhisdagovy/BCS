@@ -1074,3 +1074,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked` and `verify-in-a-real-browser`.
 - What I did: Reordered the inline PF row to value first, PF second, matching the reading order of the primary metrics while retaining the explanatory key.
 - What cost the points: Nothing. The change is scoped to content order and keeps the visual footprint unchanged.
+
+### 2026-09-04 · Prevented minimum slider label collision
+- Task: Keep the `$1,000` account-size value from covering the Account size heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes` and `verify-in-a-real-browser`.
+- What I did: Added a minimum-position vertical offset to the custom slider value while preserving the existing edge-aware horizontal anchoring.
+- What cost the points: Nothing. Only the collision state changes.

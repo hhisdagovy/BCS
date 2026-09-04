@@ -553,8 +553,9 @@
             if (fill)   fill.style.width = pct + '%';
             if (handle) handle.style.left = pct + '%';
             if (val) {
-                val.style.left = pct + '%';
-                val.style.transform = pct === 0
+            val.style.left = pct + '%';
+            val.style.top = pct === 0 ? '1.05rem' : '0';
+            val.style.transform = pct === 0
                     ? 'translateX(0)'
                     : pct === 100
                         ? 'translateX(-100%)'
