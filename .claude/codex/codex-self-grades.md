@@ -1004,3 +1004,24 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, and `verify-in-a-real-browser`.
 - What I did: Increased the Modeled cue to a readable compact badge and made the scope caption span both readout columns, centered beneath the amount row. Verified desktop centerlines and no browser errors, plus legal, methodology, and 5,220 replay assertions.
 - What cost the points: Nothing. The scope now explains the full card instead of hanging under only the right-hand figure.
+
+### 2026-09-04 · Potential Return breathing room
+- Task: Add a small buffer between the Modeled/return row and the centered scope caption.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Increased the caption’s top spacing to 11.5px while keeping the two-row readout, centered scope, and right-aligned return unchanged. Verified the desktop rendered gap and zero browser errors, plus legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. The readout now has enough separation to scan as two related layers.
+
+### 2026-09-04 · Removed Track Record top-left glow
+- Task: Remove the random gold glow from the Track Record hero background.
+- Self-grade: **10/10**
+- Applied prior lessons: `no-gold-outline-panel-borders`, `refine-deletes-before-it-polishes`, and `verify-in-a-real-browser`.
+- What I did: Deleted only the page-wide top-left radial gradient from the Track Record background pseudo-element. Kept the dark linear base, diagonal texture, floral hero art, and meaningful gold typography. Verified the computed background contains no radial gradient, the hero remains present, zero browser errors, and all legal, methodology, and 5,220 replay assertions pass.
+- What cost the points: Nothing. The decorative wash is gone without disturbing the page’s evidence hierarchy.
+
+### 2026-09-04 · Removed Track Record hero labels
+- Task: Remove the Public track record eyebrow and the sentence below One public record.
+- Self-grade: **10/10**
+- Applied prior lessons: `refine-deletes-before-it-polishes`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed both requested text layers and their complete orphaned CSS, leaving the headline and live scoreboard as the hero’s only content. Verified the selectors are absent, the headline remains, no horizontal overflow or browser errors exist, and legal, methodology, and 5,220 replay assertions pass.
+- What cost the points: Nothing. The hero is materially cleaner without changing the proof metrics.

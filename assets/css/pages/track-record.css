@@ -4,9 +4,7 @@
             content: '';
             position: fixed;
             inset: 0;
-            background:
-                radial-gradient(1200px 800px at -10% -10%, rgba(201, 176, 55, 0.16), transparent 55%),
-                linear-gradient(160deg, rgba(5, 8, 16, 0.95) 25%, rgba(8, 12, 22, 0.99) 70%);
+            background: linear-gradient(160deg, rgba(5, 8, 16, 0.95) 25%, rgba(8, 12, 22, 0.99) 70%);
             pointer-events: none;
             z-index: -2;
         }
@@ -78,25 +76,6 @@
             align-items: center;
         }
 
-        .tr-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.65rem;
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            margin-bottom: 1.15rem;
-        }
-        .tr-eyebrow::before {
-            content: '';
-            width: 1.8rem;
-            height: 1px;
-            background: var(--primary-gold);
-            opacity: 0.72;
-        }
-
         .tr-hero h1 {
             font-size: clamp(2.25rem, 3.4vw, 3.3rem);
             font-weight: 900;
@@ -109,14 +88,6 @@
             font-style: italic;
             color: var(--primary-gold);
         }
-        .tr-hero-desc {
-            font-size: 0.95rem;
-            color: var(--gray-text);
-            max-width: 44ch;
-            margin: 0;
-            line-height: 1.55;
-        }
-
         /* ================================================================
            SCOREBOARD — the right column of the masthead.
            Headline count on a baseline row with its label, then the edge
@@ -548,7 +519,7 @@
             grid-column: 1 / -1;
             grid-row: 2;
             text-align: center;
-            font-size: 0.62rem; color: rgba(255,255,255,0.42); margin-top: 0.45rem; letter-spacing: 0.04em;
+            font-size: 0.62rem; color: rgba(255,255,255,0.42); margin-top: 0.72rem; letter-spacing: 0.04em;
         }
 
         @media (prefers-reduced-motion: reduce) {
