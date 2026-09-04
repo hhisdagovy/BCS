@@ -941,3 +941,52 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, `one-level-quiet`, and `verify-in-a-real-browser`.
 - What I did: Gave the two selected secondary-data selectors distinct, brand-compatible colors at desktop and mobile sizes: warm stone for strike-and-date identity and cool slate for entry-to-exit movement. Left premiums, close times, exit reasons, target notes, and primary outcomes unchanged. Verified both rendered colors in the annotated 1259×986 viewport, the `$100,000` slider endpoint, removed ticker heading, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
 - What cost the points: The first pass only raised white opacity from roughly 40% to 62%, which was technically measurable but visually too subtle for the operator to recognize. The corrected pass uses distinct hues and stronger contrast so the change is unmistakable without promoting the lines to primary status.
+
+### 2026-09-04 · Track Record account-scaled opening cost
+- Task: Make each opening-cost value reflect the replay’s current contract count and show expirations as month/day/year.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `derive-published-stats-from-live-rows`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Reused the replay engine’s per-trade deployed capital and contract count for the Contract Open cell. The main value now shows the total paid and its subline shows the per-contract cost and count. Formatted only the displayed expiry as MM/DD/YYYY, leaving the source date and model key unchanged. Verified the same AAPL row at $10,000 as $1,446 for 6 contracts and at $100,000 as $12,050 for 50 contracts, with zero browser errors, zero overflow, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: Nothing. The opening-capital display now uses the exact sizing basis behind the modeled P&L instead of implying one contract while reporting many.
+
+### 2026-09-04 · Mobile resolved-trade grouping
+- Task: Keep the mobile resolved-trades count and label together instead of placing them at opposite edges.
+- Self-grade: **10/10**
+- Applied prior lessons: `one-mobile-heading-token`, `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Returned the mobile resolved-trade metric to one left-aligned vertical group. Verified the rendered count and its two-line label share the same left edge, the label sits immediately below the value, the settled live count is 338, there is no horizontal overflow or browser error, and all legal, methodology, and 5,220 replay checks pass.
+- What cost the points: Nothing. The metric now reads as one fact before the supporting scorecards.
+
+### 2026-09-04 · Aligned contract-direction badges
+- Task: Align all Call and Put badges into one vertical column regardless of ticker length.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Reserved one fixed five-character ticker slot before the direction pill. Verified the first eight live Call and Put badges, including SPY, AAPL, AMZN, META, and TSLA, share the identical mobile left edge with zero horizontal overflow and zero browser errors.
+- What cost the points: Nothing. The direction field now scans as a deliberate column instead of following variable ticker widths.
+
+### 2026-09-04 · Stable Track Record summary
+- Task: Stop the resolved-trade scoreboard from repeatedly refreshing while preserving the opening animation.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Removed the page’s 90-second background data poll and its repeated scoreboard re-render. Kept the initial count-up animation untouched. Confirmed no interval remains in the Track Record page module and reran legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. Visitors get the intended opening motion once and stable numbers until a page reload.
+
+### 2026-09-04 · Contract-size-first supporting copy
+- Task: Put the contract count before the per-contract cost in the Contract Open subline.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Reordered the existing values without changing their source: `6 contracts · $241 each` now sits beneath the $1,446 total. Verified the exact live AAPL text, zero browser errors, and all legal, methodology, and 5,220 replay checks.
+- What cost the points: Nothing. The subline now answers position size before unit price.
+
+### 2026-09-04 · Centered mobile resolved-trade metric
+- Task: Center the resolved-trades count and supporting label as one mobile group.
+- Self-grade: **10/10**
+- Applied prior lessons: `mobile-metric-value-and-label-stay-together`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Centered the value, `Resolved Trades`, and `With Recorded Exits` within the mobile summary block. Verified both the value and label center exactly on the parent, the settled live values are 338 resolved, 907 published, 46% win rate, and 1.23 profit factor, with zero overflow, browser errors, and 5,220 replay mismatches.
+- What cost the points: Nothing. The mobile summary now treats its lead proof number as a centered, self-contained metric.
+
+### 2026-09-04 · Centered desktop resolved-trade metric and opening cost
+- Task: Center the desktop resolved-trades proof metric and the Contract Open total over its count and unit-price detail.
+- Self-grade: **10/10**
+- Applied prior lessons: `mobile-metric-value-and-label-stay-together`, `account-scaled-cost-must-match-contract-count`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Centered the desktop resolved-trade value and label with symmetric column padding, and centered the measured Contract Open cell without affecting the modeled column. Verified the desktop 1920px preview shows `$1,446` over `6 contracts · $241 each`, with matching centerlines and zero browser errors.
+- What cost the points: Nothing. Both proof units now read as intentional groups at their target breakpoints.

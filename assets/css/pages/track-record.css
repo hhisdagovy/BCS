@@ -133,10 +133,10 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: flex-start;
-            text-align: left;
+            align-items: center;
+            text-align: center;
             gap: 0.45rem;
-            padding: 1.35rem 1.75rem 1.35rem 0;
+            padding: 1.35rem 1rem;
             border-right: 1px solid rgba(255,255,255,0.1);
         }
         .tr-summary-hero-value {
@@ -472,9 +472,12 @@
         .tr-results .tr-results-of { opacity: 0.6; }
 
         /* return panel — label · slider · modeled figure, stacked in the rail */
-        .tr-ret-lead { display: flex; flex-direction: column; gap: 0.16rem; }
+        .tr-ret-lead { display: flex; }
         .tr-ret-lead .tr-flabel { color: rgba(201,176,55,0.62); }
-        .tr-ret-sub { font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600; }
+        .tr-ret-sub {
+            position: absolute; top: 0; left: 0;
+            font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600;
+        }
 
         /* slider — custom handle/fill/value glide on the site curve */
         .tr-slider { position: relative; min-width: 0; padding-top: 2.1rem; }
@@ -588,6 +591,8 @@
         .tr-table .col-right { text-align: right; }
 
         .tr-ticker {
+            flex: 0 0 5ch;
+            min-width: 0;
             font-weight: 800;
             letter-spacing: 0.04em;
             color: var(--light-text);
@@ -739,14 +744,15 @@
             .tr-hero { padding: 6.25rem 0 1.5rem; }
             .tr-scoreboard { grid-template-columns: 1fr; }
             .tr-summary-hero {
-                flex-direction: row;
-                align-items: flex-end;
-                justify-content: space-between;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.35rem;
                 padding: 1.1rem 0;
                 border-right: 0;
                 border-bottom: 1px solid rgba(255,255,255,0.1);
             }
-            .tr-summary-hero-label { text-align: right; }
+            .tr-summary-hero-label { text-align: center; }
             .tr-summary-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .tr-summary-row { padding-left: 0; }
             .tr-stat { padding: 1rem 0.5rem; }
@@ -936,6 +942,7 @@
         .tr-pr { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
         .tr-pr.win  { color: #7adf85; }
         .tr-pr.loss { color: #ff8a8a; }
+        .tr-table td.tr-pr:not(.tr-modeled) { text-align: center; }
         .tr-pr-sub {
             display: block; font-size: 0.62rem; font-weight: 600;
             color: rgba(255,255,255,0.4); margin-top: 0.15rem;
