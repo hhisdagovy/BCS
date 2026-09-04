@@ -502,6 +502,8 @@
 
         /* Projected option-contract return comes directly from the replay's
            per-contract model, so portfolio sizing cannot hide a valid return. */
+        /* Projected option-contract return: modeled P/L divided by deployed
+           contract capital. Underlying entry → exit stays as context only. */
         function projectedContractReturnCell(r, entry, exit) {
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
@@ -514,6 +516,10 @@
                 return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
             }
             const projectedPct = rep.modeledReturn * 100;
+            if (!rep || !rep.accepted || !(rep.deployed > 0)) {
+                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
+            }
+            const projectedPct = (rep.pnl / rep.deployed) * 100;
             const winLoss = projectedPct >= 0 ? 'win' : 'loss';
             const tpNote = (projectedPct < 0 && isWinner(r))
                 ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
