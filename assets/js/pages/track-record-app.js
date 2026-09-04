@@ -422,6 +422,7 @@
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
                     {
                         pnl: row.pnl,
+                        modeledReturn: row.modeledReturn,
                         contracts: row.contracts,
                         deployed: row.deployed,
                         accepted: row.accepted,
@@ -499,6 +500,8 @@
                 + '</td>';
         }
 
+        /* Projected option-contract return comes directly from the replay's
+           per-contract model, so portfolio sizing cannot hide a valid return. */
         /* Projected option-contract return: modeled P/L divided by deployed
            contract capital. Underlying entry → exit stays as context only. */
         function projectedContractReturnCell(r, entry, exit) {
@@ -509,6 +512,10 @@
             const rep = premium > 0
                 ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100))
                 : null;
+            if (!rep || !Number.isFinite(rep.modeledReturn)) {
+                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
+            }
+            const projectedPct = rep.modeledReturn * 100;
             if (!rep || !rep.accepted || !(rep.deployed > 0)) {
                 return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
             }
