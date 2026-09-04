@@ -1053,3 +1053,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
 - What I did: Derived each ticker’s profit factor from the same resolved terminal rows and direction-aware stock movement used by the page, rendered it as a compact value-plus-label beneath Win Rate, and removed only the header’s duplicate Modeled tag while retaining the modeled rail fence and disclosure. Verified desktop and in-app previews, all six values, no overflow, legal guards, methodology alignment, and 5,220 replay assertions.
 - What cost the points: The per-ticker PF is a measured stock-movement ratio rather than the separate modeled portfolio PF, so the UI keeps the label explicit and does not imply option-fill performance.
+
+### 2026-09-04 · Compressed ticker profit-factor labels
+- Task: Reduce the blocky appearance of the per-ticker Profit Factor treatment.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Replaced the long caption with a compact inline “PF” and value row beneath each Win Rate. Verified the live desktop preview shows all six tiles without overflow or visual crowding.
+- What cost the points: Nothing. The abbreviation preserves the metric while materially improving scanability.

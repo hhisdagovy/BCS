@@ -904,3 +904,4 @@
 {"from":"supporting-copy-leads-with-the-decision-unit","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"ticker-pf-keeps-measured-definition","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"ticker-pf-keeps-measured-definition","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"short-labels-prevent-metric-blocks","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
