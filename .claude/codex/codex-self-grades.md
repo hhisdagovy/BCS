@@ -927,3 +927,205 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `measured-inputs-are-still-a-modeled-outcome`, `ticker-specific-eligibility-before-global-exit-change`, `pooled-cohort-can-be-one-ticker-in-disguise`, `inspect-data-before-querying`, and `separate-target-monitor-from-entry-and-stop-cadence`.
 - What I did: Inspected the existing analytics and shadow replay surfaces, separated a fast policy replay from a full point-in-time bar replay, and defined the SPY comparison as one-minute target observations versus the original five-minute observations over identical dates. Preserved the distinction between measured underlying target outcomes, modeled option returns, and measured option returns where historical quotes exist. Required chronological holdout or walk-forward validation because the proposed rules came from the same historical sample that motivated them.
 - What cost the points: Nothing. The answer states what can be tested now, what requires new replay infrastructure, what each result would prove, and where option-quote coverage limits exact profit-factor claims.
+### 2026-09-04 · Public Track Record summary cleanup
+- Task: Redesign the text-heavy public Track Record summary so the numbers and disclaimers read as one professional hierarchy.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `client-service-need-first`, `refine-deletes-before-it-polishes`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Reduced the visible summary from 8 metrics to 4, promoted the 338 resolved-trade denominator over the unrelated 907 delivery count, replaced the two-tier scoreboard with one flat strip, collapsed all methodology and legal copy into one accessible disclosure without deleting any fence, and converted 6 oversized ticker cards into a compact comparison ledger. Removed the pulsing dot, metric gradients, colored average-return figures, decorative icons, repeated qualifier copy, and hover lift. Verified live data at desktop and 390px mobile, disclosure open and close, 6 ticker results, zero horizontal overflow, zero browser errors, legal guards, engine-aligned methodology ranges, and 5,220 track-record assertions.
+- What cost the points: Nothing. The section now answers the prospect's trust question first, preserves the complete evidence trail on demand, and passed both visual and data-integrity checks.
+
+### 2026-09-04 · Track Record Codex preview handoff
+- Task: Reopen the completed Track Record cleanup in Codex's built-in browser and keep the local preview available.
+- Self-grade: **10/10**
+- Applied prior lessons: `requested-preview-lifetime-outlives-turn`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Restarted the exact isolated branch on `127.0.0.1:4173`, opened the extensionless Track Record route in the visible Codex browser panel, marked the tab as a deliverable, and left the server running. Verified the current branch headline, 338 resolved trades, 907 published signals, 6 ticker cards, zero horizontal overflow, and zero browser errors.
+- What cost the points: Nothing. The requested branch, origin, browser surface, live data, and preview lifetime were all verified directly.
+
+### 2026-09-04 · Track Record slider endpoint and ticker-label cleanup
+- Task: Make the `$100,000` account-size value fully visible and remove the marked ticker-section heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `remove-full-vertical-slice-not-just-the-markup`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Made the floating slider value edge-aware so the minimum anchors inside the left edge, the maximum anchors inside the right edge, and intermediate stops remain centered. Removed the complete ticker-heading wrapper and its orphaned CSS. Verified both slider endpoints, the exact 1259×986 review viewport, 6 ticker results, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: Nothing. The selected `$100,000` label is fully visible, the requested heading is gone, and the surrounding layout and calculations remain intact.
+
+### 2026-09-04 · Track Record secondary-data contrast
+- Task: Make the annotated strike-and-date and entry-to-exit price lines easier to read without flattening the table hierarchy.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, `one-level-quiet`, and `verify-in-a-real-browser`.
+- What I did: Gave the two selected secondary-data selectors distinct, brand-compatible colors at desktop and mobile sizes: warm stone for strike-and-date identity and cool slate for entry-to-exit movement. Left premiums, close times, exit reasons, target notes, and primary outcomes unchanged. Verified both rendered colors in the annotated 1259×986 viewport, the `$100,000` slider endpoint, removed ticker heading, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: The first pass only raised white opacity from roughly 40% to 62%, which was technically measurable but visually too subtle for the operator to recognize. The corrected pass uses distinct hues and stronger contrast so the change is unmistakable without promoting the lines to primary status.
+
+### 2026-09-04 · Track Record account-scaled opening cost
+- Task: Make each opening-cost value reflect the replay’s current contract count and show expirations as month/day/year.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `derive-published-stats-from-live-rows`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Reused the replay engine’s per-trade deployed capital and contract count for the Contract Open cell. The main value now shows the total paid and its subline shows the per-contract cost and count. Formatted only the displayed expiry as MM/DD/YYYY, leaving the source date and model key unchanged. Verified the same AAPL row at $10,000 as $1,446 for 6 contracts and at $100,000 as $12,050 for 50 contracts, with zero browser errors, zero overflow, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: Nothing. The opening-capital display now uses the exact sizing basis behind the modeled P&L instead of implying one contract while reporting many.
+
+### 2026-09-04 · Mobile resolved-trade grouping
+- Task: Keep the mobile resolved-trades count and label together instead of placing them at opposite edges.
+- Self-grade: **10/10**
+- Applied prior lessons: `one-mobile-heading-token`, `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Returned the mobile resolved-trade metric to one left-aligned vertical group. Verified the rendered count and its two-line label share the same left edge, the label sits immediately below the value, the settled live count is 338, there is no horizontal overflow or browser error, and all legal, methodology, and 5,220 replay checks pass.
+- What cost the points: Nothing. The metric now reads as one fact before the supporting scorecards.
+
+### 2026-09-04 · Aligned contract-direction badges
+- Task: Align all Call and Put badges into one vertical column regardless of ticker length.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Reserved one fixed five-character ticker slot before the direction pill. Verified the first eight live Call and Put badges, including SPY, AAPL, AMZN, META, and TSLA, share the identical mobile left edge with zero horizontal overflow and zero browser errors.
+- What cost the points: Nothing. The direction field now scans as a deliberate column instead of following variable ticker widths.
+
+### 2026-09-04 · Stable Track Record summary
+- Task: Stop the resolved-trade scoreboard from repeatedly refreshing while preserving the opening animation.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Removed the page’s 90-second background data poll and its repeated scoreboard re-render. Kept the initial count-up animation untouched. Confirmed no interval remains in the Track Record page module and reran legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. Visitors get the intended opening motion once and stable numbers until a page reload.
+
+### 2026-09-04 · Contract-size-first supporting copy
+- Task: Put the contract count before the per-contract cost in the Contract Open subline.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Reordered the existing values without changing their source: `6 contracts · $241 each` now sits beneath the $1,446 total. Verified the exact live AAPL text, zero browser errors, and all legal, methodology, and 5,220 replay checks.
+- What cost the points: Nothing. The subline now answers position size before unit price.
+
+### 2026-09-04 · Centered mobile resolved-trade metric
+- Task: Center the resolved-trades count and supporting label as one mobile group.
+- Self-grade: **10/10**
+- Applied prior lessons: `mobile-metric-value-and-label-stay-together`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Centered the value, `Resolved Trades`, and `With Recorded Exits` within the mobile summary block. Verified both the value and label center exactly on the parent, the settled live values are 338 resolved, 907 published, 46% win rate, and 1.23 profit factor, with zero overflow, browser errors, and 5,220 replay mismatches.
+- What cost the points: Nothing. The mobile summary now treats its lead proof number as a centered, self-contained metric.
+
+### 2026-09-04 · Centered desktop resolved-trade metric and opening cost
+- Task: Center the desktop resolved-trades proof metric and the Contract Open total over its count and unit-price detail.
+- Self-grade: **10/10**
+- Applied prior lessons: `mobile-metric-value-and-label-stay-together`, `account-scaled-cost-must-match-contract-count`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Centered the desktop resolved-trade value and label with symmetric column padding, and centered the measured Contract Open cell without affecting the modeled column. Verified the desktop 1920px preview shows `$1,446` over `6 contracts · $241 each`, with matching centerlines and zero browser errors.
+- What cost the points: Nothing. Both proof units now read as intentional groups at their target breakpoints.
+
+### 2026-09-04 · Compact Potential Return readout
+- Task: Move the modeled Potential Return amount right and remove its triple-stacked presentation.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
+- What I did: Converted the modeled readout to a two-column, two-row unit. The Modeled fence stays left, the account-scaled return amount anchors right, and the scope caption sits beneath that amount. Verified the desktop preview with matching right edges, no browser errors, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: Nothing. The amount now has clear right-side priority without losing the modeled disclaimer cue.
+
+### 2026-09-04 · Centered modeled scope caption
+- Task: Enlarge the Modeled cue slightly and center the All Tickers · 10% Base Risk scope across the Potential Return card.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Increased the Modeled cue to a readable compact badge and made the scope caption span both readout columns, centered beneath the amount row. Verified desktop centerlines and no browser errors, plus legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. The scope now explains the full card instead of hanging under only the right-hand figure.
+
+### 2026-09-04 · Potential Return breathing room
+- Task: Add a small buffer between the Modeled/return row and the centered scope caption.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Increased the caption’s top spacing to 11.5px while keeping the two-row readout, centered scope, and right-aligned return unchanged. Verified the desktop rendered gap and zero browser errors, plus legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. The readout now has enough separation to scan as two related layers.
+
+### 2026-09-04 · Removed Track Record top-left glow
+- Task: Remove the random gold glow from the Track Record hero background.
+- Self-grade: **10/10**
+- Applied prior lessons: `no-gold-outline-panel-borders`, `refine-deletes-before-it-polishes`, and `verify-in-a-real-browser`.
+- What I did: Deleted only the page-wide top-left radial gradient from the Track Record background pseudo-element. Kept the dark linear base, diagonal texture, floral hero art, and meaningful gold typography. Verified the computed background contains no radial gradient, the hero remains present, zero browser errors, and all legal, methodology, and 5,220 replay assertions pass.
+- What cost the points: Nothing. The decorative wash is gone without disturbing the page’s evidence hierarchy.
+
+### 2026-09-04 · Removed Track Record hero labels
+- Task: Remove the Public track record eyebrow and the sentence below One public record.
+- Self-grade: **10/10**
+- Applied prior lessons: `refine-deletes-before-it-polishes`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed both requested text layers and their complete orphaned CSS, leaving the headline and live scoreboard as the hero’s only content. Verified the selectors are absent, the headline remains, no horizontal overflow or browser errors exist, and legal, methodology, and 5,220 replay assertions pass.
+- What cost the points: Nothing. The hero is materially cleaner without changing the proof metrics.
+
+### 2026-09-04 · Rebuilt ticker win-rate bar
+- Task: Move ticker win rates to the center, move closed counts to the top right at ticker size, and enlarge win-rate text by at least 15%.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `anchor-decoration-to-measured-glyphs-not-boxes`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Changed each live ticker tile to a three-part hierarchy: ticker left, closed count top right at 0.95rem, and centered win rate at 1.7rem desktop and 1.55rem mobile. Verified all six live tickers at the 1920px desktop preview, with zero overflow, zero browser errors, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: Nothing. The repeated tile structure now reads as one consistent comparison bar.
+
+### 2026-09-04 · Reduced ticker count scale
+- Task: Reduce the closed-count labels after matching ticker size made them visually dominant.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Kept counts top right but reduced them to 0.72rem desktop and 0.68rem mobile, restoring the win rate as the clear primary tile value. Verified the live desktop bar, no overflow, no browser errors, and all legal, methodology, and 5,220 replay checks.
+- What cost the points: Nothing. The adjustment responds to the operator’s visual hierarchy feedback without undoing the requested placement.
+
+### 2026-09-04 · Fine-aligned ticker counts and Contract Open column
+- Task: Move ticker closed counts onto the ticker midline and center the Contract Open header with its values.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
+- What I did: Added a small count top offset that leaves the count center within 1px of the ticker center, and added a semantic Contract Open header class with centered alignment. Verified the desktop 1920px preview, exact value/subline centerlines, zero overflow, zero browser errors, and 5,220 track-record assertions.
+- What cost the points: Nothing. Both small alignment corrections are scoped to their intended fields.
+
+### 2026-09-04 · Added ticker profit factors and simplified Potential Return header
+- Task: Add a Win Rate label and per-ticker Profit Factor beneath each tile, then remove the redundant Modeled tag from the Potential Return table header.
+- Self-grade: **9/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Derived each ticker’s profit factor from the same resolved terminal rows and direction-aware stock movement used by the page, rendered it as a compact value-plus-label beneath Win Rate, and removed only the header’s duplicate Modeled tag while retaining the modeled rail fence and disclosure. Verified desktop and in-app previews, all six values, no overflow, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: The per-ticker PF is a measured stock-movement ratio rather than the separate modeled portfolio PF, so the UI keeps the label explicit and does not imply option-fill performance.
+
+### 2026-09-04 · Compressed ticker profit-factor labels
+- Task: Reduce the blocky appearance of the per-ticker Profit Factor treatment.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Replaced the long caption with a compact inline “PF” and value row beneath each Win Rate. Verified the live desktop preview shows all six tiles without overflow or visual crowding.
+- What cost the points: Nothing. The abbreviation preserves the metric while materially improving scanability.
+
+### 2026-09-04 · Explained the PF abbreviation
+- Task: Make the compact PF label understandable to first-time readers.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Added a small “PF Profit Factor” key above the ticker comparison bar, preserving the compact tile treatment while removing ambiguity.
+- What cost the points: Nothing. The definition is visible once without repeating the long caption in every tile.
+
+### 2026-09-04 · Led ticker PF rows with the value
+- Task: Flip the compact ticker PF row so the number appears before the abbreviation.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked` and `verify-in-a-real-browser`.
+- What I did: Reordered the inline PF row to value first, PF second, matching the reading order of the primary metrics while retaining the explanatory key.
+- What cost the points: Nothing. The change is scoped to content order and keeps the visual footprint unchanged.
+
+### 2026-09-04 · Prevented minimum slider label collision
+- Task: Keep the `$1,000` account-size value from covering the Account size heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes` and `verify-in-a-real-browser`.
+- What I did: Added a minimum-position vertical offset to the custom slider value while preserving the existing edge-aware horizontal anchoring.
+- What cost the points: Nothing. Only the collision state changes.
+
+### 2026-09-04 · Repositioned Account size beneath slider
+- Task: Move the Account size label below the `$1k`–`$100k` rail and center it.
+- Self-grade: **10/10**
+- Applied prior lessons: `proof-unit-centers-with-its-supporting-detail` and `verify-in-a-real-browser`.
+- What I did: Reordered the label beneath the slider endpoints, centered it, and restored the account value to its normal upper anchor.
+- What cost the points: Nothing. The label now matches the requested control hierarchy without overlap.
+
+### 2026-09-04 · Highlighted exit reasons as status chips
+- Task: Make exit reasons such as Trailing Stop Hit and TP3 Final Target easier to scan.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `no-gold-outline-panel-borders`, and `verify-in-a-real-browser`.
+- What I did: Added restrained semantic chips with green target, gold managed-close, and red risk/failed treatments. The underlying reason text remains unchanged.
+- What cost the points: Nothing. The chips add hierarchy without animation or aggressive glow.
+
+### 2026-09-04 · Moved methodology below the ledger
+- Task: Move the methodology and disclosure accordion below the Show All closed trades control.
+- Self-grade: **10/10**
+- Applied prior lessons: `refine-deletes-before-it-polishes`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Relocated the existing disclosure block after the full ledger, preserving every legal and measurement statement while making the record the page’s primary reading path.
+- What cost the points: Nothing. The move changes placement only.
+
+### 2026-09-04 · Clarified Potential Return Calculator heading
+- Task: Rename the rail heading to Potential Return Calculator.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
+- What I did: Updated the existing rail label only, preserving all calculator behavior and disclosures.
+- What cost the points: Nothing. The heading now names the control directly.
+
+### 2026-09-04 · Renamed rail to View Potential Return
+- Task: Update the rail heading to the user’s corrected wording.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
+- What I did: Changed the label to View Potential Return and kept the existing control behavior intact.
+- What cost the points: Nothing. The copy now matches the requested action language.
