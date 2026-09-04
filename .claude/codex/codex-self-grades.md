@@ -1032,3 +1032,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `compact-over-stacked`, `anchor-decoration-to-measured-glyphs-not-boxes`, `client-service-need-first`, and `verify-in-a-real-browser`.
 - What I did: Changed each live ticker tile to a three-part hierarchy: ticker left, closed count top right at 0.95rem, and centered win rate at 1.7rem desktop and 1.55rem mobile. Verified all six live tickers at the 1920px desktop preview, with zero overflow, zero browser errors, legal guards, methodology alignment, and 5,220 replay assertions.
 - What cost the points: Nothing. The repeated tile structure now reads as one consistent comparison bar.
+
+### 2026-09-04 · Reduced ticker count scale
+- Task: Reduce the closed-count labels after matching ticker size made them visually dominant.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Kept counts top right but reduced them to 0.72rem desktop and 0.68rem mobile, restoring the win rate as the clear primary tile value. Verified the live desktop bar, no overflow, no browser errors, and all legal, methodology, and 5,220 replay checks.
+- What cost the points: Nothing. The adjustment responds to the operator’s visual hierarchy feedback without undoing the requested placement.

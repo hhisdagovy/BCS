@@ -318,8 +318,8 @@
             color: var(--primary-gold);
         }
         .tr-bt-count {
-            font-size: 0.95rem;
-            font-weight: 800;
+            font-size: 0.72rem;
+            font-weight: 700;
             letter-spacing: 0.02em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.38);
@@ -890,7 +890,7 @@
             .tr-bt-card { min-height: 4.4rem; padding: 0.7rem; }
             .tr-bt-top { gap: 0.4rem; }
             .tr-bt-sym { font-size: 0.9rem; }
-            .tr-bt-count { font-size: 0.9rem; letter-spacing: 0.02em; }
+            .tr-bt-count { font-size: 0.68rem; letter-spacing: 0.02em; }
             .tr-bt-mval { font-size: 1.55rem; }
         }
 
