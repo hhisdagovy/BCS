@@ -893,6 +893,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `pooled-cohort-can-be-one-ticker-in-disguise`, `measured-inputs-are-still-a-modeled-outcome`, `filtered-signal-metrics-preserve-definitions`, and `channel-comparisons-disclose-data-windows`.
 - What I did: Audited the shared screener gates, ticker-specific target geometry, stop confirmation, contract selector, premium shadow logger, and observation-only circuit breaker. Recomputed six-ticker profit factor, modeled option edge, target ladder, direction, timing, continuation, and scaled-exit diagnostics from the live Supabase snapshot. Delivered a portable HTML report, canonical artifact JSON, and executed notebook on an isolated signal-repo branch with browser validation at desktop and mobile widths.
 - What cost the points: Historical exit quotes were unavailable for most rows, so the report must remain fenced as a constant-entry-IV modeled outcome. The portable reader also needed a narrow wrapper override for its 100vw header before browser QA passed. A 10/10 run would have had measured bid/ask/mid exits and a first-pass reader-safe layout.
+
+### 2026-08-29 · Ticker entry policy and SPY one-minute target monitor
+- Task: Restrict META and AMZN entry windows, silence selected live puts, leave TSLA unchanged, fix missed intrabar SPY targets, and confirm VPS access.
+- Self-grade: **9/10**
+- Applied prior lessons: `ticker-specific-eligibility-before-global-exit-change`, `fix-the-mechanism-not-the-symptom`, `telegram-signal-delivery`, `branch-isolation-posture`, and `client-service-need-first`.
+- What I did: Added one named live-entry policy for META 11:00–14:00 ET, AMZN 09:30–10:30 ET, and put silencing on AAPL, AMZN, NVDA, and SPY. Kept META calls and puts, left TSLA untouched, and preserved every existing exit rule. Added a target-only SPY 1m monitor that accepts calls at or above TP prices between the 5m scans while leaving stop confirmation on the 5m path. Verified saved root SSH access, reconciled relevant VPS code hashes against `origin/main`, ran all 137 synthetic tests, verified the 1m quote path, and opened signal PR #54.
+- What cost the points: The live VPS checkout has extensive uncommitted runtime and code state, so deployment and cron activation correctly remain owner-gated. A 10/10 outcome requires a safe VPS reconciliation after merge and one supervised market-hours alert check without risking a duplicate subscriber alert.
 ### 2026-08-28 · Target-return performance scenarios
 - Task: Recalculate profit factor and per-signal edge using realistic TP1, TP2, and TP3 option-contract return ranges.
 - Self-grade: **10/10**
@@ -914,6 +921,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Repriced the live resolved signal set under four deterministic exit rules using each contract's stored entry premium and recorded target or final-exit timestamp. Reported positive-return rate, one-contract profit factor, equal-signal edge, and average one-contract P&L. Across all channels, full TP1 produced 0.85 profit factor and -4.7% edge, strict TP2 produced 0.90 and -3.2%, TP3/final produced 1.34 and +5.3%, and 50/25/25 scaling produced 0.96 and -2.6%. Also reconciled the target-stamp values: TP1 averaged +38.1%, TP2 +69.8%, and TP3 +141.1% among priceable target hits.
 - What cost the points: Nothing. The comparison uses one live denominator, explicit strategy rules, tested premium repricing, per-strategy coverage, and keeps target-stamp returns separate from full-sample strategy outcomes.
 
+### 2026-08-29 · Six-ticker backtest feasibility design
+- Task: Determine whether the new ticker entry policies and SPY one-minute target monitor can be backtested.
+- Self-grade: **10/10**
+- Applied prior lessons: `measured-inputs-are-still-a-modeled-outcome`, `ticker-specific-eligibility-before-global-exit-change`, `pooled-cohort-can-be-one-ticker-in-disguise`, `inspect-data-before-querying`, and `separate-target-monitor-from-entry-and-stop-cadence`.
+- What I did: Inspected the existing analytics and shadow replay surfaces, separated a fast policy replay from a full point-in-time bar replay, and defined the SPY comparison as one-minute target observations versus the original five-minute observations over identical dates. Preserved the distinction between measured underlying target outcomes, modeled option returns, and measured option returns where historical quotes exist. Required chronological holdout or walk-forward validation because the proposed rules came from the same historical sample that motivated them.
+- What cost the points: Nothing. The answer states what can be tested now, what requires new replay infrastructure, what each result would prove, and where option-quote coverage limits exact profit-factor claims.
 ### 2026-09-04 · Public Track Record summary cleanup
 - Task: Redesign the text-heavy public Track Record summary so the numbers and disclaimers read as one professional hierarchy.
 - Self-grade: **10/10**
