@@ -1095,3 +1095,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
 - What I did: Updated the existing rail label only, preserving all calculator behavior and disclosures.
 - What cost the points: Nothing. The heading now names the control directly.
+
+### 2026-09-04 · Renamed rail to View Potential Return
+- Task: Update the rail heading to the user’s corrected wording.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
+- What I did: Changed the label to View Potential Return and kept the existing control behavior intact.
+- What cost the points: Nothing. The copy now matches the requested action language.
