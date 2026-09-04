@@ -1081,3 +1081,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes` and `verify-in-a-real-browser`.
 - What I did: Added a minimum-position vertical offset to the custom slider value while preserving the existing edge-aware horizontal anchoring.
 - What cost the points: Nothing. Only the collision state changes.
+
+### 2026-09-04 · Repositioned Account size beneath slider
+- Task: Move the Account size label below the `$1k`–`$100k` rail and center it.
+- Self-grade: **10/10**
+- Applied prior lessons: `proof-unit-centers-with-its-supporting-detail` and `verify-in-a-real-browser`.
+- What I did: Reordered the label beneath the slider endpoints, centered it, and restored the account value to its normal upper anchor.
+- What cost the points: Nothing. The label now matches the requested control hierarchy without overlap.

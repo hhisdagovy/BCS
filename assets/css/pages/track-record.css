@@ -482,8 +482,10 @@
         .tr-ret-lead { display: flex; }
         .tr-ret-lead .tr-flabel { color: rgba(201,176,55,0.62); }
         .tr-ret-sub {
-            position: absolute; top: 0; left: 0;
+            display: block;
+            margin-top: 0.5rem;
             font-size: 0.78rem; color: rgba(255,255,255,0.58); font-weight: 600;
+            text-align: center;
         }
 
         /* slider — custom handle/fill/value glide on the site curve */

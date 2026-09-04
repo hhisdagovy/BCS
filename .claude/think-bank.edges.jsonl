@@ -908,3 +908,4 @@
 {"from":"define-abbreviations-once-near-metrics","to":"short-labels-prevent-metric-blocks","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"lead-secondary-metrics-with-values","to":"define-abbreviations-once-near-metrics","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"minimum-slider-label-needs-vertical-clearance","to":"align-counts-to-their-companion-baseline","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"put-control-label-under-its-rail","to":"minimum-slider-label-needs-vertical-clearance","rel":"supersedes","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
