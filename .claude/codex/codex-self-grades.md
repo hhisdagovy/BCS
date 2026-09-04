@@ -1129,3 +1129,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
 - What I did: Changed the label to View Potential Return and kept the existing control behavior intact.
 - What cost the points: Nothing. The copy now matches the requested action language.
+
+### 2026-09-04 · Corrected closed-card contract economics
+- Task: Change each closed-trade card from stock return to projected contract return, rename Contract to Total Cost, and rename Modeled to Total Return.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `track-record-two-models`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Reused each row's replay result to calculate projected contract return as modeled P&L divided by deployed contract capital, preserved the underlying entry-to-exit prices as context, updated the card and desktop labels, and verified the mobile cards in Chromium with synthetic closed-signal data.
+- What cost the points: Nothing. The change is limited to the requested ledger semantics and reuses the existing fenced model instead of introducing parallel math.

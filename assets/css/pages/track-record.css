@@ -664,7 +664,7 @@
             margin-top: 0.25rem;
             font-variant-numeric: tabular-nums;
         }
-        /* Stock-move entry → exit subtext under the measured P/L */
+        /* Underlying entry → exit context beneath projected contract return */
         .tr-pnl-sub {
             display: block;
             font-size: 0.62rem;
@@ -831,7 +831,7 @@
             /* ----------------------------------------------------------------
                TABLE → STACKED CARDS (mobile)
                Each closed trade becomes a self-contained card. The measured
-               Stock Move is the hero line; the modeled Potential Return is
+               Projected Contract Return is the hero line; Total Return is
                demoted to a paired supporting figure. No horizontal squeeze.
                ---------------------------------------------------------------- */
             .tr-table-shell {
@@ -911,7 +911,7 @@
                 margin-top: 0.42rem;
                 color: #b5bfcc;
             }
-            /* Row 2: contract + modeled values. Modeled label is gold-tinted,
+            /* Row 2: total cost + total return. The return label is gold-tinted,
                the single cue that fences it. */
             .tr-table td.tr-pr:not(.tr-modeled),
             .tr-table td.tr-modeled { font-size: 1rem; font-weight: 800; white-space: nowrap; }
