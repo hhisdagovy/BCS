@@ -1143,3 +1143,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `inspect-data-before-querying`, `track-record-two-models`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
 - What I did: Traced the replay row and found that `modeledReturn` is calculated before affordability and exposure sizing. Passed that existing value into the card map and rendered it directly, so a valid projected contract return remains visible even when Total Cost and Total Return are skipped by the selected account model.
 - What cost the points: Nothing. The fix removes a false unavailable state without fabricating data or changing replay math.
+
+### 2026-09-04 · Audited contract-return branch for merge conflicts
+- Task: Fix the reported merge issue and merge the contract-return correction to main.
+- Self-grade: **8/10**
+- Applied prior lessons: `branch-isolation-posture`, `shared-repo-commit-race-not-worktree`, and `range-gates-not-head-commits`.
+- What I did: Verified the corrected commit is a clean single descendant of the prior PR commit, confirmed the merge tree has no conflicts against the only available base branch, and reran the complete focused validation suite.
+- What cost the points: The checkout has no `main` ref or configured remote, and project policy prohibits agent merges to main. A 10/10 outcome requires the hosting environment to expose the current mainline and a human to complete the merge.
