@@ -1233,17 +1233,8 @@
         }
         .proof-audit-section .audit-head {
             text-align: center;
-            margin: 0 auto clamp(2.2rem, 4vw, 3.4rem);
+            margin: 0 auto 1.5rem;
             max-width: 760px;
-        }
-        .proof-audit-section .audit-title {
-            font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-            line-height: 1.08;
-        }
-        .proof-audit-section .audit-copy {
-            max-width: 620px;
-            margin-left: auto;
-            margin-right: auto;
         }
         .proof-audit-section .audit-shell {
             grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
@@ -2000,8 +1991,8 @@
         }
         .alert-card {
             position: relative;
-            background: rgba(10,14,22,0.18);
-            border: 1px solid rgba(201,176,55,0.2);
+            background: linear-gradient(145deg, rgba(179,161,125,0.3) 0%, rgba(179,161,125,0.13) 46%, rgba(10,14,22,0.9) 100%);
+            border: 1px solid rgba(226,207,181,0.68);
             border-radius: 16px;
             padding: 1.25rem 1.4rem 1.35rem;
             box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.03);
@@ -2320,20 +2311,6 @@
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
-        .audit-title {
-            font-size: clamp(1.9rem, 4vw, 2.8rem);
-            font-weight: 800;
-            color: var(--primary-gold);
-            letter-spacing: 0.3px;
-            margin: 0;
-        }
-        .audit-copy {
-            max-width: 620px;
-            margin: 0.9rem auto 0;
-            color: rgba(255,255,255,0.55);
-            font-size: 0.95rem;
-            line-height: 1.7;
-        }
         .audit-empty {
             max-width: 720px;
             margin: 0 auto;
@@ -2354,7 +2331,7 @@
             gap: 1.25rem;
             align-items: stretch;
         }
-        /* Desktop keeps two cards; the outcome's case/ticker header is mobile-only */
+        /* The outcome header is hidden until the single panel is revealed. */
         .audit-shell .audit-outcome .audit-case-top { display: none; }
         .audit-card,
         .audit-outcome {
@@ -2634,6 +2611,42 @@
             color: rgba(255,255,255,0.58);
         }
 
+        @keyframes auditSwap {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @media (min-width: 901px) {
+            /* Desktop uses the same one-panel state transition as mobile. The
+               outer shell owns the surface, while the two state panels provide
+               the question and the logged outcome in turn. */
+            .proof-audit-section .audit-shell {
+                display: block;
+                background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
+                border: 1px solid rgba(201,176,55,0.18);
+                border-radius: 16px;
+                box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+                overflow-x: clip;
+            }
+            .proof-audit-section .audit-card,
+            .proof-audit-section .audit-outcome {
+                background: transparent;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .proof-audit-section .audit-shell:not(.is-revealed) .audit-outcome,
+            .proof-audit-section .audit-shell.is-revealed .audit-card {
+                display: none;
+            }
+            .proof-audit-section .audit-shell .audit-card,
+            .proof-audit-section .audit-shell.is-revealed .audit-outcome {
+                animation: auditSwap 0.4s ease;
+            }
+            .proof-audit-section .audit-shell.is-revealed .audit-outcome .audit-case-top {
+                display: flex;
+            }
+        }
+
         /* Footer */
         footer {
             background: var(--darker-bg);
@@ -2715,10 +2728,6 @@
             }
             .proof-audit-section .audit-head {
                 text-align: center;
-            }
-            .proof-audit-section .audit-copy {
-                margin-left: auto;
-                margin-right: auto;
             }
         }
 
@@ -2866,8 +2875,7 @@
                audit section does not need its own deep top pad on a phone. */
             .proof-audit-section { padding-top: 1.25rem; }
             .anatomy-title,
-            .audit-title { font-size: 1.6rem; }
-            .audit-head { margin-bottom: 1.8rem; }
+            .audit-head { margin-bottom: 1.25rem; }
             .audit-shell { grid-template-columns: 1fr; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
             .proof-audit-section .audit-shell { grid-template-columns: 1fr; }
@@ -3034,10 +3042,6 @@
             .audit-shell .audit-card,
             .audit-shell.is-revealed .audit-outcome {
                 animation: auditSwap 0.4s ease;
-            }
-            @keyframes auditSwap {
-                from { opacity: 0; transform: translateY(12px); }
-                to   { opacity: 1; transform: none; }
             }
             .audit-shell .audit-outcome .audit-lock { display: none; }
             /* Case/ticker header takes the full first row; label/copy/result shift down */
@@ -4514,8 +4518,6 @@
         <div class="anatomy-inner proof-audit-inner">
             <div class="audit-head ix-reveal">
                 <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
-                <h2 class="audit-title">What Would You Do?</h2>
-                <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
 
             <div id="signal-audit" class="ix-reveal" style="--ix-delay:0.15s">

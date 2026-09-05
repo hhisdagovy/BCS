@@ -337,10 +337,10 @@
 
             render('numPF',      'profit_factor',   v => v.toFixed(2));
             render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
         }
 
-        /* ---- Render: "What Would You Do?" closed-signal audit.
+        /* ---- Render: closed-signal audit.
                Uses only live closed rows with signal timestamps at/after
                10:00 AM ET. Fallback rows are intentionally not shown here. ---- */
         const auditState = {
