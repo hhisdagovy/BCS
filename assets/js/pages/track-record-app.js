@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs';
+        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-runtime';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
