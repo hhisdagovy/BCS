@@ -375,11 +375,11 @@ footer {
 
 /* CLS guard: the footer is injected at runtime (footer-component.js replaces
    #footer-placeholder). Reserve the rendered height so the swap never shifts
-   the page bottom. Values are measured heights; keep them in step with the
-   .bcs-footer breakpoints below. */
+   the page bottom. Values are measured after the public footer CTA removal;
+   keep them in step with the .bcs-footer breakpoints below. */
 #footer-placeholder {
     display: block;
-    min-height: 1010px;
+    min-height: 780px;
 }
 
 #footer-placeholder[data-footer-scope="member"] {
@@ -387,12 +387,12 @@ footer {
 }
 
 @media screen and (max-width: 960px) {
-    #footer-placeholder { min-height: 1345px; }
+    #footer-placeholder { min-height: 930px; }
     #footer-placeholder[data-footer-scope="member"] { min-height: 150px; }
 }
 
 @media screen and (max-width: 620px) {
-    #footer-placeholder { min-height: 1640px; }
+    #footer-placeholder { min-height: clamp(1080px, calc(1892px - 192vw), 1280px); }
     #footer-placeholder[data-footer-scope="member"] { min-height: 180px; }
 }
 
@@ -417,8 +417,8 @@ footer {
 }
 
 /* Full bleed: the footer is the page's closing band, so its rows run the
-   viewport width with only a gutter. Typographic measures (.ff-sub,
-   .ff-legal p) stay capped so the prose does not run to a single long line. */
+   viewport width with only a gutter. The legal prose stays capped so it does
+   not run to a single long line. */
 .bcs-footer .ff-inner {
     position: relative;
     z-index: 1;
@@ -511,67 +511,6 @@ footer {
     letter-spacing: 0.17em;
     text-transform: uppercase;
     color: rgba(179, 161, 125, 0.72);
-}
-
-/* ── Lede ── */
-
-.bcs-footer .ff-top {
-    padding-bottom: clamp(2.5rem, 5vw, 3.75rem);
-}
-
-.bcs-footer .ff-headline {
-    margin: 0 0 0.85rem;
-    font-size: clamp(1.85rem, 4.2vw, 3rem);
-    font-weight: 700;
-    line-height: 1.03;
-    letter-spacing: -0.03em;
-    color: var(--light-text);
-}
-
-.bcs-footer .ff-sub {
-    margin: 0;
-    max-width: 34rem;
-    font-size: 0.88rem;
-    line-height: 1.65;
-    color: var(--ff-dim);
-}
-
-.bcs-footer .ff-lede-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 1.4rem;
-}
-
-.bcs-footer .ff-btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.6rem 1.15rem;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-    color: #0A0D14;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.bcs-footer .ff-btn:hover {
-    transform: translateY(-1px);
-}
-
-.bcs-footer .ff-btn-quiet {
-    background: none;
-    border-color: rgba(179, 161, 125, 0.3);
-    color: rgba(226, 207, 181, 0.9);
-    font-weight: 600;
-}
-
-.bcs-footer .ff-btn-quiet:hover {
-    border-color: rgba(179, 161, 125, 0.6);
-    color: var(--light-text);
 }
 
 /* ── Link columns ── */
@@ -854,12 +793,10 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .bcs-footer .ff-btn,
     .bcs-footer .ff-totop {
         transition: none;
     }
 
-    .bcs-footer .ff-btn:hover,
     .bcs-footer .ff-totop:hover {
         transform: none;
     }
