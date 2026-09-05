@@ -1274,15 +1274,6 @@
             margin: 0 auto 2rem;
             max-width: 760px;
         }
-        .proof-audit-section .audit-title {
-            font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-            line-height: 1.08;
-        }
-        .proof-audit-section .audit-copy {
-            max-width: 620px;
-            margin-left: auto;
-            margin-right: auto;
-        }
         .proof-audit-section .audit-shell {
             max-width: 980px;
             margin-left: auto;
@@ -2359,20 +2350,6 @@
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
-        .audit-title {
-            font-size: clamp(1.9rem, 4vw, 2.8rem);
-            font-weight: 800;
-            color: var(--primary-gold);
-            letter-spacing: 0.3px;
-            margin: 0;
-        }
-        .audit-copy {
-            max-width: 620px;
-            margin: 0.9rem auto 0;
-            color: rgba(255,255,255,0.55);
-            font-size: 0.95rem;
-            line-height: 1.7;
-        }
         .audit-empty {
             max-width: 720px;
             margin: 0 auto;
@@ -2561,6 +2538,10 @@
             animation: auditSwap 0.4s ease;
         }
         .audit-shell .audit-outcome .audit-case-top { display: flex; }
+        @keyframes auditSwap {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
+        }
         .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
         .audit-outcome.is-locked .audit-lock { display: flex; }
         .audit-lock {
@@ -2762,10 +2743,6 @@
             .proof-audit-section .audit-head {
                 text-align: center;
             }
-            .proof-audit-section .audit-copy {
-                margin-left: auto;
-                margin-right: auto;
-            }
         }
 
         @media (max-width: 768px) {
@@ -2911,12 +2888,9 @@
             /* The simulator above already ends in a full-width disclaimer, so the
                audit section does not need its own deep top pad on a phone. */
             .proof-audit-section { padding-top: 1.25rem; }
-            .anatomy-title,
-            .audit-title { font-size: 1.6rem; }
+            .anatomy-title { font-size: 1.6rem; }
             .audit-head { margin-bottom: 1.8rem; }
-            .audit-shell { grid-template-columns: 1fr; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
-            .proof-audit-section .audit-shell { grid-template-columns: 1fr; }
             .proof-audit-section .audit-grid { grid-template-columns: 1fr 1fr; }
             .audit-actions { grid-template-columns: 1fr; }
             .audit-next-row { flex-direction: column; align-items: stretch; }
@@ -3081,10 +3055,6 @@
             .audit-shell.is-revealed .audit-outcome {
                 animation: auditSwap 0.4s ease;
             }
-            @keyframes auditSwap {
-                from { opacity: 0; transform: translateY(12px); }
-                to   { opacity: 1; transform: none; }
-            }
             .audit-shell .audit-outcome .audit-lock { display: none; }
             /* Case/ticker header takes the full first row; label/copy/result shift down */
             .audit-shell .audit-outcome .audit-case-top { display: flex; grid-column: 1 / -1; grid-row: 1; margin-bottom: 0.75rem; }
@@ -3115,6 +3085,8 @@
             }
             .tape-track { transition: none !important; }
             .callout.is-current { animation: none !important; }
+            .audit-shell .audit-card,
+            .audit-shell.is-revealed .audit-outcome { animation: none !important; }
         }
 
         /* Mobile scroll-perf: the chaos-hero decorative loops keep the

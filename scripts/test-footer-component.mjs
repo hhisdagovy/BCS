@@ -31,7 +31,6 @@ const memberGenerator = component.slice(
 const removedCopy = [
     'Ready when the bell rings',
     'See plans',
-    'Track record',
     'buildLede',
     'ff-lede-actions'
 ];
@@ -46,6 +45,17 @@ for (const needle of removedCopy) {
 }
 assert('CTA-specific public CSS removed',
     !/\.ff-(top|headline|sub|lede-actions|btn)(?:\b|-)/.test(css));
+const platformGroup = component.slice(
+    component.indexOf("title: 'Platform'"),
+    component.indexOf("title: 'Equities'")
+);
+assert('Platform navigation keeps its other links',
+    ['Track Record', 'Briefings', 'Roadmap', 'Book a Demo'].every((label) =>
+        platformGroup.includes("label: '" + label + "'")));
+assert('Platform navigation removes only Pricing',
+    !platformGroup.includes("label: 'Pricing'"));
+assert('account access still points to pricing',
+    component.includes("{ label: 'Get Access',    href: 'pricing' }"));
 assert('back-to-top reduced-motion rule remains', css.includes('.bcs-footer .ff-totop'));
 
 console.log(`\n${passed} passed, ${failed} failed`);
