@@ -1177,6 +1177,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, and `verify-in-a-real-browser`.
 - What I did: Removed the CTA from the shared public footer generator, deleted its lede/button CSS and reduced-motion hooks, retuned the runtime placeholder reserve from measured browser heights, added a focused public/member structural guard, and verified the homepage at 1440x900 and 390x844 plus nested public and member variants.
 - What cost the points: The repository remote exists but the local GitHub token is invalid, so I could not push the branch or open the reviewable PR. Local browser checks also retain pre-existing Supabase placeholder warnings and the dashboard market-pulse.js 404.
+
+### 2026-09-04 · Combined homepage and sitewide footer cleanup
+- Task: Add the remaining homepage proof-surface changes to the same isolated branch as the sitewide footer CTA cleanup.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `dont-hardcode-derived-data`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Added a scoped canonical-gold treatment to the Index Hero alert card without changing its footprint or stage logic, changed the existing runtime `per_signal_edge` formatter to two decimals, removed the Closed Signal Audit prompt and its orphaned CSS, made desktop use one outer setup/outcome panel with the existing state class and reduced-motion-safe swap, removed only Platform Pricing, and expanded the footer guard to preserve the other Platform links and Account pricing access. Browser QA covered Index at 1440x900, 500x844, and 390x844, SPY at 390x844, and member footer variants at 390px. Static footer assertions passed 11/11, syntax, legal, secret, diff, and pre-commit checks passed, with no overflow or CTA gap.
+- What cost the points: Local Supabase placeholders kept the audit in its loading state, forced reduced-motion emulation was unavailable, and the Pages artifact verifier could not create `_site` in the protected worktree. The browser report also retains only expected local API/env failures, not a change-related page exception.
 ### 2026-09-04 · Homepage proof and closed-audit follow-up
 - Task: Refine the homepage per-signal edge precision, hero alert treatment, and closed-signal audit composition, then verify the responsive interaction and prepare a review PR.
 - Self-grade: **9/10**
@@ -1211,3 +1218,25 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, and `no-gold-outline-panel-borders`.
 - What I did: Confirmed JS was adding `is-reached`, found the scoped bronze readability selector outranked the generic reached selector, and added the matching scoped green rule. Verified signal none, TP1 first, TP2 first two, and TP3 all three with the bronze fill and no overflow preserved.
 - What cost the points: Nothing in the requested scope. Existing local Supabase placeholder diagnostics remain unrelated.
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior in the existing homepage PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the public CTA from the shared footer generator, deleted its public-only CSS and reduced-motion hooks, retuned the runtime placeholder reserve to the shorter footer, removed only the Platform Pricing link, added a focused public/member structural guard, and verified the public footer at 1440px and 390px. The floral ornament and back-to-top control remain functional, Platform Track Record remains, and the unauthenticated member route still redirects to login.
+- What cost the points: The full Pages artifact build remains blocked by the pre-existing missing generated `agents/thought-web/index.html`; the first push attempt also exposed the required memory-gate sequencing, which was then corrected. Joe’s authorized SPY contract-model report is still pending for the final combined-PR pass.
+
+### 2026-09-04 · Homepage/footer final audit and SPY data boundary
+
+- Task: Continue the isolated homepage branch, add the sitewide footer cleanup, and integrate Joe’s SPY contract correction only if its source data supports a verified contract-return metric.
+- Self-grade: **9/10**
+- Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `verify-in-a-real-browser`, and `new-pr-needs-new-head-branch`.
+- What I did: Kept the shared footer generator/CSS/layout changes and verified public pricing plus unauthenticated member routing at desktop/mobile widths. Reconciled Joe’s report and made no SPY metric change because the rows lack authoritative option exit marks, exit IV, fills, and volatility snapshots. Re-ran footer, legal, secrets, replay, option-pricing, and contract-replay checks. Confirmed homepage PR #636 and footer PR #637 are already merged, so no second PR was opened.
+- What cost the points: The requested combined PR cannot be updated after merge without a new PR, which the instruction forbids. The Pages artifact build still has the pre-existing missing generated `agents/thought-web/index.html`, and the think-bank remote push lacks the required environment variables.
+
+### 2026-09-04 · Modeled contract edge integration
+
+- Task: Reconcile the SPY rows that returned null, publish one consistent modeled contract edge on the homepage and Track Record, and preserve the merged homepage/footer state.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `performance-numbers-must-be-fenced`, `verify-in-a-real-browser`, and `remove-full-vertical-slice-not-just-the-markup`.
+- What I did: Reused the existing Black-Scholes replay path, added the existing VWAP snapshot as a narrow alternate entry-IV input when the primary price is mathematically inconsistent, averaged only finite BS contract returns, and recorded exclusion flags for rows that remain unpriceable. Wired the shared aggregate into both public proof surfaces, fetched the full closed dataset on the homepage, added the six-row call/put and denominator tests, and verified live `+20.05%` from `333 priced / 338 resolved` rows in browser rendering. Footer cleanup and preserved navigation remain intact.
+- What cost the points: The Pages artifact build still reports the pre-existing missing generated `agents/thought-web/index.html`, and the GitHub API check was unavailable in this environment. The isolated follow-up branch is pushed without opening a second homepage PR.

@@ -77,6 +77,11 @@
                         <div class="tr-stat-value" id="trPF">0</div>
                         <div class="tr-stat-label">Profit factor</div>
                     </div>
+                    <div class="tr-stat">
+                        <div class="tr-stat-value" id="trEdge">0</div>
+                        <div class="tr-stat-label">Modeled edge</div>
+                        <div class="tr-stat-note" id="trEdgeScope">Contract return · awaiting closed data</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -206,6 +211,7 @@
                 <summary class="tr-method-summary">Methodology and disclosures</summary>
                 <div class="tr-method-body">
                     <p class="tr-method-intro">A win means the alert crossed TP1. Resolved trades are closed alerts with a recorded exit.</p>
+                    <p class="tr-fn-ratchet">Modeled Contract Edge is the mean Black-Scholes contract return across resolved closes with solvable entry IV and recorded exits. It excludes rows the contract model cannot price. It does not use the underlying stock move, a target-range midpoint, or an intrinsic-only fallback.</p>
                     <div class="tr-fn-method">
                         <span class="tr-fn-label">Measured contract return at each target</span>
                         <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
@@ -235,6 +241,6 @@
     <!-- ================================================================
          Data + interactions
          ================================================================ -->
-    <script type="module" src="assets/js/pages/track-record-app.js?v=20260904-runtime"></script>
+    <script type="module" src="assets/js/pages/track-record-app.js?v=20260904-contract-edge"></script>
 </body>
 </html>

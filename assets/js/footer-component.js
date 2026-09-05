@@ -89,7 +89,6 @@
                 links: [
                     { label: 'Track Record',  href: 'track-record' },
                     { label: 'Briefings',     href: 'briefings' },
-                    { label: 'Pricing',       href: 'pricing' },
                     { label: 'Roadmap',       href: 'roadmap' },
                     { label: 'Book a Demo',   href: 'book-demo' }
                 ]
