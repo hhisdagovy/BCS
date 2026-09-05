@@ -926,3 +926,6 @@
 {"from":"public-module-cache-boundaries","to":"read-state-from-the-authority-not-a-local-copy","rel":"example-of","source":"codex-self-grade","created":"2026-09-04"}
 {"from":"public-module-cache-boundaries","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04"}
 {"from":"public-module-cache-boundaries","to":"memory-gate-needs-grade-and-node-together","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"responsive-css-written-is-not-verified","to":"verify-in-a-real-browser","rel":"sharpens","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"responsive-css-written-is-not-verified","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"responsive-css-written-is-not-verified","to":"no-gold-outline-panel-borders","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
