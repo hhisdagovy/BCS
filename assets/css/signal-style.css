@@ -1611,6 +1611,10 @@ stripe-buy-button {
     margin-left: auto;
     margin-right: auto;
     margin-top: 110px;
+    /* Cancels the 110px nav clearance above so .bcs-top-floral hangs from the
+       page edge, matching pages whose hero starts at y=0. Keep in step with
+       margin-top. */
+    --bcs-top-floral-offset: -110px;
 }
 
 @media (min-width: 769px) {
@@ -2052,75 +2056,14 @@ stripe-buy-button {
 .sp-why-card {
     flex: 0 0 290px;
     margin-right: 1.75rem;
-    background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-    border: 1px solid rgba(201,176,55,0.28);
-    border-top: 3px solid var(--primary-gold);
-    border-radius: 18px;
+    background: rgba(13, 17, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
     padding: 1.75rem 1.5rem;
     position: relative;
     overflow: clip;
     cursor: default;
     user-select: none;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-}
-
-.sp-why-card::before {
-    content: attr(data-index);
-    position: absolute;
-    bottom: -10px; right: 10px;
-    font-size: 5rem;
-    font-weight: 900;
-    color: var(--primary-gold);
-    opacity: 0.06;
-    line-height: 1;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.sp-why-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-        105deg,
-        transparent 30%,
-        rgba(255,255,255,0.07) 50%,
-        transparent 70%
-    );
-    background-size: 200% 100%;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.sp-why-card:hover::after {
-    opacity: 1;
-    animation: sp-shimmer-sweep 0.65s ease forwards;
-}
-
-.sp-why-card:hover {
-    border-color: rgba(201,176,55,0.55);
-    transform: translateY(-8px);
-    box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
-}
-
-.sp-why-card .sp-why-icon {
-    width: 44px; height: 44px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(201,176,55,0.18), rgba(201,176,55,0.06));
-    border: 1px solid rgba(201,176,55,0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    color: var(--primary-gold);
-    margin-bottom: 1rem;
-    position: relative;
-    z-index: 2;
 }
 
 .sp-why-card h3 {
@@ -2222,46 +2165,12 @@ stripe-buy-button {
 }
 
 .sp-strategy-card {
-    background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-    border: 1px solid rgba(201,176,55,0.28);
-    border-left: 3px solid var(--primary-gold);
-    border-radius: 18px;
+    background: rgba(13, 17, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
     padding: 2rem;
     position: relative;
     overflow: clip;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-}
-
-.sp-strategy-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-        105deg,
-        transparent 30%,
-        rgba(255,255,255,0.07) 50%,
-        transparent 70%
-    );
-    background-size: 200% 100%;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.sp-strategy-card:hover::before {
-    opacity: 1;
-    animation: sp-shimmer-sweep 0.65s ease forwards;
-}
-
-.sp-strategy-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 32px rgba(0,0,0,0.35);
-    border-color: rgba(201,176,55,0.5);
-    border-left-color: var(--primary-gold);
 }
 
 .sp-strategy-card .sp-sc-head {
@@ -2321,47 +2230,14 @@ stripe-buy-button {
 }
 
 .sp-tool-card {
-    background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
-    border: 1px solid rgba(201,176,55,0.28);
-    border-top: 3px solid var(--primary-gold);
-    border-radius: 18px;
+    background: rgba(13, 17, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
     padding: 1.75rem;
     position: relative;
     overflow: clip;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
     display: flex;
     flex-direction: column;
-}
-
-.sp-tool-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-        105deg,
-        transparent 30%,
-        rgba(255,255,255,0.07) 50%,
-        transparent 70%
-    );
-    background-size: 200% 100%;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.sp-tool-card:hover::before {
-    opacity: 1;
-    animation: sp-shimmer-sweep 0.65s ease forwards;
-}
-
-.sp-tool-card:hover {
-    border-color: rgba(201,176,55,0.5);
-    transform: translateY(-4px);
-    box-shadow: 0 10px 32px rgba(0,0,0,0.35);
 }
 
 .sp-tool-card h3 {
@@ -2414,91 +2290,6 @@ stripe-buy-button {
     color: var(--darker-bg);
     border-color: transparent;
     transform: translateX(4px);
-}
-
-.sp-cta-section {
-    max-width: 1100px;
-    margin: 0 auto 5rem;
-    padding: 0 2rem;
-}
-
-.sp-cta-card {
-    background: linear-gradient(135deg, rgba(26,31,46,0.8), rgba(12,16,28,0.9));
-    border: 1px solid rgba(201,176,55,0.18);
-    border-radius: 24px;
-    padding: 4rem 3rem;
-    text-align: center;
-    position: relative;
-    overflow: clip;
-}
-
-.sp-cta-card::before {
-    content: '';
-    position: absolute;
-    top: -60px; left: 50%; transform: translateX(-50%);
-    width: 400px; height: 300px;
-    background: radial-gradient(ellipse, rgba(201,176,55,0.07), transparent 70%);
-    pointer-events: none;
-}
-
-.sp-cta-stamp {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60%;
-    opacity: 0.04;
-    pointer-events: none;
-    filter: brightness(1.5);
-    z-index: 0;
-}
-
-.sp-cta-stats {
-    display: flex;
-    justify-content: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-    position: relative;
-    z-index: 1;
-}
-
-.sp-cta-stat {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    border: 1px solid rgba(201,176,55,0.25);
-    border-radius: 50px;
-    padding: 0.35rem 1rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--primary-gold);
-    background: rgba(201,176,55,0.06);
-}
-
-.sp-cta-card h2 {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--light-text);
-    margin-bottom: 0.75rem;
-    position: relative;
-    z-index: 1;
-}
-
-.sp-cta-card p {
-    color: var(--gray-text);
-    font-size: 1rem;
-    margin-bottom: 2rem;
-    position: relative;
-    z-index: 1;
-}
-
-.sp-cta-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 1;
 }
 
 .btn-primary {
@@ -2613,32 +2404,18 @@ stripe-buy-button {
         padding: 1.5rem 0;
     }
     .sp-why-track { animation-duration: 120s; }
-    .sp-cta-card { padding: 2.5rem 1.5rem; }
-    .sp-cta-card h2 { font-size: 1.5rem; }
     .sp-section-header h2 { font-size: 1.4rem; }
     .sp-why { padding: 0 1.25rem; }
     .sp-strat { padding: 0 1.25rem; }
     .sp-example { padding: 1.5rem 1.25rem; }
     .sp-strategy { padding: 0 1.25rem; }
     .sp-tools { padding: 0 1.25rem; }
-    .sp-cta-section { padding: 0 1.25rem; }
 }
 
 @media (max-width: 480px) {
     .sp-strategy-grid { grid-template-columns: 1fr; }
 }
 
-/* Mobile scroll-perf: these cards sit on a 85%-opaque gold-to-dark gradient,
-   so the 14px backdrop blur is barely visible but is re-sampled by the GPU on
-   every scroll frame. Cap it on small screens to cut paint cost. Desktop keeps
-   blur(14px) above. The decorative phone glow pulses forever for no state
-   reason, so freeze it on small screens too. */
 @media (max-width: 768px) {
-    .sp-why-card,
-    .sp-strategy-card,
-    .sp-tool-card {
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-    }
     .sp-phone-glow { animation: none; }
 }

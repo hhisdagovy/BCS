@@ -14,37 +14,25 @@
     "guide-pages",
     "root-html"
   ],
-  "visited": [
-    "backend",
-    "edge",
-    "auth-js",
-    "admin-pages",
-    "member-pages",
-    "js",
-    "crm",
-    "css"
-  ],
-  "cycle_start": "2026-07-14",
+  "visited": [],
+  "cycle_start": "2026-08-20",
   "clean_log": [
-    "2026-07-15 auth-js: clean \u2014 requireAuth/redirectIfLoggedIn/requirePlan all await session check before revealing gated content, isStaffUser dual check intact, single supabase client import, loadAndEvaluateUserProfileSupabase confirmed dead but under 20-line threshold (not flagged)",
-    "2026-07-15 admin-pages: clean \u2014 admin.html delegates guard to admin-app.js guardAdmin(), dual check via shared isStaffUser (bcs_site_staff OR profiles.role), gate hidden until check passes, no overflow:hidden, nav-placeholder present. check-admin.html does not exist in this repo (not a real file)",
-    "2026-07-15 member-pages: clean \u2014 all 7 pages (dashboard, trading-journal, signal-history, account, trade-planner, upgrade, track-record) gate correctly via bcs-auth-pending + explicit removal after session/entitlement check; track-record.html correctly ungated (public, per 2026-06-07 reclassification); no overflow:hidden, no committed credentials",
-    "2026-07-16 js: clean \u2014 32 non-auth files in assets/js/ scanned fresh, no credentials/overflow/hardcoded nav, prior _buildCarousel/_renderCarousel dead code confirmed fully removed, all newer files (v2-pure.js, v2-workspace.mjs, bd-hero.mjs, etc.) confirmed live",
-    "2026-07-16 crm: clean \u2014 full post-decomposition crm/ tree scanned (31 JS modules across core/panels/events/render/services/utils/data/import + styles.css + index.html), no credentials/overflow/dead code/duplication/hardcoded nav"
+    "2026-08-20: guide-pages clean — pages/guides/*.html (17 files) reviewed. Prior HIGH-001 (auth-flash, load order) reconfirmed resolved — all 17 have bcs-auth-pending gate at line 7 and requirePlan. Zero overflow:hidden, zero hardcoded nav/footer, zero credentials.",
+    "2026-08-20: root-html clean — 16 pages reviewed (index, about, pricing, faq, roadmap, contact, book-demo, disclaimer, legal, terms, privacy, refund, cancellation, track-record, login, reset-password). Prior HIGH-001 (body overflow-x:hidden on 7 legal pages) reconfirmed resolved to overflow-x:clip; two overflow:clip comments (index.html:3138, faq.html:289) referencing the rule are not violations. reset-password.html missing nav-placeholder reconfirmed intentional. No hardcoded nav/footer, no credentials, no accidental auth guards on public pages."
   ],
   "_notes": {
-    "backend": "backend/main_flask.py \u2014 Flask routes, auth guards, secrets",
-    "edge": "supabase/functions/ \u2014 Edge Functions, payment, member auth",
-    "auth-js": "assets/js/supabase-auth-check.js + supabase-member-access.js \u2014 front-door auth guards",
-    "admin-pages": "admin.html \u2014 dual admin check enforcement",
-    "member-pages": "dashboard.html, trading-journal.html, signal-history.html, account.html, trade-planner.html, upgrade.html, track-record.html \u2014 auth guard load order",
-    "js": "assets/js/ (all files except auth files) \u2014 dead code, credentials, overflow violations",
-    "crm": "crm/scripts/app.js + crm/styles.css \u2014 internal tool",
-    "css": "assets/css/ \u2014 overflow:hidden, unused rules, CSS variable compliance",
-    "src-lib": "src/lib/ \u2014 Supabase client integrity, credentials",
-    "signal-pages": "pages/signals/*.html \u2014 nav component, auth guards, credentials",
-    "guide-pages": "pages/guides/*.html \u2014 nav component, overflow violations, credentials",
+    "backend": "backend/main_flask.py — Flask routes, auth guards, secrets",
+    "edge": "supabase/functions/ — Edge Functions, payment, member auth",
+    "auth-js": "assets/js/supabase-auth-check.js + supabase-member-access.js — front-door auth guards",
+    "admin-pages": "admin.html — dual admin check enforcement",
+    "member-pages": "dashboard.html, trading-journal.html, signal-history.html, account.html, trade-planner.html, upgrade.html, track-record.html — auth guard load order",
+    "js": "assets/js/ (all files except auth files) — dead code, credentials, overflow violations",
+    "crm": "crm/scripts/app.js + crm/styles.css — internal tool",
+    "css": "assets/css/ — overflow:hidden, unused rules, CSS variable compliance",
+    "src-lib": "src/lib/ — Supabase client integrity, credentials",
+    "signal-pages": "pages/signals/*.html — nav component, auth guards, credentials",
+    "guide-pages": "pages/guides/*.html — nav component, overflow violations, credentials",
     "root-html": "index.html, about.html, pricing.html, faq.html, roadmap.html, contact.html, book-demo.html, disclaimer.html, legal.html, terms.html, privacy.html, refund.html, cancellation.html, track-record.html, login.html, reset-password.html",
-    "_history": "Cycle 5 completed 2026-07-14: state file JSON was corrupted by duplicate top-level keys from prior unmerged writes; repaired keeping the cycle-5-in-progress state (backend..signal-pages already clean 2026-07-04 to 07-07) as ground truth. This run scanned the remaining two sections: guide-pages clean (17 member-gated pages, bcs-auth-pending gate present on all), root-html clean (prior HIGH-001 body{overflow-x:hidden} on 7 legal pages reconfirmed fixed to overflow-x:clip, no new findings). All 12 sections now visited \u2014 cycle 6 starts fresh from backend on 2026-07-14."
+    "_history": "Cycle 5 completed 2026-07-14: state file JSON was corrupted by duplicate top-level keys from prior unmerged writes; repaired keeping the cycle-5-in-progress state (backend..signal-pages already clean 2026-07-04 to 07-07) as ground truth. This run scanned the remaining two sections: guide-pages clean (17 member-gated pages, bcs-auth-pending gate present on all), root-html clean (prior HIGH-001 body{overflow-x:hidden} on 7 legal pages reconfirmed fixed to overflow-x:clip, no new findings). All 12 sections now visited — cycle 6 starts fresh from backend on 2026-07-14. Cycle 6 completed 2026-07-19: src-lib clean (unwrapMemberPayload/parseFunctionsHttpError both actively imported, supabase-browser.js sole live client, supabase.ts vestigial createClient reconfirmed dead/documented), signal-pages clean (6 pages, nav-placeholder + no overflow/credentials), guide-pages clean (17 pages, bcs-auth-pending gate reconfirmed), root-html clean (16 pages, no overflow/hardcoded nav/credentials/accidental auth guards). Cycle 7 completed 2026-07-26: signal-pages clean (prior HIGH-001 duplicated inline script resolved via signal-page-reveal.js), guide-pages clean (prior HIGH-001 flash-of-unauthorized-content resolved via bcs-auth-pending gate on all 17), root-html clean (prior HIGH-001 body overflow-x:hidden on 7 legal pages reconfirmed fixed to overflow-x:clip, zero new findings across all 16 pages). All 12 sections visited — cycle 8 starts fresh from backend on 2026-07-26. Cycle 8 completed 2026-08-01: backend through signal-pages clean 2026-07-27/28 (see prior cycle git history for detail), guide-pages clean (prior HIGH-001 auth-flash reconfirmed resolved via bcs-auth-pending gate on all 17), root-html clean (prior HIGH-001 body overflow-x:hidden on 7 legal pages reconfirmed resolved, zero new findings across all 16 pages). All 12 sections visited, zero findings all cycle — cycle 9 starts fresh from backend on 2026-08-01. Cycle 9 completed 2026-08-06 across two runs (2026-08-05 PR #587 and 2026-08-06, merged here): backend through signal-pages clean 2026-08-03/04, guide-pages clean (all 17 pages have the bcs-auth-pending gate, zero overflow:hidden, nav-placeholder present, requirePlan consistent, no credentials, no carried-over items from fixes-2026-07-08/07-12/07-16 — prior HIGH-001 auth-flash remains resolved), root-html clean (16 pages, zero overflow:hidden/overflow-x:hidden/overflow-y:hidden, reset-password.html intentionally missing nav-placeholder reconfirmed, no hardcoded nav, no credential leakage, no accidental auth guard on public pages — prior HIGH-001 body overflow-x:hidden on 7 legal pages remains resolved). All 12 sections visited, zero findings all cycle — cycle 10 starts fresh from backend on 2026-08-06. Cycle 10 completed 2026-08-10: guide-pages clean (17 pages, bcs-auth-pending gate + requirePlan reconfirmed on all, nav-placeholder present, zero overflow:hidden, zero credentials), root-html clean (16 pages, prior HIGH-001 body overflow-x:hidden on 7 legal pages reconfirmed resolved to overflow-x:clip, reset-password.html intentional nav-placeholder omission reconfirmed, no hardcoded nav, no credentials, no accidental auth guards). All 12 sections visited, zero findings all cycle — cycle 11 starts fresh from backend on 2026-08-10. Cycle 11 completed 2026-08-20: guide-pages clean (17 pages, bcs-auth-pending gate + requirePlan reconfirmed on all, zero overflow:hidden, zero credentials), root-html clean (16 pages, prior HIGH-001 body overflow-x:hidden on 7 legal pages reconfirmed resolved to overflow-x:clip, reset-password.html intentional nav-placeholder omission reconfirmed, no hardcoded nav, no credentials, no accidental auth guards). All 12 sections visited, zero findings all cycle — cycle 12 starts fresh from backend on 2026-08-20."
   }
 }

@@ -9,8 +9,39 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Where the real .env lives. `.env` is gitignored, so a fresh `git worktree`
+ * (e.g. .claude/worktrees/<name>) never receives a copy — the worktree root is
+ * empty and local/LAN servers boot with no Supabase or market-data config.
+ * Resolve the SHARED .env once: the current root first, then the main worktree
+ * (via git's common dir), then a short walk up the tree as a last resort. This
+ * is what lets every worktree and `--host` LAN server load real data with no
+ * manual copy. In CI, process.env wins before any of this runs (see loadEnvMap).
+ */
+function candidateEnvPaths() {
+  const paths = [join(repoRoot, '.env')];
+  try {
+    const commonDir = execFileSync(
+      'git',
+      ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+      { cwd: repoRoot, encoding: 'utf8' }
+    ).trim();
+    // <main-worktree>/.git -> parent is the main worktree root that holds .env
+    if (commonDir) paths.push(join(dirname(commonDir), '.env'));
+  } catch {
+    // git not available / not a repo: fall through to the walk-up below
+  }
+  let dir = repoRoot;
+  for (let i = 0; i < 6; i += 1) {
+    dir = dirname(dir);
+    paths.push(join(dir, '.env'));
+  }
+  return [...new Set(paths)];
+}
 
 const ENV_KEYS = [
   'POLYGON_API_KEY',
@@ -83,12 +114,16 @@ export async function loadEnvMap() {
   if ([...fromProcess.keys()].length > 0) {
     return fromProcess;
   }
-  try {
-    const raw = await readFile(join(repoRoot, '.env'), 'utf8');
-    return parseEnvText(raw);
-  } catch {
-    return new Map();
+  for (const envPath of candidateEnvPaths()) {
+    try {
+      const raw = await readFile(envPath, 'utf8');
+      const map = parseEnvText(raw);
+      if (map.size > 0) return map;
+    } catch {
+      // try the next candidate
+    }
   }
+  return new Map();
 }
 
 export async function injectFile(relativePath, envMap) {

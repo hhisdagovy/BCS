@@ -1,6 +1,10 @@
 // Member-site auth helpers (Supabase)
 // Root-absolute URLs so imports work from any page URL (trailing slashes, rewrites).
-import { getSupabase } from '/src/lib/supabase-browser.js';
+import {
+    getSupabase,
+    getSupabaseRememberPreference,
+    clearSupabaseAuthStorage
+} from '/src/lib/supabase-browser.js';
 import {
     fetchMemberState,
     evaluateMemberStateAccess,
@@ -63,7 +67,9 @@ export function requireAuth(redirectPath) {
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        if (!data?.session) window.location.href = target;
+        if (!data?.session) {
+            redirectToLogin(target);
+        }
     };
     run();
     window.addEventListener('pageshow', (e) => {
@@ -71,29 +77,71 @@ export function requireAuth(redirectPath) {
     });
 }
 
-export async function performSupabaseLogout(loginPath) {
+/**
+ * Clear legacy nav flags.
+ * @param {{ all?: boolean }} [opts]
+ *   all=true (default): clear localStorage + sessionStorage flags.
+ *   all=false: only this tab's sessionStorage flags (tab-local logout).
+ */
+export function clearLegacyLoginFlags(opts) {
+    const clearLocal = !opts || opts.all !== false;
+    try {
+        sessionStorage.removeItem('bluechip_logged_in');
+        sessionStorage.removeItem('bluechip_user_email');
+        if (clearLocal) {
+            localStorage.removeItem('bluechip_logged_in');
+            localStorage.removeItem('bluechip_user_email');
+            localStorage.removeItem('bluechip_is_admin');
+        }
+    } catch (_) {}
+}
+
+/** Go to login and drop stale member-nav flags so chrome matches auth state. */
+export function redirectToLogin(loginPath) {
+    clearLegacyLoginFlags({ all: true });
+    window.location.href = loginPath || 'login.html';
+}
+
+/**
+ * User-initiated logout.
+ * Uses scope:'local' so signing out of production does not revoke the refresh
+ * token used by localhost (or another browser). Default Supabase signOut is
+ * global and kills every session for the user.
+ *
+ * @param {string} [loginPath]
+ * @param {{ scope?: 'local'|'global'|'others' }} [options]
+ */
+export async function performSupabaseLogout(loginPath, options) {
+    const scope = (options && options.scope) || 'local';
+    const remember = getSupabaseRememberPreference();
     try {
         const supabase = await getSupabase();
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: scope });
     } catch (e) {
         console.error('Logout error:', e);
     }
+    // Belt-and-suspenders: custom storage adapter may leave keys when scope is local.
     try {
-        localStorage.removeItem('bluechip_logged_in');
-        localStorage.removeItem('bluechip_user_email');
-        localStorage.removeItem('bluechip_is_admin');
-        sessionStorage.removeItem('bluechip_logged_in');
-        sessionStorage.removeItem('bluechip_user_email');
+        clearSupabaseAuthStorage({ all: remember || scope === 'global' });
     } catch (_) {}
+    // Remember-off: only drop this tab's flags so another tab's remembered chrome stays.
+    clearLegacyLoginFlags({ all: remember || scope === 'global' });
     window.location.replace(loginPath || 'login.html');
 }
 
 export async function redirectToAccountIssue(loginPath) {
-    await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON));
+    // Forced security path: revoke every session for this user.
+    await performSupabaseLogout(
+        buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON),
+        { scope: 'global' }
+    );
 }
 
 export async function redirectToInactiveAccount(loginPath) {
-    await performSupabaseLogout(buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON));
+    await performSupabaseLogout(
+        buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON),
+        { scope: 'global' }
+    );
 }
 
 export async function sessionHasActiveMembership(supabase) {
@@ -111,7 +159,30 @@ export function redirectIfLoggedIn(destination) {
     const run = async () => {
         const supabase = await getSupabase();
         const { data } = await supabase.auth.getSession();
-        if (!data?.session) return;
+        if (!data?.session) {
+            // Session gone but legacy flags may still paint the member nav on login.
+            let hadLegacyFlags = false;
+            try {
+                hadLegacyFlags = !!(
+                    localStorage.getItem('bluechip_logged_in') ||
+                    sessionStorage.getItem('bluechip_logged_in')
+                );
+            } catch (_) {}
+            clearLegacyLoginFlags();
+            // Nav already injected from stale flags — one soft reload rebuilds public chrome.
+            if (
+                hadLegacyFlags &&
+                typeof window !== 'undefined' &&
+                /login/i.test(window.location.pathname || '') &&
+                !window.__bcsClearedStaleLoginNav
+            ) {
+                window.__bcsClearedStaleLoginNav = true;
+                window.location.replace(
+                    window.location.pathname + window.location.search + window.location.hash
+                );
+            }
+            return;
+        }
         if (!(await sessionHasActiveMembership(supabase))) {
             await redirectToInactiveAccount('login.html');
             return;
@@ -138,7 +209,7 @@ function revealAuthGate() {
 
 export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
     const _login = () => {
-        window.location.href = loginPath || '../../login.html';
+        redirectToLogin(loginPath || '../../login.html');
     };
     const _upgrade = () => {
         window.location.href = upgradePath || '../../upgrade.html';
@@ -224,7 +295,7 @@ export function updateAuthButton(loginPath) {
         const authChip = document.querySelector('.nav-auth-chip');
         if (data?.session && authChip) {
             authChip.removeAttribute('href');
-            authChip.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+            authChip.innerHTML = '<span>Logout</span>';
             authChip.onclick = function (e) {
                 e.preventDefault();
                 performSupabaseLogout(loginPath);

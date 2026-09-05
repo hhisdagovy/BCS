@@ -1,13 +1,11 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { ensureDemoData } from '/assets/js/load-demo-data.js';
-        import {
-            checkPageMaintenance,
+        import { checkPageMaintenance,
             redirectToAccountIssue,
             redirectToInactiveAccount,
             fetchMemberState,
             evaluateMemberStateAccess,
-            isStaffUser
-        } from '/assets/js/supabase-auth-check.js';
+            isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         // Trading Journal Application
         let trades = [];
@@ -1849,26 +1847,15 @@
             }
         };
 
-        window.logout = async function() {
-            try {
-                const supabase = await getSupabase();
-                await supabase.auth.signOut();
-                localStorage.removeItem('bluechip_logged_in');
-                localStorage.removeItem('bluechip_user_email');
-                localStorage.removeItem('bluechip_is_admin');
-                sessionStorage.removeItem('bluechip_logged_in');
-                sessionStorage.removeItem('bluechip_user_email');
-                window.location.replace('login.html');
-            } catch (error) {
-                console.error('Logout error:', error);
-            }
+        window.logout = async function () {
+            await performSupabaseLogout('login.html');
         };
 
         window.addEventListener('pageshow', async (e) => {
             if (!e.persisted) return;
             const supabase = await getSupabase();
             const { data } = await supabase.auth.getSession();
-            if (!data?.session) window.location.replace('login.html');
+            if (!data?.session) { redirectToLogin('login.html'); return; }
         });
 
         async function initTradingJournal() {
@@ -1876,7 +1863,7 @@
             const { data: sess } = await supabase.auth.getSession();
             const user = sess?.session?.user;
             if (!user) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return;
             }
             try {
@@ -1960,7 +1947,7 @@
             if (authChip && authChip.parentElement) {
                 const logoutBtn = document.createElement('button');
                 logoutBtn.className = 'nav-auth-chip';
-                logoutBtn.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i><span>Logout</span>';
+                logoutBtn.innerHTML = '<span>Logout</span>';
                 logoutBtn.onclick = window.logout;
                 authChip.parentElement.replaceChild(logoutBtn, authChip);
             }

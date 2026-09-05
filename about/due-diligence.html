@@ -87,8 +87,8 @@
   --dd-line-strong: rgba(255,255,255,0.15);
   --dd-muted: rgba(255,255,255,0.58);
   --dd-soft: rgba(255,255,255,0.38);
-  --dd-nav-offset: 102px;
-  --dd-scroll-margin: 148px;
+  --dd-nav-offset: 0px;
+  --dd-scroll-margin: 54px;
 }
 
 * { box-sizing: border-box; }
@@ -103,6 +103,10 @@ body {
 }
 a { color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
+
+/* This evidence brief has its own chapter index. Keep the shared site nav at
+   the top of the document, then let the chapter index own sticky navigation. */
+body > nav.nav-premium { position: absolute; }
 
 .dd-page {
   min-height: 100vh;
@@ -594,10 +598,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .dd-close p { max-width: 620px; margin: 0.75rem 0 0; color: var(--dd-muted); font-size: 0.86rem; line-height: 1.65; }
 .dd-close-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; }
 
-#footer-placeholder { min-height: 120px; }
+/* #footer-placeholder CLS reservation lives in global.css. */
 
 @media (max-width: 900px) {
-  :root { --dd-nav-offset: 90px; --dd-scroll-margin: 136px; }
+  :root { --dd-scroll-margin: 54px; }
   .dd-hero-grid { grid-template-columns: 1fr; gap: 2rem; align-items: start; }
   .dd-snapshot { max-width: 620px; }
   .dd-facts { grid-template-columns: 1fr 1fr; }
@@ -610,7 +614,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 700px) {
-  :root { --dd-nav-offset: 80px; --dd-scroll-margin: 128px; }
+  :root { --dd-scroll-margin: 50px; }
   .dd-boundary, .dd-main, .dd-index, .dd-close, .dd-breadcrumb { width: min(100% - 2rem, 1120px); }
   .dd-breadcrumb { padding-top: 6.35rem; }
   .dd-hero { padding-top: 1.65rem; }
@@ -642,7 +646,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .dd-policy-links { grid-column: auto; }
   .dd-close { display: block; padding: 3.5rem 0 4rem; }
   .dd-close-actions { justify-content: flex-start; margin-top: 1.4rem; }
-  #footer-placeholder { min-height: 180px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

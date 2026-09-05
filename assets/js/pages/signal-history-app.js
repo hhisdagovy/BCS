@@ -7,9 +7,9 @@
             fetchMemberState,
             evaluateMemberStateAccess,
             isStaffUser,
-            isAdminUser
-        } from '/assets/js/supabase-auth-check.js';
+            isAdminUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { statsPeriodToDates } from '/assets/js/stats-period.js';
+        import { runReplay, normalizeSignals, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs';
 
         const STOCK_STYLES = {
             SPY:  { bg: 'rgba(179,161,125,0.18)', color: '#c9b037' },
@@ -49,6 +49,13 @@
         let _statsDataset = [];
         let _statsPeriod  = 'ALL';
 
+        /* Position-sizing panel: its own closed-signal pull, because the table
+           query is paginated/filtered and the stats query omits the contract
+           columns the replay needs (strike, expiration, premium, closed_at). */
+        let _pnlTrades   = [];
+        let _pnlAccount  = 10000;
+        let _pnlDebounce = null;
+
         function normalizeContractType(value) {
             const normalized = String(value || '').trim().toLowerCase();
             if (normalized === 'call') return 'Call';
@@ -67,13 +74,16 @@
         function getTp1At(row) { return row.tp1_at ?? row.tp1At ?? null; }
         function getTp2At(row) { return row.tp2_at ?? row.tp2At ?? null; }
         function getTp1Price(row) { return row.tp1_price ?? row.tp1Price ?? null; }
+        function getTp2Price(row) { return row.tp2_price ?? row.tp2Price ?? null; }
         function getExitReason(row) { return normalizeExitReason(row.exit_reason || row.exitReason); }
         function getStatus(row) { return String(row.status || '').trim().toLowerCase(); }
 
+        /* Win = the trade crossed TP1. That is the only test.
+           Keep in sync with track-record-app.js. */
         function hasTp2Hit(row) {
             const reason = getExitReason(row);
             const status = getStatus(row);
-            return getTp2At(row) != null
+            return (getTp2At(row) != null && getTp2Price(row) != null)
                 || status === 'tp2'
                 || reason === 'tp2 hit'
                 || reason === 'tp3 final target';
@@ -82,10 +92,14 @@
         function hasTp1Hit(row) {
             const reason = getExitReason(row);
             const status = getStatus(row);
-            return getTp1At(row) != null
+            return (getTp1At(row) != null && getTp1Price(row) != null)
                 || hasTp2Hit(row)
                 || status === 'tp1'
                 || reason === 'tp1 hit';
+        }
+
+        function isWinner(row) {
+            return hasTp1Hit(row);
         }
 
         function mapDbRow(row) {
@@ -181,9 +195,9 @@
             const tp2Hit = resolved.filter(hasTp2Hit).length;
             const tp3Hit = resolved.filter(r => getExitReason(r) === 'tp3 final target').length;
 
-            /* Win = closed signal that hit TP1. Ask only once the signal has a terminal exit_reason. */
+            /* Win = crossed TP1. Denominator = terminal-exit closed set. */
             const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
-            const wins = withTerminalExit.filter(hasTp1Hit).length;
+            const wins = withTerminalExit.filter(isWinner).length;
 
             /* Avg % move from entry price to TP1 price */
             const tp1Moves = resolved
@@ -224,12 +238,10 @@
                 : null;
 
             const kpiTotal = document.getElementById('hsh-total-signals');
-            const kpiTp1   = document.getElementById('hsh-tp1-rate');
             const kpiWin   = document.getElementById('hsh-win-rate');
             const kpiMove  = document.getElementById('hsh-avg-move');
 
             if (kpiTotal) countUp(kpiTotal, totalSignals, '', '', 800);
-            if (kpiTp1)   countUp(kpiTp1, overallTp1Rate || 0, '', '%', 700);
             if (kpiWin)   countUp(kpiWin, overallWinRate || 0, '', '%', 700);
             if (kpiMove)  kpiMove.textContent = overallAvgMove != null ? '+' + overallAvgMove + '%' : '—';
 
@@ -241,7 +253,6 @@
             const cardsHtml = cards.map(({ ticker, callStats, putStats, combinedStats }) => {
                 const style   = STOCK_STYLES[ticker] || STOCK_STYLES.SPY;
                 const noData  = combinedStats.resolvedCount === 0;
-                const tp1Disp = combinedStats.tp1Rate != null ? combinedStats.tp1Rate + '%' : '—';
                 const winDisp = combinedStats.winRate != null ? combinedStats.winRate + '%' : '—';
 
                 return `<div class="hsp-ticker-card" data-popup-ticker="${ticker}" title="Click for ${ticker} breakdown">
@@ -254,10 +265,6 @@
                         <span class="hsp-card-sigcount" aria-label="${combinedStats.total} total signals">${combinedStats.total}</span>
                     </div>
                     <div class="hsp-card-kpis">
-                        <div class="hsp-kpi">
-                            <span class="hsp-kpi-val${noData ? ' muted' : ''}">${tp1Disp}</span>
-                            <span class="hsp-kpi-label">TP1 Hit</span>
-                        </div>
                         <div class="hsp-kpi">
                             <span class="hsp-kpi-val${noData ? ' muted' : ''}">${winDisp}</span>
                             <span class="hsp-kpi-label">Win Rate</span>
@@ -293,7 +300,6 @@
             badgeEl.style.background = style.bg;
             badgeEl.style.color      = style.color;
             badgeEl.textContent      = ticker;
-            panel.style.borderTopColor = style.color;
 
             if (summaryEl) {
                 const rc = combinedStats.resolvedCount;
@@ -397,7 +403,7 @@
                 ? Math.round(allResolved.filter(hasTp1Hit).length / allResolved.length * 100) : 0;
             const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
             const overallWinRate   = allWithTerminal.length > 0
-                ? Math.round(allWithTerminal.filter(hasTp1Hit).length / allWithTerminal.length * 100) : 0;
+                ? Math.round(allWithTerminal.filter(isWinner).length / allWithTerminal.length * 100) : 0;
 
             renderStatsPanel({
                 cards,
@@ -1116,7 +1122,7 @@
             if (!e.persisted) return;
             const sb = await getSupabase();
             const { data } = await sb.auth.getSession();
-            if (!data?.session) window.location.replace('login.html');
+            if (!data?.session) { redirectToLogin('login.html'); return; }
         });
 
         /* ── Signal Activity Polar Year Clock ── */
@@ -1340,9 +1346,9 @@
 
             renderHeatmapYearToggle();
 
-            /* Update header year label */
+            /* Keep the activity heading stable while the year toggle updates the ring. */
             const labelEl = document.getElementById('pa-year-label');
-            if (labelEl) labelEl.textContent = `Signal Activity · ${_hmYear} ring`;
+            if (labelEl) labelEl.textContent = 'SIGNAL ACTIVITY';
 
             const totalSignals = signals.length;
             const grid = paBuildGrid(signals);
@@ -1453,7 +1459,7 @@
             const { data: sess } = await _supabase.auth.getSession();
             const user = sess?.session?.user;
             if (!user) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return;
             }
 
@@ -1491,10 +1497,12 @@
                     wireFilters();
                     wireStatsPeriod();
                     wireRowExpansion();
+                    wirePnlControls();
                     if (_isAdmin) wireEditModal();
                     fetchPage(true);
                     fetchSignalHeatmap();
                     fetchStatsDataset();
+                    fetchPnlDataset();
                     return;
                 }
 
@@ -1545,13 +1553,203 @@
                 wireFilters();
                 wireStatsPeriod();
                 wireRowExpansion();
+                wirePnlControls();
                 fetchPage(true);
                 fetchSignalHeatmap();
                 fetchStatsDataset();
+                fetchPnlDataset();
             } catch (e) {
                 document.documentElement.classList.remove('bcs-auth-pending');
                 console.error('[BCS History] init error', e);
             }
+        }
+
+        /* ==========================================================
+           POSITION SIZING — modeled replay at the member's account size.
+           Same engine and measured assumptions as the public track record.
+           ========================================================== */
+        const PNL_COLUMNS = 'stock, contract_type, strike, expiration, premium, price, '
+            + 'tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
+        const PNL_PAGE = 1000;
+
+        const pnlEl = id => document.getElementById(id);
+        const pnlMoney = v => (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString();
+
+        async function fetchPnlDataset() {
+            const card = pnlEl('hist-pnl-card');
+            if (!card) return;
+
+            if (_demoMode) {
+                _pnlTrades = normalizeSignals(
+                    (window.BCS_DEMO?.SIGNALS || []).filter(r => r.status === 'Closed' && r.exit_reason)
+                );
+                renderPnl();
+                return;
+            }
+
+            try {
+                if (!_supabase) return;
+                const rows = [];
+                for (let from = 0; ; from += PNL_PAGE) {
+                    let q = _supabase
+                        .from('bcs_signals')
+                        .select(PNL_COLUMNS)
+                        .eq('status', 'Closed')
+                        .not('exit_reason', 'is', null)
+                        .order('closed_at', { ascending: true, nullsFirst: false })
+                        .range(from, from + PNL_PAGE - 1);
+                    if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+
+                    const { data, error } = await q;
+                    if (error) throw error;
+                    rows.push(...(data || []));
+                    if (!data || data.length < PNL_PAGE) break;
+                }
+                _pnlTrades = normalizeSignals(rows.filter(r => String(r.exit_reason || '').trim()));
+            } catch (err) {
+                console.error('[BCS PnL]', err);
+                _pnlTrades = [];
+            }
+            renderPnl();
+        }
+
+        /* Period label comes from the data, never a literal — closed-signal
+           coverage starts when close-tracking went live, not at signup. */
+        function pnlPeriodLabel(trades) {
+            const fmt = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            let lo = Infinity, hi = -Infinity;
+            for (const t of trades) {
+                const a = Date.parse(String(t.entry_at || '').replace(' ', 'T'));
+                const b = Date.parse(String(t.closed_at || '').replace(' ', 'T'));
+                if (Number.isFinite(a)) lo = Math.min(lo, a);
+                if (Number.isFinite(b)) hi = Math.max(hi, b);
+            }
+            if (!Number.isFinite(lo) || !Number.isFinite(hi)) return '—';
+            const a = fmt(lo), b = fmt(hi);
+            if (a === b) return a;
+            /* Same year: drop the repeat so the stat cell stays on one line. */
+            const [aMon, aYr] = a.split(' ');
+            return aYr === b.split(' ')[1] ? aMon + ' – ' + b : a + ' – ' + b;
+        }
+
+        /* Amount readout and the slider's gold fill are one concern: the fill
+           is a CSS gradient stop driven by --hpn-pct, so it has to move with
+           the value whether the change came from the slider or the custom box. */
+        function setPnlAmount() {
+            const amt = pnlEl('hpnAmount');
+            if (amt) amt.textContent = pnlMoney(_pnlAccount);
+            const range = pnlEl('hpnAccount');
+            if (!range) return;
+            const max = Number(range.max) || 1;
+            const pct = Math.max(0, Math.min(100, (_pnlAccount / max) * 100));
+            range.style.setProperty('--hpn-pct', pct.toFixed(2) + '%');
+        }
+
+        function renderPnl() {
+            if (!pnlEl('hist-pnl-card')) return;
+            setPnlAmount();
+
+            const blank = () => {
+                ['hpnEnding', 'hpnDelta', 'hpnTrades', 'hpnPeak', 'hpnDrawdown', 'hpnRange']
+                    .forEach(id => { const e = pnlEl(id); if (e) e.textContent = '—'; });
+            };
+            if (!_pnlTrades.length) {
+                blank();
+                const n = pnlEl('hpnNote');
+                if (n) n.textContent = 'No closed signals on file for your channels yet.';
+                return;
+            }
+
+            const result = runReplay(_pnlTrades, {
+                ...MEASURED_ASSUMPTIONS,
+                startingAccount: Math.max(1, _pnlAccount),
+                contractPricing: true,
+                timeDecay: true,
+            });
+            const s = result.summary;
+            const delta = s.endingEquity - s.startingEquity;
+
+            /* Nothing was affordable: the replay floor (>= $1) would otherwise
+               print a "$1 ending balance" for a $0 account. Show no figures. */
+            if (!s.accepted) {
+                blank();
+                pnlEl('hpnTrades').textContent = '0 of ' + _pnlTrades.length.toLocaleString();
+                pnlEl('hpnRange').textContent = pnlPeriodLabel(_pnlTrades);
+                const n0 = pnlEl('hpnNote');
+                if (n0) {
+                    n0.textContent = 'At this account size no signal was affordable at 10% risk per trade, so nothing was taken.';
+                }
+                return;
+            }
+
+            pnlEl('hpnEnding').textContent = pnlMoney(s.endingEquity);
+            const dEl = pnlEl('hpnDelta');
+            dEl.textContent = (delta >= 0 ? '+' : '−') + '$'
+                + Math.abs(Math.round(delta)).toLocaleString()
+                + '  (' + (s.totalReturn >= 0 ? '+' : '−')
+                + Math.abs(s.totalReturn * 100).toFixed(1) + '%)';
+            dEl.classList.toggle('is-up', delta >= 0);
+            dEl.classList.toggle('is-down', delta < 0);
+
+            pnlEl('hpnTrades').textContent = s.accepted.toLocaleString()
+                + (s.blocked ? ' of ' + (s.accepted + s.blocked).toLocaleString() : '');
+            pnlEl('hpnPeak').textContent = pnlMoney(s.peakEquity);
+            pnlEl('hpnDrawdown').textContent = '−' + Math.abs(s.maxDrawdown * 100).toFixed(1) + '%';
+            pnlEl('hpnRange').textContent = pnlPeriodLabel(_pnlTrades);
+
+            const note = pnlEl('hpnNote');
+            if (!note) return;
+            if (s.blocked) {
+                note.textContent = s.blocked.toLocaleString() + ' signal'
+                    + (s.blocked === 1 ? ' was' : 's were')
+                    + ' skipped: either unaffordable at 10% risk or over the exposure cap at that moment.';
+            } else {
+                note.textContent = 'Every closed signal in your channels was affordable at this size.';
+            }
+        }
+
+        function schedulePnlRender() {
+            clearTimeout(_pnlDebounce);
+            _pnlDebounce = setTimeout(renderPnl, 90);
+        }
+
+        function wirePnlControls() {
+            const range = pnlEl('hpnAccount');
+            const customBtn = pnlEl('hpnCustomBtn');
+            const custom = pnlEl('hpnCustom');
+            const customInput = pnlEl('hpnCustomInput');
+            const customClear = pnlEl('hpnCustomClear');
+            if (!range) return;
+
+            range.addEventListener('input', () => {
+                _pnlAccount = Number(range.value) || 0;
+                setPnlAmount();
+                schedulePnlRender();
+            });
+
+            customBtn?.addEventListener('click', () => {
+                const open = custom.hidden;
+                custom.hidden = !open;
+                customBtn.setAttribute('aria-expanded', String(open));
+                if (open) customInput?.focus();
+            });
+
+            customInput?.addEventListener('input', () => {
+                const v = Number(customInput.value);
+                if (!Number.isFinite(v) || v <= 100000) return;
+                _pnlAccount = v;
+                setPnlAmount();
+                schedulePnlRender();
+            });
+
+            customClear?.addEventListener('click', () => {
+                custom.hidden = true;
+                customBtn?.setAttribute('aria-expanded', 'false');
+                if (customInput) customInput.value = '';
+                _pnlAccount = Number(range.value) || 0;
+                setPnlAmount();
+                schedulePnlRender();
+            });
         }
 
         initSignalHistory();

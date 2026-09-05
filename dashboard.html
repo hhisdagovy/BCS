@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-channels.css">
-    <link rel="stylesheet" href="assets/css/pages/dashboard.css">
+    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20260731-heat-tape">
 </head>
 <body>
     <!-- Navigation -->
@@ -31,20 +31,13 @@
                 </div>
                 <!-- Right: day-at-a-glance chips -->
                 <div class="dmc-glance-chips">
-                    <div class="dmc-glance-chip dmc-chip-session">
-                        <div class="dmc-glance-k">Session</div>
-                        <div class="dmc-glance-v" id="marketState"><span class="market-dot closed" id="marketDot"></span><span id="marketLabel">Loading…</span></div>
-                        <div class="dmc-glance-sub" id="sessCountdown">—</div>
-                    </div>
                     <div class="dmc-glance-chip dmc-chip-portfolio">
                         <div class="dmc-glance-k">Total P&amp;L</div>
                         <div class="dmc-glance-v" data-portfolio-value="pnl">—</div>
-                        <div class="dmc-glance-sub">closed journal trades</div>
                     </div>
                     <div class="dmc-glance-chip dmc-chip-portfolio">
                         <div class="dmc-glance-k">Win Rate</div>
                         <div class="dmc-glance-v" data-portfolio-value="winrate">—</div>
-                        <div class="dmc-glance-sub">closed journal trades</div>
                     </div>
                 </div>
             </div>
@@ -74,7 +67,10 @@
 
         <section class="mobile-portfolio-summary" aria-label="Portfolio snapshot">
             <div class="stats-tile">
-                <div class="stats-tile-label">Total P&amp;L</div>
+                <div class="stats-tile-label">
+                    <span class="stats-tile-label-desktop">Total P&amp;L</span>
+                    <span class="stats-tile-label-mobile">P&amp;L</span>
+                </div>
                 <div class="stats-tile-value" data-portfolio-value="pnl">—</div>
             </div>
             <div class="stats-tile">
@@ -137,8 +133,12 @@
                     <div class="sig-activity-header">
                         <h3 class="section-title-premium">Recent Signal Activity</h3>
                     </div>
-                    <div class="sig-activity-list" id="sig-activity-list">
-                        <p class="sig-activity-empty">Loading activity…</p>
+                    <div class="sig-activity-carousel">
+                        <button type="button" class="sig-activity-arrow sig-activity-prev" aria-label="Previous signal"><i class="fas fa-chevron-left"></i></button>
+                        <div class="sig-activity-list" id="sig-activity-list">
+                            <p class="sig-activity-empty">Loading activity…</p>
+                        </div>
+                        <button type="button" class="sig-activity-arrow sig-activity-next" aria-label="Next signal"><i class="fas fa-chevron-right"></i></button>
                     </div>
                     <a href="signal-history" class="sig-activity-link">View All Signals &amp; History <i class="fas fa-arrow-right"></i></a>
                 </aside>
@@ -156,9 +156,14 @@
                 <div class="dmc-panel pulse-panel">
                     <div class="dmc-panel-header">
                         <span class="section-title-premium">Pulse Dashboard</span>
-                        <span class="pulse-live-badge" style="margin-left:auto;"><span class="pulse-live-dot"></span>SPY</span>
+                        <span class="pulse-live-badge" style="margin-left:auto;">
+                            <span class="pulse-live-dot"></span>
+                            <span class="pulse-header-symbol">SPY</span>
+                            <span class="pulse-header-status" id="qstatSinceMobile">—</span>
+                        </span>
                     </div>
                     <hr class="dmc-panel-divider">
+                    <span class="pulse-mobile-symbol">SPY</span>
                     <div class="pulse-top-row">
                         <div class="dmc-score-num" id="pulse-score">--</div>
                         <div class="dmc-trend-label" id="pulse-label">Loading…</div>
@@ -194,6 +199,27 @@
                                 <span class="sfp-value" id="sfp-regime">—</span>
                             </div>
                         </div>
+                        <div class="sfp-tape" id="sfp-tape" hidden>
+                            <div class="sfp-tape-head">
+                                <span class="sfp-tape-title">Sector heat tape</span>
+                                <span class="sfp-tape-meta" id="sfp-tape-meta"></span>
+                            </div>
+                            <div class="sfp-tape-wrap">
+                                <svg id="sfp-tape-svg" role="img" aria-labelledby="sfp-tape-desc"></svg>
+                            </div>
+                            <p class="sfp-tape-desc" id="sfp-tape-desc"></p>
+                            <div class="sfp-tape-legend" aria-hidden="true">
+                                <span class="sfp-tape-legend-label">Outflow</span>
+                                <i class="sfp-sw sfp-tape-neg-3"></i>
+                                <i class="sfp-sw sfp-tape-neg-2"></i>
+                                <i class="sfp-sw sfp-tape-neg-1"></i>
+                                <i class="sfp-sw sfp-tape-neutral"></i>
+                                <i class="sfp-sw sfp-tape-pos-1"></i>
+                                <i class="sfp-sw sfp-tape-pos-2"></i>
+                                <i class="sfp-sw sfp-tape-pos-3"></i>
+                                <span class="sfp-tape-legend-label">Inflow</span>
+                            </div>
+                        </div>
                     </div>
                     <hr class="dmc-panel-divider">
                     <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
@@ -224,16 +250,6 @@
                 <div class="earnings-row" id="earnings-row" aria-hidden="true">
                     <span class="earnings-row-label">Earnings</span>
                     <span style="font-size:0.62rem;color:rgba(255,255,255,0.2);align-self:center;">Loading…</span>
-                </div>
-
-                <!-- Live Ticker Strip -->
-                <div class="ticker-strip">
-                    <div class="ticker-track" id="tickerTrack">
-                        <div class="ticker-item">
-                            <span class="ticker-dot"></span>
-                            <span class="ticker-sym">Loading...</span>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="sc2-carousel-shell">
@@ -534,14 +550,14 @@
     </div>
 
     <!-- Footer -->
-    <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
+    <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js?v=20260716" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20260804-spy-metrics" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js"></script>
-    <script type="module" src="assets/js/pages/dashboard-app.js"></script>
+    <script type="module" src="assets/js/pages/dashboard-app.js?v=20260804-spy-metrics"></script>
 </body>
 </html>

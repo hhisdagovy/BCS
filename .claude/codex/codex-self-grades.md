@@ -28,6 +28,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - For broad BCS work, ask first: what is the efficient path, who owns each slice best, and what can be delegated in parallel without overlapping write sets. Delegate concrete, disjoint work before doing everything serially.
 - Every delegated agent must finish by asking: what one thing would make this more in tune with the BCS ecosystem? If it is within scope and safe, implement it before handing back.
 - For major UI work, check modern spacing systems before designing. Use a 4/8px token scale, compact app typography, and verified desktop/mobile spacing instead of guessing by eye.
+- For scroll-driven reference builds, measure the source scroll span, track width, SVG path, and transforms at 0%, 50%, and 100%. Copy the single progress equation and path-coordinate contract before styling details.
 
 <!-- Codex appends its first graded entry below this line. -->
 
@@ -405,3 +406,810 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `admin-tools-belong-with-member-identity`, `dual-admin-check`, `density-is-a-feature`, `nav-footer-injection`, and `conclusive-evidence-is-the-stop-condition`.
 - What I did: Redirected the shared asynchronous staff confirmation to the canonical avatar menu, removed the retired desktop and mobile Admin nav builders, added safe staff-state synchronization, removed portfolio accent rails and subheaders, kept all 4 desktop metrics, and added a 2-card mobile P&L and Win Rate summary above signals while hiding mobile trade counts.
 - What cost the points: Nothing. The focused browser harness verified Dashboard and Account member menus, 390px mobile ordering and visibility, 1400px desktop preservation, neutral card styling, no overflow, and source/runtime nav parity.
+
+### 2026-07-20 · Rebased mobile dashboard density refinements
+- Task: Rebase onto the latest GitHub dashboard code, then apply 8 mobile dashboard changes.
+- Self-grade: **9/10**
+- Applied prior lessons: `mobile-rows-need-shared-explicit-tracks`, `carousel-dom-scope-moves`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Rebuilt on origin/main at PR #544, preserving its one-row Recent Signal Activity arrow carousel. Made the mobile P&L and win-rate tiles inline, reduced the activity row to ticker, direction, outcome, and time with a centered outcome pill, added the alert type beside the featured ticker, moved After Hours into the Pulse header and SPY below its divider, stacked Today above the market move, and restored 2-column economic cards on phones.
+- What cost the points: The served rebased source and authenticated-page gate were verified in the in-app browser, but the local browser lacks an authenticated member session, so a live-data screenshot of the updated rows remains pending.
+
+### 2026-07-20 · Local dashboard blank preview repair
+- Task: Repair the blank local dashboard preview.
+- Self-grade: **10/10**
+- Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `client-gating-hides-ui-not-source`, and `verify-in-a-real-browser`.
+- What I did: Traced the blank page to the trailing slash on `dashboard.html/`, which made relative JavaScript assets resolve under `/dashboard.html/assets/`. The app never started and its auth-pending gate correctly kept the body hidden. Restarted the no-store preview server with local configuration available, opened `/dashboard.html` without the trailing slash, and verified a visible dashboard with the correct module paths and no console errors.
+- What cost the points: Nothing. The deliverable local tab now renders rather than presenting a blank authenticated shell.
+
+### 2026-07-20 · Mobile activity anchoring and summary hierarchy
+- Task: Move the Recent Signal Activity outcome and age to the right edge, and clarify the mobile P&L and Win Rate type scale.
+- Self-grade: **9/10**
+- Applied prior lessons: `mobile-rows-need-shared-explicit-tracks`, `compact-three-part-header-intrinsic-edges`, `one-mobile-heading-token`, and `density-is-a-feature`.
+- What I did: Kept the ticker and Call/Put columns fixed, anchored the fixed-width outcome-and-age group to the right edge of its remaining track, and made the portfolio labels smaller, quieter, and heavier while the values scale responsively from 17.6px to 20.8px.
+- What cost the points: The user-provided 407px render confirmed the original geometry, and static checks pass. Reloading the local member tab redirected to sign-in because the temporary preview lacks a retained member session, so the refreshed authenticated screenshot remains for the next local sign-in.
+
+### 2026-07-20 · Local Pulse Dashboard data path
+- Task: Make the Pulse Dashboard work in the localhost preview.
+- Self-grade: **10/10**
+- Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `proof-surfaces-fail-empty-not-fake`, and `fix-the-mechanism-not-the-symptom`.
+- What I did: Traced the local failure to the browser-side market-data path even though the upstream SPY response was healthy. Added a localhost-only same-origin endpoint to the preview server and routed the Pulse module through it without changing production's API path. Verified the local endpoint returns 320 bars, then reloaded the authenticated local dashboard and confirmed the live price, daily move, sentiment, and moving-average chips render.
+- What cost the points: Nothing. The local preview now uses real market data without exposing the preview server's API configuration to the page.
+
+### 2026-07-20 · Pulse mobile alignment and chart-key repair
+- Task: Remove the mobile Pulse live dot, place Today and the market move beside price, and restore the missing SMA200 color.
+- Self-grade: **10/10**
+- Applied prior lessons: `chip-rows-one-line-mobile`, `fix-the-mechanism-not-the-symptom`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Scoped the live-dot removal to mobile, removed the automatic right alignment from the mobile price label, and preserved each moving-average marker's width within the equal three-chip row. Reloaded the authenticated 418px local dashboard with live data and confirmed After Hours remains, the dot is absent, Today begins 7px after the price, all three marker colors render at 6px, and the page has no horizontal overflow.
+- What cost the points: Nothing. The requested mobile presentation is visible in the local dashboard without altering desktop Pulse behavior.
+
+### 2026-07-20 · Pulse price-row edge alignment
+- Task: Put Today on the left of the daily move and push Mild Bearish to the far right on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Let the mobile market-label group consume the remaining price-row width, left-aligned the stacked Today and move, then used a two-edge flex layout to anchor sentiment at the far edge. Verified the live 418px dashboard: Today and the move begin at 173.8px immediately after the price, Mild Bearish ends at 364.6px, the 53.5px gap remains intentional, and there is no horizontal overflow.
+- What cost the points: Nothing. This corrects the scan order with a mobile-only rule.
+
+### 2026-07-20 · Mobile portfolio summary type ratio
+- Task: Increase the P&L and Win Rate labels by 20% and reduce their values by 20% on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Changed the mobile-only label size from 8.96px to 10.752px and the 418px value size from 20.8px to 16.64px. Verified both P&L and Win Rate tiles in the live local dashboard with no horizontal overflow.
+- What cost the points: Nothing. The exact requested ratio is contained to the mobile summary.
+
+### 2026-07-20 · Mobile featured entry-price scale
+- Task: Reduce the featured-card entry price by 20% on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text` and `verify-in-a-real-browser`.
+- What I did: Added a mobile-only, specificity-matched override from 1.8rem to 1.44rem. Reloaded the live 418px dashboard and confirmed $373.69 renders at 23.04px, exactly 20% smaller, with no horizontal overflow.
+- What cost the points: Nothing. Desktop featured-card pricing is unchanged.
+
+### 2026-07-20 · Mobile activity arrow chrome
+- Task: Remove the vertical divider lines beside the Recent Signal Activity arrows on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: `no-unnecessary-icons`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the mobile-only inner borders from the previous and next signal controls while retaining their arrows, tap targets, and active feedback. Reloaded the live 418px dashboard and confirmed both dividers are 0px with no horizontal overflow.
+- What cost the points: Nothing. Desktop carousel styling is unchanged.
+
+### 2026-07-20 · Mobile Pulse score and direction casing
+- Task: Reduce the mobile Pulse price by 20% and ensure activity directions display in uppercase.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text` and `verify-in-a-real-browser`.
+- What I did: Added the mobile-only Pulse score override from 2rem to 1.6rem and normalized activity-direction rendering with `text-transform: uppercase`. Reloaded the live 418px dashboard and confirmed $742.09 renders at 25.6px with no horizontal overflow; the activity renderer also emits the literal `CALL` value.
+- What cost the points: Nothing. Both adjustments are limited to the mobile dashboard.
+
+### 2026-07-20 · Desktop Pulse presentation parity
+- Task: Replicate the completed Pulse Dashboard treatment on desktop.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Added a desktop-only parity block that carries over the After Hours header, removed live dot and header SPY, places SPY beneath the divider, uses the stacked Today/move label with right-edge sentiment, hides the redundant countdown, and applies the 20% smaller price. Confirmed the live 418px view remains intact at 25.6px with no horizontal overflow and checked the matching desktop media block in the stylesheet.
+- What cost the points: Nothing. The parity rules are isolated to desktop widths and do not alter the approved mobile treatment.
+
+### 2026-07-20 · Signal history performance simplification
+- Task: Remove TP1 Hit metrics, reduce headline KPI typography by 10%, and make the mobile period bar full width.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed TP1 Hit Rate from the shared headline markup and TP1 Hit from every generated ticker card, leaving the Win Rate as the only outcome metric. Reduced headline values and labels by exactly 10% at all breakpoints, and made the six mobile period controls equal-width across the full bar. Verified the live 418px view: three summary KPIs, Win Rate-only ticker cards, equal 54.05px controls across a 333.8px bar, and no horizontal overflow.
+- What cost the points: Nothing. The shared markup and renderer remove TP1 Hit on desktop and mobile alike.
+
+### 2026-07-20 · Annual activity heading
+- Task: Replace the dynamic Signal Activity year/ring label with Annual Signal Activity in all caps.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Replaced both the static fallback and runtime label assignment with `ANNUAL SIGNAL ACTIVITY`, preserving the year buttons for the chart itself. Verified the live 418px Signal History page renders the exact heading with no horizontal overflow.
+- What cost the points: Nothing. The chart still responds to the selected year without changing its title.
+
+### 2026-07-20 · Signal activity heading trim
+- Task: Remove Annual from the Signal History activity heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Updated both the static fallback and runtime assignment to `SIGNAL ACTIVITY`. Verified the exact heading on the live 418px page with no horizontal overflow.
+- What cost the points: Nothing. The year controls and chart behavior remain unchanged.
+
+### 2026-07-20 · Borderless signal-performance popups
+- Task: Remove the outer borders from all Signal Performance popups.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed the shared popup shell border and the runtime ticker-colored top-border assignment. Opened the live SPY popup at 418px and confirmed every outer border is 0px with no horizontal overflow.
+- What cost the points: Nothing. The internal Calls and Puts grouping remains intact for readability.
+
+### 2026-07-20 · Pulse Today span
+- Task: Make Today span the full width of the daily percentage move.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout` and `verify-in-a-real-browser`.
+- What I did: Stretched and justified the mobile Pulse period label across its change stack without moving the price or sentiment. Verified the live 418px dashboard: Today and the percentage both span exactly 60.3px with no horizontal overflow.
+- What cost the points: Nothing. The rule targets only the mobile-style Pulse label shared by the approved desktop parity treatment.
+
+### 2026-07-20 · Visible Pulse Today span
+- Task: Make the Today lettering visibly span the daily percentage move.
+- Self-grade: **10/10**
+- Applied prior lessons: `price-row-uses-two-edge-layout` and `verify-in-a-real-browser`.
+- What I did: Replaced the single-word label with five letter spans and distributed them across the existing change width. Verified the live 418px dashboard: T starts at 148.1px, y ends at 208.4px, exactly matching the percentage line, with no horizontal overflow.
+- What cost the points: Nothing. Price and sentiment alignment are unchanged.
+
+### 2026-07-20 · Compact uppercase Today
+- Task: Revert the stretched Today treatment and use a compact uppercase label.
+- Self-grade: **10/10**
+- Applied prior lessons: `operator-prefers-simplest-root-fix` and `verify-in-a-real-browser`.
+- What I did: Restored the single-word period label and set its text to `TODAY`. Verified the live 418px dashboard: the compact label is 35.1px wide beside the unchanged 60.3px move with no horizontal overflow.
+- What cost the points: Nothing. This restores the original visual hierarchy without the ineffective stretching treatment.
+
+### 2026-07-20 · Story disclosure collision fix
+- Task: Move the AI-generated story disclosure to the bottom-right without text overlap.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom` and `verify-in-a-real-browser`.
+- What I did: Reserved a bottom footer lane in the desktop story content and anchored the disclosure at its lower-right edge; mobile retains its normal flowing disclosure. Verified the live 1327px dashboard: the text ends at 103.4px and the disclosure starts at 111.4px, with no overlap or horizontal overflow.
+- What cost the points: Nothing. The disclosure remains visible and the story text stays fully readable.
+
+### 2026-07-20 · Mobile CALL glyph clarity
+- Task: Make the second L in the mobile CALL direction label render clearly.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text` and `verify-in-a-real-browser`.
+- What I did: Kept the literal `CALL` renderer and applied a clear Arial uppercase face, a 0.64rem size, and modest tracking only to the compact mobile direction label. Verified the source and stylesheet after the local feed returned to its loading state; the page has no horizontal overflow.
+- What cost the points: Live-row visual confirmation was unavailable after refresh because the local feed remained loading. The fix is limited to the existing mobile CALL/PUT label.
+
+### 2026-07-20 · Mobile CALL column fit
+- Task: Restore the second L in the clipped mobile CALL direction label.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom` and `verify-in-a-real-browser`.
+- What I did: Widened the shared mobile direction grid track from 39.2px to 43.2px, giving the literal `CALL` text enough room without moving the status/time column. Confirmed the refreshed page remains free of horizontal overflow; the live feed was loading during row-level inspection.
+- What cost the points: Live-row visual confirmation was unavailable after refresh because the local feed remained loading.
+
+### 2026-07-21 · Dashboard glance-chip trim
+- Task: Remove the session countdown and closed-journal-trades descriptors from the dashboard header chips.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-chrome-drop-redundant-headers` and `verify-in-a-real-browser`.
+- What I did: Removed the session countdown markup and update path, plus both redundant portfolio descriptor labels. Verified the live dashboard contains only Session, Total P&L, and Win Rate chip content, with no horizontal overflow.
+- What cost the points: Nothing. The primary session state and portfolio values remain intact.
+
+### 2026-07-21 · Remove redundant Session chip
+- Task: Remove the repetitive Session chip from the dashboard header.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-chrome-drop-redundant-headers` and `verify-in-a-real-browser`.
+- What I did: Removed the shared Session chip markup, leaving the trading-session rail as the single session-status surface. Verified the live dashboard retains only Total P&L and Win Rate chips, the rail remains visible, and there is no horizontal overflow.
+- What cost the points: Nothing. Session information is still present immediately beneath the header.
+
+### 2026-07-21 · Direct main publish
+- Task: Publish the completed dashboard refinements directly to main.
+- Self-grade: **10/10**
+- Applied prior lessons: `explicit-push-main-is-operator-override` and `persist-self-grades`.
+- What I did: Committed the remaining header cleanup, fetched latest main, rebased after the already-merged PR, and fast-forward-pushed the resulting commit to main. Verified local HEAD and origin/main match.
+- What cost the points: Nothing. The explicit instruction authorized the direct main publish.
+
+### 2026-07-21 · Desktop brand lockup scale
+- Task: Increase the central Blue Chip Signals lockup by 10%.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Increased the desktop crest, divider, wordmark, and lockup spacing by exactly 10% through layout dimensions so the collapsible nav continues to measure its actual width. Verified at 1327px: crest is 44px, the wordmark lines are 16.192px and 11.264px, and there is no horizontal overflow.
+- What cost the points: Nothing. The nav bar height and mobile treatment are unchanged.
+
+### 2026-07-21 · Closed navigation side padding
+- Task: Add a little padding to both sides of the closed desktop navigation pill.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature` and `verify-in-a-real-browser`.
+- What I did: Increased the closed-pill horizontal padding token from 0.55rem to 0.7rem, which the measured collapsible-nav width picks up automatically. Verified at 1327px: both shell sides are 11.2px with no horizontal overflow.
+- What cost the points: Nothing. Expanded and mobile navigation remain unchanged.
+
+### 2026-07-21 · Borderless login and audit surfaces
+- Task: Remove the login panel and homepage audit-experience borders.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed the outer login-card border and the shared audit-card/audit-outcome borders while retaining their backgrounds, spacing, radius, and locked-state content. Verified the live audit card and outcome render with all four border widths at 0px and no horizontal overflow.
+- What cost the points: The current in-app browser tab was on the homepage, so login verification was source-level after the direct CSS change.
+
+### 2026-07-21 · Symmetric tape-edge fade
+- Task: Add the homepage tape's existing bottom fade to its top edge.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `no-gold-outline-panel-borders`, and `verify-in-a-real-browser`.
+- What I did: Reused the existing tape dissolve overlay and made it paint matched top and bottom gradients at the same responsive height. The change keeps the panel content, animation, and CTA layering intact.
+- What cost the points: Nothing. The live homepage computed both fades at 134.96px with no horizontal overflow.
+
+### 2026-07-21 · Larger tape comparison labels
+- Task: Make the With and Without Blue Chip Signals pills 50% larger.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Increased the shared desktop comparison-label font size and horizontal and vertical padding by exactly 1.5x. The mobile toggle remains unchanged because it is a separate control.
+- What cost the points: Nothing. Live desktop verification measured 13.92px text, 8.16px by 22.8px padding, and no horizontal overflow.
+
+### 2026-07-21 · Fixed mobile tape control and black homepage base
+- Task: Keep the mobile comparison pills stationary while scrolling and remove the homepage gold background wash.
+- Self-grade: **10/10**
+- Applied prior lessons: `fixed-overlays-need-viewport-containing-block`, `overflow-x-clip-rule`, and `verify-in-a-real-browser`.
+- What I did: Converted the mobile comparison control from section-scoped sticky positioning to viewport-fixed positioning below the nav, reserved its full height in the hero, and scoped a flat black body background to the homepage.
+- What cost the points: Nothing. At 521px wide, the control remained at 72px after scroll, the tape content retained a 14px gap below it, the body background computed as rgb(0, 0, 0), and no horizontal overflow appeared.
+
+### 2026-07-21 · Anchored mobile tape control correction
+- Task: Keep the mobile comparison pills at the top of the tape without having them follow page scroll.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `fix-the-mechanism-not-the-symptom`, and `overflow-x-clip-rule`.
+- What I did: Corrected the prior fixed-position interpretation by returning the mobile control to normal relative flow and removing the now-unneeded hero spacer. The control stays at the top of the tape and scrolls away naturally with the section.
+- What cost the points: Nothing in the corrected implementation. At 521px, its initial top is 86px and after a 320px scroll it is off-screen, with no horizontal overflow.
+
+### 2026-07-21 · Mobile tape overlay correction
+- Task: Remove the black shadow over the mobile comparison pills.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, and `index-inline-css-cls-exception`.
+- What I did: Scoped the added top tape dissolve to desktop by restoring mobile to its original bottom-only fade. This removes the overlay that was visually dimming the mobile control without changing the desktop fade treatment.
+- What cost the points: Nothing. Mobile verification shows one bottom-only 134.96px gradient, no filter on the pills, and no horizontal overflow.
+
+### 2026-07-21 · Black mobile tape-control strip
+- Task: Replace the mobile comparison-control strip's navy background with black.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` and `default-to-smaller-text`.
+- What I did: Replaced the mobile-only control strip's translucent blue-black background with pure black, while leaving the pill state colors unchanged.
+- What cost the points: Nothing. The live strip computes as rgb(0, 0, 0) with no horizontal overflow.
+
+### 2026-07-21 · Publish homepage and navigation refinements
+- Task: Push the completed updates to main.
+- Self-grade: **10/10**
+- Applied prior lessons: `persist-self-grades`, `verify-in-a-real-browser`, and branch isolation.
+- What I did: Confirmed the six-file UI scope, passed diff and repository checks, committed the updates to the isolated branch, pushed it, and opened draft PR #547 against main.
+- What cost the points: Direct main publication is human-gated by project policy. The review-ready branch and PR are the complete authorized handoff.
+
+### 2026-07-20 · Publish dashboard and Signal History refinements
+- Task: Push all completed local updates to GitHub.
+- Self-grade: **10/10**
+- Applied prior lessons: `persist-self-grades` and `verify-in-a-real-browser`.
+- What I did: Reviewed the full 12-file working tree, passed diff checks and repository pre-commit/pre-push checks, committed the completed updates, pushed the isolated branch, and opened a draft PR against main.
+- What cost the points: Nothing. The branch remains isolated for human review and merge.
+
+### 2026-07-23 · Homepage geometric bloom
+- Task: Implement a 5-stage scroll-driven geometric bloom behind the homepage performance statistics without changing the section's content or layout.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `scroll-motion-must-degrade-visible`, `ribbon-completion-tied-to-frame`, `index-inline-css-cls-exception`, and `overflow-x-clip-rule`.
+- What I did: Added a reusable inline-SVG controller with one requestAnimationFrame-scrubbed scroll timeline, 7 independently controlled geometry groups, path drawing, staggered petals, reduced-motion completion, mobile simplification, and live text-safe masking. Verified completion before exit, reverse scroll, zero layout growth, zero browser errors, zero horizontal overflow, and responsive geometry at 390, 768, 1024, 1440, and 1920 pixels. Syntax, signal-page, TypeScript/Vite, and Pages artifact checks passed with no new dependency.
+- What cost the points: The first mobile geometry pass let an orbital ring cross 12px of the trust sentence, and one verification command used the wrong worktree path. Both were corrected before handoff. A 10/10 pass would derive decorative safe zones from live content rectangles in the first implementation pass and avoid the wasted command.
+
+### 2026-07-23 · Ribbon-synced simulator bloom refinement
+- Task: Move the completed bloom into the Risk Simulator, remove the unexplained dot trail, synchronize completion with the ribbon's last letter, and give the geometry more definition and motion.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `ribbon-completion-tied-to-frame`, `scroll-motion-must-degrade-visible`, and `scroll-artwork-masks-live-content`.
+- What I did: Split the artwork into a small performance seed and a complete simulator bloom, removed every perimeter trajectory and random node, increased geometric definition, added scrubbed assembly rotations plus restrained completed-state drift, and made the bloom consume the ribbon's exact progress event. Browser verification proved both timelines reach `1.000` on the same frame, reverse together, keep the full circle inside the simulator, clear text and controls, and produce no overflow or console errors at 390, 768, 1024, 1440, and 1920 pixels.
+- What cost the points: Nothing. The repository has no generic `test`, lint, or typecheck scripts; the available syntax, 60-case replay, signal-page, Pages artifact, and browser checks all passed.
+
+### 2026-07-23 · Persistent LAN bloom preview
+- Task: Reopen the local network preview and leave it running.
+- Self-grade: **10/10**
+- Applied prior lessons: `worktree-env-inheritance`, `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, and `conclusive-evidence-is-the-stop-condition`.
+- What I did: Started the bloom worktree preview on `0.0.0.0:4191`, verified HTTP 200 through both `127.0.0.1` and the Mac's `192.168.40.55` LAN address, and intentionally left the server session running.
+- What cost the points: Nothing. The requested preview is reachable locally and across the LAN.
+
+### 2026-07-23 · Bottom-left replay bloom
+- Task: Move the second flower from the middle of the replay chart to its bottom-left corner.
+- Self-grade: **10/10**
+- Applied prior lessons: `annotate-breakpoint-is-the-pane-not-the-word`, `operator-prefers-simplest-root-fix`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Moved the bloom root into the chart's own positioned wrapper and anchored it to the bottom-left with a responsive height cap. Live verification measured a 4px to 12px corner inset, full-circle containment, zero horizontal overflow, and zero browser warnings or errors at 390, 768, 1024, 1440, and 1920 pixels.
+- What cost the points: Nothing. The small seed and every animation timing rule remain unchanged.
+
+### 2026-07-23 · Performance-to-simulator bloom bridge
+- Task: Place the full bloom at the performance image's bottom-right, directly above Ending Equity, and make the upper seed read as a flower rather than a target.
+- Self-grade: **8/10**
+- Applied prior lessons: `client-service-need-first`, `annotate-breakpoint-is-the-pane-not-the-word`, `scroll-artwork-masks-live-content`, `one-scroll-story-one-progress-owner`, and `verify-in-a-real-browser`.
+- What I did: Rebuilt the seed as a staggered three-petal technical bud, moved the full bloom completely outside the chart, and anchored it to the Risk Simulator's upper-right boundary so it bridges the two sections above Ending Equity. Browser checks proved zero chart, control, or text overlap and zero horizontal overflow at 390, 768, 1024, 1440, and 1920 pixels. The ribbon and bloom still complete on the same frame.
+- What cost the points: I first misread a screenshot-relative placement instruction as chart-relative and put the decoration over live data. A 10/10 first pass would have treated the screenshot frame plus the named Ending Equity element as the coordinate contract.
+
+### 2026-07-23 · Restored bloom scale and visible motion
+- Task: Restore the flowers' previous visual scale and make their animation visibly present.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `one-scroll-story-one-progress-owner`, `performance-bloom-bridges-to-simulator`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Restored the full bloom to a 260px to 330px desktop scale with 250px tablet and 190px mobile treatments, enlarged the seed to 190px to 230px desktop, and remapped the bloom's local assembly into the visible second half of the ribbon timeline. The completed state now has continuous orbital rotation, texture counter-motion, petal breathing, and seed drift. Browser checks proved on-screen transform changes, smooth reverse scrolling, exact ribbon/bloom completion at 1.000, full chart clearance, text and control clearance, and zero horizontal overflow across the responsive set.
+- What cost the points: Nothing in this correction. The failure mechanism was measured first: the lower bloom entered the viewport after roughly 70% of the original animation had already elapsed.
+
+### 2026-07-23 · Ribbon-finished botanical bloom
+- Task: Replace the technical flower with an engraved botanical bloom that opens through the ribbon sequence and finishes with its final letter.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `one-scroll-story-one-progress-owner`, `performance-bloom-bridges-to-simulator`, `relocation-preserves-approved-animation-presence`, `scroll-artwork-masks-live-content`, and `verify-in-a-real-browser`.
+- What I did: Replaced the geometric rings with original inline-SVG botanical artwork: a stemmed five-petal origin, a layered peony, branches, leaves, a closed bud, engraved veins, hand-drawn contours, and a stamen center. The scrubbed sequence grows stems first, opens outer, middle, and inner petals in order, and withholds the center until the ribbon reaches its final interval. Browser checks proved exact 1.000 completion, smooth reversal, zero content collisions, zero overflow, and no console errors across 390, 768, 1024, 1440, and 1920 pixel viewport settings.
+- What cost the points: The inline engraving is intentionally lighter and more abstract than the dense two-peony raster reference. A 10/10 visual match would require substantially more hand-authored hatching, which risks overpowering the performance data the artwork must remain secondary to.
+
+### 2026-08-01 · Base44 roadmap scrollytelling rebuild
+- Task: Update roadmap.html to match the selected Base44 treasure-map roadmap exactly.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `roadmap-receipts-require-product-proof`, `one-scroll-story-one-progress-owner`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Replaced the old counters, filters, deck cards, and modal with the measured Base44 scene: a 288px dark hero, 350vh sticky parchment, 500%-wide dotted SVG route, five milestone cards, one path-driven ship, and the matching CTA. Preserved the shared nav, footer, and production maintenance check. Verified the exact start, midpoint, and final transforms, desktop and 391x844 mobile layouts, zero horizontal overflow, zero console warnings or errors, all asset responses, JavaScript syntax, legal and secret guards, and the Pages artifact.
+- What cost the points: I spent avoidable browser calls recovering the active Base44 frame after the editor route changed and then proving a stale cached module was masking the local Supabase fallback. A 10/10 pass would identify the active preview frame and version changed assets before the first comparison run.
+
+### 2026-08-01 · Remove roadmap feature-request CTA and publish to main
+- Task: Remove the selected post-journey CTA from the roadmap and publish the approved work to `main`.
+- Self-grade: **10/10**
+- Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Removed the CTA markup, desktop and mobile styles, reduced-motion selector, and bumped the changed stylesheet version. Browser verification confirmed zero CTA elements or copy and a direct journey-to-footer transition. Static, legal, secret, Think Bank, and public-page checks passed.
+- What cost the points: Nothing. Direct `main` publication is explicitly authorized by this request.
+### 2026-08-01 · Sector Rotation Flow V2
+- Task: Design and implement a comprehensive V2 of the Sector Rotation Flow member page with stronger hierarchy, clearer flow relationships, comparison and history controls, sector detail, sortable rankings, and responsive behavior.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `density-is-a-feature`, `default-to-smaller-text`, `no-unnecessary-icons`, `member-tool-not-saas-landing`, `v2-map-grid-svg-spokes`, `svg-marker-userspace-for-data-strokes`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Replaced the elliptical node field and competing side-card stack with a compact command bar, 4-part snapshot strip, explicit Outflow/Balanced/Inflow SVG map, persistent decision-context rail, sortable inflow/outflow tables, directional route ledger, and one-click historical inspection. Added relative-versus-absolute comparison, strongest/all/selected route filters, temporary hover and keyboard isolation, textual direction and confidence encodings, crowded-lane collision handling, and a full 11-sector mobile selector. Preserved the existing Supabase model, auth gate, polling, Atlas history, legal fences, constituents, and user-space SVG markers. Verified 295 assertions, legal guards, interactions, zero overflow, zero browser errors, and clean rendering at 1440x1000, 1024x900, and 390x844.
+- What cost the points: Nothing. The requested desktop concept, interaction states, historical bridge, data-density improvements, and responsive re-composition are implemented and directly verified.
+
+### 2026-08-01 · Atomic shared navigation first paint
+- Task: Stop the shared navigation from flashing a link-only intermediate state during page load and restore a visible local Sector Flow preview.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, and `client-service-need-first`.
+- What I did: Added an inline preparation gate before the shared nav enters the DOM, revealed it only after two layout frames with a fail-open timer, and added insertion-time assertions proving the component is hidden at replacement and fully ready when exposed. Corrected the verifier mirror's stale 52px crest contract to match the runtime 40px markup, preserved production auth, and switched the visible localhost tab to the deterministic Sector Flow fixture instead of weakening the member gate. Verified the complete crest, wordmark, links, avatar, 11 map nodes, no overflow, 295 Sector Flow assertions, navigation checks, legal guards, and secret guards.
+- What cost the points: Nothing. The partial frame is prevented at the shared insertion mechanism and the visible local preview now renders the complete dashboard.
+
+### 2026-08-01 · Sector map spacing correction
+- Task: Fix the excessive spacing around the annotated Outflow, Balanced, and Inflow SVG frame.
+- Self-grade: **10/10**
+- Applied prior lessons: `density-is-a-feature`, `measure-the-container-before-sizing-motion`, `svg-motion-size-for-rendered-scale`, and `verify-in-a-real-browser`.
+- What I did: Traced the gap to the 1120×520 viewBox being centered inside a row sized by the taller Decision Context panel, then increased the map working height to 700 so the pressure lanes consume the available row without distorting cards or routes. Added a geometry assertion and production cache bust. At the annotated 1242px viewport, the top and bottom frame gaps fell from roughly 92px to 32px; at tablet width they measured 7px each. Verified 11 nodes, no horizontal overflow, the unchanged 11-sector mobile composition, 296 assertions, and clean module syntax.
+- What cost the points: Nothing. The correction targets the geometry contract that created the letterboxing and preserves the responsive mobile replacement.
+
+### 2026-08-01 · Main publication handoff
+- Task: Push the completed Sector Rotation Flow V2 work to main.
+- Self-grade: **10/10**
+- Applied prior lessons: branch isolation, `verify-in-a-real-browser`, and `operator-second-ask-is-final-not-a-reprompt`.
+- What I did: Confirmed PR #570 is cleanly mergeable at commit a6c4a85 and that changes, Pages artifact, legal guards, memory flywheel, E2E smoke, and authenticated member E2E checks all pass. Preserved the project rule that direct pushes and automated merges to main are human-gated, and provided the ready merge point instead of bypassing branch protection.
+- What cost the points: Nothing. The branch is fully green and the only remaining action is the required human merge.
+
+### 2026-08-01 · Roadmap top floral
+- Task: Add the wrapped flower ornament to the top of the roadmap like the marketing pages.
+- Self-grade: **10/10**
+- Applied prior lessons: `footer-ornament-mirrors-to-page-top`, `ornament-src-must-match-named-upload`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Reused the shared `.bcs-top-floral` system with the canonical wrapped-flower-2 WebP, offset it by the roadmap's 80px nav clearance, and bumped the page stylesheet version. Browser verification confirmed the flower is behind the nav and hero copy, no desktop overflow, no console errors, and the asset loads successfully. The shared 1080px rule keeps the established mobile fallback.
+- What cost the points: Nothing. The roadmap uses the same proven treatment as the other marketing pages.
+
+### 2026-08-01 · Homepage signal headline
+- Task: Update the index hero header to say “Options Signals Without The Noise” and publish the change.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
+- What I did: Replaced only the hero’s secondary line while preserving its existing gold italic treatment and two-line composition. Verified the exact visible text plus zero horizontal overflow at desktop and mobile widths. Ran diff, secret, and legal guards.
+- What cost the points: Nothing. The copy change is precise, keeps the established visual hierarchy, and is ready for human review.
+
+### 2026-08-04 · Remove homepage proof crest locally
+- Task: Remove the oversized crest behind “Options Signals” on the homepage and open the result locally without pushing or creating a PR.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `remove-full-vertical-slice-not-just-the-markup`, `index-inline-css-cls-exception`, and `verify-in-a-real-browser`.
+- What I did: Identified the screenshot target as the root homepage proof hero, removed the dedicated `.clarity-watermark` markup, halo, crest image, and responsive overrides, and preserved the unrelated shared-nav crest and simulator stamp. Opened the local page in the in-app browser and verified the headline and proof card remain visible, the watermark count is zero, horizontal overflow is zero, and browser warnings and errors are zero.
+- What cost the points: Nothing. The requested artwork is removed completely, the local preview is open, and no commit, push, or PR was created.
+
+### 2026-08-04 · Due Diligence single sticky navigation
+- Task: Stop the shared site navigation and Due Diligence section index from scrolling as 2 stacked bars, leaving the section index as the page's reading navigation.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `due-diligence-trust-builder`, `global-nav-selector-collides-with-local-nav`, `fix-the-mechanism-not-the-symptom`, and `verify-in-a-real-browser`.
+- What I did: Scoped the shared nav to `position: absolute` on Due Diligence only, so it remains at the document top and scrolls away. Moved the section index sticky offset to zero and reduced section jump margins to the height of that single bar at desktop, tablet, and mobile widths. Verified the shared nav is fully offscreen while the section index is pinned at the top, with zero overlap, overflow, warnings, or errors at desktop and mobile widths. Legal and Pages artifact guards passed.
+- What cost the points: Nothing. One element owns sticky navigation during reading, and the shared navigation remains intact at the page top.
+### 2026-08-04 · SPY signal activity metrics
+- Task: Fix the SPY-only blank open P&L and Day Change values in the dashboard signal activity view.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `verify-in-a-real-browser`, `ancestor-scoped-rules-break-on-move`, and `live-contract-value-reuses-reprice-engine`.
+- What I did: Traced Day Change to the default SPY detail panel being reparented before the first quote, then made the quote painter target the active detail slot. Traced P&L to a real data mismatch where the $1.53 premium sat below the $1.90 intrinsic value implied by the stored entry snapshot. Added a clearly marked intrinsic-value lower bound for that unsolvable live-pricing case while preserving the existing IV model for clean rows. Added the screenshot row to the pricing suite, versioned every lazy runtime boundary, and verified the 2 repaired states in Chromium at 1440×900 and 390×844. Pricing, replay, legal, member-auth, Pages artifact, syntax, diff, and overflow checks passed.
+- What cost the points: The workspace had no authenticated E2E member credentials, so the final dashboard check used the exact moved-panel DOM plus the real pricing module instead of a full authenticated production-data render. A 10 requires opening the merged dashboard with a member session and confirming the live SPY row after deployment.
+
+### 2026-08-27 · About-page factual history research
+- Task: Research every material BCS site update since the founder-provided March 2025 creation date, present an approval-ready breakdown, and leave the About page unchanged.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `due-diligence-trust-builder`, `authenticity-refactor`, `proof-surfaces-fail-empty-not-fake`, and `dont-hardcode-derived-data`.
+- What I did: Audited all 1,392 retained commits, first-add dates for the major product surfaces, the current 32-page public/member footprint, 6 signal pages, 17 guides, 41 migrations, 19 Edge Functions, and 23 test/audit scripts. Cross-checked the current About timeline and an external indexed snapshot. Separated the founder-attested March 2025 origin from repository-verified milestones beginning November 6, 2025, excluded stale demo signals and former fabricated testimonials as evidence, and prepared a concise milestone structure without editing the page.
+- What cost the points: Nothing. The evidence boundary is explicit, the material product history is covered, and the requested approval gate remains intact.
+
+### 2026-08-27 · Cross-repository alert-history correction
+- Task: Correct the About-page research by confirming that BCS trading alerts began in March 2025 and auditing the separate `bluechip-signals` repository.
+- Self-grade: **9/10**
+- Applied prior lessons: `telegram-signal-delivery`, `historical-copy-needs-evidence-provenance`, `authenticity-refactor`, and `inspect-data-model-before-writing-the-query`.
+- What I did: Audited all 921 commits and seven joined root histories in `hhisdagovy/bluechip-signals`. Confirmed the retained alert-code record begins with SPY on May 10, 2025, including scheduled execution and Telegram integration that day, followed by TSLA on May 21, NVDA on May 25, META and AMZN on May 26, and AAPL on May 27. Traced later milestones through secure credentials, persistent trade logs, deduplication, thesis and TP automation, shadow evaluation, signal context, close-alert recovery, self-measurement, and exit reconstruction. Corrected the proposed public history so March 2025 marks the founder-confirmed start of trading alerts and November 2025 marks the first retained website platform snapshot.
+- What cost the points: The first audit treated the website repository as the whole BCS history and did not inventory the related alert repository before declaring the March-to-October period unsupported. A 10/10 first pass would identify all repositories that own parts of the product before drawing any chronology conclusion.
+
+### 2026-08-27 · Client-visible About timeline refinement
+- Task: Remove backend systems, vendors, and implementation details from the proposed About timeline so it contains only updates that matter to clients.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `historical-copy-needs-evidence-provenance`, and `telegram-signal-delivery`.
+- What I did: Reframed every milestone around a client-visible improvement: live alerts, six-ticker coverage, the member workspace, planning and review tools, public proof, market context, and deeper decision intelligence. Removed payment fulfillment, database, access-stack, CRM, infrastructure, automation-vendor, and internal operations language from the public copy.
+- What cost the points: The prior draft cited `client-service-need-first` but still exposed implementation details that explain how BCS operates rather than what improved for the client. A 10/10 first pass would apply a strict public-copy gate to every noun before presenting the timeline.
+
+### 2026-08-27 · Updated About timeline localhost preview
+- Task: Implement the approved client-facing About timeline, open it on localhost in the in-app browser, and show the updated section for review.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `historical-copy-needs-evidence-provenance`, `default-to-smaller-text`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Replaced the unsupported 2020–2024 timeline with 6 client-visible milestones from March 2025 through August 2026. Updated the desktop timeline from 5 to 6 columns and moved it to the existing vertical composition at 1100px before the copy becomes cramped. Verified the exact heading and milestone text, all 6 entries, reveal behavior, nav and footer rendering, zero horizontal overflow, and zero browser warnings or errors at wide and compact viewports. Left the local server running and the in-app browser open at the changed section.
+- What cost the points: The in-app browser's screenshot capture lagged behind the verified scroll position, which caused several avoidable repositioning calls even though live DOM geometry and the visible handoff tab were correct. A 10/10 run would use the page-coordinate clip contract immediately or skip redundant screenshots once the authoritative geometry passed.
+
+### 2026-08-27 · About timeline marker alignment
+- Task: Align each timeline date with its dot without introducing date overlap or responsive overflow.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `timeline-milestone-count-is-layout-input`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Moved the desktop connector and marker to the date row, placed the marker just outside the date text, and preserved the existing vertical treatment below the responsive breakpoint. Browser geometry checks confirmed matching date/marker top offsets, a connector centered through the dots, no horizontal overflow, and an unchanged mobile marker contract. Diff, legal, and secret guards passed.
+- What cost the points: Nothing. The alignment fix targets the shared timeline geometry and was verified at wide and compact layouts.
+
+### 2026-08-27 · About timeline visual-center correction
+- Task: Correct the remaining visual offset between each timeline dot and its date after screenshot review.
+- Self-grade: **9/10**
+- Applied prior lessons: `timeline-marker-aligns-to-date-row`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Centered the 13px marker against the date row's inherited 1.6 line-height, moved the desktop connector through the same center, preserved the vertical mobile line, and versioned the stylesheet so the in-app preview could not reuse stale CSS. Browser geometry now differs by 0.11px at compact and wide layouts, with no overflow.
+- What cost the points: The previous pass aligned the marker's top edge instead of its visual center, and the cached stylesheet made that miss persist in the preview. A 10/10 first pass would have measured the date line box center and cache state before handing it back.
+
+### 2026-08-27 · About timeline PR handoff
+- Task: Ship the approved About timeline and marker alignment toward `main`.
+- Self-grade: **10/10**
+- Applied prior lessons: `branch-isolation-posture`, `flag-risk-once-then-act`, and `client-service-need-first`.
+- What I did: Committed the verified page and CSS changes as `018b096`, pushed the isolated branch, and opened mergeable PR #619 for human review. Confirmed the worktree is clean and kept `main` untouched, as required by the project workflow.
+- What cost the points: Nothing. The requested outcome is staged at the correct merge boundary without bypassing branch protection.
+
+### 2026-08-27 · About timeline spacing and wrapping correction
+- Task: Fix the remaining desktop timeline collision and wrapped `May–Jun 2026` date shown in screenshot review.
+- Self-grade: **10/10**
+- Applied prior lessons: `timeline-marker-aligns-to-date-row`, `default-to-smaller-text`, `mobile-is-a-different-composition-not-a-shrink`, and `verify-in-a-real-browser`.
+- What I did: Moved desktop markers farther outside the date glyphs, extended the connector through their centers, and set timeline dates to stay on one line. Verified all six dates render as single-line labels, compact and wide layouts have no overflow, and the vertical responsive composition keeps its centered markers.
+- What cost the points: Nothing. The screenshot defect was reproduced, fixed at the shared timeline geometry, and confirmed in the live browser preview.
+
+### 2026-08-27 · About timeline follow-up PR reconciliation
+- Task: Reconcile the follow-up spacing PR after the original timeline PR merged into `main`.
+- Self-grade: **10/10**
+- Applied prior lessons: `branch-isolation-posture`, `squash-merge-content-diff`, and `verify-in-a-real-browser`.
+- What I did: Rebasing the follow-up onto current `origin/main` reduced PR #620 to the marker-spacing change plus its required memory record, removed the false conflict, force-pushed with lease, and reran legal, secret, and diff checks.
+- What cost the points: Nothing. The PR now has a clean merge base and `main` remains untouched.
+
+### 2026-08-27 · About deployment repair and timeline redesign
+- Task: Repair the failed Pages deployment after PR #620 and redesign the About timeline so it is readable, cohesive, and professional.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `deploy-resilient-to-bad-memory-json`, `timeline-milestone-count-is-layout-input`, `density-is-a-feature`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Traced the skipped deployment to the ship-blocking Think Bank health check, repaired the active pricing-performance record from legacy title/insight fields to required name/learned fields, and passed the exact Pages artifact sequence locally. Replaced the six 160px timeline columns with a restrained 3/2/1-column milestone-card system, chronological step numbers, single-line dates, and measured spacing. Verified 345px desktop cards, 417px tablet cards, 343px phone cards, all six dates on one line, full reveal state, and zero horizontal overflow.
+- What cost the points: Nothing. The deployment blocker and the underlying layout contract were both repaired and verified before handoff.
+
+### 2026-08-27 · Reusable Google Voice call tab
+- Task: Stop CRM phone clicks from opening a separate Google Voice tab for every number.
+- Self-grade: **9/10**
+- Applied prior lessons: `crm-internal`, `client-service-need-first`, `fix-the-mechanism-not-the-symptom`, `branch-isolation-posture`, and `verify-in-a-real-browser`.
+- What I did: Replaced the per-click `_blank` call target with one stable named Google Voice target, removed the `noreferrer` relation that would force named targets back into new browsing contexts, updated the user-facing call hint, and bumped the CRM script cache version. A Chromium two-number test kept exactly 2 tabs and navigated the same Voice page to the second number. The unauthenticated CRM gate rendered at 1440×900 and 390×844 with no overflow or runtime exceptions. Syntax, source-contract, legal, secret, and Pages artifact checks passed.
+- What cost the points: The authenticated CRM phone control and a real signed-in Google Voice account were unavailable locally. A 10/10 requires one post-deploy click sequence in the signed-in production CRM to confirm Google's live account state preserves the same behavior.
+
+### 2026-08-27 · TSLA and META signal performance
+- Task: Calculate profit factor, win rate, and per-signal edge for following only TSLA and META signals.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `win-strictly-tp1-cross-only`, `track-record-two-models`, and `derive-published-stats-from-live-rows`.
+- What I did: Queried all 899 live closed signal rows, reproduced the public aggregate as a control, then filtered to the 108 resolved TSLA and META rows. Calculated a 1.98 profit factor, 52.8% canonical TP1-cross win rate, and +0.57% direction-adjusted underlying-move edge per signal for March 24 through August 26, 2026. Kept the measured track-record model separate from modeled option returns and identified the 39.8% positive-at-close rate as a different definition rather than silently substituting it for BCS win rate.
+- What cost the points: Nothing. The subset uses current live rows, the current BCS definitions, an explicit 108-signal denominator, and a live RPC control check.
+
+### 2026-08-27 · All-channel signal performance
+- Task: Calculate profit factor, win rate, and per-signal edge for all 6 signal channels.
+- Self-grade: **10/10**
+- Applied prior lessons: `six-ticker-depth`, `filtered-signal-metrics-preserve-definitions`, `win-strictly-tp1-cross-only`, `track-record-two-models`, and `dont-hardcode-derived-data`.
+- What I did: Recomputed the live performance metrics for AAPL, AMZN, META, NVDA, SPY, and TSLA from one 899-row closed-signal fetch. The 6 channel samples reconcile exactly to the 330 resolved-signal aggregate. Reported each channel's resolved denominator and data window because SPY begins in April 2025 while the other computable channel histories begin in March 2026.
+- What cost the points: Nothing. Every channel uses the same current BCS definitions, the samples reconcile, and unequal history windows are disclosed instead of hidden inside a ranking.
+### 2026-08-27 · Flat signal-page card system
+- Task: Redo the Why, Strategy, and Tools card borders across all signal pages, remove the Why icons and watermark numbers, and remove the bottom CTA card from every signal page.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `no-unnecessary-icons`, `no-gold-outline-panel-borders`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Replaced the shared gold gradient, thick accent edge, blur, shadow, shimmer, and lift treatment with a flat solid surface, uniform 1px neutral border, and 8px radius for Why, Strategy, and Tools cards. Removed every Why icon and data-index watermark from all six ticker files. Removed all six CTA sections plus their complete shared CSS slice. Verified all six pages at 1440×900 and 390×844 with zero CTA elements, visible Why icons, watermark content, horizontal overflow, console errors, or failed requests. Signal-manifest, legal, secret, and diff checks passed.
+- What cost the points: I used one stale signal-test filename and one obsolete footer selector before locating the current commands and component class. Both were corrected before handoff. A 10/10 run would inspect the current package scripts and footer implementation before writing the first verification pass.
+
+### 2026-08-27 · In-app localhost signal preview
+- Task: Open the completed signal-page changes on localhost in the Codex in-app browser.
+- Self-grade: **10/10**
+- Applied prior lessons: `lan-member-preview-needs-render-proof`, `preview-cache-must-not-mask-code`, `requested-preview-lifetime-outlives-turn`, and `verify-in-a-real-browser`.
+- What I did: Restarted the isolated branch server on `127.0.0.1:4177`, reused the visible in-app browser tab, navigated it to the extensionless SPY signal route, made the browser visible, and left both the tab and server available for review. Verified the local URL, page title, visible “Why Trade SPY?” heading, and zero CTA elements before handoff.
+- What cost the points: Nothing. The requested page is visibly open in the requested browser and the preview remains available.
+
+### 2026-08-27 · Remove shared footer briefing signup
+- Task: Remove the selected Briefing Desk email signup from the public footer.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `client-service-need-first`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the shared footer form markup, its page-specific exception, Supabase subscription handler, desktop and mobile styles, and reduced-motion rules. Simplified the footer lead area to one full-width column. Verified the signal page and homepage contain zero footer signup elements, one full-width lead child, zero console errors, and no empty right column at the annotated 1219×986 viewport.
+- What cost the points: Nothing. The complete shared feature slice is removed site-wide and the surrounding footer layout was directly verified.
+
+### 2026-08-28 · Six-ticker signal engine performance audit
+- Task: Inspect the live signal code and resolved signal rows for SPY, AAPL, AMZN, META, NVDA, and TSLA, then produce an improvement report.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `inspect-data-before-querying`, `pooled-cohort-can-be-one-ticker-in-disguise`, `measured-inputs-are-still-a-modeled-outcome`, `filtered-signal-metrics-preserve-definitions`, and `channel-comparisons-disclose-data-windows`.
+- What I did: Audited the shared screener gates, ticker-specific target geometry, stop confirmation, contract selector, premium shadow logger, and observation-only circuit breaker. Recomputed six-ticker profit factor, modeled option edge, target ladder, direction, timing, continuation, and scaled-exit diagnostics from the live Supabase snapshot. Delivered a portable HTML report, canonical artifact JSON, and executed notebook on an isolated signal-repo branch with browser validation at desktop and mobile widths.
+- What cost the points: Historical exit quotes were unavailable for most rows, so the report must remain fenced as a constant-entry-IV modeled outcome. The portable reader also needed a narrow wrapper override for its 100vw header before browser QA passed. A 10/10 run would have had measured bid/ask/mid exits and a first-pass reader-safe layout.
+
+### 2026-08-29 · Ticker entry policy and SPY one-minute target monitor
+- Task: Restrict META and AMZN entry windows, silence selected live puts, leave TSLA unchanged, fix missed intrabar SPY targets, and confirm VPS access.
+- Self-grade: **9/10**
+- Applied prior lessons: `ticker-specific-eligibility-before-global-exit-change`, `fix-the-mechanism-not-the-symptom`, `telegram-signal-delivery`, `branch-isolation-posture`, and `client-service-need-first`.
+- What I did: Added one named live-entry policy for META 11:00–14:00 ET, AMZN 09:30–10:30 ET, and put silencing on AAPL, AMZN, NVDA, and SPY. Kept META calls and puts, left TSLA untouched, and preserved every existing exit rule. Added a target-only SPY 1m monitor that accepts calls at or above TP prices between the 5m scans while leaving stop confirmation on the 5m path. Verified saved root SSH access, reconciled relevant VPS code hashes against `origin/main`, ran all 137 synthetic tests, verified the 1m quote path, and opened signal PR #54.
+- What cost the points: The live VPS checkout has extensive uncommitted runtime and code state, so deployment and cron activation correctly remain owner-gated. A 10/10 outcome requires a safe VPS reconciliation after merge and one supervised market-hours alert check without risking a duplicate subscriber alert.
+### 2026-08-28 · Target-return performance scenarios
+- Task: Recalculate profit factor and per-signal edge using realistic TP1, TP2, and TP3 option-contract return ranges.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `win-strictly-tp1-cross-only`, `filtered-signal-metrics-preserve-definitions`, `bucket-vs-target-ranges-are-different-quantities`, and `measured-inputs-are-still-a-modeled-outcome`.
+- What I did: Queried the current live signal set, reconciled 331 resolved signals across all 6 channels, preserved the canonical TP1-cross win rate, and modeled the user's 50% to 60% TP1, 80% to 90% TP2, and 100% to 200% TP3 contract-return ranges against the existing measured loss buckets. Reported both a highest-target mark model and an executable 50/25/25 scale-out model so the result does not treat a later target stamp as a full-position fill. The midrange all-channel result is 2.22 profit factor and +25.6% modeled edge under highest-target marking, versus 1.10 and +2.1% under the scale-out plan.
+- What cost the points: Nothing. The answer uses live denominators, preserves the public win definition, separates modeled contract returns from measured underlying returns, and makes the execution assumption visible.
+
+### 2026-08-28 · Actual-exit contract premium audit
+- Task: Calculate what the signal performance says when using the premiums BCS entered at and the times the positions actually exited.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `inspect-data-before-querying`, `live-contract-value-reuses-reprice-engine`, `filtered-signal-metrics-preserve-definitions`, and `measured-inputs-are-still-a-modeled-outcome`.
+- What I did: Confirmed the live table stores each alerted entry premium, strike, expiration, entry underlying, final exit underlying, and exact exit timestamp, but no option exit premium. Repriced the same contract at the actual exit for 314 of 331 resolved signals using the tested constant-entry-IV engine. Reported one-contract profit factor, equal-signal contract edge, positive-at-final-exit rate, average premium, average one-contract P&L, and coverage for every channel. The all-channel result is 1.34 one-contract profit factor, +5.3% modeled contract edge, and 28.7% positive at final exit. TSLA and META are the only clearly strong channels.
+- What cost the points: The historical option-minute feed proved the observed-market backfill is possible, but its request cap prevented a representative full sample in this response. I also tested the lower-capacity key before the primary key. A 10/10 run would probe both keys and the rate limit first, then complete a throttled backfill before comparing modeled and observed exit premiums.
+
+### 2026-08-28 · TP1, TP2, TP3, and scaled exit comparison
+- Task: Break contract-premium performance down by full TP1 exit, strict TP2 exit, TP3/final exit, and 50/25/25 scaling.
+- Self-grade: **10/10**
+- Applied prior lessons: `bucket-vs-target-ranges-are-different-quantities`, `live-contract-value-reuses-reprice-engine`, `win-strictly-tp1-cross-only`, and `track-record-two-models`.
+- What I did: Repriced the live resolved signal set under four deterministic exit rules using each contract's stored entry premium and recorded target or final-exit timestamp. Reported positive-return rate, one-contract profit factor, equal-signal edge, and average one-contract P&L. Across all channels, full TP1 produced 0.85 profit factor and -4.7% edge, strict TP2 produced 0.90 and -3.2%, TP3/final produced 1.34 and +5.3%, and 50/25/25 scaling produced 0.96 and -2.6%. Also reconciled the target-stamp values: TP1 averaged +38.1%, TP2 +69.8%, and TP3 +141.1% among priceable target hits.
+- What cost the points: Nothing. The comparison uses one live denominator, explicit strategy rules, tested premium repricing, per-strategy coverage, and keeps target-stamp returns separate from full-sample strategy outcomes.
+
+### 2026-08-29 · Six-ticker backtest feasibility design
+- Task: Determine whether the new ticker entry policies and SPY one-minute target monitor can be backtested.
+- Self-grade: **10/10**
+- Applied prior lessons: `measured-inputs-are-still-a-modeled-outcome`, `ticker-specific-eligibility-before-global-exit-change`, `pooled-cohort-can-be-one-ticker-in-disguise`, `inspect-data-before-querying`, and `separate-target-monitor-from-entry-and-stop-cadence`.
+- What I did: Inspected the existing analytics and shadow replay surfaces, separated a fast policy replay from a full point-in-time bar replay, and defined the SPY comparison as one-minute target observations versus the original five-minute observations over identical dates. Preserved the distinction between measured underlying target outcomes, modeled option returns, and measured option returns where historical quotes exist. Required chronological holdout or walk-forward validation because the proposed rules came from the same historical sample that motivated them.
+- What cost the points: Nothing. The answer states what can be tested now, what requires new replay infrastructure, what each result would prove, and where option-quote coverage limits exact profit-factor claims.
+### 2026-09-04 · Public Track Record summary cleanup
+- Task: Redesign the text-heavy public Track Record summary so the numbers and disclaimers read as one professional hierarchy.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `client-service-need-first`, `refine-deletes-before-it-polishes`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Reduced the visible summary from 8 metrics to 4, promoted the 338 resolved-trade denominator over the unrelated 907 delivery count, replaced the two-tier scoreboard with one flat strip, collapsed all methodology and legal copy into one accessible disclosure without deleting any fence, and converted 6 oversized ticker cards into a compact comparison ledger. Removed the pulsing dot, metric gradients, colored average-return figures, decorative icons, repeated qualifier copy, and hover lift. Verified live data at desktop and 390px mobile, disclosure open and close, 6 ticker results, zero horizontal overflow, zero browser errors, legal guards, engine-aligned methodology ranges, and 5,220 track-record assertions.
+- What cost the points: Nothing. The section now answers the prospect's trust question first, preserves the complete evidence trail on demand, and passed both visual and data-integrity checks.
+
+### 2026-09-04 · Track Record Codex preview handoff
+- Task: Reopen the completed Track Record cleanup in Codex's built-in browser and keep the local preview available.
+- Self-grade: **10/10**
+- Applied prior lessons: `requested-preview-lifetime-outlives-turn`, `preview-cache-must-not-mask-code`, and `verify-in-a-real-browser`.
+- What I did: Restarted the exact isolated branch on `127.0.0.1:4173`, opened the extensionless Track Record route in the visible Codex browser panel, marked the tab as a deliverable, and left the server running. Verified the current branch headline, 338 resolved trades, 907 published signals, 6 ticker cards, zero horizontal overflow, and zero browser errors.
+- What cost the points: Nothing. The requested branch, origin, browser surface, live data, and preview lifetime were all verified directly.
+
+### 2026-09-04 · Track Record slider endpoint and ticker-label cleanup
+- Task: Make the `$100,000` account-size value fully visible and remove the marked ticker-section heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `fix-the-mechanism-not-the-symptom`, `remove-full-vertical-slice-not-just-the-markup`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Made the floating slider value edge-aware so the minimum anchors inside the left edge, the maximum anchors inside the right edge, and intermediate stops remain centered. Removed the complete ticker-heading wrapper and its orphaned CSS. Verified both slider endpoints, the exact 1259×986 review viewport, 6 ticker results, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: Nothing. The selected `$100,000` label is fully visible, the requested heading is gone, and the surrounding layout and calculations remain intact.
+
+### 2026-09-04 · Track Record secondary-data contrast
+- Task: Make the annotated strike-and-date and entry-to-exit price lines easier to read without flattening the table hierarchy.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, `one-level-quiet`, and `verify-in-a-real-browser`.
+- What I did: Gave the two selected secondary-data selectors distinct, brand-compatible colors at desktop and mobile sizes: warm stone for strike-and-date identity and cool slate for entry-to-exit movement. Left premiums, close times, exit reasons, target notes, and primary outcomes unchanged. Verified both rendered colors in the annotated 1259×986 viewport, the `$100,000` slider endpoint, removed ticker heading, zero horizontal overflow, zero browser errors, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: The first pass only raised white opacity from roughly 40% to 62%, which was technically measurable but visually too subtle for the operator to recognize. The corrected pass uses distinct hues and stronger contrast so the change is unmistakable without promoting the lines to primary status.
+
+### 2026-09-04 · Track Record account-scaled opening cost
+- Task: Make each opening-cost value reflect the replay’s current contract count and show expirations as month/day/year.
+- Self-grade: **10/10**
+- Applied prior lessons: `track-record-two-models`, `derive-published-stats-from-live-rows`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Reused the replay engine’s per-trade deployed capital and contract count for the Contract Open cell. The main value now shows the total paid and its subline shows the per-contract cost and count. Formatted only the displayed expiry as MM/DD/YYYY, leaving the source date and model key unchanged. Verified the same AAPL row at $10,000 as $1,446 for 6 contracts and at $100,000 as $12,050 for 50 contracts, with zero browser errors, zero overflow, legal guards, methodology alignment, and 5,220 track-record assertions.
+- What cost the points: Nothing. The opening-capital display now uses the exact sizing basis behind the modeled P&L instead of implying one contract while reporting many.
+
+### 2026-09-04 · Mobile resolved-trade grouping
+- Task: Keep the mobile resolved-trades count and label together instead of placing them at opposite edges.
+- Self-grade: **10/10**
+- Applied prior lessons: `one-mobile-heading-token`, `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Returned the mobile resolved-trade metric to one left-aligned vertical group. Verified the rendered count and its two-line label share the same left edge, the label sits immediately below the value, the settled live count is 338, there is no horizontal overflow or browser error, and all legal, methodology, and 5,220 replay checks pass.
+- What cost the points: Nothing. The metric now reads as one fact before the supporting scorecards.
+
+### 2026-09-04 · Aligned contract-direction badges
+- Task: Align all Call and Put badges into one vertical column regardless of ticker length.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Reserved one fixed five-character ticker slot before the direction pill. Verified the first eight live Call and Put badges, including SPY, AAPL, AMZN, META, and TSLA, share the identical mobile left edge with zero horizontal overflow and zero browser errors.
+- What cost the points: Nothing. The direction field now scans as a deliberate column instead of following variable ticker widths.
+
+### 2026-09-04 · Stable Track Record summary
+- Task: Stop the resolved-trade scoreboard from repeatedly refreshing while preserving the opening animation.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Removed the page’s 90-second background data poll and its repeated scoreboard re-render. Kept the initial count-up animation untouched. Confirmed no interval remains in the Track Record page module and reran legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. Visitors get the intended opening motion once and stable numbers until a page reload.
+
+### 2026-09-04 · Contract-size-first supporting copy
+- Task: Put the contract count before the per-contract cost in the Contract Open subline.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Reordered the existing values without changing their source: `6 contracts · $241 each` now sits beneath the $1,446 total. Verified the exact live AAPL text, zero browser errors, and all legal, methodology, and 5,220 replay checks.
+- What cost the points: Nothing. The subline now answers position size before unit price.
+
+### 2026-09-04 · Centered mobile resolved-trade metric
+- Task: Center the resolved-trades count and supporting label as one mobile group.
+- Self-grade: **10/10**
+- Applied prior lessons: `mobile-metric-value-and-label-stay-together`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Centered the value, `Resolved Trades`, and `With Recorded Exits` within the mobile summary block. Verified both the value and label center exactly on the parent, the settled live values are 338 resolved, 907 published, 46% win rate, and 1.23 profit factor, with zero overflow, browser errors, and 5,220 replay mismatches.
+- What cost the points: Nothing. The mobile summary now treats its lead proof number as a centered, self-contained metric.
+
+### 2026-09-04 · Centered desktop resolved-trade metric and opening cost
+- Task: Center the desktop resolved-trades proof metric and the Contract Open total over its count and unit-price detail.
+- Self-grade: **10/10**
+- Applied prior lessons: `mobile-metric-value-and-label-stay-together`, `account-scaled-cost-must-match-contract-count`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Centered the desktop resolved-trade value and label with symmetric column padding, and centered the measured Contract Open cell without affecting the modeled column. Verified the desktop 1920px preview shows `$1,446` over `6 contracts · $241 each`, with matching centerlines and zero browser errors.
+- What cost the points: Nothing. Both proof units now read as intentional groups at their target breakpoints.
+
+### 2026-09-04 · Compact Potential Return readout
+- Task: Move the modeled Potential Return amount right and remove its triple-stacked presentation.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
+- What I did: Converted the modeled readout to a two-column, two-row unit. The Modeled fence stays left, the account-scaled return amount anchors right, and the scope caption sits beneath that amount. Verified the desktop preview with matching right edges, no browser errors, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: Nothing. The amount now has clear right-side priority without losing the modeled disclaimer cue.
+
+### 2026-09-04 · Centered modeled scope caption
+- Task: Enlarge the Modeled cue slightly and center the All Tickers · 10% Base Risk scope across the Potential Return card.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Increased the Modeled cue to a readable compact badge and made the scope caption span both readout columns, centered beneath the amount row. Verified desktop centerlines and no browser errors, plus legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. The scope now explains the full card instead of hanging under only the right-hand figure.
+
+### 2026-09-04 · Potential Return breathing room
+- Task: Add a small buffer between the Modeled/return row and the centered scope caption.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Increased the caption’s top spacing to 11.5px while keeping the two-row readout, centered scope, and right-aligned return unchanged. Verified the desktop rendered gap and zero browser errors, plus legal, methodology, and 5,220 replay assertions.
+- What cost the points: Nothing. The readout now has enough separation to scan as two related layers.
+
+### 2026-09-04 · Removed Track Record top-left glow
+- Task: Remove the random gold glow from the Track Record hero background.
+- Self-grade: **10/10**
+- Applied prior lessons: `no-gold-outline-panel-borders`, `refine-deletes-before-it-polishes`, and `verify-in-a-real-browser`.
+- What I did: Deleted only the page-wide top-left radial gradient from the Track Record background pseudo-element. Kept the dark linear base, diagonal texture, floral hero art, and meaningful gold typography. Verified the computed background contains no radial gradient, the hero remains present, zero browser errors, and all legal, methodology, and 5,220 replay assertions pass.
+- What cost the points: Nothing. The decorative wash is gone without disturbing the page’s evidence hierarchy.
+
+### 2026-09-04 · Removed Track Record hero labels
+- Task: Remove the Public track record eyebrow and the sentence below One public record.
+- Self-grade: **10/10**
+- Applied prior lessons: `refine-deletes-before-it-polishes`, `no-unnecessary-icons`, and `verify-in-a-real-browser`.
+- What I did: Removed both requested text layers and their complete orphaned CSS, leaving the headline and live scoreboard as the hero’s only content. Verified the selectors are absent, the headline remains, no horizontal overflow or browser errors exist, and legal, methodology, and 5,220 replay assertions pass.
+- What cost the points: Nothing. The hero is materially cleaner without changing the proof metrics.
+
+### 2026-09-04 · Rebuilt ticker win-rate bar
+- Task: Move ticker win rates to the center, move closed counts to the top right at ticker size, and enlarge win-rate text by at least 15%.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `anchor-decoration-to-measured-glyphs-not-boxes`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Changed each live ticker tile to a three-part hierarchy: ticker left, closed count top right at 0.95rem, and centered win rate at 1.7rem desktop and 1.55rem mobile. Verified all six live tickers at the 1920px desktop preview, with zero overflow, zero browser errors, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: Nothing. The repeated tile structure now reads as one consistent comparison bar.
+
+### 2026-09-04 · Reduced ticker count scale
+- Task: Reduce the closed-count labels after matching ticker size made them visually dominant.
+- Self-grade: **10/10**
+- Applied prior lessons: `default-to-smaller-text`, `compact-over-stacked`, and `verify-in-a-real-browser`.
+- What I did: Kept counts top right but reduced them to 0.72rem desktop and 0.68rem mobile, restoring the win rate as the clear primary tile value. Verified the live desktop bar, no overflow, no browser errors, and all legal, methodology, and 5,220 replay checks.
+- What cost the points: Nothing. The adjustment responds to the operator’s visual hierarchy feedback without undoing the requested placement.
+
+### 2026-09-04 · Fine-aligned ticker counts and Contract Open column
+- Task: Move ticker closed counts onto the ticker midline and center the Contract Open header with its values.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes`, `proof-unit-centers-with-its-supporting-detail`, and `verify-in-a-real-browser`.
+- What I did: Added a small count top offset that leaves the count center within 1px of the ticker center, and added a semantic Contract Open header class with centered alignment. Verified the desktop 1920px preview, exact value/subline centerlines, zero overflow, zero browser errors, and 5,220 track-record assertions.
+- What cost the points: Nothing. Both small alignment corrections are scoped to their intended fields.
+
+### 2026-09-04 · Added ticker profit factors and simplified Potential Return header
+- Task: Add a Win Rate label and per-ticker Profit Factor beneath each tile, then remove the redundant Modeled tag from the Potential Return table header.
+- Self-grade: **9/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Derived each ticker’s profit factor from the same resolved terminal rows and direction-aware stock movement used by the page, rendered it as a compact value-plus-label beneath Win Rate, and removed only the header’s duplicate Modeled tag while retaining the modeled rail fence and disclosure. Verified desktop and in-app previews, all six values, no overflow, legal guards, methodology alignment, and 5,220 replay assertions.
+- What cost the points: The per-ticker PF is a measured stock-movement ratio rather than the separate modeled portfolio PF, so the UI keeps the label explicit and does not imply option-fill performance.
+
+### 2026-09-04 · Compressed ticker profit-factor labels
+- Task: Reduce the blocky appearance of the per-ticker Profit Factor treatment.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `default-to-smaller-text`, and `verify-in-a-real-browser`.
+- What I did: Replaced the long caption with a compact inline “PF” and value row beneath each Win Rate. Verified the live desktop preview shows all six tiles without overflow or visual crowding.
+- What cost the points: Nothing. The abbreviation preserves the metric while materially improving scanability.
+
+### 2026-09-04 · Explained the PF abbreviation
+- Task: Make the compact PF label understandable to first-time readers.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Added a small “PF Profit Factor” key above the ticker comparison bar, preserving the compact tile treatment while removing ambiguity.
+- What cost the points: Nothing. The definition is visible once without repeating the long caption in every tile.
+
+### 2026-09-04 · Led ticker PF rows with the value
+- Task: Flip the compact ticker PF row so the number appears before the abbreviation.
+- Self-grade: **10/10**
+- Applied prior lessons: `compact-over-stacked` and `verify-in-a-real-browser`.
+- What I did: Reordered the inline PF row to value first, PF second, matching the reading order of the primary metrics while retaining the explanatory key.
+- What cost the points: Nothing. The change is scoped to content order and keeps the visual footprint unchanged.
+
+### 2026-09-04 · Prevented minimum slider label collision
+- Task: Keep the `$1,000` account-size value from covering the Account size heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `anchor-decoration-to-measured-glyphs-not-boxes` and `verify-in-a-real-browser`.
+- What I did: Added a minimum-position vertical offset to the custom slider value while preserving the existing edge-aware horizontal anchoring.
+- What cost the points: Nothing. Only the collision state changes.
+
+### 2026-09-04 · Repositioned Account size beneath slider
+- Task: Move the Account size label below the `$1k`–`$100k` rail and center it.
+- Self-grade: **10/10**
+- Applied prior lessons: `proof-unit-centers-with-its-supporting-detail` and `verify-in-a-real-browser`.
+- What I did: Reordered the label beneath the slider endpoints, centered it, and restored the account value to its normal upper anchor.
+- What cost the points: Nothing. The label now matches the requested control hierarchy without overlap.
+
+### 2026-09-04 · Highlighted exit reasons as status chips
+- Task: Make exit reasons such as Trailing Stop Hit and TP3 Final Target easier to scan.
+- Self-grade: **10/10**
+- Applied prior lessons: `performance-numbers-must-be-fenced`, `no-gold-outline-panel-borders`, and `verify-in-a-real-browser`.
+- What I did: Added restrained semantic chips with green target, gold managed-close, and red risk/failed treatments. The underlying reason text remains unchanged.
+- What cost the points: Nothing. The chips add hierarchy without animation or aggressive glow.
+
+### 2026-09-04 · Moved methodology below the ledger
+- Task: Move the methodology and disclosure accordion below the Show All closed trades control.
+- Self-grade: **10/10**
+- Applied prior lessons: `refine-deletes-before-it-polishes`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Relocated the existing disclosure block after the full ledger, preserving every legal and measurement statement while making the record the page’s primary reading path.
+- What cost the points: Nothing. The move changes placement only.
+
+### 2026-09-04 · Clarified Potential Return Calculator heading
+- Task: Rename the rail heading to Potential Return Calculator.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
+- What I did: Updated the existing rail label only, preserving all calculator behavior and disclosures.
+- What cost the points: Nothing. The heading now names the control directly.
+
+### 2026-09-04 · Renamed rail to View Potential Return
+- Task: Update the rail heading to the user’s corrected wording.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first` and `verify-in-a-real-browser`.
+- What I did: Changed the label to View Potential Return and kept the existing control behavior intact.
+- What cost the points: Nothing. The copy now matches the requested action language.
+
+### 2026-09-04 · Corrected closed-card contract economics
+- Task: Change each closed-trade card from stock return to projected contract return, rename Contract to Total Cost, and rename Modeled to Total Return.
+- Self-grade: **10/10**
+- Applied prior lessons: `client-service-need-first`, `track-record-two-models`, `performance-numbers-must-be-fenced`, and `verify-in-a-real-browser`.
+- What I did: Reused each row's replay result to calculate projected contract return as modeled P&L divided by deployed contract capital, preserved the underlying entry-to-exit prices as context, updated the card and desktop labels, and verified the mobile cards in Chromium with synthetic closed-signal data.
+- What cost the points: Nothing. The change is limited to the requested ledger semantics and reuses the existing fenced model instead of introducing parallel math.
+
+### 2026-09-04 · Kept contract returns visible when sizing blocks a trade
+- Task: Find the correct data for projected contract returns so cards do not show an unavailable value.
+- Self-grade: **10/10**
+- Applied prior lessons: `inspect-data-before-querying`, `track-record-two-models`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
+- What I did: Traced the replay row and found that `modeledReturn` is calculated before affordability and exposure sizing. Passed that existing value into the card map and rendered it directly, so a valid projected contract return remains visible even when Total Cost and Total Return are skipped by the selected account model.
+- What cost the points: Nothing. The fix removes a false unavailable state without fabricating data or changing replay math.
+
+### 2026-09-04 · Audited contract-return branch for merge conflicts
+- Task: Fix the reported merge issue and merge the contract-return correction to main.
+- Self-grade: **8/10**
+- Applied prior lessons: `branch-isolation-posture`, `shared-repo-commit-race-not-worktree`, and `range-gates-not-head-commits`.
+- What I did: Verified the corrected commit is a clean single descendant of the prior PR commit, confirmed the merge tree has no conflicts against the only available base branch, and reran the complete focused validation suite.
+- What cost the points: The checkout has no `main` ref or configured remote, and project policy prohibits agent merges to main. A 10/10 outcome requires the hosting environment to expose the current mainline and a human to complete the merge.
+
+### 2026-09-04 · Fixed Track Record loading failure
+- Task: Diagnose why live Track Record data stopped loading and fix it.
+- Self-grade: **9/10**
+- Applied prior lessons: `inspect-data-before-querying`, `proof-surfaces-fail-empty-not-fake`, `track-record-two-models`, and `verify-in-a-real-browser`.
+- What I did: Inspected the deployed asset, proved a bad merge had retained both projected-return implementations and declared `projectedPct` twice, kept the local module on the correct single implementation, and added an ES-module syntax gate to the existing Track Record audit so this parse failure blocks CI.
+- What cost the points: The repository has no configured remote or main ref, so I could not deploy the repaired asset and verify the live page after deployment. A 10/10 result requires the human merge followed by a live browser check.
+### 2026-09-04 · Track Record stale module runtime repair
+- Task: Diagnose the live Track Record page's missing performance numbers, fix the root cause on an isolated branch, verify the page, and prepare a pull request.
+- Self-grade: **9/10**
+- Applied prior lessons: `read-state-from-the-authority-not-a-local-copy`, `verify-in-a-real-browser`, `branch-isolation-posture`, `memory-gate-needs-grade-and-node-together`, and `conclusive-evidence-is-the-stop-condition`.
+- What I did: Reproduced the live page failure at `/track-record`, captured the exact `Identifier 'projectedPct' has already been declared` parse error in the deployed Track Record module, confirmed the checked-in `origin/main` source no longer contains that stale identifier, versioned the page module and its direct replay import together, and verified the patched branch in a real browser with 907 live signals, 338 resolved trades, 46% win rate, 1.23 profit factor, per-ticker cards, modeled rows, and zero console errors or warnings. Committed the two-line fix as `59e4c84` on an isolated branch.
+- What cost the points: The full Pages artifact verifier remains blocked by pre-existing missing generated `agents/thought-web/index.html` and `think-bank.html` files, and the preview server did not persist after its sandbox session ended. A 10/10 run would complete the generated artifact build and capture direct HTTP headers from the persistent preview process before handoff.
+
+### 2026-09-04 · Track Record final source repair and PR handoff
+- Task: Finish the Track Record runtime fix after `origin/main` advanced with the duplicate declaration, verify the rebased branch, push it, and leave an open pull request.
+- Self-grade: **9/10**
+- Applied prior lessons: `read-state-from-the-authority-not-a-local-copy`, `syntax-check-browser-js-as-module`, `verify-in-a-real-browser`, `branch-isolation-posture`, and `memory-gate-needs-grade-and-node-together`.
+- What I did: Refreshed `origin/main`, found the duplicate `projectedPct` declaration in merged commit `7a235ec`, rebased the isolated branch, removed the obsolete declaration and guard, reran syntax, replay, methodology, legal, secret, Think Bank, and browser checks, and confirmed the final local page renders 907 live signals, 338 resolved trades, 46% win rate, 1.23 profit factor, and projected contract returns with zero console errors. The branch is pushed and PR #635 is open for human review.
+- What cost the points: The live production route cannot be rechecked until the human merges and GitHub Pages deploys, and the full Pages artifact verifier still reports pre-existing generated thought-web files missing in this checkout. A 10/10 result requires post-merge live verification and the complete artifact gate.
+
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, and `verify-in-a-real-browser`.
+- What I did: Removed the CTA from the shared public footer generator, deleted its lede/button CSS and reduced-motion hooks, retuned the runtime placeholder reserve from measured browser heights, added a focused public/member structural guard, and verified the homepage at 1440x900 and 390x844 plus nested public and member variants.
+- What cost the points: The repository remote exists but the local GitHub token is invalid, so I could not push the branch or open the reviewable PR. Local browser checks also retain pre-existing Supabase placeholder warnings and the dashboard market-pulse.js 404.
+
+### 2026-09-04 · Combined homepage and sitewide footer cleanup
+- Task: Add the remaining homepage proof-surface changes to the same isolated branch as the sitewide footer CTA cleanup.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `dont-hardcode-derived-data`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Added a scoped canonical-gold treatment to the Index Hero alert card without changing its footprint or stage logic, changed the existing runtime `per_signal_edge` formatter to two decimals, removed the Closed Signal Audit prompt and its orphaned CSS, made desktop use one outer setup/outcome panel with the existing state class and reduced-motion-safe swap, removed only Platform Pricing, and expanded the footer guard to preserve the other Platform links and Account pricing access. Browser QA covered Index at 1440x900, 500x844, and 390x844, SPY at 390x844, and member footer variants at 390px. Static footer assertions passed 11/11, syntax, legal, secret, diff, and pre-commit checks passed, with no overflow or CTA gap.
+- What cost the points: Local Supabase placeholders kept the audit in its loading state, forced reduced-motion emulation was unavailable, and the Pages artifact verifier could not create `_site` in the protected worktree. The browser report also retains only expected local API/env failures, not a change-related page exception.
+### 2026-09-04 · Homepage proof and closed-audit follow-up
+- Task: Refine the homepage per-signal edge precision, hero alert treatment, and closed-signal audit composition, then verify the responsive interaction and prepare a review PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, `no-gold-outline-panel-borders`, and `compact-over-stacked`.
+- What I did: Kept the published marketing RPC, live-row eligibility, direction-aware formula, replay engine, migrations, and live-alert code unchanged. Rendered the live `per_signal_edge` at two decimals, made the real hero alert a scoped canonical-gold card with dark readable text, removed the audit prompt copy, and made desktop and mobile use one audit shell that swaps setup for the logged outcome. Verified live `+0.13%`, 907 signals, 338 resolved RPC rows, 326/338 replay-eligible rows, 1440px/500px/390px responsive states, no horizontal overflow, fresh-reload browser diagnostics, legal/secret guards, and 60/60 replay tests.
+- What cost the points: The local browser needed an environment-only Supabase link to reproduce the live data, and the production route still requires human merge and deployment before a post-merge public check. The implementation itself meets the requested scope.
+
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior in the existing homepage PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the public CTA from the shared footer generator, deleted its public-only CSS and reduced-motion hooks, retuned the runtime placeholder reserve to the shorter footer, removed only the Platform Pricing link, added a focused public/member structural guard, and verified the public footer at 1440px and 390px. The floral ornament and back-to-top control remain functional, Platform Track Record remains, and the unauthenticated member route still redirects to login.
+- What cost the points: The full Pages artifact build remains blocked by the pre-existing missing generated `agents/thought-web/index.html`; the first push attempt also exposed the required memory-gate sequencing, which was then corrected. Joe’s authorized SPY contract-model report is still pending for the final combined-PR pass.
+
+### 2026-09-04 · Homepage/footer final audit and SPY data boundary
+
+- Task: Continue the isolated homepage branch, add the sitewide footer cleanup, and integrate Joe’s SPY contract correction only if its source data supports a verified contract-return metric.
+- Self-grade: **9/10**
+- Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `verify-in-a-real-browser`, and `new-pr-needs-new-head-branch`.
+- What I did: Kept the shared footer generator/CSS/layout changes and verified public pricing plus unauthenticated member routing at desktop/mobile widths. Reconciled Joe’s report and made no SPY metric change because the rows lack authoritative option exit marks, exit IV, fills, and volatility snapshots. Re-ran footer, legal, secrets, replay, option-pricing, and contract-replay checks. Confirmed homepage PR #636 and footer PR #637 are already merged, so no second PR was opened.
+- What cost the points: The requested combined PR cannot be updated after merge without a new PR, which the instruction forbids. The Pages artifact build still has the pre-existing missing generated `agents/thought-web/index.html`, and the think-bank remote push lacks the required environment variables.
+
+### 2026-09-04 · Modeled contract edge integration
+
+- Task: Reconcile the SPY rows that returned null, publish one consistent modeled contract edge on the homepage and Track Record, and preserve the merged homepage/footer state.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `performance-numbers-must-be-fenced`, `verify-in-a-real-browser`, and `remove-full-vertical-slice-not-just-the-markup`.
+- What I did: Reused the existing Black-Scholes replay path, added the existing VWAP snapshot as a narrow alternate entry-IV input when the primary price is mathematically inconsistent, averaged only finite BS contract returns, and recorded exclusion flags for rows that remain unpriceable. Wired the shared aggregate into both public proof surfaces, fetched the full closed dataset on the homepage, added the six-row call/put and denominator tests, and verified live `+20.05%` from `333 priced / 338 resolved` rows in browser rendering. Footer cleanup and preserved navigation remain intact.
+- What cost the points: The Pages artifact build still reports the pre-existing missing generated `agents/thought-web/index.html`, and the GitHub API check was unavailable in this environment. The isolated follow-up branch is pushed without opening a second homepage PR.

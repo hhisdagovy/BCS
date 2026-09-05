@@ -32,7 +32,8 @@ body {
 }
 
 nav {
-    --nav-dropdown-drop: 1.65rem;
+    /* Small gap so the menu reads as part of the bar, not a free-floating box. */
+    --nav-dropdown-drop: 0.28rem;
     position: fixed;
     top: 20px;
     left: 50%;
@@ -40,7 +41,8 @@ nav {
     width: calc(100% - 2rem);
     max-width: 1060px;
     z-index: 1000;
-    height: 74px;
+    /* Matches premium bar compact height (Think Bank-approved 64px). */
+    height: 64px;
     display: flex;
     align-items: center;
     border-radius: 60px;
@@ -70,9 +72,9 @@ nav {
 .logo-nav img,
 .nav-brand img,
 .nav-logo {
-    width: 62px;
-    height: 62px;
-    max-height: 62px;
+    width: 40px;
+    height: 40px;
+    max-height: 40px;
     object-fit: contain;
     display: block;
     transition: transform 0.3s ease, filter 0.3s ease;
@@ -231,9 +233,12 @@ nav {
         transition: opacity 0.4s ease, visibility 0s linear 0.4s;
     }
 
+    /* inherit, not visible — see the note in nav-premium.css. An explicit
+       `visible` here would let an open mobile drawer paint through the
+       member-page auth gate. */
     .nav-links.active {
         opacity: 1;
-        visibility: visible;
+        visibility: inherit;
         pointer-events: all;
         transition: opacity 0.4s ease, visibility 0s linear 0s;
     }
@@ -284,11 +289,28 @@ nav {
     }
 
 
-    /* Space before auth CTA only — not before a normal last link (e.g. Roadmap). */
-    .nav-links > li:last-child:has(.nav-auth-chip),
-    .nav-links > li:last-child:has(.login-btn),
-    .nav-links > li:last-child:has(.logout-btn) {
-        margin-top: 1.8rem;
+    /* Auth CTA is pinned to the foot of the drawer rather than sitting in the
+       link stack, so the nav items stay optically centred and the action lives
+       where the thumb is. Absolute, so it takes no part in the centring. */
+    .nav-links > li:has(.nav-auth-chip),
+    .nav-links > li:has(.login-btn),
+    .nav-links > li:has(.logout-btn) {
+        position: absolute;
+        left: calc(2.5rem + env(safe-area-inset-left, 0px));
+        right: calc(2.5rem + env(safe-area-inset-right, 0px));
+        bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        margin-top: 0;
+        /* The li spans the drawer gutters, so centring its inline-flex chip
+           centres the button in the panel. */
+        text-align: center;
+    }
+
+    /* Wordmark only in the drawer — the key reads as chrome at this size. */
+    .nav-links > li .nav-auth-chip i,
+    .nav-links > li .login-btn i,
+    .nav-links > li .logout-btn i {
+        display: none;
     }
 
     .nav-links > li:last-child .nav-auth-chip,
@@ -327,8 +349,8 @@ nav {
     .logo-nav img,
     .nav-brand img,
     .nav-logo {
-        width: 62px;
-        height: 62px;
+        width: 40px;
+        height: 40px;
     }
 }
 
@@ -344,6 +366,440 @@ footer {
     border-top: 1px solid rgba(201, 176, 55, 0.1);
     color: var(--gray-text);
     font-size: 0.9rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PUBLIC FOOTER  (footer-component.js, any page without
+   data-footer-scope="member"). Member pages keep the .footer-shell bar.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* CLS guard: the footer is injected at runtime (footer-component.js replaces
+   #footer-placeholder). Reserve the rendered height so the swap never shifts
+   the page bottom. Values are measured after the public footer CTA removal;
+   keep them in step with the .bcs-footer breakpoints below. */
+#footer-placeholder {
+    display: block;
+    min-height: 780px;
+}
+
+#footer-placeholder[data-footer-scope="member"] {
+    min-height: 120px;
+}
+
+@media screen and (max-width: 960px) {
+    #footer-placeholder { min-height: 930px; }
+    #footer-placeholder[data-footer-scope="member"] { min-height: 150px; }
+}
+
+@media screen and (max-width: 620px) {
+    #footer-placeholder { min-height: clamp(1080px, calc(1892px - 192vw), 1280px); }
+    #footer-placeholder[data-footer-scope="member"] { min-height: 180px; }
+}
+
+.bcs-footer {
+    --ff-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+    --ff-rule: rgba(255, 255, 255, 0.08);
+    --ff-dim: rgba(160, 160, 160, 0.8);
+    --ff-gutter: clamp(1.25rem, 3vw, 2.5rem);
+    position: relative;
+    padding: 0;
+    /* The band carries its own surface, so it butts against the last section.
+       A margin here exposes the body background as a seam (index.html hit
+       exactly that with the old footer). */
+    margin-top: 0;
+    border-top: 1px solid rgba(179, 161, 125, 0.16);
+    background: var(--darker-bg);
+    color: var(--gray-text);
+    font-size: 0.85rem;
+    /* Clip so the bottom floral is half-visible only */
+    overflow-x: clip;
+    overflow-y: clip;
+}
+
+/* Full bleed: the footer is the page's closing band, so its rows run the
+   viewport width with only a gutter. The legal prose stays capped so it does
+   not run to a single long line. */
+.bcs-footer .ff-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin: 0;
+    padding: clamp(3rem, 6vw, 4.75rem) var(--ff-gutter) clamp(1.5rem, 3vw, 2rem);
+    text-align: left;
+}
+
+/* Wrapped Flower 2 — horizontal vine along the footer bottom edge.
+   translateY(50%) parks half the art below the footer so it reads cut off. */
+.bcs-footer .ff-floral {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    z-index: 0;
+    width: min(1400px, 160%);
+    transform: translate(-50%, 48%);
+    pointer-events: none;
+    user-select: none;
+}
+.bcs-footer .ff-floral img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    opacity: 0.21;
+}
+@media (max-width: 720px) {
+    /* Phone: park only ~25% of the vine below the edge instead of half, so the
+       bloom reads whole rather than sliced, and drop the empty strip under the
+       copyright line so no dark band sits between the art and the page end. */
+    .bcs-footer .ff-floral {
+        width: min(1400px, 200%);
+        transform: translate(-50%, 25%);
+    }
+    .bcs-footer .ff-floral img {
+        opacity: 0.16;
+    }
+    .bcs-footer .ff-inner {
+        padding-bottom: 0.5rem;
+    }
+}
+
+/* Wrapped Flower 2 — the footer's vine mirrored to the top of a page, so the
+   page opens and closes on the same bloom. Same geometry as .ff-floral above,
+   flipped on Y, with translateY(-48%) parking half the art above the page edge.
+   Width matches the footer vine (native 1400px, min 160% of host).
+   Host element must be position: relative, and the content that sits over it
+   needs position: relative + z-index: 1. Desktop only — below the 1080px
+   breakpoint it crowds the nav pill and the page heading. */
+.bcs-top-floral {
+    position: absolute;
+    left: 50%;
+    /* Hangs from the PAGE's top edge, never the host's. Hosts that clear the
+       fixed nav with their own margin-top (.sp-hero, briefings main) set
+       --bcs-top-floral-offset to the negative of that margin so the vine lands
+       in the same place on every page. Without it, a nav-offset host pushes the
+       art down by its margin and shows more of the bloom than the others. */
+    top: var(--bcs-top-floral-offset, 0px);
+    z-index: 0;
+    /* Same width rule as .bcs-footer .ff-floral / .tr-top-floral so the top
+       and bottom vines read as one continuous brand mark. */
+    width: min(1400px, 160%);
+    transform: translate(-50%, -48%) scaleY(-1);
+    pointer-events: none;
+    user-select: none;
+}
+.bcs-top-floral img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    opacity: 0.21;
+}
+/* Hosts that force every child to position:relative must not re-anchor the vine. */
+:is(.bd-hero, .login-wrapper, .faq-page-wrap, .contact-page-wrap, .legal-layout) > .bcs-top-floral {
+    position: absolute;
+    z-index: 0;
+}
+@media (max-width: 1080px) {
+    .bcs-top-floral { display: none; }
+}
+
+.bcs-footer .ff-eyebrow {
+    display: block;
+    font-family: var(--ff-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: rgba(179, 161, 125, 0.72);
+}
+
+/* ── Link columns ── */
+
+.bcs-footer .ff-cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+    padding: clamp(2.25rem, 4vw, 3rem) 0;
+    border-top: 1px solid var(--ff-rule);
+}
+
+.bcs-footer .ff-col ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.bcs-footer .ff-col li + li {
+    margin-top: 0.5rem;
+}
+
+.bcs-footer .ff-col a {
+    display: inline-block;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: rgba(214, 216, 222, 0.82);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-col a:hover {
+    color: var(--light-text);
+}
+
+/* ── Follow row ── */
+
+.bcs-footer .ff-follow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--ff-rule);
+}
+
+.bcs-footer .ff-follow .ff-eyebrow {
+    flex: 0 0 auto;
+}
+
+.bcs-footer .ff-social-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+.bcs-footer .ff-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: rgba(214, 216, 222, 0.7);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-social svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    display: block;
+    flex: 0 0 auto;
+}
+
+.bcs-footer .ff-social span {
+    font-family: var(--ff-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.bcs-footer .ff-social:hover {
+    color: var(--secondary-gold);
+}
+
+/* Support channels sit in the follow row but read as their own group. */
+.bcs-footer .ff-support {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--ff-rule);
+}
+
+@media (max-width: 700px) {
+    .bcs-footer .ff-support {
+        padding-left: 0;
+        border-left: none;
+    }
+}
+
+.bcs-footer .ff-trust {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-left: auto;
+}
+
+.bcs-footer .ff-trust-link {
+    font-family: var(--ff-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(160, 160, 160, 0.72);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-trust-link:hover {
+    color: var(--secondary-gold);
+}
+
+.bcs-footer .ff-badge {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.55;
+    transition: opacity 0.25s ease;
+}
+
+.bcs-footer .ff-badge:hover {
+    opacity: 1;
+}
+
+.bcs-footer .ff-badge img {
+    display: block;
+    max-width: min(156px, 100%);
+    height: auto;
+}
+
+/* ── Wordmark + back to top ── */
+
+.bcs-footer .ff-mark {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(0.75rem, 2vw, 1.25rem);
+    overflow-x: clip;
+}
+
+.bcs-footer .ff-mark-text {
+    flex: 1 1 auto;
+    display: block;
+    /* Sized to span the row minus both gutters and the back-to-top control
+       (46px + 16px gap + scrollbar slack). The divisor is the measured
+       cap-height advance ratio of the wordmark, padded so a wider glyph set
+       (Segoe UI on Windows) leaves a gap instead of clipping. */
+    font-size: clamp(1rem, calc((100vw - 2 * var(--ff-gutter) - 78px) / 9.1), 22rem);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: rgba(226, 207, 181, 0.12);
+    user-select: none;
+}
+
+.bcs-footer .ff-totop {
+    flex: 0 0 auto;
+    width: 2.85rem;
+    height: 2.85rem;
+    margin-bottom: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(179, 161, 125, 0.28);
+    background: none;
+    color: rgba(226, 207, 181, 0.85);
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.bcs-footer .ff-totop svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.bcs-footer .ff-totop:hover {
+    border-color: rgba(179, 161, 125, 0.65);
+    color: var(--light-text);
+    transform: translateY(-2px);
+}
+
+/* ── Legal ── */
+
+.bcs-footer .ff-legal {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ff-rule);
+}
+
+.bcs-footer .ff-legal p {
+    margin: 0;
+    max-width: 78ch;
+    font-size: 0.7rem;
+    line-height: 1.7;
+    color: rgba(160, 160, 160, 0.62);
+}
+
+.bcs-footer .ff-legal p a {
+    color: rgba(179, 161, 125, 0.85);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.bcs-footer .ff-legal p a:hover {
+    color: var(--secondary-gold);
+}
+
+.bcs-footer .ff-base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-top: 1.35rem;
+    font-family: var(--ff-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: rgba(160, 160, 160, 0.55);
+}
+
+.bcs-footer .ff-base a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcs-footer .ff-base a:hover {
+    color: var(--secondary-gold);
+}
+
+@media screen and (max-width: 960px) {
+    .bcs-footer .ff-cols {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 620px) {
+    .bcs-footer .ff-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.75rem 1.25rem;
+    }
+
+    .bcs-footer .ff-follow {
+        align-items: flex-start;
+        gap: 0.9rem;
+    }
+
+    .bcs-footer .ff-trust {
+        margin-left: 0;
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+    }
+
+    .bcs-footer .ff-mark {
+        align-items: center;
+    }
+
+    .bcs-footer .ff-totop {
+        width: 2.4rem;
+        height: 2.4rem;
+        margin-bottom: 0;
+    }
+
+    .bcs-footer .ff-base {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bcs-footer .ff-totop {
+        transition: none;
+    }
+
+    .bcs-footer .ff-totop:hover {
+        transform: none;
+    }
 }
 
 .footer-shell {
@@ -560,7 +1016,7 @@ footer {
         display: flex;
         align-items: center;
         gap: 0.3rem;
-        cursor: default;
+        cursor: pointer;
     }
 
     .stocks-caret {
@@ -569,9 +1025,6 @@ footer {
         transition: transform 0.25s ease;
     }
 
-    .nav-stocks-item:hover .stocks-caret,
-    .nav-about-item:hover .stocks-caret,
-    .nav-admin-item:hover .stocks-caret,
     .magnetic-dropdown.is-open .stocks-caret {
         transform: rotate(180deg);
     }
@@ -701,29 +1154,32 @@ footer {
             drop-shadow(0 2px 10px rgba(179, 161, 125, 0.32));
     }
 
-    /* Nav dropdowns reveal as one surface, with the panel edge tracking the options. */
+    /* Nav dropdowns hang from the trigger and unfurl downward as one surface. */
     .nav-stocks-dropdown.magnetic-dropdown--deck,
     .nav-about-dropdown.magnetic-dropdown--deck,
     .nav-admin-dropdown.magnetic-dropdown--deck {
         position: absolute;
-        top: calc(100% + var(--nav-dropdown-drop, 0.12rem));
+        top: calc(100% + var(--nav-dropdown-drop, 0.28rem));
         left: 0;
         min-width: 8.75rem;
-        padding: 0.62rem 0.78rem 0.68rem;
+        padding: 0.55rem 0.78rem 0.62rem;
         gap: 0.08rem;
         background: #080b10;
         border: 1px solid rgba(255, 255, 255, 0.13);
-        border-radius: 12px;
-        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.52);
-        clip-path: inset(0 0 100% 0 round 12px);
-        transform-origin: top;
+        /* Top corners stay tight to the bar; bottom opens into the panel. */
+        border-radius: 0 0 12px 12px;
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.04) inset,
+            0 14px 30px rgba(0, 0, 0, 0.48);
+        clip-path: inset(0 0 100% 0);
+        transform-origin: top center;
         will-change: clip-path;
     }
 
     .magnetic-dropdown--deck {
         --deck-reveal-duration: 0.22s;
         --deck-reveal-step: 0.07s;
-        --deck-panel-duration: 0.57s;
+        --deck-panel-duration: 0.42s;
         --deck-max: 5;
     }
 
@@ -760,14 +1216,15 @@ footer {
         animation: bcs-deck-panel-close var(--deck-panel-duration) cubic-bezier(0.4, 0, 0.8, 1) both;
     }
 
+    /* Clip-path only on the panel — leave transform free for magnetic links. */
     @keyframes bcs-deck-panel-open {
-        from { clip-path: inset(0 0 100% 0 round 12px); }
-        to { clip-path: inset(0 0 0 0 round 12px); }
+        from { clip-path: inset(0 0 100% 0); }
+        to   { clip-path: inset(0 0 0 0); }
     }
 
     @keyframes bcs-deck-panel-close {
-        from { clip-path: inset(0 0 0 0 round 12px); }
-        to { clip-path: inset(0 0 100% 0 round 12px); }
+        from { clip-path: inset(0 0 0 0); }
+        to   { clip-path: inset(0 0 100% 0); }
     }
 
     @keyframes bcs-deck-reveal {
@@ -864,15 +1321,24 @@ footer {
     }
 
 
+    /* The sub-panel is the same drawer one level down, so it uses the drawer's
+       own geometry: identical gutters, list optically centred, back control
+       pinned above it. */
     .nav-sub-panel {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
         position: fixed;
         inset: 0;
         z-index: 1070;
         background: rgba(5, 8, 16, 0.97);
         backdrop-filter: blur(24px);
         -webkit-backdrop-filter: blur(24px);
-        padding: 5rem 2.5rem 3rem;
+        padding:
+            calc(6rem + env(safe-area-inset-top, 0px))
+            calc(2.5rem + env(safe-area-inset-right, 0px))
+            calc(3rem + env(safe-area-inset-bottom, 0px))
+            calc(2.5rem + env(safe-area-inset-left, 0px));
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -881,19 +1347,22 @@ footer {
 
     .nav-sub-panel.active {
         opacity: 1;
-        visibility: visible;
+        visibility: inherit;
         pointer-events: all;
         transition: opacity 0.35s ease, visibility 0s linear 0s;
     }
 
     .sub-panel-back {
+        position: absolute;
+        top: calc(5rem + env(safe-area-inset-top, 0px));
+        left: calc(2.5rem + env(safe-area-inset-left, 0px));
         background: none;
         border: none;
         color: var(--primary-gold);
         font-size: 1rem;
         font-family: inherit;
         cursor: pointer;
-        margin-bottom: 2rem;
+        margin-bottom: 0;
         padding: 0;
         display: flex;
         align-items: center;
@@ -905,14 +1374,21 @@ footer {
         list-style: none;
         padding: 0;
         margin: 0;
+        width: 100%;
     }
 
+    /* Type matches the top-level rows: weight, case and row padding here, with
+       size and tracking owned by the shared rule in nav-premium.css so the two
+       levels cannot drift. No rules between rows; the top level has none. */
     .sub-panel-list li a {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding: 0.85rem 0;
-        border-bottom: 1px solid rgba(201, 176, 55, 0.1);
+        font-weight: 600;
+        text-transform: uppercase;
+        line-height: 1.2;
+        padding: 0.45rem 0;
+        border-bottom: none;
         color: var(--light-text);
         text-decoration: none;
         transition: color 0.2s;

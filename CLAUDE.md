@@ -233,11 +233,6 @@ Never gate admin logic on only one of these paths. Edge Functions enforce this s
 - `.guide-highlight-box` — gold info callout (left border `--primary-gold`)
 - `.back-button` — pill back link
 
-### News (news-style.css)
-- `.news-container`, `.news-grid` — news layout
-- `.news-card`, `.news-image`, `.news-content`, `.news-title`, `.news-description`
-- `.news-footer`, `.news-publisher`, `.news-date`
-
 ---
 
 ## Page Code Layout — Two Conventions
@@ -365,7 +360,46 @@ The branch is the blast radius: a bad auto-fix sits on a throwaway branch you ca
 delete. What still parks for a human even on a branch (touches live systems):
 security/auth, compliance/legal posture, trading-engine or live-alert behavior,
 **running** a migration, **deploying** an edge function, secrets/`config.js`, and
-anything that would push to `main` or auto-merge.
+anything that would push to `main`.
+
+### The merge lane — `/merge-routines`
+
+The agent still never merges its own PR. The merge is a separate, later pass with
+its own gates: the **`/merge-routines`** sweep (`scripts/merge-routine-prs.mjs`),
+run by a daily scheduled session at 10:00. Owner-accepted 2026-08-18.
+
+It lands **only scheduled-routine branches** — `perf_agent/`, `fix/hygiene-`,
+`legal/`, `distill/`, `operator_review/`, `codehygiene/`, `chore/reports`. These
+are near-entirely append-only bookkeeping under `.claude/`, they pile up, and they
+conflict with each other on the same handful of state files. Interactive branches
+(`claude/`, `grok/`, `codex/`, `frontend-builder/`, `debug_agent/`, `ux_agent/`)
+are never auto-merged — Hamza reviews those himself.
+
+Every PR must clear four gates or it parks, labelled `needs-human`, untouched:
+1. **branch** — a scheduled-routine prefix
+2. **path** — nothing on the sensitive surface above (`supabase/`, `backend/`,
+   `agent_system/`, `.github/`, `config.js`, the auth helpers, `nav-component.js`,
+   `src/lib/`, `bcs-replay.mjs`, the replay fixture, the admin pages)
+3. **CI** — the PR's own checks green on its head commit
+4. **guards** — `verify:think-bank`, `legal-guards.mjs`, `check-secrets.sh` re-run
+   against the *merged* tree, since the PR's CI only covered its head commit
+
+The sweep also resolves the collisions the routines always produce. The
+rotation-state JSONs (`perf-state`, `hygiene-state`, `distill-state`) merge by
+cycle: the newer `cycle_start` owns `visited`, receipts union newest-first, and an
+archived cycle's empty `clean_log` is a deliberate reset, not an absence. The
+markdown logs (agent memory, `self-grades.md`, `operator-profile.md`,
+`.claude/reports/`) get a three-way merge at `##`/`###` chunk granularity — **never
+a line union**: log entries routinely share a body line, so git aligns it as common
+context outside the conflict hunk and any hunk-level patch severs that body onto
+the wrong entry. Any other conflict parks the PR. The decision table is tested by
+`scripts/test-merge-routine-prs.mjs`, which runs in CI as the `automerge-resolver`
+job — **run it after any change to the resolver**; a regression there silently
+rewinds a routine's rotation state.
+
+Accepted trade-off: a routine PR can reach `main` without a human reading its
+diff. The sensitive surface is what makes that safe, so never widen the allowed
+paths to force a merge through.
 
 ---
 
@@ -439,7 +473,9 @@ After every response, grade your own work before moving on. The target is **10/1
 - **If below 10,** write one line on what cost the points and the concrete fix that would have earned them.
 - **Persist and distill.** Agents append a `Log` entry (with `Self-grade:`) to their memory file; the main assistant logs to `.claude/self-grades.md`. If the run produced a durable, reusable insight, promote it into `Operating Lessons` so memory compounds instead of piling up. See `.claude/agents/memory/README.md` for the two-part model and the closed loop.
 - **Feed the think bank — every self-grade, every time.** This is mandatory and not a judgment call: every self-grade becomes a node in the knowledge-web think bank (`.claude/think-bank.json`, `source: "self-grade"` or `"agent-lesson"`), categorized and linked to related thoughts, then `bash .claude/hooks/think-bank.sh build`. Do it automatically on every graded response; never ask whether to bank it. If a grade restates an existing lesson, sharpen that node and bump its `updated` date instead of adding a duplicate. The think bank is the cross-cutting graph view the SessionStart hook injects every session; the per-agent `Operating Lessons` and `.claude/self-grades.md` stay the per-source logs. See the `/think` skill (`.claude/commands/think.md`).
-  - **Commit ONLY `.claude/think-bank.json`.** The three rendered HTML files (`.claude/think-bank.html`, `.claude/think-bank-3d.html`, root `think-bank.html`) are **generated build artifacts and are gitignored** — never `git add -f` them. They caused a merge conflict on every parallel push because regenerated copies diverge line-by-line. The local viewers are dev-only; the deployed `/think-bank` page is built fresh from the JSON in `deploy.yml`. Run `build` locally to refresh your viewers, but only the JSON is versioned.
+  - **Write nodes to the JSONL. Never hand-edit `.claude/think-bank.json`.** The versioned source of truth is the three append-only files `.claude/think-bank.nodes.jsonl`, `.claude/think-bank.edges.jsonl`, and `.claude/think-bank.categories.jsonl` — one object per line, carrying a `merge=union` gitattribute so concurrent appends from parallel branches all survive a merge. To bank a node, append a line to the relevant file, then run `bash .claude/hooks/think-bank.sh build`.
+  - **`.claude/think-bank.json` is a generated artifact and is gitignored**, alongside the three rendered viewers (`.claude/think-bank.html`, `.claude/think-bank-3d.html`, root `think-bank.html`) and `.claude/think-bank-context.md`. Never `git add -f` any of them. `think-bank-assemble.mjs` rebuilds the JSON from the JSONL at the start of every `card` / `build` / `push`, so **a direct edit to the JSON is silently erased on the next build with no error** — the node count changes but nothing tells you which node was dropped. A monolithic JSON was the original design; it merged badly line-by-line on every parallel push and broke the deploy, which is why it moved to JSONL.
+  - **Verify after banking.** `build` prints a node count, not a diff. After appending, re-read `.claude/think-bank.json` and assert your node `id` is actually present before claiming it was saved. The local viewers are dev-only; the deployed `/think-bank` page is built fresh from the JSONL in `deploy.yml`.
 
 ---
 

@@ -7,6 +7,7 @@ import {
   normalizeSignals,
   DEFAULT_ASSUMPTIONS,
   contractReturnFromTrade,
+  aggregateModeledContractEdge,
   resolveModeledReturn,
   hypotheticalBsReturn,
   deriveBucket,
@@ -38,6 +39,9 @@ ok('normalize keeps pricing fields', trades.every((t) => t.strike > 0 && t.price
 const bs = contractReturnFromTrade(trades[0]);
 ok('SPY TP3 BS reprice ok', bs.ok === true, bs.flag || '');
 ok('SPY contract return finite', Number.isFinite(bs.contractReturn));
+const putBs = contractReturnFromTrade(trades[1]);
+ok('META put BS reprice ok', putBs.ok === true, putBs.flag || '');
+ok('META put contract return finite', Number.isFinite(putBs.contractReturn));
 
 const resolved = resolveModeledReturn(trades[0], 'TP3', { ...DEFAULT_ASSUMPTIONS, contractPricing: true });
 ok('resolve uses BS', resolved.source === 'bs', resolved.source);
@@ -55,6 +59,53 @@ ok('hypothetical tp1 BS return', tp1Bs != null && Number.isFinite(tp1Bs));
 
 const hypo = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true, exitMode: 'tp1' });
 ok('hypothetical tp1 uses BS rows', hypo.rows.some((r) => r.returnSource === 'bs'));
+
+// Six-row SPY edge case: the stored option premium is below intrinsic at the
+// primary price snapshot, but the existing VWAP snapshot produces a solvable
+// entry IV. The aggregate must use the BS contract return for every row, not a
+// stock move, TP3 midpoint, or intrinsic-only lower bound.
+const sixSpyRaw = Array.from({ length: 6 }, (_, i) => {
+  const call = i % 2 === 0;
+  return {
+    stock: 'SPY', contract_type: call ? 'Call' : 'Put', strike: 100,
+    expiration: '2026-06-12', premium: 1.2,
+    price: call ? 101.5 : 98.5, vwap: call ? 100.5 : 99.5,
+    exit_price: call ? 102.5 : 97.5,
+    timestamp: '2026-06-12 14:00:00+00', closed_at: '2026-06-12 14:30:00+00',
+    exit_reason: 'TP3 Final Target',
+  };
+});
+const sixSpy = normalizeSignals(sixSpyRaw);
+const sixEdge = aggregateModeledContractEdge(sixSpy);
+ok('normalize preserves VWAP for six-row SPY case', sixSpy.every((t) => t.vwap > 0));
+ok('six-row SPY call/put reconstruction uses BS', sixSpy.every((t) => {
+  const result = contractReturnFromTrade(t);
+  return result.ok && result.entryUnderlyingSource === 'vwap'
+    && Number.isFinite(result.contractReturn);
+}));
+ok('six-row SPY aggregate uses all six modeled returns',
+  sixEdge.modeledCount === 6 && sixEdge.denominator === 6 && sixEdge.excludedCount === 0);
+ok('six-row SPY edge is not the TP3 midpoint',
+  Number.isFinite(sixEdge.edge) && Math.abs(sixEdge.edge - 1.34) > 0.01,
+  `edge=${sixEdge.edge}`);
+
+const missingExit = { ...sixSpyRaw[0], exit_price: null, tp1_price: null, tp2_price: null };
+const unsolvable = {
+  ...sixSpyRaw[1], price: 97, vwap: null, exit_price: 96,
+};
+const aggregateInput = normalizeSignals([sixSpyRaw[0], sixSpyRaw[1], missingExit, unsolvable]);
+const aggregate = aggregateModeledContractEdge(aggregateInput);
+const expectedTwoRowMean = (contractReturnFromTrade(sixSpy[0]).contractReturn
+  + contractReturnFromTrade(sixSpy[1]).contractReturn) / 2;
+ok('aggregate denominator excludes unpriced rows',
+  aggregate.totalCount === 4 && aggregate.denominator === 2
+    && aggregate.modeledCount === 2 && aggregate.excludedCount === 2);
+ok('aggregate excludes missing exits and unsolvable IV',
+  aggregate.exclusions.some((row) => row.flag === 'missing-inputs')
+    && aggregate.exclusions.some((row) => row.flag === 'premium-below-intrinsic'));
+ok('aggregate edge is the mean of modeled contract returns',
+  Math.abs(aggregate.edge - expectedTwoRowMean) < 1e-12,
+  `edge=${aggregate.edge} expected=${expectedTwoRowMean}`);
 
 const leap = normalizeSignals([{
   stock: 'SPY', contract_type: 'Call', strike: 656, expiration: '2026-04-01',

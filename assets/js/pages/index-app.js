@@ -163,17 +163,33 @@
 
         /* ---- Fetch closed signals only (NEVER open).
                Proof surfaces show live rows or an unavailable state. ---- */
+        const CLOSED_ROWS_PER_PAGE = 1000;
+        const CLOSED_MAX_PAGES = 25;
+
         async function fetchClosed() {
             try {
                 const sb = await getSupabase();
-                const { data, error } = await sb
-                    .from('bcs_signals')
-                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
-                    .eq('status', 'Closed')
-                    .order('closed_at', { ascending: false, nullsFirst: false })
-                    .limit(120);
-                if (error) throw error;
-                return { rows: data || [], isLive: true };
+                const rows = [];
+                let total = null;
+                for (let page = 0; page < CLOSED_MAX_PAGES; page += 1) {
+                    const from = page * CLOSED_ROWS_PER_PAGE;
+                    const { data, error, count } = await sb
+                        .from('bcs_signals')
+                        .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp', { count: 'exact' })
+                        .eq('status', 'Closed')
+                        .order('closed_at', { ascending: false, nullsFirst: false })
+                        .order('id', { ascending: true })
+                        .range(from, from + CLOSED_ROWS_PER_PAGE - 1);
+                    if (error) throw error;
+                    const batch = data || [];
+                    rows.push(...batch);
+                    if (total == null && typeof count === 'number') total = count;
+                    if (!batch.length || (total != null && rows.length >= total)) break;
+                }
+                if (total != null && rows.length < total) {
+                    console.warn('[BCS Home] fetched ' + rows.length + ' of ' + total + ' closed signals');
+                }
+                return { rows, isLive: true };
             } catch (err) {
                 console.warn('[BCS Home] closed signal fetch failed', err);
                 return { rows: [], isLive: false };
@@ -182,9 +198,9 @@
 
         /* Marketing stats RPC — single source of truth for the scoreboard.
            Returns a jsonb with total_alerts, profit_factor, win_loss_ratio,
-           per_signal_edge, best_win, best_streak, and the rate/count fields.
-           Both this page and the track-record page call the same function so
-           the numbers can't disagree. */
+           best_win, best_streak, and the rate/count fields. The RPC's legacy
+           per_signal_edge is a stock-move metric; the displayed edge below is
+           calculated from the same BS-only contract model as track-record. */
         async function fetchMarketingStats() {
             try {
                 const sb = await getSupabase();
@@ -306,12 +322,9 @@
                (stats === null) or the database has no resolved signals yet,
                every supporting tile shows '—' so we never publish unbacked
                numbers. ---- */
-        function renderStats(stats) {
-            const statIds = ['numHero', 'numPF', 'numWlRatio', 'numEdge'];
-            if (!stats) {
-                statIds.forEach(id => setStatText(id, '—'));
-                return;
-            }
+        function renderStats(stats, rows) {
+            const statIds = ['numHero', 'numPF', 'numWlRatio'];
+            if (!stats) statIds.forEach(id => setStatText(id, '—'));
 
             const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
@@ -335,12 +348,26 @@
                 animateStatText(id, value, formatter);
             };
 
-            render('numPF',      'profit_factor',   v => v.toFixed(2));
-            render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
+            if (stats) {
+                render('numPF',      'profit_factor',   v => v.toFixed(2));
+                render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
+            }
+
+            const resolvedRows = (Array.isArray(rows) ? rows : [])
+                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
+            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            if (edgeSummary.edge == null) {
+                setStatText('numEdge', '—');
+                setStatText('numEdgeScope', 'Contract return · unavailable');
+            } else {
+                animateStatText('numEdge', edgeSummary.edge * 100,
+                    v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+                setStatText('numEdgeScope', 'Contract return · '
+                    + edgeSummary.modeledCount + ' priced of ' + resolvedRows.length + ' resolved');
+            }
         }
 
-        /* ---- Render: "What Would You Do?" closed-signal audit.
+        /* ---- Render: closed-signal audit.
                Uses only live closed rows with signal timestamps at/after
                10:00 AM ET. Fallback rows are intentionally not shown here. ---- */
         const auditState = {
@@ -479,11 +506,14 @@
             const exit = chooseExit(row);
             const pnl = stockPnl(row);
             const closedAt = chooseClosedAt(row);
-            const outcome = auditEl('auditOutcome');
+            const shell = auditEl('auditExperience');
             const resultEl = auditEl('auditResult');
             const nextBtn = auditEl('auditNextCase');
+            const caseLabel = `Case ${auditState.index + 1} of ${auditState.cases.length}`;
 
-            setAuditText('auditCaseCount', `Case ${auditState.index + 1} of ${auditState.cases.length}`);
+            setAuditText('auditCaseCount', caseLabel);
+            setAuditText('auditOutcomeCase', caseLabel);
+            setAuditText('auditOutcomeTicker', row.stock || '—');
             setAuditText('auditSignalTime', `Signal sent ${formatEtTime(row.timestamp)}`);
             setAuditText('auditTicker', row.stock || '—');
             setAuditText('auditSetupText', buildSetupText(row));
@@ -501,12 +531,13 @@
                 ? AUDIT_COPY[auditState.selected]
                 : 'Make your decision first.');
 
-            const dirEl = auditEl('auditDir');
-            if (dirEl) {
+            ['auditDir', 'auditOutcomeDir'].forEach((id) => {
+                const dirEl = auditEl(id);
+                if (!dirEl) return;
                 dirEl.textContent = isCall ? 'CALL' : 'PUT';
                 dirEl.classList.toggle('call', isCall);
                 dirEl.classList.toggle('put', !isCall);
-            }
+            });
 
             if (resultEl) {
                 resultEl.innerHTML = `${escapeHtml(fmtPnl(pnl))} <span>stock movement</span>`;
@@ -517,7 +548,9 @@
                     resultEl.classList.remove('win', 'loss');
                 }
             }
+            const outcome = auditEl('auditOutcome');
             if (outcome) outcome.classList.toggle('is-locked', !auditState.revealed);
+            if (shell) shell.classList.toggle('is-revealed', auditState.revealed);
 
             document.querySelectorAll('[data-audit-choice]').forEach((button) => {
                 const isActive = auditState.revealed && button.dataset.auditChoice === auditState.selected;
@@ -582,7 +615,7 @@
             ]);
             const { rows } = result;
             renderTapeStrip(rows.slice(0, 24));
-            renderStats(stats);
+            renderStats(stats, rows);
             renderAuditCases(result.isLive ? rows : [], {
                 preserveActive: !firstRun,
             });
@@ -592,7 +625,7 @@
 
 // Risk Simulator — receipt + equity-chart modeled replay of resolved signals
 // (getSupabase import shared with the section above)
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs';
+        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
@@ -623,10 +656,17 @@
                 if (p < 1) { _recRaf = requestAnimationFrame(s); } else { _recRaf = null; }
             })(t0);
         }
-        let _recCur = { end: 0, ret: 0, gain: 0, ddv: 0 };
+        let _recCur = { end: 0, ret: 0, gain: 0 };
+
+        // Under 820px the controls and the curve are printed inside the receipt.
+        const simCompactMQ = window.matchMedia('(max-width: 820px)');
 
         function replayReceiptFx() {
-            if (reduce) return;
+            // Compact layout: the slider and dials live inside the receipt, so
+            // re-running the print slide on every account change would yank the
+            // control the user is dragging. Numbers still count up; the paper
+            // just stops re-feeding.
+            if (reduce || simCompactMQ.matches) return;
             simReceipt.style.animation = 'none';
             void simReceipt.offsetHeight;
             simReceipt.style.animation = '';
@@ -648,11 +688,9 @@
                 end:  summary.endingEquity,
                 ret:  summary.totalReturn * 100,
                 gain: summary.endingEquity - summary.startingEquity,
-                ddv:  Math.abs(summary.maxDrawdown) * 100,
             };
             const from = { ..._recCur };
             setText('[data-acct]', money(account));
-            setText('[data-followed]', String(total));
             setText('[data-acc]', summary.accepted + ' / ' + total);
             setText('[data-bar]', asciiBar(ratio));
             setText('[data-pct]', Math.round(ratio * 100) + '%');
@@ -676,7 +714,6 @@
                 setText('[data-hero]', money(L(from.end, target.end)));
                 setText('[data-ret]',  (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%');
                 setText('[data-gain]', (gain >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(gain)).toLocaleString());
-                setText('[data-dd]',   '-' + L(from.ddv, target.ddv).toFixed(1) + '%');
             });
             _recCur = target;
         }
@@ -686,15 +723,35 @@
         // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
         // text stays crisp at every screen size (no mobile distortion).
         let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
-        const padT = 34, padB = 28, padL = 42, padR = 14;
+        let padT = 34, padB = 28, padR = 14;
+        // Left gutter. Y-axis labels sit on the RIGHT, so on desktop the 42px on
+        // the left is breathing room; on a phone it just crowds the curve into a
+        // narrow strip. Shrunk to 10 at the mobile breakpoint (matches the CSS
+        // chart-svg-wrap breakout) so the line starts flush with the receipt edge.
+        let padL = 42;
+        // 820px, matching where placeChart() moves the chart into the receipt —
+        // the printed geometry has to apply wherever the printed chart is.
+        const mobileChart = () => simCompactMQ.matches;
+        /* Phone: the curve runs nearly edge to edge on the left and stops short on
+           the right, leaving a clear gutter for the y-axis labels instead of
+           printing them over the line. Less headroom too, so the curve sits high
+           in its box rather than floating below the dials. */
+        function applyPads() {
+            const m = mobileChart();
+            padL = m ? 2 : 42;
+            padR = m ? 46 : 14;
+            padT = m ? 8 : 34;
+            // The printed chart has no axis row under it, so the bottom reserve
+            // is dead space between the curve and the slider.
+            padB = m ? 4 : 28;
+        }
         const plotW = () => Math.max(1, W - padL - padR);
         const plotH = () => Math.max(1, H - padT - padB);
         const chartWrap = simEl('simChartWrap');
         const svgEl = simEl('simChart');
-        const lineEl = simEl('simLine'), areaEl = simEl('simArea'), gridEl = simEl('simGrid'),
-              baseEl = simEl('simBaseline'), baseTag = simEl('simBaseTag'), uwEl = simEl('simUwBand');
+        const lineEl = simEl('simLine'), gridEl = simEl('simGrid'),
+              baseEl = simEl('simBaseline'), baseTag = simEl('simBaseTag');
         const head = simEl('simHead'), endDot = simEl('simEndDot'), endPulse = simEl('simEndPulse');
-        const trGroup = simEl('simTrGroup'), trDot = simEl('simTrDot'), trPill = simEl('simTrPill'), trText = simEl('simTrText');
         const crossEl = simEl('simCross'), hoverDot = simEl('simHoverDot'), tip = simEl('simTip'),
               tipEq = simEl('simTipEq'), tipI = simEl('simTipI');
 
@@ -705,6 +762,7 @@
         // iOS Safari from flip-flopping the viewBox on subpixel drift.
         function measure({ force = false } = {}) {
             if (isTouchSim && _chartLocked && !force) return false;
+            applyPads();
             const w = Math.max(220, chartWrap.clientWidth);
             const h = Math.max(150, chartWrap.clientHeight);
             if (!force && Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
@@ -778,6 +836,8 @@
         function xAt(i) { return padL + (N > 1 ? (i / (N - 1)) * plotW() : 0); }
 
         function geometry(account) {
+            applyPads();
+            crossEl.setAttribute('y1', padT); crossEl.setAttribute('y2', H - padB);
             N = EQ.length;
             let mn = Math.min(...EQ), mx = Math.max(...EQ);
             const span = mx - mn || account * 0.02 || 1;
@@ -788,26 +848,8 @@
             yAt = v => padT + (1 - (v - mn) / (mx - mn)) * ph;
             PTS = EQ.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
             const d = smooth(PTS);
-            const floorY = H - padB;
             const rightX = W - padR;
             lineEl.setAttribute('d', d);
-            areaEl.setAttribute('d', d + ' L ' + rightX + ' ' + floorY + ' L ' + padL + ' ' + floorY + ' Z');
-            // running-peak underwater band + worst drawdown
-            let peak = EQ[0], top = 'M ' + padL + ' ' + yAt(EQ[0]).toFixed(1), worstI = 0, worstDD = 0;
-            for (let i = 0; i < N; i++) {
-                if (EQ[i] > peak) peak = EQ[i];
-                top += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(peak).toFixed(1);
-                const dd = EQ[i] / peak - 1; if (dd < worstDD) { worstDD = dd; worstI = i; }
-            }
-            let bot = ''; for (let i = N - 1; i >= 0; i--) { bot += ' L ' + xAt(i).toFixed(1) + ' ' + yAt(EQ[i]).toFixed(1); }
-            uwEl.setAttribute('d', top + bot + ' Z');
-            // trough marker (dot + pill label)
-            const tx = xAt(worstI), ty = yAt(EQ[worstI]);
-            trDot.setAttribute('cx', tx); trDot.setAttribute('cy', ty);
-            const px = Math.min(Math.max(tx - 25, padL + 2), rightX - 52), py = Math.min(ty + 10, H - padB - 6);
-            trPill.setAttribute('x', px); trPill.setAttribute('y', py);
-            trText.setAttribute('x', px + 25); trText.setAttribute('y', py + 11.5);
-            trText.textContent = (worstDD * 100).toFixed(1) + '%';
             // baseline + grid + y labels
             const by = yAt(account); baseEl.setAttribute('y1', by); baseEl.setAttribute('y2', by);
             baseEl.setAttribute('x1', padL); baseEl.setAttribute('x2', rightX);
@@ -816,8 +858,12 @@
             for (let g = 1; g <= 3; g++) {
                 const gy = padT + (g / 4) * ph;
                 const val = mn + (1 - (gy - padT) / ph) * (mx - mn);
+                // Labels sit past the end of the plot on a phone (padR carves the
+                // gutter), flush to the SVG edge, so they never sit over the curve.
+                const labelX = mobileChart() ? W - 2 : rightX - 2;
+                const labelY = mobileChart() ? gy + 3 : gy - 3;
                 gridEl.innerHTML += '<line class="grid-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + rightX + '" y2="' + gy.toFixed(1) + '"/>'
-                    + '<text class="y-label" x="' + (rightX - 2) + '" y="' + (gy - 3).toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
+                    + '<text class="y-label" x="' + labelX + '" y="' + labelY.toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
             }
             simEl('simAcctTitle').textContent = money(account);
             simEl('simAxStart').textContent = 'Start ' + money(account) + (_rangeStartLabel ? ' · ' + _rangeStartLabel : '');
@@ -839,8 +885,7 @@
         function finalState() {
             if (raf) { cancelAnimationFrame(raf); raf = null; }
             lineEl.style.transition = 'none'; lineEl.style.strokeDasharray = 'none'; lineEl.style.strokeDashoffset = '0';
-            areaEl.style.opacity = 1; head.style.opacity = 0; endDot.style.opacity = 1;
-            uwEl.style.opacity = 1; trGroup.style.opacity = 1;
+            head.style.opacity = 0; endDot.style.opacity = 1;
             simEl('simEndEq').textContent = money(EQ[N - 1]); simEl('simEndLabel').textContent = 'Ending Equity'; simEl('simEndLabel').classList.remove('live');
         }
 
@@ -851,14 +896,13 @@
             if (!len) { finalState(); return; }
             lineEl.style.transition = 'none';
             lineEl.style.strokeDasharray = len; lineEl.style.strokeDashoffset = len;
-            areaEl.style.opacity = 0; uwEl.style.opacity = 0; trGroup.style.opacity = 0; endDot.style.opacity = 0; head.style.opacity = 1;
+            endDot.style.opacity = 0; head.style.opacity = 1;
             simEl('simEndLabel').textContent = 'Replaying'; simEl('simEndLabel').classList.add('live');
             const t0 = performance.now();
             (function step(now) {
                 try {
                     let p = Math.min(1, (now - t0) / DUR); const e = 1 - Math.pow(1 - p, 3);
                     lineEl.style.strokeDashoffset = len * (1 - e);
-                    areaEl.style.opacity = Math.min(1, e * 1.4);
                     const tip2 = lineEl.getPointAtLength(len * e);
                     head.setAttribute('transform', 'translate(' + tip2.x.toFixed(1) + ',' + tip2.y.toFixed(1) + ')'); head.style.opacity = 1;
                     const k = e * (N - 1), i0 = Math.floor(k), fr = k - i0, eqP = EQ[i0] + ((EQ[Math.min(i0 + 1, N - 1)] - EQ[i0]) * fr);
@@ -995,27 +1039,68 @@
             _simDebounce = setTimeout(() => recomputeSim(true), 140);
         }
 
-        function bindSeg(segId, key, apply) {
+        function bindSeg(segId, apply) {
             const seg = simEl(segId);
             if (!seg) return;
-            seg.querySelectorAll('.sim-seg-btn').forEach(btn => {
-                btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active')));
-            });
-            seg.addEventListener('click', e => {
-                const btn = e.target.closest('.sim-seg-btn');
-                if (!btn || btn.classList.contains('is-active')) return;
-                seg.querySelectorAll('.sim-seg-btn').forEach(b => {
-                    const active = b === btn;
-                    b.classList.toggle('is-active', active);
-                    b.setAttribute('aria-pressed', String(active));
-                });
-                apply(btn.dataset[key]);
+            // Mobile renders each select as a dial: a circle showing the current
+            // value with the native select transparent on top. Keep the face and
+            // the "changed from default" ring in sync with the real control.
+            const dial = document.querySelector('.sim-dial-val[data-for="' + segId + '"]');
+            const wrap = seg.closest('.sim-select-wrap');
+            const dflt = (seg.querySelector('option[selected]') || seg.options[0] || {}).value;
+            const paintDial = () => {
+                if (dial) dial.textContent = seg.value.toUpperCase();
+                if (wrap) wrap.classList.toggle('is-set', seg.value !== dflt);
+            };
+            paintDial();
+            apply(seg.value);
+            seg.addEventListener('change', () => {
+                paintDial();
+                apply(seg.value);
                 recomputeSim(true);
             });
         }
 
+        /* On a phone the whole simulator — control deck, curve, replay row — is
+           printed inside the receipt rather than stacked above it. These are live
+           nodes (the SVG animates, the inputs hold state), so they are MOVED, not
+           duplicated: same elements, same styling, different parent. Fully
+           reversible when the viewport crosses back over 820px. */
+        const receiptChartSlot = simEl('simReceiptChartSlot');
+        const chartPanel = chartWrap && chartWrap.closest('.chart-panel');
+        // Order inside the slot: controls, curve, replay row.
+        const simParts = [
+            chartPanel && chartPanel.querySelector('.chart-head'),
+            chartWrap,
+            chartPanel && chartPanel.querySelector('.axis-row')
+        ].filter(Boolean);
+        // Remember each node's original slot in the panel so the move is undoable.
+        const simPartHomes = simParts.map(el => ({ el, parent: el.parentElement, next: el.nextElementSibling }));
+
+        function placeChart() {
+            if (!receiptChartSlot || !simParts.length) return;
+            const wantReceipt = simCompactMQ.matches;
+            if (wantReceipt === (simParts[0].parentElement === receiptChartSlot)) return;
+            if (wantReceipt) {
+                for (const el of simParts) receiptChartSlot.appendChild(el);
+            } else {
+                // Restore back-to-front: each node's original next sibling is only a
+                // child of the panel again once the node after it has been put back.
+                // Forward order makes insertBefore throw on a detached reference.
+                for (let i = simPartHomes.length - 1; i >= 0; i--) {
+                    const { el, parent, next } = simPartHomes[i];
+                    parent.insertBefore(el, next && next.parentElement === parent ? next : null);
+                }
+            }
+            if (chartPanel) chartPanel.classList.toggle('is-emptied', wantReceipt);
+            // New parent means a new box: drop the touch measurement lock and repaint.
+            _chartLocked = false;
+            if (measure({ force: true }) && N) { geometry(_lastAccount); finalState(); }
+        }
+
         function setupSimulator() {
             _simReady = true;
+            placeChart();
             paintSlider();
             range.addEventListener('input', () => {
                 if (_customAccount != null) { _customAccount = null; sliderEl.classList.remove('is-custom'); }
@@ -1032,9 +1117,9 @@
             cCancel.addEventListener('click', closeCustom);
             cInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitCustom(); } else if (e.key === 'Escape') { closeCustom(); } });
             cInput.addEventListener('input', () => { const d = cInput.value.replace(/[^0-9]/g, ''); cInput.value = d ? (+d).toLocaleString() : ''; });
-            bindSeg('simTfSeg', 'tf', v => { _timeframe = v; });
-            bindSeg('simExitSeg', 'exit', v => { _exitMode = v; });
-            bindSeg('simTickerSeg', 'ticker', v => { _ticker = v; });
+            bindSeg('simTfSeg', v => { _timeframe = v; });
+            bindSeg('simExitSeg', v => { _exitMode = v; });
+            bindSeg('simTickerSeg', v => { _ticker = v; });
 
             // Desktop: re-measure on window resize. Touch: lock chart dims after first
             // paint and only unlock on orientationchange — visualViewport resize on iOS
@@ -1043,10 +1128,16 @@
             const onResize = () => {
                 clearTimeout(_rsz);
                 _rsz = setTimeout(() => {
+                    placeChart();
                     if (!N) return;
                     if (measure()) { geometry(_lastAccount); finalState(); }
                 }, 200);
             };
+            // Crossing the breakpoint moves the chart between the panel and the
+            // receipt even when no resize event follows (e.g. desktop devtools).
+            const onChartMQ = () => { _chartLocked = false; placeChart(); };
+            if (simCompactMQ.addEventListener) simCompactMQ.addEventListener('change', onChartMQ);
+            else if (simCompactMQ.addListener) simCompactMQ.addListener(onChartMQ);
             if (isTouchSim) {
                 window.addEventListener('orientationchange', () => { _chartLocked = false; onResize(); }, { passive: true });
             } else {
@@ -1086,3 +1177,232 @@
         setupSimulator();
         loadSimData(true);
         setInterval(() => loadSimData(false), 90 * 1000);
+
+        /* ============================================================
+           HERO: THE LATEST TP3 CLOSE
+           The clarity hero tells the life of one real signal. Keep it on
+           the most recent complete TP3 close instead of a trade frozen at
+           build time, so a new TP3 takes the slot on its own.
+
+           Requires tp1_at, tp2_at and closed_at: the card structurally has
+           four stages, and a row missing a target time cannot fill them.
+           2 of 59 TP3 rows lack those timestamps. That is a completeness
+           requirement, not curation — every TP3 row is a winner, so
+           skipping an incomplete one hides nothing about outcomes.
+
+           The static markup ships a real signal as the fallback, so the
+           card is never empty, never shifts, and never lies if this fetch
+           fails: it is labelled with its own date either way.
+           ============================================================ */
+        (function () {
+            const card = document.getElementById('anatomyAlertCard');
+            if (!card) return;
+
+            /* Signal times are Eastern. Formatting in the viewer's zone would
+               show a London reader 3:30 PM for a 10:30 AM alert. */
+            const ET = 'America/New_York';
+            const fmtClock = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' });
+            const fmtDay = new Intl.DateTimeFormat('en-GB', { timeZone: ET, day: 'numeric', month: 'short' });
+            const fmtFull = new Intl.DateTimeFormat('en-GB', { timeZone: ET, day: 'numeric', month: 'short', year: 'numeric' });
+
+            function money(n) {
+                const v = Number(n);
+                if (!isFinite(v)) return '';
+                return '$' + v.toLocaleString('en-US', {
+                    minimumFractionDigits: v % 1 === 0 ? 0 : 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            /* expiration is a date-only string. new Date('2026-07-24') parses
+               as UTC midnight, which renders as 23 Jul in Eastern — so read
+               the parts directly rather than round-tripping through a Date. */
+            const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            function fmtExpiry(s) {
+                const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+                if (!m) return String(s || '');
+                return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+            }
+
+            /* A stage on a later day than the entry needs its date, or a
+               multi-day trade reads as though it closed within the hour. */
+            function stamp(iso, entryIso) {
+                const d = new Date(iso);
+                if (isNaN(d)) return '';
+                const e = new Date(entryIso);
+                const sameDay = !isNaN(e) && fmtDay.format(d) === fmtDay.format(e);
+                return sameDay ? fmtClock.format(d) : fmtDay.format(d) + ', ' + fmtClock.format(d);
+            }
+
+            /* textContent throughout: these values come from the database and
+               are never interpolated as markup. */
+            function setLine(stage, when, prefix, price) {
+                const line = card.querySelector('.ac-line[data-stage="' + stage + '"]');
+                if (!line) return;
+                line.querySelector('.acl-time').textContent = when;
+                const text = line.querySelector('.acl-text');
+                text.textContent = prefix;
+                if (price != null && price !== '') {
+                    const b = document.createElement('b');
+                    b.textContent = money(price);
+                    text.appendChild(b);
+                }
+            }
+            function setCell(index, value) {
+                const cell = card.querySelectorAll('.ac-cell')[index];
+                if (cell) cell.querySelector('.v').textContent = value;
+            }
+            function cellV(index) {
+                const cell = card.querySelectorAll('.ac-cell')[index];
+                return cell ? cell.querySelector('.v') : null;
+            }
+
+            /* Everything that is not a flip surface: the pill's colour class
+               and the four hidden log lines with their Eastern timestamps. */
+            function applyMeta(row, isPut) {
+                const entry = row.timestamp;
+                const dir = card.querySelector('.ac-dir');
+                dir.classList.toggle('put', isPut);
+                dir.classList.toggle('call', !isPut);
+
+                setLine(1, stamp(entry, entry), 'Signal sent to the channel');
+                setLine(2, stamp(row.tp1_at, entry), 'TP1 reached at ', row.tp1_price);
+                setLine(3, stamp(row.tp2_at, entry), 'TP2 reached at ', row.tp2_price);
+                setLine(4, stamp(row.closed_at, entry), 'Closed on TP3 Final Target at ', row.exit_price);
+            }
+
+            /* The visible faces in the order they flip: ticker first, then the
+               direction pill, then field by field down the card, badge last. */
+            function faceTargets(row, isPut) {
+                const bits = [];
+                if (row.vwap != null) bits.push('VWAP ' + money(row.vwap));
+                if (row.mfi != null) bits.push('MFI ' + Number(row.mfi));
+                if (row.volume != null) bits.push('Volume ' + Number(row.volume).toLocaleString('en-US'));
+                return [
+                    [card.querySelector('.ac-ticker'), row.stock],
+                    [card.querySelector('.ac-dir'), isPut ? 'PUT' : 'CALL'],
+                    [cellV(0), money(row.price)],
+                    [cellV(1), money(row.strike) + (isPut ? ' P' : ' C')],
+                    [cellV(2), money(row.premium)],
+                    [cellV(3), fmtExpiry(row.expiration)],
+                    [card.querySelector('.ac-context'), bits.join(' · ')],
+                    [card.querySelector('.alert-verified'), 'Real signal · ' + fmtFull.format(new Date(row.timestamp))]
+                ];
+            }
+
+            function render(row) {
+                const isPut = String(row.contract_type || '').toLowerCase() === 'put';
+                applyMeta(row, isPut);
+                faceTargets(row, isPut).forEach(function (job) {
+                    if (job[0]) job[0].textContent = job[1];
+                });
+            }
+
+            /* ---- split-flap ----
+               Each character becomes a tile that somersaults on its midline
+               while stand-in characters tick past (digits for digits, letters
+               for letters), left positions settling first. When a field's last
+               tile lands, the field unwraps back to plain text so the resting
+               layout is exactly what a static render produces. */
+            const FLIP_TICK_MS = 90;
+            const DIGITS = '0123456789';
+            const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            function standIn(ch) {
+                if (DIGITS.indexOf(ch) !== -1) return DIGITS[Math.floor(Math.random() * DIGITS.length)];
+                if (LETTERS.indexOf(ch.toUpperCase()) !== -1) return LETTERS[Math.floor(Math.random() * LETTERS.length)];
+                return ch;
+            }
+            function flipTextTo(el, next) {
+                if (!el || el.textContent === next) return;
+                const cur = el.textContent;
+                const len = Math.max(cur.length, next.length);
+                el.textContent = '';
+                let live = 0;
+                for (let i = 0; i < len; i++) {
+                    (function (i) {
+                        const span = document.createElement('span');
+                        span.className = 'sf-char sf-spin';
+                        span.textContent = cur[i] || ' ';
+                        el.appendChild(span);
+                        live += 1;
+                        const target = next[i] || ' ';
+                        let ticks = 2 + Math.min(i, 5) + Math.floor(Math.random() * 2);
+                        const iv = setInterval(function () {
+                            ticks -= 1;
+                            if (ticks <= 0) {
+                                clearInterval(iv);
+                                span.classList.remove('sf-spin');
+                                span.textContent = target;
+                                live -= 1;
+                                if (!live) el.textContent = next;
+                                return;
+                            }
+                            span.textContent = standIn(target === ' ' ? (cur[i] || 'A') : target);
+                        }, FLIP_TICK_MS);
+                    })(i);
+                }
+            }
+            function flipRender(row) {
+                const isPut = String(row.contract_type || '').toLowerCase() === 'put';
+                applyMeta(row, isPut);
+                faceTargets(row, isPut).forEach(function (job, i) {
+                    setTimeout(function () { flipTextTo(job[0], job[1]); }, i * 160);
+                });
+            }
+
+            /* ---- roster: the five most recent complete TP3 closes ---- */
+            let heroRows = [];
+            let heroIdx = 0;
+            let heroHydrated = false;
+
+            async function loadTp3Roster() {
+                try {
+                    const sb = await getSupabase();
+                    const { data, error } = await sb
+                        .from('bcs_signals')
+                        .select('id, stock, contract_type, price, premium, strike, expiration, timestamp, vwap, mfi, volume, tp1_at, tp1_price, tp2_at, tp2_price, closed_at, exit_price')
+                        .eq('status', 'Closed')
+                        .eq('exit_reason', 'TP3 Final Target')
+                        .not('tp1_at', 'is', null)
+                        .not('tp2_at', 'is', null)
+                        .not('closed_at', 'is', null)
+                        .order('closed_at', { ascending: false })
+                        .limit(5);
+                    if (error) throw error;
+                    if (!data || !data.length) return;
+                    /* Keep whatever is on screen in place across a refresh; a
+                       brand-new TP3 enters the roster and appears on the next
+                       flip rather than yanking the current card mid-read. */
+                    const shownId = heroRows.length ? heroRows[heroIdx].id : null;
+                    heroRows = data;
+                    const keep = shownId ? heroRows.findIndex(function (r) { return r.id === shownId; }) : -1;
+                    heroIdx = keep !== -1 ? keep : 0;
+                    if (!heroHydrated) {
+                        heroHydrated = true;
+                        /* First paint goes straight to the latest close with no
+                           flip: the fallback markup is already correct, and the
+                           cold first view should not open on a shuffle. */
+                        render(heroRows[0]);
+                    }
+                } catch (err) {
+                    /* Leave the shipped fallback in place. It is a real signal
+                       carrying its own date, so a failed fetch shows an older
+                       trade, never a wrong or empty one. */
+                    console.error('[BCS Hero] TP3 roster fetch failed', err);
+                }
+            }
+
+            /* The stage tour dispatches this when the close stage has finished
+               and the cycle restarts. That is the moment the board flips to the
+               next of the five. */
+            card.addEventListener('bcs:signal-wrap', function () {
+                if (heroRows.length < 2) return;
+                heroIdx = (heroIdx + 1) % heroRows.length;
+                flipRender(heroRows[heroIdx]);
+            });
+
+            loadTp3Roster();
+            /* Same cadence as the simulator: a TP3 that closes while the page
+               is open joins the roster without a reload. */
+            setInterval(loadTp3Roster, 90 * 1000);
+        })();

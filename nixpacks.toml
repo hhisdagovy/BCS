@@ -1,8 +1,10 @@
 [phases.setup]
 nixPkgs = ["python311", "python311Packages.pip"]
 
+# Root-agnostic, same reason as railway.toml: the paths must survive the
+# service's Root Directory being either the repo root or backend/.
 [phases.install]
-cmds = ["pip install -r backend/requirements.txt"]
+cmds = ["if [ -f backend/requirements.txt ]; then pip install -r backend/requirements.txt; else pip install -r requirements.txt; fi"]
 
 [start]
-cmd = "cd backend && gunicorn main_flask:app --bind 0.0.0.0:$PORT"
+cmd = "[ -d backend ] && cd backend; gunicorn main_flask:app --bind 0.0.0.0:$PORT"

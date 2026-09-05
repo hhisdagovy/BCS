@@ -382,6 +382,33 @@
 
         .pulse-panel .dmc-trend-label { font-weight: 600; }
 
+        .pulse-mobile-symbol,
+        .pulse-header-status,
+        .pulse-label-mobile {
+            display: none;
+        }
+
+        .pulse-change-stack {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.22rem;
+        }
+
+        .pulse-change-period {
+            color: rgba(255,255,255,0.35);
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .pulse-change-value {
+            font-size: 1.15em;
+            font-weight: 800;
+        }
+
+        .pulse-sentiment {
+            font-weight: 700;
+        }
+
         .ma-dot {
             display: inline-block;
             width: 7px;
@@ -762,6 +789,10 @@
             white-space: nowrap;
         }
 
+        .stats-tile-label-mobile {
+            display: none;
+        }
+
         .stats-tile-value {
             font-size: 1.7rem;
             font-weight: 900;
@@ -912,52 +943,6 @@
             border-color: rgba(201,176,55,0.4);
             color: var(--primary-gold);
         }
-
-        /* ---- Live ticker strip ---- */
-        .ticker-strip {
-            overflow-x: clip;
-            margin-bottom: 1rem;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            border-top: 1px solid rgba(201, 176, 55, 0.1);
-            border-bottom: 1px solid rgba(201, 176, 55, 0.1);
-            padding: 0.4rem 0;
-        }
-
-        .ticker-track {
-            display: flex;
-            gap: 0;
-            width: max-content;
-            animation: ticker-scroll 48s linear infinite;
-        }
-
-        .ticker-track:hover { animation-play-state: paused; }
-
-        @keyframes ticker-scroll {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-
-        .ticker-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0 1.5rem;
-            font-size: 0.78rem;
-            font-weight: 600;
-            white-space: nowrap;
-            border-right: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .ticker-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
-        .ticker-sym { color: var(--light-text); letter-spacing: 0.04em; }
-        .ticker-price { color: var(--gray-text); }
-        .ticker-change.up   { color: #4ade80; }
-        .ticker-change.down { color: #ef4444; }
-        .ticker-dot.up   { background: #4ade80; }
-        .ticker-dot.down { background: #ef4444; }
-        a.ticker-item { text-decoration: none; }
-        a.ticker-item:hover { background: rgba(201,176,55,0.06); border-radius: 6px; }
 
         /* ---- Economic Indicators card ---- */
         .card-econ {
@@ -1733,10 +1718,27 @@
                 min-width: 0;
                 padding: 0.65rem 0.75rem;
                 border-color: rgba(255,255,255,0.075);
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.45rem;
             }
 
+            .mobile-portfolio-summary .stats-tile-label {
+                margin-bottom: 0;
+                color: rgba(255,255,255,0.42);
+                font-size: 0.672rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+            }
+            .mobile-portfolio-summary .stats-tile-label-desktop { display: none; }
+            .mobile-portfolio-summary .stats-tile-label-mobile { display: inline; }
+
             .mobile-portfolio-summary .stats-tile-value {
-                font-size: 1.5rem;
+                font-size: clamp(0.88rem, 4.24vw, 1.04rem);
+                font-weight: 900;
+                letter-spacing: -0.025em;
+                white-space: nowrap;
             }
 
             .portfolio-panel {
@@ -1844,10 +1846,10 @@
         @media (max-width: 480px) {
             .stats-tile-grid { grid-template-columns: 1fr 1fr; }
             .bento-card { padding: 1rem; }
-            .econ-stat-grid { grid-template-columns: 1fr; }
+            .econ-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 
             /* Same stacked design as desktop, scaled down */
-            .econ-stat { padding: 0.65rem 0.75rem; }
+            .econ-stat { min-height: 0; padding: 0.65rem 0.55rem; }
             .econ-stat-label { font-size: 0.56rem; }
             .econ-stat-value { font-size: 1.25rem; }
             .econ-stat-trend { font-size: 0.55rem; }
@@ -2110,13 +2112,13 @@
         .sig-story-label::-webkit-details-marker { display: none; }
         .sig-story-label::after { content: '+'; float: right; font-size: 0.9rem; line-height: 0.7; }
         .sig-story-strip[open] .sig-story-label::after { content: '−'; }
-        .sig-story-content { position: relative; padding-top: 0.45rem; }
+        .sig-story-content { position: relative; padding: 0.45rem 0 1.1rem; }
         .sig-story-text {
             font-size: 0.78rem; line-height: 1.6;
             color: rgba(220, 224, 230, 0.92); margin: 0;
         }
         .sig-story-fence {
-            position: absolute; right: 1rem; bottom: 0.5rem;
+            position: absolute; right: 0; bottom: 0;
             font-size: 0.5rem; letter-spacing: 0.02em;
             color: rgba(255,255,255,0.24); font-weight: 500; line-height: 1.2;
             pointer-events: none; user-select: none;
@@ -2162,6 +2164,16 @@
         .bento-card-title.section-title-premium,
         .sig-activity-header .section-title-premium {
             font-size: 1rem !important;
+        }
+
+        /* Wrapper is layout-invisible on desktop; becomes the one-row
+           arrow carousel on mobile. */
+        .sig-activity-carousel {
+            display: contents;
+        }
+
+        .sig-activity-arrow {
+            display: none;
         }
 
         .sig-activity-list {
@@ -2552,6 +2564,7 @@
         .sig-contract-type.put  { color: #ef4444; }
 
         .sig-signal-type {
+            display: none;
             font-size: 0.74rem;
             font-weight: 600;
             color: rgba(255,255,255,0.54);
@@ -2790,6 +2803,201 @@
             line-height: 1.25;
             overflow-wrap: break-word;
             word-break: normal;
+        }
+
+        /* ── Live contract value (open positions only) ── */
+        .sig-live-block {
+            margin-top: 1rem;
+            padding: 0.9rem 0.95rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.07);
+            background: rgba(255,255,255,0.028);
+        }
+
+        .sig-live-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sig-live-label {
+            color: rgba(255,255,255,0.38);
+            font-size: 0.6rem;
+            font-weight: 850;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .sig-live-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.22rem 0.5rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.14);
+            background: none;
+            color: rgba(255,255,255,0.45);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.56rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sig-live-tag:hover,
+        .sig-live-tag[aria-expanded="true"] {
+            border-color: rgba(179,161,125,0.45);
+            color: var(--primary-gold);
+        }
+
+        .sig-live-main {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .sig-live-value {
+            color: var(--light-text);
+            font-size: 1.6rem;
+            font-weight: 900;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .sig-live-pct {
+            font-size: 0.9rem;
+            font-weight: 850;
+            line-height: 1;
+        }
+
+        .sig-live-pct.pos,
+        .sig-live-total.pos { color: #5bd07a; }
+
+        .sig-live-pct.neg,
+        .sig-live-total.neg { color: var(--danger-red); }
+
+        .sig-live-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.7rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid rgba(255,255,255,0.055);
+        }
+
+        /* Bottom-aligned so the stepper buttons sit level with the count itself,
+         * which is the lower row of the stacked count/unit pair. */
+        .sig-live-qty {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.3rem;
+        }
+
+        /* Groups the count with its unit. column-reverse puts the unit above the
+         * count on desktop; the mobile block flips it to a caption underneath. */
+        .sig-live-qty-box {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+
+        .sig-live-step {
+            width: 1.45rem;
+            height: 1.45rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 800;
+            line-height: 1;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .sig-live-step:hover {
+            border-color: rgba(179,161,125,0.45);
+            color: var(--primary-gold);
+        }
+
+        .sig-live-qty-input {
+            width: 2.9rem;
+            padding: 0.22rem 0.3rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: var(--field-bg);
+            color: var(--light-text);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .sig-live-qty-input:focus {
+            outline: none;
+            border-color: rgba(179,161,125,0.55);
+        }
+
+        .sig-live-qty-unit {
+            color: rgba(255,255,255,0.34);
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .sig-live-total-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+
+        .sig-live-total-label {
+            color: rgba(255,255,255,0.34);
+            font-size: 0.55rem;
+            font-weight: 850;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .sig-live-total {
+            font-size: 1rem;
+            font-weight: 900;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .sig-live-note,
+        .sig-live-explain {
+            margin: 0.6rem 0 0;
+            color: rgba(255,255,255,0.42);
+            font-size: 0.68rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .sig-live-explain {
+            padding-top: 0.6rem;
+            border-top: 1px solid rgba(255,255,255,0.055);
         }
 
         .sig-progress-row {
@@ -3388,6 +3596,12 @@
                 padding: 0.14rem 0.3rem;
                 white-space: nowrap;
             }
+            .pulse-chip .ma-dot {
+                flex: 0 0 6px;
+                width: 6px;
+                height: 6px;
+                margin-right: 0.12rem;
+            }
         }
         .pulse-note {
             font-size: 0.62rem;
@@ -3753,6 +3967,57 @@
                 padding: 0.55rem 0.62rem;
             }
 
+            .sig-live-block { padding: 0.75rem 0.8rem; }
+            .sig-live-value { font-size: 1.35rem; }
+
+            /* At phone widths a single row cannot hold thumb-sized stepper
+             * controls and the total, so the footer stacks: stepper spans the
+             * full width with 44px tap targets, total gets its own labeled row. */
+            .sig-live-foot {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            /* Top-aligned so the buttons sit level with the count box rather than
+             * centering against the count plus its caption. */
+            .sig-live-qty {
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+
+            /* Open P&L reads first, then the stepper it responds to. */
+            .sig-live-total-wrap { order: -1; }
+
+            /* Unit becomes a caption under the count instead of sitting beside it. */
+            .sig-live-qty-box {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+
+            .sig-live-qty-unit { text-align: center; }
+
+            .sig-live-step {
+                width: 2.75rem;
+                height: 2.75rem;
+                font-size: 1.05rem;
+            }
+
+            .sig-live-qty-input {
+                width: 3.4rem;
+                height: 2.75rem;
+                font-size: 0.95rem;
+            }
+
+            .sig-live-total-wrap {
+                flex-direction: row;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.6rem;
+            }
+
+            .sig-live-total { font-size: 1.15rem; }
+
             .sig-contract-cell:nth-child(2n) {
                 border-right: none;
             }
@@ -3766,8 +4031,54 @@
                 padding-top: 0.7rem;
             }
 
+            /* Mobile: activity panel moves above the featured preview (right
+               under the P&L / Win Rate tiles) and compacts to one row with
+               prev/next arrows that drive the featured carousel. */
             .sig-activity-panel {
                 max-height: none;
+                order: -1;
+            }
+
+            .sig-activity-carousel {
+                display: flex;
+                align-items: stretch;
+            }
+
+            .sig-activity-arrow {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 2.2rem;
+                border: 0;
+                background: transparent;
+                color: rgba(236, 228, 209, 0.65);
+                font-size: 0.78rem;
+                cursor: pointer;
+                transition: color 0.18s, background 0.18s;
+            }
+
+            .sig-activity-prev,
+            .sig-activity-next { border: 0; }
+
+            .sig-activity-arrow:active {
+                color: var(--primary-gold);
+                background: rgba(255,255,255,0.04);
+            }
+
+            .sig-activity-carousel .sig-activity-list {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .sig-activity-list .sig-activity-row {
+                display: none;
+            }
+
+            .sig-activity-list .sig-activity-row.active {
+                display: grid;
+                background: transparent;
+                border-left-color: transparent;
+                border-bottom: 0;
             }
 
             .sig-bottom-controls {
@@ -3785,6 +4096,10 @@
         }
 
         @media (max-width: 520px) {
+            .pulse-panel .dmc-score-num {
+                font-size: 1.6rem;
+            }
+
             .section-title-premium,
             .dmc-panel-header .section-title-premium,
             .bento-card-title.section-title-premium,
@@ -3858,18 +4173,23 @@
             }
 
             .sig-activity-row {
-                grid-template-columns: 3rem minmax(0, 1fr) 5.35rem;
+                grid-template-columns: 3rem 2.7rem minmax(0, 1fr);
                 align-items: center;
                 gap: 0.35rem;
                 padding: 0.65rem 0.55rem;
             }
 
             .sig-activity-ticker { width: 3rem; min-width: 0; min-height: 1.5rem; padding: 0.25rem 0.3rem; font-size: 0.68rem; }
-            .sig-activity-top { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); gap: 0.25rem; overflow: hidden; }
-            .sig-activity-dir { font-size: 0.62rem; }
-            .sig-activity-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.62rem; text-align: center; }
-            .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; gap: 0.3rem; white-space: nowrap; }
-            .sig-activity-side .sig-status-badge { font-size: 0.56rem; padding: 0.18rem 0.38rem; }
+            .sig-activity-top { display: block; overflow-x: clip; }
+            .sig-activity-dir {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 0.64rem;
+                letter-spacing: 0.025em;
+                text-transform: uppercase;
+            }
+            .sig-activity-type { display: none; }
+            .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; justify-self: end; gap: 0.3rem; white-space: nowrap; }
+            .sig-activity-side .sig-status-badge { width: 100%; display: inline-flex; justify-content: center; text-align: center; font-size: 0.56rem; padding: 0.18rem 0.38rem; }
             .sig-activity-side .sig-time { font-size: 0.56rem; }
 
             .sig-command-center .sig-featured-card { position: absolute; padding-bottom: 0.9rem; }
@@ -3878,12 +4198,27 @@
             .sig-command-center .sig-card-right { width: auto; flex: 0 0 auto; }
             .sig-command-center .sig-card-top .sig-ticker-badge,
             .sig-command-center .sig-card-top .sig-direction-badge { flex: 0 0 auto; }
-            .sig-command-center .sig-card-top .sig-signal-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.64rem; }
+            .sig-command-center .sig-card-top .sig-signal-type { display: inline; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,0.52); font-size: 0.64rem; font-weight: 700; }
             .sig-command-center .sig-card-top .sig-time { position: absolute; right: 0.85rem; bottom: 0.55rem; font-size: 0.6rem; }
 
             .sig-story-strip { padding: 0.75rem 0.85rem; }
             .sig-story-strip:not([open]) { margin-top: 0.3rem; }
+            .sig-story-content { padding-bottom: 0; }
             .sig-story-fence { position: static; display: block; margin-top: 0.45rem; text-align: right; }
+
+            .pulse-live-badge { min-width: 0; }
+            .pulse-live-dot { display: none; }
+            .pulse-header-symbol { display: none; }
+            .pulse-header-status { display: inline; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+            .pulse-mobile-symbol { display: block; margin-top: 0.52rem; color: rgba(255,255,255,0.42); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; }
+            .pulse-panel .pulse-top-row { align-items: flex-end; gap: 0.45rem; }
+            .pulse-panel .dmc-trend-label { display: flex; flex: 1 1 auto; min-width: 0; align-items: flex-end; justify-content: flex-start; gap: 0.45rem; margin-left: 0; text-align: left; }
+            .pulse-label-desktop { display: none; }
+            .pulse-label-mobile { display: flex; flex: 1 1 auto; align-items: flex-end; justify-content: space-between; gap: 0.45rem; }
+            .pulse-change-stack { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.05; }
+            .pulse-change-period { order: -1; font-size: 0.6rem; letter-spacing: 0.04em; text-transform: none; }
+            .pulse-sentiment { white-space: nowrap; }
+            .pulse-panel #qstatSince { display: none; }
 
             .sig-command-center .sig-carousel-track { min-height: 0; }
 
@@ -3903,6 +4238,25 @@
                 padding: 0.45rem 0.3rem;
                 font-size: 0.68rem;
             }
+        }
+
+        /* Pulse Dashboard parity: keep the desktop hierarchy and labels in the
+           same order as the approved mobile treatment. */
+        @media (min-width: 521px) {
+            .pulse-panel .dmc-score-num { font-size: 1.6rem; }
+            .pulse-live-badge { min-width: 0; }
+            .pulse-live-dot { display: none; }
+            .pulse-header-symbol { display: none; }
+            .pulse-header-status { display: inline; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+            .pulse-mobile-symbol { display: block; margin-top: 0.52rem; color: rgba(255,255,255,0.42); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; }
+            .pulse-panel .pulse-top-row { align-items: flex-end; gap: 0.45rem; }
+            .pulse-panel .dmc-trend-label { display: flex; flex: 1 1 auto; min-width: 0; align-items: flex-end; justify-content: flex-start; gap: 0.45rem; margin-left: 0; text-align: left; }
+            .pulse-label-desktop { display: none; }
+            .pulse-label-mobile { display: flex; flex: 1 1 auto; align-items: flex-end; justify-content: space-between; gap: 0.45rem; }
+            .pulse-change-stack { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.05; }
+            .pulse-change-period { order: -1; font-size: 0.6rem; letter-spacing: 0.04em; text-transform: none; }
+            .pulse-sentiment { white-space: nowrap; }
+            .pulse-panel #qstatSince { display: none; }
         }
 
         /* ── Mobile bento card order (G-3) ── */
@@ -3929,11 +4283,6 @@
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
             }
-            .ticker-track { animation: none; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .ticker-track { animation: none; }
         }
 
         /* Dashboard signal command center: compact controls and information-dense card. */
@@ -4166,6 +4515,10 @@
                 padding: 0.85rem;
             }
 
+            .sig-command-center .sig-entry-price {
+                font-size: 1.44rem;
+            }
+
             .signals-section-header {
                 flex-wrap: nowrap;
                 gap: 0.4rem;
@@ -4360,3 +4713,129 @@
         }
 
         .sfp-footer-link:hover { color: var(--secondary-gold); }
+
+        /* ─── Sector heat tape (preview strip under Rotation state) ───
+           Diverging ramp with a neutral gray midpoint, same values as the
+           full tape on sector-flow.html. Every row also prints its heat
+           number, so nothing here is encoded by color alone. */
+        .sfp-tape {
+            --sfp-tape-neg-3: #FF6B6B;
+            --sfp-tape-neg-2: #C23A3C;
+            --sfp-tape-neg-1: #7E2126;
+            --sfp-tape-zero:  #232833;
+            --sfp-tape-pos-1: #1E6B41;
+            --sfp-tape-pos-2: #2FA85E;
+            --sfp-tape-pos-3: #4ADE80;
+            margin-top: 0.9rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sfp-tape[hidden] { display: none; }
+
+        .sfp-tape-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sfp-tape-title {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.42);
+        }
+
+        .sfp-tape-meta {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.32);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Narrow cards scroll the strip in their own container rather than
+           squeezing the labels to nothing. */
+        .sfp-tape-wrap {
+            overflow-x: auto;
+            overflow-y: clip;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* The renderer sizes the viewBox to the container, so the strip fits
+           without scrolling and its text keeps a fixed pixel size. The floor is
+           a fallback for the case where the card has no measurable width yet. */
+        .sfp-tape-wrap svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            min-width: 260px;
+        }
+
+        .sfp-tape-label {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            fill: rgba(255, 255, 255, 0.52);
+        }
+
+        .sfp-tape-value {
+            font-size: 8.5px;
+            font-weight: 700;
+            fill: rgba(255, 255, 255, 0.66);
+        }
+
+        .sfp-tape-value-pos { fill: #4ade80; }
+        .sfp-tape-value-neg { fill: #ff6b6b; }
+
+        .sfp-tape-cell { shape-rendering: crispEdges; }
+        .sfp-tape-neutral { fill: var(--sfp-tape-zero); }
+        .sfp-tape-pos-1 { fill: var(--sfp-tape-pos-1); }
+        .sfp-tape-pos-2 { fill: var(--sfp-tape-pos-2); }
+        .sfp-tape-pos-3 { fill: var(--sfp-tape-pos-3); }
+        .sfp-tape-neg-1 { fill: var(--sfp-tape-neg-1); }
+        .sfp-tape-neg-2 { fill: var(--sfp-tape-neg-2); }
+        .sfp-tape-neg-3 { fill: var(--sfp-tape-neg-3); }
+        .sfp-tape-gap { fill: rgba(255, 255, 255, 0.04); }
+        .sfp-tape-degraded { opacity: 0.55; }
+
+        .sfp-tape-desc {
+            margin: 0.5rem 0 0;
+            font-size: 0.62rem;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .sfp-tape-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .sfp-tape-legend-label {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.28);
+        }
+
+        .sfp-tape-legend-label:last-child { margin-left: 0.15rem; }
+        .sfp-tape-legend-label:first-child { margin-right: 0.15rem; }
+
+        .sfp-sw {
+            width: 14px;
+            height: 7px;
+            border-radius: 1px;
+        }
+
+        .sfp-sw.sfp-tape-neutral { background: var(--sfp-tape-zero); }
+        .sfp-sw.sfp-tape-pos-1 { background: var(--sfp-tape-pos-1); }
+        .sfp-sw.sfp-tape-pos-2 { background: var(--sfp-tape-pos-2); }
+        .sfp-sw.sfp-tape-pos-3 { background: var(--sfp-tape-pos-3); }
+        .sfp-sw.sfp-tape-neg-1 { background: var(--sfp-tape-neg-1); }
+        .sfp-sw.sfp-tape-neg-2 { background: var(--sfp-tape-neg-2); }
+        .sfp-sw.sfp-tape-neg-3 { background: var(--sfp-tape-neg-3); }

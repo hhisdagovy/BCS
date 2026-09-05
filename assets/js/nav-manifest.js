@@ -85,6 +85,10 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "Earnings",
             "href": "earnings-calendar"
+        },
+        {
+            "label": "Sector Rotation",
+            "href": "sector-flow"
         }
     ],
     "adminLinks": [

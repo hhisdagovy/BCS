@@ -1,0 +1,42 @@
+{
+  "date": "2026-07-20",
+  "section": "roadmap-contact",
+  "method": "median of 3 Lighthouse runs (roadmap) / 2 runs (contact, book-demo), live prod URLs, cached Playwright Chromium",
+  "pages": {
+    "/roadmap": {
+      "perf_score": 99,
+      "fcp_ms": 578.25,
+      "lcp_ms": 858.34,
+      "tbt_ms": 0,
+      "cls": 0.00112,
+      "ttfb_ms": 50.87,
+      "total_bytes": 260770,
+      "request_count": 47,
+      "fix_applied": null
+    },
+    "/contact": {
+      "perf_score": 99,
+      "fcp_ms": 661.75,
+      "lcp_ms": 839.69,
+      "tbt_ms": 0,
+      "cls": 0.00043,
+      "ttfb_ms": 20.30,
+      "total_bytes": 131502.5,
+      "request_count": 18,
+      "fix_applied": null
+    },
+    "/book-demo": {
+      "perf_score": 100,
+      "fcp_ms": 504.31,
+      "lcp_ms": 504.31,
+      "tbt_ms": 0,
+      "cls": 0.00064,
+      "ttfb_ms": 20.88,
+      "total_bytes": 128739,
+      "request_count": 17,
+      "fix_applied": null
+    }
+  },
+  "fix_applied": null,
+  "note": "All targets met on all three pages. Cycle 2 remeasure — prior baseline 2026-07-04 (roadmap 99/825.8ms LCP 255.8KB/47req, contact 99/780.4ms LCP 127.4KB/18req, book-demo 99/787.4ms LCP 124.8KB/17req) — figures essentially unchanged this cycle, roadmap byte weight grew slightly (255.8KB->260.8KB) but still well within budget. No fix needed."
+}

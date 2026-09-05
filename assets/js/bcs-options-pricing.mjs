@@ -167,21 +167,138 @@ export function yearsToExpiry(from, expiration, closeHourUTC = 20) {
  *
  * Input row uses bcs_signals column names:
  *   contract_type, strike, expiration, premium (entry), price (underlying entry),
- *   exit_price (underlying exit), timestamp (entry), closed_at (exit).
+ *   vwap (alternate underlying entry snapshot), exit_price (underlying exit),
+ *   timestamp (entry), closed_at (exit).
  *
  * @returns {{
  *   ok: boolean, flag: string|null,
- *   entryIV: number|null, exitPremium: number|null,
+ *   entryIV: number|null, entryUnderlying: number|null,
+ *   entryUnderlyingSource: string|null, exitPremium: number|null,
  *   contractReturn: number|null, underlyingReturn: number|null,
  *   tEntry: number, tExit: number
  * }}
  */
+/** Shares per US equity option contract. */
+export const CONTRACT_MULTIPLIER = 100;
+
+/**
+ * Reprice an OPEN position against a live underlying quote.
+ *
+ * Same engine as repriceSignal, pointed at "now" instead of a recorded exit:
+ * back the entry implied vol out of the stored premium, then reprice at the
+ * live underlying and the remaining time to expiry. The result is a MODELED
+ * contract value, not a fill — the constant-IV caveat in the module header
+ * applies in full, and callers must fence it as modeled.
+ *
+ * The dollar move is split into the two forces a holder actually feels:
+ *   decay — what the contract lost to time alone, holding the underlying flat
+ *   move  — what the underlying's move added or removed on top of that
+ * The two always sum to perContract, so the split is exact, not an estimate.
+ *
+ * @param {object} row    bcs_signals columns: contract_type, strike, premium,
+ *                        price (underlying at entry), expiration, timestamp
+ * @param {number} spot   live underlying price
+ * @param {string|number|Date} [now]  valuation instant, defaults to Date.now()
+ * @returns {{
+ *   ok: boolean, flag: string|null, entryIV: number|null,
+ *   entryUnderlying: number|null, entryUnderlyingSource: string|null,
+ *   value: number|null, contractReturn: number|null, perContract: number|null,
+ *   decay: number|null, move: number|null, tEntry: number, tNow: number
+ * }}
+ */
+export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, closeHourUTC = 20 } = {}) {
+  const type = row.contract_type || 'Call';
+  const K = Number(row.strike);
+  const entryPremium = Number(row.premium);
+  const recordedS0 = Number(row.price);
+  const vwap = Number(row.vwap);
+  const S1 = Number(spot);
+  const tEntry = yearsToExpiry(row.timestamp, row.expiration, closeHourUTC);
+  const tNow = yearsToExpiry(now, row.expiration, closeHourUTC);
+
+  const out = {
+    ok: false, flag: null, entryIV: null, value: null,
+    contractReturn: null, perContract: null, decay: null, move: null, tEntry, tNow,
+  };
+
+  if (!(K > 0) || !(entryPremium > 0) || !(S1 > 0)
+      || (!(recordedS0 > 0) && !(vwap > 0))) {
+    out.flag = 'missing-inputs';
+    return out;
+  }
+  if (Number.isNaN(tEntry) || Number.isNaN(tNow)) {
+    out.flag = 'bad-expiration';
+    return out;
+  }
+
+  const solved = solveEntryIV({ type, entryPremium, price: recordedS0, vwap, K, T: tEntry, r, q });
+  const S0 = solved.spot;
+  const entryIV = solved.iv;
+  if (entryIV == null) {
+    const entryIntrinsic = intrinsicValue({ type, S: S0, K });
+    if (entryPremium <= entryIntrinsic + 1e-8) {
+      // Some live alerts pair an option mark with a slightly later underlying
+      // snapshot. That can put the stored premium below intrinsic value, which
+      // makes entry IV mathematically unsolvable. The current intrinsic value is
+      // still a hard, defensible floor for a long option. Return that lower bound
+      // instead of hiding the position or inventing volatility.
+      const value = intrinsicValue({ type, S: S1, K });
+      out.ok = true;
+      out.flag = 'intrinsic-lower-bound';
+      out.value = value;
+      out.contractReturn = (value - entryPremium) / entryPremium;
+      out.perContract = (value - entryPremium) * CONTRACT_MULTIPLIER;
+      return out;
+    }
+    // Inputs beyond the solver's volatility cap still have no defensible value.
+    out.flag = 'iv-unsolvable';
+    return out;
+  }
+
+  const value = blackScholesPrice({ type, S: S1, K, T: tNow, sigma: entryIV, r, q });
+  // Counterfactual: same clock, underlying never moved. Isolates pure theta.
+  const flat = blackScholesPrice({ type, S: S0, K, T: tNow, sigma: entryIV, r, q });
+
+  out.ok = true;
+  out.entryIV = entryIV;
+  out.entryUnderlying = S0;
+  out.entryUnderlyingSource = solved.source;
+  out.value = value;
+  out.contractReturn = (value - entryPremium) / entryPremium;
+  out.perContract = (value - entryPremium) * CONTRACT_MULTIPLIER;
+  out.decay = (flat - entryPremium) * CONTRACT_MULTIPLIER;
+  out.move = (value - flat) * CONTRACT_MULTIPLIER;
+  return out;
+}
+
+/**
+ * Solve entry IV from the primary spot, with the signal VWAP as a narrow,
+ * explicit alternate when the stored premium cannot be explained by that
+ * primary spot. The alternate is still an underlying snapshot fed through the
+ * same Black-Scholes solver; it is not a return or value fallback.
+ */
+function solveEntryIV({ type, entryPremium, price, vwap, K, T, r, q }) {
+  const candidates = [
+    { spot: Number(price), source: 'price' },
+    { spot: Number(vwap), source: 'vwap' },
+  ].filter((candidate, index, all) =>
+    candidate.spot > 0 && all.findIndex((other) => other.spot === candidate.spot) === index);
+
+  for (const candidate of candidates) {
+    const iv = impliedVol({ type, price: entryPremium, S: candidate.spot, K, T, r, q });
+    if (iv != null) return { iv, spot: candidate.spot, source: candidate.source };
+  }
+
+  return { iv: null, spot: candidates[0]?.spot || null, source: null };
+}
+
 export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {}) {
   const type = row.contract_type || 'Call';
   const call = /call/i.test(String(type));
   const K = Number(row.strike);
   const entryPremium = Number(row.premium);
-  const S0 = Number(row.price);
+  const recordedS0 = Number(row.price);
+  const vwap = Number(row.vwap);
   const S1 = Number(row.exit_price ?? row.tp2_price ?? row.tp1_price);
   const tEntry = yearsToExpiry(row.timestamp, row.expiration, closeHourUTC);
   const tExit = yearsToExpiry(row.closed_at || row.tp2_at || row.tp1_at || row.timestamp, row.expiration, closeHourUTC);
@@ -192,11 +309,12 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
   };
 
   // Legacy stock-move return is always computable when both underlying prices exist.
-  if (S0 > 0 && S1 > 0) {
-    out.underlyingReturn = call ? (S1 - S0) / S0 : (S0 - S1) / S0;
+  if (recordedS0 > 0 && S1 > 0) {
+    out.underlyingReturn = call ? (S1 - recordedS0) / recordedS0 : (recordedS0 - S1) / recordedS0;
   }
 
-  if (!(K > 0) || !(entryPremium > 0) || !(S0 > 0) || !(S1 > 0)) {
+  if (!(K > 0) || !(entryPremium > 0) || !(S1 > 0)
+      || (!(recordedS0 > 0) && !(vwap > 0))) {
     out.flag = 'missing-inputs';
     return out;
   }
@@ -205,7 +323,9 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
     return out;
   }
 
-  const entryIV = impliedVol({ type, price: entryPremium, S: S0, K, T: tEntry, r, q });
+  const solved = solveEntryIV({ type, entryPremium, price: recordedS0, vwap, K, T: tEntry, r, q });
+  const S0 = solved.spot;
+  const entryIV = solved.iv;
   if (entryIV == null) {
     // Premium below intrinsic, or beyond the vol cap: the stored contract data
     // is inconsistent. Flag it; do not invent a number.
@@ -218,6 +338,8 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
   const exitPremium = blackScholesPrice({ type, S: S1, K, T: tExit, sigma: entryIV, r, q });
   out.ok = true;
   out.entryIV = entryIV;
+  out.entryUnderlying = S0;
+  out.entryUnderlyingSource = solved.source;
   out.exitPremium = exitPremium;
   out.contractReturn = (exitPremium - entryPremium) / entryPremium;
   return out;

@@ -1,0 +1,19 @@
+{
+  "date": "2026-07-27",
+  "section": "pricing",
+  "method": "lighthouse",
+  "runs": 3,
+  "pages": {
+    "/pricing": {
+      "perf_score": 98,
+      "fcp_ms": 839.88,
+      "lcp_ms": 920.22,
+      "tbt_ms": 0,
+      "ttfb_ms": 8.53,
+      "cls": 0.00008,
+      "total_bytes": 516078,
+      "request_count": 19,
+      "note": "Median of 3 Lighthouse desktop runs against live prod URL. All targets met."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-07-23",
+  "section": "legal",
+  "method": "static-analysis",
+  "reason": "Lighthouse via Playwright chromium-1228 (headless) returned NO_FCP across 2 configs in this environment; falling back to the static-analysis method per task fallback rule.",
+  "pages": {
+    "/disclaimer": {"total_bytes": 21120, "images": 0, "stylesheets": ["fontawesome-subset.css (local)", "signal-style.css"], "render_blocking_head_scripts": 0},
+    "/terms": {"total_bytes": 26175, "images": 0, "stylesheets": ["fontawesome-subset.css (local)", "signal-style.css"], "render_blocking_head_scripts": 0},
+    "/privacy": {"total_bytes": 23245, "images": 0, "stylesheets": ["fontawesome-subset.css (local)", "signal-style.css"], "render_blocking_head_scripts": 0},
+    "/refund": {"total_bytes": 11551, "images": 0, "stylesheets": ["fontawesome-subset.css (local)", "signal-style.css"], "render_blocking_head_scripts": 0},
+    "/cancellation": {"total_bytes": 11156, "images": 0, "stylesheets": ["fontawesome-subset.css (local)", "signal-style.css"], "render_blocking_head_scripts": 0},
+    "/legal": {"total_bytes": 12559, "images": 0, "stylesheets": ["fontawesome-subset.css (local)", "signal-style.css"], "render_blocking_head_scripts": 0}
+  },
+  "result": "clean",
+  "fix_applied": null,
+  "note": "All six legal-policy pages are minimal templates (no images, no render-blocking head scripts, only local CSS) — byte sizes unchanged vs 2026-07-04 Lighthouse baseline where all met perf/TTFB/CLS targets (perf 98-99, TBT 0, TTFB <=30ms)."
+}

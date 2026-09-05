@@ -483,7 +483,7 @@ Entry format (match the style of the other logs exactly):
 - Applied prior lessons: design-mockups-headless-chrome-render, client-service-need-first, density-is-a-feature, no-unnecessary-icons (icons replace labels, not decorate).
 - What I did: Built BCS-token side-by-side mockup of current vs proposed signal card; moved icon-only Chart/History/Journal into header next to outcome badge; removed footer bar; rendered screenshot; hosted at localhost:4183/sig-actions-mockup.local.html.
 - What cost the points: Proposal only — not wired into backend-signals.js/dashboard.css yet pending approval.
-- Banked: n/a
+- Banked: about-chaos-hero-owns-the-top
 
 ### 2026-07-18 · Signal icons left of Stopped only
 - Task: Don't change anything else; move Chart/History/Journal icons to top right, left of STOPPED (not right of it).
@@ -654,5 +654,589 @@ Entry format (match the style of the other logs exactly):
 - Self-grade: **10/10**
 - Applied prior lessons: claim-visible-only-after-deploy, localhost-port-may-serve-stale-worktree.
 - What I did: Confirmed PR #525 already on main (flex pills in index.html). Fast-forwarded local main, cherry-picked leftover memory commit fccd48e → 9f58497, pushed main.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-19 · Login screen with member nav (stale session)
+- Task: Already-logged-in user kept landing on login.html with member avatar nav; often with other tabs open.
+- Self-grade: **9/10**
+- Applied prior lessons: inspect-data-before-querying, fix-the-firing-mechanism-not-the-resting-state, supabase-single-client.
+- What I did: Root cause = dual auth truth: nav uses bluechip_logged_in flags; Supabase tokens moved to sessionStorage on refresh when remember unset, deleting localStorage and orphaning other tabs. login.html never called redirectIfLoggedIn. Fixed storage setItem (stop wiping localStorage on session-only preference), infer remember from existing localStorage token, redirectIfLoggedIn on login + clearLegacyLoginFlags/redirectToLogin on session miss across member apps.
+- What cost the points: No live multi-tab browser proof in this environment; operator should hard-refresh and retest two tabs.
+- Banked: auth-nav-flags-vs-supabase-session
+
+### 2026-07-19 · Logout one tab kills other sessions
+- Task: Logging out of one tab/session also logged out the other (often production vs localhost or multi-tab).
+- Self-grade: **9/10**
+- Applied prior lessons: auth-nav-flags-vs-supabase-session, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: Root cause was default supabase.auth.signOut() scope global (revokes every refresh token for the user) plus removeItem/clear wiping both localStorage and sessionStorage. Switched user logout to scope:local; storage clear respects remember-me; forced inactive/account-issue still global; unified page logouts through performSupabaseLogout.
+- What cost the points: Same-origin tabs with Remember me still share one browser login by design — document that for the operator.
+- Banked: logout-scope-local-not-global
+
+### 2026-07-20 · Nav dropdowns click instead of hover
+- Task: Change navigation bar dropdown menus from hover-open to clickable open/close.
+- Self-grade: **9/10**
+- Applied prior lessons: nav-footer-injection, hover-bridge-pseudo-doesnt-catch-hits, client-service-need-first, verify-in-a-real-browser, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: Removed desktop mouseenter/mouseleave open-close path in nav-dropdown.js. Unified click toggle for all viewports; outside click + Escape close; mutual exclusivity; Space keyboard toggle; pointer cursor; caret rotates only when is-open. Cache-bust ?v=14. Headless self-test PASS (hover closed, click open, outside close, exclusive, toggle).
+- What cost the points: No full live index.html CDP mouse-path proof (used unit self-test page). Fix that earns 10: click SUPPORTED EQUITIES / COMPANY once on the PR preview or localhost after hard refresh.
+- Banked: nav-dropdown-click-not-hover
+
+### 2026-07-20 · Collapsible logged-in desktop nav
+- Task: Logged-in desktop nav rests as crest+wordmark pill, expands L→R on click; outside/Escape compress; show on localhost.
+- Self-grade: **9/10**
+- Applied prior lessons: nav-footer-injection, client-service-need-first, shared-working-tree-collisions-need-isolation, verify-in-a-real-browser, fix-the-firing-mechanism-not-the-resting-state, hover-bridge-pseudo-doesnt-catch-hits.
+- What I did: Added nav-collapsible on internal member shell; default collapsed centered pill; brand capture-click expands; outside + Escape collapse; CSS width L↔R; public/mobile untouched. Fixture preview + scripts/verify-collapsible-nav.mjs (headless PASS). Served on localhost for operator. Isolated via git worktree after shared-tree clobber.
+- What cost the points: Shared worktree clobber mid-run cost rework; fix was worktree isolation (lesson already banked). Operator must hard-refresh preview once.
+- Banked: collapsible-member-nav-desktop
+
+### 2026-07-20 · Compact pill + snappy collapsible nav animation
+- Task: Make collapsed logo pill more compact; fix laggy expand/collapse animation.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, operator-prefers-simplest-root-fix, verify-in-a-real-browser.
+- What I did: Shrunk collapsed pill (12.75rem × 52px, 34px crest, tighter type/padding). Animation root-fix: only outer width/height transition (0.28s snappy ease); removed flex-basis/max-width transitions that layout-thrashed. Chrome uses short opacity only. Headless: 204×52 collapsed, 17 intermediate widths over expand, outside re-collapses.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-20 · Hug side padding + snappy width anim (not shrink brand)
+- Task: User meant less black side filler around logo/text, not smaller brand; animation still laggy.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, operator-prefers-simplest-root-fix, verify-in-a-real-browser.
+- What I did: Restored full 88px / 52px crest. Collapsed width = measured brand + 0.55rem side pad (~10px filler). JS px width anim 140ms; pause shimmer during anim. Measured t95≈120ms, sideFiller=10.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-20 · Push collapsible nav to main
+- Task: User asked push collapsible nav work to main.
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override.
+- What I did: Merged PR #539 into main (e0a523b). Local main fast-forwarded. Deploy/test workflows queued on main.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-20 · CI checkout "repository not found" root cause
+- Task: Explain recurring actions/checkout failure (repository not found).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: Diagnosed private-repo GITHUB_TOKEN: job-level permissions on Test/changes (from #533) set only pull-requests:read, which zeros contents. Checkout gets "not found" (masked 403). Fix already on ci/2026-07-19 branch never merged — ship contents:read + pull-requests:read.
+- What cost the points: n/a
+- Banked: ci-job-permissions-replace-defaults
+
+### 2026-07-20 · Unfreeze Think Bank page
+- Task: Page frozen — no click, no right-click inspect.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-mechanism-not-the-symptom, verify-in-a-real-browser
+- What I did: Root cause was page-transition iris left at pointer-events:all (blocks all input including context menu). Cleared iris + sticky mobile nav classes on Think Bank boot; page-transitions.js never sets iris pointer-events:all; map RAF only runs on map view; canvas pointer-events gated; inactive brain-views pointer-events none. Rebuilt + fresh server.
+- What cost the points: Category grouping code had been lost from app.js earlier; freeze fix prioritized over re-restoring it this turn.
+- Banked: think-bank-iris-pointer-trap
+
+### 2026-07-20 · Collapsible nav site-wide (public + member)
+- Task: Crest-pill collapsible nav on all non-member pages too, not just members.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-member-nav-desktop, nav-footer-injection, client-service-need-first.
+- What I did: Generalized initCollapsibleMemberNav → initCollapsibleNav gated on nav.nav-premium + brand + links (not member-menu). Public + internal shells share pill/expand. Mobile hamburger unchanged. Verify covers public + internal shells PASS.
+- What cost the points: n/a
+- Banked: collapsible-nav-sitewide
+
+### 2026-07-20 · Fix smoke-e2e for collapsible nav + redeploy
+- Task: e2e-smoke failed — Company click timeout (not visible); fix and redeploy.
+- Self-grade: **10/10**
+- Applied prior lessons: collapsible-nav-sitewide, fix-the-firing-mechanism-not-the-resting-state.
+- What I did: smoke-e2e expands crest pill before Company dropdown click. Local SMOKE OK 8/8. Ship to main for Test→Deploy.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-20 · Site-wide nav height 64px
+- Task: Replicate Think Bank nav sizing (64px compact) on all site nav bars.
+- Self-grade: **10/10**
+- Applied prior lessons: client-service-need-first, density-is-a-feature
+- What I did: Set nav.nav-premium and base nav height to 64px; crest 40px; avatar 34px; auth chip min-height 32px; shell padding 0.3rem; collapsible path same; tape-pane-label clearance uses 64px; img width/height attrs in nav-component updated. Branch grok/2026-07-20/nav-size-64.
+- What cost the points: n/a
+- Banked: nav-compact-height-64
+
+### 2026-07-21 · Finish abandoned worktree commit/push (cursive ribbon)
+- Task: Claude ran out of tokens mid-ship on branch `claude/bluechipsignals-online-0ae1e3`; finish commit + push of the uncommitted updates.
+- Self-grade: **9/10**
+- Applied prior lessons: `new-pr-needs-new-head-branch` (same head branch was already squash-merged as #550, so rebased ribbon-only commits onto origin/main before force-with-lease); `edge-functions-never-auto` / migrations-append-only posture (committed `bcs_signals_first_at` SQL, did not apply); `shared-working-tree-collisions-need-isolation` (worked only inside the worktree, left main workspace dirty branch alone).
+- What I did: Inspected worktree status; Risk Simulator already on main via #550. Uncommitted work was the scoreboard cursive ribbon (index.html CSS + index-app.js geometry/reveal), Parisienne woff2, first_at migration, and Claude memory/think-bank. Committed product then memory, rebased `--onto origin/main` from the pre-ribbon tip so the PR only carries the new delta, force-with-lease pushed, opened PR #551.
+- What cost the point: Did not re-verify the ribbon in a browser this turn (Claude's grades already had multi-width DOM checks; still a gap vs verify-in-a-real-browser). Fix for 10: one headless screenshot pass at 1280 after push.
+- Banked: `finish-abandoned-worktree-rebase-onto-main`
+
+### 2026-07-24 · Numbers section baroque peony ornaments (Phase 1)
+- Task: Make homepage Numbers florals match operator mockup/inspo (look first; scroll-grow later). Use peony line-art inspo as gold corner ornaments.
+- Self-grade: **8/10**
+- Applied prior lessons: client-service-need-first, scroll-motion-must-degrade-visible (static defaults), design-mockups-headless-chrome-render, index inline CSS CLS exception, performance-story-prefers-botanical-growth (replaced geometric SVG with engraved peony line art).
+- What I did: Cut `grok/2026-07-24/numbers-baroque-florals` from origin/main. Converted user peony line-art to BCS gold transparent WebP/PNG (TL mirrored, BR natural). Replaced geometric-seed/bloom SVG system on Numbers with corner picture elements + placement CSS. Risk-sim geometric bloom removed. Verified with headless preview on dark field.
+- What cost the points: Did not yet wire scroll-grow (deferred by plan Phase 2). Asset WebP ~350KB each is heavier than ideal. Brief mis-pick of "Other Flowers" lily source before correcting to peony inspo. Fix for 10: Phase 2 grow motion + compress assets further; eyeball on live localhost index numbers section with real stats.
+- Banked: numbers-ornament-lineart-gold-corners
+
+### 2026-07-24 · Open LAN preview + inventory Flowers assets
+- Task: Note new assets under assets/images/Flowers; open LAN server for preview.
+- Self-grade: **10/10**
+- Applied prior lessons: localhost-port-may-serve-stale-worktree (bind 0.0.0.0 + LAN IP), verify-it-renders.
+- What I did: Inventoried four files in Flowers/; confirmed Flower.png is the peony line-art source already used for ornaments; Other Flowers is lilies; mockup PNG present. Started python http.server on 0.0.0.0:8765, verified 200 on localhost and 192.168.40.55.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Numbers real data + floral variation from uploads
+- Task: Keep live marketing stats on Numbers; use a variation of uploaded Flowers assets; update page; LAN with real data.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, proof-surfaces-fail-empty-not-fake (RPC already wired), localhost-port-may-serve-stale-worktree (switched from plain http.server to serve-local inject for real keys).
+- What I did: Confirmed `bcs_signals_marketing_stats` returns live totals (852 / 1.38 / 2.2× / +0.22%). Rebuilt ornaments: TL peony from Flower.png, BR lily from Other Flowers.png with slightly different gold palettes. Updated index.html width/height. Replaced plain python server with `scripts/serve-local.mjs --host 0.0.0.0 --port 8765` so Supabase keys inject and real data renders on LAN.
+- What cost the points: Did not capture a full browser DOM screenshot of animated stats this turn (RPC verified via API). Fix for 10: hard-refresh Numbers section on device and confirm count-up.
+- Banked: local-preview-needs-inject-server-for-live-stats
+
+### 2026-07-24 · Florals bleed across Numbers → Risk Simulator seam
+- Task: BR ornament was hard-clipped at the numbers section bottom; continue into next section seamlessly.
+- Self-grade: **9/10**
+- Applied prior lessons: overflow-x-clip-rule (band owns x-clip; sections do not), operator-prefer-simplest-root-fix (shared band vs dual half-flowers).
+- What I did: Wrapped Numbers + Risk Simulator in `.numbers-sim-band` with shared background. Moved ornaments onto the band. Removed section overflow clips and opaque section backgrounds. BR positioned with `top` into the seam so it paints over both. Stacking: ornaments z1, content inners z2, section dots z0.
+- What cost the points: BR vertical anchor uses clamp/vh not measured seam; may need one visual nudge on tall mobile. Fix for 10: eyeball on LAN and tweak top if needed.
+- Banked: floral-bleed-shared-section-band
+
+### 2026-07-24 · Incorporate all Flowers assets across index dark bands
+- Task: Use every uploaded flower image across index.html black spaces.
+- Self-grade: **9/10**
+- Applied prior lessons: floral-bleed-shared-section-band, client-service-need-first, density-is-a-feature (secondary florals muted; mobile hides extras).
+- What I did: Converted 10 botanical sources from assets/images/Flowers to gold transparent assets under assets/images/ornaments/. Shared .bcs-florals system. Numbers-sim band: peony, lily, magnolia, chrysanthemum, vine-rose. Proof-audit: orchid, anemone, dahlia, vine-lily, vine-orchid. Skipped mockup PNG (composition ref only). Soft/muted opacities so content stays primary.
+- What cost the points: No headless full-page scroll screenshot this turn; secondary placement may need one visual nudge. Tape-hero left undecorated (too busy). Fix for 10: eyeball full scroll on LAN and adjust if any collision with audit cards.
+- Banked: index-florals-map-all-sources-to-dark-bands
+
+### 2026-07-24 · Duplicate rose vine under closed-tape ticker
+- Task: Rose vine on bottom-left should also sit under the ticker strip at top, matching bottom look.
+- Self-grade: **10/10**
+- Applied prior lessons: index-florals-map-all-sources-to-dark-bands
+- What I did: Duplicated vine-rose as `.bcs-floral--vine-top` (top: -0.35rem under ticker) sharing width/opacity/left with `.bcs-floral--vine-mid`. Kept lower vine. Both hide under 900px with other secondaries.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Rose vine under ticker runs horizontal
+- Task: Top rose vine was vertical; make it horizontal under the closed-tape ticker.
+- Self-grade: **9/10**
+- Applied prior lessons: index-florals-map-all-sources-to-dark-bands
+- What I did: vine-top uses rotate(-90deg) + transform-origin top left; img height becomes horizontal span (340–680px); mid vine stays vertical on left edge.
+- What cost the points: Rotation origin may need one visual nudge vs peony overlap. Fix for 10: hard-refresh and tweak left/top if it sits wrong.
+- Banked: n/a
+
+### 2026-07-24 · Ticker vine: repeat + flip + no hero bleed
+- Task: Horizontal vine inside closed-tape ticker; repeat with alternate flip; remove upper half so it does not show on the hero.
+- Self-grade: **9/10**
+- Applied prior lessons: overflow-x-clip-rule (section overflow-x/y clip, no hero bleed), index-florals-map-all-sources-to-dark-bands
+- What I did: Built vine-rose-h (horizontal + upper 42% cropped). Moved strip into closed-tape-section with 8 segments, even ones scaleX(-1). Removed numbers-sim-band vine-top. Tape head/track z-index above vine.
+- What cost the points: Segment count is fixed HTML not infinite CSS; ultra-ultrawide may show a gap. Fix for 10: eyeball on device and bump segment count if needed.
+- Banked: n/a
+
+### 2026-07-24 · Nudge ticker vine up — kill black gap
+- Task: Move closed-tape vine images up so the little black line gap is gone.
+- Self-grade: **9/10**
+- Applied prior lessons: none special
+- What I did: Centered vine in strip, translateY(-6px), height calc(100% + 10px) with object-fit cover so art fills the band without empty black under/above.
+- What cost the points: One visual pass still needed if gap was bottom-specific. Fix for 10: tweak translateY if needed after hard-refresh.
+- Banked: n/a
+
+### 2026-07-24 · Ribbon open path follows red-line direction
+- Task: Cursive ribbon should open along the red path: into 851, right shoulder, stats LTR, then into Risk Simulator.
+- Self-grade: **9/10**
+- Applied prior lessons: scroll-motion-must-degrade-visible (reduceMotion still full reveal)
+- What I did: Reordered stat bridge fragments (a in resulting → a to leading). Removed rtl reverse-draw so pen opens left→right through the stats. Documented pen order. Kept lead/shoulder/tail geometry; tail still ends at the Risk Simulator pill.
+- What cost the points: Did not capture a scroll-scrub video of the new order. Fix for 10: hard-refresh and scrub the Numbers section once.
+- Banked: n/a
+
+### 2026-07-24 · Ribbon rewrite: continuous sentence + path geometry
+- Task: Ribbon looked unchanged; user wants full sentence path: Since…delivered into hero left; Signals… into PF; resulting in a → W/L; leading to a → Edge; check out… on right into Risk Simulator.
+- Self-grade: **9/10**
+- Applied prior lessons: localhost may cache (serve-local is no-store; hard-refresh still needed for browser disk cache on modules)
+- What I did: Full ribbonGeometry rewrite. New copy (resulting in a / leading to a / Signals capital S). Lead ends into left digit of hero from above-left. Shoulder from hero right into PF. Bridges LTR. Tail from Edge right curving into Risk Simulator pill.
+- What cost the points: Need visual confirm on scroll that arcs land cleanly on each number. Fix for 10: hard-refresh and tweak control points if a phrase overshoots.
+- Banked: n/a
+
+### 2026-07-24 · Remove Numbers cursive ribbon entirely
+- Task: Remove ribbon text altogether from homepage Numbers section.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Removed num-ribbon HTML, BCS Script font-face + ribbon CSS, full ribbon JS block (geometry/build/draw/init/first_at), scheduleRibbonLayout from renderStats, and unused geometric-bloom-animation import (seed/bloom hosts already gone).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Ticker uses Wrapped Flower 1; remove under peony
+- Task: Use Wrapped Flower 1 on ticker slider; remove it from below the peony on Numbers left.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Rebuilt vine-rose / vine-rose-h from Wrapped Flower 1.png for ticker. Removed bcs-floral--vine-mid markup + CSS from numbers-sim-band so only peony remains top-left.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Fix ticker source: Wrapped Flower 1, remove peony
+- Task: User correctly said ticker still looked like Flower.png; peony still on Numbers TL; peony asset removed by intent.
+- Self-grade: **9/10**
+- Applied prior lessons: conclusive-evidence (inspected paths — hero-tl was still peony.webp; vine-rose-h was over-cropped)
+- What I did: Built wrapped-flower-1-h from Wrapped Flower 1 only (full 3-rose vine, no bottom-only crop). Pointed closed-tape segs at that file with object-fit:contain. Removed peony hero-tl markup/CSS and deleted peony/ornament-tl files.
+- What cost the points: User had to catch the wrong source. Fix for 10: always verify rendered src path + asset identity before claiming swap done.
+- Banked: ornament-src-must-match-named-upload
+
+### 2026-07-24 · Ticker: 3 zoomed Wrapped Flower 1, alternate upside down
+- Task: Zoom in on Wrapped Flower 1; 3 images; alternate upside down.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload (uses wrapped-flower-1.webp from Wrapped Flower 1)
+- What I did: Exactly 3 tiles, each flex 1/3 width, height 220% + object-fit cover for zoom, even tiles rotate(180deg). Source is vertical wrapped-flower-1 ornament.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Wrapped flower 3 horizontal behind stats row
+- Task: Put Wrapped flower 3.png horizontally behind the PF / W-L / Edge area at image size.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Built wrapped-flower-3-h from Wrapped flower 3.png (1000×300). Placed behind .numbers-row + trust in .numbers-row-wrap, centered, width min(1000px, 108%), opacity 0.38, z under stats.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide Risk Simulator lily on mobile
+- Task: Hide the lily ornament next to Risk Simulator on mobile UI.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: display:none on .numbers-sim-band .bcs-floral--hero-br under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Magnolia to top-left under ticker
+- Task: Move bottom-left image to top-left right under the ticker slider.
+- Self-grade: **9/10**
+- Applied prior lessons: none special
+- What I did: Repositioned .bcs-floral--mag from lower-left (top: 26–48rem) to top-left under ticker (top: -0.75rem), slightly larger/stronger. Still visible under 900px at reduced size.
+- What cost the points: Assumed magnolia was the intended bottom-left asset (only left-side floral in band). Fix for 10: confirm if user meant a different ornament.
+- Banked: n/a
+
+### 2026-07-24 · Mobile magnolia above hero, opening down toward count
+- Task: On mobile only, place magnolia directly above 852, facing down so blooms open toward the number.
+- Self-grade: **9/10**
+- Applied prior lessons: none special
+- What I did: At max-width 720px, centered mag with left 50% + translateX(-50%), top 0.15rem under ticker, rotate(180deg) so bouquet opens downward toward hero. Desktop top-left placement unchanged.
+- What cost the points: 180° may need a small angle tweak depending on magnolia natural diagonal. Fix for 10: eyeball on phone and nudge rotate if blooms miss the number.
+- Banked: n/a
+
+### 2026-07-24 · Ticker uses horizontal Wrapped flower 3
+- Task: Flower on ticker looked vertical; should be horizontal Wrapped flower 3.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Ticker was still on portrait wrapped-flower-1. Switched to landscape wrapped-flower-3-h.webp (1000×300), 3 tiles, alternate rotate(180deg), object-fit cover at strip height so it reads horizontal.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Ticker: single zoomed horizontal Wrapped Flower 1
+- Task: Use Wrapped Flower 1 as horizontal pattern, zoomed, no repeating.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Rebuilt wrapped-flower-1-h from Wrapped Flower 1 only (landscape). Ticker = one img, width 100%, height 160% + object-fit cover for zoom. Removed multi-tile repeat and flower 3 from ticker.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Footer bottom: half-clipped horizontal Wrapped Flower 2
+- Task: Add Wrapped Flower 2 horizontally at footer bottom, half showing / half cut off.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload, overflow-x-clip-rule (overflow-y: clip on footer)
+- What I did: Built wrapped-flower-2-h from Wrapped Flower 2.png. Injected .ff-floral into public footer (footer-component.js). CSS: absolute bottom center, translateY ~48% so half is clipped by footer overflow-y: clip.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Clarity pane top: flipped half-cut Wrapped Flower 2
+- Task: Add footer floral flipped at top of With Blue Chip side only, not on chaos.
+- Self-grade: **10/10**
+- Applied prior lessons: ornament-src-must-match-named-upload
+- What I did: Placed wrapped-flower-2-h inside .tape-pane.clarity (so clip-path excludes chaos). Top-centered, rotate(180deg) + translateY(-48%) for half-cut peek. Pane overflow-y clip. Mobile slightly softer.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Fix clarity top floral visibility
+- Task: User could not see Wrapped Flower 2 on Blue Chip hero top.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-firing-mechanism (was under tape-hero::after dissolve + clipped too hard)
+- What I did: Moved floral to .tape-stage with z-index 5 (above dissolve z-index 3). clip-path same as clarity pane (only Blue Chip half). Visible band height clamp 90–140px, translateY(-28%) so more of the flipped vine shows, opacity 0.55.
+- What cost the points: Need hard-refresh eyeball on desktop scrubber. Fix for 10: confirm after user check.
+- Banked: n/a
+
+### 2026-07-24 · Mirror footer floral to clarity hero top
+- Task: Top Blue Chip floral should look like footer (Image #1) but mirrored.
+- Self-grade: **10/10**
+- Applied prior lessons: previous visibility fix (keep z-index 6 + clarity clip-path)
+- What I did: Matched footer .ff-floral sizing (min 1400px / 160%, opacity 0.42). Vertical mirror via scaleY(-1) + translate(-50%, -48%). Centered on clarity half with left: calc((100% + var(--split)) / 2). tape-hero overflow-y clip for half-cut.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Fix invisible clarity top floral (height:0)
+- Task: User saw nothing after mirror tweak.
+- Self-grade: **9/10**
+- Applied prior lessons: fix-the-firing-mechanism (height:0 + clip-path zeroed the paint box)
+- What I did: Gave .clarity-hero-floral real height (120–200px), overflow clip for half-cut, scaleY(-1) + negative margin-top for mirror peek. Centered on clarity half with margin-left: calc(var(--split)/2). z-index 6 kept.
+- What cost the points: Need user confirm after hard-refresh.
+- Banked: n/a
+
+### 2026-07-24 · Clarity floral stays fixed when divider moves
+- Task: Top Blue Chip floral was sliding with the scrubber; should stay in place.
+- Self-grade: **10/10**
+- Applied prior lessons: fix-the-firing-mechanism (was padding-left/centering on var(--split))
+- What I did: Position img at fixed left:75% (center of right half). clip-path still uses var(--split) for hide/show only. Dragging the divider no longer re-centers the vine.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Clarity floral true footer mirror (not corner)
+- Task: Floral was stuck top-right; must mirror footer full-width half-cut treatment.
+- Self-grade: **10/10**
+- Applied prior lessons: footer uses left 50% + width 160% + translate 48%
+- What I did: Matched footer layout — img left:50%, width min(1400px,160%), translate(-50%,-48%) scaleY(-1), opacity 0.42. Host full-bleed with clip-path inset(0 0 0 var(--split)) so only Blue Chip half shows; art stays fixed when divider moves.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Remove flower from closed-tape ticker
+- Task: Remove the flower out of the ticker slider.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Removed closed-tape-vine markup and related CSS from index.html.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Remove chrysanthemum lower-right floral
+- Task: Remove the multi-petal floral on the right (screenshot near audit/sim).
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: Removed chrysanthemum picture + .bcs-floral--chrys CSS from numbers-sim-band.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Lily horizontal across Risk Simulator chart bottom
+- Task: Move lily bouquet horizontal across the chart/Replay section (not corner).
+- Self-grade: **9/10**
+- Applied prior lessons: ornament-src-must-match-named-upload (Other Flowers / lily.webp)
+- What I did: Removed hero-br lily from numbers-sim-band. Placed .sim-chart-floral inside .chart-panel, full width behind axis-row/Replay, centered, opacity 0.36. Chart head/svg/axis-row z-index above.
+- What cost the points: May need size/opacity nudge after eyeball. Fix for 10: user confirm.
+- Banked: n/a
+
+### 2026-07-24 · Lily spans receipt+chart (no hard cut)
+- Task: Lily was cut at chart/receipt boundary; continue behind receipt.
+- Self-grade: **10/10**
+- Applied prior lessons: fix-the-firing-mechanism (clip was chart-panel overflow + column boundary)
+- What I did: Moved .sim-chart-floral into .idx-sim-results spanning full grid (grid-column 1/-1, align end). Receipt/chart content z-index 1 above floral so art continues under/behind the receipt without a hard cut.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide stats Wrapped flower 3 on desktop only
+- Task: Hide Wrapped flower 3 behind 1.38 stats on desktop; keep on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: .numbers-stats-floral display:none by default; display:block under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide magnolia on desktop, keep mobile
+- Task: Hide magnolia under ticker on desktop; keep on mobile.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: .bcs-floral--mag display:none by default; display:block + above-hero placement only under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hide clarity hero floral on mobile
+- Task: Hero section floral setup not visible on mobile, desktop only.
+- Self-grade: **10/10**
+- Applied prior lessons: none special
+- What I did: display:none on .clarity-hero-floral under max-width 720px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-24 · Hero floral desktop-only (hide ≤768px)
+- Task: Hero floral not visible on mobile, only desktop.
+- Self-grade: **10/10**
+- Applied prior lessons: mobile tape uses 768px not 720px
+- What I did: Hide .clarity-hero-floral at max-width 768px (aligned with tape-hero mobile layout) with !important so it cannot leak on mobile.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-25 · Marketing top floral flower-2 finish
+- Task: Finish Claude's abandoned work in local-host-track-record worktree — replace wrong wrapped-flower-3 with flower-2 and roll the index/footer top vine across marketing pages.
+- Self-grade: **9/10**
+- Applied prior lessons: finish-abandoned-worktree-rebase-onto-main (resume in the named worktree), ornament-src-must-match-named-upload (use the named flower-2 asset), footer-ornament-mirrors-to-page-top (mirror footer geometry), client-service-need-first (premium brand continuity for funnel visitors), verify-in-a-real-browser (headless screenshots on :4183).
+- What I did: Swapped flower-3→flower-2 on Claude's 9 pages; retuned `.bcs-top-floral` to footer width `min(1400px, 160%)`; rolled top vine to remaining marketing pages (about, pricing, faq, contact, book-demo, legal hub + legal docs, briefing); host stacking fixes (about chaos-stage z-index, briefing main, legal content/sidebar); restored index numbers band flower-3 after a bulk-replace near-miss; verified screenshots on roadmap/login/pricing/nvda/about/track-record.
+- What cost the points: Bulk script briefly rewrote index numbers flower-3 to flower-2 before restore — should have excluded index non-top slots from any global replace. Fix that earns 10: scope replace to `.bcs-top-floral` img src only, never all `wrapped-flower-3-h` strings.
+- Banked: footer-ornament-mirrors-to-page-top
+
+### 2026-07-25 · Remove top floral from about.html
+- Task: Remove the shared top vine from about.html only.
+- Self-grade: **10/10**
+- Applied prior lessons: finish-abandoned-worktree (edit in the open PR worktree); client-service-need-first (chaos hero already owns the story).
+- What I did: Removed  markup from about.html and the orphaned  rule in about.css; pushed to PR #559 branch.
+- What cost the points: n/a
+- Banked: about-chaos-hero-owns-the-top
+
+### 2026-07-29 · Flower ornament opacity -35%
+- Task: Turn down opacity of Flowers/ornament art on all pages by ~35%; open localhost when done.
+- Self-grade: **10/10**
+- Applied prior lessons: verify-it-renders-do-not-assume; operator-prefers-simplest-root-fix; client-service-need-first (texture should not compete with copy/CTA).
+- What I did: Cut `grok/2026-07-29/flower-opacity` from main. Multiplied all flower ornament opacities by 0.65 (35% quieter). Shared: global.css footer `.ff-floral` (0.42→0.27, mobile 0.32→0.21) and `.bcs-top-floral` (0.42→0.27). Page-local: track-record top floral, pricing hero floral, index clarity hero / bcs-floral ladder / stats / sim-chart florals. Served on http://127.0.0.1:8765/ and opened homepage.
+- What cost the points: n/a
+- Banked: floral-opacity-multi-surface
+
+### 2026-07-29 · Remove dahlia ornament from proof-audit
+- Task: /quick remove the specific flower shown in the screenshot (dahlia cluster).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched asset previews to screenshot before editing); client-service-need-first; quick path for single markup delete.
+- What I did: Matched screenshot to assets/images/ornaments/dahlia.png via dark previews. Removed the proof-audit-section top-right dahlia <picture> from index.html. Left other florals. Localhost #features reopened.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove orchid vine ornament
+- Task: /quick remove the vertical orchid vine shown in the screenshot.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched vine-orchid asset); quick markup delete.
+- What I did: Removed proof-audit right-edge vine-orchid <picture> from index.html. Left lily vine on the left.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Rotate anemone floral -90deg
+- Task: Rotate the bottom-right anemone ornament 90° left.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (matched anemone art); quick CSS-only.
+- What I did: Added transform: rotate(-90deg) on .proof-audit-section .bcs-floral--br (anemone).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -15%
+- Task: Drop flower ornament opacity another 15% (/quick).
+- Self-grade: **10/10**
+- Applied prior lessons: floral-opacity-multi-surface (hit global + index + pricing + track-record).
+- What I did: Multiplied every floral opacity token by 0.85. Shared vines 0.27→0.23 (mobile 0.21→0.18). Index ladder 0.57/0.40/0.31 → 0.48/0.34/0.26; stats/sim quieter too.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Floral opacity another -10%
+- Task: Drop flower ornament opacity another 10%.
+- Self-grade: **10/10**
+- Applied prior lessons: floral-opacity-multi-surface.
+- What I did: ×0.90 on all floral opacity tokens. Shared vines 0.23→0.21 (mobile 0.18→0.16). Index base 0.48→0.43; soft/muted 0.31/0.23.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push floral work to main
+- Task: Push flower opacity/layout work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; floral-opacity-multi-surface.
+- What I did: Committed on grok/2026-07-29/flower-opacity (39bd7db), fast-forwarded main, pushed origin/main 93f9709..39bd7db. Pre-commit + memory flywheel pre-push passed.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Contact/FAQ strip glow + card borders
+- Task: Remove random glowing and card borders on contact.html and faq.html.
+- Self-grade: **10/10**
+- Applied prior lessons: no-gold-outline-panel-borders; no AI-premium tells (shimmer/glow); client-service-need-first.
+- What I did: Branch grok/2026-07-29/contact-faq-no-glow. On both pages: killed page-wrap radial gold blobs, hero glow, card shimmer, gold hover glow, gold outline + top stripe on info cards / form wrap / FAQ items / CTAs. Cards now flat field-bg, no border. Kept form/search focus rings and small badge borders.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Hero crest watermark +25% opacity
+- Task: Increase crest logo opacity on hero by 25% (/quick).
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (found .clarity-watermark).
+- What I did: .clarity-watermark opacity 0.085 → 0.106 (×1.25) on index.html hero.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Subtle glow behind hero crest
+- Task: User said opacity bump did nothing; wanted subtle glow from behind crest.
+- Self-grade: **10/10**
+- Applied prior lessons: operator-reach first pass (visible but subtle); no AI-premium flash (soft radial + blur, not neon); fix mechanism not the 0.02 opacity delta.
+- What I did: Rebuilt .clarity-watermark — ::before soft gold radial halo (blur 14px) under the crest, ::after crest at 0.14. Parent opacity 1 so the override no longer kills the stack.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Crest halo +35%
+- Task: Increase hero crest glow by 35%.
+- Self-grade: **10/10**
+- Applied prior lessons: quick token scale only.
+- What I did: Halo stops ×1.35 (0.32/0.14/0.04 → 0.43/0.19/0.05); blur 14px → 19px.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push contact/faq + crest glow to main
+- Task: Push pending UI work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; always-bank-every-self-grade (pre-commit blocked grade-only; banked crest-glow-needs-layer-not-opacity then re-committed).
+- What I did: Committed efa220f on main (contact/faq no-glow cards + hero crest halo +35%), banked node, pushed origin/main 39bd7db..efa220f.
+- What cost the points: n/a
+- Banked: crest-glow-needs-layer-not-opacity
+
+### 2026-07-29 · Chaos desktop pings no-overlap no-border
+- Task: Chaos side — no bordered TSLA-style cards; no overlap; random desktop pop-ins.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first; desktop-only scope; mobile rolodex preserved.
+- What I did: Replaced red-outline chaos-card + interrupt chrome with borderless text snipes on desktop. Added index.js layout engine: shuffle, collision-checked random placement (pad 16), max 5 visible, cycle every 4.4s with stagger. Mobile keeps interrupt rolodex cards.
+- What cost the points: Not eyeballed on a real desktop viewport in this turn; user confirm is the finish line.
+- Banked: n/a
+
+### 2026-07-29 · Chaos pings new soft borders
+- Task: Give chaos pings new borders (not the old red left-stripe cards).
+- Self-grade: **10/10**
+- Applied prior lessons: operator follow-up / second-ask-is-final; not restoring the rejected chrome.
+- What I did: Soft chat-pill frames on .chaos-card + .chaos-interrupt — dark fill, 1px white/14 border, 12px radius, light shadow. Stamp is a small neutral pill. No red left accent.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos sideways tickers
+- Task: Remove sideways tickers from chaos hero side.
+- Self-grade: **10/10**
+- Applied prior lessons: quick path; remove dead CSS with markup.
+- What I did: Deleted top/middle/bottom .chaos-ticker HTML and related CSS/media-query refs.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos toast, emoji cluster, rocket
+- Task: Remove green profit toast, emoji cluster, spinning rocket from chaos pane.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect screenshots → exact nodes; delete markup + CSS.
+- What I did: Removed .chaos-toast, .chaos-emoji-cluster, .chaos-rocket (HTML + CSS + mobile hide list).
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Remove chaos fake chart +$10,432
+- Task: Green +$10,432 still visible after toast removal.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (CSS ::after content, not the toast).
+- What I did: Removed .chaos-fake-chart (markup + CSS ::after '+$10,432') — separate from the earlier toast.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push chaos desktop pings to main
+- Task: Push chaos card work to main (operator override).
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; bank before grade-staged commit.
+- What I did: Committed fb2f2e3 on branch, FF main, pushed origin/main efa220f..fb2f2e3. Banked chaos-hero-desktop-ping-layout.
+- What cost the points: n/a
+- Banked: chaos-hero-desktop-ping-layout
+
+### 2026-07-29 · Nav dropdown hang from bar + slide
+- Task: Supported Equities (and peer) menus should slide down from the nav bar, not float below it.
+- Self-grade: **10/10**
+- Applied prior lessons: floating-menus-need-owned-surfaces; hover-bridge (kept tiny drop); simplest-root-fix (the 2.45rem drop was the float gap).
+- What I did: --nav-dropdown-drop 2.45rem/1.65rem → 0.28rem. Deck panel border-radius 0 0 12px 12px so it hangs from the bar; panel open/close adds slight translateY with clip-path; option stagger unchanged.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Restore magnetic + slide-up close
+- Task: Magnetic pull gone; click-away snap-disappears instead of sliding up.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying (document click passed immediate:true); settle animation fill that locked item transforms.
+- What I did: Outside-click/Escape/self-toggle now animate close (immediate false). After open cascade, settleDeckForMagnetic clears animation fill so link magnetic transforms work. Clear settle before close so CSS slide-up runs. Panel keyframes clip-path only. Cache-bust nav-dropdown.js?v=15.
+- What cost the points: n/a
+- Banked: n/a
+
+### 2026-07-29 · Push nav dropdown fix to main
+- Task: Push nav dropdown hang + magnetic + slide-up close to main.
+- Self-grade: **10/10**
+- Applied prior lessons: explicit-push-main-is-operator-override; bank with grade for pre-commit.
+- What I did: Committed 50fa1e3, FF main, pushed origin/main fb2f2e3..50fa1e3. Banked nav-dropdown-animate-close-not-immediate.
+- What cost the points: n/a
+- Banked: nav-dropdown-animate-close-not-immediate
+
+### 2026-07-29 · Win = strictly crossed TP1
+- Task: Win definition must be strictly TP1 cross only.
+- Self-grade: **10/10**
+- Applied prior lessons: inspect-data-before-querying; one rule for headline + by-ticker + filters.
+- What I did: Removed failed-setup carve-out and terminal-exit gate on isWinner. Win = hasTp1Hit (corroborated TP1 stamp, later target, or TP exit/status). Aligned track-record-app, signal-history-app, audit-track-record, page methodology copy.
 - What cost the points: n/a
 - Banked: n/a

@@ -405,8 +405,12 @@
 {"from":"compact-over-stacked","to":"verify-in-a-real-browser","rel":"supports"}
 {"from":"lan-member-preview-needs-render-proof","to":"verify-in-a-real-browser","rel":"refines"}
 {"from":"lan-member-preview-needs-render-proof","to":"client-gating-hides-ui-not-source","rel":"example-of"}
+{"from":"lan-member-preview-needs-render-proof","to":"preview-cache-must-not-mask-code","rel":"complements"}
+{"from":"local-preview-market-data-needs-same-origin-proxy","to":"lan-member-preview-needs-render-proof","rel":"refines"}
+{"from":"local-preview-market-data-needs-same-origin-proxy","to":"proof-surfaces-fail-empty-not-fake","rel":"supports"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"compact-over-stacked","rel":"refines"}
 {"from":"compact-three-part-header-intrinsic-edges","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"mobile-rows-need-shared-explicit-tracks","to":"compact-three-part-header-intrinsic-edges","rel":"refines"}
 {"from": "perf-cli-chrome-path-env", "to": "perf-lighthouse-chrome-fallback", "rel": "supports"}
 {"from":"member-identity-one-surface","to":"nav-footer-injection","rel":"refines"}
 {"from":"member-identity-one-surface","to":"member-portal-features","rel":"organizes"}
@@ -452,6 +456,8 @@
 {"from": "chip-rows-one-line-mobile", "to": "design-consistency-non-negotiable", "rel": "example-of"}
 {"from": "composite-labels-stepped-type", "to": "design-consistency-non-negotiable", "rel": "complements"}
 {"from":"sector-flow-producer-on-vps","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
+{"from":"persist-self-grades","to":"range-gates-not-head-commits","rel":"supports"}
+{"from":"explicit-push-main-is-operator-override","to":"branch-isolation-posture","rel":"refines"}
 {"from":"localhost-preview-auth-gated-pages","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"hidden-attr-loses-to-display-rule","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-17","updated":"2026-07-17"}
 {"from":"think-bank-connectivity-soft-ship-gate","to":"jsonl-union-collision-resistant-store","rel":"refines"}
@@ -502,3 +508,434 @@
 {"from": "localhost-port-may-serve-stale-worktree", "to": "inspect-data-before-querying", "rel": "example-of"}
 {"from": "localhost-port-may-serve-stale-worktree", "to": "mobile-hero-toggle-is-not-the-label-layer", "rel": "related"}
 {"from": "explicit-push-main-is-operator-override", "to": "claim-visible-only-after-deploy", "rel": "related"}
+{"from": "auth-nav-flags-vs-supabase-session", "to": "supabase-single-client", "rel": "related"}
+{"from": "auth-nav-flags-vs-supabase-session", "to": "fix-the-firing-mechanism-not-the-resting-state", "rel": "example-of"}
+{"from": "auth-nav-flags-vs-supabase-session", "to": "pkce-double-exchange-race", "rel": "related"}
+{"from": "logout-scope-local-not-global", "to": "auth-nav-flags-vs-supabase-session", "rel": "related"}
+{"from": "logout-scope-local-not-global", "to": "supabase-single-client", "rel": "related"}
+{"from":"nav-dropdown-click-not-hover","to":"hover-bridge-pseudo-doesnt-catch-hits","rel":"supersedes"}
+{"from":"nav-dropdown-click-not-hover","to":"nav-dropdown-hover-bridge","rel":"refines"}
+{"from":"nav-dropdown-click-not-hover","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"nav-dropdown-click-not-hover","to":"client-service-need-first","rel":"supports"}
+{"from":"nav-dropdown-click-not-hover","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"example-of"}
+{"from":"collapsible-member-nav-desktop","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"collapsible-member-nav-desktop","to":"nav-dropdown-click-not-hover","rel":"complements"}
+{"from":"collapsible-member-nav-desktop","to":"client-service-need-first","rel":"supports"}
+{"from":"collapsible-member-nav-desktop","to":"shared-working-tree-collisions-need-isolation","rel":"example-of"}
+{"from":"collapsible-member-nav-desktop","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"supports"}
+{"from":"ci-job-permissions-replace-defaults","to":"fix-the-firing-mechanism-not-the-resting-state","rel":"example-of"}
+{"from":"ci-job-permissions-replace-defaults","to":"human-gated-ops-need-ci-drift-contracts","rel":"relates-to"}
+{"from":"think-bank-iris-pointer-trap","to":"hidden-attr-loses-to-display-rule","rel":"sibling"}
+{"from":"think-bank-iris-pointer-trap","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"collapsible-nav-sitewide","to":"collapsible-member-nav-desktop","rel":"refines"}
+{"from":"collapsible-nav-sitewide","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"collapsible-nav-sitewide","to":"client-service-need-first","rel":"supports"}
+{"from":"nav-compact-height-64","to":"density-is-a-feature","rel":"supports"}
+{"from":"nav-compact-height-64","to":"client-service-need-first","rel":"example-of"}
+{"from":"mobile-dashboard-inline-summary-and-two-column-econ","to":"mobile-rows-need-shared-explicit-tracks","rel":"refines"}
+{"from":"mobile-dashboard-inline-summary-and-two-column-econ","to":"carousel-dom-scope-moves","rel":"complements"}
+{"from":"mobile-dashboard-inline-summary-and-two-column-econ","to":"density-is-a-feature","rel":"supports"}
+{"from":"display-contents-viewport-reorder","to":"density-is-a-feature","rel":"supports"}
+{"from":"display-contents-viewport-reorder","to":"client-service-need-first","rel":"example-of"}
+{"from":"chip-rows-one-line-mobile","to":"fix-the-mechanism-not-the-symptom","rel":"example-of"}
+{"from":"price-row-uses-two-edge-layout","to":"density-is-a-feature","rel":"supports"}
+{"from":"price-row-uses-two-edge-layout","to":"mobile-rows-need-shared-explicit-tracks","rel":"refines"}
+{"from":"responsive-tape-overlays-need-scope","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"perf-faq-2026-07-18-clean-outlier-drop","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"ci-path-filters-cut-actions-minutes","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"serial-pr-merges-reconflict","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"perf-open-pr-blocks-state-advance","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"legal-review-crm-role-scope-vs-dual-check","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"footer-margin-exposes-body-bg","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"native-select-over-custom-dropdown","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-07-21","updated":"2026-07-21"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"nav-footer-injection","rel":"relates-to"}
+{"from":"global-nav-selector-collides-with-local-nav","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"preview-black-screenshot","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"preview-black-screenshot","to":"nav-runtime-dom-verify","rel":"complements"}
+{"from":"full-bleed-layout-keeps-prose-measure","to":"density-is-a-feature","rel":"complements"}
+{"from":"full-bleed-layout-keeps-prose-measure","to":"nav-footer-injection","rel":"relates-to"}
+{"from": "annotate-breakpoint-is-the-pane-not-the-word", "to": "verify-in-a-real-browser", "rel": "complements"}
+{"from": "annotate-breakpoint-is-the-pane-not-the-word", "to": "operator-prompt-style", "rel": "relates-to"}
+{"from": "divider-owned-elements-clip-in-js-not-css", "to": "annotate-breakpoint-is-the-pane-not-the-word", "rel": "complements"}
+{"from": "divider-owned-elements-clip-in-js-not-css", "to": "operator-prefers-simplest-root-fix", "rel": "relates-to"}
+{"from": "think-bank-json-is-generated-from-jsonl", "to": "verify-in-a-real-browser", "rel": "complements"}
+{"from": "think-bank-json-is-generated-from-jsonl", "to": "persist-self-grades", "rel": "relates-to"}
+{"from": "transparent-panel-drop-the-whole-skin", "to": "no-gold-outline-panel-borders", "type": "related", "note": "Both strip card chrome off dark panels; the gold-border rule is the first layer, this is the full de-skin."}
+{"from": "transparent-panel-drop-the-whole-skin", "to": "sim-chart-plot-insets", "type": "related", "note": "Same index.html Risk Simulator chart panel surface."}
+{"from": "worktree-local-preview-real-data", "to": "preview-black-screenshot", "type": "related", "note": "Both are browser-pane verification rails; serving real source+data removes the need for the injection that blacks the capture."}
+{"from": "aspect-ratio-charts-need-max-height", "to": "sim-chart-plot-insets", "type": "related", "note": "Same Risk Simulator SVG box; insets are the horizontal story, max-height the vertical one."}
+{"from": "aspect-ratio-charts-need-max-height", "to": "full-bleed-layout-keeps-prose-measure", "type": "related", "note": "Both govern what may stretch when a section goes wide: structure yes, prose measure and chart height no."}
+{"from": "sim-header-lags-behind-replay-animation", "to": "atomic-js-verification-in-flaky-panes", "type": "related", "note": "Both are about reading UI state at the right moment through a remote pane."}
+{"from": "sim-header-lags-behind-replay-animation", "to": "bcs-replay-engine", "type": "related", "note": "The lag is the replay animation the engine's output feeds."}
+{"from": "vh-clamp-must-engage-at-the-reported-viewport", "to": "verify-in-a-real-browser", "rel": "complements"}
+{"from": "flag-risk-once-then-act", "to": "operator-prompt-style", "type": "related", "note": "Both describe how Hamza issues instructions and what he expects back."}
+{"from": "svg-textpath-routing-guide-not-drawn-line", "to": "anchor-decoration-to-measured-glyphs-not-boxes", "rel": "complements", "note": "Same feature: one is how the words ride a curve, the other is how the curve finds the numbers."}
+{"from": "anchor-decoration-to-measured-glyphs-not-boxes", "to": "dont-hardcode-derived-data", "rel": "complements", "note": "Same principle in two dimensions: derive positions from layout, derive labels from data."}
+{"from": "svg-textpath-routing-guide-not-drawn-line", "to": "no-gold-outline-panel-borders", "rel": "related", "note": "Both are the BCS premium line: decoration earns its place by carrying meaning, not by being drawn."}
+{"from": "mask-stroke-reveal-beats-rect-wipe", "to": "svg-textpath-routing-guide-not-drawn-line", "rel": "complements", "note": "The mask reveal is what frees the guide curves from having to be x-monotonic."}
+{"from": "one-sentence-one-size-fit-globally", "to": "svg-textpath-routing-guide-not-drawn-line", "rel": "complements", "note": "Per-fragment curves make a global fit pass mandatory, not optional."}
+{"from": "one-sentence-one-size-fit-globally", "to": "verify-in-a-real-browser", "rel": "complements", "note": "Names two ways a real-browser check can quietly give the wrong answer."}
+{"from": "finish-abandoned-worktree-rebase-onto-main", "to": "new-pr-needs-new-head-branch", "type": "related", "note": "Same problem family: PR head identity after a prior ship on that branch."}
+{"from": "finish-abandoned-worktree-rebase-onto-main", "to": "shared-working-tree-collisions-need-isolation", "type": "complements", "note": "Finish work inside the existing worktree; do not borrow the main checkout."}
+{"from":"remove-refs-in-lockstep","to":"negative-margin-needs-width-grow","rel":"complements"}
+{"from":"ribbon-completion-tied-to-frame","to":"remove-refs-in-lockstep","rel":"complements"}
+{"from":"negative-margin-needs-width-grow","to":"ribbon-completion-tied-to-frame","rel":"complements"}
+{"from":"worktree-env-inheritance","to":"remove-refs-in-lockstep","rel":"complements"}
+{"from":"scroll-artwork-masks-live-content","to":"scroll-motion-must-degrade-visible","rel":"refines"}
+{"from":"scroll-artwork-masks-live-content","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"complements"}
+{"from":"one-scroll-story-one-progress-owner","to":"ribbon-completion-tied-to-frame","rel":"refines"}
+{"from":"one-scroll-story-one-progress-owner","to":"scroll-motion-must-degrade-visible","rel":"complements"}
+{"from":"requested-preview-lifetime-outlives-turn","to":"lan-member-preview-needs-render-proof","rel":"refines"}
+{"from":"requested-preview-lifetime-outlives-turn","to":"preview-cache-must-not-mask-code","rel":"complements"}
+{"from":"chart-decoration-uses-chart-coordinates","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"refines"}
+{"from":"chart-decoration-uses-chart-coordinates","to":"scroll-artwork-masks-live-content","rel":"complements"}
+{"from":"chart-decoration-uses-chart-coordinates","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"refines","active":false,"updated":"2026-07-23","reason":"The source node was superseded after the operator clarified the coordinate frame."}
+{"from":"chart-decoration-uses-chart-coordinates","to":"scroll-artwork-masks-live-content","rel":"complements","active":false,"updated":"2026-07-23","reason":"The source node was superseded after the operator clarified the coordinate frame."}
+{"from":"performance-bloom-bridges-to-simulator","to":"annotate-breakpoint-is-the-pane-not-the-word","rel":"refines"}
+{"from":"performance-bloom-bridges-to-simulator","to":"scroll-artwork-masks-live-content","rel":"complements"}
+{"from":"relocation-preserves-approved-animation-presence","to":"one-scroll-story-one-progress-owner","rel":"refines"}
+{"from":"relocation-preserves-approved-animation-presence","to":"performance-bloom-bridges-to-simulator","rel":"complements"}
+{"from":"performance-story-prefers-botanical-growth","to":"one-scroll-story-one-progress-owner","rel":"refines"}
+{"from":"performance-story-prefers-botanical-growth","to":"performance-bloom-bridges-to-simulator","rel":"complements"}
+{"from":"numbers-ornament-lineart-gold-corners","to":"performance-story-prefers-botanical-growth","type":"refines","source":"grok-self-grade"}
+{"from":"numbers-ornament-lineart-gold-corners","to":"client-service-need-first","type":"supports","source":"grok-self-grade"}
+{"from":"local-preview-needs-inject-server-for-live-stats","to":"numbers-ornament-lineart-gold-corners","type":"supports","source":"grok-self-grade"}
+{"from":"local-preview-needs-inject-server-for-live-stats","to":"proof-surfaces-fail-empty-not-fake","type":"example-of","source":"grok-self-grade"}
+{"from":"floral-bleed-shared-section-band","to":"overflow-x-clip-rule","type":"example-of","source":"grok-self-grade"}
+{"from":"floral-bleed-shared-section-band","to":"numbers-ornament-lineart-gold-corners","type":"refines","source":"grok-self-grade"}
+{"from":"index-florals-map-all-sources-to-dark-bands","to":"numbers-ornament-lineart-gold-corners","type":"refines","source":"grok-self-grade"}
+{"from":"index-florals-map-all-sources-to-dark-bands","to":"floral-bleed-shared-section-band","type":"supports","source":"grok-self-grade"}
+{"from":"ornament-src-must-match-named-upload","to":"index-florals-map-all-sources-to-dark-bands","type":"refines","source":"grok-self-grade"}
+{"from":"verify-briefing-notify-subject-by-type","to":"ornament-src-must-match-named-upload","type":"related","source":"self-grade"}
+{"from": "one-shell-not-four-max-widths", "to": "client-service-need-first", "type": "supports"}
+{"from": "one-shell-not-four-max-widths", "to": "no-gold-outline-panel-borders", "type": "relates"}
+{"from": "sliding-indicator-needs-an-axis", "to": "one-shell-not-four-max-widths", "type": "relates"}
+{"from": "reuse-the-sibling-pages-control", "to": "floating-menus-need-owned-surfaces", "type": "relates"}
+{"from": "reuse-the-sibling-pages-control", "to": "one-shell-not-four-max-widths", "type": "relates"}
+{"from": "operator-second-ask-is-final-not-a-reprompt", "to": "explicit-push-main-is-operator-override", "rel": "refines", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "operator-second-ask-is-final-not-a-reprompt", "to": "operator-prompt-style", "rel": "relates-to", "source": "operator-signal", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "think-bank-build-is-not-the-ship-gate", "to": "persist-self-grades", "rel": "refines", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "think-bank-build-is-not-the-ship-gate", "to": "perf-state-write-verify", "rel": "relates-to", "source": "self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-cycle-git-branch-check-first","rel":"refines","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
+{"from":"perf-pricing-clean-2026-07-25","to":"perf-open-pr-blocks-state-advance","rel":"relates-to","source":"self-grade","created":"2026-07-25","updated":"2026-07-25"}
+{"from": "footer-ornament-mirrors-to-page-top", "to": "client-service-need-first", "type": "constrained-by"}
+{"from": "footer-ornament-mirrors-to-page-top", "to": "numbers-ornament-lineart-gold-corners", "rel": "refines", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "footer-ornament-mirrors-to-page-top", "to": "ornament-src-must-match-named-upload", "rel": "supports", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from": "about-chaos-hero-owns-the-top", "to": "footer-ornament-mirrors-to-page-top", "rel": "exception-to", "source": "grok-self-grade", "created": "2026-07-25", "updated": "2026-07-25"}
+{"from":"mobile-dead-space-is-two-stacked-paddings","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"index-media-blocks-precede-base-rules","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"index-media-blocks-precede-base-rules","to":"mobile-dead-space-is-two-stacked-paddings","rel":"refines","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"native-select-under-a-custom-face","to":"client-service-need-first","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"memory-gate-needs-grade-and-node-together","to":"index-media-blocks-precede-base-rules","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"memory-gate-needs-grade-and-node-together","to":"verify-in-a-real-browser","rel":"refines","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"ancestor-scoped-rules-break-on-move","to":"index-media-blocks-precede-base-rules","rel":"refines","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"stub-the-cdn-import-to-boot-locally","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"restore-moved-siblings-back-to-front","to":"ancestor-scoped-rules-break-on-move","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"restore-moved-siblings-back-to-front","to":"verify-in-a-real-browser","rel":"supports","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"display-contents-to-share-a-row","to":"ancestor-scoped-rules-break-on-move","rel":"alternative-to","source":"self-grade","created":"2026-07-26","updated":"2026-07-26"}
+{"from":"tp-stamps-need-corroboration","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"derive-published-stats-from-live-rows","to":"tp-stamps-need-corroboration","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"derive-published-stats-from-live-rows","to":"win-rate-two-definitions","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"healthcheck-is-liveness-not-readiness","to":"derive-published-stats-from-live-rows","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"paypal-added-as-secondary-checkout","to":"stripe-payment-stack","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"paypal-added-as-secondary-checkout","to":"fontawesome-subset-check-before-icons","rel":"supports","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"smoke-test-css-class-coupling","to":"paypal-added-as-secondary-checkout","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from":"smoke-test-css-class-coupling","to":"fontawesome-subset-check-before-icons","rel":"related","source":"self-grade","created":"2026-07-27","updated":"2026-07-27"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "single-owner-global-hooks-need-events", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "capture-stoppropagation-kills-own-bubble-handlers", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "assertion-tolerance-must-match-value-units", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-contract-value-reuses-reprice-engine", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from":"live-contract-value-reuses-reprice-engine","to":"filtered-signal-metrics-preserve-definitions","rel":"supports"}
+{"from":"scale-outs-trade-payoff-for-hit-rate","to":"bucket-vs-target-ranges-are-different-quantities","rel":"supports"}
+{"from":"scale-outs-trade-payoff-for-hit-rate","to":"live-contract-value-reuses-reprice-engine","rel":"supports"}
+{"from": "responsive-css-written-is-not-verified", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "touch-target-floor-beats-compact-layout", "to": "compact-over-stacked", "rel": "refines", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "touch-target-floor-beats-compact-layout", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "responsive-css-written-is-not-verified", "to": "live-contract-value-reuses-reprice-engine", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "stacking-a-flex-child-shifts-sibling-alignment", "to": "touch-target-floor-beats-compact-layout", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "stacking-a-flex-child-shifts-sibling-alignment", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "monitor-on-an-unreachable-endpoint-is-silent", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "verifier-skip-is-not-a-pass", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "verifier-skip-is-not-a-pass", "to": "inverting-a-default-state-inverts-its-test", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "inverting-a-default-state-inverts-its-test", "to": "scroll-driven-state-needs-a-user-override", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "scroll-driven-state-needs-a-user-override", "to": "nav-footer-injection", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "scroll-driven-state-needs-a-user-override", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "component-markup-has-as-many-sources-as-call-sites", "to": "nav-footer-injection", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "component-markup-has-as-many-sources-as-call-sites", "to": "search-by-component-not-by-decoration", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "search-by-component-not-by-decoration", "to": "no-unnecessary-icons", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "component-markup-has-as-many-sources-as-call-sites", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "seek-animations-dont-wait-on-them", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "seek-animations-dont-wait-on-them", "to": "verifier-skip-is-not-a-pass", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "measure-the-container-before-sizing-motion", "to": "density-is-a-feature", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "measure-the-container-before-sizing-motion", "to": "inspect-data-before-querying", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "mobile-is-a-different-composition-not-a-shrink", "to": "client-service-need-first", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "mobile-is-a-different-composition-not-a-shrink", "to": "responsive-css-written-is-not-verified", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "mobile-is-a-different-composition-not-a-shrink", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "real-data-claims-constrain-the-card", "to": "authenticity-refactor", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "real-data-claims-constrain-the-card", "to": "performance-numbers-must-be-fenced", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "real-data-claims-constrain-the-card", "to": "client-service-need-first", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "new-field-values-need-a-narrowest-width-fit-check", "to": "responsive-css-written-is-not-verified", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "new-field-values-need-a-narrowest-width-fit-check", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "state-driven-card-beats-duplicated-variants", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "state-driven-card-beats-duplicated-variants", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-data-must-survive-its-own-edge-cases", "to": "inspect-data-before-querying", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-data-must-survive-its-own-edge-cases", "to": "real-data-claims-constrain-the-card", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "live-data-must-survive-its-own-edge-cases", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "market-times-render-in-market-time", "to": "dont-hardcode-derived-data", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "market-times-render-in-market-time", "to": "date-only-strings-parse-by-parts", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "date-only-strings-parse-by-parts", "to": "live-data-must-survive-its-own-edge-cases", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "market-times-render-in-market-time", "to": "telegram-signal-delivery", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "labels-built-before-hydration-must-not-copy-data", "to": "live-data-must-survive-its-own-edge-cases", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "labels-built-before-hydration-must-not-copy-data", "to": "lazy-script-missed-domcontentloaded", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "removing-a-ui-element-can-remove-a-data-source", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "removing-a-ui-element-can-remove-a-data-source", "to": "state-driven-card-beats-duplicated-variants", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "apply-lessons-banked-this-session", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "apply-lessons-banked-this-session", "to": "persist-self-grades", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "sweep-orphans-when-removing-a-feature", "to": "removing-a-ui-element-can-remove-a-data-source", "rel": "supports", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "sweep-orphans-when-removing-a-feature", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "related", "source": "self-grade", "created": "2026-07-28", "updated": "2026-07-28"}
+{"from": "two-scripts-one-component-bridge-with-events", "to": "labels-built-before-hydration-must-not-copy-data", "rel": "supports", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "two-scripts-one-component-bridge-with-events", "to": "state-driven-card-beats-duplicated-variants", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "transient-animation-dom-must-unwrap", "to": "measure-the-container-before-sizing-motion", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "transient-animation-dom-must-unwrap", "to": "new-field-values-need-a-narrowest-width-fit-check", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "browser-pane-js-has-a-30s-ceiling", "to": "seek-animations-dont-wait-on-them", "rel": "related", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from": "browser-pane-js-has-a-30s-ceiling", "to": "verify-in-a-real-browser", "rel": "supports", "source": "self-grade", "created": "2026-07-29", "updated": "2026-07-29"}
+{"from":"floral-opacity-multi-surface","to":"client-service-need-first","type":"supports"}
+{"from":"floral-opacity-multi-surface","to":"operator-prefers-simplest-root-fix","type":"example-of"}
+{"from":"crest-glow-needs-layer-not-opacity","to":"no-gold-outline-panel-borders","type":"related"}
+{"from":"crest-glow-needs-layer-not-opacity","to":"client-service-need-first","type":"supports"}
+{"from":"chaos-hero-desktop-ping-layout","to":"client-service-need-first","type":"supports"}
+{"from":"chaos-hero-desktop-ping-layout","to":"crest-glow-needs-layer-not-opacity","type":"related"}
+{"from":"nav-dropdown-animate-close-not-immediate","to":"hover-bridge-pseudo-doesnt-catch-hits","type":"related"}
+{"from":"nav-dropdown-animate-close-not-immediate","to":"floating-menus-need-owned-surfaces","type":"supports"}
+{"from":"win-strictly-tp1-cross-only","to":"track-record-two-models","type":"refines"}
+{"from":"win-strictly-tp1-cross-only","to":"performance-numbers-must-be-fenced","type":"supports"}
+{"from":"filtered-signal-metrics-preserve-definitions","to":"win-strictly-tp1-cross-only","rel":"supports"}
+{"from":"filtered-signal-metrics-preserve-definitions","to":"track-record-two-models","rel":"supports"}
+{"from":"sector-flow-history-is-already-there","to":"sector-flow-producer-on-vps","type":"refines"}
+{"from":"sector-flow-history-is-already-there","to":"client-service-need-first","type":"supports"}
+{"from":"paged-reads-for-multiday-supabase-windows","to":"sector-flow-history-is-already-there","type":"supports"}
+{"from":"diverging-for-polarity-sequential-for-magnitude","to":"chart-decoration-uses-chart-coordinates","type":"supports"}
+{"from":"diverging-for-polarity-sequential-for-magnitude","to":"design-consistency-non-negotiable","type":"supports"}
+{"from":"diverging-for-polarity-sequential-for-magnitude","to":"svg-marker-userspace-for-data-strokes","type":"refines"}
+{"from":"diverging-for-polarity-sequential-for-magnitude","to":"performance-numbers-must-be-fenced","type":"supports"}
+{"from":"text-only-module-checks-hide-syntax-errors","to":"smoke-test-css-class-coupling","type":"refines"}
+{"from":"text-only-module-checks-hide-syntax-errors","to":"localhost-preview-auth-gated-pages","type":"supports"}
+{"from":"run-verify-think-bank-before-pushing-a-node","to":"text-only-module-checks-hide-syntax-errors","type":"supports"}
+{"from":"run-verify-think-bank-before-pushing-a-node","to":"hygiene-state-branch-drift-reconcile","type":"supports"}
+{"from":"paged-reads-need-a-total-order","to":"paged-reads-for-multiday-supabase-windows","type":"refines"}
+{"from":"module-imports-need-their-own-cache-bust","to":"css-page-split-overflow-drift","type":"supports"}
+{"from":"module-imports-need-their-own-cache-bust","to":"run-verify-think-bank-before-pushing-a-node","type":"supports"}
+{"from":"guard-the-syntax-not-the-filename","to":"text-only-module-checks-hide-syntax-errors","type":"supports"}
+{"from":"guard-the-syntax-not-the-filename","to":"module-imports-need-their-own-cache-bust","type":"relates"}
+{"from":"svg-motion-size-for-rendered-scale","to":"localhost-preview-auth-gated-pages","type":"supports"}
+{"from":"svg-motion-size-for-rendered-scale","to":"guard-the-syntax-not-the-filename","type":"relates"}
+{"from":"remote-session-previews-need-a-file-not-a-url","to":"localhost-preview-auth-gated-pages","type":"refines"}
+{"from":"remote-session-previews-need-a-file-not-a-url","to":"svg-motion-size-for-rendered-scale","type":"relates"}
+{"from":"attribution-is-weight-times-move-not-flow","to":"client-service-need-first","type":"supports"}
+{"from":"rem-columns-when-header-and-rows-differ-in-font-size","to":"svg-motion-size-for-rendered-scale","type":"relates"}
+{"from":"grep-a-sibling-value-before-editing-a-duplicated-list","to":"guard-the-syntax-not-the-filename","type":"supports"}
+{"from":"finnhub-quote-quirks-zero-and-dotted-tickers","to":"attribution-is-weight-times-move-not-flow","type":"supports"}
+{"from":"finnhub-quote-quirks-zero-and-dotted-tickers","to":"paged-reads-need-a-total-order","type":"relates"}
+{"from":"size-the-fetch-to-what-the-ui-renders","to":"finnhub-quote-quirks-zero-and-dotted-tickers","type":"refines"}
+{"from":"ship-a-reason-field-on-every-degraded-response","to":"remote-session-previews-need-a-file-not-a-url","type":"supports"}
+{"from":"ship-a-reason-field-on-every-degraded-response","to":"size-the-fetch-to-what-the-ui-renders","type":"relates"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"grep-a-sibling-value-before-editing-a-duplicated-list","type":"relates"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"one-sticky-navigation-owner-per-page","to":"global-nav-selector-collides-with-local-nav","rel":"refines"}
+{"from":"one-sticky-navigation-owner-per-page","to":"due-diligence-trust-builder","rel":"supports"}
+{"from":"measure-scroll-reference-contract","to":"one-scroll-story-one-progress-owner","rel":"refines"}
+{"from":"measure-scroll-reference-contract","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"relationship-maps-stage-then-isolate","to":"v2-map-grid-svg-spokes","rel":"refines"}
+{"from":"relationship-maps-stage-then-isolate","to":"svg-marker-userspace-for-data-strokes","rel":"complements"}
+{"from":"relationship-maps-stage-then-isolate","to":"mobile-is-a-different-composition-not-a-shrink","rel":"supports"}
+{"from":"js-injected-components-reveal-atomically","to":"nav-footer-injection","rel":"refines"}
+{"from":"js-injected-components-reveal-atomically","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"js-injected-components-reveal-atomically","to":"component-markup-has-as-many-sources-as-call-sites","rel":"complements"}
+{"from":"homepage-headline-outcome-before-mechanism","to":"client-service-need-first","rel":"supports"}
+{"from":"unsolvable-option-marks-use-intrinsic-floor","to":"live-contract-value-reuses-reprice-engine","rel":"refines"}
+{"from":"unsolvable-option-marks-use-intrinsic-floor","to":"real-data-claims-constrain-the-card","rel":"supports"}
+{"from":"read-the-code-before-editing-it","to":"grep-a-sibling-value-before-editing-a-duplicated-list","rel":"complements"}
+{"from":"repeated-observation-needs-a-ticket-or-silence","to":"verify-in-a-real-browser","rel":"complements"}
+{"from":"repeated-observation-needs-a-ticket-or-silence","to":"weak-model-strong-rails","rel":"supports"}
+{"from":"perf-cycle-2026-08-04-signal-spy","to":"repeated-observation-needs-a-ticket-or-silence","rel":"supports"}
+{"from":"count-the-sharpens-then-stop-rewording","to":"weak-model-strong-rails","rel":"supports"}
+{"from":"count-the-sharpens-then-stop-rewording","to":"verify-in-a-real-browser","rel":"complements"}
+{"from":"count-the-sharpens-then-stop-rewording","to":"persist-self-grades","rel":"complements"}
+{"from":"perf-cycle-2026-08-04-signal-spy","to":"perf-cycle-signal-meta-2026-08-01","rel":"refines"}
+{"from":"perf-cycle-2026-08-04-signal-spy","to":"perf-routine-staged-sweep","rel":"supports"}
+{"from":"reproduce-ci-failure-at-the-failing-ref","to":"perf-state-check-head-vs-disk","rel":"supports"}
+{"from":"reproduce-ci-failure-at-the-failing-ref","to":"verify-in-a-real-browser","rel":"supports"}
+{"from": "ornament-alpha-channel-is-the-weight", "to": "footer-ornament-sitewide-weight-cost", "rel": "resolves"}
+{"from": "ornament-alpha-channel-is-the-weight", "to": "hero-floral-ornament-recipe", "rel": "supports"}
+{"from": "decorative-image-can-be-the-lcp-element", "to": "ornament-alpha-channel-is-the-weight", "rel": "supports"}
+{"from": "decorative-image-can-be-the-lcp-element", "to": "perf-report-triage", "rel": "supports"}
+{"from": "ornament-alpha-channel-is-the-weight", "to": "repeated-observation-needs-a-ticket-or-silence", "rel": "resolves"}
+{"from":"fixed-column-grid-strands-added-cards","to":"nav-footer-injection","rel":"supports"}
+{"from":"exit-mode-loss-is-runner-concentration","to":"bcs-replay-engine","rel":"supports"}
+{"from":"exit-mode-loss-is-runner-concentration","to":"track-record-two-models","rel":"supports"}
+{"from":"validation-guards-must-cover-every-pricing-path","to":"bcs-replay-engine","rel":"supports"}
+{"from":"validation-guards-must-cover-every-pricing-path","to":"exit-mode-loss-is-runner-concentration","rel":"supports"}
+{"from":"tp3-rate-is-the-edge","to":"exit-mode-loss-is-runner-concentration","rel":"supports"}
+{"from":"tp3-rate-is-the-edge","to":"bcs-replay-engine","rel":"supports"}
+{"from":"shadow-put-is-not-the-live-put-path","to":"tp3-rate-is-the-edge","rel":"supports"}
+{"from":"shadow-put-is-not-the-live-put-path","to":"telegram-signal-delivery","rel":"supports"}
+{"from":"shadow-edge-is-agreement-not-volume","to":"shadow-put-is-not-the-live-put-path","rel":"refines"}
+{"from":"shadow-edge-is-agreement-not-volume","to":"tp3-rate-is-the-edge","rel":"supports"}
+{"from":"split-candidate-edge-against-incumbent-state","to":"shadow-edge-is-agreement-not-volume","rel":"supports"}
+{"from":"agreement-tier-is-a-meta-artifact","to":"shadow-edge-is-agreement-not-volume","rel":"refines"}
+{"from":"agreement-tier-is-a-meta-artifact","to":"split-candidate-edge-against-incumbent-state","rel":"supports"}
+{"from":"pooled-cohort-can-be-one-ticker-in-disguise","to":"agreement-tier-is-a-meta-artifact","rel":"supports"}
+{"from":"pooled-cohort-can-be-one-ticker-in-disguise","to":"never-fabricate-a-data-number","rel":"supports"}
+{"from":"bucket-vs-target-ranges-are-different-quantities","to":"bcs-replay-engine","rel":"refines"}
+{"from":"bucket-vs-target-ranges-are-different-quantities","to":"exit-mode-loss-is-runner-concentration","rel":"refines"}
+{"from":"measured-inputs-are-still-a-modeled-outcome","to":"track-record-two-models","rel":"supports"}
+{"from":"measured-inputs-are-still-a-modeled-outcome","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from":"harness-by-slicing-verifies-gated-pages","to":"verify-in-a-real-browser","rel":"supports"}
+{"from":"harness-by-slicing-verifies-gated-pages","to":"client-gating-hides-ui-not-source","rel":"supports"}
+{"from":"fixed-column-grid-strands-added-cards","to":"flex-fill-scroll-basis-zero","rel":"sibling","reason":"both are flex-basis-misapplied-to-the-wrong-axis gotchas"}
+{"from":"flex-item-min-width-auto-clips-long-text","to":"fixed-column-grid-strands-added-cards","rel":"refines"}
+{"from":"flex-item-min-width-auto-clips-long-text","to":"overflow-x-clip-rule","rel":"supports"}
+{"from": "fixed-column-grid-strands-added-cards", "to": "flex-fill-scroll-basis-zero", "rel": "sibling", "reason": "both are flex-basis-misapplied-to-the-wrong-axis gotchas"}
+{"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "nav-footer-injection", "rel": "refines"}
+{"from": "explicit-visibility-visible-escapes-ancestor-gates", "to": "guide-pages-auth-loads-late", "rel": "supports"}
+{"from": "closing-a-pr-does-not-prevent-its-merge", "to": "range-gates-not-head-commits", "rel": "supports"}
+{"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "pages-rerun-duplicate-artifacts", "rel": "refines"}
+{"from": "deploy-gated-on-test-dies-when-test-self-cancels", "to": "deploy-resilient-to-bad-memory-json", "rel": "sibling"}
+{"from":"copy-pinned-guards-follow-the-constant","to":"bucket-vs-target-ranges-are-different-quantities","rel":"supports"}
+{"from":"bucket-vs-target-ranges-are-different-quantities","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
+{"from":"copy-pinned-guards-follow-the-constant","to":"think-bank-verify-is-the-ci-gate","rel":"supports"}
+{"from":"dead-space-is-a-layout-bug-not-a-styling-one","to":"density-is-a-feature","rel":"supports"}
+{"from":"reuse-the-neighbours-computed-values-verbatim","to":"harness-by-slicing-verifies-gated-pages","rel":"supports"}
+{"from":"reuse-the-neighbours-computed-values-verbatim","to":"dead-space-is-a-layout-bug-not-a-styling-one","rel":"supports"}
+{"from":"check-what-a-deleted-element-carries","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
+{"from":"check-what-a-deleted-element-carries","to":"performance-numbers-must-be-fenced","rel":"supports"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "operator-verifies-the-render", "rel": "extends"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "copy-pinned-guards-follow-the-constant", "rel": "supports"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "deploy-gated-on-test-dies-when-test-self-cancels", "rel": "supports"}
+{"from": "operator-reports-symptoms-at-the-deployed-surface", "to": "think-bank-verify-is-the-ci-gate", "rel": "supports"}
+{"from": "operator-miner-reads-the-wrong-field", "to": "operator-reports-symptoms-at-the-deployed-surface", "rel": "supports"}
+{"from": "operator-miner-reads-the-wrong-field", "to": "operator-prefers-simplest-root-fix", "rel": "supports"}
+{"from": "conclusive-evidence-is-the-stop-condition", "to": "atomic-js-verification-in-flaky-panes", "rel": "supports"}
+{"from": "conclusive-evidence-is-the-stop-condition", "to": "verify-in-a-real-browser", "rel": "refines"}
+{"from": "run-the-repo-audit-block-before-merging", "to": "reproduce-ci-failure-at-the-failing-ref", "rel": "generalizes"}
+{"from": "run-the-repo-audit-block-before-merging", "to": "copy-pinned-guards-follow-the-constant", "rel": "generalizes"}
+{"from": "run-the-repo-audit-block-before-merging", "to": "weak-model-strong-rails", "rel": "supports"}
+{"from": "read-state-from-the-authority-not-a-local-copy", "to": "closing-a-pr-does-not-prevent-its-merge", "rel": "generalizes"}
+{"from": "read-state-from-the-authority-not-a-local-copy", "to": "hygiene-state-branch-drift-reconcile", "rel": "generalizes"}
+{"from": "read-state-from-the-authority-not-a-local-copy", "to": "inspect-data-model-before-writing-the-query", "rel": "supports"}
+{"from": "sharpen-the-node-that-already-owns-the-cause", "to": "weak-model-strong-rails", "rel": "supports"}
+{"from": "sharpen-the-node-that-already-owns-the-cause", "to": "persist-self-grades", "rel": "supports"}
+{"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"check-what-a-deleted-element-carries","rel":"supports"}
+{"from":"weekly-legal-batch-verify-fences-on-head-not-diff","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports"}
+{"from":"think-bank-node-schema-unchecked-at-write","to":"think-bank-verify-is-the-ci-gate","rel":"refines"}
+{"from":"daily-agent-state-files-serialize-badly","to":"perf-state-file-branch-drift-applies-too","rel":"relates-to"}
+{"from":"daily-agent-state-files-serialize-badly","to":"think-bank-node-schema-unchecked-at-write","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"monitor-on-an-unreachable-endpoint-is-silent","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"perf-static-fallback-cross-check-baseline","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"conclusive-evidence-is-the-stop-condition","rel":"relates-to"}
+{"from":"verifier-skip-is-not-a-pass","to":"operator-miner-reads-the-wrong-field","rel":"relates-to"}
+{"from":"re-derive-the-sample-from-current-data","to":"read-state-from-the-authority-not-a-local-copy","rel":"relates-to"}
+{"from":"re-derive-the-sample-from-current-data","to":"dont-hardcode-derived-data","rel":"relates-to"}
+{"from":"re-derive-the-sample-from-current-data","to":"hygiene-scan-pipeline","rel":"relates-to"}
+{"from":"second-identical-manual-repeat-is-the-tool-trigger","to":"sharpen-the-node-that-already-owns-the-cause","rel":"relates-to"}
+{"from":"second-identical-manual-repeat-is-the-tool-trigger","to":"repeated-observation-needs-a-ticket-or-silence","rel":"relates-to"}
+{"from":"second-identical-manual-repeat-is-the-tool-trigger","to":"count-the-sharpens-then-stop-rewording","rel":"relates-to"}
+{"from":"perf-open-pr-blocks-state-advance","to":"perf-state-file-branch-drift-applies-too","rel":"relates-to"}
+{"from":"perf-open-pr-blocks-state-advance","to":"reconcile-perf-state-against-main-before-picking-section","rel":"relates-to"}
+{"from":"distill-sources-live-on-unmerged-branches","to":"weekly-lesson-distillation","rel":"relates-to"}
+{"from":"distill-sources-live-on-unmerged-branches","to":"read-state-from-the-authority-not-a-local-copy","rel":"relates-to"}
+{"from":"distill-sources-live-on-unmerged-branches","to":"branch-isolation-posture","rel":"relates-to"}
+{"from":"operator-miner-reads-the-wrong-field","to":"verify-in-a-real-browser","type":"related","note":"both are: confirm the instrument actually observed the thing before believing its verdict"}
+{"from":"operator-miner-reads-the-wrong-field","to":"think-bank-verify-is-the-ci-gate","type":"related","note":"a command that prints a count is not a check; assert the record is present"}
+{"from": "post-market-email-subject-drift", "to": "client-service-need-first", "type": "relates", "created": "2026-08-19"}
+{"from":"historical-copy-needs-evidence-provenance","to":"due-diligence-trust-builder","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"historical-copy-needs-evidence-provenance","to":"authenticity-refactor","rel":"refines","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"historical-copy-needs-evidence-provenance","to":"inspect-data-model-before-writing-the-query","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"historical-copy-needs-evidence-provenance","to":"client-service-need-first","rel":"constrained-by","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-milestone-count-is-layout-input","to":"mobile-is-a-different-composition-not-a-shrink","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-milestone-count-is-layout-input","to":"default-to-smaller-text","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-marker-aligns-to-date-row","to":"timeline-milestone-count-is-layout-input","rel":"refines","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"timeline-marker-aligns-to-date-row","to":"mobile-is-a-different-composition-not-a-shrink","rel":"constrained-by","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"named-link-targets-reuse-browser-tabs","to":"fix-the-mechanism-not-the-symptom","rel":"example-of","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"named-link-targets-reuse-browser-tabs","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"channel-comparisons-disclose-data-windows","to":"filtered-signal-metrics-preserve-definitions","rel":"supports"}
+{"from":"channel-comparisons-disclose-data-windows","to":"dont-hardcode-derived-data","rel":"supports"}
+{"from":"no-gold-outline-panel-borders","to":"no-unnecessary-icons","rel":"complements","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"requested-preview-lifetime-outlives-turn","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"nav-footer-injection","rel":"applies-to","source":"codex-self-grade","created":"2026-08-27","updated":"2026-08-27"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"pooled-cohort-can-be-one-ticker-in-disguise","rel":"refines","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"measured-inputs-are-still-a-modeled-outcome","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"filtered-signal-metrics-preserve-definitions","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"ticker-specific-eligibility-before-global-exit-change","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-08-28","updated":"2026-08-28"}
+{"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"ticker-specific-eligibility-before-global-exit-change","rel":"complements","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"fix-the-mechanism-not-the-symptom","rel":"example-of","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"separate-target-monitor-from-entry-and-stop-cadence","to":"telegram-signal-delivery","rel":"supports","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"backtest-policy-and-execution-separately","to":"measured-inputs-are-still-a-modeled-outcome","rel":"guards","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"backtest-policy-and-execution-separately","to":"ticker-specific-eligibility-before-global-exit-change","rel":"validates","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"backtest-policy-and-execution-separately","to":"separate-target-monitor-from-entry-and-stop-cadence","rel":"tests","source":"codex-self-grade","created":"2026-08-29","updated":"2026-08-29"}
+{"from":"proof-pages-lead-with-relevant-sample","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"proof-pages-lead-with-relevant-sample","to":"refine-deletes-before-it-polishes","rel":"example-of","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"proof-pages-lead-with-relevant-sample","to":"performance-numbers-must-be-fenced","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"range-labels-align-at-edges","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"range-labels-align-at-edges","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"secondary-data-needs-a-contrast-floor","to":"default-to-smaller-text","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"secondary-data-needs-a-contrast-floor","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"account-scaled-cost-must-match-contract-count","to":"track-record-two-models","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"account-scaled-cost-must-match-contract-count","to":"derive-published-stats-from-live-rows","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"mobile-metric-value-and-label-stay-together","to":"one-mobile-heading-token","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"mobile-metric-value-and-label-stay-together","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"proof-unit-centers-with-its-supporting-detail","to":"mobile-metric-value-and-label-stay-together","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"proof-unit-centers-with-its-supporting-detail","to":"account-scaled-cost-must-match-contract-count","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"modeled-readout-keeps-fence-and-amount-separate","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"modeled-readout-keeps-fence-and-amount-separate","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"scope-caption-spans-the-whole-modeled-card","to":"modeled-readout-keeps-fence-and-amount-separate","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"scope-caption-spans-the-whole-modeled-card","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"related-readout-rows-need-a-breathing-gap","to":"scope-caption-spans-the-whole-modeled-card","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"related-readout-rows-need-a-breathing-gap","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-decorative-glow-when-it-competes-with-proof","to":"no-gold-outline-panel-borders","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-decorative-glow-when-it-competes-with-proof","to":"refine-deletes-before-it-polishes","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"hero-headline-can-carry-the-proof","to":"refine-deletes-before-it-polishes","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"hero-headline-can-carry-the-proof","to":"proof-pages-lead-with-relevant-sample","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"ticker-win-rate-bar-uses-three-fixed-zones","to":"variable-labels-need-a-fixed-scan-column","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"ticker-win-rate-bar-uses-three-fixed-zones","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"sample-counts-should-not-outweigh-outcomes","to":"ticker-win-rate-bar-uses-three-fixed-zones","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"sample-counts-should-not-outweigh-outcomes","to":"default-to-smaller-text","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"align-counts-to-their-companion-baseline","to":"sample-counts-should-not-outweigh-outcomes","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"align-counts-to-their-companion-baseline","to":"proof-unit-centers-with-its-supporting-detail","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"variable-labels-need-a-fixed-scan-column","to":"anchor-decoration-to-measured-glyphs-not-boxes","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"variable-labels-need-a-fixed-scan-column","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"summary-motion-runs-once-not-on-poll","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"summary-motion-runs-once-not-on-poll","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"supporting-copy-leads-with-the-decision-unit","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"supporting-copy-leads-with-the-decision-unit","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"ticker-pf-keeps-measured-definition","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"ticker-pf-keeps-measured-definition","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"short-labels-prevent-metric-blocks","to":"compact-over-stacked","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"define-abbreviations-once-near-metrics","to":"short-labels-prevent-metric-blocks","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"lead-secondary-metrics-with-values","to":"define-abbreviations-once-near-metrics","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"minimum-slider-label-needs-vertical-clearance","to":"align-counts-to-their-companion-baseline","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"put-control-label-under-its-rail","to":"minimum-slider-label-needs-vertical-clearance","rel":"supersedes","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"name-interactive-rails-by-their-job","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"use-action-language-for-view-controls","to":"name-interactive-rails-by-their-job","rel":"sharpens","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"exit-reasons-benefit-from-semantic-chips","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"put-methodology-after-proof","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"contract-return-uses-deployed-capital","to":"track-record-two-models","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"contract-return-uses-deployed-capital","to":"performance-numbers-must-be-fenced","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"syntax-check-browser-js-as-module","to":"deploy-resilient-to-bad-memory-json","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"syntax-check-browser-js-as-module","to":"conditional-branch-prerequisite-test","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"public-module-cache-boundaries","to":"read-state-from-the-authority-not-a-local-copy","rel":"example-of","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"public-module-cache-boundaries","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"public-module-cache-boundaries","to":"memory-gate-needs-grade-and-node-together","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"nav-footer-injection","rel":"applies-to","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"density-is-a-feature","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"dont-hardcode-derived-data","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"nav-footer-injection","rel":"refines","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"responsive-css-written-is-not-verified","to":"verify-in-a-real-browser","rel":"sharpens","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"responsive-css-written-is-not-verified","to":"client-service-need-first","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"responsive-css-written-is-not-verified","to":"no-gold-outline-panel-borders","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"nav-footer-injection","rel":"refines","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"remove-full-vertical-slice-not-just-the-markup","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"track-record-two-models","to":"inspect-data-model-before-writing-the-query","rel":"requires","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"track-record-two-models","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}

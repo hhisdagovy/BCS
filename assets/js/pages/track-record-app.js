@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs';
+        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -82,6 +82,10 @@
             if (d < 30)    return d + 'd ago';
             return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
+        function formatExpiration(expiration) {
+            const match = String(expiration || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return match ? match[2] + '/' + match[3] + '/' + match[1] : (expiration || '—');
+        }
         function chooseExit(r) {
             /* Underlying stock price at the exit moment — not an option premium. */
             if (r.exit_price != null) return Number(r.exit_price);
@@ -111,16 +115,22 @@
             'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
         ].map(s => s.trim().toLowerCase()));
 
+        /* Win = the trade crossed TP1. That is the only test.
+           Evidence of a TP1 cross (keep in sync with signal-history-app.js):
+           - corroborated TP1 stamp (touch time + touch price), or
+           - a later target was hit (implies TP1 was passed), or
+           - exit/status explicitly records a TP1+ outcome.
+           Not P&L. Not exit reason alone. Not "setup failed" carve-outs. */
         function hasTp2Hit(r) {
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
-            return r.tp2_at != null || status === 'tp2'
+            return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
                 || reason === 'tp2 hit' || reason === 'tp3 final target';
         }
         function hasTp1Hit(r) {
             const reason = normalizeExitReason(r.exit_reason);
             const status = String(r.status || '').trim().toLowerCase();
-            return r.tp1_at != null || hasTp2Hit(r)
+            return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
                 || status === 'tp1' || reason === 'tp1 hit';
         }
         function isResolved(r) {
@@ -128,35 +138,63 @@
             return TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason));
         }
 
-        /* Win = terminal-exit signal that also hit TP1, matching signal-history methodology. */
+        /* Win = crossed TP1. Full stop. */
         function isWinner(r) {
-            if (!r.exit_reason) return false;
-            if (!TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason))) return false;
             return hasTp1Hit(r);
         }
+        function exitTone(reason) {
+            const text = normalizeExitReason(reason);
+            if (text.includes('target') || text.includes('tp1') || text.includes('tp2')) return 'target';
+            if (text.includes('stop') || text.includes('failed')) return 'risk';
+            if (text.includes('trailing') || text.includes('force close') || text.includes('end of day')) return 'managed';
+            return 'neutral';
+        }
 
-        /* ---- data ---- */
+        /* ---- data ----
+           Paged to completion, not capped. The Win Rate and Resolved Trades
+           tiles are computed from these rows, so a partial fetch would publish
+           a wrong rate with no visible symptom. Asking for an exact count and
+           paging until we hold every row makes the result independent of
+           whatever server-side row ceiling is in effect. */
+        const ROWS_PER_PAGE = 1000;
+        const MAX_PAGES = 25;   // hard stop so a bad count can't spin forever
+        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
+
         async function loadClosedSignals() {
             try {
                 const sb = await getSupabase();
-                const { data, error } = await sb
-                    .from('bcs_signals')
-                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
-                    .eq('status', 'Closed')
-                    .order('closed_at', { ascending: false, nullsFirst: false })
-                    .limit(1000);
-                if (error) throw error;
-                return data || [];
+                const rows = [];
+                let total = null;
+                for (let page = 0; page < MAX_PAGES; page += 1) {
+                    const from = page * ROWS_PER_PAGE;
+                    const { data, error, count } = await sb
+                        .from('bcs_signals')
+                        .select(CLOSED_COLUMNS, { count: 'exact' })
+                        .eq('status', 'Closed')
+                        /* id breaks ties so a row can't shift between pages */
+                        .order('closed_at', { ascending: false, nullsFirst: false })
+                        .order('id', { ascending: true })
+                        .range(from, from + ROWS_PER_PAGE - 1);
+                    if (error) throw error;
+                    const batch = data || [];
+                    rows.push(...batch);
+                    if (total == null && typeof count === 'number') total = count;
+                    /* Stop only on proof of completeness: either we hold the
+                       counted total, or the server returned nothing more. */
+                    if (!batch.length) break;
+                    if (total != null && rows.length >= total) break;
+                }
+                if (total != null && rows.length < total) {
+                    console.warn('[BCS Track Record] fetched ' + rows.length + ' of ' + total + ' closed signals');
+                }
+                return rows;
             } catch (err) {
                 console.error('[BCS Track Record]', err);
                 return null;
             }
         }
 
-        /* Marketing stats RPC — same source of truth used by the homepage.
-           Returns a jsonb with profit_factor, win_loss_ratio, per_signal_edge,
-           best_win, best_streak, win_rate, tp1_hit_rate, avg_win, avg_loss,
-           and total_alerts. */
+        /* Marketing stats RPC — same source of truth used by the homepage. */
         async function fetchMarketingStats() {
             try {
                 const sb = await getSupabase();
@@ -169,45 +207,70 @@
             }
         }
 
-        function renderStats(stats) {
-            const statIds = ['trHero', 'trPF', 'trWlRatio', 'trEdge', 'trWin', 'trTp1', 'trAvgWin', 'trAvgLoss'];
+        function renderStats(stats, rows) {
+            /* Win rate and resolved trades come from renderOutcomeTiles(). */
+            const statIds = ['trHero', 'trPF'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
-                return;
-            }
-
-            const headline = stats && stats.total_alerts != null
+            } else {
+                const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
                 : null;
-            if (headline != null && Number.isFinite(headline)) {
-                animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
-            } else {
-                setStatText('trHero', '—');
+                if (headline != null && Number.isFinite(headline)) {
+                    animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
+                } else {
+                    setStatText('trHero', '—');
+                }
+
+                const get = key =>
+                    (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
+                        ? Number(stats[key])
+                        : null;
+                const render = (id, key, formatter) => {
+                    const value = get(key);
+                    if (value == null) {
+                        setStatText(id, '—');
+                        return;
+                    }
+                    animateStatText(id, value, formatter);
+                };
+
+                render('trPF',      'profit_factor',   v => v.toFixed(2));
             }
 
-            const get = key =>
-                (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
-                    ? Number(stats[key])
-                    : null;
-            const render = (id, key, formatter) => {
-                const value = get(key);
-                if (value == null) {
-                    setStatText(id, '—');
-                    return;
-                }
-                animateStatText(id, value, formatter);
-            };
+            const resolvedRows = (Array.isArray(rows) ? rows : [])
+                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
+            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            if (edgeSummary.edge == null) {
+                setStatText('trEdge', '—');
+                setStatText('trEdgeScope', 'Contract return · no priced closes');
+            } else {
+                animateStatText('trEdge', edgeSummary.edge * 100,
+                    v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+                setStatText('trEdgeScope', edgeSummary.modeledCount + ' priced / '
+                    + resolvedRows.length + ' resolved');
+            }
+        }
 
-            /* Main edge tiles */
-            render('trPF',      'profit_factor',   v => v.toFixed(2));
-            render('trWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            render('trEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%');
-
-            /* Detail strip */
-            render('trWin',     'win_rate',      v => Math.round(v) + '%');
-            render('trTp1',     'tp1_hit_rate',  v => Math.round(v) + '%');
-            render('trAvgWin',  'avg_win',       v => (v > 0 ? '+' : '') + v.toFixed(1) + '%');
-            render('trAvgLoss', 'avg_loss',      v => v > 0 ? '−' + v.toFixed(1) + '%' : '0.0%');
+        /* ---- Win Rate + Resolved Trades: derived from the live rows ----
+           One rule only: win = crossed TP1 (hasTp1Hit). Same rule for the
+           headline, Wins/Losses filter, and every per-ticker card. Denominator
+           is terminal-exit closed trades (resolved set). */
+        function outcomeTotals() {
+            const withTerminalExit = _allRows.filter(
+                r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
+            const wins = withTerminalExit.filter(isWinner).length;
+            return { resolved: withTerminalExit.length, wins };
+        }
+        function renderOutcomeTiles() {
+            const { resolved, wins } = outcomeTotals();
+            if (!resolved) {
+                setStatText('trWin', '—');
+                setStatText('trResolved', '—');
+                return;
+            }
+            animateStatText('trWin', (wins / resolved) * 100, v => Math.round(v) + '%');
+            animateStatText('trResolved', resolved, v => Math.round(v).toLocaleString());
         }
 
         /* ---- per-ticker breakdown ----
@@ -215,6 +278,12 @@
            Only resolved trades (those with a recorded exit_reason) are counted,
            matching how the headline outcome metrics are measured. */
         const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+        function tickerProfitFactor(rows) {
+            const moves = rows.map(stockPnl).filter(v => Number.isFinite(v));
+            const grossWins = moves.filter(v => v > 0).reduce((sum, v) => sum + v, 0);
+            const grossLosses = Math.abs(moves.filter(v => v < 0).reduce((sum, v) => sum + v, 0));
+            return grossLosses > 0 ? grossWins / grossLosses : null;
+        }
         function renderPerTicker() {
             const host = document.getElementById('trByTicker');
             if (!host) return;
@@ -225,30 +294,19 @@
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
                         + '<span class="tr-bt-sym">' + sym + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
-                        + '<div class="tr-bt-metrics">'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">TP1 Hit</div></div>'
-                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Avg Move</div></div>'
-                        + '</div></div>';
+                        + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">—</span><span class="tr-bt-pf-label">PF</span></div></div>'
+                        + '</div>';
                 }
                 const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason)));
-                const wins = withTerminalExit.filter(hasTp1Hit).length;
-                const tp1  = resolved.filter(hasTp1Hit).length;
-                const moves = resolved.map(stockPnl).filter(v => v != null);
-                const avgMove = moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : null;
+                const wins = withTerminalExit.filter(isWinner).length;
                 const winPct = withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : 0;
-                const tp1Pct = n > 0 ? Math.round((tp1 / n) * 100) : 0;
-                const avgCls = avgMove == null ? '' : (avgMove >= 0 ? 'win' : 'loss');
-                const avgTxt = avgMove == null ? '—'
-                    : (avgMove >= 0 ? '+' : '−') + Math.abs(avgMove).toFixed(1) + '%';
+                const pf = tickerProfitFactor(withTerminalExit);
+                const pfText = pf == null ? '—' : pf.toFixed(2) + 'x';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + sym + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
-                    + '<div class="tr-bt-metrics">'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval">' + tp1Pct + '%</div><div class="tr-bt-mlabel">TP1 Hit</div></div>'
-                    + '<div class="tr-bt-metric"><div class="tr-bt-mval ' + avgCls + '">' + avgTxt + '</div><div class="tr-bt-mlabel">Avg Move</div></div>'
-                    + '</div></div>';
+                    + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">PF</span></div></div>'
+                    + '</div>';
             }).join('');
             host.innerHTML = cards;
         }
@@ -281,21 +339,19 @@
 
             const showing = rows.slice(0, _displayN);
             tbody.innerHTML = showing.map(r => {
-                /* Entry / Exit feed the Stock Move cell's underlying-price subtext;
-                   stockPnl is the measured direction-aware move. */
+                /* Entry / Exit remain visible beneath the projected contract return
+                   so the modeled percentage keeps its underlying-price context. */
                 const entry  = r.price != null ? Number(r.price) : null;
                 const exit   = chooseExit(r);
-                const pnl    = stockPnl(r);
-                const winLoss = pnl != null && pnl >= 0 ? 'win' : 'loss';
                 const dir    = (r.contract_type || 'Call').toLowerCase();
                 const closedRel = relTime(chooseClosedAt(r));
                 const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
                 return '<tr>'
                     + tradeCell(r, dir, strike)
                     + contractOpenCell(r)
-                    + stockMoveCell(entry, exit, pnl, winLoss)
+                    + projectedContractReturnCell(r, entry, exit)
                     + potentialReturnCell(r)
-                    + '<td class="tr-exit-reason" data-label="Exit">' + (r.exit_reason || '—') + '</td>'
+                    + '<td class="tr-exit-reason" data-label="Exit"><span class="tr-exit-chip ' + exitTone(r.exit_reason) + '">' + (r.exit_reason || '—') + '</span></td>'
                     + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
                     + '</tr>';
             }).join('');
@@ -310,39 +366,16 @@
         }
 
         /* ---- wiring ---- */
-        const TAB_GROUP_IDS = ['trTickerTabs', 'trDirTabs', 'trOutcomeTabs'];
-
-        /* Slide the gold underline to the active tab in a group. */
-        function placeTabInd(wrap) {
-            if (!wrap) return;
-            const active = wrap.querySelector('.tr-tab.active');
-            const ind = wrap.querySelector('.tr-tab-ind');
-            if (active && ind) {
-                ind.style.left = active.offsetLeft + 'px';
-                ind.style.width = active.offsetWidth + 'px';
-            }
-        }
-        function placeAllTabInds() {
-            TAB_GROUP_IDS.forEach(id => placeTabInd(document.getElementById(id)));
-        }
-
-        function wireTabs(groupId, prop, onChange) {
-            const wrap = document.getElementById(groupId);
-            if (!wrap) return;
-            placeTabInd(wrap);
-            wrap.querySelectorAll('.tr-tab').forEach(btn => {
-                btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
-                btn.addEventListener('click', () => {
-                    wrap.querySelectorAll('.tr-tab').forEach(b => {
-                        const active = b === btn;
-                        b.classList.toggle('active', active);
-                        b.setAttribute('aria-pressed', String(active));
-                    });
-                    placeTabInd(wrap);
-                    onChange(btn.dataset[prop]);
-                    _displayN = PAGE_SIZE;
-                    renderTable();
-                });
+        /* Each filter is a native select, so the rail stays compact and the
+           keyboard, screen-reader and mobile-picker behaviour comes for free.
+           Same pattern as the signal-history filter bar. */
+        function wireSelect(selectId, onChange) {
+            const el = document.getElementById(selectId);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                onChange(el.value);
+                _displayN = PAGE_SIZE;
+                renderTable();
             });
         }
 
@@ -390,6 +423,7 @@
             const trades = filterReplayTradesByTicker(normalizeSignals(resolved), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
             const result = runReplay(trades, {
+                ...MEASURED_ASSUMPTIONS,
                 startingAccount: Math.max(1, _modelAccount),
                 contractPricing: true,
                 timeDecay: true,
@@ -398,7 +432,14 @@
             for (const row of result.rows) {
                 _replayMap.set(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
-                    { pnl: row.pnl, contracts: row.contracts, accepted: row.accepted, blockReason: row.blockReason }
+                    {
+                        pnl: row.pnl,
+                        modeledReturn: row.modeledReturn,
+                        contracts: row.contracts,
+                        deployed: row.deployed,
+                        accepted: row.accepted,
+                        blockReason: row.blockReason
+                    }
                 );
             }
             updateModeledReadout();
@@ -436,14 +477,24 @@
             _modeledCur = gross;
         }
 
-        /* Cost to open one contract: the entry premium times 100. */
+        /* Opening capital: entry premium × 100 × the replay's sized contract
+           count. This keeps the displayed cost on the same account model as
+           the Potential Return column. */
         function contractOpenCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr" data-label="Contract"><span class="tr-pr-na">—</span></td>';
+                return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-na">—</span></td>';
             }
-            return '<td class="col-right tr-pr" data-label="Contract">$' + Math.round(premium * 100).toLocaleString()
-                + '<span class="tr-pr-sub">$' + premium.toFixed(2) + ' premium</span></td>';
+            const oneContract = premium * 100;
+            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', oneContract));
+            if (!rep || !rep.accepted) {
+                return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-skip">Skipped</span>'
+                    + '<span class="tr-pr-sub">' + ((rep && rep.blockReason) || 'not sized in') + '</span></td>';
+            }
+            const cost = Number.isFinite(rep.deployed) ? rep.deployed : oneContract * rep.contracts;
+            const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
+            return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
+                + '<span class="tr-pr-sub">' + count + ' · $' + oneContract.toFixed(0) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and
@@ -451,7 +502,7 @@
         function tradeCell(r, dir, strike) {
             const sub = [];
             if (strike && strike !== '—') sub.push(strike + ' strike');
-            if (r.expiration) sub.push(r.expiration);
+            if (r.expiration) sub.push(formatExpiration(r.expiration));
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
                 + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
@@ -461,16 +512,29 @@
                 + '</td>';
         }
 
-        /* Measured stock-movement outcome: direction-aware P/L percent with the
-           underlying entry → exit prices folded in as subtext. */
-        function stockMoveCell(entry, exit, pnl, winLoss) {
-            if (pnl == null) {
-                return '<td class="col-right tr-pnl" data-label="Outcome"><span class="tr-pr-na">—</span></td>';
-            }
+        /* This headline comes directly from the replay's per-contract model.
+           Account sizing only controls the Total Cost and Total Return cells. */
+        /* Projected option-contract return comes directly from the replay's
+           per-contract model, so portfolio sizing cannot hide a valid return. */
+        /* Projected option-contract return: modeled P/L divided by deployed
+           contract capital. Underlying entry → exit stays as context only. */
+        function projectedContractReturnCell(r, entry, exit) {
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
                 : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Outcome">' + fmtPnl(pnl) + flow + '</td>';
+            const premium = r.premium == null ? null : Number(r.premium);
+            const rep = premium > 0
+                ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100))
+                : null;
+            if (!rep || !rep.accepted || !(rep.deployed > 0)) {
+                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
+            }
+            const projectedPct = (rep.pnl / rep.deployed) * 100;
+            const winLoss = projectedPct >= 0 ? 'win' : 'loss';
+            const tpNote = (projectedPct < 0 && isWinner(r))
+                ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
+                : '';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Projected Contract Return">' + fmtPnl(projectedPct) + flow + tpNote + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
@@ -478,19 +542,19 @@
         function potentialReturnCell(r) {
             const premium = r.premium == null ? null : Number(r.premium);
             if (premium == null || !(premium > 0)) {
-                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }
             const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
             if (!rep) {
-                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-na">\u2014</span></td>';
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }
             if (!rep.accepted) {
-                return '<td class="col-right tr-pr tr-modeled" data-label="Modeled"><span class="tr-pr-skip">Skipped</span>'
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + (rep.blockReason || 'not sized in') + '</span></td>';
             }
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
-            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Modeled">' + fmtSignedMoney0(rep.pnl)
+            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Total Return">' + fmtSignedMoney0(rep.pnl)
                 + '<span class="tr-pr-sub">' + sub + '</span></td>';
         }
 
@@ -515,7 +579,13 @@
             if (fill)   fill.style.width = pct + '%';
             if (handle) handle.style.left = pct + '%';
             if (val) {
-                val.style.left = pct + '%';
+            val.style.left = pct + '%';
+            val.style.top = '0';
+            val.style.transform = pct === 0
+                    ? 'translateX(0)'
+                    : pct === 100
+                        ? 'translateX(-100%)'
+                        : 'translateX(-50%)';
                 val.textContent = '$' + TR_ACCOUNTS[i].toLocaleString();
             }
         }
@@ -532,14 +602,11 @@
 
         /* ---- boot ---- */
         (async function init() {
-            wireTabs('trTickerTabs',   'ticker',  v => { _filterTicker = v; buildReplayMap(); });
-            wireTabs('trDirTabs',      'dir',     v => _filterDir     = v);
-            wireTabs('trOutcomeTabs',  'outcome', v => _filterOutcome = v);
+            wireSelect('trTickerSelect',  v => { _filterTicker = v; buildReplayMap(); });
+            wireSelect('trDirSelect',     v => _filterDir     = v);
+            wireSelect('trOutcomeSelect', v => _filterOutcome = v);
             wireLoadMore();
             setupSlider();
-            /* Reposition the underline indicators once fonts settle and on resize. */
-            window.addEventListener('load', placeAllTabInds);
-            window.addEventListener('resize', placeAllTabInds);
 
             const [rows, stats] = await Promise.all([
                 loadClosedSignals(),
@@ -550,7 +617,7 @@
                of the per-row filters below — keeps the headline numbers identical
                to the homepage and prevents the user from "filtering away" the
                edge metrics. */
-            renderStats(stats);
+            renderStats(stats, rows);
 
             if (rows == null) {
                 document.getElementById('trBody').innerHTML =
@@ -563,16 +630,5 @@
             buildReplayMap();
             renderTable();
             renderPerTicker();
-
-            /* Keep the dataset live: re-fetch closed signals on an interval so a
-               newly closed trade joins the table and the model without a reload.
-               Current filters, sort, and model account are preserved. */
-            setInterval(async () => {
-                const fresh = await loadClosedSignals();
-                if (fresh == null) return; // keep showing existing data on a transient failure
-                _allRows = fresh;
-                buildReplayMap();
-                renderTable();
-                renderPerTicker();
-            }, 90 * 1000);
+            renderOutcomeTiles();
         })();

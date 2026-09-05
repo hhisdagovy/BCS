@@ -2,7 +2,7 @@
 /**
  * Playwright smoke suite — the four money-path page flows, no real payment.
  *
- *   1. / loads, nav injects, Company dropdown opens (pattern proven in #410)
+ *   1. / loads, nav injects, crest pill expands, Company dropdown opens
  *   2. /pricing.html shows both Stripe Payment Link CTAs; clicking one opens
  *      a popup toward buy.stripe.com (network to Stripe blocked — no payment)
  *   3. /dashboard.html unauthenticated redirects to login (auth-gate chain)
@@ -64,16 +64,28 @@ try {
     await page.waitForSelector('nav.nav-premium a', { timeout: 15000 });
     pass('home: nav component injected');
 
-    const company = page.locator('nav.nav-premium button, nav.nav-premium a').filter({ hasText: /company/i }).first();
+    // Site-wide desktop nav rests as a crest pill; expand before link clicks.
+    const brand = page.locator('nav.nav-premium .nav-brand-lockup').first();
+    await brand.waitFor({ state: 'visible', timeout: 10000 });
+    const navCollapsed = await page.locator('nav.nav-premium.nav-collapsible:not(.is-nav-expanded)').count();
+    if (navCollapsed > 0) {
+        await brand.click({ noWaitAfter: true });
+        await page.waitForSelector('nav.nav-premium.is-nav-expanded', { timeout: 5000 });
+        await page.waitForTimeout(200); // width anim
+    }
+    pass('home: collapsible nav expanded for interaction');
+
+    const company = page.locator('nav.nav-premium .nav-about-trigger, nav.nav-premium a.nav-about-trigger').filter({ hasText: /company/i }).first();
+    await company.waitFor({ state: 'visible', timeout: 10000 });
     await company.click();
     await page.waitForTimeout(600); // deck animation
-    const dropdownVisible = await page.locator('[class*="dropdown"] a, [class*="deck"] a').first().isVisible();
+    const dropdownVisible = await page.locator('nav.nav-premium .nav-about-dropdown a, nav.nav-premium .magnetic-dropdown.is-open a').first().isVisible();
     if (!dropdownVisible) throw new Error('Company dropdown did not open');
     pass('home: Company dropdown opens');
 
     // ── 2. pricing + checkout redirect wiring ──
     await page.goto(`${BASE}/pricing.html`, { waitUntil: 'domcontentloaded' });
-    const ctas = page.locator('a.card-cta-btn[href^="https://buy.stripe.com/"]');
+    const ctas = page.locator('a.pr-plan-cta[href^="https://buy.stripe.com/"]');
     const ctaCount = await ctas.count();
     if (ctaCount < 2) throw new Error(`expected >=2 Stripe Payment Link CTAs, found ${ctaCount}`);
     for (let i = 0; i < ctaCount; i++) {

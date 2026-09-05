@@ -237,13 +237,6 @@
             }
 
             var countdown = nyseSessionCountdown(now);
-            var sessSub = document.getElementById('sessCountdown');
-            if (sessSub) {
-                if (st.code === 'after') sessSub.textContent = 'Reopens 9:30 AM ET';
-                else if (st.code === 'weekend') sessSub.textContent = 'Reopens Mon 9:30 AM ET';
-                else sessSub.textContent = countdown.text;
-            }
-
             /* Session rail: fill, cursor, and active mark */
             var railWrap = document.getElementById('sessRailWrap');
             if (railWrap) {
@@ -270,6 +263,11 @@
                 qstatSince.textContent = countdown.text;
                 qstatSince.style.color = countdown.color || 'rgba(255,255,255,0.72)';
             }
+            var qstatSinceMobile = document.getElementById('qstatSinceMobile');
+            if (qstatSinceMobile) {
+                qstatSinceMobile.textContent = countdown.text;
+                qstatSinceMobile.style.color = countdown.color || 'rgba(255,255,255,0.72)';
+            }
         }
 
         /* ─── Signal Channels: per-ticker week count, win rate, recent signals ─── */
@@ -286,13 +284,29 @@
             return t.indexOf('put') !== -1 ? 'put' : 'call';
         }
 
+        /* A TP stamp only counts when its touch price was recorded with it, and
+           never when the trade's own close verdict says the setup failed before
+           a target was banked. Same rule as track-record-app.js and
+           signal-history-app.js — keep the three in sync. */
+        function scFailedSetupExit(s) {
+            var reason = String(s.exit_reason || '').trim().toLowerCase();
+            return reason === 'initial stop hit' || reason === 'next-day continuation failed';
+        }
+        function scTpHit(s) {
+            if (scFailedSetupExit(s)) return false;
+            var lower = String(s.status || 'Open').toLowerCase();
+            return (!!s.tp1_at && s.tp1_price != null)
+                || (!!s.tp2_at && s.tp2_price != null)
+                || lower.indexOf('tp') !== -1;
+        }
+
         /* Outcome: TP hit or favorable exit = win, stop or unfavorable exit = loss */
         function scStatusInfo(s) {
             var lower   = String(s.status || 'Open').toLowerCase();
             var entry   = parseFloat(s.price);
             var exit    = s.exit_price != null ? parseFloat(s.exit_price) : null;
             var dir     = scDir(s);
-            var tpHit   = !!s.tp1_at || !!s.tp2_at || lower.indexOf('tp') !== -1;
+            var tpHit   = scTpHit(s);
             var stopped = lower.indexOf('stop') !== -1;
             var closed  = lower === 'closed' || s.closed_at != null || exit != null;
             var terminal = tpHit || stopped || closed;
@@ -302,7 +316,11 @@
             else if (exit != null && !isNaN(entry)) win = (dir === 'put') ? exit < entry : exit > entry;
             var label, cls;
             if (!terminal)        { label = 'Open';   cls = 'open'; }
-            else if (win === true)  { label = s.tp2_at ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +'); cls = 'win'; }
+            else if (win === true)  {
+                var tp2Confirmed = !scFailedSetupExit(s) && !!s.tp2_at && s.tp2_price != null;
+                label = tp2Confirmed ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +');
+                cls = 'win';
+            }
             else if (win === false) { label = stopped ? 'Stopped' : 'Closed −'; cls = 'loss'; }
             else                    { label = 'Closed'; cls = ''; }
             return { terminal: terminal, win: win, label: label, cls: cls };

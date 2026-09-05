@@ -3,9 +3,11 @@
 //
 //   node scripts/audit-track-record.mjs
 
-import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import {
   runReplay,
   normalizeSignals,
@@ -32,6 +34,21 @@ const PAGE_ASSUMPTIONS = {
 };
 
 const MS_PER_DAY = 86400000;
+
+// The page script is loaded as an ES module in the browser. Parse a temporary
+// .mjs copy so duplicate declarations introduced during a merge fail CI before
+// they can leave the ledger stuck in its loading state.
+const syntaxDir = mkdtempSync(join(tmpdir(), 'bcs-track-record-'));
+const syntaxFile = join(syntaxDir, 'track-record-app.mjs');
+try {
+  writeFileSync(syntaxFile, readFileSync(join(here, '../assets/js/pages/track-record-app.js'), 'utf8'));
+  execFileSync(process.execPath, ['--check', syntaxFile], { stdio: 'pipe' });
+  checked += 1;
+} catch (error) {
+  record('track-record-app', 'moduleSyntax', 'valid', String(error.stderr || error.message).trim());
+} finally {
+  rmSync(syntaxDir, { recursive: true, force: true });
+}
 
 function toEpoch(value) {
   if (value instanceof Date) return value.getTime();
@@ -192,23 +209,22 @@ const TERMINAL_EXIT_REASONS = new Set([
   'Thursday Force Close', 'SPY End Of Day Close', 'Trailing Stop Hit',
 ].map((s) => s.trim().toLowerCase()));
 
+/* Win = crossed TP1. Keep in sync with track-record-app.js / signal-history-app.js. */
 function hasTp2Hit(r) {
   const reason = normalizeExitReason(r.exit_reason);
   const status = String(r.status || '').trim().toLowerCase();
-  return r.tp2_at != null || status === 'tp2'
+  return (r.tp2_at != null && r.tp2_price != null) || status === 'tp2'
     || reason === 'tp2 hit' || reason === 'tp3 final target';
 }
 
 function hasTp1Hit(r) {
   const reason = normalizeExitReason(r.exit_reason);
   const status = String(r.status || '').trim().toLowerCase();
-  return r.tp1_at != null || hasTp2Hit(r)
+  return (r.tp1_at != null && r.tp1_price != null) || hasTp2Hit(r)
     || status === 'tp1' || reason === 'tp1 hit';
 }
 
 function isWinner(r) {
-  if (!r.exit_reason) return false;
-  if (!TERMINAL_EXIT_REASONS.has(normalizeExitReason(r.exit_reason))) return false;
   return hasTp1Hit(r);
 }
 
@@ -404,9 +420,7 @@ function auditWinLoss(raw, idx) {
   if (!raw.exit_reason) return;
   const id = `synthetic#${idx + 1}`;
   const win = isWinner(raw);
-  const tp1 = hasTp1Hit(raw);
-  const terminal = TERMINAL_EXIT_REASONS.has(normalizeExitReason(raw.exit_reason));
-  const expectedWin = terminal && tp1;
+  const expectedWin = hasTp1Hit(raw); // win = crossed TP1, nothing else
   checked += 1;
   if (win !== expectedWin) record(id, 'isWinner', expectedWin, win);
 }

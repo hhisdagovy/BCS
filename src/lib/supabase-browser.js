@@ -52,6 +52,33 @@ export function setSupabaseRememberPreference(remember) {
   }
 }
 
+/**
+ * Clear Supabase auth keys for a user-initiated logout.
+ * - Remember-me on: clear localStorage + sessionStorage (shared browser login).
+ * - Remember-me off: clear only this tab's sessionStorage so a remembered
+ *   session in another tab / localStorage is not wiped.
+ */
+export function clearSupabaseAuthStorage({ all = false } = {}) {
+  const clearStore = (storage) => {
+    try {
+      for (let i = storage.length - 1; i >= 0; i -= 1) {
+        const key = storage.key(i)
+        if (key && key.indexOf('sb-') === 0) storage.removeItem(key)
+      }
+    } catch (_error) {
+      // Ignore storage cleanup failures.
+    }
+  }
+
+  if (all || persistSessionPreference) {
+    clearStore(localStorage)
+    clearStore(sessionStorage)
+    return
+  }
+
+  clearStore(sessionStorage)
+}
+
 async function createSupabaseClient() {
   const config = await getSupabaseConfig()
 
@@ -79,14 +106,29 @@ function createSupabaseAuthStorage() {
     },
     setItem(key, value) {
       const primaryStorage = getPreferredStorage()
-      const secondaryStorage = getFallbackStorage()
 
+      // Write preferred store only. Never delete the other store here.
+      // Old behavior removed secondary on every token refresh. When "remember me"
+      // was off (or unset), preferred=sessionStorage, so refresh deleted the
+      // localStorage session that other tabs still needed. Result: Tab B has
+      // bluechip_logged_in + member nav chrome but getSession() is null → login.
       writeStorageValue(primaryStorage, key, value)
-      removeStorageValue(secondaryStorage, key)
+
+      // Remember-me on: keep sessionStorage clean so logout is one place.
+      // Remember-me off: leave localStorage alone (other tabs / prior remember).
+      if (persistSessionPreference) {
+        removeStorageValue(sessionStorage, key)
+      }
     },
     removeItem(key) {
-      removeStorageValue(localStorage, key)
-      removeStorageValue(sessionStorage, key)
+      // Prefer scoped clear so a tab-local (sessionStorage) logout does not
+      // erase a remembered localStorage session used by other tabs.
+      if (persistSessionPreference) {
+        removeStorageValue(localStorage, key)
+        removeStorageValue(sessionStorage, key)
+      } else {
+        removeStorageValue(sessionStorage, key)
+      }
     }
   }
 }
@@ -125,7 +167,18 @@ function removeStorageValue(storage, key) {
 
 function readRememberPreference() {
   try {
-    return localStorage.getItem(CRM_REMEMBER_KEY) === '1'
+    const raw = localStorage.getItem(CRM_REMEMBER_KEY)
+    if (raw === '1') return true
+    if (raw === '0') return false
+    // Preference unset: if a Supabase auth token already lives in localStorage,
+    // treat as remember-on so multi-tab keeps working after a silent refresh.
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key && key.indexOf('sb-') === 0 && key.indexOf('auth-token') !== -1) {
+        return true
+      }
+    }
+    return false
   } catch (_error) {
     return false
   }

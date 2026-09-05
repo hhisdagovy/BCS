@@ -42,81 +42,50 @@
     <script src="assets/js/nav-component.js"></script>
 
     <!-- ================================================================
-         HERO
+         HERO — split masthead. Claim and methodology on the left, the
+         live scoreboard on the right, so the proof lands without a scroll.
          ================================================================ -->
     <section class="tr-hero">
-        <div class="tr-hero-inner">
-            <div class="tr-eyebrow">
-                <span class="tre-dot"></span>
-                Public Track Record · Closed Signals Only
-            </div>
-            <h1>Every closed trade.<br><em>Every outcome.</em></h1>
-            <p class="tr-hero-desc">
-                This public track record lists closed Blue Chip Signals alerts—including wins, losses, and stop-outs—and explains how each outcome is measured. Open positions remain excluded until they close.
-            </p>
-            <div class="tr-hero-disclaimer">
-                <i class="fas fa-shield-halved"></i>
-                Closed signals only. Open positions stay member-only.
-            </div>
+        <!-- Wrapped Flower 2 — the footer's bottom-edge vine, mirrored to hang
+             from the top of the page so it opens and closes on the same bloom. -->
+        <div class="tr-top-floral" aria-hidden="true">
+            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
+                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
         </div>
 
-        <!-- Summary stats -->
-        <div class="tr-summary">
-            <div class="tr-summary-hero">
-                <div class="tr-summary-hero-value" id="trHero">0</div>
-                <div class="tr-summary-hero-label"><strong>Signals Delivered</strong> · Live database total</div>
-            </div>
-            <div class="tr-summary-row">
-                <div class="tr-stat">
-                    <div class="tr-stat-value gold" id="trPF">0</div>
-                    <div class="tr-stat-label">Profit Factor</div>
-                </div>
-                <div class="tr-stat">
-                    <div class="tr-stat-value" id="trWlRatio">0</div>
-                    <div class="tr-stat-label">Win / Loss Ratio</div>
-                </div>
-                <div class="tr-stat">
-                    <div class="tr-stat-value" id="trEdge">0</div>
-                    <div class="tr-stat-label">Per-Signal Edge</div>
-                </div>
+        <div class="tr-shell tr-hero-grid">
+            <div class="tr-hero-copy">
+                <h1>Every result.<br><em>One public record.</em></h1>
             </div>
 
-            <div class="tr-detail-strip">
-                <div class="ds-item"><span class="ds-label">Win Rate</span><span class="ds-value gold" id="trWin">0</span></div>
-                <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">TP1 Hit</span><span class="ds-value" id="trTp1">0</span></div>
-                <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Winner</span><span class="ds-value win" id="trAvgWin">0</span></div>
-                <span class="ds-sep">·</span>
-                <div class="ds-item"><span class="ds-label">Avg Loser</span><span class="ds-value loss" id="trAvgLoss">0</span></div>
-            </div>
-
-            <!-- ========================================================
-                 FOOTNOTE — methodology reference + disclaimer
-                 ======================================================== -->
-            <div class="tr-footnote">
-                <details class="tr-method">
-                    <summary class="tr-method-summary"><i class="fas fa-circle-info"></i> How outcomes are measured</summary>
-                    <div class="tr-method-body">
-                        <div class="tr-fn-method">
-                            <span class="tr-fn-label">Modeled contract return ranges</span>
-                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+18–32%</span></span>
-                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+35–60%</span></span>
-                            <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+45–85%</span></span>
-                            <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−20 to −40%</span></span>
-                        </div>
-                        <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
-                        <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to bucket midpoints with a small theta drag. Modeled, not measured fills.</p>
+            <!-- Summary stats -->
+            <div class="tr-scoreboard">
+                <div class="tr-summary-hero">
+                    <div class="tr-summary-hero-value" id="trResolved">0</div>
+                    <div class="tr-summary-hero-label"><strong>Resolved trades</strong> With recorded exits</div>
+                </div>
+                <div class="tr-figure-row tr-summary-row">
+                    <div class="tr-stat">
+                        <div class="tr-stat-value" id="trHero">0</div>
+                        <div class="tr-stat-label">Signals published</div>
                     </div>
-                </details>
-                <p class="tr-fn-disclaimer">
-                    <i class="fas fa-shield-halved"></i>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.
-                </p>
-                <p class="tr-fn-disclaimer tr-fn-availability">
-                    <i class="fas fa-clock-rotate-left"></i>Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.
-                </p>
+                    <div class="tr-stat">
+                        <div class="tr-stat-value gold" id="trWin">0</div>
+                        <div class="tr-stat-label">Win rate</div>
+                    </div>
+                    <div class="tr-stat">
+                        <div class="tr-stat-value" id="trPF">0</div>
+                        <div class="tr-stat-label">Profit factor</div>
+                    </div>
+                    <div class="tr-stat">
+                        <div class="tr-stat-value" id="trEdge">0</div>
+                        <div class="tr-stat-label">Modeled edge</div>
+                        <div class="tr-stat-note" id="trEdgeScope">Contract return · awaiting closed data</div>
+                    </div>
+                </div>
             </div>
         </div>
+
     </section>
 
     <!-- ================================================================
@@ -125,11 +94,8 @@
          extra query. Surfaces regime differences across the six names.
          ================================================================ -->
     <section class="tr-byticker-wrap">
-        <div class="tr-byticker">
-            <div class="tr-byticker-head">
-                <h2 class="tr-byticker-title">Performance by ticker</h2>
-                <p class="tr-byticker-sub">Each name trades differently. These are resolved closed trades only, measured the same way as the headline stats above.</p>
-            </div>
+        <div class="tr-shell">
+            <div class="tr-byticker-key"><span>PF</span> Profit Factor</div>
             <div class="tr-byticker-grid" id="trByTicker">
                 <div class="tr-bt-empty">Loading per-ticker breakdown…</div>
             </div>
@@ -137,107 +103,134 @@
     </section>
 
     <!-- ================================================================
-         CONTROL DECK — unified filters + Potential Return panel
+         WORK AREA — filter rail beside the ledger. The controls stay
+         pinned while the trade list scrolls, so narrowing to one ticker
+         never means scrolling back to the top.
          ================================================================ -->
-    <section class="tr-deck-wrap">
-        <div class="tr-deck">
-            <div class="tr-deck-band tr-deck-filters">
-                <div class="tr-fgroup">
-                    <span class="tr-flabel">Ticker</span>
-                    <div class="tr-tabs scroll" id="trTickerTabs">
-                        <span class="tr-tab-ind"></span>
-                        <button class="tr-tab active" data-ticker="ALL">All</button>
-                        <button class="tr-tab" data-ticker="AAPL">AAPL</button>
-                        <button class="tr-tab" data-ticker="AMZN">AMZN</button>
-                        <button class="tr-tab" data-ticker="META">META</button>
-                        <button class="tr-tab" data-ticker="NVDA">NVDA</button>
-                        <button class="tr-tab" data-ticker="SPY">SPY</button>
-                        <button class="tr-tab" data-ticker="TSLA">TSLA</button>
+    <section class="tr-work-wrap">
+        <div class="tr-shell tr-work">
+            <aside class="tr-rail">
+                <div class="tr-rail-panel">
+                    <div class="tr-rail-head">
+                        <span class="tr-flabel">Filter the ledger</span>
+                        <div class="tr-results" id="trCounter">Loading…</div>
+                    </div>
+                    <div class="tr-rail-groups">
+                        <div class="tr-fgroup">
+                            <label class="tr-flabel" for="trTickerSelect">Ticker</label>
+                            <div class="tr-select-wrap">
+                                <select class="tr-select" id="trTickerSelect" aria-label="Ticker filter">
+                                    <option value="ALL" selected>All</option>
+                                    <option value="AAPL">AAPL</option>
+                                    <option value="AMZN">AMZN</option>
+                                    <option value="META">META</option>
+                                    <option value="NVDA">NVDA</option>
+                                    <option value="SPY">SPY</option>
+                                    <option value="TSLA">TSLA</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="tr-fgroup">
+                            <label class="tr-flabel" for="trDirSelect">Direction</label>
+                            <div class="tr-select-wrap">
+                                <select class="tr-select" id="trDirSelect" aria-label="Direction filter">
+                                    <option value="ALL" selected>All</option>
+                                    <option value="Call">Calls</option>
+                                    <option value="Put">Puts</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="tr-fgroup">
+                            <label class="tr-flabel" for="trOutcomeSelect">Outcome</label>
+                            <div class="tr-select-wrap">
+                                <select class="tr-select" id="trOutcomeSelect" aria-label="Outcome filter">
+                                    <option value="ALL" selected>All</option>
+                                    <option value="WIN">Wins</option>
+                                    <option value="LOSS">Losses</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="tr-fgroup">
-                    <span class="tr-flabel">Direction</span>
-                    <div class="tr-tabs" id="trDirTabs">
-                        <span class="tr-tab-ind"></span>
-                        <button class="tr-tab active" data-dir="ALL">All</button>
-                        <button class="tr-tab" data-dir="Call">Calls</button>
-                        <button class="tr-tab" data-dir="Put">Puts</button>
-                    </div>
-                </div>
-                <div class="tr-fgroup">
-                    <span class="tr-flabel">Outcome</span>
-                    <div class="tr-tabs" id="trOutcomeTabs">
-                        <span class="tr-tab-ind"></span>
-                        <button class="tr-tab active" data-outcome="ALL">All</button>
-                        <button class="tr-tab" data-outcome="WIN">Wins</button>
-                        <button class="tr-tab" data-outcome="LOSS">Losses</button>
-                    </div>
-                </div>
-                <div class="tr-results" id="trCounter">Loading…</div>
-            </div>
 
-            <div class="tr-deck-band tr-deck-return">
-                <div class="tr-ret-lead">
-                    <span class="tr-flabel">Potential Return</span>
-                    <span class="tr-ret-sub">Account size</span>
-                </div>
-                <div class="tr-slider">
-                    <div class="tr-slider-val" id="trSliderVal">$10,000</div>
-                    <div class="tr-slider-track">
-                        <div class="tr-slider-fill" id="trSliderFill"></div>
-                        <div class="tr-slider-handle" id="trSliderHandle"></div>
+                <div class="tr-rail-panel tr-rail-return">
+                    <div class="tr-ret-lead">
+                        <span class="tr-flabel">View Potential Return</span>
                     </div>
-                    <div class="tr-slider-ends"><span>$1k</span><span>$100k</span></div>
-                    <input type="range" id="trModelAccount" min="0" max="4" step="1" value="2" aria-label="Model account size">
+                    <div class="tr-slider">
+                        <div class="tr-slider-val" id="trSliderVal">$10,000</div>
+                        <div class="tr-slider-track">
+                            <div class="tr-slider-fill" id="trSliderFill"></div>
+                            <div class="tr-slider-handle" id="trSliderHandle"></div>
+                        </div>
+                        <div class="tr-slider-ends"><span>$1k</span><span>$100k</span></div>
+                        <span class="tr-ret-sub">Account size</span>
+                        <input type="range" id="trModelAccount" min="0" max="4" step="1" value="2" aria-label="Model account size">
+                    </div>
+                    <div class="tr-modeled-readout">
+                        <span class="tr-modeled-flag">Modeled</span>
+                        <div class="tr-modeled-amt" id="trModeledAmt">—</div>
+                        <div class="tr-modeled-cap" id="trModeledCap">All Tickers · 10% Base Risk</div>
+                    </div>
                 </div>
-                <div class="tr-modeled-readout">
-                    <div class="tr-modeled-amt" id="trModeledAmt">—</div>
-                    <div class="tr-modeled-cap" id="trModeledCap">All Tickers · 10% Base Risk</div>
+            </aside>
+
+            <!-- ========================================================
+                 LEDGER
+                 ======================================================== -->
+            <div class="tr-ledger">
+                <div class="tr-table-shell">
+                    <table class="tr-table">
+                        <thead>
+                            <tr>
+                                <th>Trade</th>
+                                <th class="col-right tr-contract-col">Total Cost</th>
+                                <th class="col-right">Projected Contract Return</th>
+                                <th class="col-right tr-modeled-col">Total Return</th>
+                                <th>Exit Reason</th>
+                                <th>Closed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trBody">
+                            <tr>
+                                <td colspan="6" class="tr-state">
+                                    <i class="fas fa-circle-notch fa-spin"></i> Loading closed signals…
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
+                <button class="tr-load-more" id="trLoadMore" style="display:none;">Show all closed trades</button>
             </div>
         </div>
     </section>
 
-    <!-- ================================================================
-         TABLE
-         ================================================================ -->
-    <section class="tr-table-wrap">
-        <div class="tr-table-shell">
-            <table class="tr-table">
-                <thead>
-                    <tr>
-                        <th>Trade</th>
-                        <th class="col-right">Contract Open</th>
-                        <th class="col-right">Stock Move</th>
-                        <th class="col-right tr-modeled-col">Potential Return<span class="tr-modeled-tag">Modeled</span></th>
-                        <th>Exit Reason</th>
-                        <th>Closed</th>
-                    </tr>
-                </thead>
-                <tbody id="trBody">
-                    <tr>
-                        <td colspan="6" class="tr-state">
-                            <i class="fas fa-circle-notch fa-spin"></i> Loading closed signals…
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <button class="tr-load-more" id="trLoadMore" style="display:none;">Show all closed trades</button>
-    </section>
-
-    <!-- ================================================================
-         CTA
-         ================================================================ -->
-    <section class="tr-cta-section">
-        <h2>This is the <em>after</em>. The live signals come <em>before</em>.</h2>
-        <p>
-            Members receive each alert in real time via Telegram as the setup triggers — with the
-            full structured signal, entry, target, and stop. By the time a trade shows up on this
-            page, it's already played out.
-        </p>
-        <div class="tr-cta-btns">
-            <a href="https://calendly.com/bluechipsignals/30min" class="tr-btn primary">Book a Demo</a>
+    <section class="tr-footnote">
+        <div class="tr-shell">
+            <details class="tr-method">
+                <summary class="tr-method-summary">Methodology and disclosures</summary>
+                <div class="tr-method-body">
+                    <p class="tr-method-intro">A win means the alert crossed TP1. Resolved trades are closed alerts with a recorded exit.</p>
+                    <p class="tr-fn-ratchet">Modeled Contract Edge is the mean Black-Scholes contract return across resolved closes with solvable entry IV and recorded exits. It excludes rows the contract model cannot price. It does not use the underlying stock move, a target-range midpoint, or an intrinsic-only fallback.</p>
+                    <div class="tr-fn-method">
+                        <span class="tr-fn-label">Measured contract return at each target</span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP2</span><span class="tr-fn-pill-val">+39–85%</span></span>
+                        <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP3</span><span class="tr-fn-pill-val">+85–183%</span></span>
+                        <span class="tr-fn-pill loss"><span class="tr-fn-pill-name">Stop</span><span class="tr-fn-pill-val">−26 to −53%</span></span>
+                    </div>
+                    <p class="tr-fn-ratchet">These ranges are measured, not estimated. Each is the middle half (25th to 75th percentile) of a Black-Scholes reprice of every closed signal on file, taken at the exact timestamp the target was stamped. They replace the earlier estimated ranges, which understated both the winners and the losses.</p>
+                    <p class="tr-fn-ratchet">A target range is what the contract was worth at the moment the target printed. It is not what the trade finished at. A TP1 trade is worth about +27% at the stamp and closes near −19% on average when the move reverses afterward, which is why the two figures differ.</p>
+                    <p class="tr-fn-ratchet">A win is strict: the trade crossed TP1. That is the only test. We count a TP1 cross when the touch time and touch price are both on file, when a later target was hit, or when the close reason is a TP outcome. Win Rate is wins divided by resolved trades, and Resolved Trades is that exact denominator.</p>
+                    <p class="tr-fn-ratchet">A trade can cross TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
+                    <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
+                    <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to the measured ranges above with a small theta drag. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
+                    <div class="tr-fn-notes">
+                        <p class="tr-fn-disclaimer">Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.</p>
+                        <p class="tr-fn-disclaimer tr-fn-availability">Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.</p>
+                    </div>
+                </div>
+            </details>
         </div>
     </section>
 
@@ -248,6 +241,6 @@
     <!-- ================================================================
          Data + interactions
          ================================================================ -->
-    <script type="module" src="assets/js/pages/track-record-app.js"></script>
+    <script type="module" src="assets/js/pages/track-record-app.js?v=20260904-contract-edge"></script>
 </body>
 </html>

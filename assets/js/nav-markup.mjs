@@ -7,7 +7,7 @@ export function buildBrandLockup(href, base) {
     return '<a class="nav-brand-lockup" href="' + href + '">' +
         '<picture class="nav-brand-crest">' +
             '<source srcset="' + base + 'assets/images/crest-logo.webp" type="image/webp">' +
-            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="52" height="52">' +
+            '<img src="' + base + 'assets/images/Crest logo.png" alt="" width="40" height="40">' +
         '</picture>' +
         '<span class="nav-brand-divider" aria-hidden="true"></span>' +
         '<span class="nav-brand-wordmark">' +
@@ -24,7 +24,7 @@ export function buildBrandLockup(href, base) {
 
 export function buildAuthChipLogin(base) {
     return '<a href="' + base + 'login" class="nav-auth-chip">' +
-        '<i class="fas fa-key" aria-hidden="true"></i><span>Login</span>' +
+        '<span>Login</span>' +
     '</a>';
 }
 
@@ -142,7 +142,8 @@ export function internalNav(base, opts) {
     var toolsLinks = [
         { label: 'Journal', href: 'trading-journal' },
         { label: 'Planner', href: 'trade-planner' },
-        { label: 'Earnings', href: 'earnings-calendar' }
+        { label: 'Earnings', href: 'earnings-calendar' },
+        { label: 'Sector Rotation', href: 'sector-flow' }
     ];
     var toolsDesktopItems = toolsLinks.map(function (link) {
         return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link" role="menuitem">' + link.label + '</a></li>';

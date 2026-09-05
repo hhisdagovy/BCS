@@ -6,14 +6,12 @@
  */
 import { FINNHUB_API, POLYGON_API_KEY } from '/assets/js/config.js';
 import { getSupabase } from '/src/lib/supabase-browser.js';
-import {
-  checkPageMaintenance,
+import { checkPageMaintenance,
   redirectToAccountIssue,
   redirectToInactiveAccount,
   fetchMemberState,
   evaluateMemberStateAccess,
-  isStaffUser
-} from '/assets/js/supabase-auth-check.js';
+  isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 import {
   EQUITY_TICKERS,
   TICKER_NAMES,
@@ -573,25 +571,14 @@ async function loadCalendar() {
 }
 
 window.logout = async function () {
-  try {
-    const supabase = await getSupabase();
-    await supabase.auth.signOut();
-    localStorage.removeItem('bluechip_logged_in');
-    localStorage.removeItem('bluechip_user_email');
-    localStorage.removeItem('bluechip_is_admin');
-    sessionStorage.removeItem('bluechip_logged_in');
-    sessionStorage.removeItem('bluechip_user_email');
-    window.location.replace('login.html');
-  } catch (err) {
-    console.error('Logout error:', err);
-  }
-};
+            await performSupabaseLogout('login.html');
+        };
 
 window.addEventListener('pageshow', async (e) => {
   if (!e.persisted) return;
   const supabase = await getSupabase();
   const { data } = await supabase.auth.getSession();
-  if (!data?.session) window.location.replace('login.html');
+  if (!data?.session) { redirectToLogin('login.html'); return; }
 });
 
 async function init() {
@@ -599,7 +586,7 @@ async function init() {
   const { data: sess } = await supabase.auth.getSession();
   const user = sess?.session?.user;
   if (!user) {
-    window.location.href = 'login.html';
+    redirectToLogin('login.html');
     return;
   }
   try {

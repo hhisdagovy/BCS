@@ -57,6 +57,33 @@ expect(
   'sector-flow missing observed-transfers fence'
 );
 
+// The Rotation Atlas aggregates many captures into one picture. Aggregation is
+// exactly where a model estimate starts to look like a measurement, so the
+// disclosure repeats on the atlas and the aggregation itself is fenced.
+expect(
+  (sectorFlow.match(/Rotation relationships are model generated estimates/g) || []).length >= 2,
+  'sector-flow atlas must repeat the model-estimate disclosure'
+);
+expect(
+  sectorFlow.includes('Aggregating captures across a window does not turn these estimates into measurements'),
+  'sector-flow atlas missing the aggregation-is-still-modeled fence'
+);
+
+// The alert overlay puts BCS signals next to sector estimates. It must never
+// read as attribution or as evidence of performance.
+expect(
+  sectorFlow.includes('not a claim that rotation caused the alert'),
+  'sector-flow alert overlay missing the no-attribution fence'
+);
+expect(
+  sectorFlow.includes('far too small to support a performance conclusion'),
+  'sector-flow alert overlay missing the sample-size fence'
+);
+expect(
+  !/win rate|hit rate|success rate/i.test(sectorFlow),
+  'sector-flow must not present a win-rate style claim'
+);
+
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
   .trim()
   .split('\n')

@@ -96,6 +96,7 @@ const authService = new SupabaseAuthService();
 const dataService = new SupabaseCrmDataService();
 const savedFilterService = new SupabaseSavedFilterService();
 const importFields = getImportFieldDefinitions();
+const GOOGLE_VOICE_CALL_TARGET = 'bcs-google-voice-call';
 
 const refs = {
     authGate: document.getElementById('auth-gate'),
@@ -1437,8 +1438,8 @@ function buildPhoneActionTarget(phoneValue, callPreference = getCurrentCallPrefe
 
     return {
         href: googleVoiceHref || systemDefaultHref,
-        target: googleVoiceHref ? '_blank' : '',
-        rel: googleVoiceHref ? 'noreferrer' : ''
+        target: googleVoiceHref ? GOOGLE_VOICE_CALL_TARGET : '',
+        rel: ''
     };
 }
 
@@ -1470,7 +1471,7 @@ function renderPhoneActionGroup(
     const title = resolvedCallPreference === 'google_voice'
         ? (isLikelyMobileCallingDevice()
             ? `${callLabel}. On mobile, CRM uses your device's normal phone flow.`
-            : `${callLabel}. This opens Google Voice in a new tab if you are signed into the correct Google account.`)
+            : `${callLabel}. This reuses one Google Voice tab if you are signed into the correct Google account.`)
         : callLabel;
     const wrapperClasses = [
         'crm-phone-action-group',

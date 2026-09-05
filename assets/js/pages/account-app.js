@@ -1,4 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
+import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
 
@@ -179,7 +180,7 @@
             if (!supabase) supabase = await getSupabase();
             const { data, error } = await supabase.auth.getSession();
             if (error || !data?.session) {
-                window.location.href = 'login.html';
+                redirectToLogin('login.html');
                 return null;
             }
             sessionUser = data.session.user;
@@ -201,19 +202,7 @@
         }
 
         window.logout = async function () {
-            try {
-                await ensureSession();
-                await supabase.auth.signOut();
-            } catch (_) {}
-            localStorage.removeItem('bluechip_logged_in');
-            localStorage.removeItem('bluechip_user_email');
-            localStorage.removeItem('bluechip_is_admin');
-            sessionStorage.removeItem('bluechip_logged_in');
-            sessionStorage.removeItem('bluechip_user_email');
-            sessionStorage.removeItem('bcs_post_setup');
-            sessionStorage.removeItem('bcs_nav_avatar');
-            sessionStorage.removeItem('bcs_nav_avatar_pos_y');
-            window.location.replace('login.html');
+            await performSupabaseLogout('login.html');
         };
 
         document.getElementById('avatarFile')?.addEventListener('change', async function (e) {
@@ -407,7 +396,7 @@
             if (!e.persisted) return;
             if (!supabase) supabase = await getSupabase();
             const { data } = await supabase.auth.getSession();
-            if (!data?.session) window.location.replace('login.html');
+            if (!data?.session) { redirectToLogin('login.html'); return; }
         });
 
         async function initAccountPage() {

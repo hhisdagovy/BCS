@@ -1,0 +1,20 @@
+{
+  "date": "2026-07-26",
+  "section": "track-record",
+  "method": "lighthouse",
+  "urls": ["/track-record"],
+  "runs": 3,
+  "median_run": 2,
+  "track-record": {
+    "perf_score": 98,
+    "fcp_ms": 893.1,
+    "lcp_ms": 958.4,
+    "tbt_ms": 0,
+    "ttfb_ms": 7.8,
+    "cls": 0.007,
+    "total_bytes": 700701,
+    "request_count": 43,
+    "fix_applied": null
+  },
+  "result": "clean"
+}
