@@ -66,7 +66,6 @@
 
     function buildPublicFooter(base) {
         return '<div class="ff-inner">' +
-            buildLede(base) +
             buildColumns(base) +
             buildFollow() +
             buildWordmark() +
@@ -76,20 +75,7 @@
         '<div class="ff-floral" aria-hidden="true">' +
             '<img src="' + base + 'assets/images/ornaments/wrapped-flower-2-h.webp" ' +
                 'alt="" width="1400" height="427" decoding="async" loading="lazy">' +
-        '</div>';
-    }
-
-    function buildLede(base) {
-        var lede = '<div class="ff-lede">' +
-            '<h2 class="ff-headline">Ready when the bell rings.</h2>' +
-            '<p class="ff-sub">Real-time options signals on 6 large-cap tickers, sent to Telegram the moment the Algo confirms them. The full track record, the risk tools, and every entry we have ever posted.</p>' +
-            '<div class="ff-lede-actions">' +
-                '<a class="ff-btn" href="' + base + 'pricing">See plans</a>' +
-                '<a class="ff-btn ff-btn-quiet" href="' + base + 'track-record">Track record</a>' +
-            '</div>' +
-        '</div>';
-
-        return '<div class="ff-top">' + lede + '</div>';
+            '</div>';
     }
 
     function buildColumns(base) {
@@ -103,7 +89,6 @@
                 links: [
                     { label: 'Track Record',  href: 'track-record' },
                     { label: 'Briefings',     href: 'briefings' },
-                    { label: 'Pricing',       href: 'pricing' },
                     { label: 'Roadmap',       href: 'roadmap' },
                     { label: 'Book a Demo',   href: 'book-demo' }
                 ]
