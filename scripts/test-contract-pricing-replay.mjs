@@ -6,6 +6,7 @@ import {
   runReplay,
   normalizeSignals,
   DEFAULT_ASSUMPTIONS,
+  contractCostFromTrade,
   contractReturnFromTrade,
   aggregateModeledContractEdge,
   resolveModeledReturn,
@@ -42,6 +43,9 @@ ok('SPY contract return finite', Number.isFinite(bs.contractReturn));
 const putBs = contractReturnFromTrade(trades[1]);
 ok('META put BS reprice ok', putBs.ok === true, putBs.flag || '');
 ok('META put contract return finite', Number.isFinite(putBs.contractReturn));
+ok('normal call and put keep recorded-premium BS basis',
+  bs.entryBasisSource === 'recorded-premium'
+    && putBs.entryBasisSource === 'recorded-premium');
 
 const resolved = resolveModeledReturn(trades[0], 'TP3', { ...DEFAULT_ASSUMPTIONS, contractPricing: true });
 ok('resolve uses BS', resolved.source === 'bs', resolved.source);
@@ -61,15 +65,15 @@ const hypo = runReplay(trades, { ...DEFAULT_ASSUMPTIONS, startingAccount: 10000,
 ok('hypothetical tp1 uses BS rows', hypo.rows.some((r) => r.returnSource === 'bs'));
 
 // Six-row SPY edge case: the stored option premium is below intrinsic at the
-// primary price snapshot, but the existing VWAP snapshot produces a solvable
-// entry IV. The aggregate must use the BS contract return for every row, not a
-// stock move, TP3 midpoint, or intrinsic-only lower bound.
+// primary price snapshot. These delayed-entry outliers use explicit intrinsic
+// entry/exit bases for both calls and puts, not a stock move, TP3 midpoint, or
+// unlabeled proxy.
 const sixSpyRaw = Array.from({ length: 6 }, (_, i) => {
   const call = i % 2 === 0;
   return {
     stock: 'SPY', contract_type: call ? 'Call' : 'Put', strike: 100,
-    expiration: '2026-06-12', premium: 1.2,
-    price: call ? 101.5 : 98.5, vwap: call ? 100.5 : 99.5,
+    expiration: '2026-06-12', premium: 0.2,
+    price: call ? 101.5 : 98.5, vwap: call ? 100.1 : 99.9,
     exit_price: call ? 102.5 : 97.5,
     timestamp: '2026-06-12 14:00:00+00', closed_at: '2026-06-12 14:30:00+00',
     exit_reason: 'TP3 Final Target',
@@ -78,21 +82,20 @@ const sixSpyRaw = Array.from({ length: 6 }, (_, i) => {
 const sixSpy = normalizeSignals(sixSpyRaw);
 const sixEdge = aggregateModeledContractEdge(sixSpy);
 ok('normalize preserves VWAP for six-row SPY case', sixSpy.every((t) => t.vwap > 0));
-ok('six-row SPY call/put reconstruction uses BS', sixSpy.every((t) => {
+ok('six-row SPY call/put reconstruction uses intrinsic basis', sixSpy.every((t) => {
   const result = contractReturnFromTrade(t);
-  return result.ok && result.entryUnderlyingSource === 'vwap'
+  return result.ok && result.flag === 'intrinsic-basis'
+    && result.entryBasis === 1.5 && result.exitBasis === 2.5
     && Number.isFinite(result.contractReturn);
 }));
 ok('six-row SPY aggregate uses all six modeled returns',
   sixEdge.modeledCount === 6 && sixEdge.denominator === 6 && sixEdge.excludedCount === 0);
-ok('six-row SPY edge is not the TP3 midpoint',
-  Number.isFinite(sixEdge.edge) && Math.abs(sixEdge.edge - 1.34) > 0.01,
+ok('six-row SPY edge uses intrinsic return',
+  Number.isFinite(sixEdge.edge) && Math.abs(sixEdge.edge - ((2.5 - 1.5) / 1.5)) < 1e-12,
   `edge=${sixEdge.edge}`);
 
 const missingExit = { ...sixSpyRaw[0], exit_price: null, tp1_price: null, tp2_price: null };
-const unsolvable = {
-  ...sixSpyRaw[1], price: 97, vwap: null, exit_price: 96,
-};
+const unsolvable = { ...sixSpyRaw[1], premium: 150, price: 100, vwap: null, exit_price: 100 };
 const aggregateInput = normalizeSignals([sixSpyRaw[0], sixSpyRaw[1], missingExit, unsolvable]);
 const aggregate = aggregateModeledContractEdge(aggregateInput);
 const expectedTwoRowMean = (contractReturnFromTrade(sixSpy[0]).contractReturn
@@ -102,10 +105,67 @@ ok('aggregate denominator excludes unpriced rows',
     && aggregate.modeledCount === 2 && aggregate.excludedCount === 2);
 ok('aggregate excludes missing exits and unsolvable IV',
   aggregate.exclusions.some((row) => row.flag === 'missing-inputs')
-    && aggregate.exclusions.some((row) => row.flag === 'premium-below-intrinsic'));
+    && aggregate.exclusions.some((row) => row.flag === 'iv-unsolvable'));
 ok('aggregate edge is the mean of modeled contract returns',
   Math.abs(aggregate.edge - expectedTwoRowMean) < 1e-12,
   `edge=${aggregate.edge} expected=${expectedTwoRowMean}`);
+
+const anomalousSpy = normalizeSignals([{
+  stock: 'SPY', contract_type: 'Call', strike: 733, expiration: '2026-06-11', premium: 0.18,
+  price: 734.53, vwap: 728.25, exit_price: 739.53,
+  timestamp: '2026-06-11T17:30:39.05761+00:00',
+  closed_at: '2026-06-11T19:30:35.830851+00:00',
+  exit_reason: 'TP3 Final Target',
+}]);
+const anomalousResult = contractReturnFromTrade(anomalousSpy[0]);
+const anomalousEdge = aggregateModeledContractEdge(anomalousSpy);
+ok('anomalous SPY 733 uses intrinsic entry basis',
+  anomalousResult.ok === true && anomalousResult.flag === 'intrinsic-basis'
+    && anomalousResult.entryUnderlyingSource === 'price'
+    && Math.abs(anomalousResult.entryBasis - 1.53) < 1e-12
+    && Math.abs(anomalousResult.exitBasis - 6.53) < 1e-12);
+ok('anomalous SPY 733 uses contract multiplier consistently',
+  Math.abs(anomalousResult.entryBasis * 100 - 153) < 1e-9
+    && Math.abs(anomalousResult.exitBasis * 100 - 653) < 1e-9
+    && Math.abs(anomalousResult.contractReturn - (653 - 153) / 153) < 1e-12);
+ok('anomalous SPY 733 replay cost uses intrinsic basis',
+  Math.abs(contractCostFromTrade(anomalousSpy[0]) - 153) < 1e-9);
+const anomalousReplay = runReplay(anomalousSpy, {
+  ...DEFAULT_ASSUMPTIONS, startingAccount: 10000, contractPricing: true,
+});
+ok('anomalous SPY 733 replay uses intrinsic return and cost',
+  anomalousReplay.rows[0].returnSource === 'intrinsic'
+    && Math.abs(anomalousReplay.rows[0].contractCost - 153) < 1e-9
+    && Math.abs(anomalousReplay.rows[0].modeledReturn - anomalousResult.contractReturn) < 1e-12);
+ok('anomalous SPY 733 remains in the modeled edge denominator',
+  anomalousEdge.edge === anomalousResult.contractReturn
+    && anomalousEdge.denominator === 1 && anomalousEdge.excludedCount === 0);
+
+const ordinarySpy = normalizeSignals([{
+  stock: 'SPY', contract_type: 'Call', strike: 742, expiration: '2026-07-31', premium: 1.19,
+  price: 743.19, vwap: 741.8, exit_price: 747.44,
+  timestamp: '2026-07-31T16:05:20.836367+00:00',
+  closed_at: '2026-07-31T19:20:45.242883+00:00',
+  exit_reason: 'TP3 Final Target',
+}]);
+const ordinaryResult = contractReturnFromTrade(ordinarySpy[0]);
+ok('ordinary near-intrinsic SPY row keeps existing BS path',
+  ordinaryResult.ok === true && ordinaryResult.flag === null
+    && ordinaryResult.entryBasisSource === 'recorded-premium'
+    && ordinaryResult.entryUnderlyingSource === 'vwap'
+    && ordinaryResult.contractReturn > 3);
+
+const unavailableBelowIntrinsic = normalizeSignals([{
+  stock: 'SPY', contract_type: 'Put', strike: 749, expiration: '2026-05-14', premium: 1.4,
+  price: 747.3, vwap: null, exit_price: 748.63,
+  timestamp: '2026-05-14T17:10:34.211043+00:00',
+  closed_at: '2026-05-14T19:10:33.755135+00:00',
+  exit_reason: 'Initial Stop Hit',
+}]);
+const unavailableResult = contractReturnFromTrade(unavailableBelowIntrinsic[0]);
+ok('below-intrinsic SPY row without a valid model stays excluded',
+  unavailableResult.ok === false && unavailableResult.contractReturn == null
+    && unavailableResult.flag === 'premium-below-intrinsic');
 
 const leap = normalizeSignals([{
   stock: 'SPY', contract_type: 'Call', strike: 656, expiration: '2026-04-01',

@@ -933,3 +933,4 @@
 {"from":"remove-full-vertical-slice-not-just-the-markup","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"track-record-two-models","to":"inspect-data-model-before-writing-the-query","rel":"requires","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"track-record-two-models","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"track-record-two-models","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-05","updated":"2026-09-05"}

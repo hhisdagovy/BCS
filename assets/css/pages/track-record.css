@@ -691,6 +691,12 @@
             text-transform: uppercase;
             font-size: 0.56rem;
         }
+        .tr-pnl-model-note {
+            color: rgba(255,255,255,0.38);
+            letter-spacing: 0.03em;
+            text-transform: none;
+            font-size: 0.56rem;
+        }
         /* Fence the modeled column off from the measured ones */
         .tr-table thead th.tr-modeled-col { border-left: 1px solid rgba(201,176,55,0.22); }
         .tr-table tbody td.tr-modeled {
