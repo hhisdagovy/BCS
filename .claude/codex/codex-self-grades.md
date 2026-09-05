@@ -1170,3 +1170,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `read-state-from-the-authority-not-a-local-copy`, `syntax-check-browser-js-as-module`, `verify-in-a-real-browser`, `branch-isolation-posture`, and `memory-gate-needs-grade-and-node-together`.
 - What I did: Refreshed `origin/main`, found the duplicate `projectedPct` declaration in merged commit `7a235ec`, rebased the isolated branch, removed the obsolete declaration and guard, reran syntax, replay, methodology, legal, secret, Think Bank, and browser checks, and confirmed the final local page renders 907 live signals, 338 resolved trades, 46% win rate, 1.23 profit factor, and projected contract returns with zero console errors. The branch is pushed and PR #635 is open for human review.
 - What cost the points: The live production route cannot be rechecked until the human merges and GitHub Pages deploys, and the full Pages artifact verifier still reports pre-existing generated thought-web files missing in this checkout. A 10/10 result requires post-merge live verification and the complete artifact gate.
+
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, and `verify-in-a-real-browser`.
+- What I did: Removed the CTA from the shared public footer generator, deleted its lede/button CSS and reduced-motion hooks, retuned the runtime placeholder reserve from measured browser heights, added a focused public/member structural guard, and verified the homepage at 1440x900 and 390x844 plus nested public and member variants.
+- What cost the points: The repository remote exists but the local GitHub token is invalid, so I could not push the branch or open the reviewable PR. Local browser checks also retain pre-existing Supabase placeholder warnings and the dashboard market-pulse.js 404.
