@@ -1171,6 +1171,19 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Refreshed `origin/main`, found the duplicate `projectedPct` declaration in merged commit `7a235ec`, rebased the isolated branch, removed the obsolete declaration and guard, reran syntax, replay, methodology, legal, secret, Think Bank, and browser checks, and confirmed the final local page renders 907 live signals, 338 resolved trades, 46% win rate, 1.23 profit factor, and projected contract returns with zero console errors. The branch is pushed and PR #635 is open for human review.
 - What cost the points: The live production route cannot be rechecked until the human merges and GitHub Pages deploys, and the full Pages artifact verifier still reports pre-existing generated thought-web files missing in this checkout. A 10/10 result requires post-merge live verification and the complete artifact gate.
 
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, and `verify-in-a-real-browser`.
+- What I did: Removed the CTA from the shared public footer generator, deleted its lede/button CSS and reduced-motion hooks, retuned the runtime placeholder reserve from measured browser heights, added a focused public/member structural guard, and verified the homepage at 1440x900 and 390x844 plus nested public and member variants.
+- What cost the points: The repository remote exists but the local GitHub token is invalid, so I could not push the branch or open the reviewable PR. Local browser checks also retain pre-existing Supabase placeholder warnings and the dashboard market-pulse.js 404.
+
+### 2026-09-04 · Combined homepage and sitewide footer cleanup
+- Task: Add the remaining homepage proof-surface changes to the same isolated branch as the sitewide footer CTA cleanup.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `dont-hardcode-derived-data`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Added a scoped canonical-gold treatment to the Index Hero alert card without changing its footprint or stage logic, changed the existing runtime `per_signal_edge` formatter to two decimals, removed the Closed Signal Audit prompt and its orphaned CSS, made desktop use one outer setup/outcome panel with the existing state class and reduced-motion-safe swap, removed only Platform Pricing, and expanded the footer guard to preserve the other Platform links and Account pricing access. Browser QA covered Index at 1440x900, 500x844, and 390x844, SPY at 390x844, and member footer variants at 390px. Static footer assertions passed 11/11, syntax, legal, secret, diff, and pre-commit checks passed, with no overflow or CTA gap.
+- What cost the points: Local Supabase placeholders kept the audit in its loading state, forced reduced-motion emulation was unavailable, and the Pages artifact verifier could not create `_site` in the protected worktree. The browser report also retains only expected local API/env failures, not a change-related page exception.
 ### 2026-09-04 · Homepage proof and closed-audit follow-up
 - Task: Refine the homepage per-signal edge precision, hero alert treatment, and closed-signal audit composition, then verify the responsive interaction and prepare a review PR.
 - Self-grade: **9/10**
