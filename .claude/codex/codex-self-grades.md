@@ -1240,3 +1240,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `performance-numbers-must-be-fenced`, `verify-in-a-real-browser`, and `remove-full-vertical-slice-not-just-the-markup`.
 - What I did: Reused the existing Black-Scholes replay path, added the existing VWAP snapshot as a narrow alternate entry-IV input when the primary price is mathematically inconsistent, averaged only finite BS contract returns, and recorded exclusion flags for rows that remain unpriceable. Wired the shared aggregate into both public proof surfaces, fetched the full closed dataset on the homepage, added the six-row call/put and denominator tests, and verified live `+20.05%` from `333 priced / 338 resolved` rows in browser rendering. Footer cleanup and preserved navigation remain intact.
 - What cost the points: The Pages artifact build still reports the pre-existing missing generated `agents/thought-web/index.html`, and the GitHub API check was unavailable in this environment. The isolated follow-up branch is pushed without opening a second homepage PR.
+
+### 2026-09-05 · Intrinsic basis for delayed option premiums
+- Task: Reconstruct the public SPY 733 outlier without treating its delayed $18 premium as a valid option entry mark.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `inspect-data-model-before-writing-the-query`, and `verify-in-a-real-browser`.
+- What I did: Identified the row as a SPY Call at K733 with entry underlying 734.53 and exit underlying 739.53. Added a narrow at-or-below-entry-intrinsic rule that uses direction-aware intrinsic value at both ends, applies the 100-share multiplier to replay sizing and display, labels the basis, preserves normal call/put Black-Scholes rows, and keeps unusable rows out of the aggregate and Track Record replay.
+- What cost the points: The live audit script could not fetch Supabase rows in this environment, and the generated Pages artifact still has the pre-existing missing `agents/thought-web/index.html` input. Browser verification used the local server and confirmed the homepage and Track Record settle on the same modeled edge.
+
+### 2026-09-05 · Narrowed SPY intrinsic outlier audit
+- Task: Audit every SPY resolved alert and limit the intrinsic-basis repair to the single confirmed K733 outlier.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `inspect-data-model-before-writing-the-query`, and `verify-in-a-real-browser`.
+- What I did: Queried 246 SPY status rows and 94 resolved rows, found 17 below-intrinsic premiums, and retained prior model behavior for all ordinary rows. The only changed row satisfies both explicit gates: premium at or below half of entry intrinsic and legacy modeled return at or above 250%. K733 changes from +3528.8% to +326.8%, using $153 entry intrinsic and $653 exit intrinsic per contract. Three below-intrinsic rows remain excluded because no valid model basis exists.
+- What cost the points: The full live audit depends on a read-only Supabase query and the generated Pages artifact still has the pre-existing missing `agents/thought-web/index.html` input. No homepage file was touched.

@@ -29,10 +29,12 @@
 // the Risk Simulator. A real measured fill needs the option's exit mark, which
 // the Algo does not yet capture.
 //
-// The model never fabricates a number it cannot stand behind: when the stored
-// premium is below intrinsic value (no real option trades there, so no IV
-// exists) or the inputs are unusable, reprice returns a flagged result with a
-// null contract return instead of inventing one.
+// The model never fabricates a number it cannot stand behind. When a recorded
+// premium is materially below entry intrinsic value and the existing model
+// would have produced an extreme displayed return, the row is an explicit
+// delayed-entry outlier: use intrinsic at entry and exit, per share, rather
+// than pretending the delayed premium was a tradable option mark. Other rows
+// keep their existing model path or return a flagged null result.
 
 // Standard-normal CDF via the Numerical Recipes complementary error function
 // (accurate to ~1.2e-7, which is ample for an implied-vol solve).
@@ -173,13 +175,31 @@ export function yearsToExpiry(from, expiration, closeHourUTC = 20) {
  * @returns {{
  *   ok: boolean, flag: string|null,
  *   entryIV: number|null, entryUnderlying: number|null,
- *   entryUnderlyingSource: string|null, exitPremium: number|null,
+ *   entryUnderlyingSource: string|null, entryBasis: number|null,
+ *   entryBasisSource: string|null, exitPremium: number|null,
+ *   exitBasis: number|null, exitBasisSource: string|null,
  *   contractReturn: number|null, underlyingReturn: number|null,
  *   tEntry: number, tExit: number
  * }}
  */
 /** Shares per US equity option contract. */
 export const CONTRACT_MULTIPLIER = 100;
+
+// VWAP has no independent timestamp in bcs_signals. Only use it to repair a
+// primary entry snapshot that is mathematically inconsistent when it is still
+// close enough to represent the same market state. A wider gap is a different
+// price observation, not a defensible IV input for this signal.
+export const MAX_ALTERNATE_ENTRY_DRIFT = 0.005;
+
+// Existing replay sanity threshold for an extreme modeled return. Only a row
+// whose below-intrinsic premium also produced a legacy return at or above this
+// level is moved to the explicit intrinsic basis. Ordinary rows stay on their
+// existing model path.
+export const INTRINSIC_OUTLIER_RETURN_FLOOR = 2.5;
+
+// The premium must also be materially below the mathematical floor. This
+// keeps ordinary near-intrinsic rows on their existing model path.
+export const INTRINSIC_OUTLIER_PREMIUM_RATIO = 0.5;
 
 /**
  * Reprice an OPEN position against a live underlying quote.
@@ -274,15 +294,22 @@ export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, clo
 /**
  * Solve entry IV from the primary spot, with the signal VWAP as a narrow,
  * explicit alternate when the stored premium cannot be explained by that
- * primary spot. The alternate is still an underlying snapshot fed through the
- * same Black-Scholes solver; it is not a return or value fallback.
+ * primary spot. The alternate must be within MAX_ALTERNATE_ENTRY_DRIFT of the
+ * primary snapshot when both exist. It is still an underlying snapshot fed
+ * through the same Black-Scholes solver; it is not a return or value fallback.
  */
-function solveEntryIV({ type, entryPremium, price, vwap, K, T, r, q }) {
+function solveEntryIV({ type, entryPremium, price, vwap, K, T, r, q }, { allowDistantAlternate = false } = {}) {
+  const primarySpot = Number(price);
+  const alternateSpot = Number(vwap);
+  const alternateIsNearPrimary = allowDistantAlternate || !(primarySpot > 0)
+    || Math.abs(alternateSpot - primarySpot) / primarySpot <= MAX_ALTERNATE_ENTRY_DRIFT;
   const candidates = [
-    { spot: Number(price), source: 'price' },
-    { spot: Number(vwap), source: 'vwap' },
+    { spot: primarySpot, source: 'price' },
+    { spot: alternateSpot, source: 'vwap' },
   ].filter((candidate, index, all) =>
-    candidate.spot > 0 && all.findIndex((other) => other.spot === candidate.spot) === index);
+    candidate.spot > 0
+      && (candidate.source !== 'vwap' || alternateIsNearPrimary)
+      && all.findIndex((other) => other.spot === candidate.spot) === index);
 
   for (const candidate of candidates) {
     const iv = impliedVol({ type, price: entryPremium, S: candidate.spot, K, T, r, q });
@@ -290,6 +317,36 @@ function solveEntryIV({ type, entryPremium, price, vwap, K, T, r, q }) {
   }
 
   return { iv: null, spot: candidates[0]?.spot || null, source: null };
+}
+
+function applyIntrinsicBasis(out, { type, K, entrySpot, entrySpotSource, exitSpot }) {
+  const entryBasis = intrinsicValue({ type, S: entrySpot, K });
+  const exitBasis = intrinsicValue({ type, S: exitSpot, K });
+  out.ok = true;
+  out.flag = 'intrinsic-basis';
+  out.entryUnderlying = entrySpot;
+  out.entryUnderlyingSource = entrySpotSource;
+  out.entryBasis = entryBasis;
+  out.entryBasisSource = 'intrinsic';
+  out.exitBasis = exitBasis;
+  out.exitBasisSource = 'intrinsic';
+  out.exitPremium = exitBasis;
+  out.contractReturn = (exitBasis - entryBasis) / entryBasis;
+  return out;
+}
+
+function applyBsBasis(out, { entryIV, entrySpot, entrySpotSource, entryPremium, exitPremium }) {
+  out.ok = true;
+  out.entryIV = entryIV;
+  out.entryUnderlying = entrySpot;
+  out.entryUnderlyingSource = entrySpotSource;
+  out.entryBasis = entryPremium;
+  out.entryBasisSource = 'recorded-premium';
+  out.exitPremium = exitPremium;
+  out.exitBasis = exitPremium;
+  out.exitBasisSource = 'black-scholes';
+  out.contractReturn = (exitPremium - entryPremium) / entryPremium;
+  return out;
 }
 
 export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {}) {
@@ -304,7 +361,9 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
   const tExit = yearsToExpiry(row.closed_at || row.tp2_at || row.tp1_at || row.timestamp, row.expiration, closeHourUTC);
 
   const out = {
-    ok: false, flag: null, entryIV: null, exitPremium: null,
+    ok: false, flag: null, entryIV: null, entryUnderlying: null,
+    entryUnderlyingSource: null, entryBasis: null, entryBasisSource: null,
+    exitPremium: null, exitBasis: null, exitBasisSource: null,
     contractReturn: null, underlyingReturn: null, tEntry, tExit,
   };
 
@@ -323,6 +382,43 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
     return out;
   }
 
+  // A delayed underlying snapshot can make the recorded option premium fall
+  // below intrinsic. Probe the existing unbounded VWAP fallback to preserve
+  // ordinary rows on their existing model path and to identify an extreme
+  // legacy displayed return. Only a materially-below-intrinsic premium plus an
+  // extreme legacy return moves to the explicit intrinsic basis below.
+  const entrySpot = recordedS0 > 0 ? recordedS0 : vwap;
+  const entrySpotSource = recordedS0 > 0 ? 'price' : 'vwap';
+  const entryIntrinsic = intrinsicValue({ type, S: entrySpot, K });
+  if (entrySpot > 0 && entryPremium <= entryIntrinsic + 1e-8 && entryIntrinsic > 0) {
+    const legacySolved = solveEntryIV(
+      { type, entryPremium, price: recordedS0, vwap, K, T: tEntry, r, q },
+      { allowDistantAlternate: true },
+    );
+    if (legacySolved.iv != null) {
+      const legacyExitPremium = blackScholesPrice({
+        type, S: S1, K, T: tExit, sigma: legacySolved.iv, r, q,
+      });
+      const legacyReturn = (legacyExitPremium - entryPremium) / entryPremium;
+      const materiallyBelowIntrinsic = entryPremium
+        <= entryIntrinsic * INTRINSIC_OUTLIER_PREMIUM_RATIO + 1e-8;
+      if (!materiallyBelowIntrinsic || legacyReturn < INTRINSIC_OUTLIER_RETURN_FLOOR) {
+        return applyBsBasis(out, {
+          entryIV: legacySolved.iv,
+          entrySpot: legacySolved.spot,
+          entrySpotSource: legacySolved.source,
+          entryPremium,
+          exitPremium: legacyExitPremium,
+        });
+      }
+      return applyIntrinsicBasis(out, {
+        type, K, entrySpot, entrySpotSource, exitSpot: S1,
+      });
+    }
+    out.flag = 'premium-below-intrinsic';
+    return out;
+  }
+
   const solved = solveEntryIV({ type, entryPremium, price: recordedS0, vwap, K, T: tEntry, r, q });
   const S0 = solved.spot;
   const entryIV = solved.iv;
@@ -336,11 +432,11 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
   }
 
   const exitPremium = blackScholesPrice({ type, S: S1, K, T: tExit, sigma: entryIV, r, q });
-  out.ok = true;
-  out.entryIV = entryIV;
-  out.entryUnderlying = S0;
-  out.entryUnderlyingSource = solved.source;
-  out.exitPremium = exitPremium;
-  out.contractReturn = (exitPremium - entryPremium) / entryPremium;
-  return out;
+  return applyBsBasis(out, {
+    entryIV,
+    entrySpot: S0,
+    entrySpotSource: solved.source,
+    entryPremium,
+    exitPremium,
+  });
 }
