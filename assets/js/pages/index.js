@@ -457,7 +457,17 @@
                 const next = (i + stages.length) % stages.length;
                 const wrapped = next === 0 && tourIdx === stages.length - 1;
                 tourIdx = next;
+                const line = card.querySelector('.ac-line[data-stage="' + stages[tourIdx] + '"]');
+                const event = line ? line.getAttribute('data-event') : '';
                 card.setAttribute('data-stage', stages[tourIdx]);
+                card.setAttribute('data-event', event || stages[tourIdx]);
+                card.querySelectorAll('.ac-tp[data-tp]').forEach(function (chip) {
+                    const target = chip.getAttribute('data-tp');
+                    const reached = (event === 'tp1' && target === '1') ||
+                        (event === 'tp2' && (target === '1' || target === '2')) ||
+                        (event === 'tp3' && (target === '1' || target === '2' || target === '3'));
+                    chip.classList.toggle('is-reached', reached);
+                });
                 /* The close stage has just finished showing: tell the live-data
                    module to flip the board to the next signal in its roster. */
                 if (wrapped) card.dispatchEvent(new CustomEvent('bcs:signal-wrap'));
@@ -468,13 +478,6 @@
                 tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
             }
 
-            /* Pausing on the card lets someone read a stage without it moving */
-            card.addEventListener('mouseenter', function () {
-                if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-            });
-            card.addEventListener('mouseleave', restartTimer);
-
             goToStep(0);
             restartTimer();
         })();
-
