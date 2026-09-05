@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-runtime';
+        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -158,7 +158,7 @@
            whatever server-side row ceiling is in effect. */
         const ROWS_PER_PAGE = 1000;
         const MAX_PAGES = 25;   // hard stop so a bad count can't spin forever
-        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
+        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
 
         async function loadClosedSignals() {
             try {
@@ -207,37 +207,49 @@
             }
         }
 
-        function renderStats(stats) {
+        function renderStats(stats, rows) {
             /* Win rate and resolved trades come from renderOutcomeTiles(). */
             const statIds = ['trHero', 'trPF'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
-                return;
-            }
-
-            const headline = stats && stats.total_alerts != null
+            } else {
+                const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
                 : null;
-            if (headline != null && Number.isFinite(headline)) {
-                animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
-            } else {
-                setStatText('trHero', '—');
+                if (headline != null && Number.isFinite(headline)) {
+                    animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
+                } else {
+                    setStatText('trHero', '—');
+                }
+
+                const get = key =>
+                    (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
+                        ? Number(stats[key])
+                        : null;
+                const render = (id, key, formatter) => {
+                    const value = get(key);
+                    if (value == null) {
+                        setStatText(id, '—');
+                        return;
+                    }
+                    animateStatText(id, value, formatter);
+                };
+
+                render('trPF',      'profit_factor',   v => v.toFixed(2));
             }
 
-            const get = key =>
-                (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
-                    ? Number(stats[key])
-                    : null;
-            const render = (id, key, formatter) => {
-                const value = get(key);
-                if (value == null) {
-                    setStatText(id, '—');
-                    return;
-                }
-                animateStatText(id, value, formatter);
-            };
-
-            render('trPF',      'profit_factor',   v => v.toFixed(2));
+            const resolvedRows = (Array.isArray(rows) ? rows : [])
+                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
+            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            if (edgeSummary.edge == null) {
+                setStatText('trEdge', '—');
+                setStatText('trEdgeScope', 'Contract return · no priced closes');
+            } else {
+                animateStatText('trEdge', edgeSummary.edge * 100,
+                    v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+                setStatText('trEdgeScope', edgeSummary.modeledCount + ' priced / '
+                    + resolvedRows.length + ' resolved');
+            }
         }
 
         /* ---- Win Rate + Resolved Trades: derived from the live rows ----
@@ -605,7 +617,7 @@
                of the per-row filters below — keeps the headline numbers identical
                to the homepage and prevents the user from "filtering away" the
                edge metrics. */
-            renderStats(stats);
+            renderStats(stats, rows);
 
             if (rows == null) {
                 document.getElementById('trBody').innerHTML =

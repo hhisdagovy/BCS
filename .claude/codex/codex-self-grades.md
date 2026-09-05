@@ -1184,3 +1184,19 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
 - What I did: Removed the public CTA from the shared footer generator, deleted its public-only CSS and reduced-motion hooks, retuned the runtime placeholder reserve to the shorter footer, removed only the Platform Pricing link, added a focused public/member structural guard, and verified the public footer at 1440px and 390px. The floral ornament and back-to-top control remain functional, Platform Track Record remains, and the unauthenticated member route still redirects to login.
 - What cost the points: The full Pages artifact build remains blocked by the pre-existing missing generated `agents/thought-web/index.html`; the first push attempt also exposed the required memory-gate sequencing, which was then corrected. Joe’s authorized SPY contract-model report is still pending for the final combined-PR pass.
+
+### 2026-09-04 · Homepage/footer final audit and SPY data boundary
+
+- Task: Continue the isolated homepage branch, add the sitewide footer cleanup, and integrate Joe’s SPY contract correction only if its source data supports a verified contract-return metric.
+- Self-grade: **9/10**
+- Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `verify-in-a-real-browser`, and `new-pr-needs-new-head-branch`.
+- What I did: Kept the shared footer generator/CSS/layout changes and verified public pricing plus unauthenticated member routing at desktop/mobile widths. Reconciled Joe’s report and made no SPY metric change because the rows lack authoritative option exit marks, exit IV, fills, and volatility snapshots. Re-ran footer, legal, secrets, replay, option-pricing, and contract-replay checks. Confirmed homepage PR #636 and footer PR #637 are already merged, so no second PR was opened.
+- What cost the points: The requested combined PR cannot be updated after merge without a new PR, which the instruction forbids. The Pages artifact build still has the pre-existing missing generated `agents/thought-web/index.html`, and the think-bank remote push lacks the required environment variables.
+
+### 2026-09-04 · Modeled contract edge integration
+
+- Task: Reconcile the SPY rows that returned null, publish one consistent modeled contract edge on the homepage and Track Record, and preserve the merged homepage/footer state.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `performance-numbers-must-be-fenced`, `verify-in-a-real-browser`, and `remove-full-vertical-slice-not-just-the-markup`.
+- What I did: Reused the existing Black-Scholes replay path, added the existing VWAP snapshot as a narrow alternate entry-IV input when the primary price is mathematically inconsistent, averaged only finite BS contract returns, and recorded exclusion flags for rows that remain unpriceable. Wired the shared aggregate into both public proof surfaces, fetched the full closed dataset on the homepage, added the six-row call/put and denominator tests, and verified live `+20.05%` from `333 priced / 338 resolved` rows in browser rendering. Footer cleanup and preserved navigation remain intact.
+- What cost the points: The Pages artifact build still reports the pre-existing missing generated `agents/thought-web/index.html`, and the GitHub API check was unavailable in this environment. The isolated follow-up branch is pushed without opening a second homepage PR.

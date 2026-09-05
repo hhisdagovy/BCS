@@ -10,12 +10,15 @@
 //
 import { repriceSignal } from './bcs-options-pricing.mjs';
 
-// IMPORTANT — two return models live on this site, do not merge them:
+// IMPORTANT — three return surfaces live on this site, do not merge them:
 //   1. track-record.html headline stats: a historical delta-estimate of
 //      contract P&L from underlying price moves (bcs_signals_marketing_stats).
 //   2. THIS engine: a modeled-outcome replay that buckets each trade and
 //      applies a stated return range. It is "modeled outcome", never a
 //      measured fill. Keep the two separate.
+//   3. aggregateModeledContractEdge(): a BS-only average of reconstructed
+//      contract returns. It excludes rows the model cannot price; it never
+//      falls back to a stock move, bucket midpoint, or intrinsic-only value.
 
 export const DEFAULT_ASSUMPTIONS = Object.freeze({
   startingAccount: 10000,
@@ -221,7 +224,8 @@ export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
 
 /** True when BS repricing is appropriate for this contract (short DTE, full inputs). */
 export function bsEligible(trade) {
-  if (!(Number(trade.strike) > 0) || !(Number(trade.price) > 0) || !(Number(trade.premium) > 0)) {
+  const hasEntrySpot = Number(trade.price) > 0 || Number(trade.vwap) > 0;
+  if (!(Number(trade.strike) > 0) || !hasEntrySpot || !(Number(trade.premium) > 0)) {
     return false;
   }
   if (!trade.expiration || !trade.entry_at || !trade.closed_at) return false;
@@ -258,6 +262,7 @@ function repriceAt(trade, exitPrice, closedAt) {
     expiration: trade.expiration,
     premium: trade.premium,
     price: trade.price,
+    vwap: trade.vwap,
     exit_price: exitPrice,
     timestamp: trade.entry_at,
     closed_at: closedAt,
@@ -284,6 +289,7 @@ export function contractReturnFromTrade(trade) {
     expiration: trade.expiration,
     premium: trade.premium,
     price: trade.price,
+    vwap: trade.vwap,
     exit_price: trade.exit_price,
     tp2_price: trade.tp2_price,
     tp1_price: trade.tp1_price,
@@ -292,6 +298,49 @@ export function contractReturnFromTrade(trade) {
     tp2_at: trade.tp2_at || null,
     tp1_at: trade.tp1_at || null,
   });
+}
+
+/**
+ * Average only finite modeled Black-Scholes contract returns. This deliberately
+ * does not call resolveModeledReturn(), because its bucket midpoint fallback is
+ * useful for portfolio replay but is not a contract-return observation.
+ *
+ * @param {Array} trades normalized replay trades
+ * @returns {{edge: number|null, modeledCount: number, excludedCount: number,
+ *   totalCount: number, denominator: number, exclusions: Array}}
+ */
+export function aggregateModeledContractEdge(trades) {
+  const input = Array.isArray(trades) ? trades : [];
+  const exclusions = [];
+  let modeledCount = 0;
+  let sum = 0;
+
+  for (const trade of input) {
+    const result = contractReturnFromTrade(trade);
+    const usable = result.ok
+      && Number.isFinite(result.contractReturn)
+      && (result.entryIV == null || result.entryIV > BS_IV_FLOOR);
+    if (usable) {
+      modeledCount += 1;
+      sum += result.contractReturn;
+      continue;
+    }
+    exclusions.push({
+      ticker: trade?.ticker || null,
+      entry_at: trade?.entry_at || null,
+      flag: result.flag || (result.entryIV != null && result.entryIV <= BS_IV_FLOOR
+        ? 'iv-floor' : 'unavailable'),
+    });
+  }
+
+  return {
+    edge: modeledCount > 0 ? sum / modeledCount : null,
+    modeledCount,
+    excludedCount: exclusions.length,
+    totalCount: input.length,
+    denominator: modeledCount,
+    exclusions,
+  };
 }
 
 /**
@@ -476,6 +525,7 @@ export function normalizeSignals(rows) {
       expiration: r.expiration || null,
       strike: r.strike != null ? Number(r.strike) : null,
       price: r.price != null ? Number(r.price) : null,
+      vwap: r.vwap != null ? Number(r.vwap) : null,
       exit_price: r.exit_price != null ? Number(r.exit_price)
         : r.tp2_price != null ? Number(r.tp2_price)
           : r.tp1_price != null ? Number(r.tp1_price) : null,
