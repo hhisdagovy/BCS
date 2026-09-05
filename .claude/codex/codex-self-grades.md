@@ -1150,3 +1150,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `branch-isolation-posture`, `shared-repo-commit-race-not-worktree`, and `range-gates-not-head-commits`.
 - What I did: Verified the corrected commit is a clean single descendant of the prior PR commit, confirmed the merge tree has no conflicts against the only available base branch, and reran the complete focused validation suite.
 - What cost the points: The checkout has no `main` ref or configured remote, and project policy prohibits agent merges to main. A 10/10 outcome requires the hosting environment to expose the current mainline and a human to complete the merge.
+
+### 2026-09-04 · Fixed Track Record loading failure
+- Task: Diagnose why live Track Record data stopped loading and fix it.
+- Self-grade: **9/10**
+- Applied prior lessons: `inspect-data-before-querying`, `proof-surfaces-fail-empty-not-fake`, `track-record-two-models`, and `verify-in-a-real-browser`.
+- What I did: Inspected the deployed asset, proved a bad merge had retained both projected-return implementations and declared `projectedPct` twice, kept the local module on the correct single implementation, and added an ES-module syntax gate to the existing Track Record audit so this parse failure blocks CI.
+- What cost the points: The repository has no configured remote or main ref, so I could not deploy the repaired asset and verify the live page after deployment. A 10/10 result requires the human merge followed by a live browser check.

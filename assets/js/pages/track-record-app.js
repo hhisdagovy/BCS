@@ -500,6 +500,8 @@
                 + '</td>';
         }
 
+        /* This headline comes directly from the replay's per-contract model.
+           Account sizing only controls the Total Cost and Total Return cells. */
         /* Projected option-contract return comes directly from the replay's
            per-contract model, so portfolio sizing cannot hide a valid return. */
         /* Projected option-contract return: modeled P/L divided by deployed

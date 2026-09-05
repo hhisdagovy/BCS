@@ -921,3 +921,5 @@
 {"from":"put-methodology-after-proof","to":"performance-numbers-must-be-fenced","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"contract-return-uses-deployed-capital","to":"track-record-two-models","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"contract-return-uses-deployed-capital","to":"performance-numbers-must-be-fenced","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"syntax-check-browser-js-as-module","to":"deploy-resilient-to-bad-memory-json","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"syntax-check-browser-js-as-module","to":"conditional-branch-prerequisite-test","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}

@@ -3,9 +3,11 @@
 //
 //   node scripts/audit-track-record.mjs
 
-import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import {
   runReplay,
   normalizeSignals,
@@ -32,6 +34,21 @@ const PAGE_ASSUMPTIONS = {
 };
 
 const MS_PER_DAY = 86400000;
+
+// The page script is loaded as an ES module in the browser. Parse a temporary
+// .mjs copy so duplicate declarations introduced during a merge fail CI before
+// they can leave the ledger stuck in its loading state.
+const syntaxDir = mkdtempSync(join(tmpdir(), 'bcs-track-record-'));
+const syntaxFile = join(syntaxDir, 'track-record-app.mjs');
+try {
+  writeFileSync(syntaxFile, readFileSync(join(here, '../assets/js/pages/track-record-app.js'), 'utf8'));
+  execFileSync(process.execPath, ['--check', syntaxFile], { stdio: 'pipe' });
+  checked += 1;
+} catch (error) {
+  record('track-record-app', 'moduleSyntax', 'valid', String(error.stderr || error.message).trim());
+} finally {
+  rmSync(syntaxDir, { recursive: true, force: true });
+}
 
 function toEpoch(value) {
   if (value instanceof Date) return value.getTime();
