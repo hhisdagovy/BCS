@@ -923,3 +923,6 @@
 {"from":"contract-return-uses-deployed-capital","to":"performance-numbers-must-be-fenced","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"syntax-check-browser-js-as-module","to":"deploy-resilient-to-bad-memory-json","rel":"supports","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
 {"from":"syntax-check-browser-js-as-module","to":"conditional-branch-prerequisite-test","rel":"complements","source":"codex-self-grade","created":"2026-09-04","updated":"2026-09-04"}
+{"from":"public-module-cache-boundaries","to":"read-state-from-the-authority-not-a-local-copy","rel":"example-of","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"public-module-cache-boundaries","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-04"}
+{"from":"public-module-cache-boundaries","to":"memory-gate-needs-grade-and-node-together","rel":"relates-to","source":"codex-self-grade","created":"2026-09-04"}

@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs';
+        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-runtime';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -514,10 +514,6 @@
             const rep = premium > 0
                 ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100))
                 : null;
-            if (!rep || !Number.isFinite(rep.modeledReturn)) {
-                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
-            }
-            const projectedPct = rep.modeledReturn * 100;
             if (!rep || !rep.accepted || !(rep.deployed > 0)) {
                 return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
             }
