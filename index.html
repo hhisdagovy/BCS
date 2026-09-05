@@ -1173,6 +1173,44 @@
             padding: 1.15rem 1.3rem 1.25rem;
             border-radius: 16px;
         }
+        /* The clarity hero is the one deliberate color break in the tape story:
+           use the canonical primary gold as a solid, readable signal card. Keep
+           the existing footprint and tour behavior, but remove the dark glass
+           treatment so the real alert is the visual anchor. */
+        .hero-anatomy-stage #anatomyAlertCard {
+            background: var(--primary-gold);
+            border-color: var(--secondary-gold);
+            color: var(--darker-bg);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.24);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .alert-verified {
+            color: var(--darker-bg);
+            border-color: rgba(5,8,16,0.28);
+            background: rgba(5,8,16,0.08);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-ticker,
+        .hero-anatomy-stage #anatomyAlertCard .ac-cell .v {
+            color: var(--darker-bg);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-cell .k,
+        .hero-anatomy-stage #anatomyAlertCard .ac-context,
+        .hero-anatomy-stage #anatomyAlertCard .acl-text,
+        .hero-anatomy-stage #anatomyAlertCard .acl-text b {
+            color: rgba(5,8,16,0.7);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-tp {
+            background: rgba(5,8,16,0.08);
+            border-color: rgba(5,8,16,0.24);
+            color: rgba(5,8,16,0.62);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-live {
+            border-top-color: rgba(5,8,16,0.24);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .acl-time {
+            color: rgba(5,8,16,0.78);
+        }
         .hero-anatomy-stage .alert-verified {
             font-size: 0.58rem;
             letter-spacing: 0.15em;
@@ -1233,7 +1271,7 @@
         }
         .proof-audit-section .audit-head {
             text-align: center;
-            margin: 0 auto clamp(2.2rem, 4vw, 3.4rem);
+            margin: 0 auto 2rem;
             max-width: 760px;
         }
         .proof-audit-section .audit-title {
@@ -1246,8 +1284,9 @@
             margin-right: auto;
         }
         .proof-audit-section .audit-shell {
-            grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
-            gap: 1.25rem;
+            max-width: 980px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .proof-audit-section .audit-grid {
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1258,7 +1297,7 @@
         }
         .proof-audit-section .audit-card,
         .proof-audit-section .audit-outcome {
-            height: 100%;
+            height: auto;
         }
         .proof-audit-section .audit-ticker {
             font-size: clamp(2.2rem, 3.15vw, 3rem);
@@ -2259,7 +2298,7 @@
         }
 
         /* ================================================================
-           WHAT WOULD YOU DO — closed signal audit
+           CLOSED SIGNAL AUDIT
         ================================================================ */
         .audit-section {
             padding: 5.5rem 2rem;
@@ -2285,7 +2324,7 @@
         }
         .audit-head {
             text-align: center;
-            margin: 0 0 3.5rem;
+            margin: 0 0 2.2rem;
         }
         /* Section eyebrow pill. ONE definition for all three section headers
            (The Numbers, Equity Curve Simulator, Closed Signal Audit) so they
@@ -2349,20 +2388,22 @@
             border-bottom: 1px dotted rgba(201,176,55,0.55);
         }
         .audit-shell {
-            display: grid;
-            grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-            gap: 1.25rem;
-            align-items: stretch;
+            position: relative;
+            display: block;
+            overflow-x: clip;
+            border-radius: 16px;
+            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
         }
-        /* Desktop keeps two cards; the outcome's case/ticker header is mobile-only */
-        .audit-shell .audit-outcome .audit-case-top { display: none; }
+        /* One outer panel owns the audit surface. Its content swaps from setup
+           to outcome after a decision, matching the mobile composition. */
         .audit-card,
         .audit-outcome {
             position: relative;
             border: 0;
-            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-            border-radius: 16px;
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
             overflow-x: clip;
         }
         .audit-card { padding: 1.4rem; }
@@ -2510,11 +2551,16 @@
             margin: 0.95rem 0 0;
         }
         .audit-outcome {
-            display: flex;
+            display: none;
             flex-direction: column;
-            min-height: 100%;
             padding: 1.4rem;
         }
+        .audit-shell.is-revealed .audit-card { display: none; }
+        .audit-shell.is-revealed .audit-outcome {
+            display: flex;
+            animation: auditSwap 0.4s ease;
+        }
+        .audit-shell .audit-outcome .audit-case-top { display: flex; }
         .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
         .audit-outcome.is-locked .audit-lock { display: flex; }
         .audit-lock {
@@ -4514,8 +4560,6 @@
         <div class="anatomy-inner proof-audit-inner">
             <div class="audit-head ix-reveal">
                 <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
-                <h2 class="audit-title">What Would You Do?</h2>
-                <p class="audit-copy">Review a real closed setup from our signal history before you see the outcome. Choose your move, then audit what was actually logged.</p>
             </div>
 
             <div id="signal-audit" class="ix-reveal" style="--ix-delay:0.15s">
