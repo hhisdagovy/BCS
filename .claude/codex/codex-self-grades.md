@@ -1183,3 +1183,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, `no-gold-outline-panel-borders`, and `compact-over-stacked`.
 - What I did: Kept the published marketing RPC, live-row eligibility, direction-aware formula, replay engine, migrations, and live-alert code unchanged. Rendered the live `per_signal_edge` at two decimals, made the real hero alert a scoped canonical-gold card with dark readable text, removed the audit prompt copy, and made desktop and mobile use one audit shell that swaps setup for the logged outcome. Verified live `+0.13%`, 907 signals, 338 resolved RPC rows, 326/338 replay-eligible rows, 1440px/500px/390px responsive states, no horizontal overflow, fresh-reload browser diagnostics, legal/secret guards, and 60/60 replay tests.
 - What cost the points: The local browser needed an environment-only Supabase link to reproduce the live data, and the production route still requires human merge and deployment before a post-merge public check. The implementation itself meets the requested scope.
+
+### 2026-09-05 · Toned down homepage hero gold
+- Task: Preview a calmer gold treatment for the homepage header/hero without changing signal calculations or shared styling.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, and `responsive-css-written-is-not-verified`.
+- What I did: Added a scoped `--hero-card-gold` token to the homepage hero and applied it only to the clarity alert card, preserving layout, text contrast, shared gold tokens, and all data behavior. Opened the local preview, verified the rendered color and no horizontal overflow, and checked the mobile breakpoint rules in source/DOM.
+- What cost the points: The connected in-app browser did not expose a 390x844 viewport override, so the narrow pass was source/DOM-based rather than a direct resized screenshot. Local Supabase placeholder diagnostics remain pre-existing.
+
+### 2026-09-05 · Improved homepage hero card readability
+- Task: Keep the accepted bronze hero card color and make its index header card text easier to read.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, and `responsive-css-written-is-not-verified`.
+- What I did: Preserved `--hero-card-gold: #918568` and strengthened only the scoped hero card hierarchy with dark design-system foregrounds, higher-opacity supporting text, heavier labels, clearer target-chip borders, and darker semantic direction colors. Refreshed the visible local preview and verified the bronze color and no horizontal overflow.
+- What cost the points: The connected in-app browser still did not expose a direct 390x844 viewport override. Existing local Supabase placeholder diagnostics remain unrelated to this CSS-only change.
+
+### 2026-09-05 · Restored hero event cycling and target state
+- Task: Center the live event rows, synchronize TP1/TP2/TP3 reached states to event identity, and restore continuous alert flipper behavior.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, and `responsive-css-written-is-not-verified`.
+- What I did: Added explicit signal/tp1/tp2/tp3 identities to the hero rows, centered timestamp and closing copy, toggled reached chips from the active event identity, and removed the card-hover timer pause that made the flipper appear stuck. Preserved the bronze/readability treatment and verified the live stage sequence through TP3.
+- What cost the points: Local Supabase placeholders prevented loading multiple database-backed alerts in this preview, so the multi-alert roster handoff could not be exercised with live rows. Existing data-loading diagnostics are pre-existing.
+
+### 2026-09-05 · Fixed visible hero target highlighting
+- Task: Make TP1, TP2, and TP3 visibly green at their matching hero events.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, and `no-gold-outline-panel-borders`.
+- What I did: Confirmed JS was adding `is-reached`, found the scoped bronze readability selector outranked the generic reached selector, and added the matching scoped green rule. Verified signal none, TP1 first, TP2 first two, and TP3 all three with the bronze fill and no overflow preserved.
+- What cost the points: Nothing in the requested scope. Existing local Supabase placeholder diagnostics remain unrelated.
