@@ -8,14 +8,20 @@
 // asserted in scripts/test-replay.mjs are the source of truth: change the
 // math here only if those numbers still reproduce exactly.
 //
-import { repriceSignal } from './bcs-options-pricing.mjs';
+import { CONTRACT_MULTIPLIER, repriceSignal } from './bcs-options-pricing.mjs';
 
-// IMPORTANT — two return models live on this site, do not merge them:
+export { CONTRACT_MULTIPLIER };
+
+// IMPORTANT — three return surfaces live on this site, do not merge them:
 //   1. track-record.html headline stats: a historical delta-estimate of
 //      contract P&L from underlying price moves (bcs_signals_marketing_stats).
 //   2. THIS engine: a modeled-outcome replay that buckets each trade and
 //      applies a stated return range. It is "modeled outcome", never a
 //      measured fill. Keep the two separate.
+//   3. aggregateModeledContractEdge(): an average of reconstructed contract
+//      returns. Normal rows use Black-Scholes. Delayed-entry outliers use an
+//      explicit intrinsic basis. It excludes rows the model cannot price; it
+//      never falls back to a stock move, bucket midpoint, or unlabeled proxy.
 
 export const DEFAULT_ASSUMPTIONS = Object.freeze({
   startingAccount: 10000,
@@ -61,9 +67,10 @@ export const DEFAULT_ASSUMPTIONS = Object.freeze({
   // material (overnight/forced/EOD closes, low-DTE multi-hour holds). Off by
   // default so the locked workbook reference path stays frozen.
   timeDecay: false,
-  // When true, reprices each trade via Black-Scholes (constant entry IV) when
-  // strike, expiration, underlying entry/exit, and premium are present. Falls
-  // back to bucket midpoints + timeDecay drag when inputs are incomplete.
+  // When true, reprices each trade via the contract model: normal rows use
+  // Black-Scholes (constant entry IV), while delayed-entry outliers use the
+  // explicit intrinsic basis. Falls back to bucket midpoints + timeDecay drag
+  // when inputs are incomplete.
   contractPricing: false,
 });
 
@@ -221,7 +228,8 @@ export function adjustModeledReturn(trade, bucket, modeledReturn, assumptions) {
 
 /** True when BS repricing is appropriate for this contract (short DTE, full inputs). */
 export function bsEligible(trade) {
-  if (!(Number(trade.strike) > 0) || !(Number(trade.price) > 0) || !(Number(trade.premium) > 0)) {
+  const hasEntrySpot = Number(trade.price) > 0 || Number(trade.vwap) > 0;
+  if (!(Number(trade.strike) > 0) || !hasEntrySpot || !(Number(trade.premium) > 0)) {
     return false;
   }
   if (!trade.expiration || !trade.entry_at || !trade.closed_at) return false;
@@ -258,6 +266,7 @@ function repriceAt(trade, exitPrice, closedAt) {
     expiration: trade.expiration,
     premium: trade.premium,
     price: trade.price,
+    vwap: trade.vwap,
     exit_price: exitPrice,
     timestamp: trade.entry_at,
     closed_at: closedAt,
@@ -284,6 +293,7 @@ export function contractReturnFromTrade(trade) {
     expiration: trade.expiration,
     premium: trade.premium,
     price: trade.price,
+    vwap: trade.vwap,
     exit_price: trade.exit_price,
     tp2_price: trade.tp2_price,
     tp1_price: trade.tp1_price,
@@ -292,6 +302,73 @@ export function contractReturnFromTrade(trade) {
     tp2_at: trade.tp2_at || null,
     tp1_at: trade.tp1_at || null,
   });
+}
+
+/** Entry cost in contract dollars for the active contract model. */
+export function contractCostFromTrade(trade) {
+  const rawCost = Number(trade?.premium) * CONTRACT_MULTIPLIER;
+  const result = contractReturnFromTrade(trade);
+  return result?.ok && Number.isFinite(result.entryBasis) && result.entryBasis > 0
+    ? result.entryBasis * CONTRACT_MULTIPLIER
+    : rawCost;
+}
+
+/** True when a BS result is safe to publish as a modeled contract return. */
+export function isUsableModeledContractResult(result) {
+  return result?.ok === true
+    && Number.isFinite(result.contractReturn)
+    && (result.entryIV == null || result.entryIV > BS_IV_FLOOR);
+}
+
+/**
+ * Keep portfolio replays on the same priceable contract rows as the public
+ * modeled-edge stat. Rows without a defensible contract reprice stay visible
+ * in the Track Record, but do not enter modeled sizing or equity.
+ */
+export function filterUsableModeledTrades(trades) {
+  if (!Array.isArray(trades)) return [];
+  return trades.filter((trade) => isUsableModeledContractResult(contractReturnFromTrade(trade)));
+}
+
+/**
+ * Average only finite modeled contract returns. This deliberately
+ * does not call resolveModeledReturn(), because its bucket midpoint fallback is
+ * useful for portfolio replay but is not a contract-return observation.
+ *
+ * @param {Array} trades normalized replay trades
+ * @returns {{edge: number|null, modeledCount: number, excludedCount: number,
+ *   totalCount: number, denominator: number, exclusions: Array}}
+ */
+export function aggregateModeledContractEdge(trades) {
+  const input = Array.isArray(trades) ? trades : [];
+  const exclusions = [];
+  let modeledCount = 0;
+  let sum = 0;
+
+  for (const trade of input) {
+    const result = contractReturnFromTrade(trade);
+    const usable = isUsableModeledContractResult(result);
+    if (usable) {
+      modeledCount += 1;
+      sum += result.contractReturn;
+      continue;
+    }
+    exclusions.push({
+      ticker: trade?.ticker || null,
+      entry_at: trade?.entry_at || null,
+      flag: result.flag || (result.entryIV != null && result.entryIV <= BS_IV_FLOOR
+        ? 'iv-floor' : 'unavailable'),
+    });
+  }
+
+  return {
+    edge: modeledCount > 0 ? sum / modeledCount : null,
+    modeledCount,
+    excludedCount: exclusions.length,
+    totalCount: input.length,
+    denominator: modeledCount,
+    exclusions,
+  };
 }
 
 /**
@@ -339,21 +416,24 @@ export function hypotheticalBsReturn(trade, bucket, assumptions) {
 }
 
 /**
- * Best available modeled return: BS reprice when contractPricing + inputs allow,
- * else bucket midpoint with optional theta-drag fallback.
- * @returns {{ return: number, source: 'bs'|'bucket'|'bucket+drag' }}
+ * Best available modeled return: contract reprice when contractPricing + inputs
+ * allow, else bucket midpoint with optional theta-drag fallback.
+ * @returns {{ return: number, source: 'bs'|'intrinsic'|'bucket'|'bucket+drag' }}
  */
 export function resolveModeledReturn(trade, bucket, assumptions) {
   if (assumptions?.contractPricing) {
     const mode = assumptions?.exitMode || 'actual';
     let bsRet = null;
+    let modelSource = 'bs';
     if (mode === 'actual') {
-      bsRet = validateBsResult(contractReturnFromTrade(trade));
+      const contractResult = contractReturnFromTrade(trade);
+      bsRet = validateBsResult(contractResult);
+      if (contractResult.flag === 'intrinsic-basis') modelSource = 'intrinsic';
     } else if (bsEligible(trade)) {
       bsRet = hypotheticalBsReturn(trade, bucket, assumptions);
     }
     if (bsRet != null && Number.isFinite(bsRet)) {
-      return { return: bsRet, source: 'bs' };
+      return { return: bsRet, source: modelSource };
     }
   }
   const bucketRet = modeledReturnFor(trade, bucket, assumptions);
@@ -476,6 +556,7 @@ export function normalizeSignals(rows) {
       expiration: r.expiration || null,
       strike: r.strike != null ? Number(r.strike) : null,
       price: r.price != null ? Number(r.price) : null,
+      vwap: r.vwap != null ? Number(r.vwap) : null,
       exit_price: r.exit_price != null ? Number(r.exit_price)
         : r.tp2_price != null ? Number(r.tp2_price)
           : r.tp1_price != null ? Number(r.tp1_price) : null,
@@ -524,7 +605,9 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
 
     const { return: modeledReturn, source: returnSource } = resolveModeledReturn(trade, bucket, a);
     const stressReturn = bucket === 'Hard Loss' ? midpoint(a.stressHardLoss) : modeledReturn;
-    const contractCost = Number(trade.premium) * 100;
+    const contractCost = a.contractPricing
+      ? contractCostFromTrade(trade)
+      : Number(trade.premium) * CONTRACT_MULTIPLIER;
 
     // Realized basis: closed positions count at P&L, open positions sit at cost.
     let realizedPnl = 0;
@@ -685,7 +768,9 @@ function runOneContract(orderedTrades, a) {
   orderedTrades.forEach((trade, i) => {
     const bucket = deriveBucket(trade);
     const { return: modeledReturn } = resolveModeledReturn(trade, bucket, a);
-    const contractCost = Number(trade.premium) * 100;
+    const contractCost = a.contractPricing
+      ? contractCostFromTrade(trade)
+      : Number(trade.premium) * CONTRACT_MULTIPLIER;
     totalPnl += contractCost * modeledReturn;
     costSum += contractCost;
     largestContractCost = Math.max(largestContractCost, contractCost);

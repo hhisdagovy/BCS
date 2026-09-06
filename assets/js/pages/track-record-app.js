@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs';
+        import { aggregateModeledContractEdge, contractCostFromTrade, contractReturnFromTrade, isUsableModeledContractResult, filterUsableModeledTrades, runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS, CONTRACT_MULTIPLIER } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -158,7 +158,7 @@
            whatever server-side row ceiling is in effect. */
         const ROWS_PER_PAGE = 1000;
         const MAX_PAGES = 25;   // hard stop so a bad count can't spin forever
-        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
+        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
 
         async function loadClosedSignals() {
             try {
@@ -207,37 +207,49 @@
             }
         }
 
-        function renderStats(stats) {
+        function renderStats(stats, rows) {
             /* Win rate and resolved trades come from renderOutcomeTiles(). */
             const statIds = ['trHero', 'trPF'];
             if (!stats) {
                 statIds.forEach(id => setStatText(id, '—'));
-                return;
-            }
-
-            const headline = stats && stats.total_alerts != null
+            } else {
+                const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
                 : null;
-            if (headline != null && Number.isFinite(headline)) {
-                animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
-            } else {
-                setStatText('trHero', '—');
+                if (headline != null && Number.isFinite(headline)) {
+                    animateStatText('trHero', headline, v => Math.round(v).toLocaleString());
+                } else {
+                    setStatText('trHero', '—');
+                }
+
+                const get = key =>
+                    (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
+                        ? Number(stats[key])
+                        : null;
+                const render = (id, key, formatter) => {
+                    const value = get(key);
+                    if (value == null) {
+                        setStatText(id, '—');
+                        return;
+                    }
+                    animateStatText(id, value, formatter);
+                };
+
+                render('trPF',      'profit_factor',   v => v.toFixed(2));
             }
 
-            const get = key =>
-                (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
-                    ? Number(stats[key])
-                    : null;
-            const render = (id, key, formatter) => {
-                const value = get(key);
-                if (value == null) {
-                    setStatText(id, '—');
-                    return;
-                }
-                animateStatText(id, value, formatter);
-            };
-
-            render('trPF',      'profit_factor',   v => v.toFixed(2));
+            const resolvedRows = (Array.isArray(rows) ? rows : [])
+                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
+            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            if (edgeSummary.edge == null) {
+                setStatText('trEdge', '—');
+                setStatText('trEdgeScope', 'Contract return · no priced closes');
+            } else {
+                animateStatText('trEdge', edgeSummary.edge * 100,
+                    v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+                setStatText('trEdgeScope', edgeSummary.modeledCount + ' priced / '
+                    + resolvedRows.length + ' resolved');
+            }
         }
 
         /* ---- Win Rate + Resolved Trades: derived from the live rows ----
@@ -410,7 +422,32 @@
             const resolved = _allRows.filter(r => r.exit_reason != null && String(r.exit_reason).trim() !== '');
             const trades = filterReplayTradesByTicker(normalizeSignals(resolved), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
-            const result = runReplay(trades, {
+            const contractModels = new Map();
+            const modeledTrades = filterUsableModeledTrades(trades);
+            for (const trade of trades) {
+                const result = contractReturnFromTrade(trade);
+                const usable = isUsableModeledContractResult(result);
+                const rawKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type,
+                    Number(trade.premium) * CONTRACT_MULTIPLIER);
+                const modelCost = usable ? contractCostFromTrade(trade)
+                    : Number(trade.premium) * CONTRACT_MULTIPLIER;
+                const modelKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type, modelCost);
+                const model = {
+                    contractReturn: usable ? result.contractReturn : null,
+                    contractFlag: result.flag || (usable ? null : 'unavailable'),
+                    entryBasis: result.entryBasis ?? null,
+                    entryBasisSource: result.entryBasisSource || null,
+                    exitBasis: result.exitBasis ?? null,
+                    exitBasisSource: result.exitBasisSource || null,
+                };
+                contractModels.set(rawKey, model);
+                contractModels.set(modelKey, model);
+            }
+            for (const [key, model] of contractModels) {
+                _replayMap.set(key, { ...model, pnl: null, accepted: false });
+            }
+            if (!modeledTrades.length) { updateModeledReadout(); return; }
+            const result = runReplay(modeledTrades, {
                 ...MEASURED_ASSUMPTIONS,
                 startingAccount: Math.max(1, _modelAccount),
                 contractPricing: true,
@@ -418,17 +455,29 @@
             });
             _replaySummary = result.summary;
             for (const row of result.rows) {
-                _replayMap.set(
-                    replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost),
-                    {
-                        pnl: row.pnl,
-                        modeledReturn: row.modeledReturn,
-                        contracts: row.contracts,
-                        deployed: row.deployed,
-                        accepted: row.accepted,
-                        blockReason: row.blockReason
-                    }
-                );
+                const contractModel = contractModels.get(
+                    replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost));
+                const hydrated = {
+                    pnl: row.pnl,
+                    modeledReturn: row.modeledReturn,
+                    contracts: row.contracts,
+                    deployed: row.deployed,
+                    accepted: row.accepted,
+                    blockReason: row.blockReason,
+                    contractCost: row.contractCost,
+                    contractReturn: contractModel?.contractReturn ?? null,
+                    contractFlag: contractModel?.contractFlag || 'unavailable',
+                    entryBasis: contractModel?.entryBasis ?? null,
+                    entryBasisSource: contractModel?.entryBasisSource || null,
+                    exitBasis: contractModel?.exitBasis ?? null,
+                    exitBasisSource: contractModel?.exitBasisSource || null,
+                };
+                // Outlier rows are indexed by both the recorded-premium key and
+                // the intrinsic-basis cost key so every table column sees the
+                // same sizing and return result.
+                for (const [key, model] of contractModels) {
+                    if (model === contractModel) _replayMap.set(key, hydrated);
+                }
             }
             updateModeledReadout();
         }
@@ -473,16 +522,17 @@
             if (premium == null || !(premium > 0)) {
                 return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-na">—</span></td>';
             }
-            const oneContract = premium * 100;
+            const oneContract = premium * CONTRACT_MULTIPLIER;
             const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', oneContract));
             if (!rep || !rep.accepted) {
                 return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + ((rep && rep.blockReason) || 'not sized in') + '</span></td>';
             }
-            const cost = Number.isFinite(rep.deployed) ? rep.deployed : oneContract * rep.contracts;
+            const modelContractCost = Number.isFinite(rep.contractCost) ? rep.contractCost : oneContract;
+            const cost = Number.isFinite(rep.deployed) ? rep.deployed : modelContractCost * rep.contracts;
             const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
             return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
-                + '<span class="tr-pr-sub">' + count + ' · $' + oneContract.toFixed(0) + ' each</span></td>';
+                + '<span class="tr-pr-sub">' + count + ' · $' + modelContractCost.toFixed(0) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and
@@ -501,25 +551,47 @@
         }
 
         /* Projected option-contract return comes directly from the replay's
-           per-contract model. Account sizing controls the Total Cost and Total
-           Return cells. Underlying entry → exit stays as context only. */
+           per-contract model, so portfolio sizing cannot hide a valid return. */
+        /* Projected option-contract return: modeled P/L divided by deployed
+           contract capital. Underlying entry → exit stays as context only. */
+        function contractModelNote(rep) {
+            const flag = rep?.contractFlag;
+            const labels = {
+                'missing-inputs': 'Excluded · missing model inputs',
+                'bad-expiration': 'Excluded · invalid expiration',
+                'premium-below-intrinsic': 'Excluded · entry IV unavailable',
+                'iv-unsolvable': 'Excluded · entry IV unsolvable',
+                'dte-out-of-range': 'Excluded · outside model window',
+                'iv-floor': 'Excluded · degenerate IV',
+            };
+            if (flag === 'intrinsic-basis' && Number.isFinite(rep.entryBasis)
+                && Number.isFinite(rep.exitBasis)) {
+                return '<span class="tr-pnl-sub tr-pnl-model-note">Intrinsic basis · '
+                    + fmtMoney(rep.entryBasis * CONTRACT_MULTIPLIER) + ' → '
+                    + fmtMoney(rep.exitBasis * CONTRACT_MULTIPLIER) + ' per contract</span>';
+            }
+            return '<span class="tr-pnl-sub tr-pnl-model-note">'
+                + (labels[flag] || 'Excluded · contract model unavailable') + '</span>';
+        }
         function projectedContractReturnCell(r, entry, exit) {
             const flow = (entry != null && exit != null)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
                 : '';
             const premium = r.premium == null ? null : Number(r.premium);
             const rep = premium > 0
-                ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100))
+                ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * CONTRACT_MULTIPLIER))
                 : null;
-            if (!rep || !rep.accepted || !(rep.deployed > 0) || !Number.isFinite(rep.modeledReturn)) {
-                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>' + flow + '</td>';
+            if (!rep || rep.contractReturn == null) {
+                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>'
+                    + flow + contractModelNote(rep) + '</td>';
             }
-            const projectedPct = rep.modeledReturn * 100;
+            const projectedPct = rep.contractReturn * 100;
             const winLoss = projectedPct >= 0 ? 'win' : 'loss';
             const tpNote = (projectedPct < 0 && isWinner(r))
                 ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
                 : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Projected Contract Return">' + fmtPnl(projectedPct) + flow + tpNote + '</td>';
+            const basisNote = rep.contractFlag === 'intrinsic-basis' ? contractModelNote(rep) : '';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Projected Contract Return">' + fmtPnl(projectedPct) + flow + basisNote + tpNote + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
@@ -529,9 +601,13 @@
             if (premium == null || !(premium > 0)) {
                 return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }
-            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * 100));
+            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * CONTRACT_MULTIPLIER));
             if (!rep) {
                 return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
+            }
+            if (rep.contractReturn == null) {
+                return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span>'
+                    + contractModelNote(rep) + '</td>';
             }
             if (!rep.accepted) {
                 return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-skip">Skipped</span>'
@@ -539,8 +615,9 @@
             }
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
+            const basisNote = rep.contractFlag === 'intrinsic-basis' ? contractModelNote(rep) : '';
             return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Total Return">' + fmtSignedMoney0(rep.pnl)
-                + '<span class="tr-pr-sub">' + sub + '</span></td>';
+                + '<span class="tr-pr-sub">' + sub + '</span>' + basisNote + '</td>';
         }
 
         function refreshModel() {
@@ -602,7 +679,7 @@
                of the per-row filters below — keeps the headline numbers identical
                to the homepage and prevents the user from "filtering away" the
                edge metrics. */
-            renderStats(stats);
+            renderStats(stats, rows);
 
             if (rows == null) {
                 document.getElementById('trBody').innerHTML =

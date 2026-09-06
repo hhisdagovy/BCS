@@ -77,6 +77,11 @@
                         <div class="tr-stat-value" id="trPF">0</div>
                         <div class="tr-stat-label">Profit factor</div>
                     </div>
+                    <div class="tr-stat">
+                        <div class="tr-stat-value" id="trEdge">0</div>
+                        <div class="tr-stat-label">Modeled edge</div>
+                        <div class="tr-stat-note" id="trEdgeScope">Contract return · awaiting closed data</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -206,6 +211,7 @@
                 <summary class="tr-method-summary">Methodology and disclosures</summary>
                 <div class="tr-method-body">
                     <p class="tr-method-intro">A win means the alert crossed TP1. Resolved trades are closed alerts with a recorded exit.</p>
+                    <p class="tr-fn-ratchet">Modeled Contract Edge is the mean modeled contract return across resolved closes. Normal rows use Black-Scholes with solvable entry IV. A row is labeled as a delayed-entry outlier only when its recorded premium is at or below half of entry intrinsic and the existing model would have shown at least +250%; those rows use direction-aware intrinsic value at entry and exit, multiplied by 100 per contract. Other rows keep their existing model path. Rows with missing or otherwise unusable inputs are excluded. It does not use the underlying stock move, a target-range midpoint, or an unlabeled proxy.</p>
                     <div class="tr-fn-method">
                         <span class="tr-fn-label">Measured contract return at each target</span>
                         <span class="tr-fn-pill win"><span class="tr-fn-pill-name">TP1</span><span class="tr-fn-pill-val">+20–41%</span></span>
@@ -218,7 +224,7 @@
                     <p class="tr-fn-ratchet">A win is strict: the trade crossed TP1. That is the only test. We count a TP1 cross when the touch time and touch price are both on file, when a later target was hit, or when the close reason is a TP outcome. Win Rate is wins divided by resolved trades, and Resolved Trades is that exact denominator.</p>
                     <p class="tr-fn-ratchet">A trade can cross TP1 and still close below entry if the move reverses before the exit. It stays a win by this definition, and the ledger shows its measured stock move as the loss it was.</p>
                     <p class="tr-fn-ratchet">After TP1, the stop ratchets to the TP1 stock price. A reversal then closes at locked-in profit.</p>
-                    <p class="tr-fn-ratchet">Potential Return reprices each contract with Black-Scholes (constant entry IV, real underlying move and time elapsed) when strike, expiry, and entry/exit prices are on file. Trades missing that data fall back to the measured ranges above with a small theta drag. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
+                    <p class="tr-fn-ratchet">Potential Return replays only resolved rows with a valid modeled contract basis. Normal rows use constant-entry-IV Black-Scholes, including the time-decay adjustment over the recorded holding period. Confirmed delayed-entry outliers use intrinsic value at entry and exit, with the 100-share contract multiplier applied to both. Rows the contract model cannot price are excluded from the per-row return and account replay. Measured inputs do not make this a record of real trades: the portfolio result is still a modeled outcome, not a measured fill.</p>
                     <div class="tr-fn-notes">
                         <p class="tr-fn-disclaimer">Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.</p>
                         <p class="tr-fn-disclaimer tr-fn-availability">Automated close-tracking went live in March 2026. Alerts published before then were logged at entry but were not tracked to a close, so they carry no recorded exit. The outcome metrics above are computed only from trades with a recorded close. Earlier alerts are part of our delivery history and are excluded from these results.</p>
@@ -235,6 +241,6 @@
     <!-- ================================================================
          Data + interactions
          ================================================================ -->
-    <script type="module" src="assets/js/pages/track-record-app.js"></script>
+    <script type="module" src="assets/js/pages/track-record-app.js?v=20260904-contract-edge"></script>
 </body>
 </html>

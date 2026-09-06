@@ -55,6 +55,9 @@
 
         .tape-hero {
             --split: 50%;
+            /* A quieter antique gold keeps the hero signal card anchored without
+               competing with the headline or the surrounding dark field. */
+            --hero-card-gold: #918568;
             /* One dissolve distance, shared by the top/bottom overlay and the scrubber mask
                so the gold divider fades out exactly where the pane content does. */
             --tape-fade: clamp(80px, 14vh, 160px);
@@ -1173,6 +1176,78 @@
             padding: 1.15rem 1.3rem 1.25rem;
             border-radius: 16px;
         }
+        /* The clarity hero is the one deliberate color break in the tape story:
+           use the canonical primary gold as a solid, readable signal card. Keep
+           the existing footprint and tour behavior, but remove the dark glass
+           treatment so the real alert is the visual anchor. */
+        .hero-anatomy-stage #anatomyAlertCard {
+            background: var(--hero-card-gold);
+            border-color: var(--secondary-gold);
+            color: var(--darker-bg);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.24);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .alert-verified {
+            color: var(--darker-bg);
+            border-color: rgba(5,8,16,0.48);
+            background: rgba(5,8,16,0.12);
+            font-weight: 900;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .alert-verified i {
+            color: var(--darker-bg);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-ticker,
+        .hero-anatomy-stage #anatomyAlertCard .ac-cell .v {
+            color: var(--darker-bg);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-setup {
+            color: rgba(5,8,16,0.86);
+            font-weight: 600;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-cell .k,
+        .hero-anatomy-stage #anatomyAlertCard .ac-context,
+        .hero-anatomy-stage #anatomyAlertCard .acl-text,
+        .hero-anatomy-stage #anatomyAlertCard .acl-text b {
+            color: rgba(5,8,16,0.84);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-cell .k {
+            font-weight: 800;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-context,
+        .hero-anatomy-stage #anatomyAlertCard .acl-text {
+            font-weight: 600;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .acl-text b {
+            font-weight: 900;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-tp {
+            background: rgba(5,8,16,0.12);
+            border-color: rgba(5,8,16,0.38);
+            color: rgba(5,8,16,0.88);
+            font-weight: 800;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-tp.is-reached {
+            background: rgba(76,175,80,0.28);
+            border-color: rgba(33,77,43,0.65);
+            color: #214d2b;
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-live {
+            border-top-color: rgba(5,8,16,0.34);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .acl-time {
+            color: rgba(5,8,16,0.92);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-dir.call {
+            color: #214d2b;
+            border-color: rgba(33,77,43,0.5);
+            background: rgba(33,77,43,0.12);
+        }
+        .hero-anatomy-stage #anatomyAlertCard .ac-dir.put {
+            color: #6d2626;
+            border-color: rgba(109,38,38,0.5);
+            background: rgba(109,38,38,0.12);
+        }
         .hero-anatomy-stage .alert-verified {
             font-size: 0.58rem;
             letter-spacing: 0.15em;
@@ -1233,12 +1308,13 @@
         }
         .proof-audit-section .audit-head {
             text-align: center;
-            margin: 0 auto 1.5rem;
+            margin: 0 auto 2rem;
             max-width: 760px;
         }
         .proof-audit-section .audit-shell {
-            grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
-            gap: 1.25rem;
+            max-width: 980px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .proof-audit-section .audit-grid {
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1249,7 +1325,7 @@
         }
         .proof-audit-section .audit-card,
         .proof-audit-section .audit-outcome {
-            height: 100%;
+            height: auto;
         }
         .proof-audit-section .audit-ticker {
             font-size: clamp(2.2rem, 3.15vw, 3rem);
@@ -1716,6 +1792,13 @@
             text-transform: uppercase;
             color: rgba(255,255,255,0.42);
         }
+        .nr-scope {
+            margin-top: 0.4rem;
+            font-size: 0.56rem;
+            line-height: 1.3;
+            color: rgba(255,255,255,0.32);
+            font-variant-numeric: tabular-nums;
+        }
         .numbers-trust {
             font-size: 0.78rem;
             color: rgba(255,255,255,0.42);
@@ -2118,12 +2201,7 @@
             color: rgba(255,255,255,0.34);
             transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
         }
-        .alert-card[data-stage="2"] .ac-tp[data-tp="1"],
-        .alert-card[data-stage="3"] .ac-tp[data-tp="1"],
-        .alert-card[data-stage="3"] .ac-tp[data-tp="2"],
-        .alert-card[data-stage="4"] .ac-tp[data-tp="1"],
-        .alert-card[data-stage="4"] .ac-tp[data-tp="2"],
-        .alert-card[data-stage="4"] .ac-tp[data-tp="3"] {
+        .alert-card .ac-tp.is-reached {
             background: rgba(76,175,80,0.1);
             border-color: rgba(76,175,80,0.28);
             color: #7adf85;
@@ -2170,9 +2248,11 @@
         .ac-line {
             display: none;
             align-items: baseline;
+            justify-content: center;
             gap: 0.55rem;
             font-size: 0.74rem;
             line-height: 1.4;
+            text-align: center;
         }
         .alert-card[data-stage="1"] .ac-line[data-stage="1"],
         .alert-card[data-stage="2"] .ac-line[data-stage="2"],
@@ -2250,7 +2330,7 @@
         }
 
         /* ================================================================
-           WHAT WOULD YOU DO — closed signal audit
+           CLOSED SIGNAL AUDIT
         ================================================================ */
         .audit-section {
             padding: 5.5rem 2rem;
@@ -2276,7 +2356,7 @@
         }
         .audit-head {
             text-align: center;
-            margin: 0 0 3.5rem;
+            margin: 0 0 2.2rem;
         }
         /* Section eyebrow pill. ONE definition for all three section headers
            (The Numbers, Equity Curve Simulator, Closed Signal Audit) so they
@@ -2326,20 +2406,22 @@
             border-bottom: 1px dotted rgba(201,176,55,0.55);
         }
         .audit-shell {
-            display: grid;
-            grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-            gap: 1.25rem;
-            align-items: stretch;
+            position: relative;
+            display: block;
+            overflow-x: clip;
+            border-radius: 16px;
+            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
         }
-        /* The outcome header is hidden until the single panel is revealed. */
-        .audit-shell .audit-outcome .audit-case-top { display: none; }
+        /* One outer panel owns the audit surface. Its content swaps from setup
+           to outcome after a decision, matching the mobile composition. */
         .audit-card,
         .audit-outcome {
             position: relative;
             border: 0;
-            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-            border-radius: 16px;
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
             overflow-x: clip;
         }
         .audit-card { padding: 1.4rem; }
@@ -2487,10 +2569,19 @@
             margin: 0.95rem 0 0;
         }
         .audit-outcome {
-            display: flex;
+            display: none;
             flex-direction: column;
-            min-height: 100%;
             padding: 1.4rem;
+        }
+        .audit-shell.is-revealed .audit-card { display: none; }
+        .audit-shell.is-revealed .audit-outcome {
+            display: flex;
+            animation: auditSwap 0.4s ease;
+        }
+        .audit-shell .audit-outcome .audit-case-top { display: flex; }
+        @keyframes auditSwap {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
         }
         .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
         .audit-outcome.is-locked .audit-lock { display: flex; }
@@ -2887,11 +2978,9 @@
             /* The simulator above already ends in a full-width disclaimer, so the
                audit section does not need its own deep top pad on a phone. */
             .proof-audit-section { padding-top: 1.25rem; }
-            .anatomy-title,
-            .audit-head { margin-bottom: 1.25rem; }
-            .audit-shell { grid-template-columns: 1fr; }
+            .anatomy-title { font-size: 1.6rem; }
+            .audit-head { margin-bottom: 1.8rem; }
             .audit-grid { grid-template-columns: 1fr 1fr; }
-            .proof-audit-section .audit-shell { grid-template-columns: 1fr; }
             .proof-audit-section .audit-grid { grid-template-columns: 1fr 1fr; }
             .audit-actions { grid-template-columns: 1fr; }
             .audit-next-row { flex-direction: column; align-items: stretch; }
@@ -3088,6 +3177,8 @@
             }
             .tape-track { transition: none !important; }
             .callout.is-current { animation: none !important; }
+            .audit-shell .audit-card,
+            .audit-shell.is-revealed .audit-outcome { animation: none !important; }
         }
 
         /* Mobile scroll-perf: the chaos-hero decorative loops keep the
@@ -4217,19 +4308,19 @@
                                     <span class="ac-tp" data-tp="3">TP3</span>
                                 </div>
                                 <div class="ac-live" aria-live="off">
-                                    <span class="ac-line" data-stage="1">
+                                    <span class="ac-line" data-stage="1" data-event="signal">
                                         <span class="acl-time">10:30 AM</span>
                                         <span class="acl-text">Signal sent to the channel</span>
                                     </span>
-                                    <span class="ac-line" data-stage="2">
+                                    <span class="ac-line" data-stage="2" data-event="tp1">
                                         <span class="acl-time">11:10 AM</span>
                                         <span class="acl-text">TP1 reached at <b>$683.88</b></span>
                                     </span>
-                                    <span class="ac-line" data-stage="3">
+                                    <span class="ac-line" data-stage="3" data-event="tp2">
                                         <span class="acl-time">11:10 AM</span>
                                         <span class="acl-text">TP2 reached at <b>$683.88</b></span>
                                     </span>
-                                    <span class="ac-line" data-stage="4">
+                                    <span class="ac-line" data-stage="4" data-event="tp3">
                                         <span class="acl-time">12:20 PM</span>
                                         <span class="acl-text">Closed on TP3 Final Target at <b>$684.66</b></span>
                                     </span>
@@ -4316,14 +4407,17 @@
                     </div>
                     <div class="nr-stat">
                         <div class="nr-value" id="numEdge">0</div>
-                        <div class="nr-label">Per-Signal Edge</div>
+                        <div class="nr-label">Modeled edge</div>
+                        <div class="nr-scope" id="numEdgeScope">Contract return · awaiting closed data</div>
                     </div>
                 </div>
 
                 <div class="numbers-trust" style="--ix-delay:0.1s">
-                    Every number above is computed live from
+                    Profit factor and win/loss ratio are computed live from
                     <a href="track-record">our public track record</a>.
-                    No screenshots, no edits.
+                    Modeled contract edge uses Black-Scholes reconstruction from
+                    stored entry terms and recorded exits. Rows the model cannot
+                    price are excluded. No screenshots, no edits.
                 </div>
             </div>
         </div>
@@ -4368,7 +4462,7 @@
 
                             <div class="r-line"><span class="l">ACCOUNT SIZE</span><span class="d"></span><span class="v" data-acct>$10,000</span></div>
                             <div class="r-line"><span class="l">TICKER SCOPE</span><span class="d"></span><span class="v" data-ticker>ALL 6</span></div>
-                            <div class="r-line"><span class="l">ALERTS SIZED IN</span><span class="d"></span><span class="v" data-acc>&mdash;</span></div>
+                            <div class="r-line"><span class="l">PRICED SIGNALS SIZED IN</span><span class="d"></span><span class="v" data-acc>&mdash;</span></div>
                             <div class="r-bar"><span data-bar>░░░░░░░░░░░░░░░░░░</span> <span class="pct" data-pct>&mdash;</span></div>
 
                             <hr class="r-rule">
@@ -4503,7 +4597,7 @@
             </div>
 
             <p class="idx-sim-disclaimer">
-                <i class="fas fa-shield-halved"></i>Modeled outcome from a historical replay of resolved signals at balanced risk. The exit models (actual, TP1, TP2, scaled) are hypothetical illustrations applied to recorded signal outcomes. They are not a real account, not a measured fill, and not a guarantee of future performance. Past performance is not indicative of future results. <a href="disclaimer">Risk Disclaimer</a>.
+                <i class="fas fa-shield-halved"></i>Modeled outcome from a historical replay of priceable resolved signals at balanced risk. Rows the contract model cannot price are excluded. The exit models (actual, TP1, TP2, scaled) are hypothetical illustrations applied to recorded signal outcomes. They are not a real account, not a measured fill, and not a guarantee of future performance. Past performance is not indicative of future results. <a href="disclaimer">Risk Disclaimer</a>.
             </p>
         </div>
     </section>

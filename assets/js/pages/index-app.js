@@ -192,17 +192,33 @@
 
         /* ---- Fetch closed signals only (NEVER open).
                Proof surfaces show live rows or an unavailable state. ---- */
+        const CLOSED_ROWS_PER_PAGE = 1000;
+        const CLOSED_MAX_PAGES = 25;
+
         async function fetchClosed() {
             try {
                 const sb = await getSupabase();
-                const { data, error } = await sb
-                    .from('bcs_signals')
-                    .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp')
-                    .eq('status', 'Closed')
-                    .order('closed_at', { ascending: false, nullsFirst: false })
-                    .limit(120);
-                if (error) throw error;
-                return { rows: data || [], isLive: true };
+                const rows = [];
+                let total = null;
+                for (let page = 0; page < CLOSED_MAX_PAGES; page += 1) {
+                    const from = page * CLOSED_ROWS_PER_PAGE;
+                    const { data, error, count } = await sb
+                        .from('bcs_signals')
+                        .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp', { count: 'exact' })
+                        .eq('status', 'Closed')
+                        .order('closed_at', { ascending: false, nullsFirst: false })
+                        .order('id', { ascending: true })
+                        .range(from, from + CLOSED_ROWS_PER_PAGE - 1);
+                    if (error) throw error;
+                    const batch = data || [];
+                    rows.push(...batch);
+                    if (total == null && typeof count === 'number') total = count;
+                    if (!batch.length || (total != null && rows.length >= total)) break;
+                }
+                if (total != null && rows.length < total) {
+                    console.warn('[BCS Home] fetched ' + rows.length + ' of ' + total + ' closed signals');
+                }
+                return { rows, isLive: true };
             } catch (err) {
                 console.warn('[BCS Home] closed signal fetch failed', err);
                 return { rows: [], isLive: false };
@@ -211,9 +227,9 @@
 
         /* Marketing stats RPC — single source of truth for the scoreboard.
            Returns a jsonb with total_alerts, profit_factor, win_loss_ratio,
-           per_signal_edge, best_win, best_streak, and the rate/count fields.
-           Both this page and the track-record page call the same function so
-           the numbers can't disagree. */
+           best_win, best_streak, and the rate/count fields. The RPC's legacy
+           per_signal_edge is a stock-move metric; the displayed edge below is
+           calculated from the same BS-only contract model as track-record. */
         async function fetchMarketingStats() {
             try {
                 const sb = await getSupabase();
@@ -335,12 +351,9 @@
                (stats === null) or the database has no resolved signals yet,
                every supporting tile shows '—' so we never publish unbacked
                numbers. ---- */
-        function renderStats(stats) {
-            const statIds = ['numHero', 'numPF', 'numWlRatio', 'numEdge'];
-            if (!stats) {
-                statIds.forEach(id => setStatText(id, '—'));
-                return;
-            }
+        function renderStats(stats, rows) {
+            const statIds = ['numHero', 'numPF', 'numWlRatio'];
+            if (!stats) statIds.forEach(id => setStatText(id, '—'));
 
             const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
@@ -364,9 +377,23 @@
                 animateStatText(id, value, formatter);
             };
 
-            render('numPF',      'profit_factor',   v => v.toFixed(2));
-            render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            render('numEdge',    'per_signal_edge', v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+            if (stats) {
+                render('numPF',      'profit_factor',   v => v.toFixed(2));
+                render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
+            }
+
+            const resolvedRows = (Array.isArray(rows) ? rows : [])
+                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
+            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            if (edgeSummary.edge == null) {
+                setStatText('numEdge', '—');
+                setStatText('numEdgeScope', 'Contract return · unavailable');
+            } else {
+                animateStatText('numEdge', edgeSummary.edge * 100,
+                    v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+                setStatText('numEdgeScope', 'Contract return · '
+                    + edgeSummary.modeledCount + ' priced of ' + resolvedRows.length + ' resolved');
+            }
         }
 
         /* ---- Render: closed-signal audit.
@@ -623,7 +650,7 @@
             ]);
             const { rows } = result;
             renderTapeStrip(rows.slice(0, 24));
-            renderStats(stats);
+            renderStats(stats, rows);
             renderAuditCases(result.isLive ? rows : [], {
                 preserveActive: !firstRun,
             });
@@ -633,7 +660,7 @@
 
 // Risk Simulator — receipt + equity-chart modeled replay of resolved signals
 // (getSupabase import shared with the section above)
-        import { runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs';
+        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker, filterUsableModeledTrades, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
@@ -820,7 +847,7 @@
         }
 
         const EXIT_SCENARIO = {
-            actual: 'resolved signals',
+            actual: 'priced resolved signals',
             tp1: 'winners exited at TP1',
             tp2: 'trades held for TP2',
             scaled: 'scaled 50 / 25 / 25',
@@ -1025,6 +1052,7 @@
             // exitMode='actual' = the locked workbook behavior; the other models
             // are the hypothetical exit strategies the toggles select.
             const result = runReplay(trades, {
+                ...MEASURED_ASSUMPTIONS,
                 startingAccount: account,
                 exitMode: _exitMode,
                 contractPricing: true,
@@ -1160,7 +1188,7 @@
                 const sb = await getSupabase();
                 const { data, error } = await sb
                     .from('bcs_signals')
-                    .select('stock, contract_type, strike, expiration, premium, price, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
+                    .select('stock, contract_type, strike, expiration, premium, price, vwap, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
                     .eq('status', 'Closed')
                     .not('exit_reason', 'is', null)
                     .neq('exit_reason', '')
@@ -1178,7 +1206,7 @@
         async function loadSimData(firstRun) {
             const rows = await fetchSimData();
             if (!rows.length && _simTrades.length) return; // keep prior data on a transient empty fetch
-            _simTrades = normalizeSignals(rows);
+            _simTrades = filterUsableModeledTrades(normalizeSignals(rows));
             recomputeSim(firstRun);
         }
 

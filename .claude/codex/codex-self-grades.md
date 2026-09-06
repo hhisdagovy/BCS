@@ -1164,3 +1164,122 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Replaced the audit headline's underlying-price calculation with the shared contract-pricing replay path, preserved the unavailable state, and added a signed dollar amount calculated as recorded entry premium × 100 × modeled contract return. The audit now renders the percentage, `contract return`, and the amount `on 1 contract` together. Passed syntax, contract-pricing (17/17), replay (60/60), methodology, and legal checks. Verified the local desktop layout in Brave; the local placeholder client cannot load live Supabase cases, so a fixture-based pricing check confirmed +60.7% becomes +$242.61 for one contract.
 - What cost the points: I could not inspect a revealed live case or a mobile viewport because the local static preview has placeholder Supabase credentials. A 10/10 run would repeat the reveal check at desktop and mobile after the branch deploys with its configured browser client.
 
+### 2026-09-04 · Track Record stale module runtime repair
+- Task: Diagnose the live Track Record page's missing performance numbers, fix the root cause on an isolated branch, verify the page, and prepare a pull request.
+- Self-grade: **9/10**
+- Applied prior lessons: `read-state-from-the-authority-not-a-local-copy`, `verify-in-a-real-browser`, `branch-isolation-posture`, `memory-gate-needs-grade-and-node-together`, and `conclusive-evidence-is-the-stop-condition`.
+- What I did: Reproduced the live page failure at `/track-record`, captured the exact `Identifier 'projectedPct' has already been declared` parse error in the deployed Track Record module, confirmed the checked-in `origin/main` source no longer contains that stale identifier, versioned the page module and its direct replay import together, and verified the patched branch in a real browser with 907 live signals, 338 resolved trades, 46% win rate, 1.23 profit factor, per-ticker cards, modeled rows, and zero console errors or warnings. Committed the two-line fix as `59e4c84` on an isolated branch.
+- What cost the points: The full Pages artifact verifier remains blocked by pre-existing missing generated `agents/thought-web/index.html` and `think-bank.html` files, and the preview server did not persist after its sandbox session ended. A 10/10 run would complete the generated artifact build and capture direct HTTP headers from the persistent preview process before handoff.
+
+### 2026-09-04 · Track Record final source repair and PR handoff
+- Task: Finish the Track Record runtime fix after `origin/main` advanced with the duplicate declaration, verify the rebased branch, push it, and leave an open pull request.
+- Self-grade: **9/10**
+- Applied prior lessons: `read-state-from-the-authority-not-a-local-copy`, `syntax-check-browser-js-as-module`, `verify-in-a-real-browser`, `branch-isolation-posture`, and `memory-gate-needs-grade-and-node-together`.
+- What I did: Refreshed `origin/main`, found the duplicate `projectedPct` declaration in merged commit `7a235ec`, rebased the isolated branch, removed the obsolete declaration and guard, reran syntax, replay, methodology, legal, secret, Think Bank, and browser checks, and confirmed the final local page renders 907 live signals, 338 resolved trades, 46% win rate, 1.23 profit factor, and projected contract returns with zero console errors. The branch is pushed and PR #635 is open for human review.
+- What cost the points: The live production route cannot be rechecked until the human merges and GitHub Pages deploys, and the full Pages artifact verifier still reports pre-existing generated thought-web files missing in this checkout. A 10/10 result requires post-merge live verification and the complete artifact gate.
+
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, and `verify-in-a-real-browser`.
+- What I did: Removed the CTA from the shared public footer generator, deleted its lede/button CSS and reduced-motion hooks, retuned the runtime placeholder reserve from measured browser heights, added a focused public/member structural guard, and verified the homepage at 1440x900 and 390x844 plus nested public and member variants.
+- What cost the points: The repository remote exists but the local GitHub token is invalid, so I could not push the branch or open the reviewable PR. Local browser checks also retain pre-existing Supabase placeholder warnings and the dashboard market-pulse.js 404.
+
+### 2026-09-04 · Combined homepage and sitewide footer cleanup
+- Task: Add the remaining homepage proof-surface changes to the same isolated branch as the sitewide footer CTA cleanup.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `dont-hardcode-derived-data`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Added a scoped canonical-gold treatment to the Index Hero alert card without changing its footprint or stage logic, changed the existing runtime `per_signal_edge` formatter to two decimals, removed the Closed Signal Audit prompt and its orphaned CSS, made desktop use one outer setup/outcome panel with the existing state class and reduced-motion-safe swap, removed only Platform Pricing, and expanded the footer guard to preserve the other Platform links and Account pricing access. Browser QA covered Index at 1440x900, 500x844, and 390x844, SPY at 390x844, and member footer variants at 390px. Static footer assertions passed 11/11, syntax, legal, secret, diff, and pre-commit checks passed, with no overflow or CTA gap.
+- What cost the points: Local Supabase placeholders kept the audit in its loading state, forced reduced-motion emulation was unavailable, and the Pages artifact verifier could not create `_site` in the protected worktree. The browser report also retains only expected local API/env failures, not a change-related page exception.
+### 2026-09-04 · Homepage proof and closed-audit follow-up
+- Task: Refine the homepage per-signal edge precision, hero alert treatment, and closed-signal audit composition, then verify the responsive interaction and prepare a review PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, `no-gold-outline-panel-borders`, and `compact-over-stacked`.
+- What I did: Kept the published marketing RPC, live-row eligibility, direction-aware formula, replay engine, migrations, and live-alert code unchanged. Rendered the live `per_signal_edge` at two decimals, made the real hero alert a scoped canonical-gold card with dark readable text, removed the audit prompt copy, and made desktop and mobile use one audit shell that swaps setup for the logged outcome. Verified live `+0.13%`, 907 signals, 338 resolved RPC rows, 326/338 replay-eligible rows, 1440px/500px/390px responsive states, no horizontal overflow, fresh-reload browser diagnostics, legal/secret guards, and 60/60 replay tests.
+- What cost the points: The local browser needed an environment-only Supabase link to reproduce the live data, and the production route still requires human merge and deployment before a post-merge public check. The implementation itself meets the requested scope.
+
+### 2026-09-05 · Toned down homepage hero gold
+- Task: Preview a calmer gold treatment for the homepage header/hero without changing signal calculations or shared styling.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, and `responsive-css-written-is-not-verified`.
+- What I did: Added a scoped `--hero-card-gold` token to the homepage hero and applied it only to the clarity alert card, preserving layout, text contrast, shared gold tokens, and all data behavior. Opened the local preview, verified the rendered color and no horizontal overflow, and checked the mobile breakpoint rules in source/DOM.
+- What cost the points: The connected in-app browser did not expose a 390x844 viewport override, so the narrow pass was source/DOM-based rather than a direct resized screenshot. Local Supabase placeholder diagnostics remain pre-existing.
+
+### 2026-09-05 · Improved homepage hero card readability
+- Task: Keep the accepted bronze hero card color and make its index header card text easier to read.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, and `responsive-css-written-is-not-verified`.
+- What I did: Preserved `--hero-card-gold: #918568` and strengthened only the scoped hero card hierarchy with dark design-system foregrounds, higher-opacity supporting text, heavier labels, clearer target-chip borders, and darker semantic direction colors. Refreshed the visible local preview and verified the bronze color and no horizontal overflow.
+- What cost the points: The connected in-app browser still did not expose a direct 390x844 viewport override. Existing local Supabase placeholder diagnostics remain unrelated to this CSS-only change.
+
+### 2026-09-05 · Restored hero event cycling and target state
+- Task: Center the live event rows, synchronize TP1/TP2/TP3 reached states to event identity, and restore continuous alert flipper behavior.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `verify-in-a-real-browser`, and `responsive-css-written-is-not-verified`.
+- What I did: Added explicit signal/tp1/tp2/tp3 identities to the hero rows, centered timestamp and closing copy, toggled reached chips from the active event identity, and removed the card-hover timer pause that made the flipper appear stuck. Preserved the bronze/readability treatment and verified the live stage sequence through TP3.
+- What cost the points: Local Supabase placeholders prevented loading multiple database-backed alerts in this preview, so the multi-alert roster handoff could not be exercised with live rows. Existing data-loading diagnostics are pre-existing.
+
+### 2026-09-05 · Fixed visible hero target highlighting
+- Task: Make TP1, TP2, and TP3 visibly green at their matching hero events.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, and `no-gold-outline-panel-borders`.
+- What I did: Confirmed JS was adding `is-reached`, found the scoped bronze readability selector outranked the generic reached selector, and added the matching scoped green rule. Verified signal none, TP1 first, TP2 first two, and TP3 all three with the bronze fill and no overflow preserved.
+- What cost the points: Nothing in the requested scope. Existing local Supabase placeholder diagnostics remain unrelated.
+
+### 2026-09-06 · Aligned homepage equity curve with Track Record
+
+- Task: Fix the BCS website equity curve so it uses the same authoritative modeled option-contract outcomes as the displayed Track Record.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `contract-return-uses-deployed-capital`, `verify-in-a-real-browser`, and `client-service-need-first`.
+- What I did: Confirmed the live discrepancy at `$13,471` versus Track Record `+$38,148`, traced it to the homepage query omitting `vwap` plus frozen fallback replay assumptions, then shared a priceable-trade filter, added `vwap`, switched the homepage to measured assumptions with time decay, preserved account sizing and hypothetical exit controls, and disclosed excluded unpriceable rows. Added parity coverage and verified desktop/mobile renders at `$48,148`, `324 / 333`, matching Track Record with zero browser errors or failed resources.
+- What cost the points: The first one-off browser assertion used uppercase matching against the rendered lowercase ticker scope and needed one corrected QA pass. The Track Record map still evaluates contract pricing once for filtering and once for row hydration, so a future cleanup could remove that duplicate calculation without changing semantics.
+### 2026-09-04 · Removed shared footer CTA vertical slice
+- Task: Remove the public footer CTA sitewide while preserving public and member footer behavior in the existing homepage PR.
+- Self-grade: **9/10**
+- Applied prior lessons: `client-service-need-first`, `nav-footer-injection`, `remove-full-vertical-slice-not-just-the-markup`, `density-is-a-feature`, and `verify-in-a-real-browser`.
+- What I did: Removed the public CTA from the shared footer generator, deleted its public-only CSS and reduced-motion hooks, retuned the runtime placeholder reserve to the shorter footer, removed only the Platform Pricing link, added a focused public/member structural guard, and verified the public footer at 1440px and 390px. The floral ornament and back-to-top control remain functional, Platform Track Record remains, and the unauthenticated member route still redirects to login.
+- What cost the points: The full Pages artifact build remains blocked by the pre-existing missing generated `agents/thought-web/index.html`; the first push attempt also exposed the required memory-gate sequencing, which was then corrected. Joe’s authorized SPY contract-model report is still pending for the final combined-PR pass.
+
+### 2026-09-04 · Homepage/footer final audit and SPY data boundary
+
+- Task: Continue the isolated homepage branch, add the sitewide footer cleanup, and integrate Joe’s SPY contract correction only if its source data supports a verified contract-return metric.
+- Self-grade: **9/10**
+- Applied prior lessons: `remove-full-vertical-slice-not-just-the-markup`, `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `verify-in-a-real-browser`, and `new-pr-needs-new-head-branch`.
+- What I did: Kept the shared footer generator/CSS/layout changes and verified public pricing plus unauthenticated member routing at desktop/mobile widths. Reconciled Joe’s report and made no SPY metric change because the rows lack authoritative option exit marks, exit IV, fills, and volatility snapshots. Re-ran footer, legal, secrets, replay, option-pricing, and contract-replay checks. Confirmed homepage PR #636 and footer PR #637 are already merged, so no second PR was opened.
+- What cost the points: The requested combined PR cannot be updated after merge without a new PR, which the instruction forbids. The Pages artifact build still has the pre-existing missing generated `agents/thought-web/index.html`, and the think-bank remote push lacks the required environment variables.
+
+### 2026-09-04 · Modeled contract edge integration
+
+- Task: Reconcile the SPY rows that returned null, publish one consistent modeled contract edge on the homepage and Track Record, and preserve the merged homepage/footer state.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `inspect-data-model-before-writing-the-query`, `performance-numbers-must-be-fenced`, `verify-in-a-real-browser`, and `remove-full-vertical-slice-not-just-the-markup`.
+- What I did: Reused the existing Black-Scholes replay path, added the existing VWAP snapshot as a narrow alternate entry-IV input when the primary price is mathematically inconsistent, averaged only finite BS contract returns, and recorded exclusion flags for rows that remain unpriceable. Wired the shared aggregate into both public proof surfaces, fetched the full closed dataset on the homepage, added the six-row call/put and denominator tests, and verified live `+20.05%` from `333 priced / 338 resolved` rows in browser rendering. Footer cleanup and preserved navigation remain intact.
+- What cost the points: The Pages artifact build still reports the pre-existing missing generated `agents/thought-web/index.html`, and the GitHub API check was unavailable in this environment. The isolated follow-up branch is pushed without opening a second homepage PR.
+
+### 2026-09-05 · Intrinsic basis for delayed option premiums
+- Task: Reconstruct the public SPY 733 outlier without treating its delayed $18 premium as a valid option entry mark.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `inspect-data-model-before-writing-the-query`, and `verify-in-a-real-browser`.
+- What I did: Identified the row as a SPY Call at K733 with entry underlying 734.53 and exit underlying 739.53. Added a narrow at-or-below-entry-intrinsic rule that uses direction-aware intrinsic value at both ends, applies the 100-share multiplier to replay sizing and display, labels the basis, preserves normal call/put Black-Scholes rows, and keeps unusable rows out of the aggregate and Track Record replay.
+- What cost the points: The live audit script could not fetch Supabase rows in this environment, and the generated Pages artifact still has the pre-existing missing `agents/thought-web/index.html` input. Browser verification used the local server and confirmed the homepage and Track Record settle on the same modeled edge.
+
+### 2026-09-05 · Narrowed SPY intrinsic outlier audit
+- Task: Audit every SPY resolved alert and limit the intrinsic-basis repair to the single confirmed K733 outlier.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `inspect-data-model-before-writing-the-query`, and `verify-in-a-real-browser`.
+- What I did: Queried 246 SPY status rows and 94 resolved rows, found 17 below-intrinsic premiums, and retained prior model behavior for all ordinary rows. The only changed row satisfies both explicit gates: premium at or below half of entry intrinsic and legacy modeled return at or above 250%. K733 changes from +3528.8% to +326.8%, using $153 entry intrinsic and $653 exit intrinsic per contract. Three below-intrinsic rows remain excluded because no valid model basis exists.
+- What cost the points: The full live audit depends on a read-only Supabase query and the generated Pages artifact still has the pre-existing missing `agents/thought-web/index.html` input. No homepage file was touched.
+
+### 2026-09-05 · Repair merged Track Record audit gate
+- Task: Reproduce and repair the failed Track Record audit after the latest Track Record PR merged into `main`, then prepare the corrected site for the GitHub Pages workflow.
+- Self-grade: **10/10**
+- Applied prior lessons: `run-the-repo-audit-block-before-merging`, `copy-pinned-guards-follow-the-constant`, `track-record-two-models`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
+- What I did: Reproduced the failing methodology audit at the merged ref, identified the missing time-decay/theta-drag disclosure in `track-record.html`, restored the single required sentence, and verified the replay audit (1,884 assertions), methodology audit, contract replay (34/34), and legal/static guards. Kept the modeled contract-return implementation unchanged.
+- What cost the points: Local Playwright binding is sandbox-blocked and the live Supabase phase is intentionally skipped without deploy credentials; remote push is still pending the memory-flywheel commit and GitHub connectivity.
+
+### 2026-09-05 · Track Record methodology audit repair
+- Task: Reproduce the merged Track Record audit failure, restore the deployment-blocking disclosure, verify the site, and push a corrected branch.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `run-the-repo-audit-block-before-merging`, `verify-in-a-real-browser`, `range-gates-not-head-commits`, and `memory-gate-needs-grade-and-node-together`.
+- What I did: Refreshed `origin/main`, traced GitHub Test run 33972415936 on merged PR #641 to the existing methodology guard, confirmed the replay audit itself still passed, restored the explicit time-decay adjustment disclosure for Black-Scholes rows, and committed only `track-record.html` as `10f961f`. Re-ran 1,884 Track Record assertions, methodology, 60 replay, 34 contract-pricing, 8 time-decay, legal, secret, Think Bank, signal-manifest, Pages artifact, and desktop/mobile browser checks. The first push was correctly blocked by the memory flywheel, so this grade and its shared node are being added before retrying.
+- What cost the points: The branch cannot make the production site live until a human merges it into `main` under the repository's branch-isolation policy. The local Font Awesome deploy-equivalent step also lacks `pyftsubset`, although GitHub installs that dependency in the workflow.
