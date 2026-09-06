@@ -60,10 +60,13 @@ jobs:
               - '.github/workflows/test.yml'
             track_record:
               - 'track-record.html'
+              - 'index.html'
               - 'assets/js/bcs-replay.mjs'
+              - 'assets/js/pages/index-app.js'
               - 'assets/js/pages/track-record*'
               - 'scripts/audit-track-record.mjs'
               - 'scripts/methodology-check.mjs'
+              - 'scripts/test-equity-curve-parity.mjs'
               - 'scripts/replay-fixture-206.json'
               - '.github/workflows/test.yml'
 
@@ -230,6 +233,8 @@ jobs:
         run: |
           node scripts/audit-track-record.mjs
           node scripts/methodology-check.mjs
+          node scripts/test-contract-pricing-replay.mjs
+          node scripts/test-equity-curve-parity.mjs
 
   legal-guards:
     runs-on: ubuntu-latest

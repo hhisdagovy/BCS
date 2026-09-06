@@ -14,6 +14,7 @@
     "build:thought-web": "npm ci --prefix src/modules/thought-web && npm run build --prefix src/modules/thought-web",
     "verify:signals": "node scripts/build-signal-pages.mjs --check",
     "test:replay": "node scripts/test-replay.mjs",
+    "test:equity-curve": "node scripts/test-equity-curve-parity.mjs",
     "test:merge-routines": "node scripts/test-merge-routine-prs.mjs",
     "merge:routines": "node scripts/merge-routine-prs.mjs",
     "predeploy": "npm run build:think-bank && npm run build:thought-web && npm run build:fa-subset && npm run verify:signals && npm run build:pages && npm run inject-config && node scripts/build-pages-artifact.mjs --verify-only --require-injected"

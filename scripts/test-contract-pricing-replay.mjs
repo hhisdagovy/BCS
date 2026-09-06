@@ -9,6 +9,8 @@ import {
   contractCostFromTrade,
   contractReturnFromTrade,
   aggregateModeledContractEdge,
+  filterUsableModeledTrades,
+  isUsableModeledContractResult,
   resolveModeledReturn,
   hypotheticalBsReturn,
   deriveBucket,
@@ -98,11 +100,15 @@ const missingExit = { ...sixSpyRaw[0], exit_price: null, tp1_price: null, tp2_pr
 const unsolvable = { ...sixSpyRaw[1], premium: 150, price: 100, vwap: null, exit_price: 100 };
 const aggregateInput = normalizeSignals([sixSpyRaw[0], sixSpyRaw[1], missingExit, unsolvable]);
 const aggregate = aggregateModeledContractEdge(aggregateInput);
+const priceable = filterUsableModeledTrades(aggregateInput);
 const expectedTwoRowMean = (contractReturnFromTrade(sixSpy[0]).contractReturn
   + contractReturnFromTrade(sixSpy[1]).contractReturn) / 2;
 ok('aggregate denominator excludes unpriced rows',
   aggregate.totalCount === 4 && aggregate.denominator === 2
     && aggregate.modeledCount === 2 && aggregate.excludedCount === 2);
+ok('portfolio filter uses the same priceable denominator as edge',
+  priceable.length === aggregate.denominator
+    && priceable.every((trade) => isUsableModeledContractResult(contractReturnFromTrade(trade))));
 ok('aggregate excludes missing exits and unsolvable IV',
   aggregate.exclusions.some((row) => row.flag === 'missing-inputs')
     && aggregate.exclusions.some((row) => row.flag === 'iv-unsolvable'));

@@ -625,7 +625,7 @@
 
 // Risk Simulator — receipt + equity-chart modeled replay of resolved signals
 // (getSupabase import shared with the section above)
-        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
+        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker, filterUsableModeledTrades, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
@@ -812,7 +812,7 @@
         }
 
         const EXIT_SCENARIO = {
-            actual: 'resolved signals',
+            actual: 'priced resolved signals',
             tp1: 'winners exited at TP1',
             tp2: 'trades held for TP2',
             scaled: 'scaled 50 / 25 / 25',
@@ -1017,6 +1017,7 @@
             // exitMode='actual' = the locked workbook behavior; the other models
             // are the hypothetical exit strategies the toggles select.
             const result = runReplay(trades, {
+                ...MEASURED_ASSUMPTIONS,
                 startingAccount: account,
                 exitMode: _exitMode,
                 contractPricing: true,
@@ -1152,7 +1153,7 @@
                 const sb = await getSupabase();
                 const { data, error } = await sb
                     .from('bcs_signals')
-                    .select('stock, contract_type, strike, expiration, premium, price, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
+                    .select('stock, contract_type, strike, expiration, premium, price, vwap, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
                     .eq('status', 'Closed')
                     .not('exit_reason', 'is', null)
                     .neq('exit_reason', '')
@@ -1170,7 +1171,7 @@
         async function loadSimData(firstRun) {
             const rows = await fetchSimData();
             if (!rows.length && _simTrades.length) return; // keep prior data on a transient empty fetch
-            _simTrades = normalizeSignals(rows);
+            _simTrades = filterUsableModeledTrades(normalizeSignals(rows));
             recomputeSim(firstRun);
         }
 

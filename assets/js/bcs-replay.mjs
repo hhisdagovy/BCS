@@ -321,6 +321,16 @@ export function isUsableModeledContractResult(result) {
 }
 
 /**
+ * Keep portfolio replays on the same priceable contract rows as the public
+ * modeled-edge stat. Rows without a defensible contract reprice stay visible
+ * in the Track Record, but do not enter modeled sizing or equity.
+ */
+export function filterUsableModeledTrades(trades) {
+  if (!Array.isArray(trades)) return [];
+  return trades.filter((trade) => isUsableModeledContractResult(contractReturnFromTrade(trade)));
+}
+
+/**
  * Average only finite modeled contract returns. This deliberately
  * does not call resolveModeledReturn(), because its bucket midpoint fallback is
  * useful for portfolio replay but is not a contract-return observation.
