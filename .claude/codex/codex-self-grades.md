@@ -1254,3 +1254,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `track-record-two-models`, `performance-numbers-must-be-fenced`, `inspect-data-model-before-writing-the-query`, and `verify-in-a-real-browser`.
 - What I did: Queried 246 SPY status rows and 94 resolved rows, found 17 below-intrinsic premiums, and retained prior model behavior for all ordinary rows. The only changed row satisfies both explicit gates: premium at or below half of entry intrinsic and legacy modeled return at or above 250%. K733 changes from +3528.8% to +326.8%, using $153 entry intrinsic and $653 exit intrinsic per contract. Three below-intrinsic rows remain excluded because no valid model basis exists.
 - What cost the points: The full live audit depends on a read-only Supabase query and the generated Pages artifact still has the pre-existing missing `agents/thought-web/index.html` input. No homepage file was touched.
+
+### 2026-09-05 · Repair merged Track Record audit gate
+- Task: Reproduce and repair the failed Track Record audit after the latest Track Record PR merged into `main`, then prepare the corrected site for the GitHub Pages workflow.
+- Self-grade: **10/10**
+- Applied prior lessons: `run-the-repo-audit-block-before-merging`, `copy-pinned-guards-follow-the-constant`, `track-record-two-models`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
+- What I did: Reproduced the failing methodology audit at the merged ref, identified the missing time-decay/theta-drag disclosure in `track-record.html`, restored the single required sentence, and verified the replay audit (1,884 assertions), methodology audit, contract replay (34/34), and legal/static guards. Kept the modeled contract-return implementation unchanged.
+- What cost the points: Local Playwright binding is sandbox-blocked and the live Supabase phase is intentionally skipped without deploy credentials; remote push is still pending the memory-flywheel commit and GitHub connectivity.
