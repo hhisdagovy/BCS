@@ -2074,8 +2074,8 @@
         }
         .alert-card {
             position: relative;
-            background: rgba(10,14,22,0.18);
-            border: 1px solid rgba(201,176,55,0.2);
+            background: linear-gradient(145deg, rgba(179,161,125,0.3) 0%, rgba(179,161,125,0.13) 46%, rgba(10,14,22,0.9) 100%);
+            border: 1px solid rgba(226,207,181,0.68);
             border-radius: 16px;
             padding: 1.25rem 1.4rem 1.35rem;
             box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.03);
@@ -2627,8 +2627,10 @@
             margin: 0 0 1rem;
         }
         .audit-result {
-            display: inline-flex;
+            display: inline-grid;
+            grid-template-columns: auto auto;
             align-items: baseline;
+            column-gap: 0.55rem;
             gap: 0.55rem;
             color: var(--light-text);
             font-size: clamp(2.1rem, 5vw, 3.2rem);
@@ -2644,6 +2646,17 @@
             font-weight: 800;
             letter-spacing: 0.12em;
             text-transform: uppercase;
+        }
+        .audit-result .audit-result-return {
+            color: inherit;
+            font: inherit;
+            letter-spacing: normal;
+        }
+        .audit-result .audit-result-amount {
+            grid-column: 1 / -1;
+            color: rgba(255,255,255,0.68);
+            font-size: 0.76rem;
+            letter-spacing: 0.08em;
         }
         .audit-outcome-grid {
             display: grid;
@@ -2700,6 +2713,42 @@
             transform: none;
             background: rgba(255,255,255,0.05);
             color: rgba(255,255,255,0.58);
+        }
+
+        @keyframes auditSwap {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @media (min-width: 901px) {
+            /* Desktop uses the same one-panel state transition as mobile. The
+               outer shell owns the surface, while the two state panels provide
+               the question and the logged outcome in turn. */
+            .proof-audit-section .audit-shell {
+                display: block;
+                background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
+                border: 1px solid rgba(201,176,55,0.18);
+                border-radius: 16px;
+                box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+                overflow-x: clip;
+            }
+            .proof-audit-section .audit-card,
+            .proof-audit-section .audit-outcome {
+                background: transparent;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .proof-audit-section .audit-shell:not(.is-revealed) .audit-outcome,
+            .proof-audit-section .audit-shell.is-revealed .audit-card {
+                display: none;
+            }
+            .proof-audit-section .audit-shell .audit-card,
+            .proof-audit-section .audit-shell.is-revealed .audit-outcome {
+                animation: auditSwap 0.4s ease;
+            }
+            .proof-audit-section .audit-shell.is-revealed .audit-outcome .audit-case-top {
+                display: flex;
+            }
         }
 
         /* Footer */
@@ -3056,14 +3105,16 @@
             .audit-result {
                 grid-column: 2;
                 grid-row: 1 / span 2;
-                flex-direction: column;
-                align-items: flex-end;
+                grid-template-columns: 1fr;
+                justify-items: end;
                 gap: 0.2rem;
                 text-align: right;
                 font-size: 1.6rem;
                 margin-bottom: 0.9rem;
             }
             .audit-result span { font-size: 0.52rem; letter-spacing: 0.08em; }
+            .audit-result .audit-result-return { font-size: 1.6rem; }
+            .audit-result .audit-result-amount { font-size: 0.52rem; }
             /* One card per row so no value wraps — "Jul 15 at 12:20 PM EDT" and
                "Public track record" cannot share a half-width cell on one line. */
             .audit-outcome-grid {
@@ -4666,7 +4717,7 @@
                                 </div>
                                 <div class="audit-outcome-label">Logged Outcome</div>
                                 <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
-                                <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
+                                <div class="audit-result" id="auditResult"><span class="audit-result-return">—</span><span>contract return</span><span class="audit-result-amount">— on 1 contract</span></div>
 
                                 <div class="audit-outcome-grid">
                                     <div class="audit-outcome-cell">

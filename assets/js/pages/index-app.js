@@ -1,5 +1,11 @@
 // Closed signal data — fetch real Supabase rows
         import { getSupabase } from '/src/lib/supabase-browser.js';
+        import {
+            deriveBucket,
+            MEASURED_ASSUMPTIONS,
+            normalizeSignals,
+            resolveModeledReturn
+        } from '/assets/js/bcs-replay.mjs';
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -16,6 +22,10 @@
             if (p == null) return '—';
             const sign = p >= 0 ? '+' : '';
             return sign + p.toFixed(1) + '%';
+        }
+        function fmtSignedMoney(v) {
+            if (v == null || !Number.isFinite(v)) return '—';
+            return (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(2);
         }
         function animateStatText(id, target, formatter) {
             const el = document.getElementById(id);
@@ -159,6 +169,25 @@
             return isCall
                 ? ((exit  - entry) / entry) * 100
                 : ((entry - exit ) / entry) * 100;
+        }
+
+        /* Contract return uses the shared replay's contract-pricing path, never
+           the direction-adjusted stock move shown elsewhere on the homepage.
+           The dollar figure is the modeled return on one standard 100-share
+           options contract at the recorded entry premium. */
+        function oneContractOutcome(row) {
+            const [trade] = normalizeSignals([row]);
+            if (!trade || !(Number(trade.premium) > 0)) return null;
+            const result = resolveModeledReturn(trade, deriveBucket(trade), {
+                ...MEASURED_ASSUMPTIONS,
+                contractPricing: true,
+                timeDecay: true
+            });
+            if (!result || !Number.isFinite(result.return)) return null;
+            return {
+                percent: result.return * 100,
+                dollars: Number(trade.premium) * 100 * result.return
+            };
         }
 
         /* ---- Fetch closed signals only (NEVER open).
@@ -504,7 +533,7 @@
             const dir = row.contract_type || 'Call';
             const isCall = dir.toLowerCase() === 'call';
             const exit = chooseExit(row);
-            const pnl = stockPnl(row);
+            const contractOutcome = oneContractOutcome(row);
             const closedAt = chooseClosedAt(row);
             const shell = auditEl('auditExperience');
             const resultEl = auditEl('auditResult');
@@ -540,11 +569,17 @@
             });
 
             if (resultEl) {
-                resultEl.innerHTML = `${escapeHtml(fmtPnl(pnl))} <span>stock movement</span>`;
-                resultEl.classList.toggle('win', auditState.revealed && pnl != null && pnl >= 0);
-                resultEl.classList.toggle('loss', auditState.revealed && pnl != null && pnl < 0);
+                const returnText = fmtPnl(contractOutcome?.percent);
+                const amountText = fmtSignedMoney(contractOutcome?.dollars);
+                resultEl.innerHTML = '<span class="audit-result-return">' + escapeHtml(returnText) + '</span>'
+                    + '<span>contract return</span>'
+                    + '<span class="audit-result-amount">' + escapeHtml(amountText) + ' on 1 contract</span>';
+                resultEl.classList.toggle('win', auditState.revealed && contractOutcome != null && contractOutcome.percent >= 0);
+                resultEl.classList.toggle('loss', auditState.revealed && contractOutcome != null && contractOutcome.percent < 0);
                 if (!auditState.revealed) {
-                    resultEl.innerHTML = '— <span>stock movement</span>';
+                    resultEl.innerHTML = '<span class="audit-result-return">—</span>'
+                        + '<span>contract return</span>'
+                        + '<span class="audit-result-amount">— on 1 contract</span>';
                     resultEl.classList.remove('win', 'loss');
                 }
             }
