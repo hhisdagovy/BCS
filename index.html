@@ -2536,8 +2536,10 @@
             margin: 0 0 1rem;
         }
         .audit-result {
-            display: inline-flex;
+            display: inline-grid;
+            grid-template-columns: auto auto;
             align-items: baseline;
+            column-gap: 0.55rem;
             gap: 0.55rem;
             color: var(--light-text);
             font-size: clamp(2.1rem, 5vw, 3.2rem);
@@ -2553,6 +2555,17 @@
             font-weight: 800;
             letter-spacing: 0.12em;
             text-transform: uppercase;
+        }
+        .audit-result .audit-result-return {
+            color: inherit;
+            font: inherit;
+            letter-spacing: normal;
+        }
+        .audit-result .audit-result-amount {
+            grid-column: 1 / -1;
+            color: rgba(255,255,255,0.68);
+            font-size: 0.76rem;
+            letter-spacing: 0.08em;
         }
         .audit-outcome-grid {
             display: grid;
@@ -3003,14 +3016,16 @@
             .audit-result {
                 grid-column: 2;
                 grid-row: 1 / span 2;
-                flex-direction: column;
-                align-items: flex-end;
+                grid-template-columns: 1fr;
+                justify-items: end;
                 gap: 0.2rem;
                 text-align: right;
                 font-size: 1.6rem;
                 margin-bottom: 0.9rem;
             }
             .audit-result span { font-size: 0.52rem; letter-spacing: 0.08em; }
+            .audit-result .audit-result-return { font-size: 1.6rem; }
+            .audit-result .audit-result-amount { font-size: 0.52rem; }
             /* One card per row so no value wraps — "Jul 15 at 12:20 PM EDT" and
                "Public track record" cannot share a half-width cell on one line. */
             .audit-outcome-grid {
@@ -4608,7 +4623,7 @@
                                 </div>
                                 <div class="audit-outcome-label">Logged Outcome</div>
                                 <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
-                                <div class="audit-result" id="auditResult">— <span>stock movement</span></div>
+                                <div class="audit-result" id="auditResult"><span class="audit-result-return">—</span><span>contract return</span><span class="audit-result-amount">— on 1 contract</span></div>
 
                                 <div class="audit-outcome-grid">
                                     <div class="audit-outcome-cell">
