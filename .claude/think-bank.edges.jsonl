@@ -945,3 +945,6 @@
 {"from":"methodology-guards-follow-model-copy","to":"track-record-two-models","rel":"supports","source":"codex-self-grade","created":"2026-09-05"}
 {"from":"methodology-guards-follow-model-copy","to":"run-the-repo-audit-block-before-merging","rel":"supports","source":"codex-self-grade","created":"2026-09-05"}
 {"from":"methodology-guards-follow-model-copy","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-05"}
+{"from":"equity-curve-parity-follows-priceable-replay","to":"track-record-two-models","rel":"supports","source":"codex-self-grade","created":"2026-09-06"}
+{"from":"equity-curve-parity-follows-priceable-replay","to":"contract-return-uses-deployed-capital","rel":"complements","source":"codex-self-grade","created":"2026-09-06"}
+{"from":"equity-curve-parity-follows-priceable-replay","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-06"}

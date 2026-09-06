@@ -1,5 +1,5 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { aggregateModeledContractEdge, contractCostFromTrade, contractReturnFromTrade, isUsableModeledContractResult, runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS, CONTRACT_MULTIPLIER } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
+        import { aggregateModeledContractEdge, contractCostFromTrade, contractReturnFromTrade, isUsableModeledContractResult, filterUsableModeledTrades, runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS, CONTRACT_MULTIPLIER } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -423,7 +423,7 @@
             const trades = filterReplayTradesByTicker(normalizeSignals(resolved), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
             const contractModels = new Map();
-            const modeledTrades = [];
+            const modeledTrades = filterUsableModeledTrades(trades);
             for (const trade of trades) {
                 const result = contractReturnFromTrade(trade);
                 const usable = isUsableModeledContractResult(result);
@@ -442,7 +442,6 @@
                 };
                 contractModels.set(rawKey, model);
                 contractModels.set(modelKey, model);
-                if (usable) modeledTrades.push(trade);
             }
             for (const [key, model] of contractModels) {
                 _replayMap.set(key, { ...model, pnl: null, accepted: false });

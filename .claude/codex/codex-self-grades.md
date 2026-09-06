@@ -1218,6 +1218,14 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `responsive-css-written-is-not-verified`, and `no-gold-outline-panel-borders`.
 - What I did: Confirmed JS was adding `is-reached`, found the scoped bronze readability selector outranked the generic reached selector, and added the matching scoped green rule. Verified signal none, TP1 first, TP2 first two, and TP3 all three with the bronze fill and no overflow preserved.
 - What cost the points: Nothing in the requested scope. Existing local Supabase placeholder diagnostics remain unrelated.
+
+### 2026-09-06 · Aligned homepage equity curve with Track Record
+
+- Task: Fix the BCS website equity curve so it uses the same authoritative modeled option-contract outcomes as the displayed Track Record.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `contract-return-uses-deployed-capital`, `verify-in-a-real-browser`, and `client-service-need-first`.
+- What I did: Confirmed the live discrepancy at `$13,471` versus Track Record `+$38,148`, traced it to the homepage query omitting `vwap` plus frozen fallback replay assumptions, then shared a priceable-trade filter, added `vwap`, switched the homepage to measured assumptions with time decay, preserved account sizing and hypothetical exit controls, and disclosed excluded unpriceable rows. Added parity coverage and verified desktop/mobile renders at `$48,148`, `324 / 333`, matching Track Record with zero browser errors or failed resources.
+- What cost the points: The first one-off browser assertion used uppercase matching against the rendered lowercase ticker scope and needed one corrected QA pass. The Track Record map still evaluates contract pricing once for filtering and once for row hydration, so a future cleanup could remove that duplicate calculation without changing semantics.
 ### 2026-09-04 · Removed shared footer CTA vertical slice
 - Task: Remove the public footer CTA sitewide while preserving public and member footer behavior in the existing homepage PR.
 - Self-grade: **9/10**
