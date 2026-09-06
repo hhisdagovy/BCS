@@ -1157,3 +1157,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `inspect-data-before-querying`, `proof-surfaces-fail-empty-not-fake`, `track-record-two-models`, and `verify-in-a-real-browser`.
 - What I did: Inspected the deployed asset, proved a bad merge had retained both projected-return implementations and declared `projectedPct` twice, kept the local module on the correct single implementation, and added an ES-module syntax gate to the existing Track Record audit so this parse failure blocks CI.
 - What cost the points: The repository has no configured remote or main ref, so I could not deploy the repaired asset and verify the live page after deployment. A 10/10 result requires the human merge followed by a live browser check.
+### 2026-09-06 · Closed Signal Audit contract return
+- Task: Replace Stock Movement in the homepage Closed Signal Audit with the one-contract return and its dollar amount.
+- Self-grade: **9/10**
+- Applied prior lessons: `track-record-two-models`, `contract-return-uses-deployed-capital`, `proof-surfaces-fail-empty-not-fake`, `client-service-need-first`, and `verify-in-a-real-browser`.
+- What I did: Replaced the audit headline's underlying-price calculation with the shared contract-pricing replay path, preserved the unavailable state, and added a signed dollar amount calculated as recorded entry premium × 100 × modeled contract return. The audit now renders the percentage, `contract return`, and the amount `on 1 contract` together. Passed syntax, contract-pricing (17/17), replay (60/60), methodology, and legal checks. Verified the local desktop layout in Brave; the local placeholder client cannot load live Supabase cases, so a fixture-based pricing check confirmed +60.7% becomes +$242.61 for one contract.
+- What cost the points: I could not inspect a revealed live case or a mobile viewport because the local static preview has placeholder Supabase credentials. A 10/10 run would repeat the reveal check at desktop and mobile after the branch deploys with its configured browser client.
+
