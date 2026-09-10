@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Options Trading Playbook - Blue Chip Signals</title>
+<meta name="description" content="17 options trading playbooks for SPY, AAPL, AMZN, META, NVDA and TSLA. $47 one-time. Instant download.">
+<style>
+  :root{
+    --bg:#0A1628; --bg2:#0E1D36; --panel:#12233F; --line:#1E3A63;
+    --text:#E8EEF7; --muted:#93A3BE; --blue:#2E7DD1; --gold:#C9A227;
+    --green:#35C26E; --red:#E05656;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  .mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
+  header.top{border-bottom:1px solid var(--line);padding:16px 0;background:rgba(10,22,40,.9);position:sticky;top:0;z-index:10}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:800;letter-spacing:2px;font-size:14px}
+  .brand span{color:var(--gold)}
+  .hero{text-align:center;padding:72px 0 48px;background:radial-gradient(ellipse at 50% 0%,#14305C 0%,var(--bg) 65%)}
+  .kicker{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:12px;letter-spacing:3px;padding:6px 16px;border-radius:999px;margin-bottom:22px;font-weight:700}
+  h1{font-size:clamp(34px,6vw,54px);line-height:1.12;font-weight:800;margin-bottom:18px}
+  h1 .hl{color:var(--gold)}
+  .sub{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto 30px}
+  .price-row{display:flex;gap:14px;justify-content:center;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .price{font-size:52px;font-weight:800}
+  .price small{font-size:16px;color:var(--muted);font-weight:400;display:block;line-height:1.2}
+  .cta{display:inline-block;background:var(--green);color:#06130B;font-weight:800;font-size:20px;padding:18px 54px;border-radius:10px;text-decoration:none;margin:22px 0 10px;box-shadow:0 8px 30px rgba(53,194,110,.35);transition:transform .12s}
+  .cta:hover{transform:translateY(-2px)}
+  .guarantee{color:var(--muted);font-size:13px}
+  .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2);padding:10px 0;white-space:nowrap}
+  .ticker span{font-size:13px;color:var(--muted);margin:0 18px}
+  .ticker .up{color:var(--green)} .ticker .down{color:var(--red)}
+  section{padding:56px 0}
+  h2{font-size:30px;font-weight:800;margin-bottom:14px;text-align:center}
+  h2 .hl{color:var(--gold)}
+  .lede{color:var(--muted);text-align:center;max-width:640px;margin:0 auto 36px;font-size:17px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:640px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px}
+  .card .tick{font-size:13px;font-weight:800;letter-spacing:2px;color:var(--gold);margin-bottom:6px}
+  .card h3{font-size:19px;margin-bottom:10px}
+  .card ul{list-style:none}
+  .card li{padding:7px 0 7px 26px;position:relative;color:#C9D4E6;font-size:15px;border-top:1px dashed #1E3A63}
+  .card li:first-child{border-top:none}
+  .card li::before{content:"\25B6";position:absolute;left:2px;color:var(--green);font-size:11px;top:12px}
+  .card.full{grid-column:1/-1}
+  .num-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center;margin:34px 0}
+  @media(max-width:640px){.num-grid{grid-template-columns:1fr 1fr}}
+  .num{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 8px}
+  .num .n{font-size:34px;font-weight:800;color:var(--gold)}
+  .num .l{font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+  .how{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+  @media(max-width:640px){.steps{grid-template-columns:1fr}}
+  .step{text-align:center;padding:10px}
+  .step .snum{width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+  .step h4{margin-bottom:6px;font-size:17px}
+  .step p{color:var(--muted);font-size:14px}
+  .offer{background:linear-gradient(180deg,#14305C,#0E1D36);border:1px solid var(--gold);border-radius:16px;padding:44px 34px;text-align:center;margin:20px 0}
+  .offer h2{margin-bottom:8px}
+  .offer ul{list-style:none;text-align:left;max-width:480px;margin:24px auto;color:#C9D4E6;font-size:15px}
+  .offer li{padding:8px 0 8px 30px;position:relative;border-top:1px dashed #2A4A78}
+  .offer li:first-child{border-top:none}
+  .offer li::before{content:"\2713";position:absolute;left:4px;color:var(--green);font-weight:800}
+  .strike{color:var(--muted);text-decoration:line-through;font-size:20px}
+  .final-price{font-size:60px;font-weight:800;color:var(--gold)}
+  .faq{max-width:680px;margin:0 auto}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px}
+  .faq summary{font-weight:700;cursor:pointer;font-size:16px}
+  .faq p{color:var(--muted);margin-top:10px;font-size:15px}
+  footer{border-top:1px solid var(--line);padding:36px 0 60px;color:var(--muted);font-size:12.5px}
+  footer .risk{background:rgba(224,86,86,.07);border:1px solid rgba(224,86,86,.3);border-radius:10px;padding:18px;margin-bottom:22px}
+  footer .risk strong{color:#E8A0A0}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">BLUE CHIP <span>SIGNALS</span></div>
+    <div class="mono" style="font-size:12px;color:var(--muted)">EST. WIN RATE: PROCESS &gt; PREDICTION</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">THE OPTIONS TRADING PLAYBOOK</div>
+    <h1>17 Options Playbooks.<br><span class="hl">6 Tickers. One Price.</span></h1>
+    <p class="sub">The complete Blue Chip Signals options guide library for SPY, AAPL, AMZN, META, NVDA and TSLA, repackaged as one playbook. Entries, exits, position sizing, and printable worksheets. No fluff. No theory. Just process.</p>
+    <div class="price-row">
+      <div class="price">$47<small>one-time payment</small></div>
+    </div>
+    <a class="cta" href="https://buy.stripe.com/28EfZh1eZ0ZTauO5u008g0b">Get Instant Access</a>
+    <div class="guarantee">Instant PDF download &middot; Read on any device</div>
+  </div>
+</div>
+
+<div class="ticker mono" aria-hidden="true">
+  <span>SPY <span class="up">▲</span></span><span>AAPL <span class="up">▲</span></span><span>AMZN <span class="up">▲</span></span><span>META <span class="down">▼</span></span><span>NVDA <span class="up">▲</span></span><span>TSLA <span class="up">▲</span></span><span>VIX <span class="down">▼</span></span><span>SPY <span class="up">▲</span></span><span>AAPL <span class="up">▲</span></span><span>AMZN <span class="up">▲</span></span><span>META <span class="down">▼</span></span><span>NVDA <span class="up">▲</span></span><span>TSLA <span class="up">▲</span></span><span>VIX <span class="down">▼</span></span>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Stop Guessing. <span class="hl">Start Executing.</span></h2>
+    <p class="lede">Most options traders lose because they trade headlines and hope. This playbook replaces hope with checklists: score the setup, check the boxes, size the position, take the trade.</p>
+    <div class="num-grid">
+      <div class="num"><div class="n">17</div><div class="l">PLAYBOOKS</div></div>
+      <div class="num"><div class="n">6</div><div class="l">TICKERS</div></div>
+      <div class="num"><div class="n">12</div><div class="l">PRINTABLE WORKSHEETS</div></div>
+      <div class="num"><div class="n">47</div><div class="l">PAGES</div></div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="tick">SPY</div>
+        <h3>Trade the Market Itself</h3>
+        <ul>
+          <li>Time entries with the VIX fear gauge and regime levels</li>
+          <li>Trade CPI, NFP and FOMC days with a pre-release framework</li>
+          <li>Compute pivot points by hand and trade role reversals</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tick">AAPL</div>
+        <h3>Read the Tape Like a Desk</h3>
+        <ul>
+          <li>Score institutional options flow with the flow strength scorer</li>
+          <li>Buy orderly pullbacks with the pre-trade quality ticket</li>
+          <li>Trade the product cycle: rumors, event, launch, sell-through</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tick">AMZN</div>
+        <h3>Two Businesses, One Ticker</h3>
+        <ul>
+          <li>Score AWS headlines and trade the 30 to 90 minute window</li>
+          <li>Position before, during and after Prime Day with the event planner</li>
+          <li>Map support and resistance zones and trade distance to levels</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tick">META</div>
+        <h3>Trade the Business and the Print</h3>
+        <ul>
+          <li>Anticipate earnings with ARPU and user growth metrics</li>
+          <li>Run Gap and Go and Gap Fill strategies on earnings mornings</li>
+          <li>Navigate regulatory headlines that move META 2 to 15 percent</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tick">NVDA</div>
+        <h3>Ride the AI Trade</h3>
+        <ul>
+          <li>Run the 15-minute morning AI news routine that moves NVDA</li>
+          <li>Trade earnings with history, expectations and volatility crush plans</li>
+          <li>Identify parabolic runs, ride them, and exit before exhaustion</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tick">TSLA</div>
+        <h3>Survive the Volatility</h3>
+        <ul>
+          <li>Score delivery prints with the quarterly financials calculator</li>
+          <li>Follow trends across timeframes instead of fighting them</li>
+          <li>Size for 5 to 8 percent intraday swings without getting stopped out</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <h2>How It <span class="hl">Works</span></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="snum">1</div>
+        <h4>Check out securely</h4>
+        <p>Pay $47 once through our secure checkout. No subscription, no upsells, no renewals.</p>
+      </div>
+      <div class="step">
+        <div class="snum">2</div>
+        <h4>Download instantly</h4>
+        <p>Get the full 47-page PDF immediately after payment, plus a receipt by email.</p>
+      </div>
+      <div class="step">
+        <div class="snum">3</div>
+        <h4>Trade with process</h4>
+        <p>Print the worksheets, score your setups, and follow the checklists on your next trade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="offer">
+      <div class="kicker">LIMITED LAUNCH PRICE</div>
+      <h2>Get The Options Trading Playbook</h2>
+      <p style="color:var(--muted)">Everything below, for less than the cost of one bad options trade.</p>
+      <ul>
+        <li>All 17 playbooks covering SPY, AAPL, AMZN, META, NVDA and TSLA</li>
+        <li>12 printable worksheets: scorers, checklists and calculators</li>
+        <li>Entry, exit and position sizing rules for every framework</li>
+        <li>47-page PDF, readable on phone, tablet or desktop</li>
+      </ul>
+      <div class="final-price">$47</div>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:6px">One-time payment. Yours forever.</p>
+      <a class="cta" href="https://buy.stripe.com/28EfZh1eZ0ZTauO5u008g0b">Get Instant Access Now</a>
+      <div class="guarantee">Secure checkout &middot; Instant download &middot; Email receipt</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Questions, <span class="hl">Answered</span></h2>
+    <div class="faq" style="margin-top:28px">
+      <details>
+        <summary>Is this for beginners?</summary>
+        <p>If you know what a call, a put and implied volatility are, you are ready. Brand new traders should read one guide at a time and paper trade the frameworks first.</p>
+      </details>
+      <details>
+        <summary>How do I receive the playbook?</summary>
+        <p>Instantly. The moment your payment clears you get the PDF download link on screen and by email.</p>
+      </details>
+      <details>
+        <summary>Is this a subscription?</summary>
+        <p>No. $47 once. The playbook is yours forever.</p>
+      </details>
+      <details>
+        <summary>Will this make me profitable?</summary>
+        <p>No product can promise that, and you should distrust anyone who does. What the playbook gives you is a repeatable process: defined entries, defined exits, defined size. Over a large sample of trades, process beats prediction.</p>
+      </details>
+      <details>
+        <summary>What if the frameworks reference old dates?</summary>
+        <p>A few reference snapshots (earnings dates, metric values) age naturally. Each one is labeled, with instructions on where to pull fresh numbers before you trade them.</p>
+      </details>
+    </div>
+    <div class="center" style="margin-top:30px">
+      <a class="cta" href="https://buy.stripe.com/28EfZh1eZ0ZTauO5u008g0b">Get The Playbook - $47</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="risk">
+      <strong>Risk Disclaimer:</strong> This playbook is educational content only and is not financial advice, investment advice, or a recommendation to buy or sell any security. Options trading involves substantial risk of loss, including the possible loss of your entire investment, and is not suitable for every investor. Past performance is not indicative of future results. Blue Chip Signals is not a registered investment adviser. Never trade with money you cannot afford to lose.
+    </div>
+    <div class="center" style="margin-bottom:14px">
+      <span class="brand" style="font-size:12px">BLUE CHIP <span>SIGNALS</span></span>
+    </div>
+    <p class="center">Questions? Contact us through bluechipsignals.online.<br>&copy; 2026 Blue Chip Signals. All rights reserved.</p>
+  </div>
+</footer>
+
+</body>
+</html>
