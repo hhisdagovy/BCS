@@ -151,6 +151,7 @@ async function validateArtifact() {
 async function buildArtifact() {
   if (!isWithinRepo(outputRoot)) throw new Error('Artifact output must stay inside the repository.');
   await rm(outputRoot, { recursive: true, force: true });
+  await copyTree('playbook');
   await mkdir(outputRoot, { recursive: true });
 
   const rootEntries = await readdir(repoRoot, { withFileTypes: true });
