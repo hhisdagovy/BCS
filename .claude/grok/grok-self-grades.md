@@ -1240,3 +1240,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed failed-setup carve-out and terminal-exit gate on isWinner. Win = hasTp1Hit (corroborated TP1 stamp, later target, or TP exit/status). Aligned track-record-app, signal-history-app, audit-track-record, page methodology copy.
 - What cost the points: n/a
 - Banked: n/a
+
+### 2026-09-11 · Fix duplicate import crash blocking deploy
+- Task: Unblock GitHub Pages deploy; Test workflow red since Sep 9.
+- Self-grade: **9/10**
+- Applied prior lessons: n/a
+- What I did: Removed `normalizeSignals` and `MEASURED_ASSUMPTIONS` from the second top-level static import in assets/js/pages/index-app.js. Two static imports binding the same names in one module is a SyntaxError ("Identifier has already been declared") that killed the module and failed the e2e-smoke suite.
+- What cost the points: the duplicate import shipped without a local parse check; CI smoke caught it.
+- Banked: duplicate-static-import-names-crash-module
