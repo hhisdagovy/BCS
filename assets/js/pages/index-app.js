@@ -660,7 +660,7 @@
 
 // Risk Simulator — receipt + equity-chart modeled replay of resolved signals
 // (getSupabase import shared with the section above)
-        import { aggregateModeledContractEdge, runReplay, normalizeSignals, filterReplayTradesByTicker, filterUsableModeledTrades, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
+        import { aggregateModeledContractEdge, runReplay, filterReplayTradesByTicker, filterUsableModeledTrades } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
 
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
