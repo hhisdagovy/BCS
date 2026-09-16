@@ -949,3 +949,5 @@
 {"from":"equity-curve-parity-follows-priceable-replay","to":"track-record-two-models","rel":"supports","source":"codex-self-grade","created":"2026-09-06"}
 {"from":"equity-curve-parity-follows-priceable-replay","to":"contract-return-uses-deployed-capital","rel":"complements","source":"codex-self-grade","created":"2026-09-06"}
 {"from":"equity-curve-parity-follows-priceable-replay","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-06"}
+{"from":"bounded-archives-show-progress","to":"density-is-a-feature","rel":"supports"}
+{"from":"bounded-archives-show-progress","to":"compact-over-stacked","rel":"refines"}

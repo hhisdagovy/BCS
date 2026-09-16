@@ -129,6 +129,16 @@
         .bd-row-title { margin: 0; font-family: var(--bd-serif); font-weight: 500; font-size: 1.18rem; color: var(--light-text); line-height: 1.3; transition: color .2s; }
         .bd-row-edition { font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7d828c; margin-top: 0.3rem; }
         .bd-row-read { font-family: var(--bd-mono); font-size: 0.7rem; color: #7d828c; white-space: nowrap; }
+        .bd-archive-more { display: flex; justify-content: center; padding: 1.15rem 0 0; }
+        .bd-more-btn {
+            min-width: 15rem; background: rgba(26,31,46,0.48); color: var(--secondary-gold);
+            border: 1px solid rgba(179,161,125,0.24); border-radius: 8px; cursor: pointer;
+            padding: 0.68rem 1.1rem; font-family: var(--bd-mono); font-size: 0.68rem;
+            letter-spacing: 0.06em; transition: color .2s, border-color .2s, background .2s;
+        }
+        .bd-more-btn:hover { color: #fff; border-color: rgba(179,161,125,0.44); background: rgba(26,31,46,0.72); }
+        .bd-more-btn:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
+        .bd-more-btn[hidden] { display: none; }
 
         /* ── Subscribe (single CTA) ── */
         .bd-subscribe { text-align: center; padding: 4rem 0 3rem; margin-top: 2rem; border-top: 1px solid rgba(179,161,125,0.18); }
@@ -182,9 +192,9 @@
                 <p class="bd-standfirst">What the Algo is watching before the bell, and after the close.</p>
                 <p class="bd-sub">Levels, catalysts, and the setups on our radar across all six large-caps. A Morning edition at 9:00 AM ET and a Post-Market edition at 4:35 PM ET, every trading day. Market context, never trade calls.</p>
                 <div class="bd-filter" id="bd-filter">
-                    <button class="bd-filter-btn active" data-edition="all">All issues</button>
-                    <button class="bd-filter-btn" data-edition="morning">Morning</button>
-                    <button class="bd-filter-btn" data-edition="postmarket">Post-Market</button>
+                    <button class="bd-filter-btn active" data-edition="all" aria-pressed="true">All issues</button>
+                    <button class="bd-filter-btn" data-edition="morning" aria-pressed="false">Morning</button>
+                    <button class="bd-filter-btn" data-edition="postmarket" aria-pressed="false">Post-Market</button>
                 </div>
             </header>
 
@@ -193,9 +203,12 @@
             <section class="bd-archive">
                 <div class="bd-archive-head">
                     <h2>The Archive</h2>
-                    <span class="bd-archive-count" id="bd-archive-count"></span>
+                    <span class="bd-archive-count" id="bd-archive-count" role="status" aria-live="polite"></span>
                 </div>
                 <div id="bd-archive-mount"></div>
+                <div class="bd-archive-more">
+                    <button class="bd-more-btn" id="bd-more-btn" type="button" aria-controls="bd-archive-mount" hidden></button>
+                </div>
             </section>
 
             <!-- ── Subscribe (single CTA) ── -->
@@ -223,8 +236,12 @@
         const leadMount    = document.getElementById('bd-lead-mount');
         const archiveMount = document.getElementById('bd-archive-mount');
         const countEl      = document.getElementById('bd-archive-count');
+        const moreBtn      = document.getElementById('bd-more-btn');
+        const INITIAL_ARCHIVE_COUNT = 6;
+        const ARCHIVE_STEP = 8;
         let _all = [];
         let _edition = 'all';
+        let _archiveVisible = INITIAL_ARCHIVE_COUNT;
 
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
@@ -270,10 +287,13 @@
             if (!rows.length) {
                 archiveMount.innerHTML = '<div class="bd-state">No further briefings in this edition yet.</div>';
                 countEl.textContent = '';
+                moreBtn.hidden = true;
                 return;
             }
-            countEl.textContent = rows.length + (rows.length === 1 ? ' issue' : ' issues');
-            archiveMount.innerHTML = rows.map(b => {
+            const visibleRows = rows.slice(0, _archiveVisible);
+            const remaining = rows.length - visibleRows.length;
+            countEl.textContent = 'Showing ' + visibleRows.length + ' of ' + rows.length + (rows.length === 1 ? ' issue' : ' issues');
+            archiveMount.innerHTML = visibleRows.map(b => {
                 const date = fmtDate(b.published_at, { month: 'short', day: 'numeric' });
                 return `<a class="bd-row" href="/briefing?slug=${encodeURIComponent(b.slug)}">
                     <span class="bd-row-thumb">${heroSvg(b, { height: 675 })}</span>
@@ -284,6 +304,12 @@
                     ${b.read_minutes ? '<span class="bd-row-read">' + esc(b.read_minutes) + ' min</span>' : ''}
                 </a>`;
             }).join('');
+            moreBtn.hidden = remaining === 0;
+            if (remaining > 0) {
+                const nextCount = Math.min(ARCHIVE_STEP, remaining);
+                moreBtn.textContent = 'Show ' + nextCount + ' older ' + (nextCount === 1 ? 'issue' : 'issues') + ' · ' + remaining + ' remaining';
+                moreBtn.setAttribute('aria-label', 'Show ' + nextCount + ' older briefings. ' + remaining + ' remain.');
+            }
         }
 
         function render() {
@@ -298,9 +324,19 @@
         document.getElementById('bd-filter').addEventListener('click', e => {
             const btn = e.target.closest('.bd-filter-btn');
             if (!btn) return;
-            document.querySelectorAll('.bd-filter-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.bd-filter-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
             _edition = btn.dataset.edition;
+            _archiveVisible = INITIAL_ARCHIVE_COUNT;
+            render();
+        });
+
+        moreBtn.addEventListener('click', () => {
+            _archiveVisible += ARCHIVE_STEP;
             render();
         });
 
