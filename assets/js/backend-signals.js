@@ -649,7 +649,11 @@
                     premium:       contract.premium,
                     price:         s.price,
                     expiration:    contract.expiration,
-                    timestamp:     s.timestamp
+                    // bcs_signals timestamps are UTC clock strings (see the 'Z'
+                    // convention used by the display code). The pricer must not
+                    // read them as browser-local, or afternoon 0DTE entries land
+                    // past the expiry cutoff and IV becomes unsolvable.
+                    timestamp:     s.timestamp && s.timestamp.length === 19 ? s.timestamp + 'Z' : s.timestamp
                 }, spot);
 
                 if (!res.ok) {
