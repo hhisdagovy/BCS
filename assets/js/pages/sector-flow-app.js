@@ -38,7 +38,7 @@ const state = {
 };
 
 // Flask backend on Railway. Same base the econ widgets use.
-const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
+const FLASK_BASE = 'https://api.bluechipsignals.online';
 
 const atlas = {
     view: core.DEFAULT_ATLAS_VIEW,

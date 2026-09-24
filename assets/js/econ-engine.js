@@ -12,7 +12,7 @@
 // and keep API keys server-side.
 // Rate: GET /api/fred/rate  → { range, since }
 // Calendar: GET /api/fred/calendar → { releases: [{name, icon, date}] }
-const FLASK_BASE = 'https://bluechipsignals-production.up.railway.app';
+const FLASK_BASE = 'https://api.bluechipsignals.online';
 
 /* ── Constants ────────────────────────────────────────────────── */
 
