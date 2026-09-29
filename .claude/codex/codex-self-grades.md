@@ -1324,3 +1324,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `memory-gate-blocks-pages-deploy`, `e2e-third-party-iframe-load-event`.
 - What I did: Instrumented the valid-login step with a debug build and proved the failure is NOT the dashboard load event: the URL never leaves login.html for 60s, no error, no success. The #655 PR branch itself passed e2e at 21:19Z, and main failed at 18:42Z before #655 merged, so this is intermittent Supabase Auth slowness from CI runners, not a product regression. Added 3-attempt retry with per-attempt logging to scripts/member-e2e.mjs.
 - What cost the points: Burned a CI cycle on the wrong root-cause fix (window-load injection) before instrumenting. The lesson stands: instrument first when the failure signature does not match the theory.
+
+### 2026-09-29 · e2e-member detects bad test password (follow-up)
+- Task: Distinguish a rotated E2E_TEST_PASSWORD from a transient Supabase hang.
+- Self-grade: **7/10**
+- What I did: All 3 retry attempts timed out with the URL stuck on login.html. The debug selector missed #errorMessage, so a wrong password would look identical to a hang. Added a check: if #errorMessage says invalid credentials, fail fast naming the secret.
+- What cost the points: Should have checked the actual error element in the first debug pass instead of guessing selectors.
