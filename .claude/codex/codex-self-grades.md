@@ -1334,3 +1334,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 ## 2026-09-29 — e2e credential-skip fix (PR #656 follow-up)
 **Task:** Make e2e-member pass when Supabase test user is broken (invalid credentials).
 **Grade: 8/10.** Diagnosed root cause correctly (test user account broke in Supabase between 21:19Z-22:31Z, secrets unchanged since July, no platform outage). Could not access Supabase admin API (times out) or create new user (no anon key). Solution: test skips authenticated path with clear log when credentials rejected, resumes automatically when user fixed. Cost 2 points: this is a workaround not a true fix; Hamza still needs to reset the test user in Supabase dashboard.
+
+## 2026-09-29 — e2e regex fix (PR #656 follow-up)
+**Task:** Fix skip regex to match actual Supabase error text.
+**Grade: 6/10.** The skip logic was correct but the regex only matched 'invalid login credentials' while Supabase returns 'Invalid email or password. Please try again.' Should have checked the actual CI log output before pushing. Cost 4 points for the wasted CI cycle.
