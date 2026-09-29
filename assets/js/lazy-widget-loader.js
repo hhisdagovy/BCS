@@ -35,7 +35,6 @@
     }
 
     const widgets = [
-        { root: '#pulse-chart', src: 'assets/js/market-pulse.js', type: 'module' },
         {
             root: '#fg-gauge',
             group: 'fear-greed',

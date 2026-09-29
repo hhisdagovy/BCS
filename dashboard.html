@@ -152,28 +152,17 @@
         <div class="dmc-panels-outer">
             <div class="dmc-panels">
 
-                <!-- Panel 1: Market Pulse (with SPY chart) -->
+                <!-- Panel 1: SPY Chart (TradingView) -->
                 <div class="dmc-panel pulse-panel">
                     <div class="dmc-panel-header">
-                        <span class="section-title-premium">Pulse Dashboard</span>
+                        <span class="section-title-premium">SPY Chart</span>
                         <span class="pulse-live-badge" style="margin-left:auto;">
                             <span class="pulse-live-dot"></span>
                             <span class="pulse-header-symbol">SPY</span>
-                            <span class="pulse-header-status" id="qstatSinceMobile">—</span>
                         </span>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <span class="pulse-mobile-symbol">SPY</span>
-                    <div class="pulse-top-row">
-                        <div class="dmc-score-num" id="pulse-score">--</div>
-                        <div class="dmc-trend-label" id="pulse-label">Loading…</div>
-                    </div>
-                    <div id="pulse-chart"></div>
-                    <hr class="dmc-panel-divider">
-                    <div class="dmc-pulse-chips" id="pulse-chips">
-                        <span style="font-size:0.68rem;color:rgba(255,255,255,0.22);">Loading…</span>
-                    </div>
-                    <div class="dmc-market-countdown" id="qstatSince" style="margin-top:0.5rem;">—</div>
+                    <div id="tv-spy-chart"></div>
                 </div>
 
                 <!-- Panel 2: Sector Rotation Flow -->
@@ -552,6 +541,17 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
+
+    <!-- TradingView chart embed (shared module) -->
+    <script src="assets/js/tv-chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var el = document.getElementById('tv-spy-chart');
+            if (el && typeof window.bcsTVChartHtml === 'function') {
+                el.innerHTML = window.bcsTVChartHtml('SPY');
+            }
+        });
+    </script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
     <script src="assets/js/lazy-widget-loader.js?v=20260804-spy-metrics" defer></script>

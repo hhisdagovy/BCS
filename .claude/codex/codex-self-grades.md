@@ -1303,3 +1303,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `memory-gate-blocks-pages-deploy`, `verify-in-a-real-browser`.
 - What I did: PR #652 embedded real TradingView charts in the dashboard signal detail modal, the Signal History ticker popup, and expanded signal rows, and Hamza merged it. The Test workflow failed on the merge commit at the memory-flywheel job (production files changed with no later .claude grade + think-bank commit), so deploy.yml skipped and the live site kept serving the old JS. Sharpened the `memory-gate-blocks-pages-deploy` node and recorded this grade in a chore(memory) commit so the gate passes and the deploy runs.
 - What cost the points: Opened the PR without the memory files again, repeating the exact PR #649/#650 mistake from five days ago even though the lesson node existed. The fix is the same as last time, which means the lesson is recorded but not yet a habit: every production PR must end with its grade+node commit before the PR opens.
+
+### 2026-09-29 · TradingView SPY chart replaces dashboard Pulse panel
+- Task: Replace the Pulse Dashboard panel on dashboard.html with the embedded TradingView SPY chart.
+- Self-grade: **9/10**
+- Applied prior lessons: `memory-gate-blocks-pages-deploy`, `verify-in-a-real-browser`.
+- What I did: Swapped the whole Pulse panel (score number, trend label, lightweight-charts price/SMA canvas, MA chips, market countdown) for the shared `bcsTVChartHtml('SPY')` embed, retitled the panel "SPY Chart", wired `assets/js/tv-chart.js` into dashboard.html, and removed the now-dead `#pulse-chart` entry from lazy-widget-loader.js so market-pulse.js never loads. dashboard.js null-guards the removed countdown elements, so no other script breaks. node --check passes on both touched JS files; no pulse references remain in dashboard.html.
+- What cost the points: Kept market-pulse.js in the repo as a dead file instead of deciding whether anything else needs it; leaving it is safe but untidy.
