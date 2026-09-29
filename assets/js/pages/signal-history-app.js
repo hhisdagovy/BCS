@@ -342,7 +342,8 @@
                 </div>`;
             }
 
-            bodyEl.innerHTML = `<div class="hsp-two-col">${renderCol(callStats,'calls')}${renderCol(putStats,'puts')}</div>`;
+            bodyEl.innerHTML = `<div class="hsp-two-col">${renderCol(callStats,'calls')}${renderCol(putStats,'puts')}</div>`
+                + ((typeof window.bcsTVChartHtml === 'function') ? window.bcsTVChartHtml(ticker) : '');
 
             backdrop.classList.add('open');
             panel.classList.add('open');
