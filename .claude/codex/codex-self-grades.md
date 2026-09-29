@@ -1317,3 +1317,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `memory-gate-blocks-pages-deploy` (shipping the grade+node with the fix, not after).
 - What I did: Moved the SPY chart injection in dashboard.html from DOMContentLoaded to window load (with a readyState guard), so the third-party iframe is added after the load event fires and cannot hold it hostage. The iframe still renders, just a beat later.
 - What cost the points: Shipped the fix on a plausible-but-unverified root-cause diagnosis (iframe blocking load). If e2e-member stays red, the real blocker is elsewhere and I will have to instrument the test to find it instead of assuming.
+
+### 2026-09-29 · e2e-member retry for flaky Supabase Auth (not a #655 regression)
+- Task: Fix the red e2e-member check on PR #656.
+- Self-grade: **8/10**
+- Applied prior lessons: `memory-gate-blocks-pages-deploy`, `e2e-third-party-iframe-load-event`.
+- What I did: Instrumented the valid-login step with a debug build and proved the failure is NOT the dashboard load event: the URL never leaves login.html for 60s, no error, no success. The #655 PR branch itself passed e2e at 21:19Z, and main failed at 18:42Z before #655 merged, so this is intermittent Supabase Auth slowness from CI runners, not a product regression. Added 3-attempt retry with per-attempt logging to scripts/member-e2e.mjs.
+- What cost the points: Burned a CI cycle on the wrong root-cause fix (window-load injection) before instrumenting. The lesson stands: instrument first when the failure signature does not match the theory.
