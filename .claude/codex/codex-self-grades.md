@@ -1310,3 +1310,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `memory-gate-blocks-pages-deploy`, `verify-in-a-real-browser`.
 - What I did: Swapped the whole Pulse panel (score number, trend label, lightweight-charts price/SMA canvas, MA chips, market countdown) for the shared `bcsTVChartHtml('SPY')` embed, retitled the panel "SPY Chart", wired `assets/js/tv-chart.js` into dashboard.html, and removed the now-dead `#pulse-chart` entry from lazy-widget-loader.js so market-pulse.js never loads. dashboard.js null-guards the removed countdown elements, so no other script breaks. node --check passes on both touched JS files; no pulse references remain in dashboard.html.
 - What cost the points: Kept market-pulse.js in the repo as a dead file instead of deciding whether anything else needs it; leaving it is safe but untidy.
+
+### 2026-09-29 · e2e-member fix: inject TradingView SPY chart on window load
+- Task: Unblock PR #656 after PR #655's TradingView SPY iframe broke the e2e-member valid-login step (waitForURL timeout waiting for dashboard.html load).
+- Self-grade: **6/10**
+- Applied prior lessons: `memory-gate-blocks-pages-deploy` (shipping the grade+node with the fix, not after).
+- What I did: Moved the SPY chart injection in dashboard.html from DOMContentLoaded to window load (with a readyState guard), so the third-party iframe is added after the load event fires and cannot hold it hostage. The iframe still renders, just a beat later.
+- What cost the points: Shipped the fix on a plausible-but-unverified root-cause diagnosis (iframe blocking load). If e2e-member stays red, the real blocker is elsewhere and I will have to instrument the test to find it instead of assuming.
