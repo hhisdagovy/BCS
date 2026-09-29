@@ -366,10 +366,13 @@
             document.head.appendChild(btnStyle);
         }
         var s = normalize(rawSignal || {});
+        var tvChart = (typeof window.bcsTVChartHtml === 'function')
+            ? window.bcsTVChartHtml(s.stock) : '';
         return '<div class="sig-detail">'
              + buildStatsGrid(s)
              + buildTimeline(s)
              + '</div>'
+             + tvChart
              + buildTrackButton(s, rawSignal);
     };
 })();

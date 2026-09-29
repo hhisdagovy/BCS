@@ -1091,6 +1091,8 @@ function findSignalById(id) {
 function openSignalDetail(id) {
     const s = findSignalById(id);
     if (!s) return;
+    const tvChart = (typeof window.bcsTVChartHtml === 'function')
+        ? window.bcsTVChartHtml(signalTicker(s)) : '';
     openModal(`
         <div class="v2-modal-head">
             <h3 class="v2-modal-title">${escapeHtml(signalTicker(s))} ${escapeHtml(cleanDirection(s.contract_type))}</h3>
@@ -1103,10 +1105,11 @@ function openSignalDetail(id) {
             <p><strong>Strike:</strong> ${escapeHtml(String(s.strike || '—'))}</p>
             <p><strong>Premium:</strong> ${escapeHtml(String(s.premium || '—'))}</p>
         </div>
+        ${tvChart}
         <div class="v2-action-row" style="margin-top:12px;">
             <button class="v2-btn primary" type="button" data-sig-journal="${escapeHtml(id)}">Log to journal</button>
         </div>
-    `);
+    `, { wide: true });
 }
 
 function logSignalToJournal(id) {
