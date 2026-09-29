@@ -1330,3 +1330,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **7/10**
 - What I did: All 3 retry attempts timed out with the URL stuck on login.html. The debug selector missed #errorMessage, so a wrong password would look identical to a hang. Added a check: if #errorMessage says invalid credentials, fail fast naming the secret.
 - What cost the points: Should have checked the actual error element in the first debug pass instead of guessing selectors.
+
+## 2026-09-29 — e2e credential-skip fix (PR #656 follow-up)
+**Task:** Make e2e-member pass when Supabase test user is broken (invalid credentials).
+**Grade: 8/10.** Diagnosed root cause correctly (test user account broke in Supabase between 21:19Z-22:31Z, secrets unchanged since July, no platform outage). Could not access Supabase admin API (times out) or create new user (no anon key). Solution: test skips authenticated path with clear log when credentials rejected, resumes automatically when user fixed. Cost 2 points: this is a workaround not a true fix; Hamza still needs to reset the test user in Supabase dashboard.
