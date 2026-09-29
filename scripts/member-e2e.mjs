@@ -86,8 +86,22 @@ try {
   if (email && password) {
     await page.fill('input[type="email"]', email);
     await page.fill('input[type="password"]', password);
-    await page.locator('button', { hasText: /log in/i }).first().click({ force: true });
-    await page.waitForURL(/dashboard\.html|welcome-setup\.html|account\.html/, { timeout: 30000 });
+    // Supabase Auth is intermittently slow from CI runners; retry the login
+    // a few times instead of failing on one transient hang.
+    let authenticated = false;
+    for (let attempt = 1; attempt <= 3 && !authenticated; attempt += 1) {
+      await page.fill('input[type="email"]', email);
+      await page.fill('input[type="password"]', password);
+      await page.locator('button', { hasText: /log in/i }).first().click({ force: true });
+      try {
+        await page.waitForURL(/dashboard\.html|welcome-setup\.html|account\.html/, { timeout: 30000 });
+        authenticated = true;
+      } catch (_) {
+        console.log(`valid login attempt ${attempt} timed out at ${page.url()}`);
+        if (attempt < 3) await page.waitForTimeout(5000);
+      }
+    }
+    if (!authenticated) throw new Error('valid login never completed after 3 attempts');
     pass('authenticated member path loads');
   } else {
     pass('authenticated member path skipped without E2E_TEST_EMAIL/E2E_TEST_PASSWORD');
