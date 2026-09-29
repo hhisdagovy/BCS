@@ -100,7 +100,7 @@ try {
       } catch (_) {
         const errText = await page.locator('#errorMessage').textContent().catch(() => '');
         console.log(`valid login attempt ${attempt} timed out at ${page.url()} err=${String(errText).slice(0, 100)}`);
-        if (/invalid login credentials/i.test(errText || '')) {
+        if (/invalid login credentials|invalid email or password/i.test(errText || '')) {
           console.log('SKIP: E2E_TEST_EMAIL/PASSWORD rejected by Supabase; test user needs reset in dashboard');
           credentialsInvalid = true;
         }
