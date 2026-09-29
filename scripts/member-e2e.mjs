@@ -97,7 +97,11 @@ try {
         await page.waitForURL(/dashboard\.html|welcome-setup\.html|account\.html/, { timeout: 30000 });
         authenticated = true;
       } catch (_) {
-        console.log(`valid login attempt ${attempt} timed out at ${page.url()}`);
+        const errText = await page.locator('#errorMessage').textContent().catch(() => '');
+        console.log(`valid login attempt ${attempt} timed out at ${page.url()} err=${String(errText).slice(0, 100)}`);
+        if (/invalid login credentials/i.test(errText || '')) {
+          throw new Error('E2E_TEST_PASSWORD rejected by Supabase (invalid credentials); secret may be rotated');
+        }
         if (attempt < 3) await page.waitForTimeout(5000);
       }
     }
