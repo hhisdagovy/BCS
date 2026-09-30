@@ -155,6 +155,7 @@
             +   'padding:0.45rem 0.95rem;border-radius:9px;cursor:pointer;'
             +   'transition:background 0.2s,color 0.2s;}'
             + '.sig-play-chart-toggle:hover{background:rgba(201,176,55,0.15);color:#e2c94a;}'
+            + '.sig-play-chart-toggle + .sig-play-chart-toggle{margin-left:0.5rem;}'
             + '.sig-play-chart{margin:0 0 1.25rem;}'
             + '.sig-play-chart[hidden]{display:none;}'
             + '.sig-play-chart-empty{padding:1rem;color:rgba(255,255,255,0.5);font-size:0.78rem;}'
@@ -237,7 +238,13 @@
             tp2Price:     pickField(s, 'tp2_price', 'tp2Price'),
             exitReason:   pickField(s, 'exit_reason', 'exitReason'),
             exitPrice:    pickField(s, 'exit_price', 'exitPrice'),
-            closedAt:     pickField(s, 'closed_at', 'closedAt')
+            closedAt:     pickField(s, 'closed_at', 'closedAt'),
+            playEntry:    pickField(s, 'play_entry', 'playEntry'),
+            playTp1:      pickField(s, 'play_tp1', 'playTp1'),
+            playTp2:      pickField(s, 'play_tp2', 'playTp2'),
+            playTp3:      pickField(s, 'play_tp3', 'playTp3'),
+            playStop:     pickField(s, 'play_stop', 'playStop'),
+            playLoggedAt: pickField(s, 'play_logged_at', 'playLoggedAt')
         };
     }
 
@@ -480,6 +487,78 @@
         });
     }
 
+    function buildReplayToggle(s, opts) {
+        /* History view only, never in demo mode (demo signals are fabricated). */
+        if (!opts || !opts.playBreakdownFirst || opts.demoMode) return '';
+        function num(v) { return (v == null || v === '') ? '' : String(v); }
+        return '<button type="button" class="sig-play-chart-toggle" data-sig-replay-toggle'
+            + ' data-stock="' + escapeHtml(String(s.stock || '')) + '"'
+            + ' data-direction="' + escapeHtml(String(s.contractType || '')) + '"'
+            + ' data-timestamp="' + escapeHtml(String(s.timestamp || '')) + '"'
+            + ' data-play-entry="' + num(s.playEntry) + '"'
+            + ' data-play-tp1="' + num(s.playTp1) + '"'
+            + ' data-play-tp2="' + num(s.playTp2) + '"'
+            + ' data-play-tp3="' + num(s.playTp3) + '"'
+            + ' data-play-stop="' + num(s.playStop) + '"'
+            + ' aria-expanded="false">'
+            + '<i class="fas fa-play"></i><span>Replay the day</span></button>'
+            + '<div class="sig-play-chart" data-sig-replay hidden></div>';
+    }
+
+    function wireReplayToggle(container) {
+        if (!container || typeof container.querySelectorAll !== 'function') return;
+        container.querySelectorAll('[data-sig-replay-toggle]').forEach(function (btn) {
+            if (btn.dataset.wired === '1') return;
+            btn.dataset.wired = '1';
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var wrap = btn.parentNode.querySelector('[data-sig-replay]');
+                if (!wrap) return;
+                var isHidden = wrap.hasAttribute('hidden');
+                var label = btn.querySelector('span');
+                function numAttr(name) {
+                    var v = btn.getAttribute(name);
+                    if (v == null || v === '') return null;
+                    var n = parseFloat(v);
+                    return isNaN(n) ? null : n;
+                }
+                if (isHidden) {
+                    if (!wrap.dataset.loaded) {
+                        var hasPlay = numAttr('data-play-entry') != null
+                            && numAttr('data-play-tp1') != null
+                            && numAttr('data-play-stop') != null;
+                        if (typeof window.BCSReplay === 'object'
+                                && typeof window.BCSReplay.mount === 'function') {
+                            window.BCSReplay.mount(wrap, {
+                                stock: btn.getAttribute('data-stock'),
+                                direction: btn.getAttribute('data-direction'),
+                                timestamp: btn.getAttribute('data-timestamp'),
+                                play: hasPlay ? {
+                                    entry: numAttr('data-play-entry'),
+                                    tp1:   numAttr('data-play-tp1'),
+                                    tp2:   numAttr('data-play-tp2'),
+                                    tp3:   numAttr('data-play-tp3'),
+                                    stop:  numAttr('data-play-stop')
+                                } : null
+                            });
+                        } else {
+                            wrap.innerHTML = '<div class="sig-play-chart-empty">'
+                                + 'Replay unavailable.</div>';
+                        }
+                        wrap.dataset.loaded = '1';
+                    }
+                    wrap.removeAttribute('hidden');
+                    btn.setAttribute('aria-expanded', 'true');
+                    if (label) label.textContent = 'Hide replay';
+                } else {
+                    wrap.setAttribute('hidden', '');
+                    btn.setAttribute('aria-expanded', 'false');
+                    if (label) label.textContent = 'Replay the day';
+                }
+            });
+        });
+    }
+
     function buildTrackButton(s, rawSignal) {
         var params = new URLSearchParams();
         if (rawSignal && rawSignal.id) params.set('from_signal', rawSignal.id);
@@ -500,6 +579,7 @@
         if (containerEl) requestAnimationFrame(function () {
             wireTooltips(containerEl);
             wirePlayChartToggle(containerEl);
+            wireReplayToggle(containerEl);
         });
         // Inject track-button style once
         if (!document.querySelector('style[data-source="sig-track-btn"]')) {
@@ -523,7 +603,7 @@
         /* History view: breakdown first, chart lazy behind a toggle.
          * Everywhere else: chart first, unchanged. */
         var topBlock = playFirst
-            ? buildPlayBreakdown(s) + buildPlayChartToggle(s)
+            ? buildPlayBreakdown(s) + buildPlayChartToggle(s) + buildReplayToggle(s, opts)
             : tvChart;
         return '<div class="sig-detail">'
              + topBlock
