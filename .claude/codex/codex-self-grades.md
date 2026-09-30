@@ -1342,3 +1342,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 ## 2026-09-29 — think-bank category fix (PR #656 follow-up)
 **Task:** Fix think-bank nodes missing category field (broke pages-artifact).
 **Grade: 5/10.** Created nodes with wrong schema (used title/body instead of name/learned, omitted category). Should have checked an existing node first. The pages-artifact health check caught it. Cost 5 points for not reading the schema and causing another CI cycle.
+
+## 2026-09-30 — pass signal_title through /api/signals/new (PR #658)
+**Task:** Fix production signal_title dropping on /api/signals/new (one-line backend fix), then backfill 20 of 21 blank September rows from engine runtime logs, leaving 1 unrecoverable blank instead of guessing.
+**Grade: 7/10.** Diagnosed the exact root cause (route accepted signal_title but never passed it to insert_signal), hotfixed production, verified round-trip end to end, and backfilled history from primary evidence with 4/4 parser validation against decision logs. Cost 3 points: opened the PR WITHOUT the required chore(memory) self-grade + think-bank node commit, which failed memory-flywheel CI (third occurrence pattern of this exact miss; the rule exists precisely because deploy.yml gates on a green Test run). The memory commit must precede the PR open, not follow the CI failure.
