@@ -125,9 +125,10 @@
             +   '.sig-step-meta,.sig-step-reason{display:none;}'
             +   '.sig-track-wrap{display:none;}'
             + '}'
-            /* ── Play breakdown (history: plan vs actual, chart on demand) ── */
+            /* ── The Play chart (history: illustrated chart, live chart on demand) ── */
             + '.sig-play{margin:0 0 1.25rem;padding:1rem 1.1rem;background:rgba(255,255,255,0.03);'
             +   'border:1px solid rgba(255,255,255,0.08);border-radius:12px;}'
+            + '.sig-play-col{min-width:0;}'
             + '.sig-play-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem;}'
             + '.sig-play-head h4{margin:0;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;'
             +   'text-transform:uppercase;color:rgba(255,255,255,0.65);}'
@@ -135,15 +136,14 @@
             +   'padding:0.2rem 0.65rem;border-radius:999px;}'
             + '.sig-play-dir.call{color:#4ade80;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);}'
             + '.sig-play-dir.put{color:#f87171;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);}'
-            + '.sig-play-sub{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.85rem;}'
-                                                                                                            + '.sig-play-rows{margin:0.35rem 0 0;}'
-            + '.sig-play-row{display:flex;justify-content:space-between;align-items:baseline;gap:0.8rem;'
-            +   'font-size:0.76rem;padding:0.5rem 0;border-top:1px solid rgba(255,255,255,0.05);}'
-            + '.sig-play-row .k{color:rgba(255,255,255,0.45);flex:0 0 auto;}'
-            + '.sig-play-row .v{color:rgba(255,255,255,0.88);font-weight:600;text-align:right;}'
-            + '.sig-play-row .v .hit{color:#4ade80;}'
-            + '.sig-play-row .v .miss{color:rgba(255,255,255,0.38);font-weight:500;}'
-            + '.sig-play-result{display:flex;justify-content:flex-end;padding-top:0.75rem;}'
+            + '.sig-play-sub{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;}'
+            + '.sig-play-foot{display:flex;align-items:center;justify-content:space-between;'
+            +   'margin-top:0.75rem;}'
+            + '.sig-play-link{background:none;border:none;padding:0;font-size:0.72rem;font-weight:600;'
+            +   'color:#c9b037;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}'
+            + '.sig-play-link:hover{color:#e2c94a;}'
+            + '.sig-play-tv{margin-top:0.75rem;}'
+            + '.sig-play-tv[hidden]{display:none;}'
             + '.sig-play-outcome{font-size:0.68rem;font-weight:800;letter-spacing:0.08em;'
             +   'padding:0.28rem 0.75rem;border-radius:999px;}'
             + '.sig-play-outcome.win{color:#4ade80;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);}'
@@ -161,7 +161,6 @@
             + '.sig-play-chart-empty{padding:1rem;color:rgba(255,255,255,0.5);font-size:0.78rem;}'
             + '@media (max-width:720px){'
             +   '.sig-play{padding:0.85rem;}'
-                        +   '.sig-play-row{font-size:0.7rem;}'
             + '}'
             + '';
         var s = document.createElement('style');
@@ -396,7 +395,12 @@
         return { label: 'CLOSED', cls: 'open' };
     }
 
-    function buildPlayBreakdown(s) {
+    /* The Play: illustrated session chart with play levels, in the visual
+     * language of the prediction view (candles, E/TP/X level lines,
+     * expected-range shading, touch markers). Replaces the old text list,
+     * which duplicated the lifecycle section. Draws what exists; planned
+     * TPs that were never logged are omitted, never invented. */
+    function buildPlayChart(s, opts) {
         var isCall = String(s.contractType || '').toLowerCase() === 'call';
         var dirLabel = isCall ? 'CALL' : 'PUT';
 
@@ -407,53 +411,63 @@
         if (s.premium != null && s.premium !== '') subParts.push('Premium ' + fmtMoney(s.premium));
         if (s.signalTitle) subParts.push(escapeHtml(s.signalTitle));
 
-        function row(label, valueHtml) {
-            return '<div class="sig-play-row"><span class="k">' + label + '</span>'
-                + '<span class="v">' + valueHtml + '</span></div>';
-        }
-        function tpActual(hitAt, hitPrice) {
-            if (hitAt) {
-                return '<span class="hit">Hit '
-                    + (hitPrice != null && hitPrice !== '' ? fmtMoney(hitPrice) + ' \u00b7 ' : '')
-                    + fmtTs(hitAt) + '</span>';
-            }
-            return '<span class="miss">Not hit</span>';
-        }
-
-        var st = String(s.status || '').toLowerCase();
-        var resolved = !!s.closedAt || st === 'closed';
-        var exitHtml;
-        if (s.exitPrice != null && s.exitPrice !== '') {
-            exitHtml = fmtMoney(s.exitPrice)
-                + (s.exitReason ? ' \u00b7 ' + escapeHtml(s.exitReason) : '');
-        } else if (!resolved) {
-            exitHtml = '<span class="miss">Still open</span>';
-        } else {
-            exitHtml = '<span class="miss">\u2014</span>';
-        }
-
+        function num(v) { return (v == null || v === '') ? '' : String(v); }
+        var demo = !!(opts && opts.demoMode);
         var oc = playOutcome(s);
 
         return '<div class="sig-play">'
             + '<div class="sig-play-head"><h4>The Play</h4>'
             + '<span class="sig-play-dir ' + (isCall ? 'call' : 'put') + '">' + dirLabel + '</span></div>'
             + (subParts.length ? '<div class="sig-play-sub">' + subParts.join(' \u00b7 ') + '</div>' : '')
-            + '<div class="sig-play-rows">'
-            + row('Entry', fmtMoney(s.price))
-            + row('TP1', tpActual(s.tp1At, s.tp1Price))
-            + row('TP2', tpActual(s.tp2At, s.tp2Price))
-            + row('Exit', exitHtml)
+            + '<div data-play-chart'
+            + ' data-stock="' + escapeHtml(String(s.stock || '')) + '"'
+            + ' data-direction="' + escapeHtml(String(s.contractType || '')) + '"'
+            + ' data-timestamp="' + escapeHtml(String(s.timestamp || '')) + '"'
+            + ' data-play-entry="' + num(s.playEntry != null ? s.playEntry : s.price) + '"'
+            + ' data-play-tp1="' + num(s.playTp1) + '"'
+            + ' data-play-tp2="' + num(s.playTp2) + '"'
+            + ' data-play-stop="' + num(s.playStop) + '"'
+            + (demo ? ' data-demo="1"' : '')
+            + '></div>'
+            + '<div class="sig-play-foot">'
+            + '<button type="button" class="sig-play-link" data-sig-play-chart-toggle'
+            + ' data-ticker="' + escapeHtml(String(s.stock || '')) + '" aria-expanded="false">'
+            + '<span>View live chart</span></button>'
+            + '<span class="sig-play-outcome ' + oc.cls + '">' + oc.label + '</span>'
             + '</div>'
-            + '<div class="sig-play-result"><span class="sig-play-outcome ' + oc.cls + '">'
-            + oc.label + '</span></div>'
+            + '<div class="sig-play-tv" data-sig-play-chart hidden></div>'
             + '</div>';
     }
 
-    function buildPlayChartToggle(s) {
-        return '<button type="button" class="sig-play-chart-toggle" data-sig-play-chart-toggle'
-            + ' data-ticker="' + escapeHtml(String(s.stock || '')) + '" aria-expanded="false">'
-            + '<i class="fas fa-chart-line"></i><span>View live chart</span></button>'
-            + '<div class="sig-play-chart" data-sig-play-chart hidden></div>';
+    function wirePlayChart(container) {
+        if (!container || typeof container.querySelectorAll !== 'function') return;
+        container.querySelectorAll('[data-play-chart]').forEach(function (el) {
+            if (el.dataset.wired === '1') return;
+            el.dataset.wired = '1';
+            function numAttr(name) {
+                var v = el.getAttribute(name);
+                if (v == null || v === '') return null;
+                var n = parseFloat(v);
+                return isNaN(n) ? null : n;
+            }
+            var mount = window.BCSPlayChart && window.BCSPlayChart.mount;
+            if (typeof mount === 'function') {
+                mount(el, {
+                    stock: el.getAttribute('data-stock'),
+                    direction: el.getAttribute('data-direction'),
+                    timestamp: el.getAttribute('data-timestamp'),
+                    demoMode: el.getAttribute('data-demo') === '1',
+                    play: {
+                        entry: numAttr('data-play-entry'),
+                        tp1: numAttr('data-play-tp1'),
+                        tp2: numAttr('data-play-tp2'),
+                        stop: numAttr('data-play-stop')
+                    }
+                });
+            } else {
+                el.innerHTML = '<div class="sig-play-chart-empty">Chart unavailable.</div>';
+            }
+        });
     }
 
     function wirePlayChartToggle(container) {
@@ -463,7 +477,8 @@
             btn.dataset.wired = '1';
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
-                var wrap = btn.parentNode.querySelector('[data-sig-play-chart]');
+                var scope = btn.closest('.sig-play') || btn.parentNode;
+                var wrap = scope.querySelector('[data-sig-play-chart]');
                 if (!wrap) return;
                 var isHidden = wrap.hasAttribute('hidden');
                 var label = btn.querySelector('span');
@@ -578,6 +593,7 @@
         injectStyle();
         if (containerEl) requestAnimationFrame(function () {
             wireTooltips(containerEl);
+            wirePlayChart(containerEl);
             wirePlayChartToggle(containerEl);
             wireReplayToggle(containerEl);
         });
@@ -600,10 +616,11 @@
         var playFirst = !!(opts && opts.playBreakdownFirst);
         var tvChart = (typeof window.bcsTVChartHtml === 'function')
             ? window.bcsTVChartHtml(s.stock) : '';
-        /* History view: breakdown first, chart lazy behind a toggle.
-         * Everywhere else: chart first, unchanged. */
+        /* History view: illustrated play chart first, live chart lazy behind a
+         * small link. Everything lives in one column wrapper so the 2-col
+         * grid never stretches an empty cell. Everywhere else: chart first. */
         var topBlock = playFirst
-            ? buildPlayBreakdown(s) + buildPlayChartToggle(s) + buildReplayToggle(s, opts)
+            ? '<div class="sig-play-col">' + buildPlayChart(s, opts) + buildReplayToggle(s, opts) + '</div>'
             : tvChart;
         return '<div class="sig-detail">'
              + topBlock
