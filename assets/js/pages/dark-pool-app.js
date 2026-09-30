@@ -1,4 +1,4 @@
-import { supabase } from '/src/lib/supabase-browser.js';
+import { getSupabase } from '/src/lib/supabase-browser.js';
 import {
   fetchMemberState,
   evaluateMemberStateAccess,
@@ -122,6 +122,7 @@ async function loadData() {
 
 async function init() {
   try {
+    const supabase = await getSupabase();
     const { session, state: memberState } = await fetchMemberState(supabase);
     if (!session) {
       redirectToLogin('login.html');
