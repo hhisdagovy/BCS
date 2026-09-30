@@ -953,3 +953,4 @@
 {"from":"bounded-archives-show-progress","to":"compact-over-stacked","rel":"refines"}
 {"from": "lazy-trigger-own-container-20260930", "to": "decorative-image-can-be-the-lcp-element", "rel": "relates-to"}
 {"from": "lazy-trigger-own-container-20260930", "to": "lazy-script-missed-domcontentloaded", "rel": "relates-to"}
+{"from": "replay-bars-yahoo-proxy-cache-20260930", "to": "touch-price-not-target-20260930", "rel": "relates-to"}
