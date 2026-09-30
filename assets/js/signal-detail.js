@@ -125,6 +125,43 @@
             +   '.sig-step-meta,.sig-step-reason{display:none;}'
             +   '.sig-track-wrap{display:none;}'
             + '}'
+            /* ── Play breakdown (history: plan vs actual, chart on demand) ── */
+            + '.sig-play{margin:0 0 1.25rem;padding:1rem 1.1rem;background:rgba(255,255,255,0.03);'
+            +   'border:1px solid rgba(255,255,255,0.08);border-radius:12px;}'
+            + '.sig-play-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem;}'
+            + '.sig-play-head h4{margin:0;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;'
+            +   'text-transform:uppercase;color:rgba(255,255,255,0.65);}'
+            + '.sig-play-dir{font-size:0.68rem;font-weight:800;letter-spacing:0.06em;'
+            +   'padding:0.2rem 0.65rem;border-radius:999px;}'
+            + '.sig-play-dir.call{color:#4ade80;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);}'
+            + '.sig-play-dir.put{color:#f87171;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);}'
+            + '.sig-play-sub{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.85rem;}'
+                                                                                                            + '.sig-play-rows{margin:0.35rem 0 0;}'
+            + '.sig-play-row{display:flex;justify-content:space-between;align-items:baseline;gap:0.8rem;'
+            +   'font-size:0.76rem;padding:0.5rem 0;border-top:1px solid rgba(255,255,255,0.05);}'
+            + '.sig-play-row .k{color:rgba(255,255,255,0.45);flex:0 0 auto;}'
+            + '.sig-play-row .v{color:rgba(255,255,255,0.88);font-weight:600;text-align:right;}'
+            + '.sig-play-row .v .hit{color:#4ade80;}'
+            + '.sig-play-row .v .miss{color:rgba(255,255,255,0.38);font-weight:500;}'
+            + '.sig-play-result{display:flex;justify-content:flex-end;padding-top:0.75rem;}'
+            + '.sig-play-outcome{font-size:0.68rem;font-weight:800;letter-spacing:0.08em;'
+            +   'padding:0.28rem 0.75rem;border-radius:999px;}'
+            + '.sig-play-outcome.win{color:#4ade80;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);}'
+            + '.sig-play-outcome.loss{color:#f87171;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);}'
+            + '.sig-play-outcome.open{color:#fbbf24;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);}'
+            + '.sig-play-chart-toggle{display:inline-flex;align-items:center;gap:0.45rem;margin:0 0 1.25rem;'
+            +   'font-size:0.72rem;font-weight:700;letter-spacing:0.03em;color:#c9b037;'
+            +   'background:rgba(201,176,55,0.07);border:1px solid rgba(201,176,55,0.3);'
+            +   'padding:0.45rem 0.95rem;border-radius:9px;cursor:pointer;'
+            +   'transition:background 0.2s,color 0.2s;}'
+            + '.sig-play-chart-toggle:hover{background:rgba(201,176,55,0.15);color:#e2c94a;}'
+            + '.sig-play-chart{margin:0 0 1.25rem;}'
+            + '.sig-play-chart[hidden]{display:none;}'
+            + '.sig-play-chart-empty{padding:1rem;color:rgba(255,255,255,0.5);font-size:0.78rem;}'
+            + '@media (max-width:720px){'
+            +   '.sig-play{padding:0.85rem;}'
+                        +   '.sig-play-row{font-size:0.7rem;}'
+            + '}'
             + '';
         var s = document.createElement('style');
         s.setAttribute('data-source', 'signal-detail.js');
@@ -332,6 +369,117 @@
             + '</div></div>';
     }
 
+    /* ── Play breakdown: the plan (entry) vs what actually happened (TP touches,
+     * exit). Used by the signal history page, where rows review past decisions
+     * instead of replaying the live chart. Prices are stock levels, matching
+     * the engine; the planned TP targets are not stored, so TP rows show the
+     * actual touch or "Not hit". */
+    function playOutcome(s) {
+        var st = String(s.status || '').toLowerCase();
+        var resolved = !!s.closedAt || st === 'closed';
+        if (!resolved) return { label: 'OPEN', cls: 'open' };
+        var reason = String(s.exitReason || '');
+        if (['Initial Stop Hit', 'Next-Day Continuation Failed'].indexOf(reason) !== -1) {
+            return { label: 'LOSS', cls: 'loss' };
+        }
+        var tpHit = (s.tp1At && s.tp1Price != null) || (s.tp2At && s.tp2Price != null)
+            || st === 'tp1' || st === 'tp2'
+            || /tp\s?\d/i.test(reason) || /target/i.test(reason);
+        if (tpHit) return { label: 'WIN', cls: 'win' };
+        return { label: 'CLOSED', cls: 'open' };
+    }
+
+    function buildPlayBreakdown(s) {
+        var isCall = String(s.contractType || '').toLowerCase() === 'call';
+        var dirLabel = isCall ? 'CALL' : 'PUT';
+
+        var subParts = [];
+        if (s.stock) subParts.push(escapeHtml(String(s.stock)));
+        if (s.strike != null && s.strike !== '') subParts.push('Strike ' + fmtMoney(s.strike));
+        if (s.expiration) subParts.push('Exp ' + fmtExp(s.expiration));
+        if (s.premium != null && s.premium !== '') subParts.push('Premium ' + fmtMoney(s.premium));
+        if (s.signalTitle) subParts.push(escapeHtml(s.signalTitle));
+
+        function row(label, valueHtml) {
+            return '<div class="sig-play-row"><span class="k">' + label + '</span>'
+                + '<span class="v">' + valueHtml + '</span></div>';
+        }
+        function tpActual(hitAt, hitPrice) {
+            if (hitAt) {
+                return '<span class="hit">Hit '
+                    + (hitPrice != null && hitPrice !== '' ? fmtMoney(hitPrice) + ' \u00b7 ' : '')
+                    + fmtTs(hitAt) + '</span>';
+            }
+            return '<span class="miss">Not hit</span>';
+        }
+
+        var st = String(s.status || '').toLowerCase();
+        var resolved = !!s.closedAt || st === 'closed';
+        var exitHtml;
+        if (s.exitPrice != null && s.exitPrice !== '') {
+            exitHtml = fmtMoney(s.exitPrice)
+                + (s.exitReason ? ' \u00b7 ' + escapeHtml(s.exitReason) : '');
+        } else if (!resolved) {
+            exitHtml = '<span class="miss">Still open</span>';
+        } else {
+            exitHtml = '<span class="miss">\u2014</span>';
+        }
+
+        var oc = playOutcome(s);
+
+        return '<div class="sig-play">'
+            + '<div class="sig-play-head"><h4>The Play</h4>'
+            + '<span class="sig-play-dir ' + (isCall ? 'call' : 'put') + '">' + dirLabel + '</span></div>'
+            + (subParts.length ? '<div class="sig-play-sub">' + subParts.join(' \u00b7 ') + '</div>' : '')
+            + '<div class="sig-play-rows">'
+            + row('Entry', fmtMoney(s.price))
+            + row('TP1', tpActual(s.tp1At, s.tp1Price))
+            + row('TP2', tpActual(s.tp2At, s.tp2Price))
+            + row('Exit', exitHtml)
+            + '</div>'
+            + '<div class="sig-play-result"><span class="sig-play-outcome ' + oc.cls + '">'
+            + oc.label + '</span></div>'
+            + '</div>';
+    }
+
+    function buildPlayChartToggle(s) {
+        return '<button type="button" class="sig-play-chart-toggle" data-sig-play-chart-toggle'
+            + ' data-ticker="' + escapeHtml(String(s.stock || '')) + '" aria-expanded="false">'
+            + '<i class="fas fa-chart-line"></i><span>View live chart</span></button>'
+            + '<div class="sig-play-chart" data-sig-play-chart hidden></div>';
+    }
+
+    function wirePlayChartToggle(container) {
+        if (!container || typeof container.querySelectorAll !== 'function') return;
+        container.querySelectorAll('[data-sig-play-chart-toggle]').forEach(function (btn) {
+            if (btn.dataset.wired === '1') return;
+            btn.dataset.wired = '1';
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var wrap = btn.parentNode.querySelector('[data-sig-play-chart]');
+                if (!wrap) return;
+                var isHidden = wrap.hasAttribute('hidden');
+                var label = btn.querySelector('span');
+                if (isHidden) {
+                    if (!wrap.dataset.loaded) {
+                        var html = (typeof window.bcsTVChartHtml === 'function')
+                            ? window.bcsTVChartHtml(btn.getAttribute('data-ticker')) : '';
+                        wrap.innerHTML = html
+                            || '<div class="sig-play-chart-empty">Chart unavailable.</div>';
+                        wrap.dataset.loaded = '1';
+                    }
+                    wrap.removeAttribute('hidden');
+                    btn.setAttribute('aria-expanded', 'true');
+                    if (label) label.textContent = 'Hide live chart';
+                } else {
+                    wrap.setAttribute('hidden', '');
+                    btn.setAttribute('aria-expanded', 'false');
+                    if (label) label.textContent = 'View live chart';
+                }
+            });
+        });
+    }
+
     function buildTrackButton(s, rawSignal) {
         var params = new URLSearchParams();
         if (rawSignal && rawSignal.id) params.set('from_signal', rawSignal.id);
@@ -347,9 +495,12 @@
              + '</a></div>';
     }
 
-    window.buildSignalDetailHtml = function (rawSignal, containerEl) {
+    window.buildSignalDetailHtml = function (rawSignal, containerEl, opts) {
         injectStyle();
-        if (containerEl) requestAnimationFrame(function () { wireTooltips(containerEl); });
+        if (containerEl) requestAnimationFrame(function () {
+            wireTooltips(containerEl);
+            wirePlayChartToggle(containerEl);
+        });
         // Inject track-button style once
         if (!document.querySelector('style[data-source="sig-track-btn"]')) {
             var btnStyle = document.createElement('style');
@@ -366,10 +517,16 @@
             document.head.appendChild(btnStyle);
         }
         var s = normalize(rawSignal || {});
+        var playFirst = !!(opts && opts.playBreakdownFirst);
         var tvChart = (typeof window.bcsTVChartHtml === 'function')
             ? window.bcsTVChartHtml(s.stock) : '';
+        /* History view: breakdown first, chart lazy behind a toggle.
+         * Everywhere else: chart first, unchanged. */
+        var topBlock = playFirst
+            ? buildPlayBreakdown(s) + buildPlayChartToggle(s)
+            : tvChart;
         return '<div class="sig-detail">'
-             + tvChart
+             + topBlock
              + buildStatsGrid(s)
              + buildTimeline(s)
              + '</div>'

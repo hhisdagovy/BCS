@@ -848,7 +848,7 @@
                 const expCell = document.createElement('td');
                 expCell.colSpan = 7;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
-                    ? window.buildSignalDetailHtml(signal, expCell)
+                    ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true })
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
                 const detailActions = document.createElement('div');
                 detailActions.className = 'hist-detail-actions';
