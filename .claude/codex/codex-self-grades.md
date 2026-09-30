@@ -1310,3 +1310,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `memory-gate-blocks-pages-deploy`, `verify-in-a-real-browser`.
 - What I did: Swapped the whole Pulse panel (score number, trend label, lightweight-charts price/SMA canvas, MA chips, market countdown) for the shared `bcsTVChartHtml('SPY')` embed, retitled the panel "SPY Chart", wired `assets/js/tv-chart.js` into dashboard.html, and removed the now-dead `#pulse-chart` entry from lazy-widget-loader.js so market-pulse.js never loads. dashboard.js null-guards the removed countdown elements, so no other script breaks. node --check passes on both touched JS files; no pulse references remain in dashboard.html.
 - What cost the points: Kept market-pulse.js in the repo as a dead file instead of deciding whether anything else needs it; leaving it is safe but untidy.
+
+### 2026-09-30 · History section: TradingView chart moved above options info
+- Task: In the Signal History views, move the TradingView chart to the top so it sits above the options info.
+- Self-grade: **9/10**
+- Applied prior lessons: `memory-gate-blocks-pages-deploy`, `dashboard-spy-chart-replaces-pulse`.
+- What I did: In `assets/js/signal-detail.js` (`buildSignalDetailHtml`) moved the `tvChart` block inside `.sig-detail` ahead of `buildStatsGrid` (the options info), so expanded history rows lead with the chart. In `assets/js/pages/signal-history-app.js` (`openStatsPopup`) moved the `bcsTVChartHtml` output ahead of the calls/puts stats columns. In `assets/js/tv-chart.js` changed the injected `.bcs-tv-chart` margin from `margin-top:1rem` to `margin:0 0 1rem` so the leading chart separates cleanly from the content below it. node --check passes on all three files. Scope kept to the history section per the request; the dashboard-v2 modal already places the chart near the top.
+- What cost the points: First remote heredoc patch attempt broke on JS backticks in the patch script (outer shell ate them); rewrote the patch locally and shipped it via scp instead. Remote heredocs and inline scripts must avoid backticks or go through scp.
