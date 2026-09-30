@@ -166,6 +166,7 @@ def create_signal():
             premium=contract['premium'],
             expiration=contract['expiration'],
             volume=contract.get('volume', 0),
+            signal_title=data.get('signal_title'),
         )
 
         return jsonify({
