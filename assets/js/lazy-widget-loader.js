@@ -35,6 +35,7 @@
     }
 
     const widgets = [
+        { root: '#pulse-chart', src: 'assets/js/market-pulse.js', type: 'module' },
         {
             root: '#fg-gauge',
             group: 'fear-greed',
@@ -52,7 +53,7 @@
             ]
         },
         {
-            root: '.card-stocks.sc2-panel',
+            root: '.sig-command-center',
             group: 'signal-stack',
             scripts: [
                 { src: 'assets/js/signal-detail.js', defer: true },

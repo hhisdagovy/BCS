@@ -951,3 +951,5 @@
 {"from":"equity-curve-parity-follows-priceable-replay","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-09-06"}
 {"from":"bounded-archives-show-progress","to":"density-is-a-feature","rel":"supports"}
 {"from":"bounded-archives-show-progress","to":"compact-over-stacked","rel":"refines"}
+{"from": "lazy-trigger-own-container-20260930", "to": "decorative-image-can-be-the-lcp-element", "rel": "relates-to"}
+{"from": "lazy-trigger-own-container-20260930", "to": "lazy-script-missed-domcontentloaded", "rel": "relates-to"}
