@@ -1,0 +1,204 @@
+/* Dark Pool dashboard page styles. BCS dark luxury. Compact app typography. */
+
+.dp-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.dp-head {
+  margin-bottom: 18px;
+}
+
+.dp-kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary-gold, #b3a17d);
+  margin: 0 0 6px;
+}
+
+.dp-head h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--light-text, #fff);
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.dp-sub {
+  font-size: 13px;
+  color: var(--gray-text, #a0a0a0);
+  margin: 0;
+}
+
+.dp-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 16px;
+}
+
+.dp-tab {
+  background: none;
+  border: 0;
+  color: var(--gray-text, #a0a0a0);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.dp-tab[aria-selected="true"] {
+  color: var(--light-text, #fff);
+  border-bottom-color: var(--primary-gold, #b3a17d);
+}
+
+.dp-card {
+  background: var(--field-bg, rgba(26, 31, 46, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  overflow-x: auto;
+  overflow-y: clip;
+}
+
+.dp-table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.dp-table th {
+  text-align: left;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-text, #a0a0a0);
+  font-weight: 600;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dp-table th.dp-nosort {
+  cursor: default;
+}
+
+.dp-table th.dp-sorted {
+  color: var(--secondary-gold, #e2cfb5);
+}
+
+.dp-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--light-text, #fff);
+  white-space: nowrap;
+}
+
+.dp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dp-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.dp-ticker {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.dp-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-table th.dp-num, .dp-table td.dp-num {
+  text-align: right;
+}
+
+.dp-act {
+  font-weight: 700;
+}
+
+.dp-up {
+  color: #3ddc84;
+}
+
+.dp-down {
+  color: #ff6b6b;
+}
+
+.dp-spark {
+  display: block;
+  width: 96px;
+  height: 28px;
+}
+
+.dp-spark-line {
+  fill: none;
+  stroke: var(--primary-gold, #b3a17d);
+  stroke-width: 1.5;
+}
+
+.dp-spark-fill {
+  fill: rgba(179, 161, 125, 0.12);
+  stroke: none;
+}
+
+.dp-note,
+.dp-error-card {
+  background: var(--field-bg, rgba(26, 31, 46, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  color: var(--gray-text, #a0a0a0);
+  font-size: 14px;
+}
+
+.dp-error-card strong {
+  display: block;
+  color: var(--light-text, #fff);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.dp-loading {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--gray-text, #a0a0a0);
+  font-size: 14px;
+}
+
+.dp-footnote {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--gray-text, #a0a0a0);
+  max-width: 760px;
+}
+
+@media (max-width: 640px) {
+  .dp-wrap {
+    padding: 20px 12px 48px;
+  }
+
+  .dp-head h1 {
+    font-size: 22px;
+  }
+
+  .dp-table {
+    font-size: 12px;
+  }
+
+  .dp-table th,
+  .dp-table td {
+    padding: 9px 10px;
+  }
+}
