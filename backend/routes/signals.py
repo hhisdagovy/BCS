@@ -20,7 +20,7 @@ UUID_RE = re.compile(
 
 def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_type,
                                strike_price, premium, expiration, volume,
-                               signal_title=None):
+                               signal_title=None, play=None):
     """Insert into public.bcs_signals (service role bypasses RLS). Raises on failure."""
     if not state.supabase:
         raise RuntimeError('Supabase not configured — cannot write signals')
@@ -41,7 +41,22 @@ def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_ty
         'tp1_at': None, 'tp1_price': None,
         'tp2_at': None, 'tp2_price': None,
         'exit_reason': None, 'exit_price': None, 'closed_at': None,
+        'play_entry': None, 'play_tp1': None, 'play_tp2': None,
+        'play_tp3': None, 'play_stop': None, 'play_logged_at': None,
     }
+    # Planned play snapshot for trade replay: the original levels as they were
+    # at signal time (underlying prices from the engine's build_tp_levels).
+    # tp1_price/tp2_price stay reserved for ACTUAL touch prices.
+    if play:
+        try:
+            payload['play_entry'] = _play_num(play.get('entry'))
+            payload['play_tp1'] = _play_num(play.get('tp1'))
+            payload['play_tp2'] = _play_num(play.get('tp2'))
+            payload['play_tp3'] = _play_num(play.get('tp3'))
+            payload['play_stop'] = _play_num(play.get('stop'))
+            payload['play_logged_at'] = datetime.now(timezone.utc).isoformat()
+        except (TypeError, ValueError, AttributeError):
+            app.logger.warning('[BCS] Ignoring malformed play snapshot on signal insert')
     try:
         state.supabase.table('bcs_signals').upsert(payload, on_conflict='external_id').execute()
     except Exception as exc:
@@ -49,14 +64,22 @@ def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_ty
         raise
 
 
+def _play_num(value):
+    """Coerce a play-snapshot level to float, or None when absent."""
+    if value is None or value == '':
+        return None
+    return float(value)
+
+
 def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration,
-                  volume=0, signal_title=None):
+                  volume=0, signal_title=None, play=None):
     """Write one signal to Supabase bcs_signals. Returns external_id (UUID string)."""
     external_id = str(uuid.uuid4())
     _upsert_signal_to_supabase(
         external_id, stock, price, vwap, mfi, contract_type,
         strike_price, premium, expiration, volume,
         signal_title=signal_title,
+        play=play,
     )
     return external_id
 
@@ -167,6 +190,7 @@ def create_signal():
             expiration=contract['expiration'],
             volume=contract.get('volume', 0),
             signal_title=data.get('signal_title'),
+            play=data.get('play'),
         )
 
         return jsonify({

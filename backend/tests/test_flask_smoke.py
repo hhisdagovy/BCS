@@ -114,3 +114,95 @@ def test_admin_login_fails_closed_when_unset(client, monkeypatch):
     res = client.post("/admin/login", data={"password": ""})
     assert res.status_code == 200
     assert res.headers.get("Location") is None
+
+
+def test_signals_new_stores_play_snapshot(client, fake_supabase):
+    res = client.post(
+        "/api/signals/new",
+        headers={"X-Api-Key": "test-key-signal-context"},
+        json={
+            "stock": "SPY",
+            "price": 580.0,
+            "vwap": 579.0,
+            "mfi": 55.0,
+            "contract": {
+                "type": "Call",
+                "strike": 585.0,
+                "premium": 2.5,
+                "expiration": "2026-07-11",
+                "volume": 100,
+            },
+            "play": {
+                "entry": 580.0,
+                "tp1": 582.5,
+                "tp2": 585.0,
+                "tp3": 587.5,
+                "stop": 578.0,
+            },
+        },
+    )
+    assert res.status_code == 200
+    signal_id = res.get_json().get("signal_id")
+    assert signal_id
+    rows = fake_supabase.table("bcs_signals").select("*").eq("external_id", signal_id).execute().data
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["play_entry"] == 580.0
+    assert row["play_tp1"] == 582.5
+    assert row["play_tp2"] == 585.0
+    assert row["play_tp3"] == 587.5
+    assert row["play_stop"] == 578.0
+    assert row["play_logged_at"]
+
+
+def test_signals_new_without_play_leaves_play_null(client, fake_supabase):
+    res = client.post(
+        "/api/signals/new",
+        headers={"X-Api-Key": "test-key-signal-context"},
+        json={
+            "stock": "SPY",
+            "price": 580.0,
+            "vwap": 579.0,
+            "mfi": 55.0,
+            "contract": {
+                "type": "Call",
+                "strike": 585.0,
+                "premium": 2.5,
+                "expiration": "2026-07-11",
+                "volume": 100,
+            },
+        },
+    )
+    assert res.status_code == 200
+    signal_id = res.get_json().get("signal_id")
+    rows = fake_supabase.table("bcs_signals").select("*").eq("external_id", signal_id).execute().data
+    assert len(rows) == 1
+    assert rows[0]["play_entry"] is None
+    assert rows[0]["play_logged_at"] is None
+
+
+def test_signals_new_ignores_malformed_play(client, fake_supabase):
+    res = client.post(
+        "/api/signals/new",
+        headers={"X-Api-Key": "test-key-signal-context"},
+        json={
+            "stock": "SPY",
+            "price": 580.0,
+            "vwap": 579.0,
+            "mfi": 55.0,
+            "contract": {
+                "type": "Call",
+                "strike": 585.0,
+                "premium": 2.5,
+                "expiration": "2026-07-11",
+                "volume": 100,
+            },
+            "play": {"entry": "not-a-number", "tp1": 1.0},
+        },
+    )
+    # Malformed snapshot must not break the signal insert.
+    assert res.status_code == 200
+    signal_id = res.get_json().get("signal_id")
+    rows = fake_supabase.table("bcs_signals").select("*").eq("external_id", signal_id).execute().data
+    assert len(rows) == 1
+    assert rows[0]["play_entry"] is None

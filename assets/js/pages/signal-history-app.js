@@ -123,7 +123,13 @@
                 timestamp:    row.timestamp,
                 vwap:         row.vwap,
                 mfi:          row.mfi,
-                volume:       row.volume
+                volume:       row.volume,
+                playEntry:    row.play_entry != null ? parseFloat(row.play_entry) : null,
+                playTp1:      row.play_tp1   != null ? parseFloat(row.play_tp1)   : null,
+                playTp2:      row.play_tp2   != null ? parseFloat(row.play_tp2)   : null,
+                playTp3:      row.play_tp3   != null ? parseFloat(row.play_tp3)   : null,
+                playStop:     row.play_stop  != null ? parseFloat(row.play_stop) : null,
+                playLoggedAt: row.play_logged_at || null
             };
         }
 
@@ -848,7 +854,7 @@
                 const expCell = document.createElement('td');
                 expCell.colSpan = 7;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
-                    ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true })
+                    ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true, demoMode: _demoMode })
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
                 const detailActions = document.createElement('div');
                 detailActions.className = 'hist-detail-actions';
