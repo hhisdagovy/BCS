@@ -1356,3 +1356,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 ## 2026-09-30 - restore Pulse panel title to "Pulse Dashboard" (PR label fix)
 **Task:** Dashboard panel title said "SPY Chart" (introduced by PRs #655/#656); Hamza asked for it back to "Pulse Dashboard". Changed the visible title span + HTML comment in dashboard.html only.
 **Grade: 9/10.** Verified the bug on the live site before touching the repo, scoped the grep to confirm only two lines matched, made the fix on an isolated branch, and added the chore(memory) commit before opening the PR. Cost 1 point: did not check whether any e2e test asserts the panel title before pushing.
+
+## 2026-09-30 — fix Recent Signal Activity stuck on loading until scroll
+**Task:** Dashboard Recent Signal Activity stayed on "Loading activity…" until the user scrolled down. Root cause: lazy-widget-loader gated the signal-stack script group on the below-fold .card-stocks.sc2-panel instead of the above-fold .sig-command-center. One-line root change.
+**Grade: 8/10.** Traced the full chain (observer root → script group → BCSSignals.init → #sig-activity-list render), verified node --check, confirmed the entry is inert on think-bank.html, cut an isolated branch from origin/main and added chore(memory) before the PR. Cost 2 points: verified by code reading only, no live member-session browser reproduction.
