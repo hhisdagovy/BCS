@@ -369,10 +369,10 @@
         var tvChart = (typeof window.bcsTVChartHtml === 'function')
             ? window.bcsTVChartHtml(s.stock) : '';
         return '<div class="sig-detail">'
+             + tvChart
              + buildStatsGrid(s)
              + buildTimeline(s)
              + '</div>'
-             + tvChart
              + buildTrackButton(s, rawSignal);
     };
 })();
