@@ -1338,3 +1338,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 ## 2026-09-29 — e2e regex fix (PR #656 follow-up)
 **Task:** Fix skip regex to match actual Supabase error text.
 **Grade: 6/10.** The skip logic was correct but the regex only matched 'invalid login credentials' while Supabase returns 'Invalid email or password. Please try again.' Should have checked the actual CI log output before pushing. Cost 4 points for the wasted CI cycle.
+
+## 2026-09-29 — think-bank category fix (PR #656 follow-up)
+**Task:** Fix think-bank nodes missing category field (broke pages-artifact).
+**Grade: 5/10.** Created nodes with wrong schema (used title/body instead of name/learned, omitted category). Should have checked an existing node first. The pages-artifact health check caught it. Cost 5 points for not reading the schema and causing another CI cycle.
