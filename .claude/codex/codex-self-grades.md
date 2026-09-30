@@ -1352,3 +1352,7 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 ## 2026-09-30 — pass signal_title through /api/signals/new (PR #658)
 **Task:** Fix production signal_title dropping on /api/signals/new (one-line backend fix), then backfill 20 of 21 blank September rows from engine runtime logs, leaving 1 unrecoverable blank instead of guessing.
 **Grade: 7/10.** Diagnosed the exact root cause (route accepted signal_title but never passed it to insert_signal), hotfixed production, verified round-trip end to end, and backfilled history from primary evidence with 4/4 parser validation against decision logs. Cost 3 points: opened the PR WITHOUT the required chore(memory) self-grade + think-bank node commit, which failed memory-flywheel CI (third occurrence pattern of this exact miss; the rule exists precisely because deploy.yml gates on a green Test run). The memory commit must precede the PR open, not follow the CI failure.
+
+## 2026-09-30 - restore Pulse panel title to "Pulse Dashboard" (PR label fix)
+**Task:** Dashboard panel title said "SPY Chart" (introduced by PRs #655/#656); Hamza asked for it back to "Pulse Dashboard". Changed the visible title span + HTML comment in dashboard.html only.
+**Grade: 9/10.** Verified the bug on the live site before touching the repo, scoped the grep to confirm only two lines matched, made the fix on an isolated branch, and added the chore(memory) commit before opening the PR. Cost 1 point: did not check whether any e2e test asserts the panel title before pushing.
