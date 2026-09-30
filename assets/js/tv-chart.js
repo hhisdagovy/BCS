@@ -44,7 +44,7 @@
         var el = document.createElement('style');
         el.setAttribute('data-source', 'bcs-tv-chart');
         el.textContent =
-            '.bcs-tv-chart{margin-top:1rem;}'
+            '.bcs-tv-chart{margin:0 0 1rem;}'
             + '.bcs-tv-chart-label{font-size:0.7rem;font-weight:700;letter-spacing:0.08em;'
             + 'text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:0.5rem;}'
             + '.bcs-tv-chart iframe{width:100%;height:clamp(360px,52svh,560px);'
