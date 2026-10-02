@@ -180,8 +180,8 @@ async function loadData() {
       ? label
       : 'Date unavailable';
     el('dp-method').textContent = state.method
-      ? state.method + ' Estimated from public trade prints. Not true dark-pool venue data.'
-      : 'Estimated from public trade prints. Not true dark-pool venue data.';
+      ? state.method + ' Estimated from public trade prints. Venue attribution is unavailable.'
+      : 'Estimated from public trade prints. Venue attribution is unavailable.';
     renderSummary();
     setStatus('ok');
     renderHistory();

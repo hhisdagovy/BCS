@@ -91,7 +91,7 @@ window.BCS_NAV_MANIFEST = {
             "href": "sector-flow"
         },
         {
-            "label": "Dark Pool",
+            "label": "Unusual Activity",
             "href": "dark-pool"
         }
     ],

@@ -1386,3 +1386,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `member-tool-not-saas-landing`, `nav-footer-injection`, `image-column-stretches-with-text`, `aspect-ratio-charts-need-max-height`, and `verify-in-a-real-browser`.
 - What I did: Fixed the authoritative navigation manifest, built a compact BCS screener with search/cap/direction filters and keyboard sorting/tabs, and added five-session history from real feed records. Grouped history entry details and lifecycle into one column, reset inherited table nowrap, and capped chart height. Verified six widths from 375 to 1440, actual feed data, empty/error/retry states, navigation clicks, and chart toggles. Opened the local member page.
 - What cost the points: Browser layout checks used isolated test-member sessions and replay fixtures. A real authenticated member-account journey remains for the owner preview.
+
+### 2026-10-02 · Unusual Activity naming
+- Task: Rename the page and shared navigation to Unusual Activity, retaining Dark Pool Activity only as the table column heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, and `persist-self-grades`.
+- What I did: Updated the title, page heading, desktop/mobile navigation manifest and fallback, loading/error text, table accessible label, and static/runtime provenance copy. Preserved the precise table metric heading and refreshed the user's existing local preview. Static/legal guards passed.
