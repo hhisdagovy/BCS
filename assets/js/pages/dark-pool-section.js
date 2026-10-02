@@ -11,6 +11,9 @@ import {
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
 
+// Dashboard shows only the top 10 by dark pool activity, not the full 20.
+const TOP_N = 10;
+
 const state = {
   entries: [],
   sortKey: 'dark_pool_activity_pct',
@@ -55,9 +58,14 @@ function renderHead() {
 }
 
 function renderBody() {
-  const rows = sortEntries(state.entries, state.sortKey, state.sortDir);
+  // Rank the full universe by dark pool activity, keep the top 10,
+  // then sort that subset by the active column.
+  const universe = sortEntries(state.entries, 'dark_pool_activity_pct', 'desc')
+    .slice(0, TOP_N);
+  const rows = sortEntries(universe, state.sortKey, state.sortDir);
   el('ddp-body').innerHTML = tableBodyHTML(rows);
   renderHead();
+  el('ddp-scope').textContent = 'Top ' + universe.length + ' of ' + state.entries.length;
 }
 
 function wireSorting() {
