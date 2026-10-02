@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-channels.css">
-    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20260731-heat-tape">
+    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261002-unusual-preview">
 </head>
 <body>
     <!-- Navigation -->
@@ -148,7 +148,7 @@
             </div>
         </section>
 
-        <!-- Mission Panels: Market Pulse · Portfolio -->
+        <!-- Mission Panels: Market Pulse · Sector Rotation · Unusual Activity -->
         <div class="dmc-panels-outer">
             <div class="dmc-panels">
 
@@ -213,6 +213,24 @@
                     <hr class="dmc-panel-divider">
                     <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
                 </div>
+
+                <!-- Panel 3: Unusual Activity preview -->
+                <section class="dmc-panel unusual-preview" aria-labelledby="uap-title">
+                    <div class="dmc-panel-header">
+                        <span class="section-title-premium" id="uap-title">Unusual Activity</span>
+                        <span class="uap-date" id="uap-date"></span>
+                    </div>
+                    <hr class="dmc-panel-divider">
+                    <p class="uap-caption">Top 5 by activity vs. 20-day average</p>
+                    <p class="uap-state" id="uap-state" role="status">Loading activity…</p>
+                    <table class="uap-table" id="uap-table" hidden aria-label="Top five symbols by Dark Pool Activity">
+                        <thead><tr><th scope="col">Symbol</th><th scope="col">Price</th><th scope="col" title="Dark Pool Activity">Activity</th></tr></thead>
+                        <tbody id="uap-rows"></tbody>
+                    </table>
+                    <p class="uap-note">Estimated from public trade prints.</p>
+                    <hr class="dmc-panel-divider">
+                    <a href="dark-pool" class="dmc-panel-footer">Open Unusual Activity →</a>
+                </section>
 
             </div>
         </div>

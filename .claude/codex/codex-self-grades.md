@@ -1398,3 +1398,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**
 - Applied prior lessons: `floating-menus-need-owned-surfaces`, `nav-footer-injection`, and `verify-in-a-real-browser`.
 - What I did: Anchored desktop disclosures to the nav shell's lower edge, joined their surface across the perimeter seam, centered/clamped their placement, and replaced staggered floating rows with a 300ms whole-drawer motion. Added restrained row hover/focus styles and stopped per-row magnetic movement. Verified the real member preview, public Company/Equities drawers, one-open-menu behavior, desktop bounds, mobile submenu, ArrowDown focus, Escape closing, and eight smoke checks. Refreshed localhost and saved the drawer screenshot.
+
+### 2026-10-02 · Dashboard Unusual Activity preview
+- Task: Add a compact dashboard window into the top five activity readings with access to the full page.
+- Self-grade: **10/10**
+- Applied prior lessons: `member-tool-not-saas-landing`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
+- What I did: Added an on-brand table beside the mission panels using the screener's daily feed, ranked by activity against the trailing 20-day average. Showed prices, signed readings, and the actual snapshot date, excluded missing activity, bounded request time, and kept the full-page link available during failures. Kept the card compact instead of stretching it to the chart height. Verified the actual member dashboard, mobile and intermediate layouts without overflow, the full-page link, actual feed ordering, invalid/empty/error cases, JS syntax, legal/static guards, and secrets scan. Opened the desktop localhost preview.

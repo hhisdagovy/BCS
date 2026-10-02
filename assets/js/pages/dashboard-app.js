@@ -462,6 +462,7 @@
                 updateDashboard(state);
                 loadJournalStats();
                 loadSectorFlowPreview();
+                loadUnusualActivityPreview();
                 try {
                     applyChannelAvailability(window.__bcsSignalsChannelMap);
                 } catch (e) {
@@ -475,6 +476,65 @@
                 banner.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${error.message || 'Unable to load your membership. Please refresh.'}`;
                 const main = document.querySelector('.main-content');
                 if (main) main.insertBefore(banner, main.firstChild);
+            }
+        }
+
+        // Same daily feed and ranking as the full Unusual Activity screener.
+        // Missing activity readings cannot enter the top five.
+        async function loadUnusualActivityPreview() {
+            const stateEl = document.getElementById('uap-state');
+            const table = document.getElementById('uap-table');
+            const body = document.getElementById('uap-rows');
+            const dateEl = document.getElementById('uap-date');
+            if (!stateEl || !table || !body) return;
+            try {
+                const response = await fetch('https://api.bluechipsignals.online/api/darkpool', {
+                    cache: 'no-store', signal: AbortSignal.timeout(15000),
+                });
+                if (!response.ok) throw new Error('Activity feed unavailable');
+                const feed = await response.json();
+                const rows = Object.entries(feed.symbols || {})
+                    .filter(([symbol, data]) => /^[A-Z0-9.\-]{1,12}$/.test(symbol) &&
+                        Number.isFinite(data?.dark_pool_activity_pct))
+                    .sort(([a, x], [b, y]) => y.dark_pool_activity_pct - x.dark_pool_activity_pct || a.localeCompare(b))
+                    .slice(0, 5);
+                if (!rows.length) {
+                    stateEl.textContent = 'No activity readings available yet.';
+                    return;
+                }
+                const fragment = document.createDocumentFragment();
+                rows.forEach(([symbol, data]) => {
+                    const row = document.createElement('tr');
+                    const ticker = document.createElement('th');
+                    ticker.scope = 'row';
+                    ticker.textContent = symbol;
+                    const price = document.createElement('td');
+                    price.textContent = Number.isFinite(data.price) && data.price > 0
+                        ? '$' + data.price.toFixed(2) : '—';
+                    const activity = document.createElement('td');
+                    activity.className = 'uap-activity';
+                    const value = data.dark_pool_activity_pct;
+                    activity.textContent = (value > 0 ? '+' : '') + value.toFixed(2) + '%';
+                    row.append(ticker, price, activity);
+                    fragment.append(row);
+                });
+                body.replaceChildren(fragment);
+                const dates = [...new Set(rows.map(([, data]) => data.as_of))];
+                if (dates.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(dates[0])) {
+                    const date = new Date(dates[0] + 'T12:00:00Z');
+                    if (Number.isFinite(date.getTime())) {
+                        dateEl.textContent = new Intl.DateTimeFormat('en-US', {
+                            month: 'short', day: 'numeric', timeZone: 'UTC',
+                        }).format(date);
+                        dateEl.title = 'Snapshot: ' + dates[0];
+                    }
+                } else {
+                    dateEl.textContent = 'Mixed dates';
+                }
+                stateEl.hidden = true;
+                table.hidden = false;
+            } catch (_) {
+                stateEl.textContent = 'Activity unavailable. Open the full page to retry.';
             }
         }
 
