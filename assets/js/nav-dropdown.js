@@ -13,6 +13,7 @@
     var DECK_REVEAL_STEP_MS = 70;
     /* Keep in sync with --deck-panel-duration in global.css */
     var DECK_PANEL_DURATION_MS = 420;
+    var DRAWER_DURATION_MS = 300;
 
     var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
     var closingTimersFallback = {};
@@ -74,7 +75,7 @@
                 return;
             }
             menu.style.animation = 'none';
-            menu.style.clipPath = 'inset(0 0 0 0)';
+            menu.style.clipPath = menu.classList.contains('magnetic-dropdown--drawer') ? 'inset(-4px 0 0 0)' : 'inset(0 0 0 0)';
             menu.style.transform = 'none';
             menu.querySelectorAll(':scope > li').forEach(function (item) {
                 item.style.animation = 'none';
@@ -167,6 +168,7 @@
 
     function getDeckOpenDuration(dropdown) {
         var menu = getMenu(dropdown);
+        if (menu && menu.classList.contains('magnetic-dropdown--drawer')) return DRAWER_DURATION_MS;
         if (!menu || !menu.classList.contains('magnetic-dropdown--deck')) {
             return DECK_PANEL_DURATION_MS;
         }
@@ -246,6 +248,19 @@
         setClosingTimer(dropdown, timer);
     }
 
+    function placeDrawer(dropdown) {
+        var menu = getMenu(dropdown);
+        var trigger = getTrigger(dropdown);
+        if (!menu || !trigger || !menu.classList.contains('magnetic-dropdown--drawer')) return;
+        if (!window.matchMedia('(min-width: 769px)').matches) return;
+        var shell = menu.offsetParent;
+        if (!shell) return;
+        var shellRect = shell.getBoundingClientRect();
+        var triggerRect = trigger.getBoundingClientRect();
+        var left = triggerRect.left + triggerRect.width / 2 - shellRect.left - menu.offsetWidth / 2;
+        menu.style.left = Math.max(16, Math.min(left, shell.clientWidth - menu.offsetWidth - 16)) + 'px';
+    }
+
     function openDropdown(dropdown) {
         var wasOpen = dropdown.classList.contains('is-open');
         cancelClosing(dropdown);
@@ -254,6 +269,7 @@
             resetDeckAnimation(getMenu(dropdown));
         }
         setExpanded(dropdown, true);
+        placeDrawer(dropdown);
         settleDeckForMagnetic(dropdown);
     }
 
@@ -317,7 +333,8 @@
             }
 
             activeLink = link;
-            applyMagneticTransform(link, event);
+            if (link.closest('.magnetic-dropdown--drawer')) resetMagneticLink(link);
+            else applyMagneticTransform(link, event);
         });
 
         root.addEventListener('mouseleave', function () {
@@ -348,6 +365,8 @@
         if (!menu.hasAttribute('role')) {
             menu.setAttribute('role', 'menu');
         }
+
+        if (menu.closest('nav.nav-premium')) menu.classList.add('magnetic-dropdown--drawer');
 
         if (menu.classList.contains('magnetic-dropdown--deck')) {
             var deckCount = menu.children.length;

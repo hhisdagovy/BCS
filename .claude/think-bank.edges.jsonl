@@ -956,3 +956,4 @@
 {"from": "replay-bars-yahoo-proxy-cache-20260930", "to": "touch-price-not-target-20260930", "rel": "relates-to"}
 {"from":"image-column-stretches-with-text","to":"aspect-ratio-charts-need-max-height","rel":"complements"}
 {"from":"unusual-activity-page-dark-pool-metric","to":"nav-footer-injection","rel":"refines"}
+{"from":"floating-menus-need-owned-surfaces","to":"nav-footer-injection","rel":"refines"}

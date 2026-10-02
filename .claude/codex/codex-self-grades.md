@@ -1392,3 +1392,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**
 - Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, and `persist-self-grades`.
 - What I did: Updated the title, page heading, desktop/mobile navigation manifest and fallback, loading/error text, table accessible label, and static/runtime provenance copy. Preserved the precise table metric heading and refreshed the user's existing local preview. Static/legal guards passed.
+
+### 2026-10-02 · Navigation pull-down drawer
+- Task: Make the navigation dropdown feel attached to the bar and open like a drawer.
+- Self-grade: **10/10**
+- Applied prior lessons: `floating-menus-need-owned-surfaces`, `nav-footer-injection`, and `verify-in-a-real-browser`.
+- What I did: Anchored desktop disclosures to the nav shell's lower edge, joined their surface across the perimeter seam, centered/clamped their placement, and replaced staggered floating rows with a 300ms whole-drawer motion. Added restrained row hover/focus styles and stopped per-row magnetic movement. Verified the real member preview, public Company/Equities drawers, one-open-menu behavior, desktop bounds, mobile submenu, ArrowDown focus, Escape closing, and eight smoke checks. Refreshed localhost and saved the drawer screenshot.
