@@ -1417,3 +1417,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**
 - Applied prior lessons: `dashboard-preview-shares-screener-ranking`, `member-tool-not-saas-landing`, and `remove-refs-in-lockstep`.
 - What I did: Replaced the three-peer row with a wide chart spanning two stacked side widgets. Removed the rotation summary markup and its calculation/DOM references while retaining the heat tape and full-page link. Reduced the feed preview to three rows and updated its caption and accessible label. Desktop card measurements were chart 977×694px and side widgets 425×338px / 425×336px, with matching bottom edges. Tablet puts the chart above two previews; mobile stacks all three with a 360px chart. Verified the real member dashboard at desktop, tablet, and mobile, three actual feed rows, no horizontal overflow, no console errors, JS syntax, and diff checks.
+
+### 2026-10-02 · Signal description alignment and tape caption removal
+- Task: Remove the gap beneath Recent Signal Activity when the description opens and delete the visible sector tape caption.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-preview-shares-screener-ranking`, `image-column-stretches-with-text`, and `remove-refs-in-lockstep`.
+- What I did: Let the desktop activity panel stretch to the featured column and distribute its rows through the added description height. Actual open-state heights match at 455px. Removed the visible tape paragraph and its CSS while preserving the chart description as SVG desc content. Removed the obsolete single-capture suppression left over from the deleted rotation summary. Verified open/collapsed description behavior, mobile overflow, caption absence, SVG accessible description, JS syntax, and diff checks in the real member preview.

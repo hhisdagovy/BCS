@@ -699,14 +699,11 @@
             const wrap = document.getElementById('sfp-tape');
             const svg = document.getElementById('sfp-tape-svg');
             const metaEl = document.getElementById('sfp-tape-meta');
-            const descEl = document.getElementById('sfp-tape-desc');
             if (!wrap || !svg) return;
             svg.textContent = '';
 
             const tape = buildPreviewTape(sessionRows);
-            // A single-column tape is just the summary rows again. Not worth the
-            // pixels, so the card keeps the three rows and drops the strip.
-            if (tape.keys.length < 2 || !tape.sectors.length) {
+            if (!tape.keys.length || !tape.sectors.length) {
                 wrap.hidden = true;
                 return;
             }
@@ -766,11 +763,11 @@
             const first = TAPE_ET_TIME.format(new Date(tape.keys[0]));
             const last = TAPE_ET_TIME.format(new Date(tape.keys[tape.keys.length - 1]));
             if (metaEl) metaEl.textContent = `${first} to ${last} ET`;
-            if (descEl) {
-                descEl.textContent = `${tape.sectors.length} sectors across `
-                    + `${tape.keys.length} captures, ${first} to ${last} ET. `
-                    + 'Rows are ranked by the newest capture.';
-            }
+            const description = svgNode('desc', { id: 'sfp-tape-desc' });
+            description.textContent = `${tape.sectors.length} sectors across `
+                + `${tape.keys.length} captures, ${first} to ${last} ET. `
+                + 'Rows are ranked by the newest capture.';
+            svg.prepend(description);
             wrap.hidden = false;
         }
 

@@ -960,3 +960,5 @@
 {"from":"dashboard-preview-shares-screener-ranking","to":"member-tool-not-saas-landing","rel":"applies"}
 {"from":"dashboard-preview-shares-screener-ranking","to":"proof-surfaces-fail-empty-not-fake","rel":"applies"}
 {"from":"dashboard-preview-shares-screener-ranking","to":"aspect-ratio-charts-need-max-height","rel":"applies"}
+{"from":"signal-description-activity-height","to":"image-column-stretches-with-text","rel":"applies"}
+{"from":"signal-description-activity-height","to":"dashboard-preview-shares-screener-ranking","rel":"applies"}

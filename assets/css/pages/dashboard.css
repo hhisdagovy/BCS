@@ -4801,13 +4801,6 @@
         .sfp-tape-gap { fill: rgba(255, 255, 255, 0.04); }
         .sfp-tape-degraded { opacity: 0.55; }
 
-        .sfp-tape-desc {
-            margin: 0.5rem 0 0;
-            font-size: 0.62rem;
-            line-height: 1.45;
-            color: rgba(255, 255, 255, 0.3);
-        }
-
         .sfp-tape-legend {
             display: flex;
             align-items: center;
@@ -4880,4 +4873,11 @@
     .dmc-panels { grid-template-columns: minmax(0, 1fr); }
     .pulse-panel, .sector-flow-panel, .unusual-preview { grid-column: 1; grid-row: auto; }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 360px; }
+}
+
+/* Fill the signal row when the featured description adds height. */
+@media (min-width: 769px) {
+    .sig-command-center .sig-activity-panel { align-self: stretch; height: auto; }
+    .sig-command-center .sig-activity-list { flex: 1 1 auto; }
+    .sig-command-center .sig-activity-row { flex: 1 0 auto; }
 }
