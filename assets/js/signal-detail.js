@@ -622,10 +622,10 @@
         var topBlock = playFirst
             ? '<div class="sig-play-col">' + buildPlayChart(s, opts) + buildReplayToggle(s, opts) + '</div>'
             : tvChart;
-        return '<div class="sig-detail">'
+        var details = buildStatsGrid(s) + buildTimeline(s);
+        return '<div class="sig-detail' + (playFirst ? ' sig-detail-history' : '') + '">'
              + topBlock
-             + buildStatsGrid(s)
-             + buildTimeline(s)
+             + (playFirst ? '<div class="sig-detail-info">' + details + '</div>' : details)
              + '</div>'
              + buildTrackButton(s, rawSignal);
     };

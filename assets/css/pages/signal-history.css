@@ -2215,3 +2215,37 @@
         @media (prefers-reduced-motion: reduce) {
             .hpn-range { transition: none; }
         }
+
+/* Expanded trades own their layout, independent of the table's nowrap cells. */
+table.hist-table tbody tr.hist-expansion-row > td {
+    padding: 0;
+    white-space: normal;
+}
+.sig-detail.sig-detail-history {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+    align-items: start;
+    gap: 24px;
+    padding: 24px;
+}
+.sig-detail-history .sig-detail-info,
+.sig-detail-history .sig-detail-section,
+.sig-detail-history .sig-detail-grid > div { min-width: 0; }
+.sig-detail-history .sig-detail-info { display: grid; gap: 20px; }
+.sig-detail-history .sig-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sig-detail-history .sig-detail-grid .value,
+.sig-detail-history .sig-play-sub { overflow-wrap: anywhere; }
+.sig-detail-history .sig-play { margin-bottom: 12px; }
+.sig-detail-history .sig-playc svg { max-height: 320px; }
+.sig-detail-history .sig-play-foot { gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+    .sig-detail.sig-detail-history { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; }
+    .sig-detail-history .sig-detail-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sig-detail-history .sig-detail-section + .sig-detail-section { border-top: 0; padding-top: 0; }
+}
+@media (max-width: 600px) {
+    .sig-detail-history .sig-detail-info { grid-template-columns: minmax(0, 1fr); }
+    .sig-detail-history .sig-detail-grid { grid-auto-rows: minmax(44px, auto); }
+    .sig-detail-history .sig-detail-section + .sig-detail-section {
+        border-top: 1px solid rgba(255,255,255,0.06); padding-top: 16px;
+    }
+}

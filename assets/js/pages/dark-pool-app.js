@@ -13,6 +13,12 @@ import {
   sortEntries,
   tableBodyHTML,
   asOfLabel,
+  filterEntries,
+  historyEntries,
+  historyBodyHTML,
+  fmtCompact,
+  fmtSigned,
+  escapeHTML,
 } from '/assets/js/pages/dark-pool-render.js';
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
@@ -23,14 +29,18 @@ const state = {
   sortDir: 'desc',
   tab: 'daily',
   method: '',
+  status: 'loading',
+  cap: 'all',
+  direction: 'all',
+  query: '',
 };
 
 const COLUMNS = [
   { key: 'symbol', label: 'Ticker' },
+  { key: 'dark_pool_activity_pct', label: 'Dark Pool Activity', numeric: true },
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
-  { key: 'dark_pool_activity_pct', label: 'Dark Pool Activity', numeric: true },
   { key: 'sparkline', label: 'Trend', sortable: false },
   { key: 'call_ratio', label: 'Call Ratio', numeric: true },
   { key: 'market_cap', label: 'Mkt Cap', numeric: true },
@@ -42,56 +52,115 @@ function el(id) {
 }
 
 function setStatus(kind) {
+  state.status = kind;
   el('dp-loading').hidden = kind !== 'loading';
   el('dp-error').hidden = kind !== 'error';
-  el('dp-weekly-note').hidden = !(kind === 'ok' && state.tab === 'weekly');
-  el('dp-table-card').hidden = kind !== 'ok' || state.tab !== 'daily';
+  el('dp-summary').hidden = kind !== 'ok' || !state.entries.length;
+  el('dp-table-card').hidden = kind !== 'ok';
+  el('dp-empty').hidden = true;
+  if (kind !== 'ok') { el('dp-weekly-card').hidden = true; el('dp-weekly-note').hidden = false; el('dp-weekly-count').textContent = 'Snapshot unavailable'; }
+  el('dp-count').textContent = kind === 'loading' ? 'Loading snapshot' : kind === 'error' ? 'Snapshot unavailable' : '';
+  if (kind === 'ok') renderBody();
 }
 
 function renderHead() {
   el('dp-head-row').innerHTML = COLUMNS.map(function (c) {
     const active = state.sortKey === c.key;
-    const arrow = active ? (state.sortDir === 'asc' ? ' \u25B2' : ' \u25BC') : '';
-    const sortable = c.sortable === false ? '' : ' data-sort="' + c.key + '"';
+    const arrow = active ? '<span class="dp-sort-arrow" aria-hidden="true">' + (state.sortDir === 'asc' ? '↑' : '↓') + '</span>' : '';
     const cls = ['dp-col-' + c.key];
     if (c.sortable === false) cls.push('dp-nosort');
     if (active) cls.push('dp-sorted');
     if (c.numeric) cls.push('dp-num');
-    return '<th class="' + cls.join(' ') + '"' + sortable + '>' + c.label + arrow + '</th>';
+    const sort = c.sortable === false ? '' : ' aria-sort="' + (active ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none') + '"';
+    const label = c.sortable === false ? c.label : '<button type="button" data-sort="' + c.key + '">' + c.label + arrow + '</button>';
+    return '<th scope="col" class="' + cls.join(' ') + '"' + sort + '>' + label + '</th>';
   }).join('');
 }
 
 function renderBody() {
-  const rows = sortEntries(state.entries, state.sortKey, state.sortDir);
+  if (state.status !== 'ok') return;
+  const rows = sortEntries(filterEntries(state.entries, state), state.sortKey, state.sortDir);
   el('dp-body').innerHTML = tableBodyHTML(rows);
+  el('dp-count').textContent = rows.length + ' of ' + state.entries.length + ' symbols';
+  el('dp-table-card').hidden = !rows.length;
+  el('dp-empty').hidden = !!rows.length;
+  el('dp-empty-title').textContent = state.entries.length ? 'No symbols match these filters.' : 'No activity to display.';
+  el('dp-empty-copy').textContent = state.entries.length ? 'Try another ticker, market cap, or price direction.' : 'The latest snapshot does not contain any symbols.';
+  el('dp-clear').hidden = !state.entries.length;
   renderHead();
+}
+
+function renderHistory() {
+  const rows = historyEntries(state.entries);
+  el('dp-weekly-body').innerHTML = historyBodyHTML(rows);
+  el('dp-weekly-card').hidden = !rows.length;
+  el('dp-weekly-note').hidden = !!rows.length;
+  el('dp-weekly-count').textContent = rows.length + ' symbols · Ranked by total shares';
+}
+
+function renderSummary() {
+  const entries = state.entries;
+  el('dp-total').textContent = entries.length.toLocaleString('en-US');
+  const volumes = entries.map(e => e.data.dark_shares).filter(v => v != null && Number.isFinite(Number(v)));
+  el('dp-volume').textContent = volumes.length ? fmtCompact(volumes.reduce((sum, v) => sum + Number(v), 0)) : '—';
+  const ranked = sortEntries(entries.filter(e => e.data.dark_pool_activity_pct != null), 'dark_pool_activity_pct', 'desc');
+  el('dp-leader').innerHTML = ranked.length ? escapeHTML(ranked[0].symbol) + '<small>' + fmtSigned(ranked[0].data.dark_pool_activity_pct, 2, '%') + '</small>' : '—';
+  const up = entries.filter(e => e.data.change_pct != null && Number(e.data.change_pct) > 0).length;
+  const down = entries.filter(e => e.data.change_pct != null && Number(e.data.change_pct) < 0).length;
+  el('dp-breadth').textContent = entries.some(e => e.data.change_pct != null) ? up + ' / ' + down : '—';
 }
 
 function wireSorting() {
   el('dp-head-row').addEventListener('click', function (ev) {
-    const th = ev.target.closest('th[data-sort]');
-    if (!th) return;
-    const key = th.getAttribute('data-sort');
-    if (state.sortKey === key) {
-      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
-    } else {
-      state.sortKey = key;
-      state.sortDir = key === 'symbol' ? 'asc' : 'desc';
-    }
+    const button = ev.target.closest('[data-sort]');
+    if (!button) return;
+    const key = button.getAttribute('data-sort');
+    if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    else { state.sortKey = key; state.sortDir = key === 'symbol' ? 'asc' : 'desc'; }
     renderBody();
+    el('dp-head-row').querySelector('[data-sort="' + key + '"]').focus({ preventScroll: true });
   });
 }
 
+function selectTab(btn) {
+  state.tab = btn.getAttribute('data-tab');
+  document.querySelectorAll('.dp-tab').forEach(function (b) {
+    b.setAttribute('aria-selected', String(b === btn));
+    b.tabIndex = b === btn ? 0 : -1;
+  });
+  el('dp-daily-panel').hidden = state.tab !== 'daily';
+  el('dp-weekly-panel').hidden = state.tab !== 'weekly';
+}
+
 function wireTabs() {
-  document.querySelectorAll('.dp-tab').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      state.tab = btn.getAttribute('data-tab');
-      document.querySelectorAll('.dp-tab').forEach(function (b) {
-        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-      });
-      setStatus('ok');
+  const tabs = [...document.querySelectorAll('.dp-tab')];
+  tabs.forEach(function (btn, index) {
+    btn.addEventListener('click', () => selectTab(btn));
+    btn.addEventListener('keydown', function (ev) {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+      ev.preventDefault();
+      const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : (index + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      selectTab(tabs[next]);
+      tabs[next].focus();
     });
   });
+}
+
+function wireFilters() {
+  document.querySelectorAll('[data-cap]').forEach(btn => btn.addEventListener('click', function () {
+    state.cap = btn.dataset.cap;
+    document.querySelectorAll('[data-cap]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    renderBody();
+  }));
+  el('dp-search').addEventListener('input', function () { state.query = this.value; renderBody(); });
+  el('dp-direction').addEventListener('change', function () { state.direction = this.value; renderBody(); });
+  el('dp-clear').addEventListener('click', function () {
+    state.query = ''; state.direction = 'all';
+    el('dp-search').value = ''; el('dp-direction').value = 'all';
+    document.querySelector('[data-cap="all"]').click();
+    el('dp-search').focus();
+  });
+  el('dp-retry').addEventListener('click', loadData);
 }
 
 async function loadData() {
@@ -100,22 +169,25 @@ async function loadData() {
     const res = await fetch(FLASK_BASE + '/api/darkpool', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const payload = await res.json();
-    const symbols = payload.symbols || {};
+    const symbols = payload.symbols;
+    if (!symbols || typeof symbols !== 'object' || Array.isArray(symbols)) throw new Error('Invalid snapshot');
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
     state.method = payload.method || '';
     const label = asOfLabel(payload);
     el('dp-asof').textContent = label
-      ? 'Off-exchange tape prints through ' + label + '.'
-      : 'Off-exchange tape prints.';
+      ? label
+      : 'Date unavailable';
     el('dp-method').textContent = state.method
       ? state.method + ' Estimated from public trade prints. Not true dark-pool venue data.'
       : 'Estimated from public trade prints. Not true dark-pool venue data.';
-    renderBody();
+    renderSummary();
     setStatus('ok');
+    renderHistory();
   } catch (err) {
     console.error('[DarkPool] load failed', err);
+    el('dp-asof').textContent = 'Snapshot unavailable';
     setStatus('error');
   }
 }
@@ -145,6 +217,7 @@ async function init() {
     document.documentElement.classList.remove('bcs-auth-pending');
     wireSorting();
     wireTabs();
+    wireFilters();
     await loadData();
   } catch (err) {
     document.documentElement.classList.remove('bcs-auth-pending');
