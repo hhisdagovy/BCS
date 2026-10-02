@@ -228,6 +228,21 @@
             white-space: nowrap;
         }
 
+        .ddp-sweep-link {
+            margin: 0.5rem 0 0;
+            font-size: 0.82rem;
+        }
+
+        .ddp-sweep-link a {
+            color: var(--primary-gold, #b3a17d);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .ddp-sweep-link a:hover {
+            text-decoration: underline;
+        }
+
         .ddp-asof {
             font-size: 0.75rem;
             color: rgba(255,255,255,0.45);

@@ -1,0 +1,52 @@
+/* Market Sweep page additions. Table, tabs, loading, and error states
+   come from dark-pool.css. Copy style: short declarative sentences. */
+.sw-count {
+    font-size: 0.72em;
+    opacity: 0.65;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+.sw-guard {
+    font-size: 0.8rem;
+    color: var(--text-muted, #8a8a8a);
+    margin: 0 0 0.75rem;
+}
+
+.sw-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem 0 0.5rem;
+}
+
+.sw-page-btn {
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border, #e2e2e2);
+    background: var(--surface, #fff);
+    color: inherit;
+    cursor: pointer;
+}
+
+.sw-page-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.sw-page-label {
+    font-size: 0.82rem;
+    color: var(--text-muted, #8a8a8a);
+    min-width: 7rem;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .sw-guard {
+        font-size: 0.75rem;
+    }
+}
