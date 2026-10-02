@@ -1404,3 +1404,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**
 - Applied prior lessons: `member-tool-not-saas-landing`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
 - What I did: Added an on-brand table beside the mission panels using the screener's daily feed, ranked by activity against the trailing 20-day average. Showed prices, signed readings, and the actual snapshot date, excluded missing activity, bounded request time, and kept the full-page link available during failures. Kept the card compact instead of stretching it to the chart height. Verified the actual member dashboard, mobile and intermediate layouts without overflow, the full-page link, actual feed ordering, invalid/empty/error cases, JS syntax, legal/static guards, and secrets scan. Opened the desktop localhost preview.
+
+### 2026-10-02 · Remove mission-panel whitespace
+- Task: Fix the unused space beneath Unusual Activity and inside Sector Rotation.
+- Self-grade: **9/10**
+- Applied prior lessons: `density-is-a-feature`, `aspect-ratio-charts-need-max-height`, and `dashboard-preview-shares-screener-ranking`.
+- What I did: Scoped a 280–340px responsive chart height to the dashboard, stopped neighboring cards from stretching with the chart, and let Sector Rotation end immediately after its tape and footer. Real member desktop measurement fell from 629px to 465px for the panel row, with the activity gap reduced from 211px to 47px. Confirmed the chart, sector tape, and top-five readings remain visible and mobile has no horizontal overflow. Refreshed the local preview.
+- What cost the point: The prior widget pass graded compactness at the card level and missed the 211px gap created by the containing grid row. The user's screenshot exposed that error.
