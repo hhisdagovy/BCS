@@ -4841,7 +4841,7 @@
         .sfp-sw.sfp-tape-neg-3 { background: var(--sfp-tape-neg-3); }
 
 /* Compact daily Unusual Activity preview, alongside the existing mission panels. */
-.dmc-panels { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.9fr); align-items: start; }
+.dmc-panels { grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr); align-items: start; }
 .dmc-panel { min-width: 0; }
 .unusual-preview { align-self: start; }
 .unusual-preview .dmc-panel-header { flex-wrap: wrap; }
@@ -4859,15 +4859,25 @@
 .uap-table td { color: rgba(255,255,255,0.65); }
 .uap-table .uap-activity { color: var(--primary-gold); font-weight: 700; }
 .uap-note { margin: auto 0 0; padding-top: 0.85rem; font-size: 0.62rem; }
-@media (min-width: 769px) and (max-width: 1199px) {
+/* The chart is the main workspace; two previews form a compact side rail. */
+.pulse-panel { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
+.sector-flow-panel { grid-column: 2; grid-row: 1; }
+.unusual-preview { grid-column: 2; grid-row: 2; }
+.pulse-panel #tv-spy-chart { display: flex; flex: 1; min-height: 440px; }
+.pulse-panel .bcs-tv-chart { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
+.pulse-panel #tv-spy-chart iframe { height: 0; min-height: 440px; flex: 1; }
+.sector-flow-panel .sfp-body { flex: 0 1 auto; }
+.sector-flow-panel .sfp-tape { margin-top: 0; padding-top: 0; border-top: 0; }
+.sector-flow-panel .dmc-panel-footer { margin-top: 0; }
+@media (max-width: 1000px) {
     .dmc-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .pulse-panel { grid-column: 1 / -1; }
+    .pulse-panel { grid-column: 1 / -1; grid-row: 1; }
+    .sector-flow-panel { grid-column: 1; grid-row: 2; }
+    .unusual-preview { grid-column: 2; grid-row: 2; }
+    .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 400px; }
 }
 @media (max-width: 768px) {
     .dmc-panels { grid-template-columns: minmax(0, 1fr); }
+    .pulse-panel, .sector-flow-panel, .unusual-preview { grid-column: 1; grid-row: auto; }
+    .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 360px; }
 }
-
-/* Dashboard chart previews should not set the height of every neighboring card. */
-.pulse-panel #tv-spy-chart iframe { height: clamp(280px, 32svh, 340px); }
-.sector-flow-panel .sfp-body { flex: 0 1 auto; }
-.sector-flow-panel .dmc-panel-footer { margin-top: 0; }

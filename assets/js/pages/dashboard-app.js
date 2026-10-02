@@ -480,7 +480,7 @@
         }
 
         // Same daily feed and ranking as the full Unusual Activity screener.
-        // Missing activity readings cannot enter the top five.
+        // Missing activity readings cannot enter the top three.
         async function loadUnusualActivityPreview() {
             const stateEl = document.getElementById('uap-state');
             const table = document.getElementById('uap-table');
@@ -497,7 +497,7 @@
                     .filter(([symbol, data]) => /^[A-Z0-9.\-]{1,12}$/.test(symbol) &&
                         Number.isFinite(data?.dark_pool_activity_pct))
                     .sort(([a, x], [b, y]) => y.dark_pool_activity_pct - x.dark_pool_activity_pct || a.localeCompare(b))
-                    .slice(0, 5);
+                    .slice(0, 3);
                 if (!rows.length) {
                     stateEl.textContent = 'No activity readings available yet.';
                     return;
@@ -543,14 +543,12 @@
         // yet) degrades to an honest "Not available" state — no fake data.
         async function loadSectorFlowPreview() {
             const stateEl = document.getElementById('sfp-state');
-            const rowsEl = document.getElementById('sfp-rows');
             const updatedEl = document.getElementById('sfp-updated');
             const tapeEl = document.getElementById('sfp-tape');
-            if (!stateEl || !rowsEl) return;
+            if (!stateEl || !tapeEl) return;
             const fail = (message) => {
                 stateEl.textContent = message;
                 stateEl.hidden = false;
-                rowsEl.hidden = true;
                 if (tapeEl) tapeEl.hidden = true;
             };
             try {
@@ -568,9 +566,8 @@
                 const capturedAt = latest.data[0].captured_at;
                 const marketDate = latest.data[0].market_date;
 
-                // One query feeds both the three summary rows and the heat tape.
-                // Newest capture first so the row cap can only ever trim the far
-                // end of the session, never the capture the summary reads.
+                // Newest capture first so the row cap trims the far end
+                // of the session, preserving the newest heat-tape column.
                 let snapQuery = supabase
                     .from('sector_flow_snapshots')
                     .select('sector_name,etf,heat_score,captured_at,data_status')
@@ -590,25 +587,6 @@
                     fail('No rotation snapshot yet. Data publishes during market hours.');
                     return;
                 }
-                const sorted = [...rows].sort((a, b) => Number(b.heat_score) - Number(a.heat_score));
-                const top = sorted[0];
-                const bottom = sorted[sorted.length - 1];
-                const fmt = (r) =>
-                    `${r.sector_name} ${Number(r.heat_score) > 0 ? '+' : ''}${Math.round(Number(r.heat_score))}`;
-                const strongPos = rows.filter((r) => Number(r.heat_score) > 15).length;
-                const strongNeg = rows.filter((r) => Number(r.heat_score) < -15).length;
-                let regime = 'Neutral / quiet';
-                if (strongPos >= 2 && strongNeg >= 2) regime = 'Active rotation';
-                else if (strongPos >= 2) regime = 'Broad inflow tilt';
-                else if (strongNeg >= 2) regime = 'Broad outflow tilt';
-                else if (strongPos === 1 && strongNeg === 1) regime = 'Narrow rotation';
-
-                document.getElementById('sfp-inflow').textContent =
-                    Number(top.heat_score) > 15 ? fmt(top) : 'None above threshold';
-                document.getElementById('sfp-outflow').textContent =
-                    Number(bottom.heat_score) < -15 ? fmt(bottom) : 'None below threshold';
-                document.getElementById('sfp-regime').textContent = regime;
-
                 const ageMin = Math.floor((Date.now() - new Date(capturedAt).getTime()) / 60000);
                 if (updatedEl) {
                     updatedEl.textContent =
@@ -618,7 +596,6 @@
                         : `updated ${Math.floor(ageMin / (60 * 24))}d ago`;
                 }
                 stateEl.hidden = true;
-                rowsEl.hidden = false;
                 tapeRows = sessionRows;
                 renderPreviewTape(sessionRows);
             } catch (error) {

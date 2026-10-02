@@ -1411,3 +1411,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `density-is-a-feature`, `aspect-ratio-charts-need-max-height`, and `dashboard-preview-shares-screener-ranking`.
 - What I did: Scoped a 280–340px responsive chart height to the dashboard, stopped neighboring cards from stretching with the chart, and let Sector Rotation end immediately after its tape and footer. Real member desktop measurement fell from 629px to 465px for the panel row, with the activity gap reduced from 211px to 47px. Confirmed the chart, sector tape, and top-five readings remain visible and mobile has no horizontal overflow. Refreshed the local preview.
 - What cost the point: The prior widget pass graded compactness at the card level and missed the 211px gap created by the containing grid row. The user's screenshot exposed that error.
+
+### 2026-10-02 · Main chart with compact side widgets
+- Task: Give the chart the main position, remove the pictured rotation summary, and reduce Unusual Activity to three stocks.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-preview-shares-screener-ranking`, `member-tool-not-saas-landing`, and `remove-refs-in-lockstep`.
+- What I did: Replaced the three-peer row with a wide chart spanning two stacked side widgets. Removed the rotation summary markup and its calculation/DOM references while retaining the heat tape and full-page link. Reduced the feed preview to three rows and updated its caption and accessible label. Desktop card measurements were chart 977×694px and side widgets 425×338px / 425×336px, with matching bottom edges. Tablet puts the chart above two previews; mobile stacks all three with a 360px chart. Verified the real member dashboard at desktop, tablet, and mobile, three actual feed rows, no horizontal overflow, no console errors, JS syntax, and diff checks.
