@@ -101,7 +101,7 @@
     }
 
     function buildSVG(bars, o) {
-        var W = 360, H = 205, PL = 46, PR = 60, PT = 12, PB = 22;
+        var W = o.chartWidth || 360, H = o.chartHeight || 205, PL = 46, PR = 60, PT = 12, PB = 22;
         var iw = W - PL - PR, ih = H - PT - PB;
         var lo = Infinity, hi = -Infinity;
         bars.forEach(function (b) {
@@ -257,17 +257,35 @@
             var tp2 = play.tp2 != null ? play.tp2 : null;
             var stop = play.stop != null ? play.stop : null;
             var events = detectEvents(bars, { tp1: tp1, tp2: tp2, stop: stop }, isCall, signalTsMs);
-            var svg = buildSVG(bars, {
-                entry: entry, tp1: tp1, tp2: tp2, stop: stop,
-                isCall: isCall, signalTsMs: signalTsMs, events: events
-            });
-            var note = '';
-            if (tp1 == null && tp2 == null && stop == null) {
-                note = '<div class="sig-playc-note">Planned targets were not logged for this signal.</div>';
-            }
             statusEl.hidden = true;
             bodyEl.hidden = false;
-            bodyEl.innerHTML = svg + note;
+            function renderChart() {
+                var width = Math.max(280, containerEl.clientWidth);
+                var height = Math.min(280, Math.max(210, width * 0.34));
+                var svg = buildSVG(bars, {
+                    entry: entry, tp1: tp1, tp2: tp2, stop: stop,
+                    isCall: isCall, signalTsMs: signalTsMs, events: events,
+                    chartWidth: opts.responsive ? width / 1.35 : null,
+                    chartHeight: opts.responsive ? height / 1.35 : null
+                });
+                var note = '';
+                if (tp1 == null && tp2 == null && stop == null) {
+                    note = '<div class="sig-playc-note">Planned targets were not logged for this signal.</div>';
+                }
+                bodyEl.innerHTML = svg + note;
+            }
+            renderChart();
+            if (opts.responsive && typeof ResizeObserver === 'function') {
+                var previousWidth = containerEl.clientWidth;
+                var observer = new ResizeObserver(function () {
+                    if (!containerEl.isConnected) { observer.disconnect(); return; }
+                    var width = containerEl.clientWidth;
+                    if (Math.abs(width - previousWidth) < 1) return;
+                    previousWidth = width;
+                    renderChart();
+                });
+                observer.observe(containerEl);
+            }
         }).catch(function () {
             fail('Price data is temporarily unavailable. Try again later.');
         });

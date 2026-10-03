@@ -457,6 +457,7 @@
                     direction: el.getAttribute('data-direction'),
                     timestamp: el.getAttribute('data-timestamp'),
                     demoMode: el.getAttribute('data-demo') === '1',
+                    responsive: !!el.closest('.sig-detail-history'),
                     play: {
                         entry: numAttr('data-play-entry'),
                         tp1: numAttr('data-play-tp1'),

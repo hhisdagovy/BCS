@@ -2224,18 +2224,25 @@ table.hist-table tbody tr.hist-expansion-row > td {
 .sig-detail.sig-detail-history {
     grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
     align-items: start;
-    gap: 24px;
-    padding: 24px;
+    gap: 20px;
+    padding: 20px;
 }
 .sig-detail-history .sig-detail-info,
 .sig-detail-history .sig-detail-section,
 .sig-detail-history .sig-detail-grid > div { min-width: 0; }
-.sig-detail-history .sig-detail-info { display: grid; gap: 20px; }
+.sig-detail-history .sig-detail-info { display: grid; gap: 14px; }
 .sig-detail-history .sig-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sig-detail-history .sig-detail-grid .value,
 .sig-detail-history .sig-play-sub { overflow-wrap: anywhere; }
-.sig-detail-history .sig-play { margin-bottom: 12px; }
-.sig-detail-history .sig-playc svg { max-height: 320px; }
+.sig-detail-history .sig-play { margin-bottom: 8px; padding: 14px 16px; }
+.sig-detail-history .sig-play-chart-toggle { margin-bottom: 0; }
+.sig-detail-history .sig-playc svg { max-height: none; }
+.sig-detail-history .sig-detail-section + .sig-detail-section { padding-top: 14px; }
+.sig-detail-history .sig-step { padding-bottom: 10px; }
+.sig-detail-history .sig-step:last-child { padding-bottom: 0; }
+@media (min-width: 1100px) {
+    .sig-detail-history .sig-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .sig-detail-history .sig-play-foot { gap: 12px; flex-wrap: wrap; }
 @media (max-width: 900px) {
     .sig-detail.sig-detail-history { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; }

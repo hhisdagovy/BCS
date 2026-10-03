@@ -1423,3 +1423,15 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**
 - Applied prior lessons: `dashboard-preview-shares-screener-ranking`, `image-column-stretches-with-text`, and `remove-refs-in-lockstep`.
 - What I did: Let the desktop activity panel stretch to the featured column and distribute its rows through the added description height. Actual open-state heights match at 455px. Removed the visible tape paragraph and its CSS while preserving the chart description as SVG desc content. Removed the obsolete single-capture suppression left over from the deleted rotation summary. Verified open/collapsed description behavior, mobile overflow, caption absence, SVG accessible description, JS syntax, and diff checks in the real member preview.
+
+### 2026-10-02 · Confirm open PR contains latest refinements
+- Task: Confirm the latest dashboard changes were pushed to the open PR.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` verification discipline and `persist-self-grades`.
+- What I did: Read PR #667 from GitHub and compared its latest commit with local HEAD. Both are bc6e224, including signal activity alignment and tape caption removal. PR remains open.
+
+### 2026-10-02 · Responsive historical play chart sizing
+- Task: Fix the sizing of the expanded AMZN trade's chart and trading information.
+- Self-grade: **10/10**
+- Applied prior lessons: `aspect-ratio-charts-need-max-height`, `image-column-stretches-with-text`, and `verify-in-a-real-browser`.
+- What I did: Replaced the history chart's fixed 360×205 drawing inside a max-height viewport with geometry measured from its container and redrawn on width changes. Kept default geometry for other consumers and preserved data/level logic. Removed the SVG letterboxing, compacted the play padding and replay button margin, put Entry Details in three columns on large screens, and tightened lifecycle spacing. Actual AMZN expansion reduced from 584px to 488px with a full-width 763×259px SVG. Verified actual member AMZN data at desktop, tablet, and mobile, resize redraw, no horizontal overflow, no console errors, syntax, and diff checks.
