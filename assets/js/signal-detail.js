@@ -426,6 +426,7 @@
             + ' data-play-entry="' + num(s.playEntry != null ? s.playEntry : s.price) + '"'
             + ' data-play-tp1="' + num(s.playTp1) + '"'
             + ' data-play-tp2="' + num(s.playTp2) + '"'
+            + ' data-play-tp3="' + num(s.playTp3) + '"'
             + ' data-play-stop="' + num(s.playStop) + '"'
             + (demo ? ' data-demo="1"' : '')
             + '></div>'
@@ -462,6 +463,7 @@
                         entry: numAttr('data-play-entry'),
                         tp1: numAttr('data-play-tp1'),
                         tp2: numAttr('data-play-tp2'),
+                        tp3: numAttr('data-play-tp3'),
                         stop: numAttr('data-play-stop')
                     }
                 });

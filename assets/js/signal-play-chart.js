@@ -30,6 +30,12 @@
             + '.sig-playc-status{font-size:0.72rem;color:rgba(255,255,255,0.45);padding:0.8rem 0;}'
             + '.sig-playc-note{font-size:0.66rem;color:rgba(255,255,255,0.38);margin-top:0.45rem;}'
             + '.sig-playc svg{width:100%;height:auto;display:block;}'
+            + '.sig-playc-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.6rem;margin-top:0.6rem;}'
+            + '.sig-playc-level{display:flex;flex-direction:column;gap:0.2rem;font-size:0.6rem;color:rgba(255,255,255,0.45);}'
+            + '.sig-playc-level strong{font-size:0.7rem;font-weight:600;color:#4ade80;font-variant-numeric:tabular-nums;}'
+            + '.sig-playc-level-stop strong{color:#ff6b6b;}'
+            + '.sig-playc-level.is-missing strong{color:rgba(255,255,255,0.45);}'
+            + '@media(max-width:480px){.sig-playc-levels{grid-template-columns:repeat(2,minmax(0,1fr));}}'
             + '';
         var s = document.createElement('style');
         s.setAttribute('data-source', 'signal-play-chart.js');
@@ -101,14 +107,14 @@
     }
 
     function buildSVG(bars, o) {
-        var W = o.chartWidth || 360, H = o.chartHeight || 205, PL = 46, PR = 60, PT = 12, PB = 22;
+        var W = o.chartWidth || 360, H = o.chartHeight || 205, PL = 46, PR = 78, PT = 12, PB = 22;
         var iw = W - PL - PR, ih = H - PT - PB;
         var lo = Infinity, hi = -Infinity;
         bars.forEach(function (b) {
             if (b[3] < lo) lo = b[3];
             if (b[2] > hi) hi = b[2];
         });
-        [o.entry, o.tp1, o.tp2, o.stop].forEach(function (v) {
+        [o.entry, o.tp1, o.tp2, o.tp3, o.stop].forEach(function (v) {
             if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; }
         });
         if (!(hi > lo)) hi = lo + 1;
@@ -152,7 +158,7 @@
         });
 
         /* expected-range wedge: entry fanning to outer target and stop */
-        var outer = o.tp2 != null ? o.tp2 : o.tp1;
+        var outer = o.tp3 != null ? o.tp3 : (o.tp2 != null ? o.tp2 : o.tp1);
         if (o.entry != null && outer != null) {
             var yE = Y(o.entry), yO = Y(outer);
             var fill = o.isCall ? 'rgba(61,220,132,0.10)' : 'rgba(255,92,122,0.10)';
@@ -181,12 +187,13 @@
                 + '" stroke="' + col + '" stroke-width="1.2"'
                 + (dash ? ' stroke-dasharray="4,3"' : '') + '/>'
                 + '<text x="' + (xR + 4) + '" y="' + (+y + 3) + '" fill="' + col
-                + '" font-size="8">' + lbl + ' ' + pf(v) + '</text>';
+                + '" font-size="8">' + lbl + ' ' + Number(v).toFixed(2) + '</text>';
         }
         s += lvl(o.entry, '#e8e6f0', true, 'E');
         s += lvl(o.tp1, '#4ade80', false, 'TP1');
         s += lvl(o.tp2, '#22c55e', false, 'TP2');
-        s += lvl(o.stop, '#ff5c7a', true, 'X');
+        s += lvl(o.tp3, '#86efac', false, 'TP3');
+        s += lvl(o.stop, '#ff5c7a', true, 'SL');
 
         /* signal-time marker */
         if (o.signalTsMs) {
@@ -255,6 +262,7 @@
             }
             var tp1 = play.tp1 != null ? play.tp1 : null;
             var tp2 = play.tp2 != null ? play.tp2 : null;
+            var tp3 = play.tp3 != null ? play.tp3 : null;
             var stop = play.stop != null ? play.stop : null;
             var events = detectEvents(bars, { tp1: tp1, tp2: tp2, stop: stop }, isCall, signalTsMs);
             statusEl.hidden = true;
@@ -263,15 +271,19 @@
                 var width = Math.max(280, containerEl.clientWidth);
                 var height = Math.min(280, Math.max(210, width * 0.34));
                 var svg = buildSVG(bars, {
-                    entry: entry, tp1: tp1, tp2: tp2, stop: stop,
+                    entry: entry, tp1: tp1, tp2: tp2, tp3: tp3, stop: stop,
                     isCall: isCall, signalTsMs: signalTsMs, events: events,
                     chartWidth: opts.responsive ? width / 1.35 : null,
                     chartHeight: opts.responsive ? height / 1.35 : null
                 });
-                var note = '';
-                if (tp1 == null && tp2 == null && stop == null) {
-                    note = '<div class="sig-playc-note">Planned targets were not logged for this signal.</div>';
-                }
+                var levels = [['TP1', tp1], ['TP2', tp2], ['TP3', tp3], ['SL', stop]];
+                var note = '<div class="sig-playc-levels" aria-label="Planned price levels">';
+                levels.forEach(function (level) {
+                    note += '<div class="sig-playc-level' + (level[0] === 'SL' ? ' sig-playc-level-stop' : '') + (level[1] == null ? ' is-missing' : '') + '">'
+                        + '<span>' + level[0] + '</span><strong>'
+                        + (level[1] != null ? esc(fmtMoney(level[1])) : 'Not logged') + '</strong></div>';
+                });
+                note += '</div>';
                 bodyEl.innerHTML = svg + note;
             }
             renderChart();

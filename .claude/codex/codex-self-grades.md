@@ -1435,3 +1435,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**
 - Applied prior lessons: `aspect-ratio-charts-need-max-height`, `image-column-stretches-with-text`, and `verify-in-a-real-browser`.
 - What I did: Replaced the history chart's fixed 360×205 drawing inside a max-height viewport with geometry measured from its container and redrawn on width changes. Kept default geometry for other consumers and preserved data/level logic. Removed the SVG letterboxing, compacted the play padding and replay button margin, put Entry Details in three columns on large screens, and tightened lifecycle spacing. Actual AMZN expansion reduced from 584px to 488px with a full-width 763×259px SVG. Verified actual member AMZN data at desktop, tablet, and mobile, resize redraw, no horizontal overflow, no console errors, syntax, and diff checks.
+
+### 2026-10-02 · TP1/TP2/TP3 and SL chart levels
+- Task: Show take-profit and stop-loss prices on historical play charts.
+- Self-grade: **8/10**
+- Applied prior lessons: `proof-surfaces-fail-empty-not-fake`, `aspect-ratio-charts-need-max-height`, and `remove-refs-in-lockstep`.
+- What I did: Added missing TP3 to chart attributes, mount options, bounds, outer target, and the plotted levels. Renamed X to SL and printed chart level prices to the cent. Added a compact TP1/TP2/TP3/SL legend with neutral Not logged states for missing values. Read-only production verification found bcs_signals.play_tp1 does not exist; AMZN has no planned levels or recorded TP touch values. Existing migration is already in the repo and remains human-gated. Verified call/put level labels and bounds with a synthetic test fixture, missing levels omitted, actual member AMZN unavailable states, mobile legend reflow, syntax, and diff checks.
+- What cost the points: Original levels cannot be shown for the selected trade because production storage is absent and no signal-time snapshot is available. Frontend support is complete; migration application and original-level recovery are not performed.
