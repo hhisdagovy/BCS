@@ -954,3 +954,6 @@
 {"from": "lazy-trigger-own-container-20260930", "to": "decorative-image-can-be-the-lcp-element", "rel": "relates-to"}
 {"from": "lazy-trigger-own-container-20260930", "to": "lazy-script-missed-domcontentloaded", "rel": "relates-to"}
 {"from": "replay-bars-yahoo-proxy-cache-20260930", "to": "touch-price-not-target-20260930", "rel": "relates-to"}
+{"from":"engine-weather-requires-recorded-risk-units","to":"client-service-need-first","rel":"supports"}
+{"from":"engine-weather-requires-recorded-risk-units","to":"derive-published-stats-from-live-rows","rel":"supports"}
+{"from":"engine-weather-requires-recorded-risk-units","to":"contract-return-uses-deployed-capital","rel":"supports"}
