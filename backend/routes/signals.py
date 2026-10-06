@@ -9,6 +9,7 @@ from flask import jsonify, request
 
 from app_state import state
 from routes.auth import admin_required
+from engine_weather import build_weather_report
 
 app = state.app
 
@@ -260,6 +261,18 @@ def get_latest_signals():
     except Exception as e:
         app.logger.error(f'[BCS] Supabase /api/signals/latest failed: {e}')
         return jsonify({'error': 'Failed to load signals'}), 500
+
+
+@app.route('/api/signals/engine-weather')
+def get_engine_weather():
+    """Read recorded closed R without changing signals or engine execution."""
+    try:
+        response = jsonify(build_weather_report())
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except (OSError, ValueError):
+        app.logger.exception('[BCS] Engine weather unavailable')
+        return jsonify({'error': 'Engine results unavailable'}), 503
 
 @app.route('/api/signals/<signal_id>', methods=['DELETE'])
 @admin_required
