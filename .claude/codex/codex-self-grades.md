@@ -1410,3 +1410,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: 219 real-browser geometry/loop assertions passed across 320,390and768px, including 33 phases per loop, offscreen wrap, a taller future-content case, reduced motion and desktop isolation. Preview rendered with zero JavaScript errors. Legal/static, secret and whitespace guards passed.
 - What cost the points: The previous chart pass verified the taller clarity side but missed the existing shared-height animation invariant on the other pane. This correction adds the automatic container relationship; future shared-height changes need both sides checked through a full loop. Upload diff review also caught Unicode offsets dropping text, so the transfer rail now keeps source offsets and verifies blob hashes.
 - Delivery: Isolated follow-up PR from current main. Think Bank lesson sharpened and built locally. Database graph sync remains unavailable because service-role credentials are absent.
+
+### 2026-10-06 · Remove crossed-out homepage copy
+- Task: Remove the screenshot-marked Modeled qualifier, edge scope text and explanatory paragraph from the homepage Numbers section.
+- Self-grade: **10/10** across solve, conventions, restraint and efficiency.
+- Applied prior lessons: exact screenshot scope, `refine-deletes-before-it-polishes`, inline homepage CSS and Unicode-safe source transfer.
+- What I did: Kept the unmarked Edge label and all three figures. Removed the marked scope element and paragraph. No calculation, data query or simulator control changes. The existing text setter safely ignores the removed scope element.
+- Verification: Actual page checked at390and1440px: three figures and labels retained; crossed-out elements absent; simulator remains; no JavaScript errors or horizontal overflow. Legal/static guards, secrets and diff checks passed. Uploaded HTML verified by Git blob hash.
+- What cost the points: Nothing. The final change follows the screenshot precisely.
+- Delivery: Isolated PR from current main. Existing deletion lesson sharpened and built locally; database graph sync lacks service-role credentials.
