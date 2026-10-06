@@ -1,4 +1,4 @@
-// Dark Pool section for the member dashboard.
+// Unusual Activity Monitor section for the member dashboard.
 // Lazy-loaded via lazy-widget-loader.js (root: #dash-darkpool), so the dashboard
 // renders first and never waits on this data. Reuses the same /api/darkpool
 // source and the same dp-* visual language as dark-pool.html.
@@ -11,7 +11,7 @@ import {
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
 
-// Dashboard shows only the top 10 by dark pool activity, not the full 20.
+// Dashboard shows only the top 10 by unusual activity, not the full 20.
 const TOP_N = 10;
 
 const state = {
@@ -26,7 +26,7 @@ const COLUMNS = [
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
-  { key: 'dark_pool_activity_pct', label: 'Dark Pool Activity', numeric: true },
+  { key: 'dark_pool_activity_pct', label: 'Unusual Activity', numeric: true },
   { key: 'sparkline', label: 'Trend', sortable: false },
   { key: 'call_ratio', label: 'Call Ratio', numeric: true },
   { key: 'market_cap', label: 'Mkt Cap', numeric: true },
@@ -58,7 +58,7 @@ function renderHead() {
 }
 
 function renderBody() {
-  // Rank the full universe by dark pool activity, keep the top 10,
+  // Rank the full universe by unusual activity, keep the top 10,
   // then sort that subset by the active column.
   const universe = sortEntries(state.entries, 'dark_pool_activity_pct', 'desc')
     .slice(0, TOP_N);
@@ -110,13 +110,10 @@ async function loadData() {
     el('ddp-asof').textContent = label
       ? 'Off-exchange tape prints through ' + label + '.'
       : 'Off-exchange tape prints.';
-    el('ddp-method').textContent = payload.method
-      ? payload.method + ' Estimated from public trade prints. Not true dark-pool venue data.'
-      : 'Estimated from public trade prints. Not true dark-pool venue data.';
     renderBody();
     setStatus('ok');
   } catch (err) {
-    console.error('[DarkPool] dashboard section load failed', err);
+    console.error('[UnusualActivity] dashboard section load failed', err);
     setStatus('error');
   }
 }

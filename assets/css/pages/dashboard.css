@@ -193,7 +193,7 @@
 
         .dmc-session-mark.now { color: rgba(201,176,55,0.9); }
 
-        /* ─── Dark Pool section (primary home; dark-pool.html stays live) ─── */
+        /* ─── Unusual Activity Monitor section (primary home; dark-pool.html stays live) ─── */
         .dash-darkpool {
             padding: 0 clamp(1.25rem, 3vw, 3rem) 2rem;
             max-width: 1760px;
@@ -205,7 +205,8 @@
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            gap: 1rem;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
             margin-bottom: 0.35rem;
         }
 
@@ -1697,6 +1698,7 @@
 
             .ddp-asof {
                 font-size: 0.68rem;
+                white-space: normal;
             }
 
             .dmc-greeting { padding: 6rem 1.25rem 1.25rem; }

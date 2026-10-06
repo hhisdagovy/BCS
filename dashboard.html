@@ -57,12 +57,12 @@
         </div>
     </section>
 
-    <!-- Dark Pool Activity: primary home is now the dashboard (dark-pool.html stays live).
+    <!-- Unusual Activity Monitor: primary home is now the dashboard (dark-pool.html stays live).
          Lazy-loaded via lazy-widget-loader.js so the dashboard never waits on this data. -->
-    <section class="dash-darkpool" id="dash-darkpool" aria-label="Dark pool activity">
+    <section class="dash-darkpool" id="dash-darkpool" aria-label="Unusual activity monitor">
         <div class="ddp-head">
             <div class="ddp-title-wrap">
-                <span class="section-title-premium">Dark Pool Activity</span>
+                <span class="section-title-premium">Unusual Activity Monitor</span>
                 <span class="ddp-scope" id="ddp-scope"></span>
             </div>
             <span class="ddp-asof" id="ddp-asof"></span>
@@ -72,21 +72,20 @@
             <button class="dp-tab" role="tab" aria-selected="true" data-tab="daily">Daily</button>
             <button class="dp-tab" role="tab" aria-selected="false" data-tab="weekly">Weekly</button>
         </div>
-        <div class="dp-loading" id="ddp-loading">Loading dark pool data.</div>
+        <div class="dp-loading" id="ddp-loading">Loading unusual activity data.</div>
         <div class="dp-error-card" id="ddp-error" hidden>
-            <strong>Dark pool data is unavailable right now.</strong>
+            <strong>Unusual activity data is unavailable right now.</strong>
             <span>The morning update has not landed yet. Check back after 9:00 AM ET.</span>
         </div>
         <div class="dp-note" id="ddp-weekly-note" hidden>Weekly rankings need 5 trading days of history. Check back after the first week of tracking.</div>
         <div class="dp-card" id="ddp-table-card" hidden>
-            <table class="dp-table" aria-label="Dark pool activity by symbol">
+            <table class="dp-table" aria-label="Unusual activity by symbol">
                 <thead>
                     <tr id="ddp-head-row"></tr>
                 </thead>
                 <tbody id="ddp-body"></tbody>
             </table>
         </div>
-        <p class="dp-footnote" id="ddp-method"></p>
     </section>
 
     <!-- Main Content -->
