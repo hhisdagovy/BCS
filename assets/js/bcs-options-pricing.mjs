@@ -367,6 +367,37 @@ export function repriceSignal(row, { r = 0.045, q = 0, closeHourUTC = 20 } = {})
     contractReturn: null, underlyingReturn: null, tEntry, tExit,
   };
 
+  // Exit-spot sanity guard. exit_price is documented as the underlying spot at
+  // exit, but the engine has written option exit premiums there on some rows
+  // (e.g. 2.45 for an AAPL put entered at 328.62). A >50% underlying collapse
+  // on these names over a 0-5 DTE hold is impossible, so treat such values as
+  // the recorded exit premium and compute the true contract return directly
+  // instead of repricing a fantasy number off a bogus spot.
+  const entrySpotEarly = recordedS0 > 0 ? recordedS0 : vwap;
+  if (entrySpotEarly > 0 && S1 > 0 && S1 < 0.5 * entrySpotEarly) {
+    if (!(entryPremium > 0)) {
+      out.flag = 'missing-inputs';
+      return out;
+    }
+    out.ok = true;
+    out.flag = 'recorded-exit-premium';
+    out.entryUnderlying = entrySpotEarly;
+    out.entryUnderlyingSource = recordedS0 > 0 ? 'price' : 'vwap';
+    out.entryBasis = entryPremium;
+    out.entryBasisSource = 'recorded-premium';
+    out.exitPremium = S1;
+    out.exitBasis = S1;
+    out.exitBasisSource = 'recorded-exit-premium';
+    out.contractReturn = (S1 - entryPremium) / entryPremium;
+    return out;
+  }
+  // Mirror-image guard: an exit spot more than 2x the entry spot is equally
+  // impossible here. Exclude the row rather than publish a fantasy number.
+  if (entrySpotEarly > 0 && S1 > 2 * entrySpotEarly) {
+    out.flag = 'bad-exit-spot';
+    return out;
+  }
+
   // Legacy stock-move return is always computable when both underlying prices exist.
   if (recordedS0 > 0 && S1 > 0) {
     out.underlyingReturn = call ? (S1 - recordedS0) / recordedS0 : (recordedS0 - S1) / recordedS0;
