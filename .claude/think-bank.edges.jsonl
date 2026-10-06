@@ -956,3 +956,6 @@
 {"from": "replay-bars-yahoo-proxy-cache-20260930", "to": "touch-price-not-target-20260930", "rel": "relates-to"}
 {"from": "dashboard-section-fold-via-lazy-loader", "to": "progressive-enhancement-static-first", "rel": "complements"}
 {"from": "dashboard-section-fold-via-lazy-loader", "to": "client-service-need-first", "rel": "serves"}
+{"from":"signal-channels-design-only-preserves-use-case","to":"client-service-need-first","rel":"serves"}
+{"from":"signal-channels-design-only-preserves-use-case","to":"verify-in-a-real-browser","rel":"requires"}
+{"from":"signal-channels-design-only-preserves-use-case","to":"touch-price-not-target-20260930","rel":"requires"}

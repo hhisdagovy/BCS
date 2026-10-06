@@ -265,6 +265,17 @@
                     </div>
                 </div>
 
+                <div class="sc2-weather-intro">
+                    <p><strong>Engine Weather Report</strong> <span>Best to worst by total closed R over 20 trading days.</span></p>
+                    <details class="sc2-weather-help">
+                        <summary>How rankings work</summary>
+                        <p>1R is the stock-price distance from the original entry to the original protective stop. Closed R is the direction-adjusted stock move at exit divided by that distance. The cards sum recorded closed R across the same 20 trading sessions. Open trades and test signals do not count. This measures the Algo's underlying-price result, not an option fill or your account return.</p>
+                        <p>Hot means positive total R. Cold means negative total R. Flat means zero. The streak names consecutive positive, negative, or flat closes within this window. Incomplete means required results are missing or invalid, so the engine stays unranked. A small sample is labeled. Equal totals share a rank.</p>
+                        <p>The order refreshes every 30 seconds while this page is visible. Sunday uses the latest trading session. Results can change when a trade closes, a record is corrected, or an old session leaves the window. Recent performance does not predict the next trade. Keep your own risk limits.</p>
+                    </details>
+                </div>
+                <p class="sc2-weather-status" id="sc2-weather-status" role="status" aria-live="polite">Loading engine results...</p>
+
                 <!-- Telegram connect / access state (populated by renderTelegramConnect) -->
                 <div id="tgConnectRow" style="display:none;margin-bottom:0.85rem;"></div>
 
