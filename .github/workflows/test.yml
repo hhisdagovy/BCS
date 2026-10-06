@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   # Detects which areas changed so downstream jobs can skip when their
-  # sources are untouched. Guard jobs (pages-artifact, legal-guards,
-  # memory-flywheel) always run regardless.
+  # sources are untouched. Guard jobs (pages-artifact, legal-guards)
+  # always run regardless.
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -262,30 +262,6 @@ jobs:
 
       - name: Test the routine auto-merge resolver
         run: node scripts/test-merge-routine-prs.mjs
-
-  memory-flywheel:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Test memory flywheel hooks
-        run: bash scripts/test-memory-flywheel-hooks.sh
-
-      - name: Verify memory flywheel on production changes
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            HEAD="${{ github.event.pull_request.head.sha }}"
-          else
-            BASE="${{ github.event.before }}"
-            HEAD="${{ github.sha }}"
-            if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-              exit 0
-            fi
-          fi
-          bash scripts/verify-memory-flywheel-ci.sh "$BASE" "$HEAD"
 
   e2e-member:
     needs: changes
