@@ -555,7 +555,7 @@
         .chaos-message-col.col1 { left: 0.5%; animation-duration: 15s; }
         .chaos-message-col.col2 { left: 22%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
         .chaos-message-col.col3 { left: 44%; animation-duration: 13s; opacity: 0.43; }
-        .chaos-message-col.col4 { left: 66%; animation-direction: reverse; imation-duration: 22s; opacity: 0.34; }
+        .chaos-message-col.col4 { left: 66%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
         .chaos-message-col.col5 { left: 88%; animation-duration: 17s; opacity: 0.38; }
         .chaos-message-segment {
             display: flex;
@@ -4526,10 +4526,10 @@
 
                 <!-- Chart -->
                 <div class="chart-panel">
-                    <dichart-head">
+                    <div class="chart-head">
                         <div>
                             <div class="chart-eyebrow"><span class="dot"></span>Equity Curve</div>
-                            <div class="chart-title">A <span id="simAcctTitle">$10,000</span> account<span id=rio"> · every resolved signal</span></div>
+                            <div class="chart-title">A <span id="simAcctTitle">$10,000</span> account<span id="simScenario"> · every resolved signal</span></div>
                         </div>
                         <!-- Control deck: account + ticker + timeframe + exit model. Sits in the chart header row. -->
                         <div class="sim-slider-wrap">

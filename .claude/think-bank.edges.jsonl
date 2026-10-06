@@ -963,3 +963,4 @@
 {"from":"homepage-play-recorded-milestones-one-clock","to":"index-inline-css-cls-exception","rel":"complements"}
 {"from":"measure-the-container-before-sizing-motion","to":"homepage-play-recorded-milestones-one-clock","rel":"complements"}
 {"from":"measure-the-container-before-sizing-motion","to":"seek-animations-dont-wait-on-them","rel":"supports"}
+{"from":"unicode-text-chunks-keep-source-offsets","to":"verify-in-a-real-browser","rel":"supports"}
