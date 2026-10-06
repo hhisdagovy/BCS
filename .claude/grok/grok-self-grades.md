@@ -1248,3 +1248,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed `normalizeSignals` and `MEASURED_ASSUMPTIONS` from the second top-level static import in assets/js/pages/index-app.js. Two static imports binding the same names in one module is a SyntaxError ("Identifier has already been declared") that killed the module and failed the e2e-smoke suite.
 - What cost the points: the duplicate import shipped without a local parse check; CI smoke caught it.
 - Banked: duplicate-static-import-names-crash-module
+
+### 2026-10-06 · Dark pool section folded into member dashboard (PR #666)
+- Task: Fold the standalone dark-pool.html section into dashboard.html as the dashboard's primary dark pool home, then cut the section's 20-symbol table to the top 10 by activity.
+- Self-grade: **9/10**
+- Applied prior lessons: n/a
+- What I did: Added assets/js/pages/dark-pool-section.js, a thin section module reusing dark-pool.html's render helpers with dashboard-scoped ddp- IDs; registered it in lazy-widget-loader.js on #dash-darkpool so the dashboard paints before dark pool data loads; placed the section below the greeting/session-rail in dashboard.html and added container styles in dashboard.css; dark-pool.html untouched and keeps working. Follow-up commit 7516de79 ranked the full 20-symbol universe by dark_pool_activity_pct desc, kept the top 10 sorted by the active column, and added an explicit Top 10 of 20 badge so the cut is visible. The think-bank node for the fold pattern landed before the follow-up production commit, which is what tripped the memory-flywheel CI gate on main.
+- What cost the points: no grade or bank entry rode the PR branch for the production change; the follow-up commit 7516de79 landed after the think-bank node, so the gate failed with no later memory update.
+- Banked: darkpool-top-10-activity-cut-20261006
