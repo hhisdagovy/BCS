@@ -555,7 +555,7 @@
         .chaos-message-col.col1 { left: 0.5%; animation-duration: 15s; }
         .chaos-message-col.col2 { left: 22%; animation-direction: reverse; animation-duration: 19s; opacity: 0.36; }
         .chaos-message-col.col3 { left: 44%; animation-duration: 13s; opacity: 0.43; }
-        .chaos-message-col.col4 { left: 66%; animation-direction: reverse; nimation-duration: 22s; opacity: 0.34; }
+        .chaos-message-col.col4 { left: 66%; animation-direction: reverse; animation-duration: 22s; opacity: 0.34; }
         .chaos-message-col.col5 { left: 88%; animation-duration: 17s; opacity: 0.38; }
         .chaos-message-segment {
             display: flex;
@@ -3241,8 +3241,8 @@
            becomes literally true: the copy is unreadable mush.
 
            On a phone the same idea is carried by ONE lane instead: the alert
-           cards we already have, rising through a clipped window, about five
-           in frame at a time, never stopping. Legible, and the relentlessness
+           cards we already have, rising through a clipped window that stays
+           filled as the hero grows. Legible, and the relentlessness
            still reads. It also drops the pane from ~280 animated elements to 8.
 
            Placed after the mobile perf-freeze block on purpose — that block
@@ -3268,12 +3268,10 @@
                 display: none;
             }
 
-            /* The lane. overflow-y: clip, never hidden — CLAUDE.md rule 8.
-               Height is not set here: the flex track already stretches this
-               pane to match the clarity pane (a steady 512px from 375px up to
-               the 768px breakpoint), and the travel band below is sized to
-               fill that so the lane never shows dead space. */
+            /* The flex track matches the clarity pane's height. Make that
+               measured lane the query container for the cards' travel band. */
             .tape-pane.chaos .chaos-stage {
+                container-type: size;
                 overflow-y: clip;
                 /* Fade the cards in and out at the lane edges instead of
                    cutting them on a hard line. */
@@ -3286,6 +3284,7 @@
                uses left/right rather than a transform. */
             /* Phone rolodex restores card chrome so the lane stays readable */
             .tape-pane.chaos .chaos-interrupt {
+                --rolodex-travel: calc(50cqh + 6rem);
                 top: 50%;
                 bottom: auto;
                 left: 1.1rem;
@@ -3321,17 +3320,15 @@
             .tape-pane.chaos .interrupt-meta { font-size: 0.64rem; }
         }
 
-        /* 8 cards, 1.9s apart, each crossing a 520px band over 5 slots (9.5s of
-           the 15.2s cycle = 62.5%). Five are therefore in frame at once and the
-           lane is full from the very first frame, with no gap when the set
-           wraps. ~55px/s — slow enough to read a card before it leaves.
-           Linear, because a feed that eases is a feed that looks staged. */
+        /* 8 cards, 1.9s apart, crossing the entire lane plus a card-sized
+           buffer at each end. Each uses the full cycle; the wrap happens
+           outside the clipped lane, keeping the taller hero filled from the
+           first frame. Linear travel preserves the continuous wheel effect. */
         @keyframes chaos-rolodex {
-            0%              { transform: translateY(260px); opacity: 0; }
+            0%              { transform: translateY(var(--rolodex-travel)); opacity: 0; }
             2.5%            { opacity: 1; }
-            60%             { opacity: 1; }
-            62.5%           { transform: translateY(-260px); opacity: 0; }
-            62.6%, 100%     { transform: translateY(-260px); opacity: 0; }
+            97.5%           { opacity: 1; }
+            100%            { transform: translateY(calc(-1 * var(--rolodex-travel))); opacity: 0; }
         }
 
         /* Reduced motion: the lane stops and simply shows the first four cards,
@@ -4529,7 +4526,7 @@
 
                 <!-- Chart -->
                 <div class="chart-panel">
-                    <dichart-head">
+                    <div class="chart-head">
                         <div>
                             <div class="chart-eyebrow"><span class="dot"></span>Equity Curve</div>
                             <div class="chart-title">A <span id="simAcctTitle">$10,000</span> account<span id="simScenario"> · every resolved signal</span></div>
