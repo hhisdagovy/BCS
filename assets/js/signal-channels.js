@@ -29,9 +29,110 @@ import { TWELVE_DATA_API } from './config.js';
     var quoteDirCache = {};
     var sparkBatchInflight = null;
     var SPARK_BARS = 8;
+    var WEATHER_URL = 'https://api.bluechipsignals.online/api/signals/engine-weather';
+    var weatherInflight = false;
+    var lastWeatherReport = null;
+
+    function weatherMarkup() {
+        return '<div class="sc2-weather" data-weather data-state="loading">' +
+            '<div class="sc2-weather-heading"><span data-weather-rank>Unranked</span><span class="sc2-weather-state" data-weather-state>Loading</span></div>' +
+            '<div class="sc2-weather-r" data-weather-r>...</div>' +
+            '<div class="sc2-weather-label">20-day closed R</div>' +
+            '<div class="sc2-weather-sample" data-weather-sample>Checking recorded results</div>' +
+            '<div class="sc2-weather-streak" data-weather-streak></div></div>';
+    }
+
+    function paintWeather(row, engine) {
+        var labels = { hot: 'Hot', cold: 'Cold', flat: 'Flat', incomplete: 'Incomplete',
+            'no-data': 'No closes', unavailable: 'Unavailable', inactive: 'Not ranked' };
+        row.querySelectorAll('[data-weather]').forEach(function (box) {
+            var state = engine ? engine.status : 'inactive';
+            var ranked = engine && Number.isInteger(engine.rank) && Number.isFinite(engine.total_r);
+            box.dataset.state = state;
+            box.querySelector('[data-weather-rank]').textContent = ranked ? '#' + engine.rank : 'Unranked';
+            box.querySelector('[data-weather-state]').textContent = labels[state] || 'Unavailable';
+            box.querySelector('[data-weather-r]').textContent = ranked
+                ? (engine.total_r > 0 ? '+' : '') + engine.total_r.toFixed(2) + 'R' : 'N/A';
+            var sample = 'Outside the live engine roster';
+            if (engine) {
+                sample = engine.closed_count + ' closed trades';
+                if (state === 'unavailable') sample = 'Recorded results unavailable';
+                else if (engine.missing_r) sample += ' / ' + engine.missing_r + ' missing R';
+                else if (engine.coverage && engine.coverage.invalid_record_count) sample += ' / incomplete records';
+                else if (engine.closed_count > 0 && engine.closed_count < 5) sample += ' / small sample';
+            }
+            box.querySelector('[data-weather-sample]').textContent = sample;
+            var streak = engine && engine.streak;
+            var kind = streak && streak.kind;
+            var streakText = '';
+            if (streak && streak.count > 0 && ranked) {
+                if (kind === 'loss') streakText = streak.count + (streak.count === 1 ? ' loss' : ' losses') + ' in a row';
+                else if (kind === 'win') streakText = streak.count + (streak.count === 1 ? ' win' : ' wins') + ' in a row';
+                else if (kind === 'flat') streakText = streak.count + ' flat close' + (streak.count === 1 ? '' : 's') + ' in a row';
+            }
+            box.querySelector('[data-weather-streak]').textContent = streakText;
+        });
+    }
+
+    function formatWeatherTime(value) {
+        return new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' });
+    }
+
+    function renderWeather(panel, report) {
+        if (!report || !Array.isArray(report.engines) || !report.as_of || !report.window_start || !report.window_end) {
+            throw new Error('Invalid engine report');
+        }
+        var track = panel.querySelector('.sc2-carousel-track');
+        var rows = Array.from(track.querySelectorAll('.stock-row[data-ticker]'));
+        var engines = new Map(report.engines.map(function (engine) { return [engine.ticker, engine]; }));
+        var order = new Map(report.engines.map(function (engine, index) { return [engine.ticker, index]; }));
+        var focused = document.activeElement;
+        rows.forEach(function (row) { paintWeather(row, engines.get(row.dataset.ticker)); });
+        var sorted = rows.slice().sort(function (a, b) {
+            var ai = order.has(a.dataset.ticker) ? order.get(a.dataset.ticker) : 100;
+            var bi = order.has(b.dataset.ticker) ? order.get(b.dataset.ticker) : 100;
+            return ai - bi;
+        });
+        if (sorted.some(function (row, index) { return row !== rows[index]; })) {
+            sorted.forEach(function (row) { track.appendChild(row); });
+            if (focused && panel.contains(focused)) focused.focus({ preventScroll: true });
+        }
+        var rankedCount = report.engines.filter(function (engine) { return Number.isInteger(engine.rank); }).length;
+        var status = panel.querySelector('#sc2-weather-status');
+        status.textContent = report.window_start + ' to ' + report.window_end + ' / ' + rankedCount + ' of ' + report.engines.length +
+            ' live engines ranked / Updated ' + formatWeatherTime(report.as_of) + ' / Refreshes every 30 seconds';
+        if (!rankedCount) status.textContent += ' / Waiting for complete recorded results';
+        lastWeatherReport = report;
+    }
+
+    async function refreshWeather(panel) {
+        if (weatherInflight || document.hidden) return;
+        weatherInflight = true;
+        var controller = new AbortController();
+        var timeout = setTimeout(function () { controller.abort(); }, 10000);
+        try {
+            var response = await fetch(WEATHER_URL, { cache: 'no-store', signal: controller.signal });
+            if (!response.ok) throw new Error('Engine report unavailable');
+            renderWeather(panel, await response.json());
+        } catch (_) {
+            var status = panel.querySelector('#sc2-weather-status');
+            if (lastWeatherReport) {
+                status.textContent = 'Update delayed. Showing the report from ' +
+                    lastWeatherReport.window_end + ', fetched at ' + formatWeatherTime(lastWeatherReport.as_of) + '. Retrying every 30 seconds.';
+            } else {
+                panel.querySelectorAll('.stock-row[data-ticker]').forEach(function (row) {
+                    paintWeather(row, { status: 'unavailable', closed_count: 0 });
+                });
+                status.textContent = 'Engine results are unavailable. Rankings will appear when recorded results can be loaded. Retrying every 30 seconds.';
+            }
+        } finally {
+            clearTimeout(timeout);
+            weatherInflight = false;
+        }
+    }
 
     function sentimentLabel(change) {
-        return (change == null || change >= 0) ? 'Bullish' : 'Bearish';
+        return change == null ? 'Stock direction unavailable' : change >= 0 ? 'Stock bullish' : 'Stock bearish';
     }
 
     function closesToSparkPath(closes, width, height, pad) {
@@ -148,7 +249,11 @@ import { TWELVE_DATA_API } from './config.js';
             var spark = row.querySelector('.sc2-sparkline');
             var closes = batch && batch[sym];
             if (!closes) {
-                if (spark) spark.classList.remove('loading');
+                if (spark) {
+                    spark.classList.remove('loading', 'up', 'down');
+                    spark.setAttribute('aria-label', 'Stock price history unavailable');
+                    spark.querySelectorAll('path').forEach(function (path) { path.setAttribute('d', ''); });
+                }
                 return;
             }
             renderSparkline(row, closes, sparkDirection(sym, closes));
@@ -161,15 +266,17 @@ import { TWELVE_DATA_API } from './config.js';
                 '<div class="sc2-card-copy"><div class="sc2-card-sym">' + sym + '</div>' +
                 '<div class="sc2-card-name">' + (NAMES[sym] || sym) + '</div></div>' +
             '</div>' +
+            weatherMarkup() +
             '<div class="sc2-quote-block sc-quote loading" data-quote>' +
+                '<span class="sc2-quote-label">Stock price</span>' +
                 '<span class="sc-price">—</span>' +
                 '<span class="sc-change">—</span>' +
             '</div>' +
-            '<svg class="sc2-sparkline up loading" viewBox="0 0 76 28" preserveAspectRatio="none" aria-hidden="true">' +
+            '<svg class="sc2-sparkline up loading" viewBox="0 0 76 28" preserveAspectRatio="none" role="img" aria-label="Stock price over eight daily closes">' +
                 '<path class="sc2-spark-area" d=""></path>' +
                 '<path class="sc2-spark-line" d="M2,14 L74,14"></path>' +
             '</svg>' +
-            '<div class="sc2-sentiment up" data-sentiment><i class="fas fa-heart"></i><span>Bullish</span></div>' +
+            '<div class="sc2-sentiment" data-sentiment><span>Stock direction unavailable</span></div>' +
         '</div>';
     }
 
@@ -178,6 +285,8 @@ import { TWELVE_DATA_API } from './config.js';
             if (row.querySelector('.sc2-card-face')) return;
             var sym = row.getAttribute('data-ticker');
             row.insertAdjacentHTML('afterbegin', buildCardFace(sym));
+            var main = row.querySelector('.stock-row-main');
+            if (main) main.insertAdjacentHTML('beforeend', '<div class="sc2-weather-row">' + weatherMarkup() + '</div>');
         });
     }
 
@@ -297,6 +406,19 @@ import { TWELVE_DATA_API } from './config.js';
         if (first) selectChannel(first, panel);
         paintUserChip();
         loadSparklines();
+        refreshWeather(panel);
+        setInterval(function () { refreshWeather(panel); }, 30000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) refreshWeather(panel);
+        });
+
+        panel.addEventListener('keydown', function (e) {
+            var face = e.target.closest('.sc2-card-face');
+            if (face && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                selectChannel(face.closest('.stock-row'), panel);
+            }
+        });
 
         panel.addEventListener('click', function (e) {
             var face = e.target.closest('.sc2-card-face');

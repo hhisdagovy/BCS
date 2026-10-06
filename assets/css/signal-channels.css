@@ -2,6 +2,10 @@
 
 .card-stocks.sc2-panel {
     padding: 1.15rem 1.2rem 1.25rem;
+    border-color: rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    background: #111419;
+    box-shadow: none;
 }
 
 .sc2-header {
@@ -43,7 +47,7 @@
     background: rgba(201, 176, 55, 0.08);
     color: var(--primary-gold);
     font-size: 0.68rem;
-    font-weight: 800;
+    font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
 }
@@ -112,9 +116,8 @@
     background: rgba(255, 255, 255, 0.04);
     color: rgba(255, 255, 255, 0.62);
     font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0;
     cursor: pointer;
     transition: background 0.18s, border-color 0.18s, color 0.18s;
     flex-shrink: 0;
@@ -241,34 +244,34 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    padding: 0.85rem 0.8rem 0.75rem;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(160deg, rgba(14, 19, 31, 0.96), rgba(7, 10, 17, 0.98));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    gap: 0.65rem;
+    padding: 1.1rem 1rem 1rem;
+    border-radius: 8px;
+    border: 0;
+    background: #171b21;
+    box-shadow: none;
     cursor: pointer;
-    transition: border-color 0.22s, box-shadow 0.22s, transform 0.22s;
+    transition: background 0.18s, box-shadow 0.18s;
 }
 
 .sc2-card-face:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.14);
+    background: #1b2027;
 }
 
 .stock-row.sc2-selected .sc2-card-face {
-    border-color: rgba(201, 176, 55, 0.55);
-    box-shadow:
-        0 0 0 1px rgba(201, 176, 55, 0.22),
-        0 0 22px rgba(201, 176, 55, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 -2px 0 var(--primary-gold);
+}
+
+.sc2-card-face:focus-visible {
+    outline: 2px solid var(--primary-gold);
+    outline-offset: 3px;
 }
 
 .sc2-card-head {
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    padding-right: 1rem;
+    padding-right: 0;
 }
 
 .sc2-card-copy {
@@ -279,24 +282,21 @@
 }
 
 .sc2-card-head .stock-ticker-icon {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 8px;
-    font-size: 0.85rem;
+    display: none;
 }
 
 .sc2-card-sym {
-    font-size: 0.92rem;
-    font-weight: 800;
+    font-size: 0.875rem;
+    font-weight: 550;
     color: var(--light-text);
     line-height: 1.1;
 }
 
 .sc2-card-name {
     font-size: 0.62rem;
-    color: rgba(255, 255, 255, 0.42);
+    color: var(--gray-text);
     line-height: 1.2;
-    max-width: 7.5rem;
+    max-width: 100%;
     overflow-x: clip;
     overflow-y: hidden;
     text-overflow: ellipsis;
@@ -307,41 +307,46 @@
     display: flex;
     flex-direction: column;
     gap: 0.12rem;
+    align-items: flex-start;
+    margin-top: 0.6rem;
 }
 
 .sc2-quote-block .sc-price {
-    font-size: 1.15rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 1.65rem;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
 }
 
 .sc2-quote-block .sc-change {
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-size: 0.65rem;
+    font-weight: 500;
 }
 
 .sc2-sparkline {
     width: 100%;
-    height: 2rem;
+    height: 2.75rem;
+    margin: 0.45rem 0 0.25rem;
     display: block;
     overflow: visible;
 }
 
 .sc2-sparkline .sc2-spark-line {
     fill: none;
-    stroke-width: 2;
+    stroke-width: 1.35;
+    vector-effect: non-scaling-stroke;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
 .sc2-sparkline .sc2-spark-area {
     stroke: none;
-    opacity: 0.14;
+    opacity: 0;
 }
 
-.sc2-sparkline.up .sc2-spark-line { stroke: #4ade80; }
+.sc2-sparkline.up .sc2-spark-line { stroke: #8b959f; }
 .sc2-sparkline.up .sc2-spark-area { fill: #4ade80; }
-.sc2-sparkline.down .sc2-spark-line { stroke: #f87171; }
+.sc2-sparkline.down .sc2-spark-line { stroke: #8b959f; }
 .sc2-sparkline.down .sc2-spark-area { fill: #f87171; }
 
 .sc2-sparkline.loading .sc2-spark-line {
@@ -359,16 +364,15 @@
     align-items: center;
     gap: 0.35rem;
     font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0;
 }
 
-.sc2-sentiment.up { color: #4ade80 !important; }
-.sc2-sentiment.down { color: #f87171 !important; }
+.sc2-sentiment.up { color: #9fbead !important; }
+.sc2-sentiment.down { color: #c2938f !important; }
 
 .sc2-sentiment i {
-    font-size: 0.58rem;
+    display: none;
 }
 
 .sc2-dots {
@@ -471,18 +475,10 @@
         height: 100%;
     }
 
-    .sc2-card-head { padding-right: 3.25rem; }
-
     .sc2-quote-block {
-        position: absolute;
-        top: 0.72rem;
-        right: 0.75rem;
-        align-items: flex-end;
-        gap: 0.05rem;
+        position: static;
     }
 
-    .sc2-quote-block .sc-price { font-size: 0.92rem; }
-    .sc2-quote-block .sc-change { font-size: 0.62rem; }
 }
 
 @media (max-width: 1200px) {
@@ -508,6 +504,34 @@
     }
 
     .card-stocks.sc2-panel .stock-row {
-        flex: 0 0 9.5rem;
+        flex: 0 0 11rem;
     }
 }
+
+/* Engine results are separate from the stock quote and price sparkline. */
+.sc2-weather-intro { margin-bottom: 0.5rem; }
+.sc2-weather-intro > p { margin: 0 0 0.35rem; font-size: 0.75rem; line-height: 1.5; }
+.sc2-weather-intro strong { color: var(--light-text); margin-right: 0.5rem; }
+.sc2-weather-intro span, .sc2-weather-status { color: var(--gray-text); }
+.sc2-weather-help { font-size: 0.72rem; line-height: 1.6; color: var(--gray-text); }
+.sc2-weather-help summary { cursor: pointer; color: var(--primary-gold); min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.sc2-weather-help p { max-width: 75ch; margin: 0.35rem 0 0.75rem; }
+.sc2-weather-status { font-size: 0.67rem; line-height: 1.5; margin: 0 0 0.5rem; }
+.sc2-weather { display: flex; flex-direction: column; gap: 0.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.65rem; }
+.sc2-weather-heading { display: flex; justify-content: space-between; gap: 0.3rem; color: var(--gray-text); font-size: 0.65rem; }
+.sc2-weather-state { font-weight: 500; }
+.sc2-weather-r { font-size: 1.8rem; font-weight: 400; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; line-height: 1.25; color: var(--light-text); }
+.sc2-weather-label, .sc2-weather-sample, .sc2-weather-streak { font-size: 0.65rem; line-height: 1.5; color: var(--gray-text); }
+.sc2-weather[data-state="hot"] .sc2-weather-state { color: #9fbead; }
+.sc2-weather[data-state="cold"] .sc2-weather-state { color: #c2938f; }
+.sc2-weather[data-state="incomplete"] .sc2-weather-state { color: var(--primary-gold); }
+.sc2-weather-row { margin-left: auto; text-align: right; }
+.sc2-weather-row .sc2-weather-r { font-size: 0.85rem; }
+.sc2-weather-row .sc2-weather-heading { justify-content: flex-end; }
+.sc2-weather-row .sc2-weather-label { display: none; }
+.sc2-weather-row .sc2-weather { border: 0; padding: 0; }
+.card-stocks.sc2-panel .sc2-card-head { padding-right: 0; }
+.card-stocks.sc2-panel .sc2-quote-block { position: static; align-items: flex-start; margin-top: 0; }
+.card-stocks.sc2-panel .sc2-quote-block .sc-price { font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; }
+.sc2-quote-label { color: var(--gray-text); font-size: 0.6rem; }
+.sc2-card-face:focus-visible, .sc2-weather-help summary:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }
