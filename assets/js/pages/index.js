@@ -123,7 +123,7 @@
 
             /* Click anywhere on the hero to glide the split there — and keep it. */
             hero.addEventListener('click', function (ev) {
-                if (ev.target.closest('.tape-cta')) return;
+                if (ev.target.closest('.tape-cta, .ac-play-pause')) return;
                 if (ev.target === handle || ev.target.parentElement === handle) return;
                 if (window.matchMedia('(max-width: 768px)').matches) return;
                 const pct = pctFromEvent(ev);
@@ -427,57 +427,5 @@
             }
         })();
 
-        /* ============================================================
-           THE LIFE OF A SIGNAL
-           Four stages: signal sent, TP1, TP2, closed at TP3. Each callout
-           owns a stage; making it current sets data-stage on the alert card
-           and CSS does the rest (which log line shows, which targets are lit).
-           Desktop: hover a stage to jump the card to it.
-           Mobile:  the same four stages auto-advance with the tour dots.
-           ============================================================ */
-        (function () {
-            const diagram = document.querySelector('.anatomy-diagram');
-            if (!diagram) return;
-            const card = diagram.querySelector('.alert-card');
-            if (!card) return;
-
-            /* Stages come from the card's own log lines. The flanking callouts
-               that used to define them are gone, so the card is the single
-               source of truth for how many stages exist. */
-            const stages = Array.prototype.slice.call(
-                card.querySelectorAll('.ac-line[data-stage]'))
-                .map(function (l) { return l.getAttribute('data-stage'); });
-            if (!stages.length) return;
-
-            const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-            let tourIdx = 0;
-            let tourTimer = null;
-
-            function goToStep(i) {
-                const next = (i + stages.length) % stages.length;
-                const wrapped = next === 0 && tourIdx === stages.length - 1;
-                tourIdx = next;
-                const line = card.querySelector('.ac-line[data-stage="' + stages[tourIdx] + '"]');
-                const event = line ? line.getAttribute('data-event') : '';
-                card.setAttribute('data-stage', stages[tourIdx]);
-                card.setAttribute('data-event', event || stages[tourIdx]);
-                card.querySelectorAll('.ac-tp[data-tp]').forEach(function (chip) {
-                    const target = chip.getAttribute('data-tp');
-                    const reached = (event === 'tp1' && target === '1') ||
-                        (event === 'tp2' && (target === '1' || target === '2')) ||
-                        (event === 'tp3' && (target === '1' || target === '2' || target === '3'));
-                    chip.classList.toggle('is-reached', reached);
-                });
-                /* The close stage has just finished showing: tell the live-data
-                   module to flip the board to the next signal in its roster. */
-                if (wrapped) card.dispatchEvent(new CustomEvent('bcs:signal-wrap'));
-            }
-            function restartTimer() {
-                if (tourTimer) clearInterval(tourTimer);
-                if (mqReduce.matches) return;
-                tourTimer = setInterval(function () { goToStep(tourIdx + 1); }, 3600);
-            }
-
-            goToStep(0);
-            restartTimer();
-        })();
+        /* The homepage historical play in index-app.js owns the signal stages,
+           recorded target states and automatic next-trade transition. */
