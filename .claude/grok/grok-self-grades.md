@@ -1248,3 +1248,11 @@ Entry format (match the style of the other logs exactly):
 - What I did: Removed `normalizeSignals` and `MEASURED_ASSUMPTIONS` from the second top-level static import in assets/js/pages/index-app.js. Two static imports binding the same names in one module is a SyntaxError ("Identifier has already been declared") that killed the module and failed the e2e-smoke suite.
 - What cost the points: the duplicate import shipped without a local parse check; CI smoke caught it.
 - Banked: duplicate-static-import-names-crash-module
+
+### 2026-10-06 · chore(memory): bank PR #670 exit-premium-guard
+- Task: Close the memory-flywheel CI gate on the PR #670 merge (exit-premium-guard); bank the lesson so the guard's heuristics stay explicit.
+- Self-grade: **9/10**
+- Applied prior lessons: touch-price-not-target-20260930 (exit_price is a spot field that can hold premiums, never reprice a bogus spot).
+- What I did: Described the merged change. repriceSignal now treats an exit_price below half the entry spot as the recorded option exit premium: it computes the true contract return from entry premium to that value and flags the row recorded-exit-premium (AAPL -10.9%, AMZN -20.9% instead of +11809% / +6803% fantasy BS numbers). Mirror guard: exit_price above 2x entry is excluded as bad-exit-spot. The track-record projected-return sub-line shows the premium flow for recorded-exit-premium rows so it never reads like a 99% stock collapse. Added the four-row regression test scripts/test-exit-premium-guard.mjs (AAPL/AMZN/SPY puts and calls) plus the npm test:exit-premium-guard script. The same merge carried the MFI homepage toFixed(2) fix (index-app.js, 1 line).
+- What cost the points: the #670 merge shipped without the grade and bank entries, so the gate failed on main and needed this chore(memory) follow-up.
+- Banked: exit-price-premium-not-spot-20261006
