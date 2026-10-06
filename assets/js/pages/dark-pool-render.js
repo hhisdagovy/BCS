@@ -1,4 +1,4 @@
-// Pure render helpers for the Dark Pool member dashboard.
+// Pure render helpers for the Unusual Activity Monitor member dashboard.
 // No DOM access, no imports: safe to unit test in Node.
 // Copy style: short declarative sentences, no em dashes, numbers over adjectives.
 

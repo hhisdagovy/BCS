@@ -30,7 +30,7 @@ const COLUMNS = [
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
-  { key: 'dark_pool_activity_pct', label: 'Dark Pool Activity', numeric: true },
+  { key: 'dark_pool_activity_pct', label: 'Unusual Activity', numeric: true },
   { key: 'sparkline', label: 'Trend', sortable: false },
   { key: 'call_ratio', label: 'Call Ratio', numeric: true },
   { key: 'market_cap', label: 'Mkt Cap', numeric: true },
@@ -104,14 +104,10 @@ async function loadData() {
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
-    state.method = payload.method || '';
     const label = asOfLabel(payload);
     el('dp-asof').textContent = label
       ? 'Off-exchange tape prints through ' + label + '.'
       : 'Off-exchange tape prints.';
-    el('dp-method').textContent = state.method
-      ? state.method + ' Estimated from public trade prints. Not true dark-pool venue data.'
-      : 'Estimated from public trade prints. Not true dark-pool venue data.';
     renderBody();
     setStatus('ok');
   } catch (err) {
