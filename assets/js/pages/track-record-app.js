@@ -96,11 +96,16 @@
         function chooseClosedAt(r) {
             return r.closed_at || r.tp2_at || r.tp1_at || r.timestamp || null;
         }
-        /* Stock-movement P/L from underlying entry → exit price, direction-aware. */
+        /* Stock-movement P/L from underlying entry → exit price, direction-aware.
+           Returns null when the exit price is implausible as an underlying
+           price (some rows stored the option exit premium in exit_price,
+           e.g. 2.45 for an AAPL put entered at 328.62; treating that as the
+           spot fabricates a -99.8% "move" and crushes the profit factor). */
         function stockPnl(r) {
             const entry = r.price != null ? Number(r.price) : null;
             const exit  = chooseExit(r);
             if (entry == null || exit == null || entry <= 0) return null;
+            if (exit < entry * 0.5 || exit > entry * 2) return null;
             const isCall = (r.contract_type || 'Call').toLowerCase() === 'call';
             return isCall
                 ? ((exit  - entry) / entry) * 100
