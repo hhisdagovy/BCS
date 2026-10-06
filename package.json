@@ -14,6 +14,7 @@
     "build:thought-web": "npm ci --prefix src/modules/thought-web && npm run build --prefix src/modules/thought-web",
     "verify:signals": "node scripts/build-signal-pages.mjs --check",
     "test:replay": "node scripts/test-replay.mjs",
+    "test:exit-premium-guard": "node scripts/test-exit-premium-guard.mjs",
     "test:equity-curve": "node scripts/test-equity-curve-parity.mjs",
     "test:merge-routines": "node scripts/test-merge-routine-prs.mjs",
     "merge:routines": "node scripts/merge-routine-prs.mjs",

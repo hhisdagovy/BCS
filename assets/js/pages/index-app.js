@@ -1312,7 +1312,7 @@
             function faceTargets(row, isPut) {
                 const bits = [];
                 if (row.vwap != null) bits.push('VWAP ' + money(row.vwap));
-                if (row.mfi != null) bits.push('MFI ' + Number(row.mfi));
+                if (row.mfi != null) bits.push('MFI ' + Number(row.mfi).toFixed(2));
                 if (row.volume != null) bits.push('Volume ' + Number(row.volume).toLocaleString('en-US'));
                 return [
                     [card.querySelector('.ac-ticker'), row.stock],

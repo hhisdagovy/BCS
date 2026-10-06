@@ -193,6 +193,47 @@
 
         .dmc-session-mark.now { color: rgba(201,176,55,0.9); }
 
+        /* ─── Dark Pool section (primary home; dark-pool.html stays live) ─── */
+        .dash-darkpool {
+            padding: 0 clamp(1.25rem, 3vw, 3rem) 2rem;
+            max-width: 1760px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .ddp-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .ddp-title-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+
+        .ddp-scope {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-gold, #b3a17d);
+            border: 1px solid rgba(179, 161, 125, 0.35);
+            border-radius: 999px;
+            padding: 0.15rem 0.55rem;
+            white-space: nowrap;
+        }
+
+        .ddp-asof {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.45);
+            white-space: nowrap;
+        }
+
         /* ─── Mission panels ─── */
         .dmc-panels-outer {
             padding: 0 2rem 1.75rem;
@@ -1648,6 +1689,14 @@
         @media (max-width: 768px) {
             .main-content {
                 padding: 0 1rem 2rem;
+            }
+
+            .dash-darkpool {
+                padding: 0 1rem 1.5rem;
+            }
+
+            .ddp-asof {
+                font-size: 0.68rem;
             }
 
             .dmc-greeting { padding: 6rem 1.25rem 1.25rem; }

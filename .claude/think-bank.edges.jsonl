@@ -964,3 +964,5 @@
 {"from":"signal-description-activity-height","to":"dashboard-preview-shares-screener-ranking","rel":"applies"}
 {"from":"historical-play-levels-require-stored-plans","to":"proof-surfaces-fail-empty-not-fake","rel":"applies"}
 {"from":"historical-play-levels-require-stored-plans","to":"aspect-ratio-charts-need-max-height","rel":"applies"}
+{"from": "dashboard-section-fold-via-lazy-loader", "to": "progressive-enhancement-static-first", "rel": "complements"}
+{"from": "dashboard-section-fold-via-lazy-loader", "to": "client-service-need-first", "rel": "serves"}
