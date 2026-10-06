@@ -574,13 +574,21 @@
                 + (labels[flag] || 'Excluded · contract model unavailable') + '</span>';
         }
         function projectedContractReturnCell(r, entry, exit) {
-            const flow = (entry != null && exit != null)
-                ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
-                : '';
             const premium = r.premium == null ? null : Number(r.premium);
             const rep = premium > 0
                 ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * CONTRACT_MULTIPLIER))
                 : null;
+            /* Rows whose exit_price actually holds the option exit premium (not
+               the underlying spot) show the premium flow instead, so the
+               sub-line never reads like a 99% stock collapse. */
+            const recordedExit = rep && rep.contractFlag === 'recorded-exit-premium'
+                && Number.isFinite(rep.entryBasis) && Number.isFinite(rep.exitBasis)
+                ? '<span class="tr-pnl-sub">' + fmtMoney(rep.entryBasis) + ' → ' + fmtMoney(rep.exitBasis)
+                    + ' <span class="tr-pnl-model-note">premium</span></span>'
+                : (entry != null && exit != null)
+                    ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
+                    : '';
+            const flow = recordedExit;
             if (!rep || rep.contractReturn == null) {
                 return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>'
                     + flow + contractModelNote(rep) + '</td>';
