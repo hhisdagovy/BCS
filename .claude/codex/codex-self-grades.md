@@ -1550,3 +1550,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: CSS-only change isolated to the live contract value component.
 - What cost the points: Final visual confirmation depends on the live authenticated preview.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove redundant contract steppers
+- Task: Remove duplicate plus/minus controls when the number input already has native up/down controls.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led control review.
+- What I did: Removed the custom plus/minus buttons and kept the bounded numeric contracts input as the single quantity control.
+- Verification: Render source remains valid and the change is isolated to the live contract control markup.
+- Delivery: Commit follows on the current isolated branch.
