@@ -1509,3 +1509,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Gap: The environment has no connected visible-browser API; automatic opening is unavailable. The verified no-store local server is left running on port 8160, with a direct review link. Browser checks used installed Chromium. Tablet frame breakpoints and 320px captions needed refinement before the final pass.
 - Delivery: Separate branch and review PR; no production merge or deployment.
 - Cold-load comparison: desktop CLS 0.00080 integrated versus 0.00084 baseline; mobile CLS 0 for both in this run. The new frame starts at its reserved height.
+
+### 2026-10-08 · Diagnose inaccessible Codex preview handoff
+- Task: The local preview does not open in the Codex preview panel.
+- Self-grade: **6/10**. Solve 5, BCS fit 10, restraint 10, efficiency 5.
+- Applied lessons: requested-preview-lifetime-outlives-turn and localhost-port-may-serve-stale-worktree. Route: preview not opening → debug.
+- Finding: The port 8160 server still responds HTTP 200. This session has no visible-browser tool, forwarding tool or configured browser capability. The localhost link points to the cloud workspace and is not proof of user access. GitHub PR checks pass where completed; no online deployment URL is available.
+- Fallback: Exported the existing integration section as one self-contained HTML review file outside the repository, embedding the approved frame, GSAP and crest. It requires no server or external assets. The product and production are unchanged.
+- Gap: Cannot open the requested Codex panel with the tools provided. The prior handoff did not deliver a user-visible page. Repeated broad tool searches and an inaccessible /mnt/data path were avoidable; inspect precise capabilities, report limits, and provide the local artifact promptly.
