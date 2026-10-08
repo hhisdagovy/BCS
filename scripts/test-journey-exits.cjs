@@ -1,0 +1,118 @@
+// Verify user-visible selection, alert delivery, right-index contact and compact layouts.
+const puppeteer = require(process.env.BCS_PUPPETEER_PATH || 'puppeteer-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const base = process.env.BCS_PREVIEW_URL || 'http://127.0.0.1:8160/';
+const out = require('node:path').resolve(process.env.BCS_JOURNEY_REVIEW_DIR || 'artifacts/journey-exits');
+const cases = JSON.parse(fs.readFileSync('assets/animations/signal-journey/exit-stories.json')).cases;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+(async () => {
+    const browser = await puppeteer.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    let checks = 0;
+    const check = (value, message) => { assert.ok(value, message); checks++; };
+    const errors = [], warnings = [];
+    try {
+        fs.mkdirSync(out, { recursive: true });
+        const page = await browser.newPage();
+        page.on('pageerror', e => errors.push(e.message));
+        page.on('console', m => { if (m.type() === 'warning') warnings.push(m.text()); });
+        await page.setViewport({ width: 1440, height: 1000 });
+        await page.goto(base, { waitUntil: 'domcontentloaded' });
+        await wait(1500);
+        await page.$eval('#signal-journey', e => e.scrollIntoView());
+        await page.waitForSelector('#signal-journey-frame[data-story-ready]');
+        const getFrame = () => page.frames().find(f => f.url().includes('/animations/signal-journey/'));
+        let frame = getFrame();
+        const seek = t => frame.evaluate(t => { tl.pause().seek(t, false); }, t);
+        const alpha = id => frame.evaluate(id => Number(getComputedStyle(document.getElementById(id)).opacity), id);
+        for (const [start, x, y] of [[10.6,149,335],[13.65,228,251],[16.2,157,480],[47.15,149,335],[49.85,228,251],[52,157,480]]) {
+            await seek(start + .46);
+            const contact = await frame.evaluate(({x,y}) => {
+                const finger = document.getElementById('right-index-contact');
+                const point = new DOMPoint(138,389).matrixTransform(finger.getScreenCTM());
+                const target = new DOMPoint(x,y).matrixTransform(document.getElementById('carried-phone').getScreenCTM());
+                return {distance:Math.hypot(point.x-target.x,point.y-target.y), hand:document.getElementById('tap-hand').dataset.hand};
+            }, {x,y});
+            check(contact.hand === 'right' && contact.distance < .1, 'Right index misses button at ' + start);
+            check(await alpha('grip') === 0 && await alpha('tap-hand') === 1, 'Two hand poses overlap at tap ' + start);
+        }
+        await seek(10.4);
+        check(await alpha('grip') === 1 && await alpha('grip-thumb') === 1, 'Right grip does not lift the phone');
+        for (const item of cases) {
+            const group = ['initial-stop','trailing-stop'].includes(item.key) ? 'stops' : 'session';
+            await page.click('#journey-tab-' + group);
+            await page.waitForSelector('#signal-journey-frame[data-story-ready]');
+            await page.select('#journey-example', item.key);
+            await page.waitForFunction(key => document.getElementById('signal-journey-frame').getAttribute('src').includes('/'+key+'.html') && document.getElementById('signal-journey-frame').dataset.storyReady===key, {}, item.key);
+            frame = getFrame();
+            const meta = await frame.evaluate(() => window.__storyMeta);
+            check(meta.key === item.key, 'Wrong selected example ' + item.key);
+            check(await page.$eval('#journey-example', e => e.value) === item.key, 'Selector does not match frame');
+            await seek(12.2);
+            const entry = await frame.$eval('#channel-entry', e => e.textContent);
+            check(entry.includes(item.record.stock) && entry.includes('$'+item.record.strike), 'Entry is not the recorded contract');
+            await seek(meta.exitStart + 5.6);
+            check(await alpha('notification-exit') === 1, 'Exit does not reach phone ' + item.key);
+            check((await frame.$eval('#notification-exit', e => e.textContent)).includes(item.short), 'Exit reason missing on phone ' + item.key);
+            const tint=await frame.$eval('#notification-exit .green',e=>getComputedStyle(e).fill);check(tint===(['initial-stop','continuation'].includes(item.key)?'rgb(199, 131, 124)':'rgb(226, 207, 181)'),'Exit alert tint does not match its reason '+item.key);
+            await seek(meta.readExit - .6);
+            check(await alpha('channel-exit') === 1, 'Exit channel unreadable ' + item.key);
+            await seek(meta.closeOrder + .9);
+            check(await alpha('close-confirm') === 1, 'Client close missing ' + item.key);
+            check(await frame.$eval('#watch-card', e => e.textContent.includes('ILLUSTRATED PATH')), 'Unlabelled price illustration');
+            if (item.key === 'trailing-stop' || item.key === 'spy-eod') {
+                for (const [time,id] of [[27.2,'notification-tp1'],[34.8,'notification-tp2']]) {
+                    await seek(time);check(await alpha(id) === 1, 'Recorded TP alert missing ' + item.key);
+                    const marker=id.endsWith('tp1')?'exit-tp1':'exit-tp2';check(await alpha(marker)===1,'TP chart marker missing '+item.key);
+                    const prefix=id.endsWith('tp1')?'tp1':'tp2';const notice=await frame.$eval('#'+id,e=>e.textContent);check(notice.includes('$'+Number(item.record[prefix+'_price']).toFixed(2)),'TP price does not match record '+item.key);
+                }
+            }
+            if (item.key === 'trailing-stop') {
+                await seek(21);check(await alpha('stop-step-1') === 0, 'Trailing stop lifts early');
+                await seek(22.4);check(await alpha('stop-step-1') === 1 && await alpha('stop-step-2') === 0, 'First trailing lift missing');
+                await seek(30);check(await alpha('stop-step-2') === 1, 'Second trailing lift missing');
+            }
+            for (const [width,height] of [[390,844],[320,568],[430,932]]) {
+                await page.setViewport({width,height});await wait(160);
+                for (const time of [11.06,22,meta.exitStart+5.6,meta.closeOrder+.9]) {
+                    await seek(time);await wait(20);
+                    const fit = await frame.evaluate(() => {
+                        const copy = document.querySelector('.mobile-copy').getBoundingClientRect();
+                        const phone = document.querySelector('.mobile-phone').getBoundingClientRect();
+                        return { bottom:copy.bottom,top:copy.top,height:document.body.offsetHeight,phone:phone.bottom,overflow:document.documentElement.scrollWidth>innerWidth };
+                    });
+                    check(!fit.overflow && fit.top >= 0 && fit.bottom <= fit.height + 1 && fit.phone <= fit.height + 1, 'Mobile content clipped ' + item.key + ' ' + width + ' @ ' + time + ' ' + JSON.stringify(fit));
+                }
+                const fit = await page.$eval('#signal-journey', e => ({height:e.offsetHeight,viewport:window.visualViewport?.height||innerHeight}));
+                check(fit.height <= fit.viewport - 96 + 2, 'Section does not fit below nav ' + width);
+                await page.$eval('#signal-journey', e => e.scrollIntoView());
+                await seek(meta.exitStart - .2);
+                if (width === 390) await page.screenshot({path:out+'/'+item.key+'-mobile.png'});
+            }
+            await page.setViewport({width:1440,height:1000});await wait(160);
+            await page.$eval('#signal-journey', e => e.scrollIntoView());
+            await seek(meta.exitStart + 5.6);
+            await page.screenshot({path:out+'/'+item.key+'-desktop.png'});
+        }
+        // The finished story advances within its selected group without a Replay button.
+        await page.click('#journey-tab-stops');await page.waitForSelector('#signal-journey-frame[data-story-ready]');frame=getFrame();
+        await frame.evaluate(() => { tl.pause().seek(window.__journeyDuration-.01,false).play(); });
+        await page.waitForFunction(() => document.getElementById('journey-example').value === 'trailing-stop' && document.getElementById('signal-journey-frame').dataset.storyReady === 'trailing-stop');
+        check(true,'Auto advance failed');
+        await page.focus('#journey-tab-stops');await page.keyboard.press('ArrowRight');await page.waitForSelector('#signal-journey-frame[data-story-ready]');
+        check(await page.$eval('#journey-tab-session', e=>e.getAttribute('aria-selected')==='true'&&document.activeElement===e),'Keyboard tab selection failed');
+        frame=getFrame();await seek(22);await page.evaluate(()=>scrollTo(0,0));await wait(150);
+        check(await frame.evaluate(()=>tl.paused()),'Exit story ignores offscreen pause');
+        await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+        for (const item of cases) {
+            const group=['initial-stop','trailing-stop'].includes(item.key)?'stops':'session';
+            await page.click('#journey-tab-'+group);await page.waitForSelector('#signal-journey-frame[data-story-ready]');
+            await page.select('#journey-example',item.key);await page.waitForSelector('#signal-journey-frame[data-story-ready]');frame=getFrame();await wait(80);
+            check(await frame.evaluate(()=>tl.paused()&&getComputedStyle(document.querySelector('.static-summary')).display==='block'&&getComputedStyle(document.querySelector('.journey-content')).opacity==='1'),'Cold static summary fails '+item.key);
+        }
+        check(errors.length===0,'Browser errors: '+errors.join('; '));
+        check(warnings.length===0,'Browser warnings: '+warnings.join('; '));
+        const report={checks,cases:cases.map(c=>c.key),mobileViewports:[[390,844],[320,568],[430,932]],errors,warnings};
+        fs.writeFileSync(out+'/verification.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+    } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});
