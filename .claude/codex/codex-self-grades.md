@@ -1571,3 +1571,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Applied text-field appearance to the contracts input and removed WebKit spinner buttons while preserving numeric validation.
 - Verification: CSS-only change isolated to the contracts field.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Move Modeled control to lower left
+- Task: Move the Modeled control to the bottom-left of the live contract value box.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led control placement.
+- What I did: Anchored the Modeled control to the lower-left, added bottom space, and kept the contracts input clear of it.
+- Verification: CSS-only change isolated to the live contract value block.
+- Delivery: Commit follows on the current isolated branch.
