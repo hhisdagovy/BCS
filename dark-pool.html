@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Unusual Activity Monitor - Blue Chip Signals</title>
+    <title>Unusual Activity - Blue Chip Signals</title>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
@@ -19,36 +19,76 @@
 
     <main class="dp-wrap">
         <header class="dp-head">
-            <p class="dp-kicker">Member tools</p>
-            <h1>Unusual Activity Monitor</h1>
-            <p class="dp-sub" id="dp-asof">Loading market data.</p>
+            <div>
+                <p class="dp-kicker">Market intelligence</p>
+                <h1>Unusual Activity</h1>
+                <p class="dp-sub">Track off-exchange volume across the market.</p>
+            </div>
+            <div class="dp-update"><span class="dp-label">Latest snapshot</span><p id="dp-asof">Checking data</p></div>
         </header>
 
-        <div class="dp-tabs" role="tablist" aria-label="Activity period">
-            <button class="dp-tab" role="tab" aria-selected="true" data-tab="daily">Daily</button>
-            <button class="dp-tab" role="tab" aria-selected="false" data-tab="weekly">Weekly</button>
-        </div>
+        <section class="dp-summary" id="dp-summary" aria-label="Snapshot overview" hidden>
+            <div><span class="dp-label">Symbols tracked</span><strong id="dp-total">—</strong></div>
+            <div><span class="dp-label">Off-exchange shares</span><strong id="dp-volume">—</strong></div>
+            <div><span class="dp-label">Highest activity</span><strong id="dp-leader">—</strong></div>
+            <div><span class="dp-label">Advancing / declining</span><strong id="dp-breadth">—</strong></div>
+        </section>
 
-        <div class="dp-loading" id="dp-loading">Loading unusual activity data.</div>
+        <section class="dp-workspace" aria-label="Activity screener">
+            <div class="dp-tabs" role="tablist" aria-label="Activity period">
+                <button id="dp-daily-tab" class="dp-tab" role="tab" aria-selected="true" aria-controls="dp-daily-panel" data-tab="daily">Daily activity</button>
+                <button id="dp-weekly-tab" class="dp-tab" role="tab" aria-selected="false" aria-controls="dp-weekly-panel" tabindex="-1" data-tab="weekly">Weekly history</button>
+            </div>
 
-        <div class="dp-error-card" id="dp-error" hidden>
-            <strong>Unusual activity data is unavailable right now.</strong>
-            <span>The morning update has not landed yet. Check back after 9:00 AM ET.</span>
-        </div>
-
-        <div class="dp-note" id="dp-weekly-note" hidden>
-            Weekly rankings need 5 trading days of history. Check back after the first week of tracking.
-        </div>
-
-        <div class="dp-card" id="dp-table-card" hidden>
-            <table class="dp-table" aria-label="Unusual activity by symbol">
-                <thead>
-                    <tr id="dp-head-row"></tr>
-                </thead>
-                <tbody id="dp-body"></tbody>
-            </table>
-        </div>
-
+            <div id="dp-daily-panel" role="tabpanel" aria-labelledby="dp-daily-tab">
+                <div class="dp-toolbar">
+                    <div class="dp-cap-filters" role="group" aria-label="Market capitalization">
+                        <button type="button" class="dp-filter" data-cap="all" aria-pressed="true">All caps</button>
+                        <button type="button" class="dp-filter" data-cap="large" aria-pressed="false" title="Market cap of $10B or more">Large</button>
+                        <button type="button" class="dp-filter" data-cap="mid" aria-pressed="false" title="Market cap from $2B to under $10B">Mid</button>
+                        <button type="button" class="dp-filter" data-cap="small" aria-pressed="false" title="Market cap under $2B">Small</button>
+                    </div>
+                    <div class="dp-tools">
+                        <label class="dp-search"><span class="dp-sr-only">Search ticker</span><input id="dp-search" type="search" placeholder="Search ticker" autocomplete="off" spellcheck="false"></label>
+                        <label><span class="dp-sr-only">Price direction</span><select id="dp-direction"><option value="all">All moves</option><option value="gainers">Gainers</option><option value="losers">Losers</option></select></label>
+                    </div>
+                </div>
+                <div class="dp-table-meta"><h2>Activity rankings</h2><span id="dp-count" role="status" aria-live="polite">Latest daily snapshot</span></div>
+                <div class="dp-loading" id="dp-loading" role="status">Loading unusual activity data.</div>
+                <div class="dp-error-card" id="dp-error" role="status" hidden>
+                    <strong>Unusual activity data is unavailable right now.</strong>
+                    <p>The latest snapshot could not be loaded. Try again shortly.</p>
+                    <button type="button" class="dp-retry" id="dp-retry">Retry</button>
+                </div>
+                <div class="dp-note" id="dp-empty" role="status" hidden>
+                    <strong id="dp-empty-title">No activity to display.</strong>
+                    <p id="dp-empty-copy">The latest snapshot does not contain any symbols.</p>
+                    <button type="button" class="dp-retry" id="dp-clear" hidden>Clear filters</button>
+                </div>
+                <div class="dp-card" id="dp-table-card" role="region" aria-label="Scrollable activity rankings" tabindex="0" hidden>
+                    <table class="dp-table" aria-label="Unusual activity by symbol">
+                        <thead><tr id="dp-head-row"></tr></thead>
+                        <tbody id="dp-body"></tbody>
+                    </table>
+                </div>
+                <div class="dp-table-footer"><span>Daily snapshot · Select a column to sort</span><span>Market cap in USD</span></div>
+            </div>
+            <div id="dp-weekly-panel" role="tabpanel" aria-labelledby="dp-weekly-tab" hidden>
+                <div class="dp-table-meta dp-weekly-meta"><h2>Latest 5 trading sessions</h2><span id="dp-weekly-count" role="status"></span></div>
+                <div class="dp-card" id="dp-weekly-card" role="region" aria-label="Scrollable historical activity" tabindex="0" hidden>
+                    <table class="dp-table dp-weekly-table" aria-label="Historical off-exchange activity">
+                        <thead><tr><th scope="col">Ticker</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="dp-num">Off-exchange shares</th><th scope="col" class="dp-num">Average activity</th><th scope="col" class="dp-num">Sessions</th></tr></thead>
+                        <tbody id="dp-weekly-body"></tbody>
+                    </table>
+                </div>
+                <div class="dp-note dp-history-note" id="dp-weekly-note">
+                    <span class="dp-label">Weekly activity</span>
+                    <h2>History is not available yet.</h2>
+                    <p>Historical comparisons require 5 trading sessions per symbol. They will appear when the feed includes enough records.</p>
+                </div>
+            </div>
+        </section>
+        <p class="dp-footnote" id="dp-method">Estimated from public trade prints. Venue attribution is unavailable.</p>
     </main>
 
     <script src="assets/js/footer-component.js"></script>

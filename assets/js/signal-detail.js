@@ -426,6 +426,7 @@
             + ' data-play-entry="' + num(s.playEntry != null ? s.playEntry : s.price) + '"'
             + ' data-play-tp1="' + num(s.playTp1) + '"'
             + ' data-play-tp2="' + num(s.playTp2) + '"'
+            + ' data-play-tp3="' + num(s.playTp3) + '"'
             + ' data-play-stop="' + num(s.playStop) + '"'
             + (demo ? ' data-demo="1"' : '')
             + '></div>'
@@ -457,10 +458,12 @@
                     direction: el.getAttribute('data-direction'),
                     timestamp: el.getAttribute('data-timestamp'),
                     demoMode: el.getAttribute('data-demo') === '1',
+                    responsive: !!el.closest('.sig-detail-history'),
                     play: {
                         entry: numAttr('data-play-entry'),
                         tp1: numAttr('data-play-tp1'),
                         tp2: numAttr('data-play-tp2'),
+                        tp3: numAttr('data-play-tp3'),
                         stop: numAttr('data-play-stop')
                     }
                 });
@@ -622,10 +625,10 @@
         var topBlock = playFirst
             ? '<div class="sig-play-col">' + buildPlayChart(s, opts) + buildReplayToggle(s, opts) + '</div>'
             : tvChart;
-        return '<div class="sig-detail">'
+        var details = buildStatsGrid(s) + buildTimeline(s);
+        return '<div class="sig-detail' + (playFirst ? ' sig-detail-history' : '') + '">'
              + topBlock
-             + buildStatsGrid(s)
-             + buildTimeline(s)
+             + (playFirst ? '<div class="sig-detail-info">' + details + '</div>' : details)
              + '</div>'
              + buildTrackButton(s, rawSignal);
     };

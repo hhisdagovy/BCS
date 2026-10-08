@@ -954,6 +954,16 @@
 {"from": "lazy-trigger-own-container-20260930", "to": "decorative-image-can-be-the-lcp-element", "rel": "relates-to"}
 {"from": "lazy-trigger-own-container-20260930", "to": "lazy-script-missed-domcontentloaded", "rel": "relates-to"}
 {"from": "replay-bars-yahoo-proxy-cache-20260930", "to": "touch-price-not-target-20260930", "rel": "relates-to"}
+{"from":"image-column-stretches-with-text","to":"aspect-ratio-charts-need-max-height","rel":"complements"}
+{"from":"unusual-activity-page-dark-pool-metric","to":"nav-footer-injection","rel":"refines"}
+{"from":"floating-menus-need-owned-surfaces","to":"nav-footer-injection","rel":"refines"}
+{"from":"dashboard-preview-shares-screener-ranking","to":"member-tool-not-saas-landing","rel":"applies"}
+{"from":"dashboard-preview-shares-screener-ranking","to":"proof-surfaces-fail-empty-not-fake","rel":"applies"}
+{"from":"dashboard-preview-shares-screener-ranking","to":"aspect-ratio-charts-need-max-height","rel":"applies"}
+{"from":"signal-description-activity-height","to":"image-column-stretches-with-text","rel":"applies"}
+{"from":"signal-description-activity-height","to":"dashboard-preview-shares-screener-ranking","rel":"applies"}
+{"from":"historical-play-levels-require-stored-plans","to":"proof-surfaces-fail-empty-not-fake","rel":"applies"}
+{"from":"historical-play-levels-require-stored-plans","to":"aspect-ratio-charts-need-max-height","rel":"applies"}
 {"from": "dashboard-section-fold-via-lazy-loader", "to": "progressive-enhancement-static-first", "rel": "complements"}
 {"from": "dashboard-section-fold-via-lazy-loader", "to": "client-service-need-first", "rel": "serves"}
 {"from":"signal-channels-design-only-preserves-use-case","to":"client-service-need-first","rel":"serves"}

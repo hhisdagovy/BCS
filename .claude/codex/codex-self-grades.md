@@ -1379,6 +1379,69 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 ## 2026-09-30 — illustrated play chart for signal history (THE PLAY rebuild)
 **Task:** Replace the rejected text-based play breakdown in signal history with the real illustrated play (like the PREDICT view's THE PLAY chart) and shrink the oversized "View live chart" button.
 **Grade: 9/10.** Found the actual root causes instead of restyling symptoms: the text box duplicated the lifecycle section (Hamza's real complaint) and the giant toggle was a CSS grid artifact (toggle + empty chart div were unwrapped grid siblings stretching into a giant cell), fixed by wrapping the play column in one div. New signal-play-chart.js renders an SVG session chart modeled on pzCandleSVG from Mission Control: 1m candles via the /api/replay/bars proxy (no new endpoint), dashed E entry, TP1/TP2, red dashed X stop, expected-range wedge entry-to-outer-target, gold signal-time marker, touch dots from direction-aware first-touch detection; draws only logged levels (old signals get candles + entry + honest note, never invented TPs); works for open signals and closed ones, demo mode excluded, dashboard path untouched. "View live chart" is now a small gold text link expanding the TradingView embed on tap. Verified: 45 Node assertions against live-shaped fixtures (winner/open/old/missing-levels, fetch failure, demo mode, toggle expand/collapse, dashboard unchanged). Think-bank: sharpened image-column-stretches-with-text with the grid-sibling face, added illustrated-play-means-real-chart. Cost 1 point: no real-browser render check (no chromium on this VM); Hamza needs eyes on it before merge.
+
+### 2026-10-02 · Dark Pool screener and history detail sizing
+- Task: Add Dark Pool navigation, redesign its dashboard around the supplied tables, fix signal-history chart/detail sizing, and open localhost.
+- Self-grade: **9/10**
+- Applied prior lessons: `member-tool-not-saas-landing`, `nav-footer-injection`, `image-column-stretches-with-text`, `aspect-ratio-charts-need-max-height`, and `verify-in-a-real-browser`.
+- What I did: Fixed the authoritative navigation manifest, built a compact BCS screener with search/cap/direction filters and keyboard sorting/tabs, and added five-session history from real feed records. Grouped history entry details and lifecycle into one column, reset inherited table nowrap, and capped chart height. Verified six widths from 375 to 1440, actual feed data, empty/error/retry states, navigation clicks, and chart toggles. Opened the local member page.
+- What cost the points: Browser layout checks used isolated test-member sessions and replay fixtures. A real authenticated member-account journey remains for the owner preview.
+
+### 2026-10-02 · Unusual Activity naming
+- Task: Rename the page and shared navigation to Unusual Activity, retaining Dark Pool Activity only as the table column heading.
+- Self-grade: **10/10**
+- Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, and `persist-self-grades`.
+- What I did: Updated the title, page heading, desktop/mobile navigation manifest and fallback, loading/error text, table accessible label, and static/runtime provenance copy. Preserved the precise table metric heading and refreshed the user's existing local preview. Static/legal guards passed.
+
+### 2026-10-02 · Navigation pull-down drawer
+- Task: Make the navigation dropdown feel attached to the bar and open like a drawer.
+- Self-grade: **10/10**
+- Applied prior lessons: `floating-menus-need-owned-surfaces`, `nav-footer-injection`, and `verify-in-a-real-browser`.
+- What I did: Anchored desktop disclosures to the nav shell's lower edge, joined their surface across the perimeter seam, centered/clamped their placement, and replaced staggered floating rows with a 300ms whole-drawer motion. Added restrained row hover/focus styles and stopped per-row magnetic movement. Verified the real member preview, public Company/Equities drawers, one-open-menu behavior, desktop bounds, mobile submenu, ArrowDown focus, Escape closing, and eight smoke checks. Refreshed localhost and saved the drawer screenshot.
+
+### 2026-10-02 · Dashboard Unusual Activity preview
+- Task: Add a compact dashboard window into the top five activity readings with access to the full page.
+- Self-grade: **10/10**
+- Applied prior lessons: `member-tool-not-saas-landing`, `proof-surfaces-fail-empty-not-fake`, and `verify-in-a-real-browser`.
+- What I did: Added an on-brand table beside the mission panels using the screener's daily feed, ranked by activity against the trailing 20-day average. Showed prices, signed readings, and the actual snapshot date, excluded missing activity, bounded request time, and kept the full-page link available during failures. Kept the card compact instead of stretching it to the chart height. Verified the actual member dashboard, mobile and intermediate layouts without overflow, the full-page link, actual feed ordering, invalid/empty/error cases, JS syntax, legal/static guards, and secrets scan. Opened the desktop localhost preview.
+
+### 2026-10-02 · Remove mission-panel whitespace
+- Task: Fix the unused space beneath Unusual Activity and inside Sector Rotation.
+- Self-grade: **9/10**
+- Applied prior lessons: `density-is-a-feature`, `aspect-ratio-charts-need-max-height`, and `dashboard-preview-shares-screener-ranking`.
+- What I did: Scoped a 280–340px responsive chart height to the dashboard, stopped neighboring cards from stretching with the chart, and let Sector Rotation end immediately after its tape and footer. Real member desktop measurement fell from 629px to 465px for the panel row, with the activity gap reduced from 211px to 47px. Confirmed the chart, sector tape, and top-five readings remain visible and mobile has no horizontal overflow. Refreshed the local preview.
+- What cost the point: The prior widget pass graded compactness at the card level and missed the 211px gap created by the containing grid row. The user's screenshot exposed that error.
+
+### 2026-10-02 · Main chart with compact side widgets
+- Task: Give the chart the main position, remove the pictured rotation summary, and reduce Unusual Activity to three stocks.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-preview-shares-screener-ranking`, `member-tool-not-saas-landing`, and `remove-refs-in-lockstep`.
+- What I did: Replaced the three-peer row with a wide chart spanning two stacked side widgets. Removed the rotation summary markup and its calculation/DOM references while retaining the heat tape and full-page link. Reduced the feed preview to three rows and updated its caption and accessible label. Desktop card measurements were chart 977×694px and side widgets 425×338px / 425×336px, with matching bottom edges. Tablet puts the chart above two previews; mobile stacks all three with a 360px chart. Verified the real member dashboard at desktop, tablet, and mobile, three actual feed rows, no horizontal overflow, no console errors, JS syntax, and diff checks.
+
+### 2026-10-02 · Signal description alignment and tape caption removal
+- Task: Remove the gap beneath Recent Signal Activity when the description opens and delete the visible sector tape caption.
+- Self-grade: **10/10**
+- Applied prior lessons: `dashboard-preview-shares-screener-ranking`, `image-column-stretches-with-text`, and `remove-refs-in-lockstep`.
+- What I did: Let the desktop activity panel stretch to the featured column and distribute its rows through the added description height. Actual open-state heights match at 455px. Removed the visible tape paragraph and its CSS while preserving the chart description as SVG desc content. Removed the obsolete single-capture suppression left over from the deleted rotation summary. Verified open/collapsed description behavior, mobile overflow, caption absence, SVG accessible description, JS syntax, and diff checks in the real member preview.
+
+### 2026-10-02 · Confirm open PR contains latest refinements
+- Task: Confirm the latest dashboard changes were pushed to the open PR.
+- Self-grade: **10/10**
+- Applied prior lessons: `verify-in-a-real-browser` verification discipline and `persist-self-grades`.
+- What I did: Read PR #667 from GitHub and compared its latest commit with local HEAD. Both are bc6e224, including signal activity alignment and tape caption removal. PR remains open.
+
+### 2026-10-02 · Responsive historical play chart sizing
+- Task: Fix the sizing of the expanded AMZN trade's chart and trading information.
+- Self-grade: **10/10**
+- Applied prior lessons: `aspect-ratio-charts-need-max-height`, `image-column-stretches-with-text`, and `verify-in-a-real-browser`.
+- What I did: Replaced the history chart's fixed 360×205 drawing inside a max-height viewport with geometry measured from its container and redrawn on width changes. Kept default geometry for other consumers and preserved data/level logic. Removed the SVG letterboxing, compacted the play padding and replay button margin, put Entry Details in three columns on large screens, and tightened lifecycle spacing. Actual AMZN expansion reduced from 584px to 488px with a full-width 763×259px SVG. Verified actual member AMZN data at desktop, tablet, and mobile, resize redraw, no horizontal overflow, no console errors, syntax, and diff checks.
+
+### 2026-10-02 · TP1/TP2/TP3 and SL chart levels
+- Task: Show take-profit and stop-loss prices on historical play charts.
+- Self-grade: **8/10**
+- Applied prior lessons: `proof-surfaces-fail-empty-not-fake`, `aspect-ratio-charts-need-max-height`, and `remove-refs-in-lockstep`.
+- What I did: Added missing TP3 to chart attributes, mount options, bounds, outer target, and the plotted levels. Renamed X to SL and printed chart level prices to the cent. Added a compact TP1/TP2/TP3/SL legend with neutral Not logged states for missing values. Read-only production verification found bcs_signals.play_tp1 does not exist; AMZN has no planned levels or recorded TP touch values. Existing migration is already in the repo and remains human-gated. Verified call/put level labels and bounds with a synthetic test fixture, missing levels omitted, actual member AMZN unavailable states, mobile legend reflow, syntax, and diff checks.
+- What cost the points: Original levels cannot be shown for the selected trade because production storage is absent and no signal-time snapshot is available. Frontend support is complete; migration application and original-level recovery are not performed.
 ### 2026-10-06 · Quiet Cards on existing Signal Channels
 - Task: Apply the selected Quiet Cards appearance surgically while preserving current channel use, trade data, and AI breakdowns.
 - Self-grade: **9/10**

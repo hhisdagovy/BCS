@@ -89,6 +89,10 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "Sector Rotation",
             "href": "sector-flow"
+        },
+        {
+            "label": "Unusual Activity",
+            "href": "dark-pool"
         }
     ],
     "adminLinks": [

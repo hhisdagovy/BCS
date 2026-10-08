@@ -462,6 +462,7 @@
                 updateDashboard(state);
                 loadJournalStats();
                 loadSectorFlowPreview();
+                loadUnusualActivityPreview();
                 try {
                     applyChannelAvailability(window.__bcsSignalsChannelMap);
                 } catch (e) {
@@ -478,19 +479,76 @@
             }
         }
 
+        // Same daily feed and ranking as the full Unusual Activity screener.
+        // Missing activity readings cannot enter the top three.
+        async function loadUnusualActivityPreview() {
+            const stateEl = document.getElementById('uap-state');
+            const table = document.getElementById('uap-table');
+            const body = document.getElementById('uap-rows');
+            const dateEl = document.getElementById('uap-date');
+            if (!stateEl || !table || !body) return;
+            try {
+                const response = await fetch('https://api.bluechipsignals.online/api/darkpool', {
+                    cache: 'no-store', signal: AbortSignal.timeout(15000),
+                });
+                if (!response.ok) throw new Error('Activity feed unavailable');
+                const feed = await response.json();
+                const rows = Object.entries(feed.symbols || {})
+                    .filter(([symbol, data]) => /^[A-Z0-9.\-]{1,12}$/.test(symbol) &&
+                        Number.isFinite(data?.dark_pool_activity_pct))
+                    .sort(([a, x], [b, y]) => y.dark_pool_activity_pct - x.dark_pool_activity_pct || a.localeCompare(b))
+                    .slice(0, 3);
+                if (!rows.length) {
+                    stateEl.textContent = 'No activity readings available yet.';
+                    return;
+                }
+                const fragment = document.createDocumentFragment();
+                rows.forEach(([symbol, data]) => {
+                    const row = document.createElement('tr');
+                    const ticker = document.createElement('th');
+                    ticker.scope = 'row';
+                    ticker.textContent = symbol;
+                    const price = document.createElement('td');
+                    price.textContent = Number.isFinite(data.price) && data.price > 0
+                        ? '$' + data.price.toFixed(2) : '—';
+                    const activity = document.createElement('td');
+                    activity.className = 'uap-activity';
+                    const value = data.dark_pool_activity_pct;
+                    activity.textContent = (value > 0 ? '+' : '') + value.toFixed(2) + '%';
+                    row.append(ticker, price, activity);
+                    fragment.append(row);
+                });
+                body.replaceChildren(fragment);
+                const dates = [...new Set(rows.map(([, data]) => data.as_of))];
+                if (dates.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(dates[0])) {
+                    const date = new Date(dates[0] + 'T12:00:00Z');
+                    if (Number.isFinite(date.getTime())) {
+                        dateEl.textContent = new Intl.DateTimeFormat('en-US', {
+                            month: 'short', day: 'numeric', timeZone: 'UTC',
+                        }).format(date);
+                        dateEl.title = 'Snapshot: ' + dates[0];
+                    }
+                } else {
+                    dateEl.textContent = 'Mixed dates';
+                }
+                stateEl.hidden = true;
+                table.hidden = false;
+            } catch (_) {
+                stateEl.textContent = 'Activity unavailable. Open the full page to retry.';
+            }
+        }
+
         // Sector Rotation preview card. Read-only, session timeframe, never
         // blocks dashboard init: any error (including tables not provisioned
         // yet) degrades to an honest "Not available" state — no fake data.
         async function loadSectorFlowPreview() {
             const stateEl = document.getElementById('sfp-state');
-            const rowsEl = document.getElementById('sfp-rows');
             const updatedEl = document.getElementById('sfp-updated');
             const tapeEl = document.getElementById('sfp-tape');
-            if (!stateEl || !rowsEl) return;
+            if (!stateEl || !tapeEl) return;
             const fail = (message) => {
                 stateEl.textContent = message;
                 stateEl.hidden = false;
-                rowsEl.hidden = true;
                 if (tapeEl) tapeEl.hidden = true;
             };
             try {
@@ -508,9 +566,8 @@
                 const capturedAt = latest.data[0].captured_at;
                 const marketDate = latest.data[0].market_date;
 
-                // One query feeds both the three summary rows and the heat tape.
-                // Newest capture first so the row cap can only ever trim the far
-                // end of the session, never the capture the summary reads.
+                // Newest capture first so the row cap trims the far end
+                // of the session, preserving the newest heat-tape column.
                 let snapQuery = supabase
                     .from('sector_flow_snapshots')
                     .select('sector_name,etf,heat_score,captured_at,data_status')
@@ -530,25 +587,6 @@
                     fail('No rotation snapshot yet. Data publishes during market hours.');
                     return;
                 }
-                const sorted = [...rows].sort((a, b) => Number(b.heat_score) - Number(a.heat_score));
-                const top = sorted[0];
-                const bottom = sorted[sorted.length - 1];
-                const fmt = (r) =>
-                    `${r.sector_name} ${Number(r.heat_score) > 0 ? '+' : ''}${Math.round(Number(r.heat_score))}`;
-                const strongPos = rows.filter((r) => Number(r.heat_score) > 15).length;
-                const strongNeg = rows.filter((r) => Number(r.heat_score) < -15).length;
-                let regime = 'Neutral / quiet';
-                if (strongPos >= 2 && strongNeg >= 2) regime = 'Active rotation';
-                else if (strongPos >= 2) regime = 'Broad inflow tilt';
-                else if (strongNeg >= 2) regime = 'Broad outflow tilt';
-                else if (strongPos === 1 && strongNeg === 1) regime = 'Narrow rotation';
-
-                document.getElementById('sfp-inflow').textContent =
-                    Number(top.heat_score) > 15 ? fmt(top) : 'None above threshold';
-                document.getElementById('sfp-outflow').textContent =
-                    Number(bottom.heat_score) < -15 ? fmt(bottom) : 'None below threshold';
-                document.getElementById('sfp-regime').textContent = regime;
-
                 const ageMin = Math.floor((Date.now() - new Date(capturedAt).getTime()) / 60000);
                 if (updatedEl) {
                     updatedEl.textContent =
@@ -558,7 +596,6 @@
                         : `updated ${Math.floor(ageMin / (60 * 24))}d ago`;
                 }
                 stateEl.hidden = true;
-                rowsEl.hidden = false;
                 tapeRows = sessionRows;
                 renderPreviewTape(sessionRows);
             } catch (error) {
@@ -662,14 +699,11 @@
             const wrap = document.getElementById('sfp-tape');
             const svg = document.getElementById('sfp-tape-svg');
             const metaEl = document.getElementById('sfp-tape-meta');
-            const descEl = document.getElementById('sfp-tape-desc');
             if (!wrap || !svg) return;
             svg.textContent = '';
 
             const tape = buildPreviewTape(sessionRows);
-            // A single-column tape is just the summary rows again. Not worth the
-            // pixels, so the card keeps the three rows and drops the strip.
-            if (tape.keys.length < 2 || !tape.sectors.length) {
+            if (!tape.keys.length || !tape.sectors.length) {
                 wrap.hidden = true;
                 return;
             }
@@ -729,11 +763,11 @@
             const first = TAPE_ET_TIME.format(new Date(tape.keys[0]));
             const last = TAPE_ET_TIME.format(new Date(tape.keys[tape.keys.length - 1]));
             if (metaEl) metaEl.textContent = `${first} to ${last} ET`;
-            if (descEl) {
-                descEl.textContent = `${tape.sectors.length} sectors across `
-                    + `${tape.keys.length} captures, ${first} to ${last} ET. `
-                    + 'Rows are ranked by the newest capture.';
-            }
+            const description = svgNode('desc', { id: 'sfp-tape-desc' });
+            description.textContent = `${tape.sectors.length} sectors across `
+                + `${tape.keys.length} captures, ${first} to ${last} ET. `
+                + 'Rows are ranked by the newest capture.';
+            svg.prepend(description);
             wrap.hidden = false;
         }
 

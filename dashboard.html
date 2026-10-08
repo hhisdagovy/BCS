@@ -180,7 +180,7 @@
             </div>
         </section>
 
-        <!-- Mission Panels: Market Pulse · Portfolio -->
+        <!-- Mission Panels: Market Pulse · Sector Rotation · Unusual Activity -->
         <div class="dmc-panels-outer">
             <div class="dmc-panels">
 
@@ -206,20 +206,6 @@
                     <hr class="dmc-panel-divider">
                     <div class="sfp-body">
                         <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
-                        <div class="sfp-rows" id="sfp-rows" hidden>
-                            <div class="sfp-row">
-                                <span class="sfp-label">Top inflow</span>
-                                <span class="sfp-value sfp-pos" id="sfp-inflow">—</span>
-                            </div>
-                            <div class="sfp-row">
-                                <span class="sfp-label">Top outflow</span>
-                                <span class="sfp-value sfp-neg" id="sfp-outflow">—</span>
-                            </div>
-                            <div class="sfp-row">
-                                <span class="sfp-label">Rotation state</span>
-                                <span class="sfp-value" id="sfp-regime">—</span>
-                            </div>
-                        </div>
                         <div class="sfp-tape" id="sfp-tape" hidden>
                             <div class="sfp-tape-head">
                                 <span class="sfp-tape-title">Sector heat tape</span>
@@ -228,7 +214,6 @@
                             <div class="sfp-tape-wrap">
                                 <svg id="sfp-tape-svg" role="img" aria-labelledby="sfp-tape-desc"></svg>
                             </div>
-                            <p class="sfp-tape-desc" id="sfp-tape-desc"></p>
                             <div class="sfp-tape-legend" aria-hidden="true">
                                 <span class="sfp-tape-legend-label">Outflow</span>
                                 <i class="sfp-sw sfp-tape-neg-3"></i>
@@ -245,6 +230,24 @@
                     <hr class="dmc-panel-divider">
                     <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
                 </div>
+
+                <!-- Panel 3: Unusual Activity preview -->
+                <section class="dmc-panel unusual-preview" aria-labelledby="uap-title">
+                    <div class="dmc-panel-header">
+                        <span class="section-title-premium" id="uap-title">Unusual Activity</span>
+                        <span class="uap-date" id="uap-date"></span>
+                    </div>
+                    <hr class="dmc-panel-divider">
+                    <p class="uap-caption">Top 3 by activity vs. 20-day average</p>
+                    <p class="uap-state" id="uap-state" role="status">Loading activity…</p>
+                    <table class="uap-table" id="uap-table" hidden aria-label="Top three symbols by Dark Pool Activity">
+                        <thead><tr><th scope="col">Symbol</th><th scope="col">Price</th><th scope="col" title="Dark Pool Activity">Activity</th></tr></thead>
+                        <tbody id="uap-rows"></tbody>
+                    </table>
+                    <p class="uap-note">Estimated from public trade prints.</p>
+                    <hr class="dmc-panel-divider">
+                    <a href="dark-pool" class="dmc-panel-footer">Open Unusual Activity →</a>
+                </section>
 
             </div>
         </div>
@@ -608,6 +611,6 @@
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js"></script>
-    <script type="module" src="assets/js/pages/dashboard-app.js?v=20260804-spy-metrics"></script>
+    <script type="module" src="assets/js/pages/dashboard-app.js?v=20261002-signal-alignment"></script>
 </body>
 </html>
