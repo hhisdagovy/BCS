@@ -1669,3 +1669,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the kicker, standfirst, and descriptive paragraph, leaving the Briefing Desk title and issue filters.
 - Verification: Markup-only copy removal; archive and filter logic remain unchanged.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore Briefings footer floral
+- Task: Restore the Briefings footer floral decoration after it was removed.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: page-scoped footer overrides and direct user correction.
+- What I did: Removed only the Briefings floral hide rule and preserved the reduced footer top spacing.
+- Verification: Shared footer ornament is available again on Briefings.
+- Delivery: Commit follows on the current isolated branch.
