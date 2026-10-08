@@ -4028,23 +4028,23 @@
            breakpoints). The nav is position:fixed so its placeholder needs no
            reserved space. */
         /* The client journey owns its space, independent of the comparison lanes. */
-        .signal-journey { background: var(--darker-bg, #050810); padding: clamp(48px, 6vw, 88px) 24px; scroll-margin-top: 96px; }
+        .signal-journey { background: var(--darker-bg, #050810); padding: clamp(48px, 6vw, 88px) 24px 24px; scroll-margin-top: 96px; }
         .signal-journey-inner { max-width: 1200px; margin: 0 auto; }
         .signal-journey-head { padding-bottom: 30px; text-align: center; }
-        .signal-journey-eyebrow { margin: 0; }
+        .signal-journey-eyebrow { margin: 0; background: transparent; border-color: rgba(201,176,55,0.18); }
         .signal-journey-shell { position: relative; container-type: inline-size; }
-        .signal-journey-frame { display: block; width: 100%; height: calc(43.848168cqw + 172px); border: 0; opacity: 0; transition: opacity 0.2s; background: #050810; }
+        .signal-journey-frame { display: block; width: 100%; height: 43.848168cqw; border: 0; opacity: 0; transition: opacity 0.2s; background: #050810; }
         .journey-ready .signal-journey-frame { opacity: 1; }
         .signal-journey-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 24px; text-align: center; color: #b8bcc6; border: 1px solid #25303b; border-radius: 24px; }
         .signal-journey-fallback strong { color: #E2CFB5; font-size: 22px; font-weight: 450; }
         .signal-journey-fallback p { margin: 0; max-width: 520px; font-size: 14px; line-height: 1.6; }
         .journey-ready .signal-journey-fallback { display: none; }
         @media (max-width: 767px) {
-            .signal-journey { padding: 48px 16px; }
+            .signal-journey { padding: 48px 16px 24px; }
             .signal-journey-head { padding-bottom: 18px; }
         }
         @container (max-width: 767px) {
-            .signal-journey-frame { height: min(calc(190.45468cqw + 244px), 1063px); }
+            .signal-journey-frame { height: min(calc(190.45468cqw + 24px), 843px); }
         }
         @media (prefers-reduced-motion: reduce) {
             .signal-journey-frame { height: 395px; transition: none; }

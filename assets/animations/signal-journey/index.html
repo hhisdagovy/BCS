@@ -5,12 +5,10 @@ svg{display:block;width:100%;height:100%}text{font-family:-apple-system,BlinkMac
 
 *{box-sizing:border-box}html,body{margin:0;background:#050810;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
 body{width:100%;height:auto}.journey-content{width:100%}.journey-stage{position:relative}.desktop-scene{display:block;width:100%;height:auto;aspect-ratio:1528/670}.mobile-scenes{display:none}
-.journey-captions{position:relative;height:88px;margin-top:24px;text-align:center}.caption{position:absolute;inset:0;opacity:0;pointer-events:none}.caption.first{opacity:1}.caption h3{margin:0 0 10px;font-size:clamp(22px,2.35vw,30px);font-weight:450;line-height:1.2;letter-spacing:-.4px}.caption p{margin:0 auto;color:#b8bcc6;font-size:15px;line-height:1.5;max-width:850px}
-.journey-controls{height:44px;margin-top:16px;border-top:1px solid #25303b;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b8bcc6;font-size:12px}.journey-controls button{font:inherit;color:#E2CFB5;min-height:40px;min-width:76px;border:0;background:transparent;cursor:pointer;border-radius:8px;text-align:right}.journey-controls button:focus-visible{outline:2px solid #E2CFB5;outline-offset:-2px}
 .static-summary{display:none;padding:20px;border:1px solid #35414c;border-radius:18px}.static-summary h3{margin:0 0 14px;font-size:22px;font-weight:500}.static-summary p,.static-summary li{font-size:15px;line-height:1.7;color:#b8bcc6}.static-summary ol{padding-left:22px;margin-bottom:0}
-@media(max-width:767px){.desktop-scene{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.mobile-scenes{display:flex;flex-direction:column;gap:12px;max-width:430px;margin:0 auto}.mobile-scenes svg{height:auto}.mobile-route{aspect-ratio:710/280;width:100%}.mobile-phone{aspect-ratio:505/645;width:86%;align-self:center}.mobile-details{aspect-ratio:765/315;width:100%}.journey-captions{height:136px}.caption h3{font-size:23px}.caption p{font-size:14px}.journey-controls{font-size:10px}.journey-controls button{font-size:12px}
+@media(max-width:767px){.desktop-scene{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.mobile-scenes{display:flex;flex-direction:column;gap:12px;max-width:430px;margin:0 auto}.mobile-scenes svg{height:auto}.mobile-route{aspect-ratio:710/280;width:100%}.mobile-phone{aspect-ratio:505/645;width:86%;align-self:center}.mobile-details{aspect-ratio:765/315;width:100%}.exit-panel-position{transform:translate(64.34154930px,493px)}
 #watch-card .tiny{font-size:22px}#watch-card .card-label{font-size:20px}#chart-hit-one text,#chart-hit-two text,#chart-hit-three text{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.journey-stage,.journey-captions{display:none}.static-summary{display:block}.journey-controls{margin-top:12px}.journey-controls button{display:none}}
+@media(prefers-reduced-motion:reduce){.journey-stage{display:none}.static-summary{display:block}}
 </style></head><body><div class="journey-content" id="journey-content"><div class="journey-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="36 144 1528 670" class="desktop-scene" aria-hidden="true">
 <defs>
 <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#727885" /><stop offset=".23" stop-color="#202733" /><stop offset=".75" stop-color="#0d131e" /><stop offset="1" stop-color="#776f61" /></linearGradient>
@@ -63,14 +61,14 @@ body{width:100%;height:auto}.journey-content{width:100%}.journey-stage{position:
 <g transform="translate(569 139)" id="clock-face"><circle r="56" fill="#111d29" stroke="#5c615e" /><path d="M0-45v7M45 0h-7M0 45v-7M-45 0h7" stroke="#81878b" /><path id="clock-minute" d="M0 6V-37" stroke="#E2CFB5" stroke-width="3" stroke-linecap="round" /><path id="clock-hour" d="M0 5V-23" stroke="#b3a17d" stroke-width="5" stroke-linecap="round" /><circle r="4" fill="#E2CFB5" /></g><text x="568" y="229" text-anchor="middle" class="muted" font-size="18">Following the trade</text>
 <g transform="translate(26 259)"><rect x="0" y="-18" width="72" height="33" rx="9" fill="#1a2531" /><text id="target-base-one" x="36" y="4" text-anchor="middle" class="tiny">TP1</text><g id="target-one" class="target-on"><rect x="0" y="-18" width="72" height="33" rx="9" fill="#1b4230" stroke="#547860" /><text x="36" y="4" text-anchor="middle" class="tiny green strong">TP1 ✓</text></g><rect x="86" y="-18" width="72" height="33" rx="9" fill="#1a2531" /><text id="target-base-two" x="122" y="4" text-anchor="middle" class="tiny">TP2</text><g id="target-two" class="target-on"><rect x="86" y="-18" width="72" height="33" rx="9" fill="#1b4230" stroke="#547860" /><text x="122" y="4" text-anchor="middle" class="tiny green strong">TP2 ✓</text></g><rect x="172" y="-18" width="72" height="33" rx="9" fill="#1a2531" /><text id="target-base-three" x="208" y="4" text-anchor="middle" class="tiny">TP3</text><g id="target-three" class="target-on"><rect x="172" y="-18" width="72" height="33" rx="9" fill="#1b4230" stroke="#547860" /><text x="208" y="4" text-anchor="middle" class="tiny green strong">TP3 ✓</text></g><text x="452" y="4" text-anchor="end" class="tiny gold">$713.00 → $725.54</text></g><g transform="translate(500 68)"><g id="tp1-card" class="milestone-card"><rect width="208" height="156" rx="17" fill="#10241b" stroke="#41634f" /><image href="crest.webp" x="16" y="15" width="24" height="24" /><text x="52" y="34" font-size="17" class="gold strong">BCS UPDATE</text><text x="16" y="71" font-size="26" class="green strong">TP1 reached.</text><text x="16" y="101" font-size="21" class="strong">META · $718.86</text><text x="16" y="132" font-size="17" class="muted">11:50 AM ET</text></g></g><g transform="translate(500 68)"><g id="tp2-card" class="milestone-card"><rect width="208" height="156" rx="17" fill="#10241b" stroke="#41634f" /><image href="crest.webp" x="16" y="15" width="24" height="24" /><text x="52" y="34" font-size="17" class="gold strong">BCS UPDATE</text><text x="16" y="71" font-size="26" class="green strong">TP2 reached.</text><text x="16" y="101" font-size="21" class="strong">META · $721.29</text><text x="16" y="132" font-size="17" class="muted">12:00 PM ET</text></g></g></g></g>
 <g transform="translate(663 601)" />
-<g transform="translate(74 493)"><g id="actions-entry" class="action-panel"><rect width="734" height="282" rx="24" fill="#0d1520" stroke="#35414c" /><text x="32" y="47" font-size="28" class="strong">Your next move.</text><g id="entry-step-0"><circle cx="49" cy="100" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="106" text-anchor="middle" font-size="16" class="muted">1</text><text id="entry-title-0" x="84" y="97" font-size="24" class="muted">Read the signal</text><text x="84" y="122" font-size="17" class="muted">Ticker, direction and contract.</text><g id="entry-check-0" class="action-check"><use href="#check-icon" transform="translate(49 100) scale(.9)" /></g></g><g id="entry-step-1"><circle cx="49" cy="169" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="175" text-anchor="middle" font-size="16" class="muted">2</text><text id="entry-title-1" x="84" y="166" font-size="24" class="muted">Open your trading account</text><text x="84" y="191" font-size="17" class="muted">You choose when to place the order.</text><g id="entry-check-1" class="action-check"><use href="#check-icon" transform="translate(49 169) scale(.9)" /></g></g><g id="entry-step-2"><circle cx="49" cy="238" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="244" text-anchor="middle" font-size="16" class="muted">3</text><text id="entry-title-2" x="84" y="235" font-size="24" class="muted">Place the trade</text><text x="84" y="260" font-size="17" class="muted">Review the order, then submit.</text><g id="entry-check-2" class="action-check"><use href="#check-icon" transform="translate(49 238) scale(.9)" /></g></g></g></g><g transform="translate(74 493)"><g id="actions-exit" class="action-panel"><rect width="734" height="282" rx="24" fill="#0d1520" stroke="#35414c" /><text x="32" y="47" font-size="28" class="strong">Finish the trade.</text><g id="exit-step-0"><circle cx="49" cy="100" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="106" text-anchor="middle" font-size="16" class="muted">1</text><text id="exit-title-0" x="84" y="97" font-size="24" class="muted">Read the TP3 update</text><text x="84" y="122" font-size="17" class="muted">BCS sends the exit alert to Telegram.</text><g id="exit-check-0" class="action-check"><use href="#check-icon" transform="translate(49 100) scale(.9)" /></g></g><g id="exit-step-1"><circle cx="49" cy="169" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="175" text-anchor="middle" font-size="16" class="muted">2</text><text id="exit-title-1" x="84" y="166" font-size="24" class="muted">Return to your trading account</text><text x="84" y="191" font-size="17" class="muted">Open the same contract.</text><g id="exit-check-1" class="action-check"><use href="#check-icon" transform="translate(49 169) scale(.9)" /></g></g><g id="exit-step-2"><circle cx="49" cy="238" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="244" text-anchor="middle" font-size="16" class="muted">3</text><text id="exit-title-2" x="84" y="235" font-size="24" class="muted">Close the position</text><text x="84" y="260" font-size="17" class="muted">Review the close, then submit.</text><g id="exit-check-2" class="action-check"><use href="#check-icon" transform="translate(49 238) scale(.9)" /></g></g></g></g><g transform="translate(343 317)"><g id="tp1-packet" class="exit-packet"><rect x="-49" y="-32" width="98" height="64" rx="13" fill="#81cfa9" /><path d="m-44-24 44 31 44-31M-44 24l29-23M44 24 15 1" fill="none" stroke="#275a41" stroke-width="2" /><path d="m-8 1 6 6 12-12" stroke="#173426" stroke-width="3" fill="none" /><g id="tp1-packet-flap"><path d="M-45-25 0 8 45-25Z" fill="none" stroke="#275a41" stroke-width="2.5" /></g><rect x="-29" y="-55" width="58" height="26" rx="9" fill="#163b2c" stroke="#547860" /><text x="0" y="-36" text-anchor="middle" font-size="17" class="green strong">TP1</text></g></g>
+<g transform="translate(74 493)"><g id="actions-entry" class="action-panel"><rect width="734" height="282" rx="24" fill="#0d1520" stroke="#35414c" /><text x="32" y="47" font-size="28" class="strong">Your next move.</text><g id="entry-step-0"><circle cx="49" cy="100" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="106" text-anchor="middle" font-size="16" class="muted">1</text><text id="entry-title-0" x="84" y="97" font-size="24" class="muted">Read the signal</text><text x="84" y="122" font-size="17" class="muted">Ticker, direction and contract.</text><g id="entry-check-0" class="action-check"><use href="#check-icon" transform="translate(49 100) scale(.9)" /></g></g><g id="entry-step-1"><circle cx="49" cy="169" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="175" text-anchor="middle" font-size="16" class="muted">2</text><text id="entry-title-1" x="84" y="166" font-size="24" class="muted">Open your trading account</text><text x="84" y="191" font-size="17" class="muted">You choose when to place the order.</text><g id="entry-check-1" class="action-check"><use href="#check-icon" transform="translate(49 169) scale(.9)" /></g></g><g id="entry-step-2"><circle cx="49" cy="238" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="244" text-anchor="middle" font-size="16" class="muted">3</text><text id="entry-title-2" x="84" y="235" font-size="24" class="muted">Place the trade</text><text x="84" y="260" font-size="17" class="muted">Review the order, then submit.</text><g id="entry-check-2" class="action-check"><use href="#check-icon" transform="translate(49 238) scale(.9)" /></g></g></g></g><g transform="translate(89.5 493)" class="exit-panel-position"><g id="actions-exit" class="action-panel"><rect width="734" height="282" rx="24" fill="#0d1520" stroke="#35414c" /><text x="32" y="47" font-size="28" class="strong">Finish the trade.</text><g id="exit-step-0"><circle cx="49" cy="100" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="106" text-anchor="middle" font-size="16" class="muted">1</text><text id="exit-title-0" x="84" y="97" font-size="24" class="muted">Read the TP3 update</text><text x="84" y="122" font-size="17" class="muted">BCS sends the exit alert to Telegram.</text><g id="exit-check-0" class="action-check"><use href="#check-icon" transform="translate(49 100) scale(.9)" /></g></g><g id="exit-step-1"><circle cx="49" cy="169" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="175" text-anchor="middle" font-size="16" class="muted">2</text><text id="exit-title-1" x="84" y="166" font-size="24" class="muted">Return to your trading account</text><text x="84" y="191" font-size="17" class="muted">Open the same contract.</text><g id="exit-check-1" class="action-check"><use href="#check-icon" transform="translate(49 169) scale(.9)" /></g></g><g id="exit-step-2"><circle cx="49" cy="238" r="17" fill="#1a2531" stroke="#475264" /><text x="49" y="244" text-anchor="middle" font-size="16" class="muted">3</text><text id="exit-title-2" x="84" y="235" font-size="24" class="muted">Close the position</text><text x="84" y="260" font-size="17" class="muted">Review the close, then submit.</text><g id="exit-check-2" class="action-check"><use href="#check-icon" transform="translate(49 238) scale(.9)" /></g></g></g></g><g transform="translate(343 317)"><g id="tp1-packet" class="exit-packet"><rect x="-49" y="-32" width="98" height="64" rx="13" fill="#81cfa9" /><path d="m-44-24 44 31 44-31M-44 24l29-23M44 24 15 1" fill="none" stroke="#275a41" stroke-width="2" /><path d="m-8 1 6 6 12-12" stroke="#173426" stroke-width="3" fill="none" /><g id="tp1-packet-flap"><path d="M-45-25 0 8 45-25Z" fill="none" stroke="#275a41" stroke-width="2.5" /></g><rect x="-29" y="-55" width="58" height="26" rx="9" fill="#163b2c" stroke="#547860" /><text x="0" y="-36" text-anchor="middle" font-size="17" class="green strong">TP1</text></g></g>
 <g transform="translate(343 317)"><g id="tp2-packet" class="exit-packet"><rect x="-49" y="-32" width="98" height="64" rx="13" fill="#81cfa9" /><path d="m-44-24 44 31 44-31M-44 24l29-23M44 24 15 1" fill="none" stroke="#275a41" stroke-width="2" /><path d="m-8 1 6 6 12-12" stroke="#173426" stroke-width="3" fill="none" /><g id="tp2-packet-flap"><path d="M-45-25 0 8 45-25Z" fill="none" stroke="#275a41" stroke-width="2.5" /></g><rect x="-29" y="-55" width="58" height="26" rx="9" fill="#163b2c" stroke="#547860" /><text x="0" y="-36" text-anchor="middle" font-size="17" class="green strong">TP2</text></g></g>
 </g>
 </svg><div class="mobile-scenes" aria-hidden="true">
 <svg class="mobile-route" viewBox="110 190 710 280"><use href="#pipeline"/><use href="#signal-packet" transform="translate(343 317)"/><use href="#tp1-packet" transform="translate(343 317)"/><use href="#tp2-packet" transform="translate(343 317)"/><use href="#exit-packet" transform="translate(343 317)"/></svg>
 <svg class="mobile-phone" viewBox="940 170 505 645"><use href="#world"/></svg>
 <svg class="mobile-details" viewBox="58 480 765 315"><use href="#world"/></svg>
-</div></div><div class="journey-captions"><div id="cap-0" class="caption first"><h3>It starts with a signal.</h3><p>BCS identifies the opportunity.</p></div><div id="cap-1" class="caption"><h3>From BCS to Telegram.</h3><p>The alert is packaged and sent to your signal channel.</p></div><div id="cap-2" class="caption"><h3>A ping. A clear plan.</h3><p>You pick up your phone and read the trade details.</p></div><div id="cap-3" class="caption"><h3>You make the move.</h3><p>Open your trading account. Place the order. Put the phone down.</p></div><div id="cap-4" class="caption"><h3>Your day carries on.</h3><p>The trade progresses. BCS continues to follow it.</p></div><div id="cap-5" class="caption"><h3>Another ping. TP3 reached.</h3><p>12:20 PM ET · META $725.54. The TP3 alert tells you to close the remaining position.</p></div><div id="cap-6" class="caption"><h3>You close the position.</h3><p>The signal journey comes full circle.</p></div><div id="cap-tp1" class="caption"><h3>TP1 reached. Another update.</h3><p>11:50 AM ET · META $718.86. The target update reaches your Telegram channel.</p></div><div id="cap-tp2" class="caption"><h3>TP2 reached. Another update.</h3><p>12:00 PM ET · META $721.29. The next target update follows the same route.</p></div></div><div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div></div><div class="journey-controls"><span>Recorded signal · Illustrated account actions</span><button id="journey-toggle" type="button" aria-label="Pause or play the signal journey" aria-pressed="false">Pause</button></div><script>window.__timelines = window.__timelines || {};
+</div></div><div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div></div><script>window.__timelines = window.__timelines || {};
 const tl = gsap.timeline({paused:true,defaults:{ease:'power2.inOut',duration:.55}});
 window.__timelines.journey=tl;
 const E='#E2CFB5',M='#747b89';
@@ -82,7 +80,7 @@ tl.from('#origin',{scale:.84,opacity:0,svgOrigin:'0 0',duration:.8,ease:'back.ou
 tl.from('#telegram',{opacity:0,x:-18,duration:.7,ease:'power2.out'},.65);
 tl.from(['#route-a','#route-b'],{opacity:0,duration:.8,stagger:.15,ease:'sine.out'},.9);
 tl.from('#phone',{opacity:0,y:25,duration:1,ease:'power3.out'},.5);
-tl.from('#cap-0',{opacity:0,y:12,duration:.7},.3);
+
 function crossfade(oldId,newId,t){tl.to(oldId,{opacity:0,duration:.24,ease:'sine.in'},t);tl.fromTo(newId,{opacity:0,y:7},{opacity:1,y:0,duration:.48,ease:'power3.out',immediateRender:false},t+.24);}
 function pulse(selector,t){
  const radius=selector.includes('origin')?86:80;
@@ -133,20 +131,20 @@ function screen(a,b,t){crossfade(a,b,t);}
 
 // Entry: anticipation, unfolding, sealed packet, Telegram confirmation, phone ping.
 pulse('.origin-ring',1.2);tl.to('#crest',{scale:1.04,transformOrigin:'center',duration:.3,yoyo:true,repeat:1,ease:'sine.inOut'},1.2);
-cardOpen('#entry-card',2.1);crossfade('#cap-0','#cap-1',2.2);packageSend('#entry-card','#signal-packet',4.65);
+cardOpen('#entry-card',2.1);packageSend('#entry-card','#signal-packet',4.65);
 
-notification('#notification-entry',7.9);crossfade('#cap-1','#cap-2',7.9);pickup(8.8);panel('#actions-entry',10.2);
+notification('#notification-entry',7.9);pickup(8.8);panel('#actions-entry',10.2);
 tap(10.6,149,335);screen('#lock','#channel-entry',11.18);step('entry',0,11.95);
 
 // The client reads, opens their account and deliberately submits the order.
-crossfade('#cap-2','#cap-3',13);screen('#channel-entry','#apps',13.1);tap(13.65,228,251);screen('#apps','#broker-buy',14.23);step('entry',1,14.95);
+screen('#channel-entry','#apps',13.1);tap(13.65,228,251);screen('#apps','#broker-buy',14.23);step('entry',1,14.95);
 
 tap(16.2,157,480);screen('#broker-buy','#buy-confirm',16.78);step('entry',2,17.5);
 putdown(18.2);screen('#buy-confirm','#lock',19.5);tl.to('#notification-entry',{opacity:0,duration:.35},19.45);
 tl.to('#actions-entry',{opacity:0,duration:.4},19.6);
 
 // The recorded chart clock pauses while each milestone alert is delivered.
-crossfade('#cap-3','#cap-4',19.6);panel('#watch-card',19.9);
+panel('#watch-card',19.9);
 tl.fromTo('#clock-minute',{rotation:120.00000},{rotation:299.94432,duration:2.49923,ease:'none',immediateRender:false},20.20000);
 tl.fromTo('#clock-hour',{rotation:340.00000},{rotation:354.99536,duration:2.49923,ease:'none',immediateRender:false},20.20000);
 tl.fromTo('#desk-light',{x:0.00000},{x:36.98855,duration:2.49923,ease:'none',immediateRender:false},20.20000);
@@ -226,7 +224,7 @@ tl.to('#target-one',{opacity:1,duration:.2},22.69923);
 tl.to('#level-one',{attr:{stroke:'#81cfa9'},opacity:.85,duration:.3},22.69923);
 tl.fromTo('#chart-hit-one',{opacity:0},{opacity:1,duration:.3,immediateRender:false},22.69923);
 tl.fromTo('#chart-ping-one',{opacity:.8,attr:{r:6}},{opacity:0,attr:{r:21},duration:1.2,ease:'sine.out',immediateRender:false},22.69923);
-pulse('.origin-ring',22.69923);crossfade('#cap-4','#cap-tp1',22.69923);
+pulse('.origin-ring',22.69923);
 tl.to('#clock-face',{opacity:0,duration:.2},22.69923);
 tl.fromTo('#tp1-card',{opacity:0,scaleY:.8,y:-8},{opacity:1,scaleY:1,y:0,transformOrigin:'50% 50%',duration:.45,ease:'power3.out',immediateRender:false},22.84923);
 packageSend('#tp1-card','#tp1-packet',24.04923,true);
@@ -239,7 +237,7 @@ tl.to('#target-two',{opacity:1,duration:.2},30.53299);
 tl.to('#level-two',{attr:{stroke:'#81cfa9'},opacity:.85,duration:.3},30.53299);
 tl.fromTo('#chart-hit-two',{opacity:0},{opacity:1,duration:.3,immediateRender:false},30.53299);
 tl.fromTo('#chart-ping-two',{opacity:.8,attr:{r:6}},{opacity:0,attr:{r:21},duration:1.2,ease:'sine.out',immediateRender:false},30.53299);
-pulse('.origin-ring',30.53299);crossfade('#cap-tp1','#cap-tp2',30.53299);
+pulse('.origin-ring',30.53299);
 tl.to('#clock-face',{opacity:0,duration:.2},30.53299);
 tl.fromTo('#tp2-card',{opacity:0,scaleY:.8,y:-8},{opacity:1,scaleY:1,y:0,transformOrigin:'50% 50%',duration:.45,ease:'power3.out',immediateRender:false},30.68299);
 packageSend('#tp2-card','#tp2-packet',31.88299,true);
@@ -255,28 +253,25 @@ tl.fromTo('#chart-ping-three',{opacity:.8,attr:{r:6}},{opacity:0,attr:{r:21},dur
 tl.to('#lock-time-tp2',{opacity:0,duration:.32},38.88000);tl.to('#lock-time-exit',{opacity:1,duration:.32},38.88000);
 
 // TP3 uses the same delivery path, then the client submits the close.
-crossfade('#cap-tp2','#cap-5',39.7);tl.to('#watch-card',{opacity:0,duration:.35},39.7);pulse('.origin-ring',39.7);cardOpen('#exit-card',40.05);
+tl.to('#watch-card',{opacity:0,duration:.35},39.7);pulse('.origin-ring',39.7);cardOpen('#exit-card',40.05);
 packageSend('#exit-card','#exit-packet',41.3);notification('#notification-exit',44.55);
 
 pickup(45.35);panel('#actions-exit',46.75);tap(47.15,149,335);screen('#lock','#channel-exit',47.73);step('exit',0,48.5);
 
 // Readable exit screen, intentional close, and a soft physical set-down.
-crossfade('#cap-5','#cap-6',49.2);screen('#channel-exit','#apps',49.3);tap(49.85,228,251);screen('#apps','#broker-close',50.43);step('exit',1,51.15);
+screen('#channel-exit','#apps',49.3);tap(49.85,228,251);screen('#apps','#broker-close',50.43);step('exit',1,51.15);
 tap(52,157,480);screen('#broker-close','#close-confirm',52.58);step('exit',2,53.3);putdown(54);
 // The final settle has visible motion through 56s, without an artificial duration tween.
 tl.to('#rest-shadow',{opacity:.42,scaleY:.92,transformOrigin:'center',duration:.63,ease:'sine.out'},55.37);
 window.__journeyDuration=56;
 
-// The parent owns viewport visibility; the frame owns user pause and its timeline.
-const toggle=document.getElementById('journey-toggle');
+// The parent owns viewport visibility; the frame owns tab pause and its timeline.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let inView=false,userPaused=false;
+let inView=false;
 function reconcile(){
- const play=inView&&!userPaused&&!document.hidden&&!reduced.matches;
+ const play=inView&&!document.hidden&&!reduced.matches;
  if(play)tl.play(tl.time()>=56?0:tl.time());else tl.pause();
- toggle.textContent=userPaused?'Play':'Pause';toggle.setAttribute('aria-pressed',String(userPaused));
 }
-toggle.addEventListener('click',()=>{userPaused=!userPaused;reconcile()});
 addEventListener('message',event=>{
  if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='bcs-journey-visibility')return;
  inView=event.data.visible===true;reconcile();
@@ -286,7 +281,7 @@ reduced.addEventListener('change',()=>{reconcile();reportHeight()});
 // A brief fade makes the automatic reset a continuous loop, without a Replay control.
 tl.from('#journey-content',{opacity:0,duration:.4,ease:'sine.out'},.1);
 tl.to('#journey-content',{opacity:0,duration:.4,ease:'sine.in'},55.6);
-tl.eventCallback('onComplete',()=>{if(inView&&!userPaused&&!document.hidden&&!reduced.matches)tl.play(0)});
+tl.eventCallback('onComplete',()=>{if(inView&&!document.hidden&&!reduced.matches)tl.play(0)});
 function reportHeight(){parent.postMessage({type:'bcs-journey-height',height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}
 new ResizeObserver(reportHeight).observe(document.body);
 parent.postMessage({type:'bcs-journey-ready'},location.origin);

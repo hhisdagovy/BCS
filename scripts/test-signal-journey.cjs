@@ -22,7 +22,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await page.waitForSelector('.journey-ready');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
   await frame.waitForFunction(()=>!!window.__timelines?.journey);await wait(350);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()>0),'Viewport did not start playback');
-  await frame.click('#journey-toggle');check(await frame.evaluate(()=>tl.paused()),'Pause control failed');
+  check(!await frame.$('.journey-captions,.journey-controls,#journey-toggle'),'Marked lower strip remains');
   const seek=async t=>{await frame.evaluate(t=>{tl.pause().seek(t);},t)};
   const alpha=async id=>frame.evaluate(id=>Number(getComputedStyle(document.getElementById(id)).opacity),id);
   for(const [time,id] of [[12.2,'channel-entry'],[15.2,'broker-buy'],[17.7,'buy-confirm'],[27.95,'notification-tp1'],[35.79,'notification-tp2'],[45.25,'notification-exit'],[48.7,'channel-exit'],[51.3,'broker-close'],[53.8,'close-confirm']]){await seek(time);check(await alpha(id)===1,id+' missing');}
@@ -37,8 +37,19 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    await page.setViewport({width,height:1000});await wait(150);await seek(35.8);
    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Homepage overflow '+width);
    check(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Frame overflow '+width);
-   const layout=await frame.evaluate(()=>{const cap=document.getElementById('cap-tp2'),footer=document.querySelector('.journey-controls'),d=document.querySelector('.desktop-scene'),mobile=document.querySelector('.mobile-scenes');return {gap:footer.getBoundingClientRect().top-cap.getBoundingClientRect().top,contentBottom:cap.querySelector('p').getBoundingClientRect().bottom,footerTop:footer.getBoundingClientRect().top,desktop:getComputedStyle(d).position==='static',mobile:getComputedStyle(mobile).display!=='none',body:document.body.getBoundingClientRect().height}});
-   check(layout.contentBottom<layout.footerTop-6,'Caption crowds control '+width);
+   const layout=await frame.evaluate(()=>{const d=document.querySelector('.desktop-scene'),mobile=document.querySelector('.mobile-scenes');return {sceneBottom:document.querySelector('.journey-stage').getBoundingClientRect().bottom,desktop:getComputedStyle(d).position==='static',mobile:getComputedStyle(mobile).display!=='none',body:document.body.getBoundingClientRect().height}});
+   check(Math.abs(layout.body-layout.sceneBottom)<1,'Empty lower strip remains '+width);
+   await seek(53.8);
+   const centerDelta=await frame.evaluate(()=>{
+    const rect=document.querySelector('#actions-exit > rect');
+    if(innerWidth>=768){const a=document.querySelector('#origin > circle').getBoundingClientRect(),b=document.querySelector('#telegram > circle').getBoundingClientRect(),c=rect.getBoundingClientRect();return Math.abs((c.left+c.right)/2-(a.left+a.right+b.left+b.right)/4);}
+    const route=document.querySelector('.mobile-route'),details=document.querySelector('.mobile-details'),r=route.getBoundingClientRect(),d=details.getBoundingClientRect(),rv=route.viewBox.baseVal,dv=details.viewBox.baseVal;
+    const x=e=>new DOMMatrix(getComputedStyle(e).transform).e;
+    const logoMid=(x(document.getElementById('origin').parentElement)+x(document.getElementById('telegram').parentElement))/2;
+    const cardMid=x(rect.parentElement.parentElement)+rect.width.baseVal.value/2;
+    return Math.abs(d.left+(cardMid-dv.x)*d.width/dv.width-(r.left+(logoMid-rv.x)*r.width/rv.width));
+   });
+   check(centerDelta<1,'Exit card misses logo midpoint '+width);
    const frameWidth=await page.$eval('#signal-journey-frame',e=>e.clientWidth);
    check(layout.mobile===(frameWidth<768),'Wrong responsive scene '+width);
    check(await page.$eval('#signal-journey-frame',(e,h)=>Math.abs(e.getBoundingClientRect().height-h)<1,layout.body),'Parent frame height mismatch '+width);
@@ -46,7 +57,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   }
   // Reuse the source SVG through mobile viewports; there is only one timeline.
   check(await frame.evaluate(()=>Object.keys(window.__timelines).length===1),'Multiple story clocks');
-  await page.setViewport({width:1440,height:1000});await page.$eval('#signal-journey',e=>e.scrollIntoView());await frame.click('#journey-toggle');await wait(100);check(await frame.evaluate(()=>!tl.paused()),'Resume failed');
+  await page.setViewport({width:1440,height:1000});await page.$eval('#signal-journey',e=>e.scrollIntoView());await frame.evaluate(()=>tl.play());await wait(100);check(await frame.evaluate(()=>!tl.paused()),'Playback failed');
   await page.evaluate(()=>scrollTo(0,0));await wait(150);check(await frame.evaluate(()=>tl.paused()),'Offscreen playback continues');
   const frozen=await frame.evaluate(()=>tl.time());await wait(120);check(await frame.evaluate(()=>tl.time())===frozen,'Offscreen clock moves');
   await page.$eval('#signal-journey',e=>e.scrollIntoView());await wait(150);check(await frame.evaluate(()=>!tl.paused()),'Return to viewport did not resume');
@@ -57,9 +68,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await frame.evaluate(()=>tl.paused()),'Reduced motion still plays');
   check(await frame.evaluate(()=>getComputedStyle(document.querySelector('.static-summary')).display==='block'),'Static summary missing');
   check(await frame.evaluate(()=>document.querySelector('.static-summary').textContent.includes('TP1')&&document.querySelector('.static-summary').textContent.includes('TP2')&&document.querySelector('.static-summary').textContent.includes('TP3')),'Incomplete static journey');
-  check(await frame.evaluate(()=>getComputedStyle(document.querySelector('#journey-toggle')).display==='none'),'Reduced motion exposes loop control');
+  check(!await frame.$('#journey-toggle'),'Removed control returned in reduced motion');
   check(await page.evaluate(()=>!document.body.textContent.includes('ANIMATION PREVIEW')),'Draft label leaked');
-  check(await frame.evaluate(()=>!document.querySelector('.journey-content').textContent.includes('ANIMATION PREVIEW')&&!document.querySelector('.journey-controls').textContent.includes('Replay')),'Draft/replay chrome leaked');
+  check(await frame.evaluate(()=>!document.querySelector('.journey-content').textContent.includes('ANIMATION PREVIEW')),'Draft/replay chrome leaked');
   // Compare existing hero geometry with current main at both breakpoints.
   const baseline=execFileSync('git',['show','main:index.html'],{encoding:'utf8'});
   const geometry=async p=>p.evaluate(()=>{const ids=['tapeHero','tapePaneClarity','tapePaneChaos','anatomyAlertCard'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,r.width,r.height]})});
