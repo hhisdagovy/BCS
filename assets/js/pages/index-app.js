@@ -148,10 +148,14 @@
         /* Pick the most reliable exit STOCK price for a row.
            These are underlying-asset prices, not option premiums. */
         function chooseExit(row) {
-            if (row.exit_price != null) return Number(row.exit_price);
-            if (row.tp2_price  != null) return Number(row.tp2_price);
-            if (row.tp1_price  != null) return Number(row.tp1_price);
-            return null;
+            const entry = Number(row.price);
+            const rawExit = row.exit_price ?? row.tp2_price ?? row.tp1_price;
+            const exit = rawExit != null ? Number(rawExit) : null;
+            // Match the track-record guard: option exit premiums stored in
+            // exit_price cannot be used as underlying prices in tape or audit.
+            if (!Number.isFinite(entry) || entry <= 0 || !Number.isFinite(exit)
+                || exit < entry * 0.5 || exit > entry * 2) return null;
+            return exit;
         }
         /* Best available "closed at" timestamp. */
         function chooseClosedAt(row) {
@@ -269,7 +273,7 @@
                 const pnl = stockPnl(r);
                 const dir = (r.contract_type || 'Call').toLowerCase();
                 const rel = relTime(chooseClosedAt(r));
-                const cls = pnl != null && pnl >= 0 ? 'win' : 'loss';
+                const cls = pnl == null ? '' : pnl >= 0 ? 'win' : 'loss';
                 return '<div class="ct-tape-item">'
                     + '<span class="cti-tkr">' + (r.stock || '—') + '</span>'
                     + '<span class="cti-dir ' + dir + '">' + dir.toUpperCase() + '</span>'
