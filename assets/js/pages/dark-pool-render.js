@@ -92,10 +92,6 @@ export function sortEntries(entries, key, dir) {
 
 export function rowHTML(symbol, d) {
   d = d || {};
-  const callRatio =
-    d.call_ratio === null || d.call_ratio === undefined
-      ? "\u2014"
-      : Math.round(Number(d.call_ratio)) + "%";
   return (
     "<tr>" +
     '<td class="dp-ticker">' + escapeHTML(symbol) + "</td>" +
@@ -104,7 +100,6 @@ export function rowHTML(symbol, d) {
     '<td class="dp-num ' + valueClass(d.change_pct) + '">' + fmtSigned(d.change_pct, 2, "%") + "</td>" +
     '<td class="dp-num ' + valueClass(d.change_abs) + '">' + fmtSigned(d.change_abs, 2) + "</td>" +
     '<td class="dp-spark-cell">' + (sparklineSVG(d.sparkline) || '<span class="dp-missing">—</span>') + "</td>" +
-    '<td class="dp-num">' + callRatio + "</td>" +
     '<td class="dp-num">' + fmtMarketCap(d.market_cap) + "</td>" +
     '<td class="dp-num">' + fmtCompact(d.dark_shares) + "</td>" +
     "</tr>"

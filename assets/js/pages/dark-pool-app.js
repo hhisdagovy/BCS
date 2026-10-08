@@ -42,7 +42,6 @@ const COLUMNS = [
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
   { key: 'sparkline', label: 'Trend', sortable: false },
-  { key: 'call_ratio', label: 'Call Ratio', numeric: true },
   { key: 'market_cap', label: 'Mkt Cap', numeric: true },
   { key: 'dark_shares', label: 'Dark Volume', numeric: true },
 ];
