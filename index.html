@@ -4027,6 +4027,31 @@
            (#footer-placeholder min-height, keyed to the .bcs-footer
            breakpoints). The nav is position:fixed so its placeholder needs no
            reserved space. */
+        /* The client journey owns its space, independent of the comparison lanes. */
+        .signal-journey { background: var(--darker-bg, #050810); padding: clamp(48px, 6vw, 88px) 24px; scroll-margin-top: 96px; }
+        .signal-journey-inner { max-width: 1200px; margin: 0 auto; }
+        .signal-journey-head { padding-bottom: 30px; }
+        .signal-journey-eyebrow { margin: 0 0 12px; color: var(--secondary-gold, #E2CFB5); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+        .signal-journey-head h2 { margin: 0 0 12px; color: var(--light-text, #fff); font-size: clamp(30px, 3.3vw, 46px); font-weight: 450; line-height: 1.15; letter-spacing: -0.7px; }
+        .signal-journey-head > p:last-child { margin: 0; color: #b8bcc6; font-size: 16px; line-height: 1.6; }
+        .signal-journey-shell { position: relative; container-type: inline-size; }
+        .signal-journey-frame { display: block; width: 100%; height: calc(43.848168cqw + 172px); border: 0; opacity: 0; transition: opacity 0.2s; background: #050810; }
+        .journey-ready .signal-journey-frame { opacity: 1; }
+        .signal-journey-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 24px; text-align: center; color: #b8bcc6; border: 1px solid #25303b; border-radius: 24px; }
+        .signal-journey-fallback strong { color: #E2CFB5; font-size: 22px; font-weight: 450; }
+        .signal-journey-fallback p { margin: 0; max-width: 520px; font-size: 14px; line-height: 1.6; }
+        .journey-ready .signal-journey-fallback { display: none; }
+        @media (max-width: 767px) {
+            .signal-journey { padding: 48px 16px; }
+            .signal-journey-head { padding-bottom: 18px; }
+            .signal-journey-head > p:last-child { font-size: 14px; }
+        }
+        @container (max-width: 767px) {
+            .signal-journey-frame { height: min(calc(190.45468cqw + 244px), 1063px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .signal-journey-frame { height: 395px; transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -4375,6 +4400,26 @@
             <div class="tape-cta-btns">
                 <a href="https://calendly.com/bluechipsignals/30min" class="tape-btn primary">Book a Demo</a>
                 <a href="track-record" class="tape-btn ghost">See Live Track Record</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="signal-journey" id="signal-journey" aria-labelledby="signal-journey-title">
+        <div class="signal-journey-inner">
+            <header class="signal-journey-head">
+                <p class="signal-journey-eyebrow">How BCS works</p>
+                <h2 id="signal-journey-title">From signal to trade.</h2>
+                <p>You place the trade. We keep you updated.</p>
+            </header>
+            <div class="signal-journey-shell">
+                <div class="signal-journey-fallback">
+                    <strong>Alert. Your trade. Target updates.</strong>
+                    <p>A recorded META signal follows the journey from BCS to Telegram, into your trading account, and through TP1, TP2 and the TP3 close alert.</p>
+                </div>
+                <iframe class="signal-journey-frame" id="signal-journey-frame"
+                    data-src="assets/animations/signal-journey/index.html"
+                    title="BCS signal journey: Telegram entry, client order and target alerts"
+                    scrolling="no" loading="lazy"></iframe>
             </div>
         </div>
     </section>
@@ -4777,6 +4822,7 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js"></script>
+    <script src="assets/js/pages/index-journey.js" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows

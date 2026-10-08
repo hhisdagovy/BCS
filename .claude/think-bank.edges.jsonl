@@ -977,3 +977,7 @@
 {"from":"refine-deletes-before-it-polishes","to":"unicode-text-chunks-keep-source-offsets","rel":"complements"}
 {"from": "profit-factor-exit-price-guard", "to": "validation-guards-must-cover-every-pricing-path", "rel": "example-of"}
 {"from": "localhost-port-may-serve-stale-worktree", "to": "requested-preview-lifetime-outlives-turn", "rel": "supports"}
+{"from": "responsive-svg-views-share-one-story-clock", "to": "measure-the-container-before-sizing-motion", "rel": "complements"}
+{"from": "responsive-svg-views-share-one-story-clock", "to": "client-service-need-first", "rel": "complements"}
+{"from": "responsive-svg-views-share-one-story-clock", "to": "one-scroll-story-one-progress-owner", "rel": "complements"}
+{"from": "responsive-svg-views-share-one-story-clock", "to": "index-inline-css-cls-exception", "rel": "complements"}
