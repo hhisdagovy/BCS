@@ -22,13 +22,22 @@ def right_hands(svg):
  tap.append(element('path',d='M130 388Q138 383 146 388V402H130Z',fill='#ddbaa5',stroke='#af826b',stroke_width='.7'))
  tap.append(element('path',d='M151 660Q195 675 241 657L254 768H143Z',fill='#263446',stroke='#566273'))
  tap.append(element('circle',id='right-index-contact',cx=138,cy=389,r=1,fill='none',data_finger='index'))
- grip=find('grip');grip.clear();grip.set('id','grip');grip.set('class','hand');grip.set('data-hand','right')
+ grip=find('grip');grip.clear();grip.set('id','grip');grip.set('class','hand');grip.set('data-hand','left')
  grip.append(element('path',d='M258 575 247 488C239 466 246 440 269 426L291 405 297 333C298 315 317 312 322 329L329 374 335 358C342 343 360 350 362 365L364 408 372 402C388 399 395 411 391 428L382 469 385 478C391 491 381 504 373 522L352 572Z'))
  grip.append(element('path',d='M323 350 329 389M362 377 364 411M385 438 377 466',fill='none',stroke='#926b56',opacity='.55'))
  grip.append(element('path',d='M257 552Q304 568 352 550L369 735H241Z',fill='#263446',stroke='#566273'))
  # Visible right thumb curls over the right bezel, rather than a left-hand silhouette.
- thumb=element('g',id='grip-thumb',data_hand='right',**{'class':'hand'});thumb.append(element('path',d='M304 419C291 410 277 420 274 435L266 481C263 494 280 501 288 487L306 458Z',fill='url(#skin)',stroke='#926b56',stroke_width='1.2'))
+ thumb=element('g',id='grip-thumb',data_hand='left',**{'class':'hand'});thumb.append(element('path',d='M304 419C291 410 277 420 274 435L266 481C263 494 280 501 288 487L306 458Z',fill='url(#skin)',stroke='#926b56',stroke_width='1.2'))
  thumb.append(element('path',d='M277 445 274 465',fill='none',stroke='#af826b'))
+ # Mirror support artwork inside its own group so timeline translation cannot erase anatomy.
+ for hand in [grip,thumb]:
+  art=element('g',transform='translate(310 0) scale(-1 1)')
+  for child in list(hand):hand.remove(child);art.append(child)
+  hand.append(art)
+ # Reduce palm coverage while keeping the index contact coordinate fixed.
+ art=element('g',transform='translate(138 389) scale(.78) translate(-138 -389)')
+ for child in list(tap):tap.remove(child);art.append(child)
+ tap.append(art)
  carried=find('carried-phone');carried.insert(list(carried).index(find('phone'))+1,thumb)
 
 MOBILE_STYLE='''
@@ -59,7 +68,7 @@ MOBILE_STYLE='''
 '''
 def mobile_markup(trade='META · $710 Call',chart_label='Recorded underlying',chart='plot'):
  import html
- return '''<div class="mobile-scenes"><div class="mobile-route-wrap"><svg aria-hidden="true" class="mobile-route" viewBox="43.5 225 826 180"><use href="#pipeline"/><use href="#signal-packet" transform="translate(343 317)"/><use href="#tp1-packet" transform="translate(343 317)"/><use href="#tp2-packet" transform="translate(343 317)"/><use href="#exit-packet" transform="translate(343 317)"/></svg><div class="mobile-route-labels"><span>BCS</span><span>TELEGRAM</span></div></div><div class="mobile-main"><svg aria-hidden="true" class="mobile-phone" viewBox="985 182 460 632"><use href="#world"/></svg><div class="mobile-copy"><span class="mobile-trade">'''+html.escape(trade)+'''</span><h3 id="mobile-stage-title">BCS → Telegram</h3><p id="mobile-stage-text">The alert travels to your phone.</p><ol class="mobile-steps"><li class="mobile-step">Read the signal</li><li class="mobile-step">Open your account</li><li class="mobile-step">Place the order</li></ol><svg aria-hidden="true" class="mobile-chart" viewBox="26 '''+('75' if chart=='plot' else '70')+''' 452 142"><use href="#'''+chart+'''"/></svg><p class="mobile-chart-label">'''+html.escape(chart_label)+'''</p></div></div></div>'''
+ return '''<div class="mobile-scenes"><div class="mobile-route-wrap"><svg aria-hidden="true" class="mobile-route" viewBox="43.5 225 826 180"><use href="#pipeline"/><use href="#signal-packet" transform="translate(343 317)"/><use href="#tp1-packet" transform="translate(343 317)"/><use href="#tp2-packet" transform="translate(343 317)"/><use href="#exit-packet" transform="translate(343 317)"/></svg><div class="mobile-route-labels"><span>BCS</span><span>TELEGRAM</span></div></div><div class="mobile-main"><svg aria-hidden="true" class="mobile-phone" viewBox="900 182 545 632"><use href="#world"/></svg><div class="mobile-copy"><span class="mobile-trade">'''+html.escape(trade)+'''</span><h3 id="mobile-stage-title">BCS → Telegram</h3><p id="mobile-stage-text">The alert travels to your phone.</p><ol class="mobile-steps"><li class="mobile-step">Read the signal</li><li class="mobile-step">Open your account</li><li class="mobile-step">Place the order</li></ol><svg aria-hidden="true" class="mobile-chart" viewBox="26 '''+('75' if chart=='plot' else '70')+''' 452 142"><use href="#'''+chart+'''"/></svg><p class="mobile-chart-label">'''+html.escape(chart_label)+'''</p></div></div></div>'''
 
 def template(svg,styles,code,meta,summary,mobile):
  return '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCS · '+meta['label']+'</title><script src="gsap.min.js"></script><style>'+styles+'</style></head><body><div class="journey-content" id="journey-content"><div class="journey-stage">'+ET.tostring(svg,encoding='unicode')+mobile+'</div>'+summary+'</div><script>window.__storyMeta='+json.dumps(meta)+';'+code+'</script><script src="journey-player.js"></script></body></html>'

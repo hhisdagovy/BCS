@@ -48,11 +48,29 @@ code=re.sub(r"tl\.set\('#stage-\d'.*?;",'',code)
 code=re.sub(r"crossfade\('#cap-[^;]+;",'',code)
 code=re.sub(r"tl\.from\('#cap-0'.*?;",'',code)
 code=code.replace("'#grip'","'#grip,#grip-thumb'")
-# One right hand changes from a bezel grip to an index tap, then returns to the grip.
-code=code.replace('function tap(t,x,y){',"function tap(t,x,y){\n tl.to('#grip,#grip-thumb',{opacity:0,duration:.16},t+.16);\n tl.to('#grip,#grip-thumb',{opacity:1,duration:.2},t+1.2);")
-# Keep the index pad as the physical pivot without GSAP compensating the SVG bounds.
-code=code.replace("rotation:8},{opacity","rotation:8,svgOrigin:'138 389',smoothOrigin:false},{opacity")
-code=code.replace("svgOrigin:'138 389',duration:.46","svgOrigin:'138 389',smoothOrigin:false,duration:.46")
+# The left support stays attached. The right index follows a continuous reach/press/retreat.
+code=re.sub(r"function pickup\(t\)\{.*?\n\}","""function pickup(t){
+ tl.to('#grip,#grip-thumb',{opacity:1,y:0,duration:.85,ease:'power3.out'},t);
+ tl.to('#rest-shadow',{opacity:.13,scaleX:.84,transformOrigin:'center',duration:.85,ease:'sine.inOut'},t+.5);
+ tl.to('#carried-phone',{x:-81,y:-24,scale:1,rotation:-1.2,duration:1.1,ease:'power3.inOut'},t+.5);
+ tl.to('#carried-phone',{rotation:0,duration:.24,ease:'sine.out'},t+1.6);
+ tl.fromTo('#tap-hand',{opacity:0,x:170,y:400},{opacity:1,x:140,y:100,duration:.65,ease:'power2.out',immediateRender:false},t+1.1);
+}""",code,flags=re.S)
+code=re.sub(r"function putdown\(t\)\{.*?\n\}","""function putdown(t){
+ tl.to('#tap-hand',{x:170,y:400,opacity:0,duration:.65,ease:'power2.in'},t-.55);
+ tl.to('#carried-phone',{x:0,y:2,scale:.85,rotation:6,duration:1.02,ease:'power3.inOut'},t);
+ tl.to('#carried-phone',{y:0,duration:.16,ease:'sine.out'},t+1.02);
+ tl.to('#rest-shadow',{opacity:.35,scaleX:1,duration:.8,ease:'sine.inOut'},t+.3);
+ tl.to('#grip,#grip-thumb',{y:500,opacity:0,duration:.72,ease:'power3.in'},t+1.02);
+}""",code,flags=re.S)
+code=re.sub(r"function tap\(t,x,y\)\{.*?\n\}","""function tap(t,x,y){
+ tl.to('#tap-hand',{x:x-138,y:y-389,duration:.46,ease:'sine.inOut'},t);
+ tl.fromTo('#touch',{opacity:.45,scale:.35,x:x-138,y:y-389},{opacity:0,scale:.85,duration:.42,immediateRender:false},t+.48);
+ tl.to('#tap-hand',{y:y-389+4,duration:.11,yoyo:true,repeat:1,ease:'sine.inOut'},t+.48);
+ tl.to('#tap-hand',{x:140,y:100,duration:.6,ease:'sine.inOut'},t+.75);
+}""",code,flags=re.S)
+code=code.replace("rotation:-.6,transformOrigin:'50% 50%',duration:.075,repeat:5","rotation:-.35,transformOrigin:'50% 50%',duration:.09,repeat:3")
+code=code.replace("opacity:0,duration:.24,ease:'sine.in'","opacity:0,duration:.32,ease:'sine.inOut'").replace("opacity:0,y:7","opacity:0,y:4").replace("},t+.24);}","},t+.1);}")
 mobile=mobile_markup()
 summary='''<div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div>'''
 meta={'key':'targets','label':'Target progression','watchTitle':'Target updates','watchText':'TP1 → TP2 → TP3. An alert at each target.','exitTitle':'TP3 reached','exitStart':39.7,'readExit':49.3,'closeOrder':52.58}

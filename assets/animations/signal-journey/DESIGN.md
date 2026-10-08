@@ -37,7 +37,7 @@ Use a consistent 734px left card, a protected 160–812px scene band, natural gr
 Concentric BCS and Telegram pulse rings use radius expansion. Recorded chart playback pauses seven seconds at each TP1/TP2 event while a compact update folds into a packet and travels through Telegram to the phone. Each event retains a labeled chart marker and green target level. TP3 and the original close workflow follow.
 
 ## Exit stories and mobile revision
-Retain the approved crest, packet route, desk and device. Use one anatomically readable right hand, with a folded thumb and three curled fingers beside the extended index finger. Targets, Stops and Session exits share the same visual language. Mobile pairs the phone with a compact native instruction panel within a viewport budget. New paths illustrate the mechanism; real logged timestamps and underlying prices stay distinct from illustrated account actions. Never infer a contract exit fill or current cutoff from a historical close timestamp.
+Retain the approved crest, packet route, desk and device. Use an anatomically readable right index hand, with a folded thumb and three curled fingers beside the extended index finger. Targets, Stops and Session exits share the same visual language. Mobile pairs the phone with a compact native instruction panel within a viewport budget. New paths illustrate the mechanism; real logged timestamps and underlying prices stay distinct from illustrated account actions. Never infer a contract exit fill or current cutoff from a historical close timestamp.
 
 
 ## Source and verification
@@ -49,3 +49,10 @@ The three groups are Targets, Stops and Session Exits. The two latter groups cyc
 The recorded Thursday example closed at 3:30 PM ET on 10 Sep 2026. Current signal-page copy describes a 3:45 PM ET cutoff. This component preserves the logged example and does not define or change the current trading rule. Confirm the desired presentation before production review. SPY's recorded example closes at 3:45 PM ET.
 
 Browser verification: `scripts/test-signal-journey.cjs` covers the existing 56-second story and homepage behavior. `scripts/test-journey-exits.cjs` covers the right-index contact, all five exit examples, TP alert/plot agreement, mobile fit, switching, automatic advance and reduced-motion summaries. Set `BCS_PREVIEW_URL` to the local server and `BCS_PUPPETEER_PATH` if Puppeteer is outside the normal module path.
+
+## Exit-story draft 2 of 5
+The left hand supports the phone continuously. The right index hand enters once per interaction, reaches each button, presses and retreats to a hover without swapping silhouettes. An inner artwork scale protects the contact point and reduces screen obstruction. Support withdraws only after the phone lands. Phone pings are quieter and screen crossfades overlap briefly to remove the empty-screen dip. Mobile expands its phone crop to include the supporting hand.
+
+The five-pass sequence is structure and coverage, hand and motion polish, story clarity, device/performance polish, then final review. This revision completes the second pass; it is not the final production approval.
+
+Contact tests are paired with a sweep of intermediate poses. Both hands remain visible throughout the interaction and the tapping hand follows a continuous path.

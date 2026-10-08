@@ -34,10 +34,20 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
                 return {distance:Math.hypot(point.x-target.x,point.y-target.y), hand:document.getElementById('tap-hand').dataset.hand};
             }, {x,y});
             check(contact.hand === 'right' && contact.distance < .1, 'Right index misses button at ' + start);
-            check(await alpha('grip') === 0 && await alpha('tap-hand') === 1, 'Two hand poses overlap at tap ' + start);
+            check(await alpha('grip') === 1 && await alpha('tap-hand') === 1, 'Support or index hand disappears at tap ' + start);
         }
         await seek(10.4);
-        check(await alpha('grip') === 1 && await alpha('grip-thumb') === 1, 'Right grip does not lift the phone');
+        check(await alpha('grip') === 1 && await alpha('grip-thumb') === 1, 'Support grip does not lift the phone');
+        check(await frame.$eval('#grip',e=>e.dataset.hand==='left'),'Support hand anatomy is not left');
+        // Contact alone misses disappearing arms between taps. Sweep the full interaction.
+        let previous=null;
+        for(let t=10.55;t<17.6;t+=.08){
+            await seek(t);
+            const pose=await frame.evaluate(()=>({x:Number(gsap.getProperty('#tap-hand','x')),y:Number(gsap.getProperty('#tap-hand','y')),support:Number(gsap.getProperty('#grip','opacity')),index:Number(gsap.getProperty('#tap-hand','opacity'))}));
+            check(pose.support===1&&pose.index===1,'Hand disappears between taps at '+t);
+            if(previous)check(Math.hypot(pose.x-previous.x,pose.y-previous.y)<95,'Hand teleports at '+t);
+            previous=pose;
+        }
         for (const item of cases) {
             const group = ['initial-stop','trailing-stop'].includes(item.key) ? 'stops' : 'session';
             await page.click('#journey-tab-' + group);
