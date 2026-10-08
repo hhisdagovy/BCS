@@ -1620,3 +1620,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Added a mobile breakpoint rule that hides the Modeled control while preserving the desktop behavior already requested.
 - Verification: CSS-only responsive change isolated to the live contract block.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Center activity table content
+- Task: Correct inconsistent alignment in the Unusual Activity table.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: screenshot-led layout review and `dashboard-mobile-table-fit-before-polish`.
+- What I did: Centered table headers, values, ticker labels, and sparklines within their columns.
+- Verification: CSS-only scoped dashboard change.
+- Delivery: Commit follows on the current isolated branch.

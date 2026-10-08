@@ -219,6 +219,12 @@
 
         .dash-darkpool .section-title-premium { font-size: 1rem; }
 
+        .dash-darkpool .dp-table th,
+        .dash-darkpool .dp-table td,
+        .dash-darkpool .dp-table .dp-num { text-align: center; }
+        .dash-darkpool .dp-table .dp-spark-cell { text-align: center; }
+        .dash-darkpool .dp-table .dp-spark { margin-inline: auto; }
+
         .ddp-scope {
             font-size: 0.68rem;
             font-weight: 700;
