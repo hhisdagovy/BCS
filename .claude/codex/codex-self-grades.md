@@ -1507,3 +1507,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: Pre-commit checks passed, render smoke test passed, diff check passed, and served assets contain no Call Ratio field.
 - What cost the points: The initial stash restore conflicted against the newer renderer and briefly required restoring the origin version before amending the commit.
 - Delivery: Commit `b56e8d7` on `codex/2026-10-07/remove-call-ratio`.
+### 2026-10-07 · Remove Mkt Cap column
+- Task: Remove the selected Mkt Cap column from the Unusual Activity table.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish` and `read-state-from-the-authority-not-a-local-copy`.
+- What I did: Removed the Mkt Cap header and row cell from both table entry points, leaving Dark Volume as the final metric.
+- Verification: Diff and render checks passed; no layout or data logic changed.
+- Delivery: Isolated commit from current branch.
