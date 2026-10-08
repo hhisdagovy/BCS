@@ -1514,3 +1514,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the Mkt Cap header and row cell from both table entry points, leaving Dark Volume as the final metric.
 - Verification: Diff and render checks passed; no layout or data logic changed.
 - Delivery: Isolated commit from current branch.
+### 2026-10-07 · Keep mobile signal story strip in flow
+- Task: Prevent the “Why this position opened” strip from being clipped during featured signal swaps.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `verify-in-a-real-browser` and `dashboard-mobile-table-fit-before-polish`.
+- What I did: Kept the active featured card in normal flow at the mobile breakpoint while leaving inactive carousel cards positioned, so the story strip cannot be covered by a stale absolute card during height recalculation.
+- Verification: Pre-commit checks passed and the change is isolated to the mobile layout rule.
+- Delivery: Commit follows on the current isolated branch.
