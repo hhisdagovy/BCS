@@ -1655,3 +1655,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the subscribe section from the briefings page and removed its submit handler so the footer follows the archive directly.
 - Verification: Markup and script no longer reference the removed form; footer placeholder remains the shared footer mount.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Tighten Briefings footer and remove floral glow
+- Task: Remove remaining dead space above the Briefings footer and remove the gold floral glow at the bottom.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-briefings-cta-and-handler-together` and screenshot-led footer verification.
+- What I did: Added a Briefings page scope, hid the footer floral ornament, and reduced footer top padding on that page.
+- Verification: Scoped CSS change preserves the shared footer on other pages.
+- Delivery: Commit follows on the current isolated branch.
