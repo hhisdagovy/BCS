@@ -11,243 +11,53 @@
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-            color: var(--light-text);
-            min-height: 100vh;
-            padding: 0;
-            margin: 0;
+        body { background: #080b11; color: var(--light-text); margin: 0; }
+        .main-wrapper { min-height: 80vh; padding: 140px 24px 72px; }
+        .welcome-container { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 56px; }
+        .welcome-header { padding-top: 8px; }
+        .setup-eyebrow { display: block; color: var(--primary-gold); font-size: 11px; letter-spacing: .16em; font-weight: 700; margin-bottom: 20px; }
+        .welcome-header h1 { color: #f4f3ef; font-size: 40px; line-height: 1.12; letter-spacing: -.04em; margin: 0 0 20px; }
+        .welcome-header p { color: #959ba6; font-size: 15px; line-height: 1.7; margin: 0; }
+        .setup-steps { list-style: none; padding: 0; margin: 36px 0; }
+        .setup-steps li { display: flex; align-items: center; gap: 12px; padding: 14px 0; color: #c8cbd1; font-size: 13px; border-bottom: 1px solid #222730; }
+        .setup-steps span { color: var(--primary-gold); font-size: 11px; font-family: monospace; }
+        .setup-panel { background: #0e121a; border: 1px solid #272c35; border-radius: 16px; padding: 32px; min-width: 0; }
+        .setup-panel h2 { font-size: 20px; letter-spacing: -.02em; margin: 0 0 8px; }
+        .setup-panel-intro { color: #9299a5; font-size: 13px; margin: 0 0 28px; line-height: 1.6; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+        .form-group { margin-bottom: 20px; min-width: 0; }
+        .form-grid .form-group { margin-bottom: 0; }
+        .form-wide { grid-column: 1 / -1; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #c7cbd3; margin-bottom: 8px; }
+        .required { color: var(--primary-gold); }
+        .optional { color: #727a88; font-size: 11px; font-weight: 400; }
+        .form-group input:not([type=checkbox]), .form-group select { width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; background: #151a24; border: 1px solid #303642; border-radius: 8px; color: #f3f4f6; font: inherit; font-size: 14px; color-scheme: dark; }
+        .form-group input::placeholder { color: #6f7784; }
+        .form-group input:focus, .form-group select:focus { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
+        .setup-divider { border: 0; border-top: 1px solid #272c35; margin: 28px 0; }
+        .submit-btn { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 14px 18px; background: var(--primary-gold); color: #080b11; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .submit-btn:hover { background: #d7c6a5; }
+        .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .error-message, .success-message { display: none; padding: 14px 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; line-height: 1.6; }
+        .error-message { background: #24171b; border: 1px solid #65323c; color: #f0a9b2; }
+        .success-message { background: #13241c; border: 1px solid #2d5740; color: #b2d6bf; }
+        .info-note { color: #8f97a3; font-size: 12px; line-height: 1.65; margin: 16px 0 0; }
+        .info-note i { margin-right: 6px; }
+        .setup-panel > .info-note { text-align: center; }
+        @media (max-width: 760px) {
+            .main-wrapper { padding: 110px 20px 48px; }
+            .welcome-container { grid-template-columns: 1fr; gap: 24px; max-width: 560px; }
+            .welcome-header h1 { font-size: 34px; margin-bottom: 12px; }
+            .setup-eyebrow { margin-bottom: 12px; }
+            .setup-steps { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0 0; }
+            .setup-steps li { padding: 0; border: 0; font-size: 11px; gap: 6px; }
+            .setup-panel { padding: 24px; }
         }
-
-        .main-wrapper {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 140px 2rem 4rem;
-        }
-
-        .welcome-container {
-            max-width: 600px;
-            width: 100%;
-            background: linear-gradient(135deg, rgba(179, 161, 125, 0.1) 0%, rgba(10, 10, 10, 0.9) 100%);
-            border: 1px solid rgba(201, 176, 55, 0.3);
-            border-radius: 20px;
-            padding: 3rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-            position: relative;
-            overflow-x: clip;
-        }
-
-        .welcome-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold));
-        }
-
-        .form-logo {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 2rem;
-        }
-
-        .form-logo img {
-            height: 64px;
-            width: auto;
-        }
-
-        /* Footer */
-        footer {
-            background: rgba(5, 8, 16, 0.9);
-            border-top: 1px solid rgba(201, 176, 55, 0.2);
-            padding: 2rem 0;
-            text-align: center;
-        }
-
-        .footer-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 2rem;
-        }
-
-        .footer-content p {
-            color: var(--gray-text);
-            margin-bottom: 1rem;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 1.5rem;
-            justify-content: center;
-        }
-
-        .social-links a {
-            color: var(--primary-gold);
-            font-size: 1.5rem;
-            transition: all 0.3s;
-        }
-
-        .social-links a:hover {
-            color: var(--secondary-gold);
-            transform: translateY(-3px);
-        }
-
-        .welcome-header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-
-        .welcome-header h1 {
-            font-size: 2.5rem;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
-            font-weight: 700;
-        }
-
-        .welcome-header p {
-            color: var(--gray-text);
-            font-size: 1.1rem;
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-group label {
-            display: block;
-            color: var(--light-text);
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-            font-size: 0.95rem;
-        }
-
-        .form-group label .required {
-            color: #fca5a5;
-        }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.875rem 1rem;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(201, 176, 55, 0.2);
-            border-radius: 8px;
-            color: var(--light-text);
-            font-size: 1rem;
-            transition: all 0.3s;
-        }
-
-        .form-group select {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--light-text);
-        }
-
-        .form-group select option {
-            background: #1a1a1a;
-            color: var(--light-text);
-            padding: 0.5rem;
-        }
-
-        .form-group input::placeholder {
-            color: rgba(255, 255, 255, 0.4);
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: var(--primary-gold);
-            background: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 0 0 3px rgba(201, 176, 55, 0.1);
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 1rem;
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: var(--darker-bg);
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-top: 1rem;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(201, 176, 55, 0.3);
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .error-message {
-            background: rgba(220, 38, 38, 0.1);
-            border: 1px solid rgba(220, 38, 38, 0.5);
-            color: #fca5a5;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            display: none;
-            text-align: center;
-        }
-
-        .success-message {
-            background: rgba(201, 176, 55, 0.15);
-            border: 1px solid var(--primary-gold);
-            color: var(--secondary-gold);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            display: none;
-            text-align: center;
-        }
-
-        .info-note {
-            background: rgba(201, 176, 55, 0.08);
-            border: 1px solid rgba(201, 176, 55, 0.25);
-            color: var(--light-text);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 2rem;
-            font-size: 0.9rem;
-            text-align: center;
-        }
-
-        .info-note i {
-            color: var(--primary-gold);
-            margin-right: 0.5rem;
-        }
-
-        @media (max-width: 768px) {
-            .main-wrapper {
-                padding: 120px 1rem 2rem;
-            }
-
-            .welcome-container {
-                padding: 2rem 1.5rem;
-            }
-
-            .welcome-header h1 {
-                font-size: 2rem;
-            }
-
-            .form-logo img {
-                height: 52px;
-                width: auto;
-            }
-
+        @media (max-width: 420px) {
+            .main-wrapper { padding-left: 16px; padding-right: 16px; }
+            .setup-panel { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group input:not([type=checkbox]), .form-group select { font-size: 16px; }
         }
     </style>
 </head>
@@ -257,34 +67,39 @@
     <script src="assets/js/nav-component.js"></script>
 
     <!-- Main Content -->
-    <div class="main-wrapper">
+    <main class="main-wrapper">
         <div class="welcome-container">
-            <div class="form-logo">
-                <img src="assets/images/Crest logo.png" alt="Blue Chip Signals">
-            </div>
-
             <div class="welcome-header">
-                <h1>Welcome to Blue Chip Signals!</h1>
-                <p>Let's get your account set up</p>
+                <span class="setup-eyebrow">MEMBER SETUP</span>
+                <h1>Your desk starts here.</h1>
+                <p>Complete your profile to get started with Blue Chip Signals.</p>
+                <ol class="setup-steps" aria-label="Setup overview">
+                    <li><span>01</span> Your profile</li>
+                    <li><span>02</span> Trading preferences</li>
+                    <li><span>03</span> Dashboard access</li>
+                </ol>
             </div>
-
-        <div id="errorMessage" class="error-message"></div>
-        <div id="successMessage" class="success-message"></div>
+        <section class="setup-panel" aria-labelledby="profileHeading">
+        <h2 id="profileHeading">Complete your profile</h2>
+        <p class="setup-panel-intro">First and last name are required. The remaining profile details are optional.</p>
+        <div id="errorMessage" class="error-message" role="alert"></div>
+        <div id="successMessage" class="success-message" role="status"></div>
 
         <form id="setupForm">
+            <div class="form-grid">
             <div class="form-group">
                 <label for="firstName">First Name <span class="required">*</span></label>
-                <input type="text" id="firstName" name="firstName" required placeholder="Enter your first name">
+                <input type="text" id="firstName" name="firstName" autocomplete="given-name" required placeholder="First name">
             </div>
 
             <div class="form-group">
                 <label for="lastName">Last Name <span class="required">*</span></label>
-                <input type="text" id="lastName" name="lastName" required placeholder="Enter your last name">
+                <input type="text" id="lastName" name="lastName" autocomplete="family-name" required placeholder="Last name">
             </div>
 
-            <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" placeholder="(123) 456-7890">
+            <div class="form-group form-wide">
+                <label for="phone">Phone number <span class="optional">Optional</span></label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="(123) 456-7890">
             </div>
 
             <div class="form-group">
@@ -311,7 +126,7 @@
             </div>
 
 
-            <div class="form-group" id="tickerSelectionGroup" style="display:none;">
+            <div class="form-group form-wide" id="tickerSelectionGroup" style="display:none;">
                 <label for="singleChannelTicker">Choose Your Signal Channel <span class="required">*</span></label>
                 <select id="singleChannelTicker" name="singleChannelTicker">
                     <option value="">Select your ticker</option>
@@ -323,11 +138,13 @@
                     <option value="AMZN">AMZN</option>
                 </select>
                 <p class="info-note" style="margin-top:0.5rem;font-size:0.85rem;">
-                    Your single-channel plan includes one signal channel. Pick the ticker you want access to—this unlocks your entitlement after checkout.
+                    Your plan includes one signal channel. Choose the ticker you want to follow.
                 </p>
             </div>
 
-            <div class="form-group" style="margin-bottom:1rem;">
+            </div>
+            <hr class="setup-divider">
+            <div class="form-group" style="margin-bottom:1.25rem;">
                 <label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer;font-size:0.9rem;font-weight:400;color:rgba(255,255,255,0.7);">
                     <input type="checkbox" id="termsCheckbox" required
                         style="width:18px;height:18px;min-width:18px;margin-top:2px;accent-color:var(--primary-gold);cursor:pointer;">
@@ -366,11 +183,11 @@
         </form>
 
             <div class="info-note">
-                <i class="fas fa-info-circle"></i>
-                This information helps us personalize your experience
+                You can update your profile later in your account settings.
             </div>
+        </section>
         </div>
-    </div>
+    </main>
 
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>

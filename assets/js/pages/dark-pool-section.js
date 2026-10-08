@@ -6,7 +6,6 @@
 import {
   sortEntries,
   tableBodyHTML,
-  asOfLabel,
 } from '/assets/js/pages/dark-pool-render.js';
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
@@ -28,8 +27,6 @@ const COLUMNS = [
   { key: 'change_abs', label: 'Change', numeric: true },
   { key: 'dark_pool_activity_pct', label: 'Unusual Activity', numeric: true },
   { key: 'sparkline', label: 'Trend', sortable: false },
-  { key: 'call_ratio', label: 'Call Ratio', numeric: true },
-  { key: 'market_cap', label: 'Mkt Cap', numeric: true },
   { key: 'dark_shares', label: 'Dark Volume', numeric: true },
 ];
 
@@ -40,8 +37,8 @@ function el(id) {
 function setStatus(kind) {
   el('ddp-loading').hidden = kind !== 'loading';
   el('ddp-error').hidden = kind !== 'error';
-  el('ddp-weekly-note').hidden = !(kind === 'ok' && state.tab === 'weekly');
-  el('ddp-table-card').hidden = kind !== 'ok' || state.tab !== 'daily';
+  el('ddp-weekly-note').hidden = true;
+  el('ddp-table-card').hidden = kind !== 'ok';
 }
 
 function renderHead() {
@@ -65,7 +62,6 @@ function renderBody() {
   const rows = sortEntries(universe, state.sortKey, state.sortDir);
   el('ddp-body').innerHTML = tableBodyHTML(rows);
   renderHead();
-  el('ddp-scope').textContent = 'Top ' + universe.length + ' of ' + state.entries.length;
 }
 
 function wireSorting() {
@@ -106,10 +102,6 @@ async function loadData() {
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
-    const label = asOfLabel(payload);
-    el('ddp-asof').textContent = label
-      ? 'Off-exchange tape prints through ' + label + '.'
-      : 'Off-exchange tape prints.';
     renderBody();
     setStatus('ok');
   } catch (err) {
@@ -119,5 +111,4 @@ async function loadData() {
 }
 
 wireSorting();
-wireTabs();
 loadData();

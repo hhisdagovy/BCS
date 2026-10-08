@@ -112,7 +112,6 @@
                 title: 'Account',
                 links: [
                     { label: 'Sign In',       href: 'login' },
-                    { label: 'Get Access',    href: 'pricing' },
                     { label: 'Dashboard',     href: 'dashboard' }
                 ]
             },
@@ -190,7 +189,7 @@
         return '<div class="ff-legal">' +
             '<p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="' + base + 'disclaimer">Risk Disclaimer</a>.</p>' +
             '<div class="ff-base">' +
-                '<span>&copy; 2026 Blue Chip Signals LLC</span>' +
+                '<span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span>' +
                 '<a href="' + base + 'legal">Legal Center</a>' +
             '</div>' +
         '</div>';

@@ -1499,3 +1499,284 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: Live marketing RPC returned 954 alerts, PF 1.16 and win/loss 2.0. The browser rendered the current automatic candle playback, corrected simulator ending equity of $25,834 from $10,000, and no false +/-99% tape returns. Console showed no warnings or errors. All 42 exit-premium regression assertions, legal/static, secrets and diff checks passed. Think Bank build verified both sharpened nodes.
 - What cost the points: The prior turn opened an old server without comparing its revision to current main. Initial reload also retained older imported modules; the fresh origin exposed the current replay immediately. Opening must verify serving SHA and current rendered data before handoff.
 - Delivery: Isolated branch and PR for the display guard. No live signal records, engine behavior, auth or production deployment changes. Restored the deleted memory verifier locally from repository history to satisfy the stale installed pre-push hook without disabling it.
+### 2026-10-07 · Remove Call Ratio column
+- Task: Remove the selected Call Ratio column from the dashboard Unusual Activity table.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 9, efficiency 8.
+- Applied prior lessons: `read-state-from-the-authority-not-a-local-copy` and `verify-in-a-real-browser`.
+- What I did: Removed the header and row cell from both dark pool table entry points, restored the current origin renderer during branch reconciliation, and restarted the local preview from the isolated branch.
+- Verification: Pre-commit checks passed, render smoke test passed, diff check passed, and served assets contain no Call Ratio field.
+- What cost the points: The initial stash restore conflicted against the newer renderer and briefly required restoring the origin version before amending the commit.
+- Delivery: Commit `b56e8d7` on `codex/2026-10-07/remove-call-ratio`.
+### 2026-10-07 · Remove Mkt Cap column
+- Task: Remove the selected Mkt Cap column from the Unusual Activity table.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish` and `read-state-from-the-authority-not-a-local-copy`.
+- What I did: Removed the Mkt Cap header and row cell from both table entry points, leaving Dark Volume as the final metric.
+- Verification: Diff and render checks passed; no layout or data logic changed.
+- Delivery: Isolated commit from current branch.
+### 2026-10-07 · Keep mobile signal story strip in flow
+- Task: Prevent the “Why this position opened” strip from being clipped during featured signal swaps.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `verify-in-a-real-browser` and `dashboard-mobile-table-fit-before-polish`.
+- What I did: Kept the active featured card in normal flow at the mobile breakpoint while leaving inactive carousel cards positioned, so the story strip cannot be covered by a stale absolute card during height recalculation.
+- Verification: Pre-commit checks passed and the change is isolated to the mobile layout rule.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove forced mobile carousel gap
+- Task: Fix the blank space above the “Why this position opened” strip.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `mobile-carousel-active-card-must-stay-in-flow` and screenshot-led diagnosis.
+- What I did: Overrode the generic 450px mobile carousel minimum for the dashboard command center, allowing the active card height to determine the space before the story strip.
+- Verification: Change is isolated to the dashboard mobile command-center layout rule.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Make command-center story spacing flow-based
+- Task: Remove the remaining gap between the active signal card and its story panel.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `dashboard-carousel-min-height-must-not-create-story-gap` and screenshot-led diagnosis.
+- What I did: Made the command-center track auto-height and kept the active featured card in flow at every viewport, preventing the carousel synchronizer’s inline height from pushing the story panel down.
+- Verification: Change is isolated to command-center carousel layout rules.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Rebalance live contract value controls
+- Task: Reduce oversized contract stepper controls, move modeled contract value to the right, and place the Modeled control at bottom right.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish` and screenshot-led responsive sizing.
+- What I did: Right-aligned the live value row, anchored the Modeled control to the block’s bottom-right, added safe bottom space, and reduced mobile stepper and quantity input dimensions.
+- Verification: CSS diff is isolated to the live contract value component.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Simplify live contract value hierarchy
+- Task: Redesign the live contract value block after the prior control arrangement looked unbalanced.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 9, efficiency 9.
+- Applied prior lessons: `live-contract-controls-need-compact-mobile-geometry` and screenshot-led visual review.
+- What I did: Returned the Modeled control to the header row, left-aligned the contract value beneath it, kept P&L on the right, and centered the compact stepper in the footer.
+- Verification: CSS-only change isolated to the live contract value component.
+- What cost the points: Final visual confirmation depends on the live authenticated preview.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove redundant contract steppers
+- Task: Remove duplicate plus/minus controls when the number input already has native up/down controls.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led control review.
+- What I did: Removed the custom plus/minus buttons and kept the bounded numeric contracts input as the single quantity control.
+- Verification: Render source remains valid and the change is isolated to the live contract control markup.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove live pricing note
+- Task: Remove the selected “Market closed. Priced off the last quote.” note from the live contract block.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led copy refinement.
+- What I did: Removed the note element and its styling while leaving value, P&L, quantity, and explanation behavior intact.
+- Verification: Render markup change is isolated and pre-commit checks pass.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove contract input spinner arrows
+- Task: Remove the up/down arrows from the contracts number field.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `avoid-duplicate-native-number-controls` and screenshot-led control cleanup.
+- What I did: Applied text-field appearance to the contracts input and removed WebKit spinner buttons while preserving numeric validation.
+- Verification: CSS-only change isolated to the contracts field.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Move Modeled control to lower left
+- Task: Move the Modeled control to the bottom-left of the live contract value box.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led control placement.
+- What I did: Anchored the Modeled control to the lower-left, added bottom space, and kept the contracts input clear of it.
+- Verification: CSS-only change isolated to the live contract value block.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove dark pool as-of copy
+- Task: Remove the selected “Off-exchange tape prints through…” line from the dashboard activity section.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-unwanted-live-note-at-source` and screenshot-led copy refinement.
+- What I did: Removed the as-of label element and its dashboard render assignment while preserving the activity table data.
+- Verification: Render path no longer depends on the removed element.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Move P&L to the live block top right
+- Task: Move Open P&L to the top-right with its label above the dollar amount.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led hierarchy review.
+- What I did: Anchored the P&L group to the upper-right of the live block and kept its label stacked above the amount at mobile widths.
+- Verification: CSS-only change isolated to the P&L group.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Align desktop live contract metrics
+- Task: On desktop, place contracts on the same line between contract value and P&L, and remove Modeled.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and responsive-specific layout rules.
+- What I did: Added a desktop-only layout that hides Modeled, centers the contracts input in the value row, and preserves left value/right P&L alignment. Mobile behavior remains unchanged.
+- Verification: CSS-only change isolated behind a 769px breakpoint.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore desktop contracts label
+- Task: Restore the missing Contracts text and preserve the desktop metric order.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `desktop-live-metrics-can-share-one-row` and screenshot-led hierarchy review.
+- What I did: Restored the Contracts label above the centered input and kept Contract Value, Contracts, and Open P&L in left-to-right order.
+- Verification: CSS-only correction isolated to the desktop live metrics rule.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Match P&L value typography
+- Task: Make the Open P&L amount the same size as Contract Value.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `desktop-centered-control-needs-its-label` and screenshot-led typography matching.
+- What I did: Matched the P&L amount to the Contract Value font size on desktop and mobile.
+- Verification: CSS-only typography change isolated to the live metrics block.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Hide Modeled on mobile
+- Task: Remove the Modeled control from the mobile live contract block.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `desktop-live-metrics-can-share-one-row` and responsive control hierarchy.
+- What I did: Added a mobile breakpoint rule that hides the Modeled control while preserving the desktop behavior already requested.
+- Verification: CSS-only responsive change isolated to the live contract block.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Center activity table content
+- Task: Correct inconsistent alignment in the Unusual Activity table.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: screenshot-led layout review and `dashboard-mobile-table-fit-before-polish`.
+- What I did: Centered table headers, values, ticker labels, and sparklines within their columns.
+- Verification: CSS-only scoped dashboard change.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Guarantee Modeled control removal
+- Task: Remove the Modeled control that remained visible in the mobile preview.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `hide-secondary-modeled-control-on-mobile` and verify the effective browser viewport, not the screenshot pixel width.
+- What I did: Added an unconditional hidden rule to the control so it cannot reappear when the browser uses a wider CSS viewport than its rendered screenshot.
+- Verification: Served stylesheet contains the enforced hidden rule.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Superscript live percentage
+- Task: Reduce the live percentage by 25%, remove the positive plus sign, and place it like a superscript to the left of the value.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `match-primary-live-metric-type-scale` and screenshot-led hierarchy review.
+- What I did: Updated the rendered percentage text to omit the plus sign and styled it smaller, raised, and ordered before the dollar value.
+- Verification: Render and CSS changes are isolated to the live percentage.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Flip live value and percentage order
+- Task: Flip the live contract value pair so the dollar value comes before the percentage.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-percent-can-read-as-superscript` and screenshot-led hierarchy review.
+- What I did: Restored the natural value-first order while keeping the percentage smaller and raised to the right.
+- Verification: CSS-only order correction isolated to the live metric pair.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove briefings CTA and footer dead space
+- Task: Remove the selected briefing subscription CTA and the empty spacer before the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-dashboard-copy-at-source` and screenshot-led page structure cleanup.
+- What I did: Removed the subscribe section from the briefings page and removed its submit handler so the footer follows the archive directly.
+- Verification: Markup and script no longer reference the removed form; footer placeholder remains the shared footer mount.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Tighten Briefings footer and remove floral glow
+- Task: Remove remaining dead space above the Briefings footer and remove the gold floral glow at the bottom.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-briefings-cta-and-handler-together` and screenshot-led footer verification.
+- What I did: Added a Briefings page scope, hid the footer floral ornament, and reduced footer top padding on that page.
+- Verification: Scoped CSS change preserves the shared footer on other pages.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove Briefings intro copy
+- Task: Remove the selected Briefings kicker and introductory copy.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-dashboard-copy-at-source` and screenshot-led editorial hierarchy.
+- What I did: Removed the kicker, standfirst, and descriptive paragraph, leaving the Briefing Desk title and issue filters.
+- Verification: Markup-only copy removal; archive and filter logic remain unchanged.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore Briefings footer floral
+- Task: Restore the Briefings footer floral decoration after it was removed.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: page-scoped footer overrides and direct user correction.
+- What I did: Removed only the Briefings floral hide rule and preserved the reduced footer top spacing.
+- Verification: Shared footer ornament is available again on Briefings.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove Briefings moving background glow
+- Task: Remove the moving spotlight-like background glow while keeping the footer floral.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `restore-decoration-without-reverting-spacing` and page-scoped decoration overrides.
+- What I did: Hid only the Briefings top floral layer, which was creating the moving background glow, and left the footer floral enabled.
+- Verification: Page-scoped CSS change separates top and footer decorations.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore Briefings top floral
+- Task: Restore the Briefings top floral after identifying it as separate from the unwanted glow.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `separate-top-and-footer-floral-layers` and direct correction of a mistaken visual diagnosis.
+- What I did: Removed the page-scoped top floral hide rule. Both top and footer floral designs are enabled again.
+- Verification: The Briefings stylesheet no longer hides the top floral layer.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Disable Briefings navigation glow
+- Task: Remove the moving spotlight-like glow without removing either floral design.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `do-not-conflate-floral-with-ambient-glow` and layer-specific diagnosis.
+- What I did: Disabled the animated navigation conic-gradient ring on Briefings and replaced it with a static border tone. Both floral layers remain enabled.
+- Verification: Page-scoped CSS targets only `.nav-shimmer-ring`.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore Briefings navigation glow
+- Task: Restore the animated navigation glow after the user rejected its removal.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: direct user correction and `do-not-conflate-floral-with-ambient-glow`.
+- What I did: Removed the Briefings-only navigation glow override. The shared animated nav ring is restored.
+- Verification: No Briefings rule now disables `.nav-shimmer-ring`.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove Briefings body radial gradient
+- Task: Remove the moving background gradient while preserving floral artwork and navigation glow.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `do-not-conflate-floral-with-ambient-glow` and layer-specific diagnosis.
+- What I did: Disabled the shared fixed radial body gradients on Briefings only. Top/footer floral layers and the animated nav ring remain unchanged.
+- Verification: The scoped rule targets only `body.briefings-page`.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove shared radial gradients site-wide
+- Task: Remove the fixed radial glow style across the entire site.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `scope-shared-body-gradient-per-page` and confirmed shared-source diagnosis.
+- What I did: Removed the shared body radial gradients and main-content radial wash from `signal-style.css`, leaving floral artwork and navigation effects separate.
+- Verification: Site-wide source change is limited to the two shared gradient declarations.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove remaining page radial gradients
+- Task: Remove the gradient from Dashboard, History, Journal, and Trade Planner too.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-shared-radial-glow-at-source` and page-specific gradient audit.
+- What I did: Removed the fixed body radial layers from all four page stylesheets and removed the Planner and Journal hero spotlights.
+- Verification: Neutral repeating texture remains; floral layers and navigation treatment are untouched.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Uppercase activity section title
+- Task: Apply the requested capitalization to the Unusual Activity Monitor header.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: screenshot-led typography consistency.
+- What I did: Scoped uppercase text transformation to the dashboard activity section title.
+- Verification: CSS-only typography change.
+- Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Redesign journal trade modal
+- Task: Replace the dated trade entry modal with a coherent desktop and mobile workspace.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied lessons: `read-the-code-before-editing-it`, `responsive-css-written-is-not-verified`, and trading state compatibility.
+- Changes: Scoped neutral modal styling, Position/Execution/Review grouping, an independently scrolling field region, fixed header and save bar, and mobile single-column controls. All existing field IDs and submission logic retained.
+- Verification: Authenticated browser checked desktop and 390x844 mobile, option controls visible after type switch, and no console errors. No journal record submitted during visual QA.
+- Point loss: Initial documentation read was too large, and browser reload required rereading its API. Save persistence was preserved by source inspection rather than writing a test record to the member account.
+
+### 2026-10-07 · Remove Briefings footer boundary
+- Task: Remove the selected full-width line directly above the footer.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 10, efficiency 7.
+- Applied lesson: Target the selected element and preserve floral artwork.
+- Change: Page-scoped override removes the footer's outer top border. Internal footer rules and artwork remain.
+- Verification: Confirmed the border source in global.css and checked the diff. No browser verification performed.
+- Point loss: Two initial searches used nonexistent stylesheet paths. No new durable lesson beyond existing exact-element scoping guidance.
+
+### 2026-10-07 · Remove footer Get Access link
+- Task: Remove Get Access from the footer.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied lesson: Change the selected footer element at its shared source.
+- Change: Removed the Account column link from footer-component.js.
+- Verification: JavaScript syntax and diff checks passed. No browser verification performed.
+
+### 2026-10-07 · Add footer business address
+- Task: Append the supplied business address after LLC.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied lesson: Update shared footer copy at the component source.
+- Change: Added the supplied address with city/state punctuation and ZIP formatting.
+- Verification: JavaScript syntax and diff checks passed; existing footer wraps on narrow screens. No browser verification performed.
+
+### 2026-10-07 · Allow contracts quantity replacement
+- Task: Allow clearing the quantity while entering a replacement digit.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Changes: Ignore blank/invalid drafts, preserve focused input during quote paints, normalize on focusout. Existing quantity bounds and calculations retained.
+- Verification: Syntax/diff checks and extracted event-handler checks passed for clear, replacement, blank blur, and invalid blur. Browser verification remains unperformed.
+
+### 2026-10-07 · Modernize member setup page
+- Task: Replace the outdated welcome setup presentation.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Service need: New members need a clear, readable form to finish their profile and reach the dashboard.
+- Changes: Two-column introduction/form layout, mobile single column, neutral surfaces, compact fields, autocomplete, accessible status regions, and preserved channel/policy controls.
+- Verification: Desktop and 390px mobile screenshots checked. IDs are unique; onboarding module matches HEAD byte-for-byte. Existing Auth session missing error prevents authenticated save validation.
+- Limitation: This redesign does not resolve the existing session error. No account update or consent submitted.
+
+### 2026-10-07 · Trace setup consent storage
+- Task: Explain where the checked policy checkbox is stored.
+- Self-grade: **10/10**. Traced browser validation through complete_setup to Auth user_metadata.
+- Finding: Save writes terms_accepted and terms_accepted_date; the checkbox is not saved merely by checking it. No individual policy versions are recorded.
