@@ -602,7 +602,6 @@
                     '<span class="sig-live-total" data-live-total></span>' +
                 '</div>' +
             '</div>' +
-            '<p class="sig-live-note" data-live-note hidden></p>' +
             '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
         '</div>';
     }

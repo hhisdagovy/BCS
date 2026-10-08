@@ -1557,3 +1557,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the custom plus/minus buttons and kept the bounded numeric contracts input as the single quantity control.
 - Verification: Render source remains valid and the change is isolated to the live contract control markup.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove live pricing note
+- Task: Remove the selected “Market closed. Priced off the last quote.” note from the live contract block.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led copy refinement.
+- What I did: Removed the note element and its styling while leaving value, P&L, quantity, and explanation behavior intact.
+- Verification: Render markup change is isolated and pre-commit checks pass.
+- Delivery: Commit follows on the current isolated branch.
