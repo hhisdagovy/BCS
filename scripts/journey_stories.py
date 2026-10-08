@@ -1,6 +1,7 @@
 """Reuse the approved scene for recorded exits and a compact mobile view."""
 import copy,json,re
 from journey_candles import add_candles
+from journey_phone_ui import phone_ui
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
@@ -151,4 +152,5 @@ def build_variants(dest,svg,styles,code):
   meta={'key':case['key'],'label':case['label'],'watchTitle':case['label'],'watchText':case['why'],'exitTitle':case['title'],'exitStart':event+.3,'readExit':event+9.9,'closeOrder':event+13.18,'mobileWatchTitle':{'initial-stop':'Stop loss','trailing-stop':'Trailing stop','continuation':'Next-day exit','thursday':'Thursday close','spy-eod':'SPY EOD close'}[case['key']],'mobileWatchText':{'initial-stop':'Protective stop hit. An exit alert follows.','trailing-stop':'TP1 and TP2 hit. The trailing stop follows.','continuation':'Next session fails. BCS sends the exit.','thursday':'Thursday window. BCS sends the close.','spy-eod':'Same-day window. Close before expiry.'}[case['key']],'endDay':local(r['closed_at']).strftime('%A, %-d %B')}
   import html
   summary='<div class="static-summary"><h3>'+html.escape(case['label'])+'</h3><p>'+html.escape(contract)+'</p><p>'+html.escape(case['why'])+'</p><p>Recorded close: '+html.escape(stamp(r['closed_at'])+' · '+money(r['exit_price']))+'</p><p>BCS sends the Telegram alert. You submit the close in your trading account. Candles are recorded underlying prices. Account actions are illustrations.</p></div>'
+  phone_ui(scene,r,r['exit_reason'],'exit-plot')
   (dest/(case['key']+'.html')).write_text(template(scene,styles,base+tail,meta,summary,mobile_markup(contract,'Recorded · 5 min','exit-plot')))

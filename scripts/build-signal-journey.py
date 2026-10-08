@@ -1,6 +1,7 @@
 """Port the owner-approved SVG story into a contained homepage component."""
 from pathlib import Path
-import re,xml.etree.ElementTree as ET
+import re,json,copy,xml.etree.ElementTree as ET
+from journey_phone_ui import phone_ui
 from journey_stories import right_hands, MOBILE_STYLE, mobile_markup, template, build_variants
 
 root=Path(__file__).resolve().parent.parent
@@ -32,6 +33,9 @@ exit_position.set('transform',f'translate({logo_midpoint-exit_width/2:g} 493)')
 right_hands(svg)
 styles=re.search(r'<style>(.*?)</style>',source,re.S).group(1)
 styles=re.sub(r'\*\{.*?\}html,body\{.*?\}body\{.*?\}#journey\{.*?\}', '',styles,count=1)
+# A filter around the phone flattens the vector screen into a bitmap while it
+# scales. Keep the screen in the vector pipeline; the separate desk shadow remains.
+styles=styles.replace('.device-base{filter:url(#shadow)}','.device-base{filter:none}#photo-screen{text-rendering:geometricPrecision}')
 styles+='''
 *{box-sizing:border-box}html,body{margin:0;background:#050810;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
 body{width:100%;height:auto}.journey-content{width:100%}.journey-stage{position:relative}.desktop-scene{display:block;width:100%;height:auto;aspect-ratio:1528/670}.mobile-scenes{display:none}
@@ -83,6 +87,9 @@ code=code.replace("tl.set('#grip,#grip-thumb',{y:500},0);","tl.set('#grip,#left-
 mobile=mobile_markup()
 summary='''<div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div>'''
 meta={'key':'targets','label':'Target progression','watchTitle':'Target updates','watchText':'TP1 → TP2 → TP3. An alert at each target.','exitTitle':'TP3 reached','exitStart':39.7,'readExit':49.3,'closeOrder':52.58}
-(dest/'index.html').write_text(template(svg,styles,code,meta,summary,mobile))
+target_scene=copy.deepcopy(svg)
+r=json.loads((dest/'recorded-trade.json').read_text())['row']
+phone_ui(target_scene,r,r.get('exit_reason') or 'TP3 Final Target')
+(dest/'index.html').write_text(template(target_scene,styles,code,meta,summary,mobile))
 build_variants(dest,svg,styles,code)
 print('Built target journey and five recorded exit examples with one mobile player.')

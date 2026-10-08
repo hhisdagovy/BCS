@@ -1985,3 +1985,20 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: real-data-claims-constrain-the-card and svg-index-contact-needs-an-explicit-pivot. Route: owner reference correction → generated UI reference concept only. Client need: recognize the exact service and actual channel message structure.
 - Produced: One realistic device mockup following the supplied SPY | BCS screen, shield/laurel identity, native slate-blue bubbles, chart attachments and real TP1/TP2/TP3 wording. Verified visible contract769Call and current prices771.83,772.52,773.62 match the supplied image. Saved /workspace/generated_images/exec-fb16d4d8-e491-44db-b10e-67dfff2cb87a.png.
 - Limit: Generated concept is a visual reference, not pixel-exact source chart or logo reproduction. Final coded UI must use the actual crest.webp and original chart attachments/verified real candles, not generated chart pixels. Website and approved motion remain unchanged.
+
+### 2026-10-08 · Native reference UI in homepage
+- Task: Show the real-logo and Telegram alert UI integrated in the animation.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: real-data-claims-constrain-the-card, svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: approved reference → frontend UI on a new branch based on saved accepted animation. Client need: recognize authentic BCS alerts while watching the full journey.
+- Changed: Shared source-backed SVG phone UI builder uses actual crest, ticker channel, native bubbles, chart-first close messages, recorded reason/current price, and reference-style TP notification wording. Every story keeps its real facts and verified chart clock. Existing approved animation PR remains untouched by product UI edits.
+- Verification: 81 homepage checks, 403 story/contact/mobile checks and 1525 recorded candle checks. Reviewed native entry screen and mobile chart-first close message. Wrapped exit-reason test now joins visible text lines before comparison. Deterministic rebuild and source guards run. Private full homepage and portable local preview updated.
+- Limit: Original uploaded screenshot charts are not local attachment files. The UI therefore uses the existing verified candle plots rather than generated thumbnails or pretending to have the original full-size images. Reference prices769/771.83/etc do not replace other trades’ recorded values.
+
+### 2026-10-08 · Keep Telegram screen sharp during lift
+- Task: Fix grainy/clear/grainy screen rendering during phone pickup.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: visual rendering defect → isolated CSS/generator correction. Client need: read the Telegram message consistently while the phone moves.
+- Found: The device-base SVG drop-shadow filtered the entire phone including vector screen, flattening it into an intermediate raster during scale changes.
+- Changed: Removed that ancestor filter and enabled geometricPrecision on the coded screen; retained separate desk shadow. Trade facts, layout, hand assets and timing remain unchanged.
+- Verification: 82 homepage checks and 408 story/contact/mobile checks pass, including no filtered SVG ancestor on each screen. Before/after 2x-density mobile frames reviewed through both lifts and channel transitions; held message visibly sharper after removal. Deterministic rebuild and source guards verified. Private review and local package updated; UI draft PR remains separate.
+- Limit: Browser/device rasterization still controls final pixel antialiasing. Physical iPhone playback review is still useful; no claim of testing on owner hardware.

@@ -102,3 +102,11 @@ A matching generated phone-only plate now appears during resting periods. An SVG
 
 ## Complete release palm
 The moving hand no longer uses a phone-shaped alpha mask. A separate generated left-hand plate reconstructs the full palm and softly curled fingers. It stays behind the resting phone during approach and withdrawal. The approved holding and tapping plates remain unchanged. Regression checks verify opaque palm samples and reject a masked release image.
+
+
+## Reference-based native Telegram phone UI
+Phone screens now use the actual crest.webp, ticker | BCS channel header, slate-blue bubbles, pink sender label, date separators and broadcast field modeled on the owner’s Telegram screenshot. Close messages use contract closed, the saved exit_reason and Current Price. The verified existing chart is referenced above each close message and clipped inside its attachment frame. TP lock-screen previews follow the reference’s has reached TP LEVEL wording and current-price label. No audience or engagement counts are invented. Saved story records remain authoritative; the SPY769 screenshot is a format reference, not a replacement for the existing trade facts. Entry fields retain saved contract, expiry, alerted premium and underlying price. The approved hand assets and all story timings stay intact.
+
+
+## Vector screen clarity while lifting
+Removed the device-base drop-shadow filter from the whole photographic phone. That filter flattened the coded text and chart into an offscreen raster surface during scaling, making clarity change through pickup and transitions. The separate desk shadow remains. Screen text requests geometricPrecision; the screen, actual crest and chart remain vector/image layers without any filtered SVG ancestor. Reviewed before/after captures at 2x mobile pixel density during both lifts and channel transitions.
