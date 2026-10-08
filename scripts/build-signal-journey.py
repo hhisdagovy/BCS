@@ -54,7 +54,7 @@ code=re.sub(r"function pickup\(t\)\{.*?\n\}","""function pickup(t){
  tl.to('#rest-shadow',{opacity:.13,scaleX:.84,transformOrigin:'center',duration:.85,ease:'sine.inOut'},t+.5);
  tl.to('#carried-phone',{x:-81,y:-24,scale:1,rotation:-1.2,duration:1.1,ease:'power3.inOut'},t+.5);
  tl.to('#carried-phone',{rotation:0,duration:.24,ease:'sine.out'},t+1.6);
- tl.fromTo('#tap-hand',{opacity:0,x:170,y:400},{opacity:1,x:140,y:100,duration:.65,ease:'power2.out',immediateRender:false},t+1.1);
+ tl.fromTo('#tap-hand',{opacity:0,x:170,y:400,rotation:3,svgOrigin:'138 389',smoothOrigin:false},{opacity:1,x:140,y:100,rotation:3,duration:.65,ease:'power2.out',immediateRender:false},t+1.1);
 }""",code,flags=re.S)
 code=re.sub(r"function putdown\(t\)\{.*?\n\}","""function putdown(t){
  tl.to('#tap-hand',{x:170,y:400,opacity:0,duration:.65,ease:'power2.in'},t-.55);
@@ -64,10 +64,10 @@ code=re.sub(r"function putdown\(t\)\{.*?\n\}","""function putdown(t){
  tl.to('#grip,#grip-thumb',{y:500,opacity:0,duration:.72,ease:'power3.in'},t+1.02);
 }""",code,flags=re.S)
 code=re.sub(r"function tap\(t,x,y\)\{.*?\n\}","""function tap(t,x,y){
- tl.to('#tap-hand',{x:x-138,y:y-389,duration:.46,ease:'sine.inOut'},t);
+ tl.to('#tap-hand',{x:x-138,y:y-389,rotation:0,svgOrigin:'138 389',smoothOrigin:false,duration:.46,ease:'sine.inOut'},t);
  tl.fromTo('#touch',{opacity:.45,scale:.35,x:x-138,y:y-389},{opacity:0,scale:.85,duration:.42,immediateRender:false},t+.48);
  tl.to('#tap-hand',{y:y-389+4,duration:.11,yoyo:true,repeat:1,ease:'sine.inOut'},t+.48);
- tl.to('#tap-hand',{x:140,y:100,duration:.6,ease:'sine.inOut'},t+.75);
+ tl.to('#tap-hand',{x:140,y:100,rotation:3,duration:.6,ease:'sine.inOut'},t+.75);
 }""",code,flags=re.S)
 code=code.replace("rotation:-.6,transformOrigin:'50% 50%',duration:.075,repeat:5","rotation:-.35,transformOrigin:'50% 50%',duration:.09,repeat:3")
 code=code.replace("opacity:0,duration:.24,ease:'sine.in'","opacity:0,duration:.32,ease:'sine.inOut'").replace("opacity:0,y:7","opacity:0,y:4").replace("},t+.24);}","},t+.1);}")

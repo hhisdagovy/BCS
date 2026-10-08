@@ -46,7 +46,7 @@
         delete frame.dataset.storyReady;
         shell.setAttribute('aria-busy', 'true');
         frame.title = `BCS signal journey: ${story.label}`;
-        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261008-draft4`;
+        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261008-draft5`;
         frame.src = frame.dataset.src;
     }
     function selectGroup(nextGroup) {

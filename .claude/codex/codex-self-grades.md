@@ -1913,3 +1913,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Replaced the mirrored grip with a left palm under the device, near-edge thumb and four far-edge fingers. Separate foreground pads wrap the bezel while the palm stays behind the phone. Redrew the right hand with a slender extended index, graduated curled fingers, tucked thumb, joint creases and wrist transitions. Continuous motion and fixed index contact remain; recorded charts and all six stories remain.
 - Verification: 80 homepage checks, 346 exit/hand/mobile checks and 1525 recorded OHLC/window/order checks pass. Visual intermediate-pose strip confirms support around both edges, no hand swap and unobstructed main screen. Full private homepage and exact-source localhost package updated; PR remains a draft for pass 5.
 - Limit: Stylized SVG interpretation of the photos, not photorealistic hands. Physical iPhone motion review remains part of final approval. A stopped workspace preview server was restarted before capture; no source change was needed for that.
+
+### 2026-10-08 · Journey draft 5 hand realism
+- Task: Make the reference-based hands more realistic.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: material/motion refinement → contained frontend animation. Client need: see a believable human interaction while the signal remains legible.
+- Changed: Diffuse skin shading, edge falloff, subtler outlines, natural nail finish, knuckle/joint creases, wrist tendons and local contact shading against the bezel. The right wrist turns three degrees during hover and returns to zero at button contact, preserving six exact index positions. Reference grip, real candle data and all story timings remain.
+- Verification: 346 exit/hand/mobile checks and existing 80 homepage checks, plus 1525 recorded candle checks. Intermediate-pose images reviewed for shading, support and screen readability. Full private homepage, exact-source localhost package and existing draft PR updated.
+- Limit: This remains a rendered SVG illustration with more natural volume and movement. It does not claim photorealistic or captured live hand footage. Owner visual acceptance is still required before production.
