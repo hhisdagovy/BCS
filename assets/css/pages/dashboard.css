@@ -4181,6 +4181,10 @@
                 min-height: 450px;
             }
 
+            .sig-command-center .sig-carousel-track {
+                min-height: 0;
+            }
+
             .sig-card {
                 padding: 0.85rem;
             }

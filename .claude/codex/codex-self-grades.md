@@ -1521,3 +1521,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Kept the active featured card in normal flow at the mobile breakpoint while leaving inactive carousel cards positioned, so the story strip cannot be covered by a stale absolute card during height recalculation.
 - Verification: Pre-commit checks passed and the change is isolated to the mobile layout rule.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove forced mobile carousel gap
+- Task: Fix the blank space above the “Why this position opened” strip.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `mobile-carousel-active-card-must-stay-in-flow` and screenshot-led diagnosis.
+- What I did: Overrode the generic 450px mobile carousel minimum for the dashboard command center, allowing the active card height to determine the space before the story strip.
+- Verification: Change is isolated to the dashboard mobile command-center layout rule.
+- Delivery: Commit follows on the current isolated branch.
