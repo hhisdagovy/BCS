@@ -47,12 +47,20 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             const h=hold.transform.baseVal.consolidate().matrix,r=tap.transform.baseVal.consolidate().matrix;
             return {uniform:h.a===h.d&&h.b===0&&h.c===0&&r.a===r.d&&r.b===0&&r.c===0,
               images:[...document.querySelectorAll('#grip image,#tap-hand image')].map(e=>e.getAttribute('href')),
-              layered:document.getElementById('phone').children[0].id==='grip'&&document.getElementById('phone').children[1].id==='photo-screen'};
+              layered:document.getElementById('phone').children[2].id==='grip'&&document.getElementById('phone').children[3].id==='photo-screen'};
         });
         check(artwork.uniform,'Photographic anatomy is skewed or stretched');
         check(artwork.images.join(',')==='motion/holding.png,motion/tapping.png','Approved artwork was replaced');
         check(artwork.layered,'Coded screen layer is not above blank photographic glass');
 
+        for(const t of [0,8,21,44.8,55.9]){
+            await seek(t);
+            check(await alpha('grip')===0&&await alpha('left-approach')===0,'Hand remains attached to resting phone @ '+t);
+            check(await frame.$eval('#resting-phone',e=>getComputedStyle(e).opacity==='1'),'Resting hardware disappeared @ '+t);
+        }
+        for(const t of [9.05,19.65,45.6,55.5]){
+            await seek(t);check(await alpha('left-approach')>0,'Pickup/release hand is absent @ '+t);
+        }
         // Contact alone misses disappearing arms between taps. Sweep the full interaction.
         let previous=null;
         for(let t=10.55;t<17.6;t+=.08){

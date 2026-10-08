@@ -93,3 +93,8 @@ The homepage returns to three groups: Targets, Stops and Session Exits. Each of 
 The existing SVG screen content projects onto the photograph’s blank glass. The camera island remains uncovered. The same screen projection maps every tap target; tests compare the actual index pad with the projected screen point. Recorded contracts, entry prices, alerted premiums, exit reasons, candle OHLC, TP updates and their original story times remain intact. Account order actions remain illustrations. No numerical stop threshold or historical fill is invented.
 
 The photographic assets are shared browser-cached resources across stories. Mobile retains the compact route, phone and context layout driven by one story timeline. Reduced-motion summaries, offscreen pause and automatic progression remain. The archived standalone motion proof is no longer an extra homepage tab.
+
+
+## Explicit pickup and release
+
+A matching generated phone-only plate now appears during resting periods. An SVG alpha mask separates the approved left hand from its phone for the approach and withdrawal; the original photographic grip and right tapping hand remain intact. The left hand reaches in, establishes its grip, then lifts the phone from a smaller angled resting pose. After entry and again after the final close, the right hand retreats, the phone settles, and the left hand releases and withdraws. The phone and coded screen remain on the desk between alerts. Timing fits the existing six story clocks without changing recorded trade data or alert/chart milestones. The additional transparent resting image is shared and cached across stories.

@@ -50,7 +50,9 @@ code=re.sub(r"tl\.from\('#cap-0'.*?;",'',code)
 code=code.replace("'#grip'","'#grip,#grip-thumb'")
 # The left support stays attached. The right index follows a continuous reach/press/retreat.
 code=re.sub(r"function pickup\(t\)\{.*?\n\}","""function pickup(t){
- // The holding hand and phone are one intact photographic layer.
+ // Reach to the resting phone, establish the grip, then lift together.
+ tl.fromTo('#left-approach',{opacity:0,x:-45,y:175,rotation:-5,svgOrigin:'155 295',smoothOrigin:false},{opacity:1,x:0,y:0,rotation:0,duration:.45,ease:'sine.out',immediateRender:false},t);
+ tl.set('#grip',{opacity:1},t+.45);tl.set('#left-approach',{opacity:0},t+.45);
  tl.to('#rest-shadow',{opacity:.13,scaleX:.84,transformOrigin:'center',duration:.85,ease:'sine.inOut'},t+.5);
  tl.to('#carried-phone',{x:-81,y:-24,scale:1,rotation:-1.2,duration:1.1,ease:'power3.inOut'},t+.5);
  tl.to('#carried-phone',{rotation:0,duration:.24,ease:'sine.out'},t+1.6);
@@ -58,9 +60,13 @@ code=re.sub(r"function pickup\(t\)\{.*?\n\}","""function pickup(t){
 }""",code,flags=re.S)
 code=re.sub(r"function putdown\(t\)\{.*?\n\}","""function putdown(t){
  tl.to('#tap-hand',{x:170,y:400,opacity:0,duration:.65,ease:'power2.in'},t-.55);
- tl.to('#carried-phone',{x:0,y:2,scale:.85,rotation:6,duration:1.02,ease:'power3.inOut'},t);
- tl.to('#carried-phone',{y:0,duration:.16,ease:'sine.out'},t+1.02);
+ tl.to('#carried-phone',{x:30,y:32,scale:.72,rotation:16,duration:1.02,ease:'power3.inOut'},t);
+ tl.to('#carried-phone',{y:30,duration:.16,ease:'sine.out'},t+1.02);
  tl.to('#rest-shadow',{opacity:.35,scaleX:1,duration:.8,ease:'sine.inOut'},t+.3);
+ // Release only after the phone settles. The hardware and coded screen stay.
+ tl.set('#left-approach',{opacity:1,x:0,y:0,rotation:0},t+1.18);
+ tl.set('#grip',{opacity:0},t+1.18);
+ tl.to('#left-approach',{opacity:0,x:-45,y:200,rotation:-8,duration:.6,ease:'sine.in'},t+1.18);
 
 }""",code,flags=re.S)
 code=re.sub(r"function tap\(t,x,y\)\{.*?\n\}","""function tap(t,x,y){
@@ -72,7 +78,8 @@ code=re.sub(r"function tap\(t,x,y\)\{.*?\n\}","""function tap(t,x,y){
 }""",code,flags=re.S)
 code=code.replace("rotation:-.6,transformOrigin:'50% 50%',duration:.075,repeat:5","rotation:-.35,transformOrigin:'50% 50%',duration:.09,repeat:3")
 code=code.replace("opacity:0,duration:.24,ease:'sine.in'","opacity:0,duration:.32,ease:'sine.inOut'").replace("opacity:0,y:7","opacity:0,y:4").replace("},t+.24);}","},t+.1);}")
-code=code.replace("tl.set('#grip,#grip-thumb',{y:500},0);","tl.set('#grip',{opacity:1},0);")
+code=code.replace("tl.set('#carried-phone',{rotation:6,scale:.85,svgOrigin:'155 295'},0);","tl.set('#carried-phone',{x:30,y:30,rotation:16,scale:.72,svgOrigin:'155 295'},0);")
+code=code.replace("tl.set('#grip,#grip-thumb',{y:500},0);","tl.set('#grip,#left-approach',{opacity:0},0);")
 mobile=mobile_markup()
 summary='''<div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div>'''
 meta={'key':'targets','label':'Target progression','watchTitle':'Target updates','watchText':'TP1 → TP2 → TP3. An alert at each target.','exitTitle':'TP3 reached','exitStart':39.7,'readExit':49.3,'closeOrder':52.58}
