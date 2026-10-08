@@ -3058,6 +3058,9 @@
             align-items: flex-end;
             gap: 0.25rem;
             min-width: 0;
+            position: absolute;
+            top: 0.9rem;
+            right: 0.8rem;
         }
 
         .sig-live-total-label {
@@ -4100,10 +4103,9 @@
             }
 
             .sig-live-total-wrap {
-                flex-direction: row;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.6rem;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.25rem;
             }
 
             .sig-live-total { font-size: 1.15rem; }

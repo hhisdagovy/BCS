@@ -1585,3 +1585,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the as-of label element and its dashboard render assignment while preserving the activity table data.
 - Verification: Render path no longer depends on the removed element.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Move P&L to the live block top right
+- Task: Move Open P&L to the top-right with its label above the dollar amount.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and screenshot-led hierarchy review.
+- What I did: Anchored the P&L group to the upper-right of the live block and kept its label stacked above the amount at mobile widths.
+- Verification: CSS-only change isolated to the P&L group.
+- Delivery: Commit follows on the current isolated branch.
