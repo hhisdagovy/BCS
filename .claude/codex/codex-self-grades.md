@@ -2009,3 +2009,8 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: review-artifact-matches-requested-page-context. Route: scoped visible-content removal → isolated frontend branch from current main. Client need: reach actual trade rows and filters without scrolling past summary content.
 - Changed: Removed hero/floral scoreboard and per-ticker strip. Moved the work area below the nav with matching clearance. Added a visually hidden accessible page title and aligned structured-data description. Existing table, filter rail and collapsed methodology remain. Data and calculations unchanged.
 - Verification: Live closed rows loaded; ticker and direction filters return matching records. Desktop and mobile screenshots reviewed, no horizontal overflow or page errors. Legal/static and whitespace guards pass. Private review includes the actual track-record page.
+
+### 2026-10-08 · Ready approved track-record PR
+- Task: Create the PR after owner accepted the simplified page.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: reuse the existing exact-source review PR. Confirmed #688 is open at approved head4cc0eda and marked it ready instead of creating a duplicate. Inspected checks. No merge or production deployment. No new durable lesson.
