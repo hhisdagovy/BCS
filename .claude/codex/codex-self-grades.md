@@ -1711,3 +1711,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Disabled the shared fixed radial body gradients on Briefings only. Top/footer floral layers and the animated nav ring remain unchanged.
 - Verification: The scoped rule targets only `body.briefings-page`.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove shared radial gradients site-wide
+- Task: Remove the fixed radial glow style across the entire site.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `scope-shared-body-gradient-per-page` and confirmed shared-source diagnosis.
+- What I did: Removed the shared body radial gradients and main-content radial wash from `signal-style.css`, leaving floral artwork and navigation effects separate.
+- Verification: Site-wide source change is limited to the two shared gradient declarations.
+- Delivery: Commit follows on the current isolated branch.
