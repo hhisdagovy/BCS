@@ -1592,3 +1592,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Anchored the P&L group to the upper-right of the live block and kept its label stacked above the amount at mobile widths.
 - Verification: CSS-only change isolated to the P&L group.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Align desktop live contract metrics
+- Task: On desktop, place contracts on the same line between contract value and P&L, and remove Modeled.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-contract-value-needs-a-clear-hierarchy` and responsive-specific layout rules.
+- What I did: Added a desktop-only layout that hides Modeled, centers the contracts input in the value row, and preserves left value/right P&L alignment. Mobile behavior remains unchanged.
+- Verification: CSS-only change isolated behind a 769px breakpoint.
+- Delivery: Commit follows on the current isolated branch.
