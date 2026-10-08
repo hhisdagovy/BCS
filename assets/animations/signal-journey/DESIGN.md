@@ -98,3 +98,7 @@ The photographic assets are shared browser-cached resources across stories. Mobi
 ## Explicit pickup and release
 
 A matching generated phone-only plate now appears during resting periods. An SVG alpha mask separates the approved left hand from its phone for the approach and withdrawal; the original photographic grip and right tapping hand remain intact. The left hand reaches in, establishes its grip, then lifts the phone from a smaller angled resting pose. After entry and again after the final close, the right hand retreats, the phone settles, and the left hand releases and withdraws. The phone and coded screen remain on the desk between alerts. Timing fits the existing six story clocks without changing recorded trade data or alert/chart milestones. The additional transparent resting image is shared and cached across stories.
+
+
+## Complete release palm
+The moving hand no longer uses a phone-shaped alpha mask. A separate generated left-hand plate reconstructs the full palm and softly curled fingers. It stays behind the resting phone during approach and withdrawal. The approved holding and tapping plates remain unchanged. Regression checks verify opaque palm samples and reject a masked release image.

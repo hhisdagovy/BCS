@@ -1961,3 +1961,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Generated a matching transparent phone-only plate. SVG alpha compositing separates the approved holding hand for reach and withdrawal. Establish grip before lift, settle before release, then withdraw both hands. Smaller angled resting pose with desk contact shadow; existing screen projection and all story clocks remain.
 - Verification: 386 story/contact/mobile checks and 80 homepage checks pass. Reviewed resting desk phone and intermediate approach/release images. Private full homepage and portable local preview updated; existing draft PR remains unmerged.
 - Limit: Intact photographic cutouts do not articulate finger joints. Alpha compositing represents grip/release without claiming captured live footage. One additional cached resting-phone asset increases the lazy story payload.
+
+### 2026-10-08 · Remove release-hand cutout
+- Task: Remove the visible square gap after phone setdown.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot. Route: owner visual defect → contained artwork correction on existing draft branch. Client need: see a complete natural hand during withdrawal.
+- Changed: Replaced masked holding artwork in the approach/release layer with a generated complete left palm and curled fingers. Removed the phone-silhouette mask/filter. Approved held-phone and right tapping plates remain unchanged.
+- Verification: 388 story/contact/mobile checks including unmasked release asset and opaque central palm samples. Reviewed intermediate desktop and mobile withdrawals; deterministic scene rebuild and source guards pass. Private homepage, portable preview and existing draft PR updated.
+- Point loss: The previous alpha mask removed the phone and its underlying palm, producing the owner-visible hole during motion. A real reconstructed hand plate is required when the palm becomes exposed.

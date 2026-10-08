@@ -53,6 +53,9 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         check(artwork.images.join(',')==='motion/holding.png,motion/tapping.png','Approved artwork was replaced');
         check(artwork.layered,'Coded screen layer is not above blank photographic glass');
 
+        check(await frame.$eval('#left-approach image',e=>e.getAttribute('href')==='motion/releasing.png'&&!e.hasAttribute('mask')),'Release still uses a phone-shaped cutout');
+        const palm=await frame.evaluate(async()=>{const im=new Image();im.src='motion/releasing.png';await im.decode();const c=document.createElement('canvas');c.width=1536;c.height=1024;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return [[700,450],[800,500],[680,600]].map(([x,y])=>ctx.getImageData(x,y,1,1).data[3]);});
+        check(palm.every(a=>a>200),'Release palm contains a transparent gap');
         for(const t of [0,8,21,44.8,55.9]){
             await seek(t);
             check(await alpha('grip')===0&&await alpha('left-approach')===0,'Hand remains attached to resting phone @ '+t);

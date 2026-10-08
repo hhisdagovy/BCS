@@ -26,19 +26,10 @@ def right_hands(svg):
  phone.clear();phone.set('id','phone');phone.set('class','device-base')
  grip=element('g',id='grip',data_hand='left',data_style='photographic')
  grip.append(element('image',id='holding-art',href='motion/holding.png',width=1536,height=1024,transform='matrix(.86 0 0 .86 -460.1 -25.8)'))
- # The hand-only approach uses the approved holding photo, with the phone
- # silhouette excluded by an SVG mask. The resting plate fills that silhouette.
- defs=next(e for e in svg if e.tag.endswith('defs'))
- black=element('filter',id='phone-alpha-black',x=0,y=0,width=1,height=1)
- black.append(element('feColorMatrix',type='matrix',values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'))
- defs.append(black)
- mask=element('mask',id='approach-mask',maskUnits='userSpaceOnUse',x=0,y=0,width=1536,height=1024)
- mask.append(element('rect',width=1536,height=1024,fill='white'))
- mask.append(element('image',href='motion/resting.png',width=1536,height=1024,filter='url(#phone-alpha-black)'))
- defs.append(mask)
+ # A complete palm stays behind the resting phone during reach and release.
  approach=element('g',id='left-approach',data_hand='left')
  art=element('g',transform='matrix(.86 0 0 .86 -460.1 -25.8)')
- art.append(element('image',href='motion/holding.png',width=1536,height=1024,mask='url(#approach-mask)'))
+ art.append(element('image',href='motion/releasing.png',width=1536,height=1024))
  approach.append(art);phone.append(approach)
  resting=element('g',id='resting-phone')
  resting.append(element('image',href='motion/resting.png',width=1536,height=1024,transform='matrix(.86 0 0 .86 -460.1 -25.8)'))
