@@ -1754,3 +1754,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied lesson: Change the selected footer element at its shared source.
 - Change: Removed the Account column link from footer-component.js.
 - Verification: JavaScript syntax and diff checks passed. No browser verification performed.
+
+### 2026-10-07 · Add footer business address
+- Task: Append the supplied business address after LLC.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied lesson: Update shared footer copy at the component source.
+- Change: Added the supplied address with city/state punctuation and ZIP formatting.
+- Verification: JavaScript syntax and diff checks passed; existing footer wraps on narrow screens. No browser verification performed.
