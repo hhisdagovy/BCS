@@ -1613,3 +1613,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Matched the P&L amount to the Contract Value font size on desktop and mobile.
 - Verification: CSS-only typography change isolated to the live metrics block.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Hide Modeled on mobile
+- Task: Remove the Modeled control from the mobile live contract block.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `desktop-live-metrics-can-share-one-row` and responsive control hierarchy.
+- What I did: Added a mobile breakpoint rule that hides the Modeled control while preserving the desktop behavior already requested.
+- Verification: CSS-only responsive change isolated to the live contract block.
+- Delivery: Commit follows on the current isolated branch.

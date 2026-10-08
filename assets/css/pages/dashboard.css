@@ -1739,6 +1739,7 @@
             .dash-darkpool .dp-table th:nth-child(3) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(4) { width: 28%; }
             .sig-live-block { margin-top: 0.7rem; padding: 0.7rem 0.7rem 2.15rem; }
+            .sig-live-tag { display: none; }
             .sig-live-value { font-size: 1.2rem; }
             .sig-live-pct { font-size: 0.78rem; }
             .sig-live-foot { gap: 0.45rem; margin-top: 0.55rem; padding-top: 0.55rem; }
