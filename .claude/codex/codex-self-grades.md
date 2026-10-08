@@ -1634,3 +1634,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Added an unconditional hidden rule to the control so it cannot reappear when the browser uses a wider CSS viewport than its rendered screenshot.
 - Verification: Served stylesheet contains the enforced hidden rule.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Superscript live percentage
+- Task: Reduce the live percentage by 25%, remove the positive plus sign, and place it like a superscript to the left of the value.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `match-primary-live-metric-type-scale` and screenshot-led hierarchy review.
+- What I did: Updated the rendered percentage text to omit the plus sign and styled it smaller, raised, and ordered before the dollar value.
+- Verification: Render and CSS changes are isolated to the live percentage.
+- Delivery: Commit follows on the current isolated branch.

@@ -667,7 +667,7 @@
 
                 if (valueEl) valueEl.textContent = (isLowerBound ? '≥ ' : '') + '$' + res.value.toFixed(2);
                 if (pctEl) {
-                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct < 0 ? '-' : '') + Math.abs(pct).toFixed(1) + '%';
                     pctEl.className = 'sig-live-pct ' + dir;
                 }
                 if (totalEl) {

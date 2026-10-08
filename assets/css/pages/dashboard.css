@@ -1747,7 +1747,7 @@
             .sig-live-block { margin-top: 0.7rem; padding: 0.7rem 0.7rem 2.15rem; }
             .sig-live-tag { display: none; }
             .sig-live-value { font-size: 1.2rem; }
-            .sig-live-pct { font-size: 0.78rem; }
+            .sig-live-pct { font-size: 0.675rem; top: -0.25rem; }
             .sig-live-foot { gap: 0.45rem; margin-top: 0.55rem; padding-top: 0.55rem; }
             .dmc-panels-outer { padding: 0 1rem 1.25rem; }
 
@@ -2960,9 +2960,13 @@
         }
 
         .sig-live-pct {
-            font-size: 0.9rem;
+            font-size: 0.675rem;
             font-weight: 850;
             line-height: 1;
+            order: -1;
+            position: relative;
+            top: -0.35rem;
+            margin-right: -0.35rem;
         }
 
         .sig-live-pct.pos,
