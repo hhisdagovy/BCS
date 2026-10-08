@@ -1,6 +1,7 @@
 """Port the owner-approved SVG story into a contained homepage component."""
 from pathlib import Path
-import re,xml.etree.ElementTree as ET
+import re,json,copy,xml.etree.ElementTree as ET
+from journey_phone_ui import phone_ui
 from journey_stories import right_hands, MOBILE_STYLE, mobile_markup, template, build_variants
 
 root=Path(__file__).resolve().parent.parent
@@ -83,6 +84,9 @@ code=code.replace("tl.set('#grip,#grip-thumb',{y:500},0);","tl.set('#grip,#left-
 mobile=mobile_markup()
 summary='''<div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div>'''
 meta={'key':'targets','label':'Target progression','watchTitle':'Target updates','watchText':'TP1 → TP2 → TP3. An alert at each target.','exitTitle':'TP3 reached','exitStart':39.7,'readExit':49.3,'closeOrder':52.58}
-(dest/'index.html').write_text(template(svg,styles,code,meta,summary,mobile))
+target_scene=copy.deepcopy(svg)
+r=json.loads((dest/'recorded-trade.json').read_text())['row']
+phone_ui(target_scene,r,r.get('exit_reason') or 'TP3 Final Target')
+(dest/'index.html').write_text(template(target_scene,styles,code,meta,summary,mobile))
 build_variants(dest,svg,styles,code)
 print('Built target journey and five recorded exit examples with one mobile player.')
