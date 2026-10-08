@@ -263,20 +263,22 @@
 
     <!-- Add / Edit Trade Modal -->
     <div class="modal" id="tradeModal">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
             <div class="modal-accent-bar"></div>
             <div class="modal-header">
                 <div>
-                    <h2 class="modal-title"><i class="fas fa-chart-line"></i> <span id="modalTitle">Add New Trade</span></h2>
-                    <p class="modal-subtitle">Record your trade details below</p>
+                    <span class="trade-modal-eyebrow">TRADING JOURNAL</span>
+                    <h2 class="modal-title"><span id="modalTitle">Add New Trade</span></h2>
+                    <p class="modal-subtitle">Capture the position, execution, and reasoning.</p>
                 </div>
-                <button class="close-modal" onclick="closeTradeModal()"><i class="fas fa-times"></i></button>
+                <button type="button" class="close-modal" aria-label="Close trade form" onclick="closeTradeModal()"><i class="fas fa-times"></i></button>
             </div>
             <form id="tradeForm">
+                <div class="trade-form-body">
 
                 <!-- Section: Trade Info -->
                 <div class="form-section-header">
-                    <span>TRADE INFO</span>
+                    <span>01 / POSITION</span>
                     <div class="form-section-line"></div>
                 </div>
                 <div class="form-grid">
@@ -332,7 +334,7 @@
 
                 <!-- Section: Pricing -->
                 <div class="form-section-header">
-                    <span>PRICING</span>
+                    <span>02 / EXECUTION</span>
                     <div class="form-section-line"></div>
                 </div>
                 <div class="form-grid">
@@ -404,7 +406,7 @@
 
                 <!-- Section: Journal Notes -->
                 <div class="form-section-header">
-                    <span>JOURNAL NOTES</span>
+                    <span>03 / REVIEW</span>
                     <div class="form-section-line"></div>
                 </div>
                 <div class="form-grid">
@@ -422,6 +424,7 @@
                     </div>
                 </div>
 
+                </div>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary btn-save">
                         <i class="fas fa-save"></i> <span id="submitBtnText">Save Trade</span>

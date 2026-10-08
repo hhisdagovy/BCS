@@ -1732,3 +1732,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Scoped uppercase text transformation to the dashboard activity section title.
 - Verification: CSS-only typography change.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Redesign journal trade modal
+- Task: Replace the dated trade entry modal with a coherent desktop and mobile workspace.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied lessons: `read-the-code-before-editing-it`, `responsive-css-written-is-not-verified`, and trading state compatibility.
+- Changes: Scoped neutral modal styling, Position/Execution/Review grouping, an independently scrolling field region, fixed header and save bar, and mobile single-column controls. All existing field IDs and submission logic retained.
+- Verification: Authenticated browser checked desktop and 390x844 mobile, option controls visible after type switch, and no console errors. No journal record submitted during visual QA.
+- Point loss: Initial documentation read was too large, and browser reload required rereading its API. Save persistence was preserved by source inspection rather than writing a test record to the member account.

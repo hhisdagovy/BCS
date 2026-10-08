@@ -1074,6 +1074,62 @@
 
         .btn-sm { padding: 0.38rem 0.85rem; font-size: 0.8rem; }
 
+        /* Trade entry workspace. Header and actions stay visible while fields scroll. */
+        #tradeModal { padding: 24px; }
+        #tradeModal .modal-content {
+            display: flex;
+            flex-direction: column;
+            width: min(920px, 100%);
+            max-width: 920px;
+            max-height: calc(100dvh - 48px);
+            padding: 0;
+            border-radius: 16px;
+            background: #0c1016;
+            border: 1px solid rgba(255,255,255,0.14);
+            overflow-y: visible;
+            box-shadow: 0 24px 72px rgba(0,0,0,0.5);
+        }
+        #tradeModal .modal-accent-bar { display: none; }
+        #tradeModal .modal-header { flex-shrink: 0; margin: 0; padding: 24px 28px 20px; }
+        #tradeModal .trade-modal-eyebrow { display: block; margin-bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--primary-gold); }
+        #tradeModal .modal-title { background: none; -webkit-text-fill-color: var(--light-text); color: var(--light-text); font-size: 24px; letter-spacing: -0.025em; }
+        #tradeModal .modal-subtitle { color: var(--gray-text); font-size: 13px; }
+        #tradeModal .close-modal { width: 40px; height: 40px; margin: 0; padding: 0; }
+        #tradeForm { display: flex; flex-direction: column; min-height: 0; }
+        #tradeModal .trade-form-body { overflow-y: auto; min-height: 0; padding: 24px 28px; scrollbar-width: thin; scrollbar-color: #353b44 #0c1016; }
+        #tradeModal .form-section-header { margin: 28px 0 16px; }
+        #tradeModal .form-section-header:first-child { margin-top: 0; }
+        #tradeModal .form-section-header span { color: var(--secondary-gold); font-size: 11px; letter-spacing: 0.08em; }
+        #tradeModal .form-section-line { background: rgba(255,255,255,0.1); }
+        #tradeModal .form-grid { gap: 16px 20px; }
+        #tradeModal .form-group label { color: #aeb5bf; font-size: 12px; font-weight: 600; }
+        #tradeModal .form-group input,
+        #tradeModal .form-group select,
+        #tradeModal .form-group textarea { background: #141a22; border: 1px solid #2b333e; border-radius: 7px; padding: 12px 14px; font-size: 14px; min-width: 0; color-scheme: dark; }
+        #tradeModal .form-group input:focus,
+        #tradeModal .form-group select:focus,
+        #tradeModal .form-group textarea:focus { border-color: var(--primary-gold); background: #141a22; box-shadow: none; outline: 1px solid var(--primary-gold); }
+        #tradeModal .form-group textarea { min-height: 80px; }
+        #tradeModal .toggle-btn { border-radius: 7px; background: #141a22; border-color: #2b333e; color: #aeb5bf; font-size: 13px; box-shadow: none; }
+        #tradeModal .toggle-btn.active { background: rgba(179,161,125,0.12); border-color: var(--primary-gold); color: var(--secondary-gold); box-shadow: none; }
+        #tradeModal .btn-add-exit { border-style: solid; border-color: #2b333e; border-radius: 7px; color: var(--secondary-gold); }
+        #tradeModal .form-actions { flex-shrink: 0; margin: 0; padding: 16px 28px; background: #10151d; border-top: 1px solid #252c35; border-radius: 0 0 16px 16px; justify-content: flex-end; }
+        #tradeModal .btn-save { flex: 0 1 220px; background: var(--secondary-gold); color: #080b0f; border-radius: 7px; box-shadow: none; padding: 12px 24px; }
+        #tradeModal .btn-reset-link { order: -1; margin-right: auto; color: #aeb5bf; }
+        @media (max-width: 600px) {
+            #tradeModal { padding: 8px; }
+            #tradeModal .modal-content { max-height: calc(100dvh - 16px); padding: 0; }
+            #tradeModal .modal-header { padding: 18px; }
+            #tradeModal .modal-title { font-size: 21px; }
+            #tradeModal .trade-form-body { padding: 18px; }
+            #tradeModal .form-grid { grid-template-columns: 1fr; gap: 14px; }
+            #tradeModal .form-group input,
+            #tradeModal .form-group select,
+            #tradeModal .form-group textarea { font-size: 16px; }
+            #tradeModal .form-actions { padding: 14px 18px; }
+            #tradeModal .btn-save { flex: 1; }
+        }
+
         /* ---- Modal ---- */
         .modal {
             display: none;
