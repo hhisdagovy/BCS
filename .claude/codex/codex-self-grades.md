@@ -1969,3 +1969,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Replaced masked holding artwork in the approach/release layer with a generated complete left palm and curled fingers. Removed the phone-silhouette mask/filter. Approved held-phone and right tapping plates remain unchanged.
 - Verification: 388 story/contact/mobile checks including unmasked release asset and opaque central palm samples. Reviewed intermediate desktop and mobile withdrawals; deterministic scene rebuild and source guards pass. Private homepage, portable preview and existing draft PR updated.
 - Point loss: The previous alpha mask removed the phone and its underlying palm, producing the owner-visible hole during motion. A real reconstructed hand plate is required when the palm becomes exposed.
+
+### 2026-10-08 · Save approved journey and propose phone UI
+- Task: Save approved animation in a PR and show the strongest phone UI illustration.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 9.
+- Applied: real-data-claims-constrain-the-card and svg-index-contact-needs-an-explicit-pivot. Route: owner acceptance → mark existing PR ready; next design direction → generated concept only. Client need: preserve accepted work while evaluating a readable phone interface before implementation.
+- Saved: Existing PR #685 is open and ready for review. Approved animation head has passing required checks. No merge or public production deployment.
+- Proposed: Premium three-phone concept with entry alert, recorded signal and TP3 exit update. Recommend realistic device artwork with final UI rendered in code for accurate text and timing. Concept does not modify the website.
+- Point loss: First generated board invented subscriber/reaction/view counts and wrong event dates despite otherwise correct trade fields. Requested a refinement removing all those metrics and fixing the September 21 event date. Generated mockups must never become factual UI without verification.
+- Refined concept verified: audience and engagement metrics removed; Monday September 21 and 11:20/12:20 screen times corrected. Saved concept: /workspace/generated_images/exec-772d538e-b537-479a-84f5-9763a01e8e63.png. Recorded signal fields and TP3 update remain correct.
