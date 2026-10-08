@@ -217,6 +217,8 @@
             min-width: 0;
         }
 
+        .dash-darkpool .section-title-premium { font-size: 1rem; }
+
         .ddp-scope {
             font-size: 0.68rem;
             font-weight: 700;
@@ -1723,6 +1725,23 @@
         /* ─── 600px: greeting stacks vertically ─── */
         @media (max-width: 600px) {
             .dmc-greeting { padding: 5.2rem 1rem 1rem; }
+
+            .dash-darkpool .ddp-head { gap: 0.25rem; }
+            .dash-darkpool .ddp-asof { font-size: 0.64rem; }
+            .dash-darkpool .dp-card { overflow: hidden; }
+            .dash-darkpool .dp-table { min-width: 0; table-layout: fixed; font-size: 0.68rem; }
+            .dash-darkpool .dp-table th,
+            .dash-darkpool .dp-table td { padding: 0.62rem 0.35rem; }
+            .dash-darkpool .dp-table th:nth-child(n+6),
+            .dash-darkpool .dp-table td:nth-child(n+6) { display: none; }
+            .dash-darkpool .dp-table th:nth-child(1) { width: 24%; }
+            .dash-darkpool .dp-table th:nth-child(2) { width: 24%; }
+            .dash-darkpool .dp-table th:nth-child(3) { width: 24%; }
+            .dash-darkpool .dp-table th:nth-child(4) { width: 28%; }
+            .sig-live-block { margin-top: 0.7rem; padding: 0.65rem; }
+            .sig-live-value { font-size: 1.2rem; }
+            .sig-live-pct { font-size: 0.78rem; }
+            .sig-live-foot { gap: 0.45rem; margin-top: 0.55rem; padding-top: 0.55rem; }
             .dmc-panels-outer { padding: 0 1rem 1.25rem; }
 
             .dmc-greeting-top {

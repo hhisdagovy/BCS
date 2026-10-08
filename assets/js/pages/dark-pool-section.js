@@ -39,8 +39,8 @@ function el(id) {
 function setStatus(kind) {
   el('ddp-loading').hidden = kind !== 'loading';
   el('ddp-error').hidden = kind !== 'error';
-  el('ddp-weekly-note').hidden = !(kind === 'ok' && state.tab === 'weekly');
-  el('ddp-table-card').hidden = kind !== 'ok' || state.tab !== 'daily';
+  el('ddp-weekly-note').hidden = true;
+  el('ddp-table-card').hidden = kind !== 'ok';
 }
 
 function renderHead() {
@@ -64,7 +64,6 @@ function renderBody() {
   const rows = sortEntries(universe, state.sortKey, state.sortDir);
   el('ddp-body').innerHTML = tableBodyHTML(rows);
   renderHead();
-  el('ddp-scope').textContent = 'Top ' + universe.length + ' of ' + state.entries.length;
 }
 
 function wireSorting() {
@@ -118,5 +117,4 @@ async function loadData() {
 }
 
 wireSorting();
-wireTabs();
 loadData();

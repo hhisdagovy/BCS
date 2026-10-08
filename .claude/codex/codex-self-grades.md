@@ -1499,3 +1499,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: Live marketing RPC returned 954 alerts, PF 1.16 and win/loss 2.0. The browser rendered the current automatic candle playback, corrected simulator ending equity of $25,834 from $10,000, and no false +/-99% tape returns. Console showed no warnings or errors. All 42 exit-premium regression assertions, legal/static, secrets and diff checks passed. Think Bank build verified both sharpened nodes.
 - What cost the points: The prior turn opened an old server without comparing its revision to current main. Initial reload also retained older imported modules; the fresh origin exposed the current replay immediately. Opening must verify serving SHA and current rendered data before handoff.
 - Delivery: Isolated branch and PR for the display guard. No live signal records, engine behavior, auth or production deployment changes. Restored the deleted memory verifier locally from repository history to satisfy the stale installed pre-push hook without disabling it.
+### 2026-10-07 · Remove Call Ratio column
+- Task: Remove the selected Call Ratio column from the dashboard Unusual Activity table.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 9, efficiency 8.
+- Applied prior lessons: `read-state-from-the-authority-not-a-local-copy` and `verify-in-a-real-browser`.
+- What I did: Removed the header and row cell from both dark pool table entry points, restored the current origin renderer during branch reconciliation, and restarted the local preview from the isolated branch.
+- Verification: Pre-commit checks passed, render smoke test passed, diff check passed, and served assets contain no Call Ratio field.
+- What cost the points: The initial stash restore conflicted against the newer renderer and briefly required restoring the origin version before amending the commit.
+- Delivery: Commit `b56e8d7` on `codex/2026-10-07/remove-call-ratio`.
