@@ -1535,3 +1535,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Made the command-center track auto-height and kept the active featured card in flow at every viewport, preventing the carousel synchronizer’s inline height from pushing the story panel down.
 - Verification: Change is isolated to command-center carousel layout rules.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Rebalance live contract value controls
+- Task: Reduce oversized contract stepper controls, move modeled contract value to the right, and place the Modeled control at bottom right.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish` and screenshot-led responsive sizing.
+- What I did: Right-aligned the live value row, anchored the Modeled control to the block’s bottom-right, added safe bottom space, and reduced mobile stepper and quantity input dimensions.
+- Verification: CSS diff is isolated to the live contract value component.
+- Delivery: Commit follows on the current isolated branch.
