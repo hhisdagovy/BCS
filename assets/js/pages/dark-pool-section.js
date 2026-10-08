@@ -6,7 +6,6 @@
 import {
   sortEntries,
   tableBodyHTML,
-  asOfLabel,
 } from '/assets/js/pages/dark-pool-render.js';
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
@@ -103,10 +102,6 @@ async function loadData() {
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
-    const label = asOfLabel(payload);
-    el('ddp-asof').textContent = label
-      ? 'Off-exchange tape prints through ' + label + '.'
-      : 'Off-exchange tape prints.';
     renderBody();
     setStatus('ok');
   } catch (err) {

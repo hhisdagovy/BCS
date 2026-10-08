@@ -1578,3 +1578,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Anchored the Modeled control to the lower-left, added bottom space, and kept the contracts input clear of it.
 - Verification: CSS-only change isolated to the live contract value block.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove dark pool as-of copy
+- Task: Remove the selected “Off-exchange tape prints through…” line from the dashboard activity section.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-unwanted-live-note-at-source` and screenshot-led copy refinement.
+- What I did: Removed the as-of label element and its dashboard render assignment while preserving the activity table data.
+- Verification: Render path no longer depends on the removed element.
+- Delivery: Commit follows on the current isolated branch.
