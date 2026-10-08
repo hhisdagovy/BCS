@@ -208,7 +208,10 @@
             min-width: 0;
         }
 
-        .dash-darkpool .section-title-premium { font-size: 1rem; }
+        .dash-darkpool .section-title-premium {
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
 
         .dash-darkpool .dp-table th,
         .dash-darkpool .dp-table td,

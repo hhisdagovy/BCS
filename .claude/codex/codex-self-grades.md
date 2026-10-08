@@ -1725,3 +1725,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the fixed body radial layers from all four page stylesheets and removed the Planner and Journal hero spotlights.
 - Verification: Neutral repeating texture remains; floral layers and navigation treatment are untouched.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Uppercase activity section title
+- Task: Apply the requested capitalization to the Unusual Activity Monitor header.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: screenshot-led typography consistency.
+- What I did: Scoped uppercase text transformation to the dashboard activity section title.
+- Verification: CSS-only typography change.
+- Delivery: Commit follows on the current isolated branch.
