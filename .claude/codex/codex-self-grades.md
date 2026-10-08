@@ -1878,3 +1878,110 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Fixed during final review: On a cold reduced-motion visit, the paused GSAP intro left the summary wrapper transparent. Added a reduced-motion-only opacity override in the generator and generated frame, and two browser checks for a visible, paused static summary on initial load. Normal animation and approved design are unchanged.
 - Verification: All 80 browser checks pass against actual source localhost across five widths, with 954 public signals and zero errors/warnings. Think-bank source/health, legal/static, secrets and whitespace guards pass against the merged tree. Updated the exact-source portable package and final PR description. GitHub checks on the new pushed head are the final remote gate; the owner will merge to trigger production deployment.
 - Restraint: No push to main, merge of the task PR, production deployment, migration or live Telegram action was performed.
+
+
+### 2026-10-08 · Add protective and session exit journeys
+- Task: Correct the pickup and tapping hand, add three selectable story groups covering targets plus five exit reasons, and fit the whole section on mobile.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied lessons: responsive-svg-views-share-one-story-clock, review-artifact-matches-requested-page-context, real-data-claims-constrain-the-card, and branch-isolation-posture. Route: homepage motion/mobile → frontend implementation on an isolated branch. Client need: understand the entry, updates and manual exit for the full program in one readable scene.
+- Implemented: One right hand changes from grip to an explicit index-finger tap. Three keyboard-accessible groups select Targets, Stops or Session Exits; the latter groups also expose individual examples and advance after the client closes. Initial stop, trailing stop, failed next-day continuation, Thursday force close and SPY EOD close reuse recorded public entries/targets/exits. New paths are labelled illustrations; the approved recorded target candles remain. TP markers, trailing-stop lifts and Telegram notices share the story clock.
+- Mobile: Logos above a phone and native instruction panel, reserved viewport budget, short-device typography, and a constrained grid row eliminate the old stacked overflow. Shared gold header and equal section padding remain. Playback pauses offscreen and in hidden tabs, and every case has a visible reduced-motion summary.
+- Verification: 80 existing homepage/target checks and 158 new exit checks across desktop and 390×844, 320×568 and 430×932 mobile. Zero browser errors/warnings. All six index contacts match their button coordinates; pickup/tap poses do not overlap. Private full-homepage build and exact-source localhost ZIP updated. Source, legal/static, secret and whitespace guards rerun before pushing. HyperFrames lint is clean; inspection reports only the intentionally clipped world/entering hands.
+- Limits: Browser QA uses Chromium, not a physical iPhone. The Thursday historical close is 3:30 PM ET while current site copy says 3:45 PM ET; preserved the record and flagged the presentation for owner review instead of changing the rule.
+- Point loss: The initial SVG origin compensation moved the fingertip 13 px, and a narrow grid row expanded to its content height. Both now have direct geometry/fit checks. An early scratch Puppeteer expression returned the entire GSAP timeline and stalled serialization; returning void fixed that diagnostic. Production, live alert rules, real Telegram delivery and brokerage execution are untouched.
+
+### 2026-10-08 · Journey polish draft 2 of 5
+- Task: Polish the glitched hand and refine the second draft within the full homepage.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 8.
+- Applied: svg-index-contact-needs-an-explicit-pivot, responsive-svg-views-share-one-story-clock, review-artifact-matches-requested-page-context. Route: homepage motion → GSAP/frontend on the existing isolated branch. Client need: follow the entry and exit actions without distracting anatomy or clipped mobile content.
+- Changed: Persistent left support and continuous right index reach/press/hover. Smaller hand artwork around a fixed index point, support withdrawal after landing, quieter device vibration, overlapping screen crossfades and a mobile crop that includes the support. All six recorded stories and original event timing remain.
+- Verification: Exact index contacts and intermediate motion sweep accompany the existing homepage and five-exit browser checks. Full homepage private review and exact-source localhost package updated; PR 685 stays a draft for the five-pass review.
+- Point loss: Prior contact-only QA missed the visible glitch; this pass adds intermediate-frame evidence. Initial sweep limits were stricter than the intended reach velocity and included the intentional withdrawal. Adjusted them to bound discontinuities during the actual interaction. Physical iPhone testing remains for a later pass.
+
+### 2026-10-08 · Journey draft 3 thumbs and actual candles
+- Task: Wrap the left thumb around the phone, tuck the right thumb, and recreate every exit with real trades and the approved candle chart style.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: illustrated-play-means-real-chart-20260930, real-data-claims-constrain-the-card, svg-index-contact-needs-an-explicit-pivot. Route: recorded chart/motion → frontend implementation in the existing isolated branch. Client need: see the actual price action and recognize the manual order and exit steps without distracting hands.
+- Changed: Curved support thumb stays on the bezel with only the pad over the edge; right thumb folds inside the palm. All five exit paths replaced with actual recorded underlying OHLC from eight public replay sessions. Five-minute candle groups preserve exact OHLC, trading-time playback compresses overnight gaps with session markers, and recorded TP/exit markers follow the shared alert clock. All five public trade records reverified. Original META target candles and event timing remain unchanged.
+- Verified: 80 homepage checks, 345 exit/hand/mobile checks, and 1525 OHLC/window/order checks. Every rendered candle matches source minute bars. No browser errors or warnings. Actual full homepage review, exact-source localhost package and existing draft PR updated. No invented stop thresholds: play_stop is null for all five records and there is no historical trailing series in the record.
+- Point loss: The prior illustrative paths ignored an existing chart preference. This pass sources the full session data instead. Visual review caught an overnight label and TP chip overlap; corrected before publication. Browser QA remains Chromium rather than a physical iPhone.
+
+### 2026-10-08 · Journey draft 4 reference anatomy
+- Task: Use the supplied phone-hand photos to produce the next draft.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot, review-artifact-matches-requested-page-context, responsive-svg-views-share-one-story-clock. Route: reference motion/artwork → frontend implementation on existing draft branch. Client need: recognize the phone interaction immediately without distracting anatomy.
+- Changed: Replaced the mirrored grip with a left palm under the device, near-edge thumb and four far-edge fingers. Separate foreground pads wrap the bezel while the palm stays behind the phone. Redrew the right hand with a slender extended index, graduated curled fingers, tucked thumb, joint creases and wrist transitions. Continuous motion and fixed index contact remain; recorded charts and all six stories remain.
+- Verification: 80 homepage checks, 346 exit/hand/mobile checks and 1525 recorded OHLC/window/order checks pass. Visual intermediate-pose strip confirms support around both edges, no hand swap and unobstructed main screen. Full private homepage and exact-source localhost package updated; PR remains a draft for pass 5.
+- Limit: Stylized SVG interpretation of the photos, not photorealistic hands. Physical iPhone motion review remains part of final approval. A stopped workspace preview server was restarted before capture; no source change was needed for that.
+
+### 2026-10-08 · Journey draft 5 hand realism
+- Task: Make the reference-based hands more realistic.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: material/motion refinement → contained frontend animation. Client need: see a believable human interaction while the signal remains legible.
+- Changed: Diffuse skin shading, edge falloff, subtler outlines, natural nail finish, knuckle/joint creases, wrist tendons and local contact shading against the bezel. The right wrist turns three degrees during hover and returns to zero at button contact, preserving six exact index positions. Reference grip, real candle data and all story timings remain.
+- Verification: 346 exit/hand/mobile checks and existing 80 homepage checks, plus 1525 recorded candle checks. Intermediate-pose images reviewed for shading, support and screen readability. Full private homepage, exact-source localhost package and existing draft PR updated.
+- Limit: This remains a rendered SVG illustration with more natural volume and movement. It does not claim photorealistic or captured live hand footage. Owner visual acceptance is still required before production.
+
+### 2026-10-08 · Hand-drawn correction
+- Task: Replace unrealistic uneven finger segments with hand-drawn hands.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: owner-directed artwork correction → contained frontend animation. Client need: recognize a clear, proportionate human action without distracting finger anatomy.
+- Changed: One continuous flat-filled outline per supporting finger, consistent width along the straight index shaft, ink contours, simple nails, sparse creases and hatching. Removed realism gradients and separate bulb-shaped thumb shading. The thumb is an internal palm line. Grip topology, exact contacts, continuous movement, real charts and story timing remain.
+- Verification: New flat-fill and cross-section checks accompany all six contacts, four support fingers and intermediate-pose sweep. Existing homepage, mobile and recorded candle checks rerun. Full private homepage and exact-source localhost package updated; production unchanged.
+- Point loss: The previous material pass exaggerated disconnected finger shapes; corrected geometry before surface detail. The first shaft-width check sampled a neighboring knuckle and was narrowed to the straight shaft. Hand-drawn SVG is an interpretation; owner visual review determines acceptance.
+
+### 2026-10-08 · Change hand artwork method
+- Task: Explain and show the strongest available illustration after the owner rejected manual hand-drawn SVG.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 10.
+- Applied: svg-index-contact-needs-an-explicit-pivot and real-data-claims-constrain-the-card. Route: owner asks for best artwork → image generation concept, without another website revision. Client need: let the owner judge believable hand anatomy before committing to a new animation asset method.
+- Produced: A detailed realistic two-hand upright-phone illustration using image generation. Natural near-edge thumb, four far-edge support fingers, right index contact, skin/nail detail and restrained navy/gold styling. Saved original in generated_images. Image shown directly in chat.
+- Limit: Still concept only; no claim that it is animated or integrated. Generated phone lettering includes an incorrect 2025 expiration and cannot represent the recorded trade. Any implementation must replace baked UI with the existing real trade and chart layers, and verify separation/animation feasibility. Website review remains unchanged.
+- Lesson: Repeated manual geometry refinements were not meeting owner expectations; changing asset-production method is required rather than adding more contours.
+
+### 2026-10-08 · Photographic motion proof
+- Task: Show the proposed pickup-and-tap animation inside the homepage.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: approved motion test → isolated frontend animation. Client need: judge believable hand movement before expanding all trade stories.
+- Changed: Separate generated transparent holding and tapping artwork, intact-layer GSAP lift/reach/press/retreat/setdown, coded recorded META entry UI, camera island clip, compact four-tab selector and reduced-motion summary. Existing six recorded stories stay selectable.
+- Verification: 47 specific motion checks, 80 homepage checks, 349 exit checks, 1525 recorded OHLC checks. Reviewed actual compact homepage and intermediate poses. Private full homepage and portable source preview updated; draft PR stays unmerged.
+- Limit: A 10.8-second motion proof, not the complete photographic trade sequence. Intact-layer movement preserves anatomy but does not articulate joints or simulate a full 3D grip. Two photographic assets add about 2.5 MB to the lazy frame. Owner motion review remains decisive.
+
+### 2026-10-08 · Approved photographic hands in every story
+- Task: Expand the owner-approved pickup-and-tap artwork into the complete trade sequences.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot, responsive-svg-views-share-one-story-clock and review-artifact-matches-requested-page-context. Route: approved expansion → frontend implementation on the existing isolated draft branch. Client need: understand entry, target updates and different exits without distracting hand anatomy.
+- Changed: Reused the two approved photographic assets across all six recorded stories. Holding hand and phone travel together; right index reaches, presses and retreats continuously. Existing SVG screens project onto blank photographed glass, with hardware island preserved. Projected coordinates also drive taps. Restored the three story groups and default target progression. Kept the proof as a standalone archived page.
+- Verification: 80 homepage checks, 372 story/photographic contact/mobile checks, 42 archived proof checks and 1525 recorded OHLC checks pass. Reviewed target contact, mobile trailing-stop chart and desktop protective-exit alert. Private full homepage and exact-source localhost package updated; source draft PR remains unmerged.
+- Limit: Photographic cutout animation moves intact layers rather than articulated 3D fingers. The left supporting hand remains visible as the phone lowers, matching the approved proof. Existing recorded-close and illustrated-account distinctions remain. The shared two-image lazy payload is about 2.5 MB. Cloud memory push lacks configured service credentials; local assembly and guards still verify the bank.
+
+### 2026-10-08 · Explicit phone pickup and release
+- Task: Add visible pickup and put-down while preserving the approved grip and taps.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: animation refinement → contained frontend upgrade on existing draft branch. Client need: recognize the whole physical phone interaction, including the resting phone between updates.
+- Changed: Generated a matching transparent phone-only plate. SVG alpha compositing separates the approved holding hand for reach and withdrawal. Establish grip before lift, settle before release, then withdraw both hands. Smaller angled resting pose with desk contact shadow; existing screen projection and all story clocks remain.
+- Verification: 386 story/contact/mobile checks and 80 homepage checks pass. Reviewed resting desk phone and intermediate approach/release images. Private full homepage and portable local preview updated; existing draft PR remains unmerged.
+- Limit: Intact photographic cutouts do not articulate finger joints. Alpha compositing represents grip/release without claiming captured live footage. One additional cached resting-phone asset increases the lazy story payload.
+
+### 2026-10-08 · Remove release-hand cutout
+- Task: Remove the visible square gap after phone setdown.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot. Route: owner visual defect → contained artwork correction on existing draft branch. Client need: see a complete natural hand during withdrawal.
+- Changed: Replaced masked holding artwork in the approach/release layer with a generated complete left palm and curled fingers. Removed the phone-silhouette mask/filter. Approved held-phone and right tapping plates remain unchanged.
+- Verification: 388 story/contact/mobile checks including unmasked release asset and opaque central palm samples. Reviewed intermediate desktop and mobile withdrawals; deterministic scene rebuild and source guards pass. Private homepage, portable preview and existing draft PR updated.
+- Point loss: The previous alpha mask removed the phone and its underlying palm, producing the owner-visible hole during motion. A real reconstructed hand plate is required when the palm becomes exposed.
+
+### 2026-10-08 · Save approved journey and propose phone UI
+- Task: Save approved animation in a PR and show the strongest phone UI illustration.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 9.
+- Applied: real-data-claims-constrain-the-card and svg-index-contact-needs-an-explicit-pivot. Route: owner acceptance → mark existing PR ready; next design direction → generated concept only. Client need: preserve accepted work while evaluating a readable phone interface before implementation.
+- Saved: Existing PR #685 is open and ready for review. Approved animation head has passing required checks. No merge or public production deployment.
+- Proposed: Premium three-phone concept with entry alert, recorded signal and TP3 exit update. Recommend realistic device artwork with final UI rendered in code for accurate text and timing. Concept does not modify the website.
+- Point loss: First generated board invented subscriber/reaction/view counts and wrong event dates despite otherwise correct trade fields. Requested a refinement removing all those metrics and fixing the September 21 event date. Generated mockups must never become factual UI without verification.
+- Refined concept verified: audience and engagement metrics removed; Monday September 21 and 11:20/12:20 screen times corrected. Saved concept: /workspace/generated_images/exec-772d538e-b537-479a-84f5-9763a01e8e63.png. Recorded signal fields and TP3 update remain correct.
+
+### 2026-10-08 · Real Telegram reference for phone UI
+- Task: Use the actual BCS crest and user-supplied Telegram alerts as the phone UI reference.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: real-data-claims-constrain-the-card and svg-index-contact-needs-an-explicit-pivot. Route: owner reference correction → generated UI reference concept only. Client need: recognize the exact service and actual channel message structure.
+- Produced: One realistic device mockup following the supplied SPY | BCS screen, shield/laurel identity, native slate-blue bubbles, chart attachments and real TP1/TP2/TP3 wording. Verified visible contract769Call and current prices771.83,772.52,773.62 match the supplied image. Saved /workspace/generated_images/exec-fb16d4d8-e491-44db-b10e-67dfff2cb87a.png.
+- Limit: Generated concept is a visual reference, not pixel-exact source chart or logo reproduction. Final coded UI must use the actual crest.webp and original chart attachments/verified real candles, not generated chart pixels. Website and approved motion remain unchanged.

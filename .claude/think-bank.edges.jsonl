@@ -992,3 +992,10 @@
 {"from": "setup-consent-storage-map", "to": "onboarding-presentation-preserve-state-flow", "type": "related"}
 {"from":"reduced-motion-summary-visible-on-cold-load","to":"responsive-svg-views-share-one-story-clock","rel":"supports"}
 {"from":"reduced-motion-summary-visible-on-cold-load","to":"review-artifact-matches-requested-page-context","rel":"supports"}
+{"from":"svg-index-contact-needs-an-explicit-pivot","to":"responsive-svg-views-share-one-story-clock","rel":"refines"}
+{"from":"svg-index-contact-needs-an-explicit-pivot","to":"responsive-css-written-is-not-verified","rel":"supports"}
+{"from":"recorded-exit-examples-do-not-redefine-current-cutoffs","to":"real-data-claims-constrain-the-card","rel":"supports"}
+{"from":"recorded-exit-examples-do-not-redefine-current-cutoffs","to":"review-artifact-matches-requested-page-context","rel":"complements"}
+{"from":"svg-index-contact-needs-an-explicit-pivot","to":"responsive-css-written-is-not-verified","rel":"complements"}
+{"from":"illustrated-play-means-real-chart-20260930","to":"real-data-claims-constrain-the-card","rel":"complements"}
+{"from":"svg-index-contact-needs-an-explicit-pivot","to":"client-service-need-first","rel":"supports"}

@@ -19,7 +19,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const sectionOrder=await page.evaluate(()=>{const a=document.getElementById('tapeHero'),b=document.getElementById('signal-journey'),c=document.querySelector('.closed-tape-section');return Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(b.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)});
   check(sectionOrder,'Journey placement differs from approved plan');
   await page.setViewport({width:1440,height:1000});await page.$eval('#signal-journey',e=>e.scrollIntoView({block:'start'}));
-  await page.waitForSelector('.journey-ready');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
+  await page.waitForSelector('.journey-ready');await page.click('#journey-tab-targets');await page.waitForFunction(()=>document.getElementById('signal-journey-frame').dataset.storyReady==='targets');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
   await frame.waitForFunction(()=>!!window.__timelines?.journey);await wait(350);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()>0),'Viewport did not start playback');
   check(!await frame.$('.journey-captions,.journey-controls,#journey-toggle'),'Marked lower strip remains');
@@ -43,11 +43,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    const centerDelta=await frame.evaluate(()=>{
     const rect=document.querySelector('#actions-exit > rect');
     if(innerWidth>=768){const a=document.querySelector('#origin > circle').getBoundingClientRect(),b=document.querySelector('#telegram > circle').getBoundingClientRect(),c=rect.getBoundingClientRect();return Math.abs((c.left+c.right)/2-(a.left+a.right+b.left+b.right)/4);}
-    const route=document.querySelector('.mobile-route'),details=document.querySelector('.mobile-details'),r=route.getBoundingClientRect(),d=details.getBoundingClientRect(),rv=route.viewBox.baseVal,dv=details.viewBox.baseVal;
-    const x=e=>new DOMMatrix(getComputedStyle(e).transform).e;
-    const logoMid=(x(document.getElementById('origin').parentElement)+x(document.getElementById('telegram').parentElement))/2;
-    const cardMid=x(rect.parentElement.parentElement)+rect.width.baseVal.value/2;
-    return Math.abs(d.left+(cardMid-dv.x)*d.width/dv.width-(r.left+(logoMid-rv.x)*r.width/rv.width));
+    const copy=document.querySelector('.mobile-copy').getBoundingClientRect(),phone=document.querySelector('.mobile-phone').getBoundingClientRect();
+    return copy.left>=phone.right&&copy.bottom<=document.body.offsetHeight&&copy.top>=0?0:Infinity;
    });
    check(centerDelta<1,'Exit card misses logo midpoint '+width);
    const frameWidth=await page.$eval('#signal-journey-frame',e=>e.clientWidth);
@@ -77,7 +74,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await page.evaluate(()=>!document.body.textContent.includes('ANIMATION PREVIEW')),'Draft label leaked');
   check(await frame.evaluate(()=>!document.querySelector('.journey-content').textContent.includes('ANIMATION PREVIEW')),'Draft/replay chrome leaked');
   // Compare existing hero geometry with current main at both breakpoints.
-  const baseline=execFileSync('git',['show','main:index.html'],{encoding:'utf8'});
+  const baseline=execFileSync('git',['show','origin/main:index.html'],{encoding:'utf8'});
   const geometry=async p=>p.evaluate(()=>{const ids=['tapeHero','tapePaneClarity','tapePaneChaos','anatomyAlertCard'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,r.width,r.height]})});
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   const baselinePage=await browser.newPage();await baselinePage.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await baselinePage.setRequestInterception(true);baselinePage.on('request',r=>{if(r.url()===base+'?baseline=1')r.respond({status:200,contentType:'text/html',body:baseline});else r.continue()});
@@ -85,7 +82,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const stats=await page.evaluate(async()=>{const {getSupabase}=await import('/src/lib/supabase-browser.js');const client=await getSupabase();const {data,error}=await client.rpc('bcs_signals_marketing_stats');return {ok:!error,rendered:document.getElementById('numHero').textContent,hasData:!!data,cls:window.__journeyCLS}});
   check(stats.ok&&stats.hasData&&stats.rendered!=='0','Existing public homepage data failed');
   check(errors.length===0,'Browser errors: '+errors.join('; '));check(warnings.length===0,'Browser warnings: '+warnings.join('; '));
-  const files=['assets/animations/signal-journey/index.html','assets/animations/signal-journey/gsap.min.js','assets/animations/signal-journey/crest.webp','assets/js/pages/index-journey.js'];const payload=files.reduce((sum,f)=>sum+fs.statSync(f).size,0);
+  const files=['assets/animations/signal-journey/index.html','assets/animations/signal-journey/journey-player.js','assets/animations/signal-journey/gsap.min.js','assets/animations/signal-journey/crest.webp','assets/js/pages/index-journey.js'];const payload=files.reduce((sum,f)=>sum+fs.statSync(f).size,0);
   check(payload<210000,'Runtime assets unexpectedly large');
   const report={checks,viewports:[1440,1024,768,390,320],publicData:stats,rawRuntimeBytes:payload,errors,warnings,base};fs.writeFileSync(out+'/verification.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
  }finally{await browser.close();}

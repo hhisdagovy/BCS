@@ -1,0 +1,126 @@
+{
+  "source": "Existing public bcs_signals closed records",
+  "chart": "Recorded underlying OHLC from the existing replay endpoint; 5-minute aggregation of verified minute bars. Account actions remain illustrations.",
+  "cases": [
+    {
+      "key": "initial-stop",
+      "label": "Initial stop loss",
+      "title": "Stop loss hit",
+      "short": "Stop loss",
+      "why": "Price reaches the protective stop. The exit alert asks you to close the position.",
+      "record": {
+        "id": "44d46311-4483-4307-9ded-73a6a1568fd5",
+        "stock": "META",
+        "contract_type": "Call",
+        "strike": 740.0,
+        "premium": 11.65,
+        "price": 743.2100219726562,
+        "expiration": "2026-10-09",
+        "timestamp": "2026-10-06T18:50:22.49369+00:00",
+        "tp1_at": null,
+        "tp1_price": null,
+        "tp2_at": null,
+        "tp2_price": null,
+        "closed_at": "2026-10-07T14:00:24.377156+00:00",
+        "exit_price": 723.2449951171875,
+        "exit_reason": "Initial Stop Hit"
+      }
+    },
+    {
+      "key": "trailing-stop",
+      "label": "Trailing stop loss",
+      "title": "Trailing stop hit",
+      "short": "Trailing stop",
+      "why": "The trade reaches TP1 and TP2, then reverses into its trailing stop.",
+      "record": {
+        "id": "1f6cd6de-6d32-459a-9c40-4f2c697061ea",
+        "stock": "META",
+        "contract_type": "Call",
+        "strike": 742.5,
+        "premium": 17.33,
+        "price": 745.4000244140625,
+        "expiration": "2026-09-25",
+        "timestamp": "2026-09-23T14:30:21.346603+00:00",
+        "tp1_at": "2026-09-23T15:00:21.264193+00:00",
+        "tp1_price": 751.0900268554688,
+        "tp2_at": "2026-09-23T15:20:21.656351+00:00",
+        "tp2_price": 752.9299926757812,
+        "closed_at": "2026-09-23T19:40:18.402653+00:00",
+        "exit_price": 748.2000122070312,
+        "exit_reason": "Trailing Stop Hit"
+      }
+    },
+    {
+      "key": "continuation",
+      "label": "Failed next-day continuation",
+      "title": "No continuation",
+      "short": "Next-day exit",
+      "why": "The next session fails to confirm the move. BCS sends an exit alert.",
+      "record": {
+        "id": "7c942e85-14d1-462e-8869-6975213741aa",
+        "stock": "AAPL",
+        "contract_type": "Call",
+        "strike": 332.5,
+        "premium": 5.15,
+        "price": 335.0,
+        "expiration": "2026-09-18",
+        "timestamp": "2026-09-14T15:50:19+00:00",
+        "tp1_at": null,
+        "tp1_price": null,
+        "tp2_at": null,
+        "tp2_price": null,
+        "closed_at": "2026-09-15T14:10:20.197978+00:00",
+        "exit_price": 330.03009033203125,
+        "exit_reason": "Next-Day Continuation Failed"
+      }
+    },
+    {
+      "key": "thursday",
+      "label": "Thursday force close",
+      "title": "Thursday close",
+      "short": "Thursday close",
+      "why": "The weekly trade reaches the Thursday close window. BCS sends the close alert.",
+      "record": {
+        "id": "cb0d1496-670f-406c-b690-62f4572108a7",
+        "stock": "AMZN",
+        "contract_type": "Put",
+        "strike": 255.0,
+        "premium": 4.25,
+        "price": 251.85,
+        "expiration": "2026-09-11",
+        "timestamp": "2026-09-09T15:00:00+00:00",
+        "tp1_at": null,
+        "tp1_price": null,
+        "tp2_at": null,
+        "tp2_price": null,
+        "closed_at": "2026-09-10T19:30:00+00:00",
+        "exit_price": 251.57,
+        "exit_reason": "Thursday Force Close"
+      }
+    },
+    {
+      "key": "spy-eod",
+      "label": "SPY end-of-day close",
+      "title": "SPY EOD close",
+      "short": "EOD close",
+      "why": "SPY reaches its same-day close window. BCS sends the exit alert before expiry.",
+      "record": {
+        "id": "3777b787-8d2a-45e0-9e83-68063a9475f8",
+        "stock": "SPY",
+        "contract_type": "Call",
+        "strike": 771.0,
+        "premium": 1.52,
+        "price": 772.3400268554688,
+        "expiration": "2026-09-21",
+        "timestamp": "2026-09-21T17:00:20.683187+00:00",
+        "tp1_at": "2026-09-21T18:05:09.073946+00:00",
+        "tp1_price": 773.25,
+        "tp2_at": "2026-09-21T18:40:21.322279+00:00",
+        "tp2_price": 773.9400024414062,
+        "closed_at": "2026-09-21T19:45:09.642334+00:00",
+        "exit_price": 774.469970703125,
+        "exit_reason": "SPY End Of Day Close"
+      }
+    }
+  ]
+}
