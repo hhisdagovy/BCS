@@ -1767,3 +1767,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
 - Changes: Ignore blank/invalid drafts, preserve focused input during quote paints, normalize on focusout. Existing quantity bounds and calculations retained.
 - Verification: Syntax/diff checks and extracted event-handler checks passed for clear, replacement, blank blur, and invalid blur. Browser verification remains unperformed.
+
+### 2026-10-07 · Modernize member setup page
+- Task: Replace the outdated welcome setup presentation.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Service need: New members need a clear, readable form to finish their profile and reach the dashboard.
+- Changes: Two-column introduction/form layout, mobile single column, neutral surfaces, compact fields, autocomplete, accessible status regions, and preserved channel/policy controls.
+- Verification: Desktop and 390px mobile screenshots checked. IDs are unique; onboarding module matches HEAD byte-for-byte. Existing Auth session missing error prevents authenticated save validation.
+- Limitation: This redesign does not resolve the existing session error. No account update or consent submitted.
