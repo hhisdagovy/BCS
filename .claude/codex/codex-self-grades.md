@@ -1683,3 +1683,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Hid only the Briefings top floral layer, which was creating the moving background glow, and left the footer floral enabled.
 - Verification: Page-scoped CSS change separates top and footer decorations.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore Briefings top floral
+- Task: Restore the Briefings top floral after identifying it as separate from the unwanted glow.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `separate-top-and-footer-floral-layers` and direct correction of a mistaken visual diagnosis.
+- What I did: Removed the page-scoped top floral hide rule. Both top and footer floral designs are enabled again.
+- Verification: The Briefings stylesheet no longer hides the top floral layer.
+- Delivery: Commit follows on the current isolated branch.
