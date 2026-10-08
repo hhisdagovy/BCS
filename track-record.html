@@ -26,7 +26,7 @@
       "mainEntity": {
         "@type": "ItemList",
         "name": "Closed trading signal outcomes",
-        "description": "Closed SPY, AAPL, NVDA, TSLA, META, and AMZN signal outcomes displayed with filters and summary statistics."
+        "description": "Closed SPY, AAPL, NVDA, TSLA, META, and AMZN signal outcomes displayed in a filterable trade table."
       }
     }
     </script>
@@ -42,72 +42,12 @@
     <script src="assets/js/nav-component.js"></script>
 
     <!-- ================================================================
-         HERO — split masthead. Claim and methodology on the left, the
-         live scoreboard on the right, so the proof lands without a scroll.
-         ================================================================ -->
-    <section class="tr-hero">
-        <!-- Wrapped Flower 2 — the footer's bottom-edge vine, mirrored to hang
-             from the top of the page so it opens and closes on the same bloom. -->
-        <div class="tr-top-floral" aria-hidden="true">
-            <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
-                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
-        </div>
-
-        <div class="tr-shell tr-hero-grid">
-            <div class="tr-hero-copy">
-                <h1>Every result.<br><em>One public record.</em></h1>
-            </div>
-
-            <!-- Summary stats -->
-            <div class="tr-scoreboard">
-                <div class="tr-summary-hero">
-                    <div class="tr-summary-hero-value" id="trResolved">0</div>
-                    <div class="tr-summary-hero-label"><strong>Resolved trades</strong> With recorded exits</div>
-                </div>
-                <div class="tr-figure-row tr-summary-row">
-                    <div class="tr-stat">
-                        <div class="tr-stat-value" id="trHero">0</div>
-                        <div class="tr-stat-label">Signals published</div>
-                    </div>
-                    <div class="tr-stat">
-                        <div class="tr-stat-value gold" id="trWin">0</div>
-                        <div class="tr-stat-label">Win rate</div>
-                    </div>
-                    <div class="tr-stat">
-                        <div class="tr-stat-value" id="trPF">0</div>
-                        <div class="tr-stat-label">Profit factor</div>
-                    </div>
-                    <div class="tr-stat">
-                        <div class="tr-stat-value" id="trEdge">0</div>
-                        <div class="tr-stat-label">Modeled edge</div>
-                        <div class="tr-stat-note" id="trEdgeScope">Contract return · awaiting closed data</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- ================================================================
-         PERFORMANCE BY TICKER — per-name breakdown of resolved trades
-         Computed client-side from the same closed-signal dataset; no
-         extra query. Surfaces regime differences across the six names.
-         ================================================================ -->
-    <section class="tr-byticker-wrap">
-        <div class="tr-shell">
-            <div class="tr-byticker-key"><span>PF</span> Profit Factor</div>
-            <div class="tr-byticker-grid" id="trByTicker">
-                <div class="tr-bt-empty">Loading per-ticker breakdown…</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================
          WORK AREA — filter rail beside the ledger. The controls stay
          pinned while the trade list scrolls, so narrowing to one ticker
          never means scrolling back to the top.
          ================================================================ -->
-    <section class="tr-work-wrap">
+    <section class="tr-work-wrap" aria-labelledby="trPageTitle">
+        <h1 class="tr-page-title" id="trPageTitle">Signal track record</h1>
         <div class="tr-shell tr-work">
             <aside class="tr-rail">
                 <div class="tr-rail-panel">

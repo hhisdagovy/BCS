@@ -2002,3 +2002,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Removed that ancestor filter and enabled geometricPrecision on the coded screen; retained separate desk shadow. Trade facts, layout, hand assets and timing remain unchanged.
 - Verification: 82 homepage checks and 408 story/contact/mobile checks pass, including no filtered SVG ancestor on each screen. Before/after 2x-density mobile frames reviewed through both lifts and channel transitions; held message visibly sharper after removal. Deterministic rebuild and source guards verified. Private review and local package updated; UI draft PR remains separate.
 - Limit: Browser/device rasterization still controls final pixel antialiasing. Physical iPhone playback review is still useful; no claim of testing on owner hardware.
+
+### 2026-10-08 · Track record table and filter focus
+- Task: Remove the screenshot headline, summary metrics and per-ticker performance strip so the page focuses on the ledger and filter rail.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: review-artifact-matches-requested-page-context. Route: scoped visible-content removal → isolated frontend branch from current main. Client need: reach actual trade rows and filters without scrolling past summary content.
+- Changed: Removed hero/floral scoreboard and per-ticker strip. Moved the work area below the nav with matching clearance. Added a visually hidden accessible page title and aligned structured-data description. Existing table, filter rail and collapsed methodology remain. Data and calculations unchanged.
+- Verification: Live closed rows loaded; ticker and direction filters return matching records. Desktop and mobile screenshots reviewed, no horizontal overflow or page errors. Legal/static and whitespace guards pass. Private review includes the actual track-record page.
