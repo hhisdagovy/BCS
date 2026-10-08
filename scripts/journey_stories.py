@@ -16,31 +16,35 @@ def stamp(ts):return local(ts).strftime('%-I:%M %p ET')
 
 def right_hands(svg):
  find=lambda i:next(e for e in svg.iter() if e.get('id')==i)
- # Right hand: thumb on the left of the palm, index extended, three fingers curled.
- tap=find('tap-hand');tap.clear();tap.set('id','tap-hand');tap.set('class','hand');tap.set('data-hand','right')
- tap.append(element('path',d='M154 660 140 540C128 526 120 512 123 494L128 472 124 389C124 369 152 369 152 389L156 465 165 450C177 435 196 442 198 458L207 453C224 448 237 459 236 473L246 471C260 473 269 485 267 500L263 566C261 609 250 638 238 660L244 742H154Z'))
- tap.append(element('path',d='M155 466 161 518M198 459 197 511M235 474 230 521M137 503Q156 486 173 501',fill='none',stroke='#926b56',opacity='.55'))
- tap.append(element('path',d='M130 388Q138 383 146 388V402H130Z',fill='#ddbaa5',stroke='#af826b',stroke_width='.7'))
- tap.append(element('path',d='M151 660Q195 675 241 657L254 768H143Z',fill='#263446',stroke='#566273'))
- tap.append(element('path',id='tucked-thumb',d='M137 515Q144 494 163 496L183 505Q192 516 179 522L155 528Z',fill='url(#skin)',stroke='#926b56',stroke_width='1'))
- tap.append(element('circle',id='right-index-contact',cx=138,cy=389,r=1,fill='none',data_finger='index'))
+ # Reference pose: left palm cradles the base, four fingers curl around the far edge.
  grip=find('grip');grip.clear();grip.set('id','grip');grip.set('class','hand');grip.set('data-hand','left')
- grip.append(element('path',d='M258 575 247 488C239 466 246 440 269 426L291 405 297 333C298 315 317 312 322 329L329 374 335 358C342 343 360 350 362 365L364 408 372 402C388 399 395 411 391 428L382 469 385 478C391 491 381 504 373 522L352 572Z'))
- grip.append(element('path',d='M323 350 329 389M362 377 364 411M385 438 377 466',fill='none',stroke='#926b56',opacity='.55'))
- grip.append(element('path',d='M257 552Q304 568 352 550L369 735H241Z',fill='#263446',stroke='#566273'))
- # The support thumb curves around the edge with only its pad over the bezel.
- thumb=element('g',id='grip-thumb',data_hand='left',**{'class':'hand'});thumb.append(element('path',d='M318 481C324 469 323 446 315 433C310 422 298 422 295 434C292 441 296 454 303 456L309 466C306 474 306 480 308 486Z',fill='url(#skin)',stroke='#926b56',stroke_width='1.2'))
- thumb.append(element('path',d='M297 437Q302 432 308 438',fill='none',stroke='#af826b'))
- # Mirror support artwork inside its own group so timeline translation cannot erase anatomy.
- for hand in [grip,thumb]:
-  art=element('g',transform='translate(310 0) scale(-1 1)')
-  for child in list(hand):hand.remove(child);art.append(child)
-  hand.append(art)
- # Reduce palm coverage while keeping the index contact coordinate fixed.
+ grip.append(element('path',d='M-48 725L-76 553C-94 485-69 413-29 375L-8 319C0 299 19 309 19 329L13 440C38 492 77 536 128 557L273 536C314 526 347 544 343 576C339 612 295 641 240 652L183 725Z'))
+ for y,w in [(298,35),(381,41),(462,39),(535,31)]:
+  grip.append(element('path',d=f'M285 {y}C313 {y-14} {310+w} {y-8} {310+w} {y+18}C{310+w} {y+45} 319 {y+59} 289 {y+48}Z'))
+ grip.append(element('path',d='M-61 622Q52 674 205 647L195 792H-74Z',fill='#263446',stroke='#566273'))
+ grip.append(element('path',d='M-59 625Q49 676 203 651',fill='none',stroke='#718093',stroke_width='2',opacity='.55'))
+ foreground=element('g',id='grip-thumb',data_hand='left',**{'class':'hand'})
+ thumb=element('g',id='left-support-thumb');foreground.append(thumb)
+ thumb.append(element('path',d='M-30 437C-40 414-37 388-26 357L-15 310C-12 287 8 282 15 300C22 321 12 354 9 377L7 414C7 434-12 449-30 437Z'))
+ thumb.append(element('path',d='M-6 304Q4 297 10 306L9 328Q0 334-9 327Z',fill='#ddbaa5',stroke='#af826b',stroke_width='.8'))
+ thumb.append(element('path',d='M-22 390Q-7 397 7 390',fill='none',stroke='#926b56',opacity='.4'))
+ for i,(y,w) in enumerate([(298,35),(381,41),(462,39),(535,31)]):
+  pad=element('g',id='support-finger-'+str(i));foreground.append(pad)
+  pad.append(element('path',d=f'M307 {y+1}C{326+w*.25} {y-5} {310+w} {y+5} {310+w} {y+22}C{310+w} {y+43} 324 {y+56} 309 {y+47}C296 {y+40} 296 {y+11} 307 {y+1}Z'))
+  pad.append(element('path',d=f'M306 {y+17}Q317 {y+9} 327 {y+19}L326 {y+32}Q315 {y+40} 306 {y+30}Z',fill='#ddbaa5',stroke='#af826b',stroke_width='.7'))
+ carried=find('carried-phone');carried.insert(list(carried).index(find('phone'))+1,foreground)
+ # Slender extended index, relaxed curled middle/ring/little fingers and folded thumb.
+ tap=find('tap-hand');tap.clear();tap.set('id','tap-hand');tap.set('class','hand');tap.set('data-hand','right')
+ tap.append(element('path',d='M141 720L136 624C129 593 112 564 112 532C112 514 119 499 125 480L125 399C125 382 129 376 138 376C149 376 152 383 151 399L149 466C157 454 165 446 176 449C188 453 189 467 188 479C199 467 211 470 215 483L216 494C227 483 240 489 243 503L244 514C258 509 269 519 266 538L256 592C251 619 234 647 228 665L232 720Z'))
+ tap.append(element('path',d='M151 475Q158 495 151 516M188 479L186 524M216 495L211 533M244 516L235 544',fill='none',stroke='#926b56',stroke_width='1.1',opacity='.48'))
+ tap.append(element('path',d='M131 392Q138 387 145 393L145 404Q138 410 131 404Z',fill='#ddbaa5',stroke='#af826b',stroke_width='.7'))
+ tap.append(element('path',id='tucked-thumb',d='M128 529C139 511 149 507 160 512L184 527C194 535 190 548 178 550L150 543Z',fill='url(#skin)',stroke='#926b56',stroke_width='1'))
+ tap.append(element('path',d='M141 634Q177 653 232 632L242 780H133Z',fill='#263446',stroke='#566273'))
+ tap.append(element('path',d='M144 638Q179 655 230 638',fill='none',stroke='#718093',opacity='.55'))
+ tap.append(element('circle',id='right-index-contact',cx=138,cy=389,r=1,fill='none',data_finger='index'))
  art=element('g',transform='translate(138 389) scale(.78) translate(-138 -389)')
  for child in list(tap):tap.remove(child);art.append(child)
  tap.append(art)
- carried=find('carried-phone');carried.insert(list(carried).index(find('phone'))+1,thumb)
 
 MOBILE_STYLE='''
 @media(max-width:767px){

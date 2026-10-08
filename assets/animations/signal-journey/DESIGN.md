@@ -65,3 +65,8 @@ All five exits use actual underlying candle history from `https://api.bluechipsi
 The public records for these examples have `play_stop: null` and no historical trailing-stop series. Show actual candle movement and the recorded stop exit rather than inventing a numerical protective or trailing line. Do not confuse the recorded exit price with an exact stop threshold.
 
 Run `python3 scripts/test-journey-candles.py` to verify every rendered OHLC group against the saved minute bars, chronological ordering and entry/exit bounds. Browser tests also check both thumb shapes, candle/TP timing, and all mobile examples.
+
+## Exit-story draft 4 of 5
+The owner's photo references define the anatomy: an upright device is cradled by the left palm, the left thumb follows the near bezel, and all four fingers wrap the far edge. Supporting fingertips are layered in front of the far bezel while the palm remains behind the phone. The thumb and fingertips share the carrier transform throughout pickup and set-down. The right index is slender, the remaining fingers curl with graduated heights, and the thumb folds inside the palm. Nail shapes, subtle joint creases and wrist transitions preserve the restrained vector style. The explicit index contact and continuous motion remain unchanged.
+
+Recorded candle data, alert timing, three story groups and the compact mobile layout remain from draft 3. Reference anatomy is checked through intermediate poses, six contact points, four far-edge fingers and near-bezel thumb bounds.

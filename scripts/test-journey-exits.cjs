@@ -39,8 +39,9 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         await seek(10.4);
         check(await alpha('grip') === 1 && await alpha('grip-thumb') === 1, 'Support grip does not lift the phone');
         check(await frame.$eval('#grip',e=>e.dataset.hand==='left'),'Support hand anatomy is not left');
-        check(await frame.$eval('#grip-thumb',e=>{const b=e.getBBox();return b.x<0&&b.x+b.width<=20}),'Support thumb crosses the phone glass');
+        check(await frame.$eval('#left-support-thumb',e=>{const b=e.getBBox();return b.x<0&&b.x+b.width<=20}),'Support thumb crosses the phone glass');
         check(await frame.$eval('#tucked-thumb',e=>{const b=e.getBBox();return b.x>=125&&b.x+b.width<=220}),'Right thumb protrudes from the palm');
+        check(await frame.$$eval('[id^=support-finger-]',els=>els.length===4&&els.every(e=>e.getBBox().x>=294)),'Support fingers do not wrap the far phone edge');
         // Contact alone misses disappearing arms between taps. Sweep the full interaction.
         let previous=null;
         for(let t=10.55;t<17.6;t+=.08){
