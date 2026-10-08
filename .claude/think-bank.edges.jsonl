@@ -985,3 +985,10 @@
 {"from":"srcdoc-review-messages-use-parent-origin","to":"responsive-svg-views-share-one-story-clock","label":"verifies the exported review surface"}
 {"from":"review-artifact-matches-requested-page-context","to":"requested-preview-lifetime-outlives-turn","label":"preserves the requested review context"}
 {"from":"review-artifact-matches-requested-page-context","to":"client-service-need-first","label":"preserves the requested review context"}
+{"from":"journal-modal-scroll-fields-keep-actions-visible","to":"responsive-css-written-is-not-verified","type":"related"}
+{"from": "footer-boundary-versus-internal-rule", "to": "read-the-code-before-editing-it", "type": "related"}
+{"from": "numeric-input-draft-before-validation", "to": "journal-modal-scroll-fields-keep-actions-visible", "type": "related"}
+{"from": "onboarding-presentation-preserve-state-flow", "to": "responsive-css-written-is-not-verified", "type": "related"}
+{"from": "setup-consent-storage-map", "to": "onboarding-presentation-preserve-state-flow", "type": "related"}
+{"from":"reduced-motion-summary-visible-on-cold-load","to":"responsive-svg-views-share-one-story-clock","rel":"supports"}
+{"from":"reduced-motion-summary-visible-on-cold-load","to":"review-artifact-matches-requested-page-context","rel":"supports"}

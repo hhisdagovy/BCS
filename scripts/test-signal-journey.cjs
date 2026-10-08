@@ -69,6 +69,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await frame.evaluate(()=>getComputedStyle(document.querySelector('.static-summary')).display==='block'),'Static summary missing');
   check(await frame.evaluate(()=>document.querySelector('.static-summary').textContent.includes('TP1')&&document.querySelector('.static-summary').textContent.includes('TP2')&&document.querySelector('.static-summary').textContent.includes('TP3')),'Incomplete static journey');
   check(!await frame.$('#journey-toggle'),'Removed control returned in reduced motion');
+  const coldReducedPage=await browser.newPage();await coldReducedPage.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+  await coldReducedPage.goto(base+'assets/animations/signal-journey/',{waitUntil:'domcontentloaded'});await coldReducedPage.waitForFunction(()=>!!window.__timelines?.journey);
+  check(await coldReducedPage.evaluate(()=>getComputedStyle(document.getElementById('journey-content')).opacity==='1'),'Cold reduced-motion summary is transparent');
+  check(await coldReducedPage.evaluate(()=>tl.paused()&&getComputedStyle(document.querySelector('.journey-stage')).display==='none'&&document.querySelector('.static-summary').getBoundingClientRect().height>0),'Cold reduced-motion story does not show static summary');
+  await coldReducedPage.close();
   check(await page.evaluate(()=>!document.body.textContent.includes('ANIMATION PREVIEW')),'Draft label leaked');
   check(await frame.evaluate(()=>!document.querySelector('.journey-content').textContent.includes('ANIMATION PREVIEW')),'Draft/replay chrome leaked');
   // Compare existing hero geometry with current main at both breakpoints.

@@ -11,16 +11,6 @@
 
         body { overflow-x: clip; }
 
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(1200px 800px at -10% -10%, rgba(201, 176, 55, 0.18), transparent 55%),
-                        linear-gradient(160deg, rgba(5, 8, 16, 0.95) 25%, rgba(8, 12, 22, 0.99) 70%);
-            pointer-events: none;
-            z-index: -2;
-        }
-
         body::after {
             content: '';
             position: fixed;

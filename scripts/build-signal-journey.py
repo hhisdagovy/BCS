@@ -38,7 +38,7 @@ body{width:100%;height:auto}.journey-content{width:100%}.journey-stage{position:
 .static-summary{display:none;padding:20px;border:1px solid #35414c;border-radius:18px}.static-summary h3{margin:0 0 14px;font-size:22px;font-weight:500}.static-summary p,.static-summary li{font-size:15px;line-height:1.7;color:#b8bcc6}.static-summary ol{padding-left:22px;margin-bottom:0}
 @media(max-width:767px){.desktop-scene{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.mobile-scenes{display:flex;flex-direction:column;gap:12px;max-width:430px;margin:0 auto}.mobile-scenes svg{height:auto}.mobile-route{aspect-ratio:710/280;width:100%}.mobile-phone{aspect-ratio:505/645;width:86%;align-self:center}.mobile-details{aspect-ratio:765/315;width:100%}.exit-panel-position{transform:translate(MOBILE_EXIT_Xpx,493px)}
 #watch-card .tiny{font-size:22px}#watch-card .card-label{font-size:20px}#chart-hit-one text,#chart-hit-two text,#chart-hit-three text{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.journey-stage{display:none}.static-summary{display:block}}
+@media(prefers-reduced-motion:reduce){.journey-content{opacity:1!important}.journey-stage{display:none}.static-summary{display:block}}
 '''
 styles=styles.replace('MOBILE_EXIT_X',f'{mobile_exit_x:.8f}')
 code=source.split('<script>\nwindow.__timelines',1)[1].split('</script>',1)[0]

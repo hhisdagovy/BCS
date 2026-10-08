@@ -592,19 +592,16 @@
             '</div>' +
             '<div class="sig-live-foot">' +
                 '<div class="sig-live-qty">' +
-                    '<button type="button" class="sig-live-step" data-live-step="-1" aria-label="Fewer contracts">&minus;</button>' +
                     '<div class="sig-live-qty-box">' +
                         '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + qty + '" aria-label="Number of contracts">' +
                         '<span class="sig-live-qty-unit">contracts</span>' +
                     '</div>' +
-                    '<button type="button" class="sig-live-step" data-live-step="1" aria-label="More contracts">+</button>' +
                 '</div>' +
                 '<div class="sig-live-total-wrap">' +
                     '<span class="sig-live-total-label">Open P&amp;L</span>' +
                     '<span class="sig-live-total" data-live-total></span>' +
                 '</div>' +
             '</div>' +
-            '<p class="sig-live-note" data-live-note hidden></p>' +
             '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
         '</div>';
     }
@@ -626,7 +623,7 @@
                 var noteEl  = block.querySelector('[data-live-note]');
                 var explEl  = block.querySelector('[data-live-explain-text]');
                 var qtyEl   = block.querySelector('[data-live-qty]');
-                if (qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
+                if (qtyEl && document.activeElement !== qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
 
                 var s = _signalById(block.getAttribute('data-live-for'));
                 var contract = (s && s.contract) || {};
@@ -670,7 +667,7 @@
 
                 if (valueEl) valueEl.textContent = (isLowerBound ? '≥ ' : '') + '$' + res.value.toFixed(2);
                 if (pctEl) {
-                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct < 0 ? '-' : '') + Math.abs(pct).toFixed(1) + '%';
                     pctEl.className = 'sig-live-pct ' + dir;
                 }
                 if (totalEl) {
@@ -734,7 +731,16 @@
         container.addEventListener('input', function (e) {
             var input = e.target.closest('[data-live-qty]');
             if (!input) return;
+            if (input.value === '' || !input.validity.valid) return;
             _setQty(input.value);
+            _paintLiveReturns();
+        });
+
+        container.addEventListener('focusout', function (e) {
+            var input = e.target.closest('[data-live-qty]');
+            if (!input) return;
+            _setQty(input.value === '' ? _getQty() : input.value);
+            input.value = _getQty();
             _paintLiveReturns();
         });
 

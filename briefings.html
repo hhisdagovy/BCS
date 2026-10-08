@@ -26,6 +26,7 @@
            main at y=110. Cancel it for the floral so it hangs from the page
            edge like every other page. Keep in step with .bd-masthead. */
         main { background-image: none; position: relative; --bcs-top-floral-offset: -110px; }
+        body.briefings-page { background-image: none; }
 
         .bd-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; position: relative; z-index: 1; }
 
@@ -171,9 +172,12 @@
             .bd-kicker::before, .bd-kicker::after { width: 24px; }
             .bd-row-thumb { flex-basis: 84px; width: 84px; }
         }
+
+        .briefings-page .bcs-footer { border-top: 0; }
+        .briefings-page .bcs-footer .ff-inner { padding-top: 1.25rem; }
     </style>
 </head>
-<body>
+    <body class="briefings-page">
     <div id="nav-placeholder" data-nav-type="public"></div>
     <script src="assets/js/nav-component.js"></script>
 
@@ -187,10 +191,7 @@
         <div class="bd-wrap">
             <!-- ── Masthead ── -->
             <header class="bd-masthead">
-                <span class="bd-kicker">Daily Market Briefings &middot; Morning &amp; Post-Market</span>
                 <h1 class="bd-title">The Briefing Desk</h1>
-                <p class="bd-standfirst">What the Algo is watching before the bell, and after the close.</p>
-                <p class="bd-sub">Levels, catalysts, and the setups on our radar across all six large-caps. A Morning edition at 9:00 AM ET and a Post-Market edition at 4:35 PM ET, every trading day. Market context, never trade calls.</p>
                 <div class="bd-filter" id="bd-filter">
                     <button class="bd-filter-btn active" data-edition="all" aria-pressed="true">All issues</button>
                     <button class="bd-filter-btn" data-edition="morning" aria-pressed="false">Morning</button>
@@ -211,17 +212,6 @@
                 </div>
             </section>
 
-            <!-- ── Subscribe (single CTA) ── -->
-            <section class="bd-subscribe">
-                <h2>Read the market before it opens.</h2>
-                <p>Join the desk. The Morning and Post-Market briefings, delivered to your inbox each trading day.</p>
-                <form class="bd-form" id="bd-subscribe-form" novalidate>
-                    <input type="email" id="bd-email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">
-                    <button type="submit" id="bd-submit">Subscribe</button>
-                </form>
-                <div class="bd-form-msg" id="bd-form-msg" role="status" aria-live="polite"></div>
-                <p class="bd-form-note">Free. Unsubscribe anytime. Educational market context, not personalized investment advice.</p>
-            </section>
         </div>
     </main>
 
@@ -362,49 +352,6 @@
         }
         loadBriefings();
 
-        /* ── Subscribe ── */
-        const form = document.getElementById('bd-subscribe-form');
-        const emailInput = document.getElementById('bd-email');
-        const submitBtn = document.getElementById('bd-submit');
-        const msg = document.getElementById('bd-form-msg');
-
-        function setMsg(text, kind) {
-            msg.textContent = text;
-            msg.className = 'bd-form-msg' + (kind ? ' ' + kind : '');
-        }
-
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            const email = emailInput.value.trim().toLowerCase();
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                setMsg('Enter a valid email address.', 'err');
-                return;
-            }
-            submitBtn.disabled = true;
-            setMsg('Adding you to the desk…', '');
-            try {
-                const supabase = await getSupabase();
-                const { error } = await supabase
-                    .from('briefing_desk_subscribers')
-                    .insert({ email, source: 'briefings_page' });
-                if (error) {
-                    // 23505 = unique violation: already subscribed.
-                    if (error.code === '23505' || /duplicate/i.test(error.message || '')) {
-                        setMsg("You're already on the list. See you at the open.", 'ok');
-                        form.reset();
-                    } else {
-                        throw error;
-                    }
-                } else {
-                    setMsg("You're in. The next briefing lands in your inbox.", 'ok');
-                    form.reset();
-                }
-            } catch (err) {
-                setMsg('Something went wrong. Try again in a moment.', 'err');
-            } finally {
-                submitBtn.disabled = false;
-            }
-        });
     </script>
 </body>
 </html>
