@@ -1747,3 +1747,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Change: Page-scoped override removes the footer's outer top border. Internal footer rules and artwork remain.
 - Verification: Confirmed the border source in global.css and checked the diff. No browser verification performed.
 - Point loss: Two initial searches used nonexistent stylesheet paths. No new durable lesson beyond existing exact-element scoping guidance.
+
+### 2026-10-07 · Remove footer Get Access link
+- Task: Remove Get Access from the footer.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied lesson: Change the selected footer element at its shared source.
+- Change: Removed the Account column link from footer-component.js.
+- Verification: JavaScript syntax and diff checks passed. No browser verification performed.

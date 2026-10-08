@@ -112,7 +112,6 @@
                 title: 'Account',
                 links: [
                     { label: 'Sign In',       href: 'login' },
-                    { label: 'Get Access',    href: 'pricing' },
                     { label: 'Dashboard',     href: 'dashboard' }
                 ]
             },
