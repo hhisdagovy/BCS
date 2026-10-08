@@ -1517,3 +1517,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Finding: The port 8160 server still responds HTTP 200. This session has no visible-browser tool, forwarding tool or configured browser capability. The localhost link points to the cloud workspace and is not proof of user access. GitHub PR checks pass where completed; no online deployment URL is available.
 - Fallback: Exported the existing integration section as one self-contained HTML review file outside the repository, embedding the approved frame, GSAP and crest. It requires no server or external assets. The product and production are unchanged.
 - Gap: Cannot open the requested Codex panel with the tools provided. The prior handoff did not deliver a user-visible page. Repeated broad tool searches and an inaccessible /mnt/data path were avoidable; inspect precise capabilities, report limits, and provide the local artifact promptly.
+
+### 2026-10-07 · Identify preview network scope
+- Task: Provide the LAN link after the review file did not play.
+- Self-grade: **6/10**. Solve 5, BCS fit 10, restraint 10, efficiency 8.
+- Applied lessons: requested-preview-lifetime-outlives-turn. Route: preview not playing → debug.
+- Finding: serve-local remains on 0.0.0.0:8160 from the correct integration branch. Loopback and cloud-private eth0 address 172.26.91.252 return HTTP 200. This address belongs to the managed cloud network; it is not the operator's home LAN. No port-forwarding or visible browser tools are available.
+- Delivery: Reported the internal URL with its network limitation. Did not present it as an accessible device LAN link or deploy production. Existing preview-access lesson covers this finding.
+- Gap: User-visible playback remains unavailable in this session. A different connected preview surface or separately hosted review would be required.
