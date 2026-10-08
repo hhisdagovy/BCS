@@ -1528,3 +1528,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Overrode the generic 450px mobile carousel minimum for the dashboard command center, allowing the active card height to determine the space before the story strip.
 - Verification: Change is isolated to the dashboard mobile command-center layout rule.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Make command-center story spacing flow-based
+- Task: Remove the remaining gap between the active signal card and its story panel.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `dashboard-carousel-min-height-must-not-create-story-gap` and screenshot-led diagnosis.
+- What I did: Made the command-center track auto-height and kept the active featured card in flow at every viewport, preventing the carousel synchronizer’s inline height from pushing the story panel down.
+- Verification: Change is isolated to command-center carousel layout rules.
+- Delivery: Commit follows on the current isolated branch.

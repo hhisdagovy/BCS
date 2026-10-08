@@ -2140,6 +2140,7 @@
             /* Absolute cards + a fixed min-height left a void under Progress.
                Height is set to the active card by _syncCommandFeaturedHeight. */
             min-height: 0 !important;
+            height: auto !important;
         }
 
         .sig-command-center .sig-card {
@@ -2149,6 +2150,10 @@
         .sig-command-center .sig-featured-card {
             display: flex;
             flex-direction: column;
+        }
+
+        .sig-command-center .sig-featured-card.active {
+            position: relative;
         }
 
         .sig-command-center .sig-featured-card .sig-progress-row {
