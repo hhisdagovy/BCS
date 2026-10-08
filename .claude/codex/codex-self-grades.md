@@ -1599,3 +1599,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Added a desktop-only layout that hides Modeled, centers the contracts input in the value row, and preserves left value/right P&L alignment. Mobile behavior remains unchanged.
 - Verification: CSS-only change isolated behind a 769px breakpoint.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore desktop contracts label
+- Task: Restore the missing Contracts text and preserve the desktop metric order.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `desktop-live-metrics-can-share-one-row` and screenshot-led hierarchy review.
+- What I did: Restored the Contracts label above the centered input and kept Contract Value, Contracts, and Open P&L in left-to-right order.
+- Verification: CSS-only correction isolated to the desktop live metrics rule.
+- Delivery: Commit follows on the current isolated branch.

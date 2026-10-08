@@ -3110,7 +3110,11 @@
                 transform: translateX(-50%);
                 margin: 0;
             }
-            .sig-live-qty-unit { display: none; }
+            .sig-live-qty-box {
+                flex-direction: column-reverse;
+                gap: 0.25rem;
+            }
+            .sig-live-qty-unit { display: block; }
         }
 
         .sig-progress-row {
