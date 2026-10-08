@@ -1676,3 +1676,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed only the Briefings floral hide rule and preserved the reduced footer top spacing.
 - Verification: Shared footer ornament is available again on Briefings.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove Briefings moving background glow
+- Task: Remove the moving spotlight-like background glow while keeping the footer floral.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `restore-decoration-without-reverting-spacing` and page-scoped decoration overrides.
+- What I did: Hid only the Briefings top floral layer, which was creating the moving background glow, and left the footer floral enabled.
+- Verification: Page-scoped CSS change separates top and footer decorations.
+- Delivery: Commit follows on the current isolated branch.
