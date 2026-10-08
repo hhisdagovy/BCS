@@ -1662,3 +1662,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Added a Briefings page scope, hid the footer floral ornament, and reduced footer top padding on that page.
 - Verification: Scoped CSS change preserves the shared footer on other pages.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove Briefings intro copy
+- Task: Remove the selected Briefings kicker and introductory copy.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-dashboard-copy-at-source` and screenshot-led editorial hierarchy.
+- What I did: Removed the kicker, standfirst, and descriptive paragraph, leaving the Briefing Desk title and issue filters.
+- Verification: Markup-only copy removal; archive and filter logic remain unchanged.
+- Delivery: Commit follows on the current isolated branch.
