@@ -1929,3 +1929,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: One continuous flat-filled outline per supporting finger, consistent width along the straight index shaft, ink contours, simple nails, sparse creases and hatching. Removed realism gradients and separate bulb-shaped thumb shading. The thumb is an internal palm line. Grip topology, exact contacts, continuous movement, real charts and story timing remain.
 - Verification: New flat-fill and cross-section checks accompany all six contacts, four support fingers and intermediate-pose sweep. Existing homepage, mobile and recorded candle checks rerun. Full private homepage and exact-source localhost package updated; production unchanged.
 - Point loss: The previous material pass exaggerated disconnected finger shapes; corrected geometry before surface detail. The first shaft-width check sampled a neighboring knuckle and was narrowed to the straight shaft. Hand-drawn SVG is an interpretation; owner visual review determines acceptance.
+
+### 2026-10-08 · Change hand artwork method
+- Task: Explain and show the strongest available illustration after the owner rejected manual hand-drawn SVG.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 10.
+- Applied: svg-index-contact-needs-an-explicit-pivot and real-data-claims-constrain-the-card. Route: owner asks for best artwork → image generation concept, without another website revision. Client need: let the owner judge believable hand anatomy before committing to a new animation asset method.
+- Produced: A detailed realistic two-hand upright-phone illustration using image generation. Natural near-edge thumb, four far-edge support fingers, right index contact, skin/nail detail and restrained navy/gold styling. Saved original in generated_images. Image shown directly in chat.
+- Limit: Still concept only; no claim that it is animated or integrated. Generated phone lettering includes an incorrect 2025 expiration and cannot represent the recorded trade. Any implementation must replace baked UI with the existing real trade and chart layers, and verify separation/animation feasibility. Website review remains unchanged.
+- Lesson: Repeated manual geometry refinements were not meeting owner expectations; changing asset-production method is required rather than adding more contours.
