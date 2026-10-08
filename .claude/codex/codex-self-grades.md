@@ -1704,3 +1704,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the Briefings-only navigation glow override. The shared animated nav ring is restored.
 - Verification: No Briefings rule now disables `.nav-shimmer-ring`.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove Briefings body radial gradient
+- Task: Remove the moving background gradient while preserving floral artwork and navigation glow.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `do-not-conflate-floral-with-ambient-glow` and layer-specific diagnosis.
+- What I did: Disabled the shared fixed radial body gradients on Briefings only. Top/footer floral layers and the animated nav ring remain unchanged.
+- Verification: The scoped rule targets only `body.briefings-page`.
+- Delivery: Commit follows on the current isolated branch.
