@@ -983,3 +983,5 @@
 {"from": "responsive-svg-views-share-one-story-clock", "to": "index-inline-css-cls-exception", "rel": "complements"}
 {"from":"srcdoc-review-messages-use-parent-origin","to":"requested-preview-lifetime-outlives-turn","label":"verifies the exported review surface"}
 {"from":"srcdoc-review-messages-use-parent-origin","to":"responsive-svg-views-share-one-story-clock","label":"verifies the exported review surface"}
+{"from":"review-artifact-matches-requested-page-context","to":"requested-preview-lifetime-outlives-turn","label":"preserves the requested review context"}
+{"from":"review-artifact-matches-requested-page-context","to":"client-service-need-first","label":"preserves the requested review context"}
