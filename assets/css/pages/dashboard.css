@@ -2963,10 +2963,9 @@
             font-size: 0.675rem;
             font-weight: 850;
             line-height: 1;
-            order: -1;
             position: relative;
             top: -0.35rem;
-            margin-right: -0.35rem;
+            margin-left: -0.35rem;
         }
 
         .sig-live-pct.pos,

@@ -1641,3 +1641,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Updated the rendered percentage text to omit the plus sign and styled it smaller, raised, and ordered before the dollar value.
 - Verification: Render and CSS changes are isolated to the live percentage.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Flip live value and percentage order
+- Task: Flip the live contract value pair so the dollar value comes before the percentage.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `live-percent-can-read-as-superscript` and screenshot-led hierarchy review.
+- What I did: Restored the natural value-first order while keeping the percentage smaller and raised to the right.
+- Verification: CSS-only order correction isolated to the live metric pair.
+- Delivery: Commit follows on the current isolated branch.
