@@ -73,3 +73,8 @@ Recorded candle data, alert timing, three story groups and the compact mobile la
 
 ## Exit-story draft 5 realism pass
 Diffuse skin illumination, edge falloff, translucent-looking nails, joint creases and soft contact shading replace the flat outlined hand finish. Wrist/palm tendons and gradual cuff transitions add volume. The right wrist turns three degrees during retreat and straightens for contact about the fixed index pad. All six exact contacts, intermediate movement, reference grip layering and compact mobile bounds remain tested. This is the fifth review draft; final visual acceptance still belongs to the owner.
+
+## Hand-drawn correction after draft 5
+The owner rejected the rounded finger segments and requested hand-drawn hands. Replace the realism finish with warm flat color, continuous ink contours, simple nails and sparse crease/hatching marks. Each supporting finger has one continuous contour with the same width; the index shaft has a consistent width through its straight length. The tucked thumb is an internal palm contour rather than a separately shaded bulb. Removed skin highlights, contact gradients and tendon shading from the hand artwork. Grip layering, fixed index contact, gentle wrist motion, recorded charts and all stories remain.
+
+Browser checks now sample index cross-sections, compare supporting contours and assert the hands use flat fills. Review all intermediate poses and mobile layouts. This revision remains a draft for owner review.

@@ -42,6 +42,16 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         check(await frame.$eval('#left-support-thumb',e=>{const b=e.getBBox();return b.x<0&&b.x+b.width<=20}),'Support thumb crosses the phone glass');
         check(await frame.$eval('#tucked-thumb',e=>{const b=e.getBBox();return b.x>=125&&b.x+b.width<=220}),'Right thumb protrudes from the palm');
         check(await frame.$$eval('[id^=support-finger-]',els=>els.length===4&&els.every(e=>e.getBBox().x>=294)),'Support fingers do not wrap the far phone edge');
+        const drawn=await frame.evaluate(()=>{
+            const outline=document.getElementById('drawn-tap-outline');
+            const widths=[410,425,440,455].map(y=>{let count=0;for(let x=110;x<170;x++)if(outline.isPointInFill(new DOMPoint(x,y)))count++;return count});
+            const fingers=[...document.querySelectorAll('[id^=support-finger-]')].map(e=>e.firstElementChild.getBBox().width);
+            return {widths,fingers,flat:[...document.querySelectorAll('#grip path,#grip-thumb path,#tap-hand path')].every(e=>!getComputedStyle(e).fill.includes('url(')),style:document.getElementById('tap-hand').dataset.style};
+        });
+        check(drawn.style==='hand-drawn'&&drawn.flat,'Hand-drawn artwork retains rounded gradient segments');
+        check(Math.max(...drawn.widths)-Math.min(...drawn.widths)<=1,'Index finger changes width along its shaft');
+        check(Math.max(...drawn.fingers)-Math.min(...drawn.fingers)<.01,'Supporting fingers use inconsistent contour widths');
+
         // Contact alone misses disappearing arms between taps. Sweep the full interaction.
         let previous=null;
         for(let t=10.55;t<17.6;t+=.08){

@@ -1921,3 +1921,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Diffuse skin shading, edge falloff, subtler outlines, natural nail finish, knuckle/joint creases, wrist tendons and local contact shading against the bezel. The right wrist turns three degrees during hover and returns to zero at button contact, preserving six exact index positions. Reference grip, real candle data and all story timings remain.
 - Verification: 346 exit/hand/mobile checks and existing 80 homepage checks, plus 1525 recorded candle checks. Intermediate-pose images reviewed for shading, support and screen readability. Full private homepage, exact-source localhost package and existing draft PR updated.
 - Limit: This remains a rendered SVG illustration with more natural volume and movement. It does not claim photorealistic or captured live hand footage. Owner visual acceptance is still required before production.
+
+### 2026-10-08 · Hand-drawn correction
+- Task: Replace unrealistic uneven finger segments with hand-drawn hands.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: owner-directed artwork correction → contained frontend animation. Client need: recognize a clear, proportionate human action without distracting finger anatomy.
+- Changed: One continuous flat-filled outline per supporting finger, consistent width along the straight index shaft, ink contours, simple nails, sparse creases and hatching. Removed realism gradients and separate bulb-shaped thumb shading. The thumb is an internal palm line. Grip topology, exact contacts, continuous movement, real charts and story timing remain.
+- Verification: New flat-fill and cross-section checks accompany all six contacts, four support fingers and intermediate-pose sweep. Existing homepage, mobile and recorded candle checks rerun. Full private homepage and exact-source localhost package updated; production unchanged.
+- Point loss: The previous material pass exaggerated disconnected finger shapes; corrected geometry before surface detail. The first shaft-width check sampled a neighboring knuckle and was narrowed to the straight shaft. Hand-drawn SVG is an interpretation; owner visual review determines acceptance.
