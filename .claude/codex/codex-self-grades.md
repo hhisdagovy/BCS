@@ -2014,3 +2014,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Task: Create the PR after owner accepted the simplified page.
 - Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
 - Applied: reuse the existing exact-source review PR. Confirmed #688 is open at approved head4cc0eda and marked it ready instead of creating a duplicate. Inspected checks. No merge or production deployment. No new durable lesson.
+
+### 2026-10-08 · Recent public ledger and demo booking
+- Task: Show the newest 50 closed trades and offer a demo for full history.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and review-artifact-matches-requested-page-context. Client need: inspect recent trade results and book a deeper history review. Isolated frontend branch from main.
+- Changed: Apply recent-50 window before filters; remove reveal-all control and add existing Calendly booking CTA. Preserve historical replay inputs and math. This is presentation, not database access control.
+- Verification: Live desktop/mobile checks and public-window/booking assertions. Legal/static, secrets and whitespace guards. Private exact-source review published; PR left for human merge.
+- Improvement: Compare stable trade identity in filter QA; modeled amounts legitimately change with ticker selection. Avoid broad filesystem searches for unavailable plugin scripts.

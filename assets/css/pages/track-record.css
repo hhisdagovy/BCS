@@ -726,8 +726,14 @@
         }
         .tr-state.error i { color: #ff8a8a; }
 
+        .tr-demo { margin-top: 1.5rem; text-align: center; }
+        .tr-demo p { color: var(--gray-text); font-size: 0.9rem; }
         .tr-load-more {
             display: block;
+            width: fit-content;
+            max-width: 100%;
+            box-sizing: border-box;
+            text-decoration: none;
             margin: 1.5rem auto 0;
             font-family: inherit;
             font-size: 0.78rem;
