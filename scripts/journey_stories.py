@@ -50,6 +50,7 @@ def right_hands(svg):
 
 MOBILE_STYLE='''
 @media(max-width:767px){
+ #origin .small,#telegram .small{display:none}
  .desktop-scene{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
  .mobile-scenes{height:var(--mobile-height,390px);display:flex;flex-direction:column;gap:8px;width:100%;max-width:430px;margin:0 auto}
  .mobile-route-wrap{flex-shrink:0}.mobile-route{display:block;width:100%;height:clamp(82px,25.5vw,100px)}
