@@ -1978,3 +1978,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Proposed: Premium three-phone concept with entry alert, recorded signal and TP3 exit update. Recommend realistic device artwork with final UI rendered in code for accurate text and timing. Concept does not modify the website.
 - Point loss: First generated board invented subscriber/reaction/view counts and wrong event dates despite otherwise correct trade fields. Requested a refinement removing all those metrics and fixing the September 21 event date. Generated mockups must never become factual UI without verification.
 - Refined concept verified: audience and engagement metrics removed; Monday September 21 and 11:20/12:20 screen times corrected. Saved concept: /workspace/generated_images/exec-772d538e-b537-479a-84f5-9763a01e8e63.png. Recorded signal fields and TP3 update remain correct.
+
+### 2026-10-08 · Real Telegram reference for phone UI
+- Task: Use the actual BCS crest and user-supplied Telegram alerts as the phone UI reference.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: real-data-claims-constrain-the-card and svg-index-contact-needs-an-explicit-pivot. Route: owner reference correction → generated UI reference concept only. Client need: recognize the exact service and actual channel message structure.
+- Produced: One realistic device mockup following the supplied SPY | BCS screen, shield/laurel identity, native slate-blue bubbles, chart attachments and real TP1/TP2/TP3 wording. Verified visible contract769Call and current prices771.83,772.52,773.62 match the supplied image. Saved /workspace/generated_images/exec-fb16d4d8-e491-44db-b10e-67dfff2cb87a.png.
+- Limit: Generated concept is a visual reference, not pixel-exact source chart or logo reproduction. Final coded UI must use the actual crest.webp and original chart attachments/verified real candles, not generated chart pixels. Website and approved motion remain unchanged.
