@@ -39,6 +39,8 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         await seek(10.4);
         check(await alpha('grip') === 1 && await alpha('grip-thumb') === 1, 'Support grip does not lift the phone');
         check(await frame.$eval('#grip',e=>e.dataset.hand==='left'),'Support hand anatomy is not left');
+        check(await frame.$eval('#grip-thumb',e=>{const b=e.getBBox();return b.x<0&&b.x+b.width<=20}),'Support thumb crosses the phone glass');
+        check(await frame.$eval('#tucked-thumb',e=>{const b=e.getBBox();return b.x>=125&&b.x+b.width<=220}),'Right thumb protrudes from the palm');
         // Contact alone misses disappearing arms between taps. Sweep the full interaction.
         let previous=null;
         for(let t=10.55;t<17.6;t+=.08){
@@ -69,7 +71,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             check(await alpha('channel-exit') === 1, 'Exit channel unreadable ' + item.key);
             await seek(meta.closeOrder + .9);
             check(await alpha('close-confirm') === 1, 'Client close missing ' + item.key);
-            check(await frame.$eval('#watch-card', e => e.textContent.includes('ILLUSTRATED PATH')), 'Unlabelled price illustration');
+            check(await frame.$eval('#watch-card', e => e.textContent.includes('RECORDED UNDERLYING')), 'Recorded candle source label missing');
             if (item.key === 'trailing-stop' || item.key === 'spy-eod') {
                 for (const [time,id] of [[27.2,'notification-tp1'],[34.8,'notification-tp2']]) {
                     await seek(time);check(await alpha(id) === 1, 'Recorded TP alert missing ' + item.key);
@@ -77,11 +79,10 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
                     const prefix=id.endsWith('tp1')?'tp1':'tp2';const notice=await frame.$eval('#'+id,e=>e.textContent);check(notice.includes('$'+Number(item.record[prefix+'_price']).toFixed(2)),'TP price does not match record '+item.key);
                 }
             }
-            if (item.key === 'trailing-stop') {
-                await seek(21);check(await alpha('stop-step-1') === 0, 'Trailing stop lifts early');
-                await seek(22.4);check(await alpha('stop-step-1') === 1 && await alpha('stop-step-2') === 0, 'First trailing lift missing');
-                await seek(30);check(await alpha('stop-step-2') === 1, 'Second trailing lift missing');
-            }
+            await seek(meta.exitStart+.1);
+            const candles=await frame.$$eval('[id^="exit-candle-"]',els=>els.map(e=>({opacity:Number(getComputedStyle(e).opacity),open:Number(e.dataset.open),high:Number(e.dataset.high),low:Number(e.dataset.low),close:Number(e.dataset.close)})));
+            check(candles.length>15&&candles.every(b=>b.opacity===1&&b.low<=Math.min(b.open,b.close)&&b.high>=Math.max(b.open,b.close)),'Recorded candles missing or invalid '+item.key);
+            check(await alpha('exit-exit')===1,'Recorded exit marker missing '+item.key);
             for (const [width,height] of [[390,844],[320,568],[430,932]]) {
                 await page.setViewport({width,height});await wait(160);
                 for (const time of [11.06,22,meta.exitStart+5.6,meta.closeOrder+.9]) {

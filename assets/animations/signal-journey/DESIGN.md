@@ -37,12 +37,12 @@ Use a consistent 734px left card, a protected 160–812px scene band, natural gr
 Concentric BCS and Telegram pulse rings use radius expansion. Recorded chart playback pauses seven seconds at each TP1/TP2 event while a compact update folds into a packet and travels through Telegram to the phone. Each event retains a labeled chart marker and green target level. TP3 and the original close workflow follow.
 
 ## Exit stories and mobile revision
-Retain the approved crest, packet route, desk and device. Use an anatomically readable right index hand, with a folded thumb and three curled fingers beside the extended index finger. Targets, Stops and Session exits share the same visual language. Mobile pairs the phone with a compact native instruction panel within a viewport budget. New paths illustrate the mechanism; real logged timestamps and underlying prices stay distinct from illustrated account actions. Never infer a contract exit fill or current cutoff from a historical close timestamp.
+Retain the approved crest, packet route, desk and device. Use an anatomically readable right index hand, with a folded thumb and three curled fingers beside the extended index finger. Targets, Stops and Session exits share the same visual language. Mobile pairs the phone with a compact native instruction panel within a viewport budget. Exit candle charts replay recorded underlying OHLC; logged timestamps and prices stay distinct from illustrated account actions. Never infer a contract exit fill or current cutoff from a historical close timestamp.
 
 
 ## Source and verification
 
-Run `python3 scripts/build-signal-journey.py` to generate the target view and five exit examples. `approved-draft-3.html.source` and `recorded-trade.json` retain the approved target story and its recorded candle history. `exit-stories.json` snapshots only public closed-trade fields. The new exit paths illustrate the mechanism, with recorded entry, target and exit values. They are not historical OHLC or option fills.
+Run `python3 scripts/build-signal-journey.py` to generate the target view and five exit examples. `approved-draft-3.html.source` and `recorded-trade.json` retain the approved target story and its recorded candle history. `exit-stories.json` snapshots only public closed-trade fields. The exit candle charts use saved minute OHLC from the existing public replay endpoint, aggregated into five-minute groups. Entry, target and exit markers use the public trade record. Candles are not option fills.
 
 The three groups are Targets, Stops and Session Exits. The two latter groups cycle through their examples after the client close. Keyboard tab navigation and the native example selector allow immediate choice. Reduced motion shows a readable static story. Playback pauses offscreen or when the browser tab is hidden.
 
@@ -56,3 +56,12 @@ The left hand supports the phone continuously. The right index hand enters once 
 The five-pass sequence is structure and coverage, hand and motion polish, story clarity, device/performance polish, then final review. This revision completes the second pass; it is not the final production approval.
 
 Contact tests are paired with a sweep of intermediate poses. Both hands remain visible throughout the interaction and the tapping hand follows a continuous path.
+
+## Exit-story draft 3 of 5
+The left thumb wraps the bezel with a short pad over the screen edge; it does not diagonally cross the glass. The right thumb is folded inside the palm while the index remains extended. Both keep the continuous motion from draft 2.
+
+All five exits use actual underlying candle history from `https://api.bluechipsignals.online/api/replay/bars`. Eight saved sessions cover the three overnight examples and two same-day examples. `candles-<case>.json` preserves source, retrieval timestamp, session date and minute OHLC. Five-minute aggregation uses the first open, maximum high, minimum low and final close; target boundaries split buckets so their completed candles can reveal before the alert. No rescaling to fit record prices, interpolation or synthetic candles. Overnight empty time is compressed with a session separator. The original one-minute META target chart remains unchanged.
+
+The public records for these examples have `play_stop: null` and no historical trailing-stop series. Show actual candle movement and the recorded stop exit rather than inventing a numerical protective or trailing line. Do not confuse the recorded exit price with an exact stop threshold.
+
+Run `python3 scripts/test-journey-candles.py` to verify every rendered OHLC group against the saved minute bars, chronological ordering and entry/exit bounds. Browser tests also check both thumb shapes, candle/TP timing, and all mobile examples.

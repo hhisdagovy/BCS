@@ -1,5 +1,6 @@
 """Reuse the approved scene for recorded exits and a compact mobile view."""
-import copy,json,re,math
+import copy,json,re
+from journey_candles import add_candles
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
@@ -17,18 +18,19 @@ def right_hands(svg):
  find=lambda i:next(e for e in svg.iter() if e.get('id')==i)
  # Right hand: thumb on the left of the palm, index extended, three fingers curled.
  tap=find('tap-hand');tap.clear();tap.set('id','tap-hand');tap.set('class','hand');tap.set('data-hand','right')
- tap.append(element('path',d='M154 660 140 540C123 523 111 533 99 512L84 486C78 472 93 464 105 473L124 492V389C124 369 152 369 152 389L156 465 165 450C177 435 196 442 198 458L207 453C224 448 237 459 236 473L246 471C260 473 269 485 267 500L263 566C261 609 250 638 238 660L244 742H154Z'))
- tap.append(element('path',d='M155 466 161 518M198 459 197 511M235 474 230 521M116 501 137 530',fill='none',stroke='#926b56',opacity='.55'))
+ tap.append(element('path',d='M154 660 140 540C128 526 120 512 123 494L128 472 124 389C124 369 152 369 152 389L156 465 165 450C177 435 196 442 198 458L207 453C224 448 237 459 236 473L246 471C260 473 269 485 267 500L263 566C261 609 250 638 238 660L244 742H154Z'))
+ tap.append(element('path',d='M155 466 161 518M198 459 197 511M235 474 230 521M137 503Q156 486 173 501',fill='none',stroke='#926b56',opacity='.55'))
  tap.append(element('path',d='M130 388Q138 383 146 388V402H130Z',fill='#ddbaa5',stroke='#af826b',stroke_width='.7'))
  tap.append(element('path',d='M151 660Q195 675 241 657L254 768H143Z',fill='#263446',stroke='#566273'))
+ tap.append(element('path',id='tucked-thumb',d='M137 515Q144 494 163 496L183 505Q192 516 179 522L155 528Z',fill='url(#skin)',stroke='#926b56',stroke_width='1'))
  tap.append(element('circle',id='right-index-contact',cx=138,cy=389,r=1,fill='none',data_finger='index'))
  grip=find('grip');grip.clear();grip.set('id','grip');grip.set('class','hand');grip.set('data-hand','left')
  grip.append(element('path',d='M258 575 247 488C239 466 246 440 269 426L291 405 297 333C298 315 317 312 322 329L329 374 335 358C342 343 360 350 362 365L364 408 372 402C388 399 395 411 391 428L382 469 385 478C391 491 381 504 373 522L352 572Z'))
  grip.append(element('path',d='M323 350 329 389M362 377 364 411M385 438 377 466',fill='none',stroke='#926b56',opacity='.55'))
  grip.append(element('path',d='M257 552Q304 568 352 550L369 735H241Z',fill='#263446',stroke='#566273'))
- # Visible right thumb curls over the right bezel, rather than a left-hand silhouette.
- thumb=element('g',id='grip-thumb',data_hand='left',**{'class':'hand'});thumb.append(element('path',d='M304 419C291 410 277 420 274 435L266 481C263 494 280 501 288 487L306 458Z',fill='url(#skin)',stroke='#926b56',stroke_width='1.2'))
- thumb.append(element('path',d='M277 445 274 465',fill='none',stroke='#af826b'))
+ # The support thumb curves around the edge with only its pad over the bezel.
+ thumb=element('g',id='grip-thumb',data_hand='left',**{'class':'hand'});thumb.append(element('path',d='M318 481C324 469 323 446 315 433C310 422 298 422 295 434C292 441 296 454 303 456L309 466C306 474 306 480 308 486Z',fill='url(#skin)',stroke='#926b56',stroke_width='1.2'))
+ thumb.append(element('path',d='M297 437Q302 432 308 438',fill='none',stroke='#af826b'))
  # Mirror support artwork inside its own group so timeline translation cannot erase anatomy.
  for hand in [grip,thumb]:
   art=element('g',transform='translate(310 0) scale(-1 1)')
@@ -101,47 +103,27 @@ def build_variants(dest,svg,styles,code):
     if e.tag.endswith('text') and 'green' in e.get('class',''):e.set('style','fill:'+('#c7837c' if risk else '#E2CFB5'))
   for e in find('broker-close').iter():
    if e.tag.endswith('text') and e.get('y')=='374':e.set('font-size','18')
-  # A diagram of the mechanism, with recorded endpoints. No invented OHLC candles or fills.
+  # Replay verified minute OHLC in the same candle style as the approved target story.
   oldparents={child:parent for parent in scene.iter() for child in parent}
   milestone_cards=[copy.deepcopy(oldparents[find(i)]) for i in ['tp1-card','tp2-card']]
   card=find('watch-card');card.clear();card.set('id','watch-card');card.set('class','watch-card')
   card.append(element('rect',width=734,height=292,rx=23,fill='#0d1520',stroke='#37434b'))
-  text(card,'THE PLAY · ILLUSTRATED PATH',26,39,**{'class':'card-label gold'})
+  text(card,'THE PLAY · RECORDED UNDERLYING',26,39,**{'class':'card-label gold'})
   text(card,r['stock'],707,39,text_anchor='end',**{'class':'small muted'})
   chart=element('g',id='exit-plot',transform='translate(26 70)');card.append(chart)
   chart.append(element('path',d='M0 0H452M0 47H452M0 94H452M0 141H452',stroke='#26313b',fill='none'))
-  points={'initial-stop':'M8 35 65 42 126 38 184 70 235 63 298 98 365 112 444 132','trailing-stop':'M8 128 75 115 133 85 205 62 267 29 321 36 381 70 444 91','continuation':'M8 55 86 48 173 55 240 39 270 79 325 85 388 112 444 124','thursday':'M8 92 84 75 165 83 236 56 304 70 382 59 444 72','spy-eod':'M8 128 80 118 141 88 212 79 276 56 331 62 394 41 444 28'}
-  chart.append(element('path',id='exit-price-path',d=points[case['key']],fill='none',stroke='#c7837c' if risk else '#b3a17d' if case['key']=='thursday' else '#81cfa9',stroke_width='3',pathLength=1,stroke_dasharray=1,stroke_dashoffset=1))
-  milestones={}
-  if case['key'] in ['trailing-stop','spy-eod']:
-   coordinates=[(float(x),float(y)) for x,y in re.findall(r'([\d.]+) ([\d.]+)',points[case['key']])]
-   lengths=[0]
-   for a,b in zip(coordinates,coordinates[1:]):lengths.append(lengths[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
-   indices=[2,4] if case['key']=='trailing-stop' else [3,6]
-   for level,index in zip(['tp1','tp2'],indices):
-    x,y=coordinates[index];milestones[level]=1-lengths[index]/lengths[-1]
-    marker=element('g',id='exit-'+level,opacity=0);chart.append(marker)
-    marker.append(element('circle',cx=x,cy=y,r=5,fill='#81cfa9'))
-    marker.append(element('rect',x=x-24,y=y+9,width=48,height=24,rx=6,fill='#163b2e',stroke='#41634f'))
-    text(marker,level.upper(),x,y+27,text_anchor='middle',font_size=16,**{'class':'green strong'})
-  if 'stop' in case['key']:
-   risk=element('g',id='protective-stop');chart.append(risk)
-   paths=['M0 117H452'] if case['key']=='initial-stop' else ['M0 139H110','M110 139V109H215','M215 109V82H322','M322 82V64H452']
-   for j,path in enumerate(paths):risk.append(element('path',id='stop-step-'+str(j),d=path,fill='none',stroke='#c7837c',stroke_width='2',stroke_dasharray='5 5',opacity=1 if j==0 else 0))
-  if case['key']=='continuation':
-   chart.append(element('path',d='M250 0V141',stroke='#b3a17d',stroke_dasharray='4 5'))
-   text(chart,'Next session',260,18,font_size=17,**{'class':'gold'})
-  text(card,'Entry '+money(r['price']),26,237,font_size=22,**{'class':'muted'})
-  text(card,'Recorded exit '+money(r['exit_price']),707,237,text_anchor='end',font_size=22,**{'class':'gold'})
-  text(card,case['label'],26,270,font_size=21,**{'class':'strong'})
-  text(card,stamp(r['closed_at']),707,270,text_anchor='end',font_size=19,**{'class':'muted'})
+  candle_code,candle_count=add_candles(dest,case,chart,element,text)
+  text(card,'Entry '+money(r['price']),26,250,font_size=18,**{'class':'muted'})
+  text(card,'Recorded exit '+money(r['exit_price']),707,250,text_anchor='end',font_size=18,**{'class':'gold'})
+  text(card,'Recorded · 5-min candles',26,278,font_size=16,**{'class':'strong'})
+  text(card,stamp(r['closed_at']),707,278,text_anchor='end',font_size=16,**{'class':'muted'})
   import textwrap
   text(card,'WHY IT CLOSES',500,78,font_size=17,**{'class':'gold'})
   for j,line in enumerate(textwrap.wrap(case['why'],width=21)):text(card,line,500,109+j*25,font_size=20,**{'class':'muted'})
   for milestone in milestone_cards:card.append(milestone)
   base=code.split('// The recorded chart clock',1)[0]
   base=re.sub(r"tl\.set\('#clock-(?:minute|hour)'.*?;",'',base)
-  tail="\npanel('#watch-card',19.9);\n"
+  tail="\npanel('#watch-card',19.9);\n"+candle_code
   event=24.0
   for level,event_time in [('one',21.8),('two',29.4)]:
    field='tp1' if level=='one' else 'tp2'
@@ -158,20 +140,10 @@ def build_variants(dest,svg,styles,code):
    next(e for e in find('lock-time-'+curr).iter() if e.tag.endswith('text')).text=clock(r[field+'_at'])
    tail+=f"tl.to('#lock-time-{prev}',{{opacity:0,duration:.25}},{event_time});tl.to('#lock-time-{curr}',{{opacity:1,duration:.25}},{event_time});\n"
    event=event_time+7.6
-  if case['key']=='trailing-stop':
-   for j,t in enumerate([21.8,29.4,34.5],1):tail+=f"tl.to('#stop-step-{j}',{{opacity:1,duration:.4}},{t});\n"
-  if milestones:
-   previous=1;start=20
-   for level,hit in [('tp1',21.8),('tp2',29.4)]:
-    offset=milestones[level]
-    tail+=f"tl.fromTo('#exit-price-path',{{attr:{{'stroke-dashoffset':{previous}}}}},{{attr:{{'stroke-dashoffset':{offset}}},duration:{hit-start},ease:'none',immediateRender:false}},{start});tl.to('#exit-{level}',{{opacity:1,duration:.3}},{hit});\n"
-    previous=offset;start=hit+6.8
-   tail+=f"tl.fromTo('#exit-price-path',{{attr:{{'stroke-dashoffset':{previous}}}}},{{attr:{{'stroke-dashoffset':0}},duration:{event-start},ease:'none',immediateRender:false}},{start});\n"
-  else:tail+=f"tl.to('#exit-price-path',{{attr:{{'stroke-dashoffset':0}},duration:{event-20},ease:'none'}},20);\n"
   tail+=f"tl.to('#watch-card',{{opacity:0,duration:.35}},{event+.3});pulse('.origin-ring',{event+.3});cardOpen('#exit-card',{event+.65});packageSend('#exit-card','#exit-packet',{event+1.9});notification('#notification-exit',{event+5.15});\n"
   tail+=f"tl.to('#lock-time-entry,#lock-time-tp1,#lock-time-tp2',{{opacity:0,duration:.25}},{event});tl.to('#lock-time-exit',{{opacity:1,duration:.25}},{event});pickup({event+5.95});panel('#actions-exit',{event+7.35});tap({event+7.75},149,335);screen('#lock','#channel-exit',{event+8.33});step('exit',0,{event+9.1});\n"
   tail+=f"screen('#channel-exit','#apps',{event+9.9});tap({event+10.45},228,251);screen('#apps','#broker-close',{event+11.03});step('exit',1,{event+11.75});tap({event+12.6},157,480);screen('#broker-close','#close-confirm',{event+13.18});step('exit',2,{event+13.9});putdown({event+14.6});tl.to('#rest-shadow',{{opacity:.42,duration:.63}},{event+15.97});window.__journeyDuration={event+16.6};\n"
   meta={'key':case['key'],'label':case['label'],'watchTitle':case['label'],'watchText':case['why'],'exitTitle':case['title'],'exitStart':event+.3,'readExit':event+9.9,'closeOrder':event+13.18,'mobileWatchTitle':{'initial-stop':'Stop loss','trailing-stop':'Trailing stop','continuation':'Next-day exit','thursday':'Thursday close','spy-eod':'SPY EOD close'}[case['key']],'mobileWatchText':{'initial-stop':'Protective stop hit. An exit alert follows.','trailing-stop':'TP1 and TP2 hit. The trailing stop follows.','continuation':'Next session fails. BCS sends the exit.','thursday':'Thursday window. BCS sends the close.','spy-eod':'Same-day window. Close before expiry.'}[case['key']],'endDay':local(r['closed_at']).strftime('%A, %-d %B')}
   import html
-  summary='<div class="static-summary"><h3>'+html.escape(case['label'])+'</h3><p>'+html.escape(contract)+'</p><p>'+html.escape(case['why'])+'</p><p>Recorded close: '+html.escape(stamp(r['closed_at'])+' · '+money(r['exit_price']))+'</p><p>BCS sends the Telegram alert. You submit the close in your trading account. The path and account actions are illustrations.</p></div>'
-  (dest/(case['key']+'.html')).write_text(template(scene,styles,base+tail,meta,summary,mobile_markup(contract,'Illustrated path','exit-plot')))
+  summary='<div class="static-summary"><h3>'+html.escape(case['label'])+'</h3><p>'+html.escape(contract)+'</p><p>'+html.escape(case['why'])+'</p><p>Recorded close: '+html.escape(stamp(r['closed_at'])+' · '+money(r['exit_price']))+'</p><p>BCS sends the Telegram alert. You submit the close in your trading account. Candles are recorded underlying prices. Account actions are illustrations.</p></div>'
+  (dest/(case['key']+'.html')).write_text(template(scene,styles,base+tail,meta,summary,mobile_markup(contract,'Recorded · 5 min','exit-plot')))

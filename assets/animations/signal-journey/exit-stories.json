@@ -1,6 +1,6 @@
 {
   "source": "Existing public bcs_signals closed records",
-  "chart": "Illustrated paths; displayed entry, target and exit prices are recorded underlying prices, not contract fills.",
+  "chart": "Recorded underlying OHLC from the existing replay endpoint; 5-minute aggregation of verified minute bars. Account actions remain illustrations.",
   "cases": [
     {
       "key": "initial-stop",
