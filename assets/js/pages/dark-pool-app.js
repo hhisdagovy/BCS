@@ -174,7 +174,6 @@ async function loadData() {
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
-    state.method = payload.method || '';
     const label = asOfLabel(payload);
     el('dp-asof').textContent = label
       ? label

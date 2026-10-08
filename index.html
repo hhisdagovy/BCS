@@ -65,7 +65,7 @@
             width: 100%;
             margin-top: 0;
             /* Fill the full viewport — nav floats over the section. */
-            min-height: 100vh;
+            min-height: max(100vh, 1040px);
             /* x + y clip: half of the top clarity floral hangs above the hero */
             overflow-x: clip;
             overflow-y: clip;
@@ -1103,7 +1103,7 @@
            on the full hero; the divider only masks/reveals it. */
         .hero-anatomy-stage {
             position: absolute;
-            top: calc(50% - 30px);
+            top: 50%;
             left: 50%;
             right: auto;
             transform: translate(-50%, -50%);
@@ -1248,6 +1248,29 @@
             border-color: rgba(109,38,38,0.5);
             background: rgba(109,38,38,0.12);
         }
+        /* Reserved chart space keeps the real-signal card stable on cold load. */
+        .ac-play { margin: 0.6rem 0 0.3rem; text-align: left; }
+        .ac-play-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .ac-play-title { font-size: 0.65rem; font-weight: 900; letter-spacing: 0.16em; }
+        .ac-play-pause {
+            font: inherit; font-size: 0.75rem; font-weight: 700; color: #050810;
+            background: transparent; border: 1px solid rgba(5,8,16,0.3);
+            border-radius: 5px; padding: 4px 8px; cursor: pointer; min-height: 28px; pointer-events: auto;
+        }
+        .ac-play-pause:focus-visible { outline: 2px solid #050810; outline-offset: 3px; }
+        .ac-play-chart { height: 154px; display: flex; align-items: center; justify-content: center; }
+        .ac-play-chart svg { display: block; width: 100%; height: 100%; }
+        .ac-play-grid { stroke: rgba(5,8,16,0.12); stroke-width: 0.6; }
+        .ac-play-level { stroke: rgba(5,8,16,0.3); stroke-width: 0.7; stroke-dasharray: 3 3; }
+        .ac-play-level.is-hit { stroke: #214d2b; stroke-dasharray: none; }
+        .ac-play-label { fill: #050810; font: 12px 'Courier New', monospace; }
+        .ac-play-up { fill: #214d2b; stroke: #214d2b; stroke-width: 0.7; }
+        .ac-play-down { fill: #6d2626; stroke: #6d2626; stroke-width: 0.7; }
+        .ac-play-hit { fill: #214d2b; stroke: var(--hero-card-gold); stroke-width: 1; }
+        .ac-play-cursor { stroke: rgba(5,8,16,0.55); stroke-width: 0.7; stroke-dasharray: 2 3; }
+        .ac-play-caption, .ac-play-empty { color: #22251f; font-size: 0.75rem; line-height: 1.5; }
+        .ac-play-caption { min-height: 2.8em; margin: 2px 0 0; }
+        .ac-play-empty { text-align: center; max-width: 220px; }
         .hero-anatomy-stage .alert-verified {
             font-size: 0.58rem;
             letter-spacing: 0.15em;
@@ -3218,8 +3241,8 @@
            becomes literally true: the copy is unreadable mush.
 
            On a phone the same idea is carried by ONE lane instead: the alert
-           cards we already have, rising through a clipped window, about five
-           in frame at a time, never stopping. Legible, and the relentlessness
+           cards we already have, rising through a clipped window that stays
+           filled as the hero grows. Legible, and the relentlessness
            still reads. It also drops the pane from ~280 animated elements to 8.
 
            Placed after the mobile perf-freeze block on purpose — that block
@@ -3245,12 +3268,10 @@
                 display: none;
             }
 
-            /* The lane. overflow-y: clip, never hidden — CLAUDE.md rule 8.
-               Height is not set here: the flex track already stretches this
-               pane to match the clarity pane (a steady 512px from 375px up to
-               the 768px breakpoint), and the travel band below is sized to
-               fill that so the lane never shows dead space. */
+            /* The flex track matches the clarity pane's height. Make that
+               measured lane the query container for the cards' travel band. */
             .tape-pane.chaos .chaos-stage {
+                container-type: size;
                 overflow-y: clip;
                 /* Fade the cards in and out at the lane edges instead of
                    cutting them on a hard line. */
@@ -3263,6 +3284,7 @@
                uses left/right rather than a transform. */
             /* Phone rolodex restores card chrome so the lane stays readable */
             .tape-pane.chaos .chaos-interrupt {
+                --rolodex-travel: calc(50cqh + 6rem);
                 top: 50%;
                 bottom: auto;
                 left: 1.1rem;
@@ -3298,17 +3320,15 @@
             .tape-pane.chaos .interrupt-meta { font-size: 0.64rem; }
         }
 
-        /* 8 cards, 1.9s apart, each crossing a 520px band over 5 slots (9.5s of
-           the 15.2s cycle = 62.5%). Five are therefore in frame at once and the
-           lane is full from the very first frame, with no gap when the set
-           wraps. ~55px/s — slow enough to read a card before it leaves.
-           Linear, because a feed that eases is a feed that looks staged. */
+        /* 8 cards, 1.9s apart, crossing the entire lane plus a card-sized
+           buffer at each end. Each uses the full cycle; the wrap happens
+           outside the clipped lane, keeping the taller hero filled from the
+           first frame. Linear travel preserves the continuous wheel effect. */
         @keyframes chaos-rolodex {
-            0%              { transform: translateY(260px); opacity: 0; }
+            0%              { transform: translateY(var(--rolodex-travel)); opacity: 0; }
             2.5%            { opacity: 1; }
-            60%             { opacity: 1; }
-            62.5%           { transform: translateY(-260px); opacity: 0; }
-            62.6%, 100%     { transform: translateY(-260px); opacity: 0; }
+            97.5%           { opacity: 1; }
+            100%            { transform: translateY(calc(-1 * var(--rolodex-travel))); opacity: 0; }
         }
 
         /* Reduced motion: the lane stops and simply shows the first four cards,
@@ -4302,6 +4322,14 @@
                                     </div>
                                 </div>
                                 <div class="ac-context">VWAP $664.32 &middot; MFI 71.78 &middot; Volume 423</div>
+                                <div class="ac-play" data-recorded-play='{"stock":"META","price":672.34,"timestamp":"2026-07-15T14:30:40.888557Z","tp1_at":"2026-07-15T15:10:40.638513Z","tp1_price":683.88,"tp2_at":"2026-07-15T15:10:55.379318Z","tp2_price":683.88,"closed_at":"2026-07-15T16:20:39.259952Z","exit_price":684.66}'>
+                                    <div class="ac-play-head">
+                                        <span class="ac-play-title">THE PLAY</span>
+                                        <button class="ac-play-pause" type="button" aria-pressed="false" aria-label="Pause or resume automatic trade playback">Pause</button>
+                                    </div>
+                                    <div class="ac-play-chart"></div>
+                                    <p class="ac-play-caption">Loading historical stock candles…</p>
+                                </div>
                                 <div class="ac-targets">
                                     <span class="ac-tp" data-tp="1">TP1</span>
                                     <span class="ac-tp" data-tp="2">TP2</span>
@@ -4407,18 +4435,10 @@
                     </div>
                     <div class="nr-stat">
                         <div class="nr-value" id="numEdge">0</div>
-                        <div class="nr-label">Modeled edge</div>
-                        <div class="nr-scope" id="numEdgeScope">Contract return · awaiting closed data</div>
+                        <div class="nr-label">Edge</div>
                     </div>
                 </div>
 
-                <div class="numbers-trust" style="--ix-delay:0.1s">
-                    Profit factor and win/loss ratio are computed live from
-                    <a href="track-record">our public track record</a>.
-                    Modeled contract edge uses Black-Scholes reconstruction from
-                    stored entry terms and recorded exits. Rows the model cannot
-                    price are excluded. No screenshots, no edits.
-                </div>
             </div>
         </div>
     </section>
