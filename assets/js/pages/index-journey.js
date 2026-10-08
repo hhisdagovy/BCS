@@ -8,7 +8,6 @@
     const example = document.getElementById('journey-example');
     if (!section || !frame || !example) return;
     const groups = {
-        motion: [{ key: 'motion', file: 'motion.html', label: 'Pickup and tap' }],
         targets: [{ key: 'targets', file: 'index.html', label: 'TP1 → TP2 → TP3' }],
         stops: [
             { key: 'initial-stop', file: 'initial-stop.html', label: 'Initial stop loss' },
@@ -20,8 +19,8 @@
             { key: 'spy-eod', file: 'spy-eod.html', label: 'SPY end-of-day close' }
         ]
     };
-    let group = 'motion';
-    let current = groups.motion[0];
+    let group = 'targets';
+    let current = groups.targets[0];
     let ready = false;
     let visible = false;
     const post = data => { if (ready) frame.contentWindow.postMessage(data, location.origin); };
@@ -47,7 +46,7 @@
         delete frame.dataset.storyReady;
         shell.setAttribute('aria-busy', 'true');
         frame.title = `BCS signal journey: ${story.label}`;
-        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261008-photo-motion`;
+        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261008-photo-stories`;
         frame.src = frame.dataset.src;
     }
     function selectGroup(nextGroup) {

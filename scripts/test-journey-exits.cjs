@@ -32,27 +32,26 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             const contact = await frame.evaluate(({x,y}) => {
                 const finger = document.getElementById('right-index-contact');
                 const point = new DOMPoint(138,389).matrixTransform(finger.getScreenCTM());
-                const target = new DOMPoint(x,y).matrixTransform(document.getElementById('carried-phone').getScreenCTM());
+                const target = new DOMPoint(x,y).matrixTransform(document.getElementById('photo-screen').getScreenCTM());
                 return {distance:Math.hypot(point.x-target.x,point.y-target.y), hand:document.getElementById('tap-hand').dataset.hand};
             }, {x,y});
             check(contact.hand === 'right' && contact.distance < .1, 'Right index misses button at ' + start);
             check(await alpha('grip') === 1 && await alpha('tap-hand') === 1, 'Support or index hand disappears at tap ' + start);
         }
         await seek(10.4);
-        check(await alpha('grip') === 1 && await alpha('grip-thumb') === 1, 'Support grip does not lift the phone');
-        check(await frame.$eval('#grip',e=>e.dataset.hand==='left'),'Support hand anatomy is not left');
-        check(await frame.$eval('#left-support-thumb',e=>{const b=e.getBBox();return b.x<0&&b.x+b.width<=20}),'Support thumb crosses the phone glass');
-        check(await frame.$eval('#tucked-thumb',e=>{const b=e.getBBox();return b.x>=125&&b.x+b.width<=220}),'Right thumb protrudes from the palm');
-        check(await frame.$$eval('[id^=support-finger-]',els=>els.length===4&&els.every(e=>e.getBBox().x>=294)),'Support fingers do not wrap the far phone edge');
-        const drawn=await frame.evaluate(()=>{
-            const outline=document.getElementById('drawn-tap-outline');
-            const widths=[410,425,440,455].map(y=>{let count=0;for(let x=110;x<170;x++)if(outline.isPointInFill(new DOMPoint(x,y)))count++;return count});
-            const fingers=[...document.querySelectorAll('[id^=support-finger-]')].map(e=>e.firstElementChild.getBBox().width);
-            return {widths,fingers,flat:[...document.querySelectorAll('#grip path,#grip-thumb path,#tap-hand path')].every(e=>!getComputedStyle(e).fill.includes('url(')),style:document.getElementById('tap-hand').dataset.style};
+        check(await alpha('grip') === 1, 'Support grip does not lift with the phone');
+        check(await frame.$eval('#grip',e=>e.dataset.hand==='left'&&e.dataset.style==='photographic'),'Approved left holding artwork missing');
+        check(await frame.$eval('#tap-hand',e=>e.dataset.hand==='right'&&e.dataset.style==='photographic'),'Approved right tapping artwork missing');
+        const artwork=await frame.evaluate(()=>{
+            const hold=document.getElementById('holding-art'),tap=document.getElementById('tapping-art');
+            const h=hold.transform.baseVal.consolidate().matrix,r=tap.transform.baseVal.consolidate().matrix;
+            return {uniform:h.a===h.d&&h.b===0&&h.c===0&&r.a===r.d&&r.b===0&&r.c===0,
+              images:[...document.querySelectorAll('#grip image,#tap-hand image')].map(e=>e.getAttribute('href')),
+              layered:document.getElementById('phone').children[0].id==='grip'&&document.getElementById('phone').children[1].id==='photo-screen'};
         });
-        check(drawn.style==='hand-drawn'&&drawn.flat,'Hand-drawn artwork retains rounded gradient segments');
-        check(Math.max(...drawn.widths)-Math.min(...drawn.widths)<=1,'Index finger changes width along its shaft');
-        check(Math.max(...drawn.fingers)-Math.min(...drawn.fingers)<.01,'Supporting fingers use inconsistent contour widths');
+        check(artwork.uniform,'Photographic anatomy is skewed or stretched');
+        check(artwork.images.join(',')==='motion/holding.png,motion/tapping.png','Approved artwork was replaced');
+        check(artwork.layered,'Coded screen layer is not above blank photographic glass');
 
         // Contact alone misses disappearing arms between taps. Sweep the full interaction.
         let previous=null;
@@ -72,7 +71,18 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             frame = getFrame();
             const meta = await frame.evaluate(() => window.__storyMeta);
             check(meta.key === item.key, 'Wrong selected example ' + item.key);
+            check(await frame.$eval('#holding-art',e=>e.getAttribute('href')==='motion/holding.png'),'Photographic holding layer missing '+item.key);
+            check(await frame.$eval('#tap-hand',e=>e.dataset.style==='photographic'),'Photographic tapping layer missing '+item.key);
             check(await page.$eval('#journey-example', e => e.value) === item.key, 'Selector does not match frame');
+            for(const [t,x,y] of [[meta.readExit-1.69,149,335],[meta.readExit+1.01,228,251],[meta.closeOrder-.12,157,480]]) {
+                await seek(t);
+                const distance=await frame.evaluate(({x,y})=>{
+                    const a=new DOMPoint(138,389).matrixTransform(document.getElementById('right-index-contact').getScreenCTM());
+                    const b=new DOMPoint(x,y).matrixTransform(document.getElementById('photo-screen').getScreenCTM());
+                    return Math.hypot(a.x-b.x,a.y-b.y);
+                },{x,y});
+                check(distance<.1,'Exit index misses projected screen '+item.key+' @ '+t);
+            }
             await seek(12.2);
             const entry = await frame.$eval('#channel-entry', e => e.textContent);
             check(entry.includes(item.record.stock) && entry.includes('$'+item.record.strike), 'Entry is not the recorded contract');

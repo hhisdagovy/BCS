@@ -81,6 +81,15 @@ Browser checks now sample index cross-sections, compare supporting contours and 
 
 ## Photographic pickup-and-tap motion proof
 
-The default review tab now offers a 10.8-second motion proof using two generated transparent photographic assets: a left holding hand with a blank phone and a separate right tapping hand. GSAP moves each layer intact. The phone screen remains HTML in a projected SVG foreignObject, with the camera island excluded from its clip. Recorded META entry details retain the September 25, 2026 expiration, $14.02 alerted premium and $713 underlying. The order review is explicitly illustrative and submits nothing.
+The archived standalone motion.html offers the approved 10.8-second motion proof using two generated transparent photographic assets: a left holding hand with a blank phone and a separate right tapping hand. GSAP moves each layer intact. The phone screen remains HTML in a projected SVG foreignObject, with the camera island excluded from its clip. Recorded META entry details retain the September 25, 2026 expiration, $14.02 alerted premium and $713 underlying. The order review is explicitly illustrative and submits nothing.
 
 This is a short approval test for the new artwork method. Existing recorded Targets, Stops and Session Exits examples remain selectable. It does not claim a complete photographic trade sequence. The two PNG assets total about 2.5 MB and load only when the lazy iframe enters the homepage preload margin. Contact checks verify the actual index pad against both live controls across desktop and compact mobile layouts. Reduced motion provides a static explanatory summary.
+
+
+## Approved photographic artwork in all recorded stories
+
+The homepage returns to three groups: Targets, Stops and Session Exits. Each of the six stories uses the approved transparent holding and tapping artwork. Both photographs keep a uniform scale and intact anatomy. The supporting hand travels with the phone throughout pickup, reading, account interaction and setdown. The right index follows a continuous reach, press and retreat for all six entry/exit contacts.
+
+The existing SVG screen content projects onto the photograph’s blank glass. The camera island remains uncovered. The same screen projection maps every tap target; tests compare the actual index pad with the projected screen point. Recorded contracts, entry prices, alerted premiums, exit reasons, candle OHLC, TP updates and their original story times remain intact. Account order actions remain illustrations. No numerical stop threshold or historical fill is invented.
+
+The photographic assets are shared browser-cached resources across stories. Mobile retains the compact route, phone and context layout driven by one story timeline. Reduced-motion summaries, offscreen pause and automatic progression remain. The archived standalone motion proof is no longer an extra homepage tab.

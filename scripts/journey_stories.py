@@ -14,50 +14,31 @@ def money(n):return f'${float(n):,.2f}'
 def clock(ts):return local(ts).strftime('%I:%M').lstrip('0')
 def stamp(ts):return local(ts).strftime('%-I:%M %p ET')
 
+# Uniform artwork scale preserves the owner-approved anatomy. Only screen geometry
+# is projected to the generated phone's glass; neither hand is skewed or reshaped.
+PHOTO_SCREEN=(.986,-.03374,.06814,.9817,10.57,11.84)
 def right_hands(svg):
  find=lambda i:next(e for e in svg.iter() if e.get('id')==i)
- # Hand-drawn ink contours with one flat fill. No separately shaded finger segments.
- ink='#57473d';skin='#c8a58c';nail='#dbc1ac'
- def line(parent,d,opacity=1,width=1.3):
-  parent.append(element('path',d=d,fill='none',stroke=ink,stroke_width=width,stroke_linecap='round',stroke_linejoin='round',opacity=opacity))
- def setup(hand,id,side):
-  hand.clear();hand.set('id',id);hand.set('class','hand');hand.set('data-hand',side)
-  hand.set('data-style','hand-drawn');hand.set('style',f'fill:{skin};stroke:{ink};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round')
- grip=find('grip');setup(grip,'grip','left')
- grip.append(element('path',d='M-48 725L-76 553C-91 491-68 419-29 377L-9 322C-2 304 15 309 17 329L12 441C36 494 77 537 127 557L277 541C315 532 339 548 335 577C330 612 291 643 235 653L181 725Z'))
- line(grip,'M-45 591Q39 633 143 626M-38 598Q47 640 146 631',.4,1)
- line(grip,'M-57 545L-48 556M-55 556L-46 567M-52 568L-43 579',.3,1)
- grip.append(element('path',d='M-61 622Q52 674 205 647L195 792H-74Z',fill='#263446',stroke='#65717d'))
- line(grip,'M-57 629Q48 678 198 654',.5,1)
- foreground=element('g');setup(foreground,'grip-thumb','left')
- thumb=element('g',id='left-support-thumb');foreground.append(thumb)
- thumb.append(element('path',d='M-28 437C-37 416-35 389-26 358L-15 313C-12 292 5 286 12 301C19 320 12 352 8 378L7 413C7 432-11 446-28 437Z'))
- thumb.append(element('path',d='M-6 305Q2 300 9 307L8 325Q0 331-8 326Z',fill=nail,stroke_width='.8'))
- line(thumb,'M-23 390Q-8 396 6 390',.55,1)
- line(thumb,'M-23 400L-19 406M-24 407L-19 413',.3,1)
- # Every visible support finger uses one continuous outline and a consistent width.
- for i,y in enumerate([298,379,458,531]):
-  finger=element('g',id='support-finger-'+str(i),data_width=40);foreground.append(finger)
-  finger.append(element('path',d=f'M296 {y+5}C307 {y-3} 324 {y-1} 332 {y+10}L336 {y+24}C337 {y+39} 325 {y+49} 311 {y+45}L296 {y+37}Z'))
-  finger.append(element('path',d=f'M305 {y+14}Q315 {y+8} 325 {y+17}L326 {y+28}Q316 {y+35} 306 {y+28}Z',fill=nail,stroke_width='.8'))
-  line(finger,f'M309 {y+36}Q317 {y+40} 325 {y+36}',.5,1)
- carried=find('carried-phone');carried.insert(list(carried).index(find('phone'))+1,foreground)
- tap=find('tap-hand');setup(tap,'tap-hand','right')
- tap.append(element('path',id='drawn-tap-outline',d='M142 720L138 628C134 607 118 579 118 546C116 520 120 495 126 478L126 401C126 385 130 377 138 377C146 377 150 385 150 401L150 478C150 465 158 459 166 459C175 459 182 467 182 480L182 492C182 480 190 476 199 478C208 480 213 487 213 500L213 509C214 498 222 493 230 496C240 499 244 507 244 520L244 528C246 517 255 515 262 521C267 525 268 535 265 549L254 591C248 619 232 646 228 665L233 720Z'))
- line(tap,'M150 486L151 518M182 492L182 525M213 509L210 535M244 528L236 545',.8,1.2)
- tap.append(element('path',d='M131 392Q138 388 145 393L145 403Q138 408 131 403Z',fill=nail,stroke_width='.8'))
- line(tap,'M128 448Q138 453 148 448M129 454Q138 458 148 453',.55,.9)
- # Folded thumb is a contour in the palm, not a separate bulb-shaped shaded piece.
- thumb=element('g',id='tucked-thumb');tap.append(thumb)
- line(thumb,'M130 534Q139 513 152 515L180 532Q187 539 182 546Q169 551 148 540',.85,1.3)
- line(tap,'M153 581Q186 594 219 578M153 587Q185 600 219 584',.45,1)
- line(tap,'M126 558L133 565M125 566L133 573M127 575L135 582',.3,.9)
- tap.append(element('path',d='M141 634Q177 653 232 632L242 780H133Z',fill='#263446',stroke='#65717d'))
- line(tap,'M146 642Q181 658 228 641',.5,1)
+ carried=find('carried-phone');phone=find('phone')
+ screen=next(e for e in phone if e.get('clip-path')=='url(#screen-clip)')
+ for child in list(carried):
+  if child.get('id') in ['grip','grip-thumb']:carried.remove(child)
+ phone.clear();phone.set('id','phone');phone.set('class','device-base')
+ grip=element('g',id='grip',data_hand='left',data_style='photographic')
+ grip.append(element('image',id='holding-art',href='motion/holding.png',width=1536,height=1024,transform='matrix(.86 0 0 .86 -460.1 -25.8)'))
+ phone.append(grip)
+ projection=element('g',id='photo-screen',transform='matrix('+ ' '.join(str(n) for n in PHOTO_SCREEN)+')')
+ projection.append(screen);phone.append(projection)
+ # Keep the real camera island visible through the coded screen layer.
+ clip=find('screen-clip');clip.clear()
+ clip.append(element('path',d='M48 12H262Q298 12 298 48V542Q298 578 262 578H48Q12 578 12 542V48Q12 12 48 12Z M107 12H206V43H107Z',clip_rule='evenodd'))
+ # Remove the old painted camera island and hardware, retaining real UI groups.
+ for child in list(screen):
+  if child.tag.endswith('rect') and child.get('fill')=='#03060d':screen.remove(child)
+ tap=find('tap-hand');tap.clear();tap.set('id','tap-hand');tap.set('class','hand');tap.set('data-hand','right');tap.set('data-style','photographic')
+ art=element('g',id='tapping-art',transform='matrix(.86 0 0 .86 -493.24 27.8)')
+ art.append(element('image',href='motion/tapping.png',width=1536,height=1024));tap.append(art)
  tap.append(element('circle',id='right-index-contact',cx=138,cy=389,r=1,fill='none',stroke='none',data_finger='index'))
- art=element('g',transform='translate(138 389) scale(.78) translate(-138 -389)')
- for child in list(tap):tap.remove(child);art.append(child)
- tap.append(art)
 
 MOBILE_STYLE='''
 @media(max-width:767px){
