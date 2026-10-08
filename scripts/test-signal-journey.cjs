@@ -19,7 +19,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const sectionOrder=await page.evaluate(()=>{const a=document.getElementById('tapeHero'),b=document.getElementById('signal-journey'),c=document.querySelector('.closed-tape-section');return Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(b.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)});
   check(sectionOrder,'Journey placement differs from approved plan');
   await page.setViewport({width:1440,height:1000});await page.$eval('#signal-journey',e=>e.scrollIntoView({block:'start'}));
-  await page.waitForSelector('.journey-ready');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
+  await page.waitForSelector('.journey-ready');await page.click('#journey-tab-targets');await page.waitForFunction(()=>document.getElementById('signal-journey-frame').dataset.storyReady==='targets');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
   await frame.waitForFunction(()=>!!window.__timelines?.journey);await wait(350);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()>0),'Viewport did not start playback');
   check(!await frame.$('.journey-captions,.journey-controls,#journey-toggle'),'Marked lower strip remains');

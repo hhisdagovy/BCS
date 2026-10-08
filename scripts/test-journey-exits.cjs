@@ -21,6 +21,8 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         await wait(1500);
         await page.$eval('#signal-journey', e => e.scrollIntoView());
         await page.waitForSelector('#signal-journey-frame[data-story-ready]');
+        await page.click('#journey-tab-targets');
+        await page.waitForFunction(()=>document.getElementById('signal-journey-frame').dataset.storyReady==='targets');
         const getFrame = () => page.frames().find(f => f.url().includes('/animations/signal-journey/'));
         let frame = getFrame();
         const seek = t => frame.evaluate(t => { tl.pause().seek(t, false); }, t);

@@ -78,3 +78,9 @@ Diffuse skin illumination, edge falloff, translucent-looking nails, joint crease
 The owner rejected the rounded finger segments and requested hand-drawn hands. Replace the realism finish with warm flat color, continuous ink contours, simple nails and sparse crease/hatching marks. Each supporting finger has one continuous contour with the same width; the index shaft has a consistent width through its straight length. The tucked thumb is an internal palm contour rather than a separately shaded bulb. Removed skin highlights, contact gradients and tendon shading from the hand artwork. Grip layering, fixed index contact, gentle wrist motion, recorded charts and all stories remain.
 
 Browser checks now sample index cross-sections, compare supporting contours and assert the hands use flat fills. Review all intermediate poses and mobile layouts. This revision remains a draft for owner review.
+
+## Photographic pickup-and-tap motion proof
+
+The default review tab now offers a 10.8-second motion proof using two generated transparent photographic assets: a left holding hand with a blank phone and a separate right tapping hand. GSAP moves each layer intact. The phone screen remains HTML in a projected SVG foreignObject, with the camera island excluded from its clip. Recorded META entry details retain the September 25, 2026 expiration, $14.02 alerted premium and $713 underlying. The order review is explicitly illustrative and submits nothing.
+
+This is a short approval test for the new artwork method. Existing recorded Targets, Stops and Session Exits examples remain selectable. It does not claim a complete photographic trade sequence. The two PNG assets total about 2.5 MB and load only when the lazy iframe enters the homepage preload margin. Contact checks verify the actual index pad against both live controls across desktop and compact mobile layouts. Reduced motion provides a static explanatory summary.

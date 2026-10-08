@@ -1937,3 +1937,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Produced: A detailed realistic two-hand upright-phone illustration using image generation. Natural near-edge thumb, four far-edge support fingers, right index contact, skin/nail detail and restrained navy/gold styling. Saved original in generated_images. Image shown directly in chat.
 - Limit: Still concept only; no claim that it is animated or integrated. Generated phone lettering includes an incorrect 2025 expiration and cannot represent the recorded trade. Any implementation must replace baked UI with the existing real trade and chart layers, and verify separation/animation feasibility. Website review remains unchanged.
 - Lesson: Repeated manual geometry refinements were not meeting owner expectations; changing asset-production method is required rather than adding more contours.
+
+### 2026-10-08 · Photographic motion proof
+- Task: Show the proposed pickup-and-tap animation inside the homepage.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: approved motion test → isolated frontend animation. Client need: judge believable hand movement before expanding all trade stories.
+- Changed: Separate generated transparent holding and tapping artwork, intact-layer GSAP lift/reach/press/retreat/setdown, coded recorded META entry UI, camera island clip, compact four-tab selector and reduced-motion summary. Existing six recorded stories stay selectable.
+- Verification: 47 specific motion checks, 80 homepage checks, 349 exit checks, 1525 recorded OHLC checks. Reviewed actual compact homepage and intermediate poses. Private full homepage and portable source preview updated; draft PR stays unmerged.
+- Limit: A 10.8-second motion proof, not the complete photographic trade sequence. Intact-layer movement preserves anatomy but does not articulate joints or simulate a full 3D grip. Two photographic assets add about 2.5 MB to the lazy frame. Owner motion review remains decisive.
