@@ -623,7 +623,7 @@
                 var noteEl  = block.querySelector('[data-live-note]');
                 var explEl  = block.querySelector('[data-live-explain-text]');
                 var qtyEl   = block.querySelector('[data-live-qty]');
-                if (qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
+                if (qtyEl && document.activeElement !== qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
 
                 var s = _signalById(block.getAttribute('data-live-for'));
                 var contract = (s && s.contract) || {};
@@ -731,7 +731,16 @@
         container.addEventListener('input', function (e) {
             var input = e.target.closest('[data-live-qty]');
             if (!input) return;
+            if (input.value === '' || !input.validity.valid) return;
             _setQty(input.value);
+            _paintLiveReturns();
+        });
+
+        container.addEventListener('focusout', function (e) {
+            var input = e.target.closest('[data-live-qty]');
+            if (!input) return;
+            _setQty(input.value === '' ? _getQty() : input.value);
+            input.value = _getQty();
             _paintLiveReturns();
         });
 

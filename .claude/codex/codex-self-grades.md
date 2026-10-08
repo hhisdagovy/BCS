@@ -1761,3 +1761,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied lesson: Update shared footer copy at the component source.
 - Change: Added the supplied address with city/state punctuation and ZIP formatting.
 - Verification: JavaScript syntax and diff checks passed; existing footer wraps on narrow screens. No browser verification performed.
+
+### 2026-10-07 · Allow contracts quantity replacement
+- Task: Allow clearing the quantity while entering a replacement digit.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Changes: Ignore blank/invalid drafts, preserve focused input during quote paints, normalize on focusout. Existing quantity bounds and calculations retained.
+- Verification: Syntax/diff checks and extracted event-handler checks passed for clear, replacement, blank blur, and invalid blur. Browser verification remains unperformed.

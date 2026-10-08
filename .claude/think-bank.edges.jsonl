@@ -979,3 +979,4 @@
 {"from": "localhost-port-may-serve-stale-worktree", "to": "requested-preview-lifetime-outlives-turn", "rel": "supports"}
 {"from":"journal-modal-scroll-fields-keep-actions-visible","to":"responsive-css-written-is-not-verified","type":"related"}
 {"from": "footer-boundary-versus-internal-rule", "to": "read-the-code-before-editing-it", "type": "related"}
+{"from": "numeric-input-draft-before-validation", "to": "journal-modal-scroll-fields-keep-actions-visible", "type": "related"}
