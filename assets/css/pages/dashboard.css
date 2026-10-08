@@ -1738,7 +1738,7 @@
             .dash-darkpool .dp-table th:nth-child(2) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(3) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(4) { width: 28%; }
-            .sig-live-block { margin-top: 0.7rem; padding: 0.65rem 0.65rem 2.15rem; }
+            .sig-live-block { margin-top: 0.7rem; padding: 0.7rem; }
             .sig-live-value { font-size: 1.2rem; }
             .sig-live-pct { font-size: 0.78rem; }
             .sig-live-foot { gap: 0.45rem; margin-top: 0.55rem; padding-top: 0.55rem; }
@@ -2888,7 +2888,6 @@
             border: 1px solid rgba(255,255,255,0.07);
             background: rgba(255,255,255,0.028);
             position: relative;
-            padding-bottom: 2.15rem;
         }
 
         .sig-live-head {
@@ -2924,9 +2923,6 @@
             letter-spacing: 0.04em;
             text-transform: uppercase;
             transition: color 0.15s ease, border-color 0.15s ease;
-            position: absolute;
-            right: 0.75rem;
-            bottom: 0.65rem;
         }
 
         .sig-live-tag:hover,
@@ -2940,7 +2936,7 @@
             align-items: baseline;
             gap: 0.6rem;
             flex-wrap: wrap;
-            justify-content: flex-end;
+            justify-content: flex-start;
         }
 
         .sig-live-value {
@@ -2972,6 +2968,7 @@
             margin-top: 0.7rem;
             padding-top: 0.7rem;
             border-top: 1px solid rgba(255,255,255,0.055);
+            min-height: 2.6rem;
         }
 
         /* Bottom-aligned so the stepper buttons sit level with the count itself,
@@ -2980,6 +2977,7 @@
             display: flex;
             align-items: flex-end;
             gap: 0.3rem;
+            margin-inline: auto;
         }
 
         /* Groups the count with its unit. column-reverse puts the unit above the

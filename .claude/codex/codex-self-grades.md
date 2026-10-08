@@ -1542,3 +1542,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Right-aligned the live value row, anchored the Modeled control to the block’s bottom-right, added safe bottom space, and reduced mobile stepper and quantity input dimensions.
 - Verification: CSS diff is isolated to the live contract value component.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Simplify live contract value hierarchy
+- Task: Redesign the live contract value block after the prior control arrangement looked unbalanced.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 9, efficiency 9.
+- Applied prior lessons: `live-contract-controls-need-compact-mobile-geometry` and screenshot-led visual review.
+- What I did: Returned the Modeled control to the header row, left-aligned the contract value beneath it, kept P&L on the right, and centered the compact stepper in the footer.
+- Verification: CSS-only change isolated to the live contract value component.
+- What cost the points: Final visual confirmation depends on the live authenticated preview.
+- Delivery: Commit follows on the current isolated branch.
