@@ -402,7 +402,8 @@
            ledger scrolls past, so filtering to one name is a click, not a
            scroll back to the top.
         ================================================================ */
-        .tr-work-wrap { margin: 2.5rem auto 3rem; }
+        .tr-work-wrap { margin: 7.25rem auto 3rem; }
+        .tr-page-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         .tr-work {
             display: grid;
             grid-template-columns: 288px minmax(0, 1fr);
