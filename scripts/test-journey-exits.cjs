@@ -81,6 +81,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
             await page.waitForFunction(key => document.getElementById('signal-journey-frame').getAttribute('src').includes('/'+key+'.html') && document.getElementById('signal-journey-frame').dataset.storyReady===key, {}, item.key);
             frame = getFrame();
             const meta = await frame.evaluate(() => window.__storyMeta);
+            check(await frame.$eval('#photo-screen',e=>{for(let n=e;n instanceof SVGElement;n=n.parentElement)if(getComputedStyle(n).filter!=='none')return false;return true}),'Phone UI is flattened by an ancestor filter '+item.key);
             check(meta.key === item.key, 'Wrong selected example ' + item.key);
             check(await frame.$eval('#holding-art',e=>e.getAttribute('href')==='motion/holding.png'),'Photographic holding layer missing '+item.key);
             check(await frame.$eval('#tap-hand',e=>e.dataset.style==='photographic'),'Photographic tapping layer missing '+item.key);

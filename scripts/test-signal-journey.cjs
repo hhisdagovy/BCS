@@ -22,6 +22,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await page.waitForSelector('.journey-ready');await page.click('#journey-tab-targets');await page.waitForFunction(()=>document.getElementById('signal-journey-frame').dataset.storyReady==='targets');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
   await frame.waitForFunction(()=>!!window.__timelines?.journey);await wait(350);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()>0),'Viewport did not start playback');
+  check(await frame.$eval('#photo-screen',e=>{for(let n=e;n instanceof SVGElement;n=n.parentElement)if(getComputedStyle(n).filter!=='none')return false;return true}),'Phone screen has a rasterizing ancestor filter');
   check(await frame.$eval('#channel-exit',e=>e.textContent.includes('TP3 Final Target')&&e.textContent.includes('Current Price: $725.54')&&e.querySelector('image').getAttribute('href')==='crest.webp'&&e.querySelector('use').getAttribute('href')==='#plot'),'Native target alert facts or recorded attachment missing');
   check(!await frame.$('.journey-captions,.journey-controls,#journey-toggle'),'Marked lower strip remains');
   const seek=async t=>{await frame.evaluate(t=>{tl.pause().seek(t);},t)};

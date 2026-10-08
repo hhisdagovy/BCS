@@ -33,6 +33,9 @@ exit_position.set('transform',f'translate({logo_midpoint-exit_width/2:g} 493)')
 right_hands(svg)
 styles=re.search(r'<style>(.*?)</style>',source,re.S).group(1)
 styles=re.sub(r'\*\{.*?\}html,body\{.*?\}body\{.*?\}#journey\{.*?\}', '',styles,count=1)
+# A filter around the phone flattens the vector screen into a bitmap while it
+# scales. Keep the screen in the vector pipeline; the separate desk shadow remains.
+styles=styles.replace('.device-base{filter:url(#shadow)}','.device-base{filter:none}#photo-screen{text-rendering:geometricPrecision}')
 styles+='''
 *{box-sizing:border-box}html,body{margin:0;background:#050810;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
 body{width:100%;height:auto}.journey-content{width:100%}.journey-stage{position:relative}.desktop-scene{display:block;width:100%;height:auto;aspect-ratio:1528/670}.mobile-scenes{display:none}

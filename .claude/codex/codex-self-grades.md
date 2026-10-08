@@ -1993,3 +1993,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Shared source-backed SVG phone UI builder uses actual crest, ticker channel, native bubbles, chart-first close messages, recorded reason/current price, and reference-style TP notification wording. Every story keeps its real facts and verified chart clock. Existing approved animation PR remains untouched by product UI edits.
 - Verification: 81 homepage checks, 403 story/contact/mobile checks and 1525 recorded candle checks. Reviewed native entry screen and mobile chart-first close message. Wrapped exit-reason test now joins visible text lines before comparison. Deterministic rebuild and source guards run. Private full homepage and portable local preview updated.
 - Limit: Original uploaded screenshot charts are not local attachment files. The UI therefore uses the existing verified candle plots rather than generated thumbnails or pretending to have the original full-size images. Reference prices769/771.83/etc do not replace other trades’ recorded values.
+
+### 2026-10-08 · Keep Telegram screen sharp during lift
+- Task: Fix grainy/clear/grainy screen rendering during phone pickup.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied: svg-index-contact-needs-an-explicit-pivot and review-artifact-matches-requested-page-context. Route: visual rendering defect → isolated CSS/generator correction. Client need: read the Telegram message consistently while the phone moves.
+- Found: The device-base SVG drop-shadow filtered the entire phone including vector screen, flattening it into an intermediate raster during scale changes.
+- Changed: Removed that ancestor filter and enabled geometricPrecision on the coded screen; retained separate desk shadow. Trade facts, layout, hand assets and timing remain unchanged.
+- Verification: 82 homepage checks and 408 story/contact/mobile checks pass, including no filtered SVG ancestor on each screen. Before/after 2x-density mobile frames reviewed through both lifts and channel transitions; held message visibly sharper after removal. Deterministic rebuild and source guards verified. Private review and local package updated; UI draft PR remains separate.
+- Limit: Browser/device rasterization still controls final pixel antialiasing. Physical iPhone playback review is still useful; no claim of testing on owner hardware.
