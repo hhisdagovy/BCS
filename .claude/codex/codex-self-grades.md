@@ -1697,3 +1697,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Disabled the animated navigation conic-gradient ring on Briefings and replaced it with a static border tone. Both floral layers remain enabled.
 - Verification: Page-scoped CSS targets only `.nav-shimmer-ring`.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Restore Briefings navigation glow
+- Task: Restore the animated navigation glow after the user rejected its removal.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: direct user correction and `do-not-conflate-floral-with-ambient-glow`.
+- What I did: Removed the Briefings-only navigation glow override. The shared animated nav ring is restored.
+- Verification: No Briefings rule now disables `.nav-shimmer-ring`.
+- Delivery: Commit follows on the current isolated branch.
