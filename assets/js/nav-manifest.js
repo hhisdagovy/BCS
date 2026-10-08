@@ -42,10 +42,6 @@ window.BCS_NAV_MANIFEST = {
     ],
     "aboutLinks": [
         {
-            "label": "Our Story",
-            "href": "about"
-        },
-        {
             "label": "Due Diligence",
             "href": "about/due-diligence"
         },

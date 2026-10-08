@@ -81,7 +81,6 @@ function getNavManifest() {
             { label: 'ROADMAP', href: 'roadmap' }
         ],
         aboutLinks: [
-            { label: 'Our Story', href: 'about' },
             { label: 'Due Diligence', href: 'about/due-diligence' },
             { label: 'FAQ', href: 'faq' },
             { label: 'Contact', href: 'contact' }

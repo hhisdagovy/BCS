@@ -100,7 +100,6 @@ export function publicNav(base) {
                 '<li class="nav-about-item magnetic-dropdown">' +
                     '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
                     '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' +
-                        '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link" role="menuitem">Our Story</a></li>' +
                         '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li>' +
                         '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li>' +
                         '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li>' +
@@ -117,7 +116,6 @@ export function publicNav(base) {
             '<div class="nav-sub-panel nav-about-sub-panel">' +
                 '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
                 '<ul class="sub-panel-list">' +
-                    '<li role="none"><a href="' + base + 'about" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Our Story</a></li>' +
                     '<li role="none"><a href="' + base + 'about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li>' +
                     '<li role="none"><a href="' + base + 'faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li>' +
                     '<li role="none"><a href="' + base + 'contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li>' +
