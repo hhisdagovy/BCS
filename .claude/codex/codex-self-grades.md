@@ -1718,3 +1718,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the shared body radial gradients and main-content radial wash from `signal-style.css`, leaving floral artwork and navigation effects separate.
 - Verification: Site-wide source change is limited to the two shared gradient declarations.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove remaining page radial gradients
+- Task: Remove the gradient from Dashboard, History, Journal, and Trade Planner too.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-shared-radial-glow-at-source` and page-specific gradient audit.
+- What I did: Removed the fixed body radial layers from all four page stylesheets and removed the Planner and Journal hero spotlights.
+- Verification: Neutral repeating texture remains; floral layers and navigation treatment are untouched.
+- Delivery: Commit follows on the current isolated branch.
