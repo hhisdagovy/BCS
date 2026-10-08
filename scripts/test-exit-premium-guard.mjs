@@ -3,6 +3,15 @@
 //   node scripts/test-exit-premium-guard.mjs
 import { repriceSignal } from '../assets/js/bcs-options-pricing.mjs';
 import { contractReturnFromTrade, isUsableModeledContractResult } from '../assets/js/bcs-replay.mjs';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+// Exercise the shipped homepage functions, including the audit exit display.
+const homeSource = readFileSync(new URL('../assets/js/pages/index-app.js', import.meta.url), 'utf8');
+const homeHelpers = runInNewContext(
+  homeSource.slice(homeSource.indexOf('        function chooseExit(row)'),
+    homeSource.indexOf('        /* Contract return uses')) + '\n({ chooseExit, stockPnl })'
+);
 
 const BAD_ROWS = [
   // stock, type, strike, premium, entry underlying, exit_price (actually a premium), expected true return
@@ -45,6 +54,8 @@ for (const row of BAD_ROWS) {
   ok(`${row.stock} no fantasy return`, Math.abs(res.contractReturn) < 5,
     `got ${res.contractReturn}`);
   ok(`${row.stock} underlyingReturn not fabricated`, res.underlyingReturn == null);
+  ok(`${row.stock} homepage underlying exit unavailable`, homeHelpers.chooseExit(row) === null);
+  ok(`${row.stock} homepage stock move unavailable`, homeHelpers.stockPnl(row) === null);
   const viaTrade = contractReturnFromTrade({ ...row, entry_at: row.timestamp });
   ok(`${row.stock} usable via replay path`, isUsableModeledContractResult(viaTrade) === true);
 }
@@ -52,11 +63,21 @@ for (const row of BAD_ROWS) {
 const good = repriceSignal(GOOD_ROW);
 ok('normal row still BS reprices', good.ok === true && good.flag !== 'recorded-exit-premium', good.flag);
 ok('normal row keeps black-scholes exit basis', good.exitBasisSource === 'black-scholes', good.exitBasisSource);
+ok('homepage keeps valid underlying exit', homeHelpers.chooseExit(GOOD_ROW) === GOOD_ROW.exit_price);
+ok('homepage keeps valid call stock move', Math.abs(homeHelpers.stockPnl(GOOD_ROW)
+  - (GOOD_ROW.exit_price - GOOD_ROW.price) / GOOD_ROW.price * 100) < 1e-9);
+ok('homepage keeps put direction', homeHelpers.stockPnl({ ...GOOD_ROW, contract_type: 'Put' })
+  === -homeHelpers.stockPnl(GOOD_ROW));
+ok('homepage missing exit stays unavailable', homeHelpers.chooseExit({ ...GOOD_ROW, exit_price: null }) === null);
+ok('homepage nonnumeric exit stays unavailable', homeHelpers.chooseExit({ ...GOOD_ROW, exit_price: 'invalid' }) === null);
+ok('homepage zero entry stays unavailable', homeHelpers.stockPnl({ ...GOOD_ROW, price: 0 }) === null);
 
 // Mirror-image guard: impossible upside exit spot is excluded, not fantasized.
 const badUp = repriceSignal({ ...GOOD_ROW, exit_price: 738.64 * 2.5 });
 ok('impossible upside exit excluded', badUp.ok === false && badUp.flag === 'bad-exit-spot',
   `${badUp.ok} ${badUp.flag}`);
+ok('homepage impossible upside exit unavailable', homeHelpers.chooseExit({ ...GOOD_ROW,
+  exit_price: GOOD_ROW.price * 2.5 }) === null);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

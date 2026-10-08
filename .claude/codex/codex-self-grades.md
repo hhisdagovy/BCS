@@ -1419,3 +1419,20 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: Actual page checked at390and1440px: three figures and labels retained; crossed-out elements absent; simulator remains; no JavaScript errors or horizontal overflow. Legal/static guards, secrets and diff checks passed. Uploaded HTML verified by Git blob hash.
 - What cost the points: Nothing. The final change follows the screenshot precisely.
 - Delivery: Isolated PR from current main. Existing deletion lesson sharpened and built locally; database graph sync lacks service-role credentials.
+
+### 2026-10-07 · Open local preview in Codex
+- Task: Open the localhost page in the app.
+- Self-grade: **8/10**. Solve 10, BCS fit 10, restraint 10, efficiency 6.
+- Applied prior lessons: `preview-cache-must-not-mask-code`; inspect the actual running service before selecting a URL.
+- What I did: Identified the existing BCS preview server on port 8000, verified its homepage response, and queued http://localhost:8000/ in the Codex browser panel. Recorded this grade on an isolated branch from main.
+- What cost the points: The first combined context read was too large and truncated. Use bounded reads for project instructions and only recent memory entries. The app confirmed a queued open, not a rendered page. Sharpened the existing context-loading lesson after the memory hook required a bank entry.
+
+
+### 2026-10-07 · Correct stale preview and homepage exit prices
+- Task: Explain and correct a preview behind the current site with wrong data.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 7.
+- Applied prior lessons: `localhost-port-may-serve-stale-worktree`, `preview-cache-must-not-mask-code`, `profit-factor-exit-price-guard`, and `validation-guards-must-cover-every-pricing-path`.
+- What I did: Found port 8000 serving the October 2 preview branch, 29 commits behind current origin/main. Restarted with the configured, no-store BCS server from current main, then served an isolated homepage correction. A fresh loopback origin eliminated retained old browser modules. Added the existing underlying-price guard to homepage tape and audit consumers, with neutral unavailable tape values.
+- Verification: Live marketing RPC returned 954 alerts, PF 1.16 and win/loss 2.0. The browser rendered the current automatic candle playback, corrected simulator ending equity of $25,834 from $10,000, and no false +/-99% tape returns. Console showed no warnings or errors. All 42 exit-premium regression assertions, legal/static, secrets and diff checks passed. Think Bank build verified both sharpened nodes.
+- What cost the points: The prior turn opened an old server without comparing its revision to current main. Initial reload also retained older imported modules; the fresh origin exposed the current replay immediately. Opening must verify serving SHA and current rendered data before handoff.
+- Delivery: Isolated branch and PR for the display guard. No live signal records, engine behavior, auth or production deployment changes. Restored the deleted memory verifier locally from repository history to satisfy the stale installed pre-push hook without disabling it.
