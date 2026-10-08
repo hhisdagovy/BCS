@@ -1648,3 +1648,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Restored the natural value-first order while keeping the percentage smaller and raised to the right.
 - Verification: CSS-only order correction isolated to the live metric pair.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove briefings CTA and footer dead space
+- Task: Remove the selected briefing subscription CTA and the empty spacer before the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `remove-dashboard-copy-at-source` and screenshot-led page structure cleanup.
+- What I did: Removed the subscribe section from the briefings page and removed its submit handler so the footer follows the archive directly.
+- Verification: Markup and script no longer reference the removed form; footer placeholder remains the shared footer mount.
+- Delivery: Commit follows on the current isolated branch.

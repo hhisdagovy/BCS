@@ -211,17 +211,6 @@
                 </div>
             </section>
 
-            <!-- ── Subscribe (single CTA) ── -->
-            <section class="bd-subscribe">
-                <h2>Read the market before it opens.</h2>
-                <p>Join the desk. The Morning and Post-Market briefings, delivered to your inbox each trading day.</p>
-                <form class="bd-form" id="bd-subscribe-form" novalidate>
-                    <input type="email" id="bd-email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">
-                    <button type="submit" id="bd-submit">Subscribe</button>
-                </form>
-                <div class="bd-form-msg" id="bd-form-msg" role="status" aria-live="polite"></div>
-                <p class="bd-form-note">Free. Unsubscribe anytime. Educational market context, not personalized investment advice.</p>
-            </section>
         </div>
     </main>
 
@@ -362,49 +351,6 @@
         }
         loadBriefings();
 
-        /* ── Subscribe ── */
-        const form = document.getElementById('bd-subscribe-form');
-        const emailInput = document.getElementById('bd-email');
-        const submitBtn = document.getElementById('bd-submit');
-        const msg = document.getElementById('bd-form-msg');
-
-        function setMsg(text, kind) {
-            msg.textContent = text;
-            msg.className = 'bd-form-msg' + (kind ? ' ' + kind : '');
-        }
-
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            const email = emailInput.value.trim().toLowerCase();
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                setMsg('Enter a valid email address.', 'err');
-                return;
-            }
-            submitBtn.disabled = true;
-            setMsg('Adding you to the desk…', '');
-            try {
-                const supabase = await getSupabase();
-                const { error } = await supabase
-                    .from('briefing_desk_subscribers')
-                    .insert({ email, source: 'briefings_page' });
-                if (error) {
-                    // 23505 = unique violation: already subscribed.
-                    if (error.code === '23505' || /duplicate/i.test(error.message || '')) {
-                        setMsg("You're already on the list. See you at the open.", 'ok');
-                        form.reset();
-                    } else {
-                        throw error;
-                    }
-                } else {
-                    setMsg("You're in. The next briefing lands in your inbox.", 'ok');
-                    form.reset();
-                }
-            } catch (err) {
-                setMsg('Something went wrong. Try again in a moment.', 'err');
-            } finally {
-                submitBtn.disabled = false;
-            }
-        });
     </script>
 </body>
 </html>
