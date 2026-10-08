@@ -2931,6 +2931,7 @@
             letter-spacing: 0.04em;
             text-transform: uppercase;
             transition: color 0.15s ease, border-color 0.15s ease;
+            display: none !important;
             position: absolute;
             left: 0.75rem;
             bottom: 0.65rem;

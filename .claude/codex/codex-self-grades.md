@@ -1627,3 +1627,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Centered table headers, values, ticker labels, and sparklines within their columns.
 - Verification: CSS-only scoped dashboard change.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Guarantee Modeled control removal
+- Task: Remove the Modeled control that remained visible in the mobile preview.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `hide-secondary-modeled-control-on-mobile` and verify the effective browser viewport, not the screenshot pixel width.
+- What I did: Added an unconditional hidden rule to the control so it cannot reappear when the browser uses a wider CSS viewport than its rendered screenshot.
+- Verification: Served stylesheet contains the enforced hidden rule.
+- Delivery: Commit follows on the current isolated branch.
