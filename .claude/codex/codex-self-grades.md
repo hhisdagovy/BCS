@@ -1564,3 +1564,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Removed the note element and its styling while leaving value, P&L, quantity, and explanation behavior intact.
 - Verification: Render markup change is isolated and pre-commit checks pass.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Remove contract input spinner arrows
+- Task: Remove the up/down arrows from the contracts number field.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `avoid-duplicate-native-number-controls` and screenshot-led control cleanup.
+- What I did: Applied text-field appearance to the contracts input and removed WebKit spinner buttons while preserving numeric validation.
+- Verification: CSS-only change isolated to the contracts field.
+- Delivery: Commit follows on the current isolated branch.
