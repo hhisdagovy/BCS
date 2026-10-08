@@ -981,3 +981,4 @@
 {"from": "footer-boundary-versus-internal-rule", "to": "read-the-code-before-editing-it", "type": "related"}
 {"from": "numeric-input-draft-before-validation", "to": "journal-modal-scroll-fields-keep-actions-visible", "type": "related"}
 {"from": "onboarding-presentation-preserve-state-flow", "to": "responsive-css-written-is-not-verified", "type": "related"}
+{"from": "setup-consent-storage-map", "to": "onboarding-presentation-preserve-state-flow", "type": "related"}

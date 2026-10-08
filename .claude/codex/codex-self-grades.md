@@ -1775,3 +1775,8 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changes: Two-column introduction/form layout, mobile single column, neutral surfaces, compact fields, autocomplete, accessible status regions, and preserved channel/policy controls.
 - Verification: Desktop and 390px mobile screenshots checked. IDs are unique; onboarding module matches HEAD byte-for-byte. Existing Auth session missing error prevents authenticated save validation.
 - Limitation: This redesign does not resolve the existing session error. No account update or consent submitted.
+
+### 2026-10-07 · Trace setup consent storage
+- Task: Explain where the checked policy checkbox is stored.
+- Self-grade: **10/10**. Traced browser validation through complete_setup to Auth user_metadata.
+- Finding: Save writes terms_accepted and terms_accepted_date; the checkbox is not saved merely by checking it. No individual policy versions are recorded.
