@@ -1606,3 +1606,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Restored the Contracts label above the centered input and kept Contract Value, Contracts, and Open P&L in left-to-right order.
 - Verification: CSS-only correction isolated to the desktop live metrics rule.
 - Delivery: Commit follows on the current isolated branch.
+### 2026-10-07 · Match P&L value typography
+- Task: Make the Open P&L amount the same size as Contract Value.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: `desktop-centered-control-needs-its-label` and screenshot-led typography matching.
+- What I did: Matched the P&L amount to the Contract Value font size on desktop and mobile.
+- Verification: CSS-only typography change isolated to the live metrics block.
+- Delivery: Commit follows on the current isolated branch.

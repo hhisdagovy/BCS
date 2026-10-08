@@ -3074,7 +3074,7 @@
         }
 
         .sig-live-total {
-            font-size: 1rem;
+            font-size: 1.6rem;
             font-weight: 900;
             line-height: 1;
             white-space: nowrap;
@@ -4132,7 +4132,7 @@
                 gap: 0.25rem;
             }
 
-            .sig-live-total { font-size: 1.15rem; }
+            .sig-live-total { font-size: 1.2rem; }
 
             .sig-contract-cell:nth-child(2n) {
                 border-right: none;
