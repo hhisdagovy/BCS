@@ -1739,3 +1739,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changes: Scoped neutral modal styling, Position/Execution/Review grouping, an independently scrolling field region, fixed header and save bar, and mobile single-column controls. All existing field IDs and submission logic retained.
 - Verification: Authenticated browser checked desktop and 390x844 mobile, option controls visible after type switch, and no console errors. No journal record submitted during visual QA.
 - Point loss: Initial documentation read was too large, and browser reload required rereading its API. Save persistence was preserved by source inspection rather than writing a test record to the member account.
+
+### 2026-10-07 · Remove Briefings footer boundary
+- Task: Remove the selected full-width line directly above the footer.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 10, efficiency 7.
+- Applied lesson: Target the selected element and preserve floral artwork.
+- Change: Page-scoped override removes the footer's outer top border. Internal footer rules and artwork remain.
+- Verification: Confirmed the border source in global.css and checked the diff. No browser verification performed.
+- Point loss: Two initial searches used nonexistent stylesheet paths. No new durable lesson beyond existing exact-element scoping guidance.
