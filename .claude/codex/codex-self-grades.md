@@ -2015,6 +2015,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
 - Applied: reuse the existing exact-source review PR. Confirmed #688 is open at approved head4cc0eda and marked it ready instead of creating a duplicate. Inspected checks. No merge or production deployment. No new durable lesson.
 
+### 2026-10-09 · Circle titles stay centered
+- Task: Center BCS and TELEGRAM titles beneath their circles.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: review-artifact-matches-requested-page-context. Route: scoped alignment fix on isolated frontend branch. Client need: read each logo and its label as one aligned element.
+- Changed: Mobile route includes the existing SVG center-anchored labels rather than a separate HTML grid. Enlarged the route viewBox and height to retain label space. Rebuilt all six real-trade stories.
+- Verification: Responsive alignment checks, mobile visual review, existing story checks and legal/static guard. Source and private review match. Production awaits human PR merge.
+- Improvement: Seek paused story clocks before visual screenshots; an initial transparent animation frame is not visual evidence.
 ### 2026-10-08 · Recent public ledger and demo booking
 - Task: Show the newest 50 closed trades and offer a demo for full history.
 - Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
