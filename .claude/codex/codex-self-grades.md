@@ -2044,3 +2044,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: One comparison page generated from the current index, three selectable five-stage animations, pause and existing BCS-side comparison. Illustrative messages and counts labeled. Production index remains unchanged. Reduced motion has a static final state; hidden/offscreen playback pauses.
 - Verification: Desktop/mobile concept selection, bounds, side toggle, pause, reduced motion and no browser errors. Inspected full-page screenshots; removed old CTA overlap on the chaos preview. Legal/static and whitespace checks. Private review published and draft PR preserves source.
 - Improvement: Use the existing HTTPS browser-public config through the network proxy when the old local server is gone. Do not confuse a missing preview process with a product failure.
+
+### 2026-10-09 · Notification avalanche refinement
+- Task: Refine selected concept 2 while preserving private review scope.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and review-artifact-matches-requested-page-context. Client need: understand how chat noise buries actionable instructions in seconds. Route: selected concept refinement on existing isolated draft branch.
+- Changed: Dedicated draft-2 homepage preview with persistent notification layers, 3.2-second original-alert hold, accelerating reply arrivals, four-second unanswered-exit hold and an animated clear/reset. Small-angle stack depth, more readable type, compact mobile layout. Actual BCS side preserved for comparison; illustrative messages/counts labeled; production index unchanged.
+- Verification: Original/reply/final frames at 320, 390 and 1222px, separated caption/card bounds, pause/resume, side switch, reset and reduced-motion summary. Legal/static and whitespace guards. Private exact-source review updated; existing draft PR stores source.
+- Improvement: Reserve room for captions and pause control before finalizing hero height. Use intact DOM layers rather than regenerating the whole notification stack each beat.
