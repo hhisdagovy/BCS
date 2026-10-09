@@ -37,7 +37,7 @@
  function positionCards(){
   cards.forEach((card,i)=>{
    const age=cards.length-1-i,rotation=[-2.1,1.5,-1.2,1.8,-.8,1.2,-1.5][i];
-   const y=60+age*25,x=[-7,9,-4,6,0][i],scale=1-age*.018;
+   const y=60+age*25,x=[-7,9,-4,6,0,8,-6][i],scale=1-age*.018;
    card.style.zIndex=String(10+i);card.style.transform=`translate(${x}px,${y}px) rotate(${rotation}deg) scale(${scale})`;
    card.style.opacity=String(Math.max(.48,1-age*.13));
    card.style.visibility=age>4?'hidden':'visible';
