@@ -2015,6 +2015,13 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
 - Applied: reuse the existing exact-source review PR. Confirmed #688 is open at approved head4cc0eda and marked it ready instead of creating a duplicate. Inspected checks. No merge or production deployment. No new durable lesson.
 
+### 2026-10-09 · Track-record filter heading overlap
+- Task: Fix compressed heading and overflowing latest-50 counter in the filter rail.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: review-artifact-matches-requested-page-context and client-service-need-first. Route: scoped CSS fix on isolated branch. Client need: read the recent-trade scope clearly before filtering.
+- Changed: Stack heading and count; allow count wrapping inside the panel. No data or calculation changes.
+- Verified: Real latest-50 review page at 320, 390, 768 and 1440px, separated bounds and no page overflow; legal/static and whitespace guards. Private review and PR for human merge.
+- Lesson: When increasing counter copy, verify the narrow sidebar as well as the viewport. Nonwrapping copy can squeeze a sibling even on desktop.
 ### 2026-10-09 · Circle titles stay centered
 - Task: Center BCS and TELEGRAM titles beneath their circles.
 - Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
