@@ -50,10 +50,10 @@ def right_hands(svg):
 
 MOBILE_STYLE='''
 @media(max-width:767px){
+ #origin .small,#telegram .small{display:none}
  .desktop-scene{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
  .mobile-scenes{height:var(--mobile-height,390px);display:flex;flex-direction:column;gap:8px;width:100%;max-width:430px;margin:0 auto}
- .mobile-route-wrap{flex-shrink:0}.mobile-route{display:block;width:100%;height:clamp(64px,20vw,78px)}
- .mobile-route-labels{display:grid;grid-template-columns:1fr 1fr;text-align:center;color:#E2CFB5;font-size:10px;letter-spacing:1.5px;line-height:1.4;margin-top:4px}
+ .mobile-route-wrap{flex-shrink:0}.mobile-route{display:block;width:100%;height:clamp(82px,25.5vw,100px)}
  .mobile-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;flex:1;min-height:0}
  .mobile-phone{width:100%;height:100%;min-height:0}
  .mobile-copy{min-width:0;align-self:center;padding:12px 10px;background:#0d1520;border:1px solid #35414c;border-radius:14px}
@@ -74,12 +74,18 @@ MOBILE_STYLE='''
  .mobile-trade{font-size:10.5px;line-height:1.3;margin-bottom:6px}.mobile-chart{height:40px;margin:4px 0}
 }
 '''
-def mobile_markup(trade='META · $710 Call',chart_label='Recorded underlying',chart='plot'):
+def _mobile_markup(trade='META · $710 Call',chart_label='Recorded underlying',chart='plot'):
  import html
  return '''<div class="mobile-scenes"><div class="mobile-route-wrap"><svg aria-hidden="true" class="mobile-route" viewBox="43.5 225 826 180"><use href="#pipeline"/><use href="#signal-packet" transform="translate(343 317)"/><use href="#tp1-packet" transform="translate(343 317)"/><use href="#tp2-packet" transform="translate(343 317)"/><use href="#exit-packet" transform="translate(343 317)"/></svg><div class="mobile-route-labels"><span>BCS</span><span>TELEGRAM</span></div></div><div class="mobile-main"><svg aria-hidden="true" class="mobile-phone" viewBox="900 182 545 632"><use href="#world"/></svg><div class="mobile-copy"><span class="mobile-trade">'''+html.escape(trade)+'''</span><h3 id="mobile-stage-title">BCS → Telegram</h3><p id="mobile-stage-text">The alert travels to your phone.</p><ol class="mobile-steps"><li class="mobile-step">Read the signal</li><li class="mobile-step">Open your account</li><li class="mobile-step">Place the order</li></ol><svg aria-hidden="true" class="mobile-chart" viewBox="26 '''+('75' if chart=='plot' else '70')+''' 452 142"><use href="#'''+chart+'''"/></svg><p class="mobile-chart-label">'''+html.escape(chart_label)+'''</p></div></div></div>'''
 
 def template(svg,styles,code,meta,summary,mobile):
  return '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCS · '+meta['label']+'</title><script src="gsap.min.js"></script><style>'+styles+'</style></head><body><div class="journey-content" id="journey-content"><div class="journey-stage">'+ET.tostring(svg,encoding='unicode')+mobile+'</div>'+summary+'</div><script>window.__storyMeta='+json.dumps(meta)+';'+code+'</script><script src="journey-player.js"></script></body></html>'
+
+def mobile_markup(*args, **kwargs):
+ # Reuse the SVG labels anchored at each circle's center. Separate grid labels
+ # drift when preserveAspectRatio adds horizontal space around the route.
+ markup=_mobile_markup(*args, **kwargs)
+ return markup.replace('viewBox="43.5 225 826 180"', 'viewBox="43.5 225 826 230"').replace('<div class="mobile-route-labels"><span>BCS</span><span>TELEGRAM</span></div>', '')
 
 def build_variants(dest,svg,styles,code):
  data=json.loads((dest/'exit-stories.json').read_text())

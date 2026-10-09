@@ -3,7 +3,6 @@
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
-        let _displayN = PAGE_SIZE;
         let _filterTicker  = 'ALL';
         let _filterDir     = 'ALL';
         let _filterOutcome = 'ALL';
@@ -318,7 +317,8 @@
 
         /* ---- filtering + table ---- */
         function filteredRows() {
-            return _allRows.filter(r => {
+            // Limit the public window before filtering; filters cannot reveal older trades.
+            return _allRows.slice(0, PAGE_SIZE).filter(r => {
                 if (_filterTicker !== 'ALL' && r.stock !== _filterTicker) return false;
                 if (_filterDir    !== 'ALL' && r.contract_type !== _filterDir) return false;
                 if (_filterOutcome === 'WIN'  && !isWinner(r)) return false;
@@ -330,20 +330,17 @@
         function renderTable() {
             const tbody = document.getElementById('trBody');
             const counterEl = document.getElementById('trCounter');
-            const loadMoreBtn = document.getElementById('trLoadMore');
             const rows = filteredRows();
 
-            counterEl.innerHTML = '<b>' + rows.length + '</b> signals'
-                + (rows.length !== _allRows.length ? ' <span class="tr-results-of">of ' + _allRows.length + '</span>' : '');
+            counterEl.innerHTML = '<b>' + rows.length + '</b> trades'
+                + ' <span class="tr-results-of">from the latest ' + Math.min(PAGE_SIZE, _allRows.length) + ' closed trades</span>';
 
             if (!rows.length) {
                 tbody.innerHTML = '<tr><td colspan="6" class="tr-state"><i class="fas fa-satellite-dish"></i> No closed signals match this filter.</td></tr>';
-                loadMoreBtn.style.display = 'none';
                 return;
             }
 
-            const showing = rows.slice(0, _displayN);
-            tbody.innerHTML = showing.map(r => {
+            tbody.innerHTML = rows.map(r => {
                 /* Entry / Exit remain visible beneath the projected contract return
                    so the modeled percentage keeps its underlying-price context. */
                 const entry  = r.price != null ? Number(r.price) : null;
@@ -361,13 +358,6 @@
                     + '</tr>';
             }).join('');
 
-            if (rows.length > _displayN) {
-                loadMoreBtn.style.display = 'block';
-                loadMoreBtn.textContent = 'Show all ' + rows.length + ' closed trades';
-                loadMoreBtn.disabled = false;
-            } else {
-                loadMoreBtn.style.display = 'none';
-            }
         }
 
         /* ---- wiring ---- */
@@ -379,18 +369,10 @@
             if (!el) return;
             el.addEventListener('change', () => {
                 onChange(el.value);
-                _displayN = PAGE_SIZE;
                 renderTable();
             });
         }
 
-        function wireLoadMore() {
-            const btn = document.getElementById('trLoadMore');
-            btn.addEventListener('click', () => {
-                _displayN = Number.MAX_SAFE_INTEGER;
-                renderTable();
-            });
-        }
 
         /* ================================================================
            POTENTIAL RETURN MODEL
@@ -680,7 +662,6 @@
             wireSelect('trTickerSelect',  v => { _filterTicker = v; buildReplayMap(); });
             wireSelect('trDirSelect',     v => _filterDir     = v);
             wireSelect('trOutcomeSelect', v => _filterOutcome = v);
-            wireLoadMore();
             setupSlider();
 
             const [rows, stats] = await Promise.all([
