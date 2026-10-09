@@ -2052,3 +2052,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Dedicated draft-2 homepage preview with persistent notification layers, 3.2-second original-alert hold, accelerating reply arrivals, four-second unanswered-exit hold and an animated clear/reset. Small-angle stack depth, more readable type, compact mobile layout. Actual BCS side preserved for comparison; illustrative messages/counts labeled; production index unchanged.
 - Verification: Original/reply/final frames at 320, 390 and 1222px, separated caption/card bounds, pause/resume, side switch, reset and reduced-motion summary. Legal/static and whitespace guards. Private exact-source review updated; existing draft PR stores source.
 - Improvement: Reserve room for captions and pause control before finalizing hero height. Use intact DOM layers rather than regenerating the whole notification stack each beat.
+
+### 2026-10-09 · New trades bury the original SPY alert
+- Task: Add other trades so the room forgets its original trade.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: notification-stacks-need-continuous-layers and client-service-need-first. Client need: see the cost of attention jumping to new tickers before the original trade receives an exit. Same isolated draft branch and private preview.
+- Changed: Seven beats across SPY, NVDA, TSLA, AMZN and META. The SPY exit question gets a readable hold, then META and NVDA cards cover it. Persistent SPY unresolved marker survives ticker changes. Illustrated unread counter, 19.4-second clear/reset loop, hidden old layers capped to five visible cards. Short headline protects caption/control spacing.
+- Verified: Exact ticker sequence, new alerts above the exit question, persistent marker, bounds at 320/390/1222px, reset, pause, side comparison and reduced motion. Private review updated; production index unchanged. Source saved in existing draft PR.

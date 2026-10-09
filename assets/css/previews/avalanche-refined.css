@@ -9,6 +9,11 @@
 .av-heading span{font-size:10px;letter-spacing:1.5px;color:#a3939e;text-transform:uppercase}
 .av-count{display:flex;align-items:baseline;gap:7px;color:#bba5b0;font-size:10px}
 .av-count b{font-size:26px;color:#ebbac4;font-weight:500;font-variant-numeric:tabular-nums}
+.av-room-focus{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 17px;font-size:10px;min-height:25px;color:#baa6b3}
+.av-unresolved{border:1px solid #76505f;padding:5px 8px;border-radius:6px;color:#dab1bf;white-space:nowrap}
+.av-unresolved[hidden]{display:none}
+.av-message[data-kind="trade"] .av-message-meta{color:#d0b4c3}
+.av-message[data-kind="question"]{border-color:#a87c8b}
 .av-stack{position:relative;width:100%;height:340px;perspective:1100px}
 .av-original{position:absolute;inset:8px 32px auto;min-height:210px;box-sizing:border-box;background:#141019;border:1px solid #8b6873;border-radius:20px;padding:24px;transition:transform .7s ease,opacity .7s ease,border-color .7s ease;box-shadow:0 20px 50px #0006;transform-origin:center 35%}
 .av-original .cp-symbol{margin-top:24px;font-size:29px}
@@ -18,7 +23,7 @@
 .av-stack[data-depth="1"] .av-original{transform:translateY(-4px) scale(.985)}
 .av-stack[data-depth="2"] .av-original{transform:translateY(-10px) scale(.97);border-color:#604753}
 .av-stack[data-depth="3"] .av-original,.av-stack[data-depth="4"] .av-original{transform:translateY(-14px) scale(.95);opacity:.65;border-color:#493642}
-.av-stack[data-depth="5"] .av-original{transform:translateY(-18px) scale(.93);opacity:.45;border-color:#493642}
+.av-stack[data-depth="5"] .av-original,.av-stack[data-depth="6"] .av-original,.av-stack[data-depth="7"] .av-original{transform:translateY(-18px) scale(.93);opacity:.45;border-color:#493642}
 .av-message{position:absolute;inset:0 auto auto 0;width:100%;box-sizing:border-box;min-height:116px;padding:19px 23px;border:1px solid #71525f;border-radius:17px;background:#1c1821;box-shadow:0 13px 26px #0007;transform-origin:50% 20%;transition:transform .65s cubic-bezier(.2,.75,.2,1),opacity .6s ease,filter .6s ease;will-change:transform}
 .av-message .av-message-meta{display:flex;justify-content:space-between;margin-bottom:12px;font-size:9px;letter-spacing:1.3px;color:#aa8c9b;text-transform:uppercase}
 .av-message strong{font-size:15px;color:#f0dde5;letter-spacing:-.1px;font-weight:600;line-height:1.35;display:block}
