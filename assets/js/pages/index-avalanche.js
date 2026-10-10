@@ -2,6 +2,10 @@
 (() => {
  const hero=document.getElementById('tapeHero'),scene=document.querySelector('.chaos-avalanche');
  if(!hero||!scene)return;
+ // Size the whole desktop composition to the approved frame, independently of the divider.
+ function sizeScene(){scene.style.setProperty('--av-scale',String(Math.max(1,Math.min(1060,hero.clientWidth-96)/540)));}
+ sizeScene();
+ addEventListener('resize',sizeScene);
  const stack=scene.querySelector('.av-stack'),count=scene.querySelector('.av-count b'),status=scene.querySelector('.av-status'),typing=scene.querySelector('.av-typing-indicator');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const messages=[

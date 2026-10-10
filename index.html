@@ -4054,7 +4054,7 @@
         }
         /* The approved notification avalanche lives inside the existing comparison pane. */
         .chaos-message-rain { opacity: .22; }
-        .chaos-avalanche { position:absolute;top:210px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 48px));z-index:2;text-align:left;color:#efecef;pointer-events:none; }
+        .chaos-avalanche { position:absolute;top:150px;left:50%;transform:translateX(-50%) scale(var(--av-scale,1));transform-origin:50% 0;width:540px;z-index:2;text-align:left;color:#efecef;pointer-events:none; }
         .av-meta { display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:1.5px;color:#bf9298;text-transform:uppercase; }
         .av-symbol { font-size:27px;letter-spacing:-.5px;font-weight:700;margin:20px 0 8px; }
         .av-detail { font-size:14px;line-height:1.5;color:#d3c6cd; }
@@ -4064,7 +4064,7 @@
         .av-count b{font-size:26px;color:#ebbac4;font-weight:500;font-variant-numeric:tabular-nums}
         .av-message[data-kind="trade"] .av-message-meta{color:#d0b4c3}
         .av-message[data-kind="question"]{border-color:#a87c8b}
-        .av-stack{position:relative;width:100%;height:340px;perspective:1100px}
+        .av-stack{position:relative;width:100%;height:304px;perspective:1100px}
         .av-original{position:absolute;inset:8px 32px auto;min-height:210px;box-sizing:border-box;background:#141019;border:1px solid #8b6873;border-radius:20px;padding:24px;transition:transform .7s ease,opacity .7s ease,border-color .7s ease;box-shadow:0 20px 50px #0006;transform-origin:center 35%}
         .av-original .av-symbol{margin-top:24px;font-size:29px}
         .av-original .av-detail{font-size:13px}

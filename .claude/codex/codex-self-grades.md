@@ -2109,3 +2109,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Task: Open the approved homepage comparison for merge review.
 - Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
 - Applied: reuse the existing exact-source PR rather than creating a duplicate. Verified open draft #695 contains approved product commit 4c5273d. Update title to final desktop/mobile scope and mark ready. No product edits, merge or production release. No new durable lesson.
+
+### 2026-10-10 · Desktop illustration matches outlined footprint
+- Task: Enlarge the full desktop illustrative scene to the owner's white-outline guide.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-divider-clips-stable-scenes and approved-comparison-motion-can-differ-by-device. Client need: read the desktop comparison at the intended prominence without changing the mobile rolling feed.
+- Changed: Scale the entire desktop composition to a maximum 1060px visible width, bounded by the hero viewport with 48px side margins. Move its top to 150px; tune the base stack to 304px so the enlarged composition fits the outlined vertical footprint. Scale depends only on viewport resize, not divider position. No visible outline added. Start a fresh branch from current main because #695 was merged.
+- Verification: Desktop dimensions and all seven footer/card gaps at 769/1024/1427/1920px; divider position and width invariance. Mobile original rolling feed, equal heights, reduced motion and CTA visibility checks pass. Legal/static, JS syntax and whitespace checks pass. Exact-source private preview and follow-up PR prepared.
+- Improvement: Check retained preview server readiness before launching browser QA after a handoff.
