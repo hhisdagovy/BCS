@@ -2298,3 +2298,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page CSS change. Client need: read FAQ content on a clean continuous dark page surface.
 - What I did: Remove the wrapper's dotted background and set body/wrapper to the existing footer --darker-bg token. Keep FAQ questions, answers, search and category controls intact.
 - Verification: Desktop/mobile computed body, wrapper and footer colors match; dot layer absent and question items remain. Diff check passes. Publish private review and update PR #697. Existing background-source lesson covers this task.
+
+### 2026-10-10 · Simplify FAQ heading and center search
+- Task: Remove the Support badge and subheading; center the search bar.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: client-service-need-first. Route: quick page presentation change. Client need: get directly to searching FAQ answers with a simpler heading.
+- What I did: Delete the badge and introductory paragraph, remove their unused styles, and center the existing search wrapper with auto margins. Keep questions, answers, schema and filter behavior intact.
+- Verification: Desktop/mobile search center within 1px, badge/paragraph absent, all 29 question items retained and Telegram search filters results. Diff check passes. Update private preview and PR #697. No new durable lesson.
