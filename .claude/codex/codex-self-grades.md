@@ -2133,3 +2133,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Recreate the Telegram broadcast format with the actual crest and the archived META $710 Call on 21 Sep 2026. Source entry, premium, contract, target prices, ET timestamps and chart attachments from recorded-trade.json. Reveal four posts in order on desktop and mobile; completed minute candles end at each alert timestamp. Mark the example archived and playback sped up. Keep mobile tab heights and the BCS-only CTA. Reduced motion exposes the full scrollable transcript.
 - Verification: Price/time matches, four-post progression, layout bounds at 320/390/554/769/1427/1920px, equal mobile tab heights, hidden-pane pause, static reduced motion and screenshots. JavaScript syntax, legal guards and whitespace checks pass.
 - Improvement: CSS visibility can be overridden by chart descendants. Hide the retained sizing scaffold with parent opacity too so its legacy chart cannot leak over the new channel.
+
+### 2026-10-10 · Remove homepage section-to-footer rule
+- Task: Remove the annotated full-width line below Closed Signal Audit.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: scope visual changes to the annotated boundary. Remove only the homepage footer's outer top border with an inline scoped rule. The footer's internal link-column divider remains.
+- Verification: Confirmed the outer rule comes from .bcs-footer in global.css; CSS specificity and diff checks pass. Updated the exact-source private preview and existing PR. No new durable lesson.
