@@ -2319,3 +2319,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: footer-boundary-versus-internal-rule. Route: shared footer component change. Client need: a simpler footer focused on remaining navigation and support.
 - What I did: Delete the Equities group and Our Story link from shared public footer data. Remove both review badge blocks from public and member footer generators. Reflow four groups into four desktop columns and two tablet/mobile columns. Remove unused ticker fallback and retarget the existing Platform test slice to Company.
 - Verification: Footer checks 12/12, JS syntax and diff checks pass. Browser on Contact/FAQ/Roadmap at 390/800/1404px confirms four groups, appropriate column count and absent selected content. Member footer fixture confirms badges absent. Private review and PR #697 updated. Existing shared-component lesson covers this task.
+
+### 2026-10-10 · Remove two footer policy links
+- Task: Remove Refund Policy and Cancellation from the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: quick footer navigation adjustment. Client need: a simpler footer link list.
+- What I did: Remove only the two shared footer link entries. Keep the policy pages, policy text, checkout and cancellation behavior unchanged.
+- Verification: Footer checks 12/12, syntax and diff checks pass; removed labels absent from the generator. Publish private review and update PR #697. No new durable lesson.

@@ -100,9 +100,7 @@
                 links: [
                     { label: 'Risk Disclaimer', href: 'disclaimer' },
                     { label: 'Terms',           href: 'terms' },
-                    { label: 'Privacy',         href: 'privacy' },
-                    { label: 'Refund Policy',   href: 'refund' },
-                    { label: 'Cancellation',    href: 'cancellation' }
+                    { label: 'Privacy',         href: 'privacy' }
                 ]
             }
         ];
