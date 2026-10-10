@@ -96,17 +96,31 @@ def parse_tp_message(text):
             r'([A-Z]{1,6})\s+\$?([\d.]+)\s+([CP])\s+has reached\s+(TP\d+)\s+LEVEL',
             text, re.IGNORECASE,
         )
-        price_m = re.search(r'Current Price:\s*\$?([\d.]+)', text)
-        if not m:
-            return None
-        cp = m.group(3).upper()
-        return {
-            'stock':         m.group(1).upper(),
-            'strike':        float(m.group(2)),
-            'contract_type': 'Call' if cp == 'C' else 'Put',
-            'tp_level':      m.group(4).upper(),   # 'TP1', 'TP2', 'TP3'
-            'current_price': float(price_m.group(1)) if price_m else None,
-        }
+        if m:
+            price_m = re.search(r'Current Price:\s*\$?([\d.]+)', text)
+            cp = m.group(3).upper()
+            return {
+                'stock':         m.group(1).upper(),
+                'strike':        float(m.group(2)),
+                'contract_type': 'Call' if cp == 'C' else 'Put',
+                'tp_level':      m.group(4).upper(),   # 'TP1', 'TP2', 'TP3'
+                'current_price': float(price_m.group(1)) if price_m else None,
+            }
+        # New format (PR #95): "TP1 HIT" header + "SPY $775 CALL - Oct 9" contract line.
+        # HTML tags stripped first since alerts are sent with parse_mode="HTML".
+        clean = re.sub(r'<[^>]+>', '', text)
+        tp_m = re.search(r'(TP[123])\s+HIT', clean)
+        c_m = re.search(r'([A-Z]{1,6})\s+\$([\d.]+)\s+(CALL|PUT)', clean, re.IGNORECASE)
+        if tp_m and c_m:
+            cp = c_m.group(3).upper()
+            return {
+                'stock':         c_m.group(1).upper(),
+                'strike':        float(c_m.group(2)),
+                'contract_type': 'Call' if cp == 'CALL' else 'Put',
+                'tp_level':      tp_m.group(1).upper(),
+                'current_price': None,
+            }
+        return None
     except Exception:
         return None
 
@@ -126,15 +140,39 @@ def parse_close_message(text):
         )
         reason_m = re.search(r'Reason:\s+"([^"]+)"', text)
         price_m  = re.search(r'Current Price:\s*\$?([\d.]+)', text)
-        if not m or not reason_m:
+        if m and reason_m:
+            cp = m.group(3).upper()
+            return {
+                'stock':         m.group(1).upper(),
+                'strike':        float(m.group(2)),
+                'contract_type': 'Call' if cp == 'C' else 'Put',
+                'reason':        reason_m.group(1).strip(),
+                'exit_price':    float(price_m.group(1)) if price_m else None,
+            }
+        # New format (PR #95): status header + "SPY $775 CALL - Oct 9" contract line.
+        # No price or explicit reason line; reason is inferred from the header.
+        clean = re.sub(r'<[^>]+>', '', text)
+        c_m = re.search(r'([A-Z]{1,6})\s+\$([\d.]+)\s+(CALL|PUT)', clean, re.IGNORECASE)
+        if not c_m:
             return None
-        cp = m.group(3).upper()
+        reason = None
+        if 'Position Closed' in clean and 'TP3 HIT' in clean:
+            reason = 'TP3 Final Target'
+        elif 'TRAILING STOP' in clean:
+            reason = 'Trailing Stop Hit'
+        elif 'STOPPED OUT' in clean:
+            reason = 'Initial Stop Hit'
+        elif 'END OF DAY' in clean:
+            reason = 'END OF DAY'
+        if not reason:
+            return None
+        cp = c_m.group(3).upper()
         return {
-            'stock':         m.group(1).upper(),
-            'strike':        float(m.group(2)),
-            'contract_type': 'Call' if cp == 'C' else 'Put',
-            'reason':        reason_m.group(1).strip(),
-            'exit_price':    float(price_m.group(1)) if price_m else None,
+            'stock':         c_m.group(1).upper(),
+            'strike':        float(c_m.group(2)),
+            'contract_type': 'Call' if cp == 'CALL' else 'Put',
+            'reason':        reason,
+            'exit_price':    None,
         }
     except Exception:
         return None
@@ -310,6 +348,73 @@ def delete_all_signals():
 # TELEGRAM WEBHOOK
 # ============================================
 
+def _parse_signal_message_new_format(text):
+    """
+    Parse the PR #95 redesigned entry alert format, e.g.:
+        <b>❇️ SPY CALL MOMENTUM ❇️</b>
+        SPY $775 CALL - Oct 9
+        Entry: $776.16
+        Premium: $2.30
+    Returns a dict ready to insert, or None if parsing fails.
+    """
+    try:
+        from datetime import datetime
+        clean = re.sub(r'<[^>]+>', '', text or '')
+        lines = [l.strip() for l in clean.strip().splitlines() if l.strip()]
+        if not lines:
+            return None
+        # Header: emoji-framed, e.g. "❇️ SPY CALL MOMENTUM ❇️" or "♦️ TSLA PUT REVERSAL ♦️"
+        header = lines[0]
+        h_m = re.search(r'[❇️♦️]\s*([A-Z]{1,6})\s+(CALL|PUT)\s+(.+?)\s*[❇️♦️]', header, re.IGNORECASE)
+        if not h_m:
+            return None
+        stock = h_m.group(1).upper()
+        direction = h_m.group(2).capitalize()
+        strategy = h_m.group(3).strip().title()
+        signal_title_val = f'{direction} {strategy}'
+        # Contract line: "SPY $775 CALL - Oct 9" or "SPY $775 CALL · EXP: OCT 9"
+        c_m = None
+        for line in lines[1:]:
+            c_m = re.search(
+                r'([A-Z]{1,6})\s+\$([\d.]+)\s+(CALL|PUT)\s*[-·]\s*(?:EXP:\s*)?([A-Za-z]{3})\s+(\d{1,2})',
+                line, re.IGNORECASE,
+            )
+            if c_m:
+                break
+        if not c_m:
+            return None
+        strike = float(c_m.group(2))
+        contract_type = 'Call' if c_m.group(3).upper() == 'CALL' else 'Put'
+        # Expiry: "Oct 9" -> current-year ISO date
+        mon_str = c_m.group(4).capitalize()
+        day = int(c_m.group(5))
+        year = datetime.now().year
+        try:
+            exp_date = datetime.strptime(f'{mon_str} {day} {year}', '%b %d %Y')
+        except ValueError:
+            return None
+        expiration = exp_date.strftime('%Y-%m-%d')
+        # Entry and Premium lines
+        entry_m = re.search(r'Entry:\s*\$?([\d.]+)', clean, re.IGNORECASE)
+        premium_m = re.search(r'Premium:\s*\$?([\d.]+)', clean, re.IGNORECASE)
+        if not entry_m or not premium_m:
+            return None
+        return {
+            'stock':         stock,
+            'price':         float(entry_m.group(1)),
+            'vwap':          None,
+            'mfi':           None,
+            'contract_type': contract_type,
+            'strike_price':  strike,
+            'premium':       float(premium_m.group(1)),
+            'expiration':    expiration,
+            'volume':        0,
+            'signal_title':  signal_title_val,
+        }
+    except Exception:
+        return None
+
+
 def parse_signal_message(text):
     """
     Parse a signal message in the format sent by all 6 signal channels, e.g.:
@@ -327,6 +432,10 @@ def parse_signal_message(text):
     Returns a dict ready to insert, or None if parsing fails.
     """
     try:
+        # PR #95 redesigned format first (emoji-framed header, no VWAP/MFI fields)
+        new_fmt = _parse_signal_message_new_format(text)
+        if new_fmt:
+            return new_fmt
         # Matches signal titles like:
         # "🚨 TSLA Call Momentum Signal"
         # "🚨 TSLA Put Reversal Bounce Signal"
@@ -410,11 +519,19 @@ def telegram_webhook():
     if not text:
         return jsonify({'ok': True})
 
-    looks_like_tp    = 'has reached TP' in text and 'LEVEL' in text
-    looks_like_close = 'closed' in text and 'Reason:' in text
+    _clean = re.sub(r'<[^>]+>', '', text)
+    looks_like_tp    = ('has reached TP' in text and 'LEVEL' in text) or \
+                       (re.search(r'TP[123]\s+HIT', _clean) and 'Position Closed' not in _clean)
+    looks_like_close = ('closed' in text and 'Reason:' in text) or \
+                       ('Position Closed' in _clean) or \
+                       ('TRAILING STOP' in _clean) or \
+                       ('STOPPED OUT' in _clean) or \
+                       ('END OF DAY' in _clean)
     # Check signal last — "Blue Chip Signals" footer makes 'Signal' appear in
     # TP and close messages too, so the more-specific checks must win.
-    looks_like_signal = not looks_like_tp and not looks_like_close and 'Signal' in text
+    _new_fmt_header = bool(re.search(r'[❇◆]\s*[A-Z]{1,6}\s+(CALL|PUT)', _clean))
+    looks_like_signal = (not looks_like_tp and not looks_like_close and 'Signal' in text) or \
+                        (not looks_like_tp and not looks_like_close and _new_fmt_header)
 
     if not (looks_like_signal or looks_like_tp or looks_like_close):
         return jsonify({'ok': True})
