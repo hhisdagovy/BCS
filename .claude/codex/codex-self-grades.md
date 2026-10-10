@@ -2231,3 +2231,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal. Route: quick page CSS fix. Client need: read the ledger on a plain dark surface without decorative stripes.
 - What I did: Set the track record body to #000 and remove its two decorative pseudo-elements. Preserve table, filters, footer and trade calculations.
 - Verification: Desktop/mobile computed body background black and both pseudo-elements absent. Diff check passes. Update private cross-page review and PR #697. Existing background-layer lesson covers the task.
+
+### 2026-10-10 · Blend track record with footer
+- Task: Match the track record background to the footer so the surfaces blend.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS correction. Client need: a continuous dark surface behind the ledger and footer.
+- What I did: Use the footer's existing --darker-bg token for the page body instead of literal black. Keep the decorative background layers removed.
+- Verification: Desktop/mobile computed body and footer backgrounds both rgb(5, 8, 16); both page pseudo-elements remain absent. Diff check passes. Private review and PR #697 updated.
+- What cost the points: Interpreted black literally before the owner clarified the matching surface. Use the adjacent existing design token when the goal is seamless continuity. Existing shared-surface guidance covers this correction.

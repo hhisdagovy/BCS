@@ -1,4 +1,4 @@
-        body { overflow-x: clip; background: #000; }
+        body { overflow-x: clip; background: var(--darker-bg); }
         body::before,
         body::after { content: none; }
 
