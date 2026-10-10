@@ -123,7 +123,7 @@
 
             /* Click anywhere on the hero to glide the split there — and keep it. */
             hero.addEventListener('click', function (ev) {
-                if (ev.target.closest('.tape-cta, .ac-play-pause, .av-pause')) return;
+                if (ev.target.closest('.tape-cta, .ac-play-pause')) return;
                 if (ev.target === handle || ev.target.parentElement === handle) return;
                 if (window.matchMedia('(max-width: 768px)').matches) return;
                 const pct = pctFromEvent(ev);

@@ -2044,3 +2044,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Replace old foreground hype boxes with the approved seven-beat SPY/NVDA/TSLA/AMZN/META stack. Keep background rain, desktop comparison slider, mobile tabs, real BCS chart, CTA and surrounding sections. Remove draft controls from the main page. Scoped inline CSS preserves index first-paint convention. Pause handler cannot move the desktop slider. Loop pauses when its pane is hidden; reduced motion shows the conclusion.
 - Verification: Actual index at 320/390/1222px, full/half desktop split, mobile sides, seven beats, caption/control bounds, no overflow/errors and reduced motion. Inspected both panes. Existing 408 journey checks pass. Legal/static, whitespace and think-bank checks. Private full homepage published; production awaits human merge.
 - Improvement: Browser Home/End must target the focused slider after clicking another control; verify its aria value so screenshots cannot silently capture the footer.
+
+### 2026-10-10 · Remove annotated avalanche chrome
+- Task: Remove the selected top heading/tracking row, bottom summary/disclaimer and Pause button.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-pane-clocks-follow-visibility and review-artifact-matches-requested-page-context. Client need: understand notification overload through the alert stack without redundant narration. Scoped update to existing PR #695.
+- Changed: Delete the annotated DOM, its CSS and animation references. Retain the illustrative room label, unread counter, status line, original alert and seven stacked messages. Preserve reduced-motion summary, hidden-pane clock behavior and real BCS comparison.
+- Verification: Full-page browser checks at 320/390/1222px cover removed elements, all seven beats, bounds, existing BCS card, comparison switching and reduced motion. Legal/static and whitespace checks pass. Private exact-source preview updated; human merges production PR.
+- Improvement: Check server readiness after an overnight handoff before launching browser QA.

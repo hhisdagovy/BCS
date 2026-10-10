@@ -4063,19 +4063,13 @@
         /* The approved notification avalanche lives inside the existing comparison pane. */
         .chaos-message-rain { opacity: .22; }
         .chaos-avalanche { position:absolute;top:210px;left:calc(var(--split) * .5);transform:translateX(-50%);width:clamp(290px,calc(var(--split) - 48px),540px);z-index:2;text-align:left;color:#efecef;pointer-events:none; }
-        .chaos-avalanche h2 { margin:0 0 10px;font-size:clamp(24px,2.4vw,31px);font-weight:650;line-height:1.2;letter-spacing:-.8px;color:#fff; }
-        .av-description { font-size:13px;line-height:1.5;color:#b7aeb4;margin:0 0 20px; }
         .av-meta { display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:1.5px;color:#bf9298;text-transform:uppercase; }
         .av-symbol { font-size:27px;letter-spacing:-.5px;font-weight:700;margin:20px 0 8px; }
         .av-detail { font-size:14px;line-height:1.5;color:#d3c6cd; }
-        .av-tools button { pointer-events:auto; }
         .av-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #49313a;padding-bottom:14px;margin-bottom:22px;gap:20px}
         .av-heading span{font-size:10px;letter-spacing:1.5px;color:#a3939e;text-transform:uppercase}
         .av-count{display:flex;align-items:baseline;gap:7px;color:#bba5b0;font-size:10px}
         .av-count b{font-size:26px;color:#ebbac4;font-weight:500;font-variant-numeric:tabular-nums}
-        .av-room-focus{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 17px;font-size:10px;min-height:25px;color:#baa6b3}
-        .av-unresolved{border:1px solid #76505f;padding:5px 8px;border-radius:6px;color:#dab1bf;white-space:nowrap}
-        .av-unresolved[hidden]{display:none}
         .av-message[data-kind="trade"] .av-message-meta{color:#d0b4c3}
         .av-message[data-kind="question"]{border-color:#a87c8b}
         .av-stack{position:relative;width:100%;height:340px;perspective:1100px}
@@ -4097,13 +4091,6 @@
         .av-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
         .av-dots i{width:3px;height:3px;border-radius:50%;background:#b191a0;animation:av-dot 1.2s infinite}
         .av-dots i:nth-child(2){animation-delay:.15s}.av-dots i:nth-child(3){animation-delay:.3s}
-        .av-end{border-top:1px solid #42313b;padding-top:18px;margin-top:23px;min-height:69px}
-        .av-end strong{display:block;font-size:17px;font-weight:550;color:#dec0cc;margin-bottom:7px;letter-spacing:-.3px}
-        .av-end p{font-size:12px;line-height:1.5;color:#a08e9a;margin:0}
-        .av-tools{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:16px}
-        .av-tools small{font-size:10px;color:#807480;line-height:1.5;max-width:310px}
-        .av-tools button{font:inherit;font-size:11px;border:1px solid #52404b;border-radius:20px;background:#141019;color:#b7a2b0;padding:8px 13px;cursor:pointer;flex-shrink:0}
-        .av-tools button:focus-visible{outline:2px solid #E2CFB5;outline-offset:3px}
         .av-stack.av-reset .av-original{transform:translateY(10px) scale(.95);opacity:0}
         .av-stack.av-reset .av-message{translate:0 35px;opacity:0!important;transition:translate .6s ease,opacity .6s ease}
         @keyframes av-dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
@@ -4112,8 +4099,6 @@
             .tape-pane.chaos { align-items:flex-start; }
             .tape-pane.chaos .chaos-stage { position:relative;inset:auto;width:100%;height:auto;min-height:0;display:block;padding:0;container-type:normal;-webkit-mask-image:none;mask-image:none; }
             .chaos-avalanche { position:relative;top:auto;left:auto;transform:none;width:calc(100% - 32px);margin:0 auto;padding:27px 0 18px; }
-            .chaos-avalanche h2 { font-size:25px; }
-            .av-description { font-size:12px;margin-bottom:16px; }
             .av-heading { margin-bottom:15px;padding-bottom:12px; }
             .av-heading span { font-size:9px; }
             .av-count b { font-size:23px; }
@@ -4122,15 +4107,11 @@
             .av-original .av-symbol { font-size:27px; }
             .av-message { padding:17px 18px;min-height:115px; }
             .av-message strong { font-size:14px; }
-            .av-end { margin-top:20px; }
-            .av-end strong { font-size:16px; }
-            .av-tools small { max-width:210px;color:#a08e9a; }
         }
         @media(max-width:350px) {
             .av-message { padding:15px;min-height:125px; }
             .av-message strong { font-size:13px; }
             .av-original { padding:18px; }
-            .av-tools small { max-width:170px; }
             .av-stack { height:325px; }
         }
         @media(prefers-reduced-motion:reduce) {
@@ -4266,10 +4247,7 @@
                     </div>
                 </div>
 
-                <section class="chaos-avalanche" aria-labelledby="avalancheTitle">
-                    <h2 id="avalancheTitle">The next trade takes over.</h2>
-                    <p class="av-description">The room moves to the next ticker. Your original trade still needs an exit.</p>
-                    <div class="av-room-focus"><span class="av-focus-ticker">Following SPY</span><span class="av-unresolved" hidden>SPY · exit unanswered</span></div>
+                <section class="chaos-avalanche" aria-label="Illustrative notification avalanche">
                     <div class="av-heading"><span>Illustrative signal room</span><div class="av-count"><b>1</b> unread</div></div>
                     <div class="av-stack" data-depth="0">
                         <article class="av-original">
@@ -4280,8 +4258,6 @@
                         </article>
                         <div class="av-typing"><span class="av-status">A new signal arrives.</span><span class="av-typing-indicator" hidden>Someone is typing<span class="av-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
                     </div>
-                    <div class="av-end"><strong>One SPY alert. Then the room moves on.</strong><p>The next ticker arrives before the first trade gets a follow-up.</p></div>
-                    <div class="av-tools"><small>Illustrative messages and counts. No recorded trade or performance claim.</small><button type="button" class="av-pause" aria-pressed="false">Pause</button></div>
                 </section>
             </div>
         </div>
