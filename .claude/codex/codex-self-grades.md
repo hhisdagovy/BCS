@@ -2185,3 +2185,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Mobile paper width 380px to 330px, chart 148px to 110px, tighter padding and rule/row spacing, shorter barcode and smaller decorative stamp. Preserve all modeled figures and disclaimers and the existing 46px filter targets. Desktop rules remain unchanged.
 - Verification: At the supplied 506px width, receipt height falls from 883px to 702px, about 20%. Browser screenshot and responsive fit checks; legal/static and whitespace checks pass. Exact-source preview and existing PR updated.
 - Improvement: Measure the original rendered footprint first and reduce decorative space before text or touch targets.
+
+### 2026-10-10 · Open approved homepage PR for review
+- Task: Open a PR for the approved homepage comparison and mobile receipt updates.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: Reuse the existing draft PR rather than duplicate the same branch. Client need: save and review all approved work before production release.
+- Changed: Mark PR #696 ready for review; all approved product changes through 7d93de1 were already pushed. No merge or production deployment.
+- Verification: GitHub confirms the PR is open and ready; working tree was clean. Existing product validation remains applicable because this action changes PR metadata only.
+- Improvement: No new durable lesson.
