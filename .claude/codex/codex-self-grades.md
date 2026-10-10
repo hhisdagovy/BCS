@@ -2363,3 +2363,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, client-service-need-first. Route: quick page markup restoration. Client need: consistent branded artwork across public pages without ambient glow.
 - What I did: Restore the original decorative image using retained tr-top-floral styles at the page top, and layer the work area above it. Keep its existing desktop-only breakpoint and all data controls intact. Branch from newly merged main in an isolated worktree.
 - Verification: Browser at 1416px confirms loaded floral visible in the top 222px, and at 390px confirms existing hidden behavior. No horizontal overflow. Legal/static and diff checks pass. Publish private review and open a follow-up PR.
+
+### 2026-10-10 · Restore Due Diligence floral and plain background
+- Task: Restore Due Diligence top floral and match the page background to the rest of the site.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, client-service-need-first. Route: quick page style and markup change. Client need: consistent branding and a continuous dark page/footer surface.
+- What I did: Add the shared decorative floral at the page top. Remove the two grid gradients and use var(--darker-bg) for body, page and chapter index. Layer hero and breadcrumb over the artwork, retaining chapter navigation and all content.
+- Verification: Browser at 1416/390px confirms loaded artwork, desktop-visible/mobile-hidden behavior, absent background image, matching page/footer rgb(5,8,16) and no overflow. Legal/static and diff checks pass. Publish review and update PR #699.
