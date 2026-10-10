@@ -1,27 +1,6 @@
-        body { overflow-x: clip; }
-
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(160deg, rgba(5, 8, 16, 0.95) 25%, rgba(8, 12, 22, 0.99) 70%);
-            pointer-events: none;
-            z-index: -2;
-        }
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: repeating-linear-gradient(135deg,
-                rgba(255,255,255,0.025) 0px,
-                rgba(255,255,255,0.025) 2px,
-                transparent 2px,
-                transparent 6px);
-            opacity: 0.55;
-            pointer-events: none;
-            z-index: -1;
-            mix-blend-mode: lighten;
-        }
+        body { overflow-x: clip; background: #000; }
+        body::before,
+        body::after { content: none; }
 
         /* ================================================================
            SHELL — one measure for the whole page.

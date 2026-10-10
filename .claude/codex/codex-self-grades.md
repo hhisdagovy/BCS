@@ -2224,3 +2224,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: footer-boundary-versus-internal-rule. Route: quick shared CSS adjustment. Client need: restore the intended footer separation after reviewing the line-free version.
 - What I did: Restore the inset line above the footer columns. Keep the extra outer boundary removed and review links navigable. Update private preview and existing PR #697.
 - Verification: Existing footer checks pass 12/12; diff check passes. Single CSS declaration restores the original footer rule. Existing footer lesson covers the distinction; no new node.
+
+### 2026-10-10 · Black track record background
+- Task: Remove the track record striped background and make it black.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal. Route: quick page CSS fix. Client need: read the ledger on a plain dark surface without decorative stripes.
+- What I did: Set the track record body to #000 and remove its two decorative pseudo-elements. Preserve table, filters, footer and trade calculations.
+- Verification: Desktop/mobile computed body background black and both pseudo-elements absent. Diff check passes. Update private cross-page review and PR #697. Existing background-layer lesson covers the task.
