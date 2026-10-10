@@ -41,6 +41,7 @@
  function active(){const mobile=matchMedia('(max-width:768px)').matches;return !reduced.matches&&!document.hidden&&inView&&(mobile?document.getElementById('tapeTrack').classList.contains('show-clarity'):parseFloat(getComputedStyle(hero).getPropertyValue('--split'))<=70);}
  function tick(now){if(active()){elapsed+=Math.min(now-last,100);if(elapsed>=loopAt){elapsed=0;clear();}renderTime(elapsed);}last=now;frame=requestAnimationFrame(tick);}
  function reset(){elapsed=0;clear();if(reduced.matches)events.forEach((_,i)=>addPost(i));else renderTime(0);positionThread();last=performance.now();}
+ hero.addEventListener('bcs:comparison-with',reset);
  reset();new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;last=performance.now();},{threshold:.05}).observe(hero);
  addEventListener('resize',positionThread);document.addEventListener('visibilitychange',()=>last=performance.now());reduced.addEventListener('change',reset);
  frame=requestAnimationFrame(tick);addEventListener('pagehide',()=>cancelAnimationFrame(frame),{once:true});

@@ -1009,3 +1009,4 @@
 {"from":"recorded-channel-format-needs-source-truth","to":"comparison-divider-clips-stable-scenes","rel":"supports"}
 {"from":"recorded-channel-format-needs-source-truth","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
 {"from":"injected-component-selectors-follow-final-dom","to":"recorded-channel-format-needs-source-truth","rel":"supports"}
+{"from":"narrative-completion-owns-comparison-handoff","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}

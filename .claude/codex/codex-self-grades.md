@@ -2154,3 +2154,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Show the shared group conversation on mobile with responsive avatars, bubbles, quoted replies and typing pauses. Match the BCS channel's frame dimensions, remove the old rolling-feed markup, enable the chat clock only on its active tab and provide a scrollable static transcript for reduced motion. Desktop dimensions remain fixed under the divider.
 - Verification: Responsive bounds and row spacing at 320/390/554/768px, automatic scrolling, equal frame dimensions, unchanged following-section position across tabs, CTA visibility, pause/resume and reduced motion. Desktop divider and legal guards pass. Updated exact-source private preview and existing PR.
 - Improvement: Keep responsive behavior tied to the latest explicit preference rather than preserving an earlier approved device-specific design indefinitely.
+
+### 2026-10-10 · Conversation-driven comparison handoff
+- Task: Reveal With BCS after the Without BCS conversation finishes, at the previous divider resting position.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-pane-clocks-follow-visibility. Client need: watch the full contrast in order, rather than having the intro sweep hide the conversation before its ending.
+- Changed: Replace the fixed desktop intro sweep and 1.9-second mobile switch with a completion event from the chat clock. Hold the ending, glide desktop to the existing 5% resting split, or activate With BCS on mobile. Restart recorded BCS playback at entry. Selecting Without again on mobile restarts the conversation. Manual desktop input cancels the automatic glide; reduced motion stays manual. Private review now uses exact product timing instead of holding the changed pane indefinitely.
+- Verification: Initial pane stays Without beyond the previous timer, final messages precede handoff, resting split 5%, mobile tab state and layout position, BCS entry reset, replay, manual cancellation and reduced motion. Syntax, legal guards and diff checks pass.
+- Improvement: Narrative completion should own the transition; do not duplicate story duration in an unrelated homepage timeout.

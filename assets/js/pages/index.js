@@ -31,7 +31,11 @@
             }
 
             let dragging = false;
-            let demoTimer = null;
+            let glideFrame = null;
+            let automatic = true;
+            const reducedComparison = window.matchMedia('(prefers-reduced-motion: reduce)');
+            function cancelGlide() { if (glideFrame !== null) cancelAnimationFrame(glideFrame); glideFrame = null; }
+            function cancelAutomatic() { automatic = false; cancelGlide(); }
 
             const chaosLabel   = hero.querySelector('.tape-pane-label.chaos-label');
             const clarityLabel = hero.querySelector('.tape-pane-label.clarity-label');
@@ -95,7 +99,7 @@
             function onDown(ev) {
                 if (window.matchMedia('(max-width: 768px)').matches) return;
                 dragging = true;
-                clearTimeout(demoTimer);
+                cancelAutomatic();
                 handle.style.transition = 'none';
                 document.body.style.cursor = 'grabbing';
                 if (ev.pointerId !== undefined) handle.setPointerCapture(ev.pointerId);
@@ -123,11 +127,12 @@
 
             /* Click anywhere on the hero to glide the split there — and keep it. */
             hero.addEventListener('click', function (ev) {
-                if (ev.target.closest('.tape-cta, .ac-play-pause')) return;
+                if (ev.target.closest('.tape-cta, .ac-play-pause, .bc-footer a, .tmt-btn')) return;
                 if (ev.target === handle || ev.target.parentElement === handle) return;
                 if (window.matchMedia('(max-width: 768px)').matches) return;
+                cancelAutomatic();
                 const pct = pctFromEvent(ev);
-                const startVal = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
+                const startVal = currentSplit();
                 const startTs = performance.now();
                 const duration = 380;
                 function tick(now) {
@@ -140,41 +145,14 @@
 
             /* Keyboard support */
             handle.addEventListener('keydown', function (ev) {
-                const current = parseFloat(getComputedStyle(hero).getPropertyValue('--split')) || DEFAULT;
+                if (!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) return;
+                cancelAutomatic();
+                const current = currentSplit();
                 if (ev.key === 'ArrowLeft')  { setSplit(current - 5); ev.preventDefault(); }
                 if (ev.key === 'ArrowRight') { setSplit(current + 5); ev.preventDefault(); }
                 if (ev.key === 'Home')       { setSplit(MIN); ev.preventDefault(); }
                 if (ev.key === 'End')        { setSplit(MAX); ev.preventDefault(); }
             });
-
-            /* Brief demo sweep after load to teach the gesture: start (50) → full
-               "without BCS" (100, held) → full "with BCS" (0) → settle at REST, a
-               thin sliver of chaos left showing on the left as a reminder of what
-               they're avoiding. */
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-                !window.matchMedia('(max-width: 768px)').matches) {
-                demoTimer = setTimeout(function () {
-                    const stops = [
-                        { from: 50,  to: 100, dur: 850  },  // sweep right: life without BCS
-                        { from: 100, to: 100, dur: 550  },  // hold
-                        { from: 100, to: 0,   dur: 1100 },  // sweep left: life with BCS
-                        { from: 0,   to: REST, dur: 700  }  // settle at rest
-                    ];
-                    let i = 0;
-                    let startTs = performance.now();
-                    function tick(now) {
-                        if (dragging) return;
-                        const stop = stops[i];
-                        const t = Math.min(1, (now - startTs) / stop.dur);
-                        setSplit(stop.from + (stop.to - stop.from) * easeInOutCubic(t));
-                        if (t < 1) { requestAnimationFrame(tick); return; }
-                        i++;
-                        if (i < stops.length) { startTs = now; requestAnimationFrame(tick); }
-                        else setSplit(REST);
-                    }
-                    requestAnimationFrame(tick);
-                }, 1400);
-            }
 
             /* Align the labels to the initial split on load, and re-align on resize
                (the pill boxes and hero width both change with the viewport).
@@ -191,7 +169,7 @@
             /* Mobile pane slider — opens on the left label, then glides to the right label. */
             const toggle = document.getElementById('tapeMobileToggle');
             const track  = document.getElementById('tapeTrack');
-            let introTimer = null;
+
 
             function showMobilePane(target) {
                 if (track) track.classList.toggle('show-clarity', target === 'clarity');
@@ -205,24 +183,33 @@
             if (toggle) {
                 toggle.querySelectorAll('.tmt-btn').forEach(function (btn) {
                     btn.addEventListener('click', function () {
-                        if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+                        cancelGlide();
+                        automatic = btn.dataset.target === 'chaos';
                         showMobilePane(btn.dataset.target);
+                        hero.dispatchEvent(new Event(btn.dataset.target === 'chaos' ? 'bcs:comparison-without' : 'bcs:comparison-with'));
                     });
                 });
             }
 
-            /* Intro on mobile: hold on the chaos side, then glide to clarity. */
-            if (window.matchMedia('(max-width: 768px)').matches) {
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    showMobilePane('clarity');
-                } else {
-                    showMobilePane('chaos');
-                    introTimer = setTimeout(function () {
-                        showMobilePane('clarity');
-                        introTimer = null;
-                    }, 1900);
+            /* Let the conversation own the first comparison handoff. */
+            if (mqTapeMobile.matches) showMobilePane(reducedComparison.matches ? 'clarity' : 'chaos');
+            else setSplit(reducedComparison.matches ? REST : MAX);
+
+            hero.addEventListener('bcs:chat-complete', function () {
+                if (!automatic || dragging || reducedComparison.matches) return;
+                hero.dispatchEvent(new Event('bcs:comparison-with'));
+                if (mqTapeMobile.matches) { showMobilePane('clarity'); return; }
+                cancelGlide();
+                const from = currentSplit(), started = performance.now(), duration = 1400;
+                function glide(now) {
+                    const progress = Math.min(1, (now - started) / duration);
+                    setSplit(from + (REST - from) * easeInOutCubic(progress));
+                    if (progress < 1) glideFrame = requestAnimationFrame(glide);
+                    else glideFrame = null;
                 }
-            }
+                glideFrame = requestAnimationFrame(glide);
+            });
+            window.addEventListener('pagehide', cancelGlide, { once:true });
         })();
 
         /* ============================================================
