@@ -85,17 +85,9 @@
             pointer-events: none;
             z-index: 3;
         }
-        /* Faint gold hairline marking the boundary with the numbers section. */
+        /* Let the hero fade into the following section without a separator rule. */
         .tape-hero::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(201,176,55,0.22) 50%, transparent);
-            pointer-events: none;
-            z-index: 4;
+            content: none;
         }
 
         .tape-label-layer {
@@ -4100,7 +4092,8 @@
             .tape-track { align-items:flex-start; }
             .tape-track:not(.show-clarity) .tape-pane.clarity,
             .tape-track.show-clarity .tape-pane.chaos { height:0;min-height:0;visibility:hidden; }
-            .tape-pane.chaos { align-items:flex-start;min-height:0; }
+            .tape-pane.chaos { align-items:flex-start;min-height:0;background:linear-gradient(to bottom,#14080a 0%,#080508 65%,var(--darker-bg) 100%); }
+            .tape-pane.chaos::before { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent); }
             .tape-pane.chaos .chaos-stage { position:relative;inset:auto;width:100%;height:auto;min-height:0;display:block;padding:0;container-type:normal;-webkit-mask-image:none;mask-image:none; }
             .chaos-avalanche { position:relative;top:auto;left:auto;transform:none;width:calc(100% - 32px);margin:0 auto;padding:27px 0 18px; }
             .av-heading { margin-bottom:15px;padding-bottom:12px; }

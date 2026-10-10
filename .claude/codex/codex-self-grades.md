@@ -2066,3 +2066,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: operator-prefers-simplest-root-fix and comparison-divider-clips-stable-scenes. Client need: view the alerts and comparison CTA without scrolling through the inactive pane's empty height.
 - Changed: Mobile flex track aligns panes at the top. Collapse and hide only the inactive pane; the selected pane contributes its own natural height. Remove the chaos minimum-height floor. Keep desktop fixed geometry and full BCS card content.
 - Verification: Both mobile tabs and return switch at 320/390/433px; track matches active pane height, CTA gap below 20px, no overflow or page errors, full BCS content retained. Desktop divider geometry, legal/static and whitespace checks pass. Existing PR and private exact-source review updated.
+
+### 2026-10-10 · Hero blends into How BCS Works
+- Task: Soften the hard boundary between the homepage hero and the journey section.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and mobile-tabs-height-follows-active-content. Client need: follow the comparison into the service explanation without a visual break.
+- Changed: Remove the hero separator pseudo-element. Mobile chaos background now ends at the shared page color; fade its texture over the final 100px. Preserve content opacity, CTA visibility and compact active-pane height.
+- Verification: Mobile tab heights and CTA bounds at 320/390/433px; desktop divider geometry; mobile visual review, legal/static and whitespace checks. Private review and existing PR updated.
+- Improvement: Read exact CSS comment context before a patch; avoid an unnecessary mismatch retry.

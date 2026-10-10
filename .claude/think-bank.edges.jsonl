@@ -1003,3 +1003,4 @@
 {"from":"comparison-pane-clocks-follow-visibility","to":"review-artifact-matches-requested-page-context","rel":"supports"}
 {"from":"comparison-divider-clips-stable-scenes","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
 {"from":"mobile-tabs-height-follows-active-content","to":"comparison-divider-clips-stable-scenes","rel":"supports"}
+{"from":"section-fades-affect-background-not-content","to":"mobile-tabs-height-follows-active-content","rel":"supports"}
