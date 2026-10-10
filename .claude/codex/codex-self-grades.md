@@ -2305,3 +2305,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first. Route: quick page presentation change. Client need: get directly to searching FAQ answers with a simpler heading.
 - What I did: Delete the badge and introductory paragraph, remove their unused styles, and center the existing search wrapper with auto margins. Keep questions, answers, schema and filter behavior intact.
 - Verification: Desktop/mobile search center within 1px, badge/paragraph absent, all 29 question items retained and Telegram search filters results. Diff check passes. Update private preview and PR #697. No new durable lesson.
+
+### 2026-10-10 · Contact response window
+- Task: Remove Contact Us badge and say within 24–48 hours.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: client-service-need-first. Route: quick copy adjustment. Client need: a clear support response expectation without a redundant badge.
+- What I did: Remove the contact hero badge and unused style, and update the response window to 24–48 hours. Keep contact channels and submission behavior intact.
+- Verification: Source badge absent, requested response text present; diff check passes. Update private preview and PR #697. No new durable lesson.
