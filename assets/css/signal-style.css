@@ -313,7 +313,7 @@ a {
 footer {
     padding: 2rem 1rem;
     margin-top: 2rem;
-    border-top: 1px solid rgba(201, 176, 55, 0.1);
+    border-top: 0;
     color: var(--gray-text);
     font-size: 0.9rem;
 }

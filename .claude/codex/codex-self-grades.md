@@ -2201,3 +2201,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Remove the shared public footer outer border and redundant homepage/briefings overrides. Preserve the inset footer column rule, footer artwork and content.
 - Verification: Real-browser computed borders on seven representative pages at 390px and 1427px show outer 0px and inset 1px. Existing footer structural checks pass 12/12; diff check passes. Publish matching private review and open follow-up PR from merged main.
 - What cost the points: Broad initial source search included a generated graph; restrict future searches to tracked source files. Existing footer lesson covers this task; no new node needed.
+
+### 2026-10-10 · Remove remaining footer top rule
+- Task: The line is still visible after the initial shared footer fix.
+- Self-grade: **8/10**. Solve 10, BCS fit 10, restraint 9, efficiency 7.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: shared frontend correction. Client need: page endings without the extra visible rule.
+- What I did: Inspect the authenticated deployed page at the user's exact v=31 URL. The outer boundary was already 0px, but the inset footer columns still had a 1px top rule. Remove that remaining rule and generic shared footer top borders, retaining internal footer section rules.
+- Verification: Desktop/mobile on seven public pages, both top rules 0px and internal follow rule 1px. Existing footer check 12/12 and diff check pass. Publish corrected private preview and update PR #697.
+- What cost the points: The original check verified the rule I assumed should stay instead of the owner's visible result. Inspect the live boundary and remove both top separators before reporting completion.

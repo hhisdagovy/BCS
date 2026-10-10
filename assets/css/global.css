@@ -363,7 +363,7 @@ nav {
 footer {
     padding: 2rem 1rem;
     margin-top: 2rem;
-    border-top: 1px solid rgba(201, 176, 55, 0.1);
+    border-top: 0;
     color: var(--gray-text);
     font-size: 0.9rem;
 }
@@ -520,7 +520,7 @@ footer {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2rem 1.5rem;
     padding: clamp(2.25rem, 4vw, 3rem) 0;
-    border-top: 1px solid var(--ff-rule);
+    border-top: 0;
 }
 
 .bcs-footer .ff-col ul {
