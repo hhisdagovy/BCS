@@ -2162,3 +2162,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Replace the fixed desktop intro sweep and 1.9-second mobile switch with a completion event from the chat clock. Hold the ending, glide desktop to the existing 5% resting split, or activate With BCS on mobile. Restart recorded BCS playback at entry. Selecting Without again on mobile restarts the conversation. Manual desktop input cancels the automatic glide; reduced motion stays manual. Private review now uses exact product timing instead of holding the changed pane indefinitely.
 - Verification: Initial pane stays Without beyond the previous timer, final messages precede handoff, resting split 5%, mobile tab state and layout position, BCS entry reset, replay, manual cancellation and reduced motion. Syntax, legal guards and diff checks pass.
 - Improvement: Narrative completion should own the transition; do not duplicate story duration in an unrelated homepage timeout.
+
+### 2026-10-10 · Mobile chats fill annotated frame, remove hero CTA
+- Task: Extend both mobile chat panels to the white-outline footprint and remove Book a Demo / See Live Track Record from the comparison on all devices.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-divider-clips-stable-scenes and current chat-on-both-devices preference. Client need: compare the conversations in a fuller mobile viewport without an intermediate CTA before the planned page-end CTA.
+- Changed: Set the shared mobile comparison stage from the small viewport height, leaving the existing nav/toggle clearance and 16px panel insets. Both panels now fill the outlined approximately 784px height at a 942px viewport. Remove the old mobile sizing scaffold from layout and delete the comparison CTA markup on desktop and mobile. No new page-end CTA added yet.
+- Verification: Matching frames and unchanged following-section position across tabs at 320/390/494/768px; no CTA markup on desktop/mobile, no horizontal overflow or browser errors. Check conversation handoff after the layout change. Legal and whitespace checks pass. Preview and PR updated.
+- Improvement: Once a responsive frame has explicit viewport sizing, stop relying on hidden legacy content to determine its height.

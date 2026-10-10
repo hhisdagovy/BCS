@@ -4121,7 +4121,7 @@
         .bc-footer a { color:#cdbd99;text-decoration:none;pointer-events:auto; }
         .bc-loading { padding:40px 0;color:#8e9fac;font-size:14px; }
         @media(max-width:768px) {
-            .bcs-channel { top:16px;width:calc(100% - 32px);height:calc(100% - 88px);border-radius:18px; }
+            .bcs-channel { top:16px;width:calc(100% - 32px);height:calc(100% - 32px);border-radius:18px; }
             .bc-head { padding:14px 16px;gap:10px; }.bc-head h1 { font-size:17px; }.bc-head img { width:36px;height:36px; }
             .bc-archive { font-size:9px;padding:5px 7px; }
             .bc-viewport { padding:0 12px; }.bc-post-copy { font-size:13px;padding:12px 14px 4px; }
@@ -4135,9 +4135,9 @@
         .mobile-comment-feed { display:none; }
         @media(max-width:768px) {
             /* Both mobile tabs share a frame; switching does not move the next section. */
-            .tape-track { align-items:stretch; }
-            .tape-hero:has(.tape-track:not(.show-clarity)) .tape-cta { visibility:hidden; }
-            .tape-hero .tape-cta { position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:100%;box-sizing:border-box;padding:8px 12px; }
+            .tape-track { align-items:stretch;height:calc(100svh - 126px); }
+            .tape-pane { min-height:0; }
+            .tape-pane.clarity .hero-anatomy-stage { display:none; }
             .tape-track:not(.show-clarity) .tape-pane.clarity,
             .tape-track.show-clarity .tape-pane.chaos { visibility:hidden; }
             .tape-pane.chaos { align-items:center;min-height:0;background:linear-gradient(to bottom,#14080a 0%,var(--darker-bg) 85%); }
@@ -4155,7 +4155,7 @@
             .hero-anatomy-stage .ac-live { margin-top:8px; }
             .tape-pane.chaos::before { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent); }
             .tape-pane.chaos .chaos-stage { display:block;padding:0;-webkit-mask-image:none;mask-image:none; }
-            .chaos-avalanche { top:16px;width:calc(100% - 32px);height:calc(100% - 88px);box-sizing:border-box;display:flex;flex-direction:column;border-radius:18px; }
+            .chaos-avalanche { top:16px;width:calc(100% - 32px);height:calc(100% - 32px);box-sizing:border-box;display:flex;flex-direction:column;border-radius:18px; }
             .av-heading { padding:14px 16px;gap:10px;flex:0 0 auto; }
             .av-room { gap:10px; }.av-room-icon { width:36px;height:36px;font-size:22px;border-radius:11px; }
             .av-room strong { font-size:17px; }.av-room small { font-size:10px; }
@@ -4423,13 +4423,6 @@
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
              tabindex="0"></div>
 
-        <!-- CTA -->
-        <div class="tape-cta">
-            <div class="tape-cta-btns">
-                <a href="https://calendly.com/bluechipsignals/30min" class="tape-btn primary">Book a Demo</a>
-                <a href="track-record" class="tape-btn ghost">See Live Track Record</a>
-            </div>
-        </div>
     </section>
 
     <section class="signal-journey" id="signal-journey" aria-labelledby="signal-journey-title">
