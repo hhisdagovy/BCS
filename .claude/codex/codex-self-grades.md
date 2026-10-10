@@ -2370,3 +2370,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, client-service-need-first. Route: quick page style and markup change. Client need: consistent branding and a continuous dark page/footer surface.
 - What I did: Add the shared decorative floral at the page top. Remove the two grid gradients and use var(--darker-bg) for body, page and chapter index. Layer hero and breadcrumb over the artwork, retaining chapter navigation and all content.
 - Verification: Browser at 1416/390px confirms loaded artwork, desktop-visible/mobile-hidden behavior, absent background image, matching page/footer rgb(5,8,16) and no overflow. Legal/static and diff checks pass. Publish review and update PR #699.
+
+### 2026-10-10 · Keep Due Diligence mobile CTA labels on one line
+- Task: Prevent Review Public Track Record from wrapping on mobile.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: client-service-need-first. Route: quick mobile layout change. Client need: readable action labels at normal font size.
+- What I did: Stack the two hero actions at the existing mobile breakpoint and keep labels on one line, leaving desktop and lower-page actions unchanged.
+- Verification: Browser at 320/400/700/1416px confirms one line per button, no clipped text or horizontal overflow, mobile column and desktop row. Diff check passes. Publish private review and open follow-up PR from merged main.
