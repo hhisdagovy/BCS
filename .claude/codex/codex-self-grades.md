@@ -2254,3 +2254,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Replace the 240ms dark exit curtain and 460ms entrance fade with native cross-document View Transitions. Content crossfades for 180ms while the shared named nav snapshot stays steady. Remove overlay creation, script loader and obsolete transition script; retain the shared animation loader. Keep links and auth redirects native. Reduced motion disables transitions; unsupported browsers navigate normally.
 - Verification: Trusted-click desktop/mobile navigation produces pageswap and pagereveal ViewTransition objects, no curtain, stable named nav, native Back/Forward, and reduced-motion navigation without transition objects. JS syntax and diff checks pass. verify-nav-premium reports internalNav drift on both this branch and unchanged main; recorded as pre-existing instead of changing unrelated member markup.
 - What cost the points: Initial automated click used an untrusted DOM click, which cannot start cross-document View Transitions. Use real browser pointer clicks for navigation animation checks. No new memory node required beyond real-browser validation guidance.
+
+### 2026-10-10 · Blend roadmap header surface
+- Task: Fix the horizontal seam and different background shades below the roadmap navbar.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS fix. Client need: a seamless dark background behind the roadmap introduction.
+- What I did: Remove the fixed 84px background cap and match body, page and hero to the footer's --darker-bg. Remove the hero's gold wash. Preserve floral artwork, navigation and roadmap content. Bump the page CSS version.
+- Verification: Desktop/mobile computed backgrounds match across body, page, hero and footer; the fixed cap is absent. Diff check passes. Private review and existing PR #697 updated.
+- What cost the points: No new gap or durable lesson; applied existing surface-continuity guidance.

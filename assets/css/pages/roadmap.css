@@ -1,23 +1,13 @@
 body.roadmap-page {
-    background: #0a0a0a;
+    background: var(--darker-bg);
 }
 
-body.roadmap-page::before {
-    content: '';
-    position: fixed;
-    z-index: 999;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 84px;
-    background: #090a0b;
-    pointer-events: none;
-}
+body.roadmap-page::before { content: none; }
 
 .rm-page {
     padding-top: 80px;
     overflow-x: clip;
-    background: #0a0a0a;
+    background: var(--darker-bg);
     color: #fff;
 }
 
@@ -31,7 +21,7 @@ body.roadmap-page::before {
     position: relative;
     padding: 56px 24px;
     overflow-x: clip;
-    background: #050505;
+    background: var(--darker-bg);
     text-align: center;
     --bcs-top-floral-offset: -80px;
 }
@@ -39,7 +29,7 @@ body.roadmap-page::before {
 .rm-hero-wash {
     position: absolute;
     inset: 0;
-    background: radial-gradient(70% 50% at 50% 30%, rgba(184, 157, 106, 0.06), transparent 65%);
+    background: none;
     pointer-events: none;
 }
 
