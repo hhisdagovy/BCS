@@ -2059,3 +2059,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: review-artifact-matches-requested-page-context. Client need: compare two stable scenes without the divider moving or resizing their content.
 - Changed: Replace split-dependent center and width with the full-pane center and a viewport-bounded 540px width. Existing parent clipping reveals the scene. Mobile layout and animation clock remain unchanged.
 - Verification: Fixed scene bounds at divider values 0/25/50/75/100, changing clip paths, full/half visual review, mobile bounds and seven beats, reduced motion, legal/static and whitespace checks. Updated existing PR and private exact-source preview.
+
+### 2026-10-10 · Mobile comparison height follows active pane
+- Task: Remove the open space beneath mobile avalanche alerts.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: operator-prefers-simplest-root-fix and comparison-divider-clips-stable-scenes. Client need: view the alerts and comparison CTA without scrolling through the inactive pane's empty height.
+- Changed: Mobile flex track aligns panes at the top. Collapse and hide only the inactive pane; the selected pane contributes its own natural height. Remove the chaos minimum-height floor. Keep desktop fixed geometry and full BCS card content.
+- Verification: Both mobile tabs and return switch at 320/390/433px; track matches active pane height, CTA gap below 20px, no overflow or page errors, full BCS content retained. Desktop divider geometry, legal/static and whitespace checks pass. Existing PR and private exact-source review updated.
