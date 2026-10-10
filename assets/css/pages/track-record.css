@@ -529,6 +529,9 @@
             border-top: 1px solid rgba(255,255,255,0.07);
         }
         .tr-modeled-flag {
+            font-family: inherit;
+            background: transparent;
+            cursor: help;
             display: inline-block;
             font-size: 0.56rem; font-weight: 800; letter-spacing: 0.14em;
             text-transform: uppercase; color: rgba(201,176,55,0.7);
@@ -538,6 +541,34 @@
             margin-bottom: 0;
             grid-column: 1;
             grid-row: 1;
+        }
+        .tr-modeled-flag:focus-visible {
+            outline: 2px solid var(--primary-gold);
+            outline-offset: 3px;
+        }
+        .tr-modeled-disclosure {
+            position: fixed;
+            inset: auto;
+            margin: 0;
+            width: min(360px, calc(100vw - 32px));
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 1rem;
+            background: var(--darker-bg);
+            color: var(--gray-text);
+            border: 1px solid rgba(179,161,125,0.35);
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+        .tr-modeled-disclosure p { margin: 0; }
+        .tr-modeled-disclosure p + p { margin-top: 0.65rem; }
+        .tr-modeled-disclosure a {
+            color: var(--primary-gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
         .tr-modeled-amt {
             grid-column: 2;

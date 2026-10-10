@@ -108,7 +108,11 @@
                         <input type="range" id="trModelAccount" min="0" max="4" step="1" value="2" aria-label="Model account size">
                     </div>
                     <div class="tr-modeled-readout">
-                        <span class="tr-modeled-flag">Modeled</span>
+                        <button type="button" class="tr-modeled-flag" id="trModeledInfo" aria-controls="trModeledDisclosure" aria-expanded="false">Modeled</button>
+                        <div class="tr-modeled-disclosure" id="trModeledDisclosure" popover="auto" role="note" aria-label="About modeled returns">
+                            <p>The portfolio result is still a modeled outcome, not a measured fill.</p>
+                            <p>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.</p>
+                        </div>
                         <div class="tr-modeled-amt" id="trModeledAmt">—</div>
                         <div class="tr-modeled-cap" id="trModeledCap">All Tickers · 10% Base Risk</div>
                     </div>
@@ -148,13 +152,6 @@
         </div>
     </section>
 
-    <section class="tr-footnote">
-        <div class="tr-shell">
-            <p class="tr-fn-disclaimer">The portfolio result is still a modeled outcome, not a measured fill.</p>
-            <p class="tr-fn-disclaimer">Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="disclaimer">Risk Disclaimer</a>.</p>
-        </div>
-    </section>
-
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js"></script>
@@ -162,6 +159,7 @@
     <!-- ================================================================
          Data + interactions
          ================================================================ -->
+    <script src="assets/js/pages/track-record-disclosure.js" defer></script>
     <script type="module" src="assets/js/pages/track-record-app.js?v=20260904-contract-edge"></script>
 </body>
 </html>

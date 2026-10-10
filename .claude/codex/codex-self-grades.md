@@ -2333,3 +2333,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: modeled-disclaimer-outside-the-skin. Route: quick page presentation change. Client need: a simpler track record ending without the long collapsible methodology panel.
 - What I did: Remove the details/summary panel and long methodological explanation. Retain a brief modeled-outcome statement and the existing fill/timing/open-position risk disclaimer as plain text. Keep table, filters and replay math unchanged.
 - Verification: Accordion markup/label absent; existing legal/static guard and diff check pass. Publish private review and update PR #697. Existing modeled-disclosure lesson covers the task.
+
+### 2026-10-10 · Move modeled disclosure to its badge
+- Task: Show the existing Track Record disclosure when hovering MODELED in View Potential Return.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin, client-service-need-first. Route: quick accessible page interaction. Client need: explain modeled returns at the point of use without text below the ledger.
+- What I did: Relocate the exact disclosure paragraphs and Risk Disclaimer link into a native popover attached to a keyboard-accessible MODELED button. Support mouse hover, keyboard focus and touch toggling, with viewport clamping and native dismissal. Keep disclosure behavior independent of data loading.
+- Verification: Desktop hover, hover leave, link hover/focus, keyboard focus, Escape and outside click pass. Mobile tap open/close/reopen and viewport bounds pass. Legal/static guard, script syntax and diff checks pass. Update private review and PR #697. Existing modeled-disclosure lesson covers this task.
