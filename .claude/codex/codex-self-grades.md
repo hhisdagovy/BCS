@@ -2209,3 +2209,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Inspect the authenticated deployed page at the user's exact v=31 URL. The outer boundary was already 0px, but the inset footer columns still had a 1px top rule. Remove that remaining rule and generic shared footer top borders, retaining internal footer section rules.
 - Verification: Desktop/mobile on seven public pages, both top rules 0px and internal follow rule 1px. Existing footer check 12/12 and diff check pass. Publish corrected private preview and update PR #697.
 - What cost the points: The original check verified the rule I assumed should stay instead of the owner's visible result. Inspect the live boundary and remove both top separators before reporting completion.
+
+### 2026-10-10 · Make footer review navigable
+- Task: Review links take the owner to production, preventing cross-page verification.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: review-artifact-matches-requested-page-context. Route: Sites review packaging correction. Client need: inspect updated page endings across the site before merging.
+- What I did: Package existing site pages into the private review, remove the production-navigation redirect and resolve internal navigation to the packaged HTML pages. Leave production source navigation unchanged.
+- Verification: Real-browser clicks from the review footer to Track Record, About, SPY, FAQ and Contact remain on the review origin and show both top footer borders at 0px. Publish matching source and artifact. No new lesson beyond existing review completeness guidance.
+- What cost the points: The earlier homepage-only preview was unsuitable for a site-wide footer change. Package the linked pages as soon as review scope expands.
