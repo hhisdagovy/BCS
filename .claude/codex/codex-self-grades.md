@@ -2347,3 +2347,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, remove-shared-radial-glow-at-source. Route: quick page style change. Client need: a consistent plain dark surface across the page and footer.
 - What I did: Disable the Legal Hub body pseudo-element radial gradient and explicitly use the footer base color. Preserve document cards, links and legal wording.
 - Verification: Browser at 390/1416px confirms no glow pseudo-element and identical body/footer rgb(5,8,16), with all five document cards intact. Legal/static and diff checks pass. Update private review and PR #697. Existing background lesson covers this task.
+
+### 2026-10-10 · Align PR checks with the revised disclosure and transitions
+- Task: Resolve the failing methodology and member checks before merge.
+- Self-grade: **9/10** pending authenticated CI verification. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin, client-service-need-first. Route: focused CI/debug fix. Client need: a mergeable review with meaningful disclosure and member-journey protections.
+- What I did: Replace obsolete methodology-pill assertions with checks for the current accessible MODELED disclosure and retained risk wording/link. Keep replay calculation audits. Observe native pageswap/pagereveal ready promises and handle only AbortError cancellations, preserving unexpected error reporting.
+- Verification: Replay audit 1,884 assertions, pricing checks 35/35, parity checks 10/10, methodology check, legal/static guard and syntax/diff checks pass. Browser exercises expected cancellation and confirms unrelated transition errors stay visible. Authenticated member journey will be verified in CI using its existing credentials.

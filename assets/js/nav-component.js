@@ -5,6 +5,20 @@
  * goal-tracked: assets/js/nav-component.js — replaceChild before classic script return
  */
 
+/* A native transition can be skipped during redirects or rapid navigation.
+   Observe its ready promise so that expected cancellation is handled without
+   hiding other rendering errors or changing navigation behavior. */
+(function () {
+    function observeTransition(event) {
+        if (!event.viewTransition) return;
+        event.viewTransition.ready.catch(function (error) {
+            if (error.name !== 'AbortError') throw error;
+        });
+    }
+    window.addEventListener('pageswap', observeTransition);
+    window.addEventListener('pagereveal', observeTransition);
+})();
+
 function buildBrandLockup(href, base) {
     return '<a class="nav-brand-lockup" href="' + href + '">' +
         '<picture class="nav-brand-crest">' +
