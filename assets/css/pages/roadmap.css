@@ -91,40 +91,10 @@ body.roadmap-page::before { content: none; }
 .rm-parchment {
     position: absolute;
     inset: 0;
-    background-color: #c4a87a;
-    background-image:
-        radial-gradient(at 20% 30%, rgba(120, 85, 40, 0.15) 0%, transparent 40%),
-        radial-gradient(at 80% 70%, rgba(120, 85, 40, 0.12) 0%, transparent 45%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    background: var(--darker-bg);
 }
 
-.rm-vignette {
-    position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 120px 40px rgba(80, 50, 20, 0.35);
-    pointer-events: none;
-}
-
-/* Ease the artwork into the footer color, then hold that exact color for
-   the final 32px so the mask does not end with a visible horizontal edge. */
-.rm-parchment,
-.rm-vignette {
-    --rm-footer-mask: linear-gradient(to bottom,
-        #000 calc(100% - 352px),
-        rgba(0,0,0,0.972) calc(100% - 320px),
-        rgba(0,0,0,0.896) calc(100% - 288px),
-        rgba(0,0,0,0.784) calc(100% - 256px),
-        rgba(0,0,0,0.648) calc(100% - 224px),
-        rgba(0,0,0,0.5) calc(100% - 192px),
-        rgba(0,0,0,0.352) calc(100% - 160px),
-        rgba(0,0,0,0.216) calc(100% - 128px),
-        rgba(0,0,0,0.104) calc(100% - 96px),
-        rgba(0,0,0,0.028) calc(100% - 64px),
-        transparent calc(100% - 32px),
-        transparent 100%);
-    -webkit-mask-image: var(--rm-footer-mask);
-    mask-image: var(--rm-footer-mask);
-}
+.rm-vignette { display: none; }
 
 .rm-scroll-cue {
     position: absolute;
@@ -133,7 +103,7 @@ body.roadmap-page::before { content: none; }
     left: 50%;
     margin: 0;
     transform: translateX(-50%);
-    color: #44403c;
+    color: var(--gray-text);
     font-size: 11px;
     font-weight: 600;
     line-height: 1.5;
@@ -162,7 +132,7 @@ body.roadmap-page::before { content: none; }
 
 .rm-route path {
     fill: none;
-    stroke: #5c3d1e;
+    stroke: var(--primary-gold);
     stroke-width: 3;
     stroke-dasharray: 10 8;
     stroke-linecap: round;

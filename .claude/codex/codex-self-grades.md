@@ -2277,3 +2277,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Inspect the deployed /roadmap and confirm map/footer colors already match. Replace the straight 160px mask with an eased 320px fade that reaches full transparency 32px before the boundary. Keep roadmap content unmasked and the footer line intact. Bump CSS version.
 - Verification: Desktop/mobile screenshot samples show identical rgb(5,8,16) pixels for the final 25px of map and first 25px of footer at both edges. View desktop screenshot and confirm gradual taper. Diff check passes; publish exact review source and update PR #697.
 - What cost the points: The previous linear fade changed the color but ended with a sharp slope; matching computed colors alone did not verify the visual transition. Check endpoint pixels and the taper before claiming a seamless result.
+
+### 2026-10-10 · Solid dark roadmap map
+- Task: Remove the gold background entirely and match the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page CSS adjustment. Client need: a uniform dark roadmap surface without a decorative color transition.
+- What I did: Replace parchment gradients/noise with --darker-bg, disable the brown vignette, remove the fade masks and bump CSS version. Adapt scroll cue and route contrast for the dark surface. Keep milestone cards and roadmap behavior intact.
+- Verification: Desktop/mobile browser checks confirm map/footer colors match, no background image or mask, and hidden vignette. Diff check passes. Update private review and PR #697. Existing source-background lesson covers this request.
